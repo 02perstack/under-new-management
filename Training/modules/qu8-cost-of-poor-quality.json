@@ -1,0 +1,3568 @@
+{
+	"id": "qu8-cost-of-poor-quality",
+	"kind": "method_module",
+	"method_id": "QU8",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Cost of Poor Quality: What Faults Really Cost (QU8)",
+		"es": "Coste de la mala calidad: lo que cuestan de verdad los fallos (QU8)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and sums on a calculator. Helpful: contribution (FI4), yield and scrap (PR12).",
+		"es": "Porcentajes y sumas con calculadora. Ayudan el margen de contribución (FI4) y el rendimiento y los desechos (PR12)."
+	},
+	"outcomes": [
+		{
+			"id": "sort",
+			"bloom": "analyse",
+			"text": {
+				"en": "Sort costs into prevention, appraisal, internal and external failure by the reason for them, not by the name of the account.",
+				"es": "Clasificar costes en prevención, evaluación, fallo interno y fallo externo por su motivo, no por el nombre de la cuenta."
+			}
+		},
+		{
+			"id": "measure",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out quality cost as a share of sales, compare months with different volumes, and add what the ledger does not show.",
+				"es": "Calcular el coste de la calidad como parte de las ventas, comparar meses con distinto volumen y añadir lo que el libro no muestra."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read how cost shifts between the groups after spending on prevention, and say what a table cannot tell.",
+				"es": "Leer cómo se desplaza el coste entre los grupos tras gastar en prevención y decir lo que una tabla no puede contar."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Draw up a prevention plan within a budget that earns its money back and puts people’s safety first.",
+				"es": "Preparar un plan de prevención con un presupuesto, que recupere su dinero y ponga primero la seguridad de las personas."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide when less checking is a saving and when it only moves the cost to the customer.",
+				"es": "Decidir cuándo comprobar menos es un ahorro y cuándo solo traslada el coste al cliente."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Ohio University, M. Shraim, 'A Simple Model for Identifying Costs of Quality', American Society for Engineering Education, paper 31068, 2020",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://peer.asee.org/34051.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Carnegie Mellon University, Software Engineering Institute, T. Haley and others, 'Raytheon Electronic Systems Experience in Software Process Improvement', CMU/SEI-95-TR-017, section 7.1, 1995",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.sei.cmu.edu/documents/1138/1995_005_001_16415.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "University of Erlangen-Nuremberg and Nordhausen University of Applied Sciences, M. Plewa, G. Kaiser and E. Hartmann, 'Long-run quality performance dynamics and quality cost changes: new empirical evidence', Production and Operations Management Society conference paper, 2015",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pomsmeetings.org/ConfProceedings/060/Full%20Papers/Final%20Full%20papers/060-0663.pdf",
+			"jurisdiction": "Germany",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Sidi Mohamed Ben Abdellah University, Fez, M. Zahar, A. El Barkany and A. El Biyaali, 'Cost of Quality in Health Care: A Case Study in Clinical Laboratory', Annals of Faculty Engineering Hunedoara, 13(1), 2015",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://annals.fih.upt.ro/pdf-full/2015/ANNALS-2015-1-20.pdf",
+			"jurisdiction": "Morocco",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Melikşah University, C. Cebeci, 'Analysis and Evaluation of Different Approaches to Determine Quality Costs', Journal of Management and Economics Research 21, 2013",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://dergipark.org.tr/en/download/article-file/203406",
+			"jurisdiction": "Türkiye",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "University of Pennsylvania, C. D. Ittner, 'Exploratory Evidence on the Behavior of Quality Costs', Operations Research 44(1), INFORMS, 1996 (only the summary was read)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ideas.repec.org/a/inm/oropre/v44y1996i1p114-130.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "eCampusOntario, A. Abbas and S. Goosheh, 'Fundamentals of Operations Management', section 6.3, 'Cost of Quality', open textbook",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ecampusontario.pressbooks.pub/fundamentalsopsmgmt/chapter/6-3-cost-of-quality/",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Portland State University, S. Badelon, 'The Cost of Quality', student project in engineering management, 1993",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://content.library.pdx.edu/files/PDXScholar/ETM/1993/1993-F-535-10-1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "National Institute of Standards and Technology, D. Thomas and B. Weiss, 'Economics of Manufacturing Machinery Maintenance', NIST AMS 100-34, 2020",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://nvlpubs.nist.gov/nistpubs/ams/NIST.AMS.100-34.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Is there a best number of faults? In the traditional view, says the study from Fez, spending more on quality is worth it until it costs more than it brings, and that point lies before zero faults. Newer models find that prevention can pay all the way down to zero. Two authors of the old curve later revised it, but still held that perfection is not the cheapest goal at once and everywhere. This lesson takes no side: work out the next step, not the last one.",
+			"es": "¿Hay un número óptimo de fallos? Según la visión tradicional, dice el estudio de Fez, gastar más en calidad compensa hasta que cuesta más de lo que aporta, y ese punto llega antes de los cero fallos. Los modelos más nuevos ven que prevenir puede compensar hasta llegar a cero. Dos autores de la curva antigua la revisaron después, pero mantuvieron que la perfección no es la meta más barata de inmediato ni en todas partes. Esta lección no toma partido: calcula el paso siguiente, no el último."
+		},
+		{
+			"en": "How much is it, in % of sales? The paper from Ohio quotes an old estimate: unplanned quality costs of up to 20%. The study from Erlangen worked with 204 pairs of reports from plants in Germany, Austria and Switzerland and found 2.6% on average for all four groups together. Different years, trades and definitions. So compare yourself with your own last year, not with a figure from a book.",
+			"es": "¿Cuánto es, en % de las ventas? El artículo de Ohio cita una estimación antigua: hasta un 20% de costes de calidad no planificados. El estudio de Erlangen trabajó con 204 pares de informes de plantas de Alemania, Austria y Suiza y halló un 2,6% de media para los cuatro grupos juntos. Son otros años, sectores y definiciones. Así que compárate con tu propio año pasado, no con una cifra de un libro."
+		},
+		{
+			"en": "Must prevention and appraisal go up so that failures go down? At Raytheon they rose a little, while the cost of doing software work again fell from about 41% to about 20% of project cost within two years. Most plants in Ittner’s study, and those in the Erlangen one on average, lowered their failures without spending more on the other two groups. But the Erlangen authors say themselves that their figures show what goes together, not what causes what.",
+			"es": "¿Tienen que subir la prevención y la evaluación para que bajen los fallos? En Raytheon subieron un poco, mientras que rehacer trabajo de software bajó de cerca del 41% a cerca del 20% del coste de los proyectos en dos años. La mayoría de las plantas del estudio de Ittner, y las de Erlangen por término medio, redujeron los fallos sin gastar más en los otros dos grupos. Pero en Erlangen avisan de que sus cifras muestran lo que va junto, no qué causa qué."
+		},
+		{
+			"en": "Which group? The sources agree on a second test after a repair: it belongs to failure. They do not agree on audits. Fez and Raytheon count them as appraisal, Erlangen and Melikşah as prevention. Raytheon needed five rounds until everybody sorted alike. Write your rule down, and keep to it.",
+			"es": "¿Qué grupo? Las fuentes coinciden en la segunda prueba tras una reparación: es un fallo. No coinciden en las auditorías. Fez y Raytheon las cuentan como evaluación; Erlangen y Melikşah, como prevención. Raytheon necesitó cinco rondas hasta que todo el mundo clasificó igual. Escribe tu regla y mantenla."
+		},
+		{
+			"en": "What are lost customers worth? The Ontario textbook says that this can hardly be measured. NIST tried it for poor machine maintenance in the United States in 2016: $0.8 billion for defects, but $100.2 billion for sales lost through delays and defects. The range it gives runs from $33.5 to $166.8 billion. So the largest item is also the least certain one. Show it, but beside the ledger, not in it.",
+			"es": "¿Cuánto valen los clientes perdidos? El manual de Ontario dice que apenas se puede medir. El NIST lo intentó con el mal mantenimiento de máquinas en Estados Unidos en 2016: 800 millones de dólares por defectos, pero 100.200 millones por ventas perdidas por retrasos y defectos. El margen que da va de 33.500 a 166.800 millones. Es decir, la partida más grande es también la más incierta. Muéstrala, pero al lado del libro, no dentro."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Four groups of quality cost and the reason that decides, cost as a share of sales in a full and a quiet month, lost contribution, the shift after spending on prevention, a plan with a budget and a payback, and the right moment for less checking.",
+				"es": "Cuatro grupos de costes de la calidad y el motivo que decide, el coste como parte de las ventas en un mes lleno y en uno flojo, el margen perdido, el desplazamiento tras gastar en prevención, un plan con presupuesto y recuperación, y el momento adecuado para comprobar menos."
+			},
+			{
+				"en": "All cans, buckets, dishes, people and amounts are the lesson’s own. Only the laboratory in Fez is published.",
+				"es": "Todas las regaderas, cubos, platos, personas e importes son de la lección. Solo el laboratorio de Fez está publicado."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Finding the cause of a fault (MA15, DA16), what to do with bad parts (QU13), where a check is worth its money in a process (PR12), the value of money over years (FI5), sampling plans, and the law on faulty products.",
+				"es": "Encontrar la causa de un fallo (MA15, DA16), qué hacer con piezas malas (QU13), dónde compensa una comprobación en un proceso (PR12), el valor del dinero con los años (FI5), los planes de muestreo y las leyes sobre productos defectuosos."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Prevention and appraisal are treated as fixed here, failures as moving with sales. In real life everything moves a little. The student project from Portland describes firms that measured only the share: when sales fell, real progress disappeared in it.",
+				"es": "Aquí la prevención y la evaluación se tratan como fijas y los fallos como algo que se mueve con las ventas. En la realidad todo se mueve un poco. El trabajo de Portland describe empresas que solo medían la parte: cuando bajaban las ventas, el progreso real desaparecía en ella."
+			},
+			{
+				"en": "Every leaking can that leaves the plant comes back in case 5. In truth some customers never write. So the real loss is in another place, and probably larger.",
+				"es": "En el caso 5, cada regadera que sale con fugas vuelve. En realidad, hay clientes que nunca escriben. Así que la pérdida real está en otro sitio, y probablemente es mayor."
+			},
+			{
+				"en": "Where the method stops: a fault that can hurt somebody is not weighed against a payback. And the four groups show where the money goes, not why. For that you have to go and look.",
+				"es": "Dónde deja de valer el método: un fallo que puede hacer daño a alguien no se compara con un plazo de recuperación. Y los cuatro grupos muestran adónde va el dinero, no por qué. Para eso hay que ir a mirar."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What is this money for?",
+				"es": "¿Para qué es este dinero?"
+			},
+			"brief": {
+				"en": "A plant makes metal watering cans. In its ledger the costs stand under wages, travel and freight. Nowhere does it say what faults cost. Take ten lines and ask of each one why the money was spent.",
+				"es": "Una planta hace regaderas de metal. En su libro, los costes aparecen como salarios, viajes y transporte. En ningún sitio dice cuánto cuestan los fallos. Toma diez líneas y pregunta en cada una por qué se gastó el dinero."
+			},
+			"sheet": [
+				{
+					"en": "Prevention keeps faults from arising. Appraisal looks for them, as planned. Internal failure: a fault was found before the can left the plant. External failure: the customer had it.",
+					"es": "La prevención evita que surjan fallos. La evaluación los busca, según lo previsto. Fallo interno: se encontró un fallo antes de que la regadera saliera de la planta. Fallo externo: lo tuvo el cliente."
+				},
+				{
+					"en": "The first column helps you with the second. What would disappear along with the faults is a failure cost, whatever the account is called.",
+					"es": "La primera columna te ayuda con la segunda. Lo que desaparecería junto con los fallos es un coste de fallo, se llame como se llame la cuenta."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Some work is not in the ledger at all: nobody writes down the half hour in which the shift leader calms an angry customer.",
+				"es": "Hay trabajo que ni siquiera está en el libro: nadie anota la media hora que alguien al mando del turno dedica a calmar a un cliente enfadado."
+			},
+			"task": {
+				"type": "register",
+				"register": "ledger"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A full month and a quiet one",
+				"es": "Un mes lleno y un mes flojo"
+			},
+			"brief": {
+				"en": "In August the quality cost was $12,000 lower than in March. The quality manager is pleased. The finance manager is not: the share of sales has gone up. Work out who is right. Then look for what the ledger does not show.",
+				"es": "En agosto, el coste de la calidad fue 12.000 $ más bajo que en marzo. En calidad lo celebran. En finanzas no: la parte de las ventas ha subido. Calcula quién tiene razón. Después busca lo que el libro no muestra."
+			},
+			"sheet": [
+				{
+					"en": "Share = cost / sales x 100.",
+					"es": "Parte = coste / ventas x 100."
+				},
+				{
+					"en": "Prevention and appraisal cost the same in both months: the same people are there, whether 20,000 cans are made or 10,000.",
+					"es": "La prevención y la evaluación cuestan lo mismo los dos meses: están las mismas personas, se hagan 20.000 regaderas o 10.000."
+				},
+				{
+					"en": "The soldering line makes 100 new cans an hour. Repairs go half as fast: 50 an hour. In March customers were waiting, and every can made was sold. In August the line stood still for half of the time.",
+					"es": "La línea de soldadura hace 100 regaderas nuevas por hora. Las reparaciones van a la mitad: 50 por hora. En marzo había clientes esperando y se vendía cada regadera que salía. En agosto la línea estuvo parada la mitad del tiempo."
+				},
+				{
+					"en": "A can sells for $20. After material and freight, $9 of that are left. This is the contribution: it pays for wages, rent and profit.",
+					"es": "Una regadera se vende a 20 $. Descontados el material y el transporte, quedan 9 $. Es el margen de contribución: con él se pagan salarios, alquiler y beneficio."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows how many customers got a leaking can, said nothing and bought elsewhere next time. No line in any ledger shows them.",
+				"es": "Nadie sabe cuántos clientes recibieron una regadera que perdía, no dijeron nada y la próxima vez compraron en otro sitio. No aparecen en ninguna línea de ningún libro."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mar",
+						"label": {
+							"en": "March: all four groups together, in % of sales",
+							"es": "Marzo: los cuatro grupos juntos, en % de las ventas"
+						},
+						"expect": {
+							"value": 8
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "(4,000 + 8,000 + 12,000 + 8,000) / 400,000 x 100 = 8. Of every $100 taken, $8 go on faults and on keeping them away.",
+							"es": "(4.000 + 8.000 + 12.000 + 8.000) / 400.000 x 100 = 8. De cada 100 $ que entran, 8 $ se van en fallos o en evitarlos."
+						},
+						"errors": [
+							{
+								"near": 5,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Those are only the two failure groups. Prevention and appraisal belong here, too.",
+									"es": "Eso son solo los dos grupos de fallos. Aquí cuentan también la prevención y la evaluación."
+								}
+							},
+							{
+								"near": 32000,
+								"tolerance": 1,
+								"why": {
+									"en": "Those are the dollars. Now divide them by the sales.",
+									"es": "Esos son los dólares. Ahora divídelos entre las ventas."
+								}
+							}
+						]
+					},
+					{
+						"id": "aug",
+						"label": {
+							"en": "August: all four groups together, in % of sales",
+							"es": "Agosto: los cuatro grupos juntos, en % de las ventas"
+						},
+						"expect": {
+							"value": 10
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "20,000 / 200,000 x 100 = 10. In dollars less than in March, in % more. Which is it, then: better or worse? Read on.",
+							"es": "20.000 / 200.000 x 100 = 10. En dólares, menos que en marzo; en %, más. Entonces, ¿mejor o peor? Sigue leyendo."
+						},
+						"errors": [
+							{
+								"near": 5,
+								"tolerance": 0.05,
+								"why": {
+									"en": "You have divided by the sales of March.",
+									"es": "Has dividido entre las ventas de marzo."
+								}
+							},
+							{
+								"near": 4,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Those are only the two failure groups.",
+									"es": "Eso son solo los dos grupos de fallos."
+								}
+							}
+						]
+					},
+					{
+						"id": "fmar",
+						"label": {
+							"en": "March: only the two failure groups, in % of sales",
+							"es": "Marzo: solo los dos grupos de fallos, en % de las ventas"
+						},
+						"expect": {
+							"value": 5
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "(12,000 + 8,000) / 400,000 x 100 = 5.",
+							"es": "(12.000 + 8.000) / 400.000 x 100 = 5."
+						},
+						"errors": [
+							{
+								"near": 8,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Those are all four groups.",
+									"es": "Eso son los cuatro grupos."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is internal failure alone.",
+									"es": "Eso es solo el fallo interno."
+								}
+							}
+						]
+					},
+					{
+						"id": "faug",
+						"label": {
+							"en": "August: only the two failure groups, in % of sales",
+							"es": "Agosto: solo los dos grupos de fallos, en % de las ventas"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "(5,000 + 3,000) / 200,000 x 100 = 4, after 5 in March. The faults cost less for each dollar sold. The work has got better, although the whole share has gone up.",
+							"es": "(5.000 + 3.000) / 200.000 x 100 = 4, y en marzo eran 5. Los fallos cuestan menos por cada dólar vendido. El trabajo ha mejorado, aunque la parte total haya subido."
+						},
+						"errors": [
+							{
+								"near": 10,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Those are all four groups.",
+									"es": "Eso son los cuatro grupos."
+								}
+							},
+							{
+								"near": 2,
+								"tolerance": 0.05,
+								"why": {
+									"en": "You have divided by the sales of March.",
+									"es": "Has dividido entre las ventas de marzo."
+								}
+							}
+						]
+					},
+					{
+						"id": "same",
+						"label": {
+							"en": "If failures in August had cost the same % of sales as in March: all four groups together, in % of sales",
+							"es": "Si en agosto los fallos hubieran costado el mismo % de las ventas que en marzo: los cuatro grupos juntos, en % de las ventas"
+						},
+						"expect": {
+							"value": 11
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "5% of 200,000 is 10,000, plus 12,000 for prevention and appraisal: 22,000 / 200,000 x 100 = 11. So 10 in August is better than 8 in March. Prevention and appraisal cost $12,000 in either month, and in a quiet month they weigh more.",
+							"es": "El 5% de 200.000 son 10.000, más 12.000 de prevención y evaluación: 22.000 / 200.000 x 100 = 11. Así que el 10 de agosto es mejor que el 8 de marzo. La prevención y la evaluación cuestan 12.000 $ los dos meses, y en un mes flojo pesan más."
+						},
+						"errors": [
+							{
+								"near": 8,
+								"tolerance": 0.05,
+								"misconception": "same_work_same_share",
+								"why": {
+									"en": "Only failures go down with sales. The $12,000 for prevention and appraisal stay.",
+									"es": "Con las ventas solo bajan los fallos. Los 12.000 $ de prevención y evaluación se quedan."
+								}
+							},
+							{
+								"near": 10,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is August as it was, with failures at 4%.",
+									"es": "Eso es agosto tal como fue, con los fallos al 4%."
+								}
+							}
+						]
+					},
+					{
+						"id": "lost",
+						"label": {
+							"en": "March: contribution lost while 400 cans were soldered again ($)",
+							"es": "Marzo: margen de contribución perdido mientras se soldaban de nuevo 400 regaderas ($)"
+						},
+						"expect": {
+							"value": 7200
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "400 / 50 = 8 hours. In that time the line would have soldered 800 new cans, each with a contribution of $9: $7,200. That is as much as the parcels in case 1 cost, and there is no line for it in the ledger.",
+							"es": "400 / 50 = 8 horas. En ese tiempo la línea habría soldado 800 regaderas nuevas, con 9 $ de margen cada una: 7.200 $. Es lo mismo que costaron los paquetes del caso 1, y en el libro no hay ninguna línea para ello."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.5,
+								"misconception": "ledger_is_all",
+								"why": {
+									"en": "The ledger shows nothing, true. But customers were waiting, and for 8 hours nothing new was made.",
+									"es": "El libro no muestra nada, es verdad. Pero había clientes esperando, y en 8 horas no se hizo nada nuevo."
+								}
+							},
+							{
+								"near": 16000,
+								"tolerance": 1,
+								"why": {
+									"en": "That is the price. The material for those cans was not used up, so only the contribution is lost.",
+									"es": "Ese es el precio. El material de esas regaderas no se gastó, así que solo se pierde el margen."
+								}
+							},
+							{
+								"near": 3600,
+								"tolerance": 1,
+								"why": {
+									"en": "That is 400 cans. In those 8 hours, 800 new ones could have been made.",
+									"es": "Eso son 400 regaderas. En esas 8 horas se habrían podido hacer 800 nuevas."
+								}
+							}
+						]
+					},
+					{
+						"id": "idle",
+						"label": {
+							"en": "August: contribution lost while 150 cans were soldered again in 3 hours ($)",
+							"es": "Agosto: margen perdido mientras se soldaban de nuevo 150 regaderas en 3 horas ($)"
+						},
+						"expect": {
+							"value": 0
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Nothing. The line had hours to spare, and every order went out. The wages for those hours are already in internal failure.",
+							"es": "Nada. A la línea le sobraban horas y salieron todos los pedidos. Los salarios de esas horas ya están en el fallo interno."
+						},
+						"errors": [
+							{
+								"near": 2700,
+								"tolerance": 1,
+								"why": {
+									"en": "That would be right in March. In August nobody was waiting for a can.",
+									"es": "Eso sería correcto en marzo. En agosto nadie esperaba una regadera."
+								}
+							}
+						]
+					},
+					{
+						"id": "fez",
+						"label": {
+							"en": "Laboratory in Fez: how many % of its quality cost went on failures?",
+							"es": "Laboratorio de Fez: ¿qué % de su coste de la calidad se fue en fallos?"
+						},
+						"expect": {
+							"value": 17
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "(5,754 + 3,514) / 55,343 x 100 ≈ 17, as printed in the study. Is that good? The figure alone does not say. It shows how the money is split, not how much it is.",
+							"es": "(5.754 + 3.514) / 55.343 x 100 ≈ 17, tal como lo publica el estudio. ¿Es bueno? La cifra sola no lo dice. Muestra cómo se reparte el dinero, no cuánto es."
+						},
+						"errors": [
+							{
+								"near": 6,
+								"tolerance": 0.4,
+								"why": {
+									"en": "That is external failure alone.",
+									"es": "Eso es solo el fallo externo."
+								}
+							},
+							{
+								"near": 83,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is prevention and appraisal.",
+									"es": "Eso es la prevención y la evaluación."
+								}
+							},
+							{
+								"near": 9268,
+								"tolerance": 1,
+								"why": {
+									"en": "Those are the dollars. What part of the whole is that?",
+									"es": "Esos son los dólares. ¿Qué parte del total es?"
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Our plant, in $",
+						"es": "Nuestra planta, en $"
+					},
+					"columns": [
+						{
+							"en": "Month",
+							"es": "Mes"
+						},
+						{
+							"en": "Sales",
+							"es": "Ventas"
+						},
+						{
+							"en": "Prevention",
+							"es": "Prevención"
+						},
+						{
+							"en": "Appraisal (checking)",
+							"es": "Evaluación (comprobar)"
+						},
+						{
+							"en": "Internal failure",
+							"es": "Fallo interno"
+						},
+						{
+							"en": "External failure",
+							"es": "Fallo externo"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "March",
+								"es": "Marzo"
+							},
+							400000,
+							4000,
+							8000,
+							12000,
+							8000
+						],
+						[
+							{
+								"en": "August",
+								"es": "Agosto"
+							},
+							200000,
+							4000,
+							8000,
+							5000,
+							3000
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "Published: a clinical laboratory in Fez, six months, in $",
+						"es": "Publicado: un laboratorio clínico de Fez, seis meses, en $"
+					},
+					"columns": [
+						{
+							"en": "Prevention",
+							"es": "Prevención"
+						},
+						{
+							"en": "Appraisal (checking)",
+							"es": "Evaluación (comprobar)"
+						},
+						{
+							"en": "Internal failure",
+							"es": "Fallo interno"
+						},
+						{
+							"en": "External failure",
+							"es": "Fallo externo"
+						}
+					],
+					"rows": [
+						[
+							22821,
+							23254,
+							5754,
+							3514
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "First dearer, then cheaper",
+				"es": "Primero más caro, después más barato"
+			},
+			"brief": {
+				"en": "The sister plant makes buckets. At the start of Q2 it began to spend more on prevention. Now its five quarters are on the table, and everybody reads something else in them. Judge nine sentences by the table alone.",
+				"es": "La planta hermana hace cubos. Al empezar el T2 se puso a gastar más en prevención. Ahora sus cinco trimestres están sobre la mesa y cada cual lee en ellos algo distinto. Juzga nueve frases solo con la tabla."
+			},
+			"sheet": [
+				{
+					"en": "Sales were about the same in every quarter, so you may compare the dollars.",
+					"es": "Las ventas fueron más o menos iguales todos los trimestres, así que puedes comparar los dólares."
+				},
+				{
+					"en": "Two things have changed besides. Since the start of Q2 every bucket has been tested for twice as long. Since the start of Q4 the steel has come from another mill.",
+					"es": "Además han cambiado dos cosas. Desde el principio del T2, cada cubo se prueba el doble de tiempo. Desde el principio del T4, el acero viene de otra acería."
+				},
+				{
+					"en": "Older textbooks draw a curve with a best point: a few faults are left, because getting rid of them would cost more than they do. Newer models put the lowest cost at zero faults or close to it.",
+					"es": "Los manuales antiguos dibujan una curva con un punto óptimo: quedan algunos fallos, porque quitarlos costaría más que ellos. Los modelos más nuevos sitúan el coste más bajo en cero fallos o cerca."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Buckets come back months after they were sold. So what customers found in one quarter was partly made in the one before.",
+				"es": "Los cubos vuelven meses después de venderse. Así que lo que los clientes encuentran en un trimestre se hizo en parte en el anterior."
+			},
+			"task": {
+				"type": "register",
+				"register": "claims",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "All four groups together",
+							"es": "Los cuatro grupos juntos"
+						},
+						"x": {
+							"en": "Quarter",
+							"es": "Trimestre"
+						},
+						"y": {
+							"en": "Quality cost ($1,000)",
+							"es": "Coste de la calidad (miles de $)"
+						},
+						"value": [
+							96,
+							120,
+							102,
+							75,
+							60
+						],
+						"labels": [
+							{
+								"en": "Q1",
+								"es": "T1"
+							},
+							{
+								"en": "Q2",
+								"es": "T2"
+							},
+							{
+								"en": "Q3",
+								"es": "T3"
+							},
+							{
+								"en": "Q4",
+								"es": "T4"
+							},
+							{
+								"en": "Q5",
+								"es": "T5"
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "The sister plant: quality cost in $1,000 a quarter",
+						"es": "La planta hermana: coste de la calidad en miles de $ por trimestre"
+					},
+					"columns": [
+						{
+							"en": "Quarter",
+							"es": "Trimestre"
+						},
+						{
+							"en": "Prevention",
+							"es": "Prevención"
+						},
+						{
+							"en": "Appraisal (checking)",
+							"es": "Evaluación (comprobar)"
+						},
+						{
+							"en": "Internal failure",
+							"es": "Fallo interno"
+						},
+						{
+							"en": "External failure",
+							"es": "Fallo externo"
+						},
+						{
+							"en": "Faulty of 100, found in the plant",
+							"es": "Defectuosos de cada 100, hallados en la planta"
+						},
+						{
+							"en": "Faulty of 100, found by customers",
+							"es": "Defectuosos de cada 100, hallados por clientes"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Q1, before",
+								"es": "T1, antes"
+							},
+							9,
+							24,
+							36,
+							27,
+							3.0,
+							1.0
+						],
+						[
+							{
+								"en": "Q2",
+								"es": "T2"
+							},
+							24,
+							27,
+							42,
+							27,
+							3.6,
+							0.9
+						],
+						[
+							{
+								"en": "Q3",
+								"es": "T3"
+							},
+							21,
+							27,
+							30,
+							24,
+							2.3,
+							0.8
+						],
+						[
+							{
+								"en": "Q4",
+								"es": "T4"
+							},
+							15,
+							24,
+							21,
+							15,
+							1.5,
+							0.5
+						],
+						[
+							{
+								"en": "Q5",
+								"es": "T5"
+							},
+							15,
+							21,
+							15,
+							9,
+							1.0,
+							0.3
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "A plan that earns its keep",
+				"es": "Un plan que se paga solo"
+			},
+			"brief": {
+				"en": "Next year you may spend $35,000 in January and $12,000 in July on fewer faults. Eight proposals are on the table. Work out when each one has earned its money back. Then choose. Several plans work.",
+				"es": "El año que viene puedes gastar 35.000 $ en enero y 12.000 $ en julio para tener menos fallos. Hay ocho propuestas sobre la mesa. Calcula cuándo ha recuperado cada una su dinero. Después elige. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Months until the money is back = cost / saving a month. If nothing is saved in the end, write 0. One decimal is enough.",
+					"es": "Meses hasta recuperar el dinero = coste / ahorro al mes. Si al final no se ahorra nada, escribe 0. Basta con un decimal."
+				},
+				{
+					"en": "What begins in January saves for 12 months by the end of the year, what begins in July for 6.",
+					"es": "Lo que empieza en enero ahorra 12 meses hasta fin de año; lo que empieza en julio, 6."
+				},
+				{
+					"en": "The frame and the soldering practice deal with the same leaks. If you do both, the second one saves next to nothing.",
+					"es": "El soporte y la práctica de soldadura atacan las mismas fugas. Si haces las dos cosas, la segunda no ahorra casi nada."
+				},
+				{
+					"en": "Today customers’ claims cost about $8,000 a month.",
+					"es": "Hoy, las reclamaciones de clientes cuestan unos 8.000 $ al mes."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The savings are estimates from the people who made the proposals. Whoever wants something likes to count it high.",
+				"es": "Los ahorros son estimaciones de quienes hicieron las propuestas. Quien quiere algo suele calcularlo por lo alto."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "safe",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"rim": {
+								"jan": 1,
+								"jul": 0,
+								"no": 0
+							},
+							"jig": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"course": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"parts": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"box": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"dents": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"test": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"poster": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "The sharp rim is dealt with in January.",
+							"es": "El borde cortante se resuelve en enero."
+						},
+						"why": {
+							"en": "It pays back slowest. Is that the question when customers cut themselves?",
+							"es": "Es lo que más tarda en pagarse. ¿Es esa la pregunta cuando los clientes se cortan?"
+						}
+					},
+					{
+						"id": "once",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"rim": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"jig": {
+								"jan": 1,
+								"jul": 1,
+								"no": 0
+							},
+							"course": {
+								"jan": 1,
+								"jul": 1,
+								"no": 0
+							},
+							"parts": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"box": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"dents": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"test": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"poster": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							}
+						},
+						"max": 1,
+						"text": {
+							"en": "The leaking seams are paid for only once.",
+							"es": "Las soldaduras que pierden se pagan una sola vez."
+						},
+						"why": {
+							"en": "Frame and course deal with the same leaks. What is left to save for the second one?",
+							"es": "El soporte y la práctica atacan las mismas fugas. ¿Qué le queda por ahorrar a la segunda?"
+						}
+					},
+					{
+						"id": "idle",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"rim": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"jig": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"course": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"parts": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"box": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"dents": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"test": {
+								"jan": 1,
+								"jul": 1,
+								"no": 0
+							},
+							"poster": {
+								"jan": 1,
+								"jul": 1,
+								"no": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nothing is begun that never earns its money back.",
+							"es": "No se empieza nada que nunca devuelva su dinero."
+						},
+						"why": {
+							"en": "Where have you written 0 in the first column?",
+							"es": "¿Dónde has escrito 0 en la primera columna?"
+						}
+					},
+					{
+						"id": "jan",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"rim": {
+								"jan": 6000,
+								"jul": 0,
+								"no": 0
+							},
+							"jig": {
+								"jan": 24000,
+								"jul": 0,
+								"no": 0
+							},
+							"course": {
+								"jan": 5000,
+								"jul": 0,
+								"no": 0
+							},
+							"parts": {
+								"jan": 4500,
+								"jul": 0,
+								"no": 0
+							},
+							"box": {
+								"jan": 7000,
+								"jul": 0,
+								"no": 0
+							},
+							"dents": {
+								"jan": 3000,
+								"jul": 0,
+								"no": 0
+							},
+							"test": {
+								"jan": 2000,
+								"jul": 0,
+								"no": 0
+							},
+							"poster": {
+								"jan": 5000,
+								"jul": 0,
+								"no": 0
+							}
+						},
+						"max": 35000,
+						"show": true,
+						"text": {
+							"en": "January costs $35,000 at most.",
+							"es": "Enero cuesta 35.000 $ como mucho."
+						},
+						"why": {
+							"en": "What can wait until July without anybody getting hurt?",
+							"es": "¿Qué puede esperar a julio sin que nadie se haga daño?"
+						}
+					},
+					{
+						"id": "jul",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"rim": {
+								"jan": 0,
+								"jul": 6000,
+								"no": 0
+							},
+							"jig": {
+								"jan": 0,
+								"jul": 24000,
+								"no": 0
+							},
+							"course": {
+								"jan": 0,
+								"jul": 5000,
+								"no": 0
+							},
+							"parts": {
+								"jan": 0,
+								"jul": 4500,
+								"no": 0
+							},
+							"box": {
+								"jan": 0,
+								"jul": 7000,
+								"no": 0
+							},
+							"dents": {
+								"jan": 0,
+								"jul": 3000,
+								"no": 0
+							},
+							"test": {
+								"jan": 0,
+								"jul": 2000,
+								"no": 0
+							},
+							"poster": {
+								"jan": 0,
+								"jul": 5000,
+								"no": 0
+							}
+						},
+						"max": 12000,
+						"show": true,
+						"text": {
+							"en": "July costs $12,000 at most.",
+							"es": "Julio cuesta 12.000 $ como mucho."
+						},
+						"why": {
+							"en": "What earns more if it begins in January?",
+							"es": "¿Qué rinde más si empieza en enero?"
+						}
+					},
+					{
+						"id": "cust",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"rim": {
+								"jan": 400,
+								"jul": 400,
+								"no": 0
+							},
+							"jig": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"course": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							},
+							"parts": {
+								"jan": 1200,
+								"jul": 1200,
+								"no": 0
+							},
+							"box": {
+								"jan": 1400,
+								"jul": 1400,
+								"no": 0
+							},
+							"dents": {
+								"jan": 500,
+								"jul": 500,
+								"no": 0
+							},
+							"test": {
+								"jan": 600,
+								"jul": 600,
+								"no": 0
+							},
+							"poster": {
+								"jan": 0,
+								"jul": 0,
+								"no": 0
+							}
+						},
+						"min": 3000,
+						"show": true,
+						"text": {
+							"en": "From December on, customers’ claims cost at least $3,000 a month less.",
+							"es": "Desde diciembre, las reclamaciones de clientes cuestan al menos 3.000 $ al mes menos."
+						},
+						"why": {
+							"en": "The leaks are caught in the plant today. Which faults do customers get to see: sharp rims ($400), loose handles ($1,200), missing parts ($1,400), dents ($500)?",
+							"es": "Las fugas se detectan hoy en la planta. ¿Qué fallos ven los clientes: bordes cortantes (400 $), asas sueltas (1.200 $), piezas que faltan (1.400 $), golpes (500 $)?"
+						}
+					},
+					{
+						"id": "net",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"rim": {
+								"jan": -1200,
+								"jul": -3600,
+								"no": 0
+							},
+							"jig": {
+								"jan": 48000,
+								"jul": 12000,
+								"no": 0
+							},
+							"course": {
+								"jan": 19000,
+								"jul": 7000,
+								"no": 0
+							},
+							"parts": {
+								"jan": 13500,
+								"jul": 4500,
+								"no": 0
+							},
+							"box": {
+								"jan": 9800,
+								"jul": 1400,
+								"no": 0
+							},
+							"dents": {
+								"jan": 3000,
+								"jul": 0,
+								"no": 0
+							},
+							"test": {
+								"jan": -8000,
+								"jul": -5000,
+								"no": 0
+							},
+							"poster": {
+								"jan": -5000,
+								"jul": -5000,
+								"no": 0
+							}
+						},
+						"min": 40000,
+						"show": true,
+						"text": {
+							"en": "By the end of December the plan has earned at least $40,000 more than it cost.",
+							"es": "A finales de diciembre, el plan ha dado al menos 40.000 $ más de lo que costó."
+						},
+						"why": {
+							"en": "What begins in January saves for 12 months, what begins in July for 6.",
+							"es": "Lo que empieza en enero ahorra 12 meses; lo que empieza en julio, 6."
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 12,
+						"text": {
+							"en": "Every line says who sees to it and which figure must fall, or why not.",
+							"es": "Cada línea dice quién se encarga y qué cifra debe bajar, o por qué no."
+						},
+						"why": {
+							"en": "How will you know in July whether it works?",
+							"es": "¿Cómo sabrás en julio si funciona?"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Finance wants to cut the leak test",
+				"es": "Finanzas quiere recortar la prueba de fugas"
+			},
+			"brief": {
+				"en": "The frame against leaking seams has been ordered, but it is not there yet. The finance manager puts a finger on one line: “Leak test, $7,200 a month. Test one can in ten, and we save $6,000. From January.” What do you propose?",
+				"es": "El soporte contra las fugas está pedido, pero aún no ha llegado. Desde finanzas señalan una línea: «Prueba de fugas, 7.200 $ al mes. Si probamos una de cada diez, ahorramos 6.000 $. Desde enero». ¿Qué propones?"
+			},
+			"sheet": [
+				{
+					"en": "In a usual month 20,000 cans are made, and 2 of 100 leak: 400. The test finds them. If only one can in ten is tested, 360 of them go out.",
+					"es": "En un mes normal se hacen 20.000 regaderas, y 2 de cada 100 pierden agua: 400. La prueba las encuentra. Si solo se prueba una de cada diez, salen 360."
+				},
+				{
+					"en": "A leaking can costs $20 if it is found in the plant and $45 if the customer finds it: new can, two parcels, letters.",
+					"es": "Una regadera que pierde agua cuesta 20 $ si se encuentra en la planta y 45 $ si la encuentra el cliente: regadera nueva, dos envíos, cartas."
+				},
+				{
+					"en": "The first complaints arrive about three months after a can has left the plant.",
+					"es": "Las primeras quejas llegan unos tres meses después de que la regadera salga de la planta."
+				},
+				{
+					"en": "With the frame, 0.5 of 100 cans should leak instead of 2. In the sister plant that took two quarters.",
+					"es": "Con el soporte deberían perder agua 0,5 de cada 100 regaderas en vez de 2. En la planta hermana eso tardó dos trimestres."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 0.5 is a promise from the maker of the frame. And the $45 leave out the customers who never write and never buy again.",
+				"es": "El 0,5 es una promesa de quien fabrica el soporte. Y los 45 $ no incluyen a los clientes que nunca escriben y nunca vuelven a comprar."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "cut",
+						"level": 0,
+						"label": {
+							"en": "Test one can in ten from January. The test does not make a single can, and $6,000 a month are certain",
+							"es": "Probar una de cada diez regaderas desde enero. La prueba no hace ni una sola regadera, y 6.000 $ al mes son seguros"
+						},
+						"why": {
+							"en": "The $6,000 are certain, and so are 360 leaking cans a month at the customers’. Each one costs $25 more there than in the plant: $9,000 a month. The bill comes three months later, under another heading.",
+							"es": "Los 6.000 $ son seguros, y también lo son 360 regaderas al mes que pierden agua en casa del cliente. Allí cada una cuesta 25 $ más que en la planta: 9.000 $ al mes. La factura llega tres meses después, en otro apartado."
+						}
+					},
+					{
+						"id": "trial",
+						"level": 0,
+						"label": {
+							"en": "Test one in ten for three months as a trial. If the quality cost has gone up by then, go back to testing every can",
+							"es": "Probar una de cada diez durante tres meses, como ensayo. Si para entonces ha subido el coste de la calidad, volver a probarlas todas"
+						},
+						"why": {
+							"en": "It sounds careful, but the trial is over before the first complaint arrives. The ledger will show $13,200 a month less, so everybody will say yes. By then 1,080 leaking cans are out, and they will cost $48,600.",
+							"es": "Suena prudente, pero el ensayo termina antes de que llegue la primera queja. El libro mostrará 13.200 $ al mes menos, y todo el mundo dirá que sí. Para entonces habrá 1.080 regaderas defectuosas fuera, que costarán 48.600 $."
+						}
+					},
+					{
+						"id": "first",
+						"level": 2,
+						"label": {
+							"en": "Test every can until fewer than 1 in 100 has leaked for three months. Then test one in ten, and go back if leaks rise",
+							"es": "Probarlas todas hasta que durante tres meses pierda menos de 1 de cada 100. Después, una de cada diez, y volver atrás si suben las fugas"
+						},
+						"why": {
+							"en": "Finance gets its saving, only in the right order. With 0.5 leaking cans of 100, testing one in ten costs $2,250 a month outside and saves $6,000. The limit is about 1.3 of 100, so 1 leaves some room. And the tenth can still tells you if something slips.",
+							"es": "Finanzas tendrá su ahorro, solo que en el orden correcto. Con 0,5 regaderas con fugas de cada 100, probar una de cada diez cuesta 2.250 $ al mes fuera y ahorra 6.000 $. El límite está en 1,3 de cada 100, más o menos, así que 1 deja margen. Y esa décima regadera te avisa si algo empeora."
+						}
+					},
+					{
+						"id": "keep",
+						"level": 1,
+						"label": {
+							"en": "Go on testing every can for good. Whoever saves on checking always pays for it in the end",
+							"es": "Seguir probando todas las regaderas para siempre. Quien ahorra en comprobar siempre acaba pagándolo"
+						},
+						"why": {
+							"en": "Today that is right. But once the frame has done its work, you would spend $6,000 a month to avoid a loss of $2,250. And “always” is no answer to a question about figures.",
+							"es": "Hoy es lo correcto. Pero cuando el soporte haya hecho su trabajo, gastarías 6.000 $ al mes para evitar una pérdida de 2.250 $. Y «siempre» no es respuesta a una pregunta sobre cifras."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the restaurant kitchen",
+			"es": "Caso nuevo: la cocina del restaurante"
+		},
+		"brief": {
+			"en": "A small restaurant wants to know what its mistakes cost. The chef has collected eight notes in November. Sort them and work out each one. Work on your own.",
+			"es": "Un restaurante pequeño quiere saber cuánto le cuestan sus errores. En noviembre, la persona al frente de la cocina ha reunido ocho notas. Clasifícalas y calcula cada una. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "An hour of work costs $18, whoever does it.",
+				"es": "Una hora de trabajo cuesta 18 $, la haga quien la haga."
+			},
+			{
+				"en": "Internal means: noticed before the plate leaves the kitchen. External means: noticed by the guest.",
+				"es": "Interno significa que se nota antes de que el plato salga de la cocina. Externo, que lo nota el cliente."
+			},
+			{
+				"en": "If guests do not come because of a mistake, it costs what they would have paid, less the food and drink they would have had.",
+				"es": "Si por un error no viene gente, cuesta lo que habría pagado menos la comida y la bebida que habría tomado."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The chef only wrote down what was noticed. How many guests ate a cold soup and said nothing, nobody knows.",
+			"es": "Solo se anotó lo que se notó. Nadie sabe cuánta gente se tomó una sopa fría sin decir nada."
+		},
+		"task": {
+			"type": "register",
+			"register": "kitchen"
+		}
+	},
+	"registers": {
+		"ledger": {
+			"id": "ledger",
+			"title": {
+				"en": "Ten lines from the ledger for March",
+				"es": "Diez líneas del libro de marzo"
+			},
+			"columns": [
+				{
+					"id": "still",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "If not one can had been faulty in March, would this line be there?",
+						"es": "Si en marzo no hubiera fallado ni una regadera, ¿estaría esta línea?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes, it would",
+								"es": "Sí, estaría"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No, it would be gone",
+								"es": "No, no estaría"
+							}
+						}
+					]
+				},
+				{
+					"id": "group",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "Which group?",
+						"es": "¿Qué grupo?"
+					},
+					"choices": [
+						{
+							"id": "prev",
+							"label": {
+								"en": "Prevention",
+								"es": "Prevención"
+							}
+						},
+						{
+							"id": "appr",
+							"label": {
+								"en": "Appraisal (checking)",
+								"es": "Evaluación (comprobar)"
+							}
+						},
+						{
+							"id": "int",
+							"label": {
+								"en": "Internal failure",
+								"es": "Fallo interno"
+							}
+						},
+						{
+							"id": "ext",
+							"label": {
+								"en": "External failure",
+								"es": "Fallo externo"
+							}
+						},
+						{
+							"id": "not",
+							"label": {
+								"en": "Not a quality cost",
+								"es": "No es un coste de la calidad"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "train",
+					"label": {
+						"en": "Wages: four new people learn to solder before they start, as every March, $2,600",
+						"es": "Salarios: cuatro personas nuevas aprenden a soldar antes de empezar, como cada marzo, 2.600 $"
+					}
+				},
+				{
+					"id": "supplier",
+					"label": {
+						"en": "Travel: visit to a new steel mill before the first order, $1,400",
+						"es": "Viajes: visita a una acería nueva antes del primer pedido, 1.400 $"
+					}
+				},
+				{
+					"id": "test",
+					"label": {
+						"en": "Wages: leak test, every can is filled with water once, $7,200",
+						"es": "Salarios: prueba de fugas, cada regadera se llena de agua una vez, 7.200 $"
+					}
+				},
+				{
+					"id": "gauge",
+					"label": {
+						"en": "Services: yearly check of the measuring tools, $800",
+						"es": "Servicios: revisión anual de los instrumentos de medida, 800 $"
+					}
+				},
+				{
+					"id": "redo",
+					"label": {
+						"en": "Wages and material: 400 leaking seams soldered again, 125 cans thrown away, $8,900",
+						"es": "Salarios y material: 400 soldaduras que perdían, hechas de nuevo, y 125 regaderas a la basura, 8.900 $"
+					}
+				},
+				{
+					"id": "retest",
+					"label": {
+						"en": "Wages: second leak test for the 400 cans soldered again, $1,100",
+						"es": "Salarios: segunda prueba de fugas para las 400 regaderas soldadas de nuevo, 1.100 $"
+					}
+				},
+				{
+					"id": "extra",
+					"label": {
+						"en": "Wages: Saturday work, because 300 cans with crooked spouts had to be made again, $2,000",
+						"es": "Salarios: trabajo en sábado, porque hubo que repetir 300 regaderas con el pitorro torcido, 2.000 $"
+					}
+				},
+				{
+					"id": "parcels",
+					"label": {
+						"en": "Freight: 160 new cans sent to customers whose can was faulty, $7,200",
+						"es": "Transporte: 160 regaderas nuevas para clientes que recibieron una defectuosa, 7.200 $"
+					}
+				},
+				{
+					"id": "returned",
+					"label": {
+						"en": "Wages: 45 cans that customers sent back are repaired in our workshop, $800",
+						"es": "Salarios: 45 regaderas devueltas por clientes se reparan en nuestro taller, 800 $"
+					}
+				},
+				{
+					"id": "fair",
+					"label": {
+						"en": "Advertising: stand at the garden fair, $3,000",
+						"es": "Publicidad: puesto en la feria de jardinería, 3.000 $"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"train.still": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "It is planned and comes before the first can.",
+							"es": "Está planificado y llega antes de la primera regadera."
+						}
+					},
+					"train.group": {
+						"accept": [
+							"prev"
+						],
+						"why": {
+							"en": "Its purpose is that the fault never arises.",
+							"es": "Sirve para que el fallo no llegue a existir."
+						},
+						"errors": {
+							"int": {
+								"en": "Which faulty can made it necessary? None: it was in the plan.",
+								"es": "¿Qué regadera defectuosa lo hizo necesario? Ninguna: estaba en el plan.",
+								"misconception": "training_is_failure"
+							},
+							"not": {
+								"en": "Wages, yes. But for what? To solder properly from the first day.",
+								"es": "Salarios, sí. Pero ¿para qué? Para soldar bien desde el primer día."
+							}
+						}
+					},
+					"supplier.still": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "It takes place before any steel is bought.",
+							"es": "Se hace antes de comprar nada de acero."
+						}
+					},
+					"supplier.group": {
+						"accept": [
+							"prev"
+						],
+						"why": {
+							"en": "Whoever chooses the supplier with care keeps bad steel out.",
+							"es": "Quien elige con cuidado al proveedor deja fuera el acero malo."
+						}
+					},
+					"test.still": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "You only know that a can is tight once you have tested it.",
+							"es": "Solo sabes que una regadera no pierde agua después de probarla."
+						}
+					},
+					"test.group": {
+						"accept": [
+							"appr"
+						],
+						"why": {
+							"en": "It looks for faults that are already there.",
+							"es": "Busca fallos que ya existen."
+						},
+						"errors": {
+							"prev": {
+								"en": "Does the water close a leaking seam? It only shows it.",
+								"es": "¿Cierra el agua una soldadura que pierde? Solo la descubre.",
+								"misconception": "checking_is_prevention"
+							}
+						}
+					},
+					"gauge.still": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The date is on the calendar, whatever the cans are like.",
+							"es": "La fecha está en el calendario, estén como estén las regaderas."
+						}
+					},
+					"gauge.group": {
+						"accept": [
+							"appr"
+						],
+						"why": {
+							"en": "It belongs to measuring: without it, the check is worth nothing.",
+							"es": "Forma parte de medir: sin ella, la comprobación no vale nada."
+						}
+					},
+					"redo.still": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Without a fault, there is nothing to do again.",
+							"es": "Sin fallos no hay nada que repetir."
+						}
+					},
+					"redo.group": {
+						"accept": [
+							"int"
+						],
+						"why": {
+							"en": "The faults were found before the cans left the plant.",
+							"es": "Los fallos se encontraron antes de que las regaderas salieran de la planta."
+						}
+					},
+					"retest.still": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It is there only because the first test found a leak.",
+							"es": "Solo existe porque la primera prueba encontró una fuga."
+						}
+					},
+					"retest.group": {
+						"accept": [
+							"int"
+						],
+						"why": {
+							"en": "The same basin and the same person as in the first test. But this test was made necessary by a fault.",
+							"es": "La misma pila y la misma persona que en la primera prueba. Pero esta la ha hecho necesaria un fallo."
+						},
+						"errors": {
+							"appr": {
+								"en": "Look at the reason, not at the basin. Why is this can being tested a second time?",
+								"es": "Mira el motivo, no la pila. ¿Por qué se prueba esta regadera por segunda vez?",
+								"misconception": "every_test_is_checking"
+							}
+						}
+					},
+					"extra.still": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Straight spouts, free Saturday.",
+							"es": "Con los pitorros rectos, el sábado habría sido libre."
+						}
+					},
+					"extra.group": {
+						"accept": [
+							"int"
+						],
+						"why": {
+							"en": "The spouts were noticed in the plant. The Saturday belongs to them.",
+							"es": "Los pitorros se vieron en la planta. El sábado es cosa suya."
+						},
+						"errors": {
+							"not": {
+								"en": "The account says wages. What was the work for?",
+								"es": "La cuenta dice salarios. ¿Para qué fue el trabajo?",
+								"misconception": "account_says_it"
+							}
+						}
+					},
+					"parcels.still": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Nobody sends a second can if the first one is good.",
+							"es": "Nadie envía una segunda regadera si la primera está bien."
+						}
+					},
+					"parcels.group": {
+						"accept": [
+							"ext"
+						],
+						"why": {
+							"en": "The customer had the fault in their hands.",
+							"es": "El cliente tuvo el fallo en sus manos."
+						},
+						"errors": {
+							"not": {
+								"en": "The account says freight. Why did the parcel have to go out?",
+								"es": "La cuenta dice transporte. ¿Por qué hubo que enviar el paquete?",
+								"misconception": "account_says_it"
+							}
+						}
+					},
+					"returned.still": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "No fault, no return.",
+							"es": "Sin fallo no hay devolución."
+						}
+					},
+					"returned.group": {
+						"accept": [
+							"ext"
+						],
+						"why": {
+							"en": "What counts is who noticed the fault, not who mends it.",
+							"es": "Cuenta quién notó el fallo, no quién lo repara."
+						},
+						"errors": {
+							"int": {
+								"en": "It is mended in the plant, yes. But where was the can when somebody noticed?",
+								"es": "Se repara en la planta, sí. Pero ¿dónde estaba la regadera cuando alguien lo notó?",
+								"misconception": "mended_here_is_internal"
+							}
+						}
+					},
+					"fair.still": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The fair takes place with or without leaks.",
+							"es": "La feria se celebra con fugas o sin ellas."
+						}
+					},
+					"fair.group": {
+						"accept": [
+							"not"
+						],
+						"why": {
+							"en": "It has to do with selling, not with faults.",
+							"es": "Tiene que ver con vender, no con los fallos."
+						}
+					}
+				}
+			}
+		},
+		"claims": {
+			"id": "claims",
+			"title": {
+				"en": "Nine sentences from the meeting",
+				"es": "Nueve frases de la reunión"
+			},
+			"columns": [
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"width": 250,
+					"label": {
+						"en": "What does the table say to it?",
+						"es": "¿Qué dice la tabla?"
+					},
+					"choices": [
+						{
+							"id": "shows",
+							"label": {
+								"en": "The table shows it",
+								"es": "La tabla lo muestra"
+							}
+						},
+						{
+							"id": "against",
+							"label": {
+								"en": "The table speaks against it",
+								"es": "La tabla lo contradice"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "The table cannot tell",
+								"es": "La tabla no lo puede decir"
+							}
+						}
+					]
+				},
+				{
+					"id": "basis",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "What decides it?",
+						"es": "¿Qué lo decide?"
+					},
+					"choices": [
+						{
+							"id": "total",
+							"label": {
+								"en": "The total of all four groups",
+								"es": "El total de los cuatro grupos"
+							}
+						},
+						{
+							"id": "groups",
+							"label": {
+								"en": "One group against another",
+								"es": "Un grupo frente a otro"
+							}
+						},
+						{
+							"id": "other",
+							"label": {
+								"en": "Something else changed, too",
+								"es": "También cambió otra cosa"
+							}
+						},
+						{
+							"id": "never",
+							"label": {
+								"en": "The plant has never been there",
+								"es": "La planta nunca ha llegado ahí"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "dear",
+					"label": {
+						"en": "“No quarter was as dear as the one in which we began.”",
+						"es": "«Ningún trimestre fue tan caro como el primero del programa»."
+					}
+				},
+				{
+					"id": "proof",
+					"label": {
+						"en": "“The second quarter proves it: prevention only makes us dearer.”",
+						"es": "«El segundo trimestre lo demuestra: la prevención solo nos sale más cara»."
+					}
+				},
+				{
+					"id": "found",
+					"label": {
+						"en": "“In Q2 more faults were found in the plant, so the work had got worse.”",
+						"es": "«En el T2 se encontraron más fallos en la planta, así que se trabajaba peor»."
+					}
+				},
+				{
+					"id": "check",
+					"label": {
+						"en": "“Fewer faults: we pay for that with more and more checking.”",
+						"es": "«Menos fallos, sí, pero a base de comprobar cada vez más»."
+					}
+				},
+				{
+					"id": "best",
+					"label": {
+						"en": "“2 faulty buckets of 100 are the best we can do. Below that, quality gets dearer.”",
+						"es": "«2 cubos defectuosos de cada 100 es lo mejor que podemos lograr. Por debajo de eso, la calidad sale más cara»."
+					}
+				},
+				{
+					"id": "zero",
+					"label": {
+						"en": "“So the last step, down to 0 faulty buckets, will pay for itself as well.”",
+						"es": "«Entonces el último paso, hasta 0 cubos defectuosos, también se pagará solo»."
+					}
+				},
+				{
+					"id": "steel",
+					"label": {
+						"en": "“From Q3 to Q4 the faults fell. That was the training and nothing else.”",
+						"es": "«Del T3 al T4 bajaron los fallos. Fue la formación y nada más»."
+					}
+				},
+				{
+					"id": "back",
+					"label": {
+						"en": "“Q2 to Q5 together cost less than four quarters like Q1.”",
+						"es": "«Del T2 al T5 se gastó en total menos que en cuatro trimestres como el T1»."
+					}
+				},
+				{
+					"id": "shift",
+					"label": {
+						"en": "“At first about two of three dollars went on failures, in the end two of five.”",
+						"es": "«Al principio, unos dos de cada tres dólares se iban en fallos; al final, dos de cada cinco»."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"dear.verdict": {
+						"accept": [
+							"shows"
+						],
+						"why": {
+							"en": "120,000 in Q2. Training and new tools are paid at once, while the faults go away little by little.",
+							"es": "120.000 en el T2. La formación y las herramientas se pagan enseguida; los fallos se van poco a poco."
+						}
+					},
+					"dear.basis": {
+						"accept": [
+							"total"
+						],
+						"why": {
+							"en": "120,000 in Q2. Training and new tools are paid at once, while the faults go away little by little.",
+							"es": "120.000 en el T2. La formación y las herramientas se pagan enseguida; los fallos se van poco a poco."
+						}
+					},
+					"proof.verdict": {
+						"accept": [
+							"against"
+						],
+						"why": {
+							"en": "From Q4 on the total is below that of Q1. Whoever had stopped after Q2 would have paid and got nothing for it.",
+							"es": "Desde el T4, el total queda por debajo del T1. Quien hubiera parado tras el T2 habría pagado para nada."
+						},
+						"errors": {
+							"shows": {
+								"en": "Read on down the table. Where is the total in Q4 and Q5?",
+								"es": "Sigue leyendo las filas de abajo. ¿Dónde está el total en el T4 y el T5?",
+								"misconception": "dearer_so_wrong"
+							}
+						}
+					},
+					"proof.basis": {
+						"accept": [
+							"total"
+						],
+						"why": {
+							"en": "From Q4 on the total is below that of Q1. Whoever had stopped after Q2 would have paid and got nothing for it.",
+							"es": "Desde el T4, el total queda por debajo del T1. Quien hubiera parado tras el T2 habría pagado para nada."
+						}
+					},
+					"found.verdict": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "Since Q2 every bucket has been tested for twice as long. More faults found may mean more faults, or better eyes.",
+							"es": "Desde el T2 cada cubo se prueba el doble de tiempo. Encontrar más fallos puede significar más fallos o mejores ojos."
+						},
+						"errors": {
+							"shows": {
+								"en": "Were there more faults, or were more of them found? See the note on the test.",
+								"es": "¿Había más fallos o se encontraron más? Mira la nota sobre la prueba.",
+								"misconception": "found_more_is_worse"
+							}
+						}
+					},
+					"found.basis": {
+						"accept": [
+							"other"
+						],
+						"why": {
+							"en": "Since Q2 every bucket has been tested for twice as long. More faults found may mean more faults, or better eyes.",
+							"es": "Desde el T2 cada cubo se prueba el doble de tiempo. Encontrar más fallos puede significar más fallos o mejores ojos."
+						}
+					},
+					"check.verdict": {
+						"accept": [
+							"against"
+						],
+						"why": {
+							"en": "Appraisal went from 24,000 to 21,000, while failures fell from 63,000 to 24,000. In a study of 49 manufacturing units, too, most of them cut their failure costs without spending more on prevention and appraisal.",
+							"es": "La evaluación pasó de 24.000 a 21.000, mientras los fallos bajaron de 63.000 a 24.000. También en un estudio de 49 unidades de fabricación, la mayoría redujo el coste de los fallos sin gastar más en prevenir y evaluar."
+						}
+					},
+					"check.basis": {
+						"accept": [
+							"groups"
+						],
+						"why": {
+							"en": "Appraisal went from 24,000 to 21,000, while failures fell from 63,000 to 24,000. In a study of 49 manufacturing units, too, most of them cut their failure costs without spending more on prevention and appraisal.",
+							"es": "La evaluación pasó de 24.000 a 21.000, mientras los fallos bajaron de 63.000 a 24.000. También en un estudio de 49 unidades de fabricación, la mayoría redujo el coste de los fallos sin gastar más en prevenir y evaluar."
+						}
+					},
+					"best.verdict": {
+						"accept": [
+							"against"
+						],
+						"why": {
+							"en": "2.0 of 100 came with a total of 75,000, and 1.3 of 100 with 60,000. If there is a best point, this plant has not reached it.",
+							"es": "Con 2,0 de cada 100 el total fue de 75.000, y con 1,3, de 60.000. Si hay un punto óptimo, esta planta aún no ha llegado."
+						},
+						"errors": {
+							"shows": {
+								"en": "That is the old curve from the textbook. What does this table say for 2.0 and for 1.3?",
+								"es": "Esa es la curva antigua de los manuales. ¿Qué dice esta tabla para 2,0 y para 1,3?",
+								"misconception": "some_faults_are_best"
+							}
+						}
+					},
+					"best.basis": {
+						"accept": [
+							"total"
+						],
+						"why": {
+							"en": "2.0 of 100 came with a total of 75,000, and 1.3 of 100 with 60,000. If there is a best point, this plant has not reached it.",
+							"es": "Con 2,0 de cada 100 el total fue de 75.000, y con 1,3, de 60.000. Si hay un punto óptimo, esta planta aún no ha llegado."
+						}
+					},
+					"zero.verdict": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "It may. But 1.3 is as far as the table goes, and the last faults are often the hardest ones to get at. Work it out before you promise it.",
+							"es": "Puede ser. Pero la tabla solo llega a 1,3, y los últimos fallos suelen ser los más difíciles. Calcúlalo antes de prometerlo."
+						},
+						"errors": {
+							"shows": {
+								"en": "Which row shows 0 faulty buckets?",
+								"es": "¿Qué fila muestra 0 cubos defectuosos?",
+								"misconception": "zero_must_pay"
+							}
+						}
+					},
+					"zero.basis": {
+						"accept": [
+							"never"
+						],
+						"why": {
+							"en": "It may. But 1.3 is as far as the table goes, and the last faults are often the hardest ones to get at. Work it out before you promise it.",
+							"es": "Puede ser. Pero la tabla solo llega a 1,3, y los últimos fallos suelen ser los más difíciles. Calcúlalo antes de prometerlo."
+						}
+					},
+					"steel.verdict": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "In Q4 the steel, too, came from another mill. The training may have done it, or the steel, or both.",
+							"es": "En el T4 también el acero vino de otra acería. Puede haber sido la formación, el acero o las dos cosas."
+						}
+					},
+					"steel.basis": {
+						"accept": [
+							"other"
+						],
+						"why": {
+							"en": "In Q4 the steel, too, came from another mill. The training may have done it, or the steel, or both.",
+							"es": "En el T4 también el acero vino de otra acería. Puede haber sido la formación, el acero o las dos cosas."
+						}
+					},
+					"back.verdict": {
+						"accept": [
+							"shows"
+						],
+						"why": {
+							"en": "120 + 102 + 75 + 60 = 357 thousand, against 4 x 96 = 384. After Q4 it was still 297 against 288: the money was back only in Q5.",
+							"es": "120 + 102 + 75 + 60 = 357 mil, frente a 4 x 96 = 384. Tras el T4 eran todavía 297 frente a 288: el dinero no volvió hasta el T5."
+						}
+					},
+					"back.basis": {
+						"accept": [
+							"total"
+						],
+						"why": {
+							"en": "120 + 102 + 75 + 60 = 357 thousand, against 4 x 96 = 384. After Q4 it was still 297 against 288: the money was back only in Q5.",
+							"es": "120 + 102 + 75 + 60 = 357 mil, frente a 4 x 96 = 384. Tras el T4 eran todavía 297 frente a 288: el dinero no volvió hasta el T5."
+						}
+					},
+					"shift.verdict": {
+						"accept": [
+							"shows"
+						],
+						"why": {
+							"en": "63 of 96, and 24 of 60. The money has moved from failures to prevention and appraisal, and there is less of it.",
+							"es": "63 de 96, y 24 de 60. El dinero ha pasado de los fallos a la prevención y la evaluación, y además es menos."
+						}
+					},
+					"shift.basis": {
+						"accept": [
+							"groups"
+						],
+						"why": {
+							"en": "63 of 96, and 24 of 60. The money has moved from failures to prevention and appraisal, and there is less of it.",
+							"es": "63 de 96, y 24 de 60. El dinero ha pasado de los fallos a la prevención y la evaluación, y además es menos."
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Eight proposals for next year",
+				"es": "Ocho propuestas para el año que viene"
+			},
+			"columns": [
+				{
+					"id": "back",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 170,
+					"label": {
+						"en": "After how many months is the money back? (0 = never)",
+						"es": "¿En cuántos meses vuelve el dinero? (0 = nunca)"
+					}
+				},
+				{
+					"id": "when",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "When?",
+						"es": "¿Cuándo?"
+					},
+					"choices": [
+						{
+							"id": "jan",
+							"label": {
+								"en": "In January",
+								"es": "En enero"
+							}
+						},
+						{
+							"id": "jul",
+							"label": {
+								"en": "In July",
+								"es": "En julio"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not at all",
+								"es": "No se hace"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 340,
+					"label": {
+						"en": "Who sees to it, and which figure must fall? Or: why not?",
+						"es": "¿Quién se encarga y qué cifra debe bajar? O bien: ¿por qué no?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "rim",
+					"label": {
+						"en": "Sharp rim: a tool that folds it over. Customers have cut their fingers on it. $6,000, saves $400 a month",
+						"es": "Borde cortante: una herramienta que lo dobla. Hay clientes que se han cortado los dedos. 6.000 $, ahorra 400 $ al mes"
+					}
+				},
+				{
+					"id": "jig",
+					"label": {
+						"en": "Leaking seams: a frame that holds the parts still while they are soldered. $24,000, saves $6,000 a month",
+						"es": "Soldaduras que pierden: un soporte que sujeta las piezas mientras se sueldan. 24.000 $, ahorra 6.000 $ al mes"
+					}
+				},
+				{
+					"id": "course",
+					"label": {
+						"en": "Leaking seams: three evenings of soldering practice for the whole team. $5,000, saves $2,000 a month",
+						"es": "Soldaduras que pierden: tres tardes de práctica de soldadura para todo el equipo. 5.000 $, ahorra 2.000 $ al mes"
+					}
+				},
+				{
+					"id": "parts",
+					"label": {
+						"en": "Handles that come off: a sample agreed with the supplier, and trials. $4,500, saves $1,500 a month",
+						"es": "Asas que se sueltan: una muestra acordada con el proveedor, y ensayos. 4.500 $, ahorra 1.500 $ al mes"
+					}
+				},
+				{
+					"id": "box",
+					"label": {
+						"en": "Missing parts: trays with one place for each part, so that a gap is seen at packing. $7,000, saves $1,400 a month",
+						"es": "Piezas que faltan: bandejas con un hueco para cada pieza, para verlo al embalar. 7.000 $, ahorra 1.400 $ al mes"
+					}
+				},
+				{
+					"id": "dents",
+					"label": {
+						"en": "Dents from the lorry: a holder in the carton. $3,000, saves $500 a month",
+						"es": "Golpes del camión: una sujeción en la caja. 3.000 $, ahorra 500 $ al mes"
+					}
+				},
+				{
+					"id": "test",
+					"label": {
+						"en": "Second leak test before loading. $2,000. Customers claim $600 a month less, wages go up by $900 and soldering again by $200",
+						"es": "Segunda prueba de fugas antes de cargar. 2.000 $. Los clientes reclaman 600 $ al mes menos, los salarios suben 900 $ y soldar de nuevo, 200 $"
+					}
+				},
+				{
+					"id": "poster",
+					"label": {
+						"en": "Quality week: posters, caps and a prize draw. $5,000. Nobody can say which fault it stops",
+						"es": "Semana de la calidad: carteles, gorras y un sorteo. 5.000 $. Nadie sabe decir qué fallo evita"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"rim.back": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "6,000 / 400 = 15 months: the slowest of all. But a cut finger is not a sum in the ledger.",
+							"es": "6.000 / 400 = 15 meses: la más lenta de todas. Pero un dedo cortado no es una suma en el libro."
+						}
+					},
+					"jig.back": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "24,000 / 6,000 = 4 months. The dearest proposal, and still among the quickest.",
+							"es": "24.000 / 6.000 = 4 meses. La propuesta más cara, y aun así de las más rápidas."
+						}
+					},
+					"course.back": {
+						"accept": [
+							2.5
+						],
+						"why": {
+							"en": "5,000 / 2,000 = 2.5 months, as long as the frame is not there: both deal with the same leaks.",
+							"es": "5.000 / 2.000 = 2,5 meses, mientras no haya soporte: las dos atacan las mismas fugas."
+						}
+					},
+					"parts.back": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "4,500 / 1,500 = 3 months.",
+							"es": "4.500 / 1.500 = 3 meses."
+						}
+					},
+					"box.back": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "7,000 / 1,400 = 5 months.",
+							"es": "7.000 / 1.400 = 5 meses."
+						}
+					},
+					"dents.back": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "3,000 / 500 = 6 months. Begun in July, it just gets its money back by December.",
+							"es": "3.000 / 500 = 6 meses. Si empieza en julio, recupera el dinero justo en diciembre."
+						}
+					},
+					"test.back": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "600 - 900 - 200 = $500 more every month. The leaks are still made. They only come to light earlier.",
+							"es": "600 - 900 - 200 = 500 $ más cada mes. Las fugas se siguen produciendo. Solo salen antes a la luz."
+						},
+						"errors": {
+							"3.3": {
+								"en": "That counts only what the customers no longer claim. Who does the testing, and who solders the cans it finds?",
+								"es": "Eso solo cuenta lo que los clientes dejan de reclamar. ¿Quién hace la prueba y quién suelda las regaderas que encuentra?",
+								"misconception": "checking_saves"
+							}
+						}
+					},
+					"poster.back": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No fault that it stops, no saving that anybody could work out.",
+							"es": "Si no hay un fallo que evite, no hay ahorro que calcular."
+						}
+					}
+				}
+			}
+		},
+		"kitchen": {
+			"id": "kitchen",
+			"title": {
+				"en": "Eight notes from November",
+				"es": "Ocho notas de noviembre"
+			},
+			"columns": [
+				{
+					"id": "group",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "Which group?",
+						"es": "¿Qué grupo?"
+					},
+					"choices": [
+						{
+							"id": "prev",
+							"label": {
+								"en": "Prevention",
+								"es": "Prevención"
+							}
+						},
+						{
+							"id": "appr",
+							"label": {
+								"en": "Appraisal (checking)",
+								"es": "Evaluación (comprobar)"
+							}
+						},
+						{
+							"id": "int",
+							"label": {
+								"en": "Internal failure",
+								"es": "Fallo interno"
+							}
+						},
+						{
+							"id": "ext",
+							"label": {
+								"en": "External failure",
+								"es": "Fallo externo"
+							}
+						},
+						{
+							"id": "not",
+							"label": {
+								"en": "Not a quality cost",
+								"es": "No es un coste de la calidad"
+							}
+						}
+					]
+				},
+				{
+					"id": "cost",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "What did it cost? ($)",
+						"es": "¿Cuánto costó? ($)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "cards",
+					"label": {
+						"en": "Recipe cards with photos, written before the new menu starts: 5 hours",
+						"es": "Fichas de recetas con fotos, hechas antes de estrenar la carta: 5 horas"
+					}
+				},
+				{
+					"id": "taste",
+					"label": {
+						"en": "Every sauce is tasted before opening: 15 minutes on each of 26 evenings",
+						"es": "Antes de abrir se prueban todas las salsas: 15 minutos cada una de las 26 noches"
+					}
+				},
+				{
+					"id": "tray",
+					"label": {
+						"en": "A tray with 24 portions of lasagne burns in the oven and goes in the bin: $2.50 of ingredients each",
+						"es": "Una bandeja con 24 raciones de lasaña se quema en el horno y va a la basura: 2,50 $ de ingredientes cada una"
+					}
+				},
+				{
+					"id": "again",
+					"label": {
+						"en": "The new lasagne is made, and its sauce is tasted once more: 2 hours",
+						"es": "Se hace otra lasaña y se vuelve a probar la salsa: 2 horas"
+					}
+				},
+				{
+					"id": "steaks",
+					"label": {
+						"en": "14 guests send their steak back. The kitchen fries a new one ($8) and gives a dessert for free ($3)",
+						"es": "14 clientes devuelven el filete. La cocina hace otro (8 $) y regala un postre (3 $)"
+					}
+				},
+				{
+					"id": "party",
+					"label": {
+						"en": "After a salty soup a firm cancels its Christmas dinner: 30 guests at $40 each, food and drink would have cost $18 each. The till shows nothing",
+						"es": "Tras una sopa salada, una empresa anula su cena de Navidad: 30 personas a 40 $ cada una; la comida y la bebida habrían costado 18 $ por persona. En la caja no aparece nada"
+					}
+				},
+				{
+					"id": "fridge",
+					"label": {
+						"en": "Fridge temperatures are read and written down: twice a day, 4 minutes each time, 30 days",
+						"es": "Se lee y se anota la temperatura de las neveras: dos veces al día, 4 minutos cada vez, 30 días"
+					}
+				},
+				{
+					"id": "flowers",
+					"label": {
+						"en": "Fresh flowers for the tables: $35 a week, 4 weeks",
+						"es": "Flores frescas para las mesas: 35 $ a la semana, 4 semanas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cards.group": {
+						"accept": [
+							"prev"
+						],
+						"why": {
+							"en": "Everybody cooks it properly from the first evening.",
+							"es": "Así todo el mundo lo cocina bien desde la primera noche."
+						}
+					},
+					"cards.cost": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "5 x 18 = 90.",
+							"es": "5 x 18 = 90."
+						}
+					},
+					"taste.group": {
+						"accept": [
+							"appr"
+						],
+						"why": {
+							"en": "Planned, and done whether or not a sauce is too salty.",
+							"es": "Está planificado y se hace aunque ninguna salsa esté salada."
+						},
+						"errors": {
+							"prev": {
+								"en": "When you taste it, the salt is already in it.",
+								"es": "Cuando la pruebas, la sal ya está dentro.",
+								"misconception": "checking_is_prevention"
+							}
+						}
+					},
+					"taste.cost": {
+						"accept": [
+							117
+						],
+						"why": {
+							"en": "26 x 15 / 60 = 6.5 hours x 18 = 117.",
+							"es": "26 x 15 / 60 = 6,5 horas x 18 = 117."
+						},
+						"errors": {
+							"7020": {
+								"en": "That is minutes times dollars an hour. First turn the minutes into hours.",
+								"es": "Eso es minutos por dólares la hora. Primero pasa los minutos a horas."
+							}
+						}
+					},
+					"tray.group": {
+						"accept": [
+							"int"
+						],
+						"why": {
+							"en": "No guest ever saw it.",
+							"es": "Ningún cliente llegó a verla."
+						}
+					},
+					"tray.cost": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "24 x 2.50 = 60.",
+							"es": "24 x 2,50 = 60."
+						}
+					},
+					"again.group": {
+						"accept": [
+							"int"
+						],
+						"why": {
+							"en": "Cooking again and tasting again: both only because the first tray burnt.",
+							"es": "Cocinar otra vez y probar otra vez: las dos cosas, solo porque se quemó la primera bandeja."
+						},
+						"errors": {
+							"appr": {
+								"en": "Would anybody have tasted it a second time without the burnt tray?",
+								"es": "¿Lo habría probado alguien por segunda vez sin la bandeja quemada?",
+								"misconception": "every_test_is_checking"
+							}
+						}
+					},
+					"again.cost": {
+						"accept": [
+							36
+						],
+						"why": {
+							"en": "2 x 18 = 36.",
+							"es": "2 x 18 = 36."
+						}
+					},
+					"steaks.group": {
+						"accept": [
+							"ext"
+						],
+						"why": {
+							"en": "The guest had it on the plate. That the new one is fried in the kitchen changes nothing.",
+							"es": "El cliente lo tenía en el plato. Que el nuevo se haga en la cocina no cambia nada."
+						},
+						"errors": {
+							"int": {
+								"en": "Who noticed it: the kitchen or the guest?",
+								"es": "¿Quién lo notó: la cocina o el cliente?",
+								"misconception": "mended_here_is_internal"
+							}
+						}
+					},
+					"steaks.cost": {
+						"accept": [
+							154
+						],
+						"why": {
+							"en": "14 x (8 + 3) = 154.",
+							"es": "14 x (8 + 3) = 154."
+						},
+						"errors": {
+							"112": {
+								"en": "And the dessert?",
+								"es": "¿Y el postre?"
+							}
+						}
+					},
+					"party.group": {
+						"accept": [
+							"ext"
+						],
+						"why": {
+							"en": "The customer noticed it, and drew the conclusion.",
+							"es": "Lo notó el cliente, y sacó sus conclusiones."
+						}
+					},
+					"party.cost": {
+						"accept": [
+							660
+						],
+						"why": {
+							"en": "30 x (40 - 18) = 660. The dearest line of the month, and nobody has booked it.",
+							"es": "30 x (40 - 18) = 660. La línea más cara del mes, y nadie la ha anotado."
+						},
+						"errors": {
+							"0": {
+								"en": "The till is empty because the guests did not come. That is just what it cost.",
+								"es": "La caja está vacía porque la gente no vino. Eso es justo lo que costó.",
+								"misconception": "ledger_is_all"
+							},
+							"1200": {
+								"en": "Food and drink for them were never bought. Take off $18 each.",
+								"es": "Su comida y su bebida nunca se compraron. Resta 18 $ por persona."
+							}
+						}
+					},
+					"fridge.group": {
+						"accept": [
+							"appr"
+						],
+						"why": {
+							"en": "It is a planned look, even when the fridge is cold.",
+							"es": "Es una mirada planificada, aunque la nevera esté fría."
+						},
+						"errors": {
+							"prev": {
+								"en": "The thermometer does not cool. It tells you that something is wrong.",
+								"es": "El termómetro no enfría. Te avisa de que algo va mal.",
+								"misconception": "checking_is_prevention"
+							}
+						}
+					},
+					"fridge.cost": {
+						"accept": [
+							72
+						],
+						"why": {
+							"en": "30 x 2 x 4 / 60 = 4 hours x 18 = 72.",
+							"es": "30 x 2 x 4 / 60 = 4 horas x 18 = 72."
+						}
+					},
+					"flowers.group": {
+						"accept": [
+							"not"
+						],
+						"why": {
+							"en": "Nice to look at, but it neither prevents nor finds a fault.",
+							"es": "Son bonitas, pero ni evitan ni encuentran ningún fallo."
+						}
+					},
+					"flowers.cost": {
+						"accept": [
+							140
+						],
+						"why": {
+							"en": "4 x 35 = 140.",
+							"es": "4 x 35 = 140."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "sort",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Sorts by the name of the account or by the kind of work.",
+							"es": "Clasifica por el nombre de la cuenta o por el tipo de trabajo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Keeps checking apart from prevention, and sees that a second test and a returned can are failures.",
+							"es": "Distingue comprobar de prevenir y ve que una segunda prueba y una regadera devuelta son fallos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.test.group",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.retest.group",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.returned.group",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.train.group",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also places every line rightly and can give the reason.",
+							"es": "También coloca bien todas las líneas y sabe dar el motivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "measure",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Compares dollars, or a share, without asking about the volume.",
+							"es": "Compara dólares, o una parte, sin preguntar por el volumen."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out both shares of sales for both months.",
+							"es": "Calcula las dos partes de las ventas en los dos meses."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.mar",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.aug",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.fmar",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.faug",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also separates volume from quality and adds the contribution that the ledger does not show.",
+							"es": "También separa el volumen de la calidad y añade el margen que el libro no muestra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.mar",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.aug",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.fmar",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.faug",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.same",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.lost",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.idle",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.fez",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Judges prevention by the first quarter, or reads into the table what is not there.",
+							"es": "Juzga la prevención por el primer trimestre o lee en la tabla lo que no está."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees the first dear quarter, the later saving, and where the table ends.",
+							"es": "Ve el primer trimestre caro, el ahorro posterior y dónde acaba la tabla."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.proof.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.best.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.zero.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.back.verdict",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also says for every sentence what decides it.",
+							"es": "También dice en cada frase qué es lo que decide."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The plan leaves a danger waiting, or pays for something that brings nothing.",
+							"es": "El plan deja esperando un peligro o paga algo que no aporta nada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The danger comes first, and nothing is paid for twice or in vain.",
+							"es": "El peligro va primero y nada se paga dos veces ni en vano."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.safe",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.once",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.idle",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "It also keeps to both budgets, spares the customers, earns its money back, and every payback is right.",
+							"es": "Además respeta los dos presupuestos, protege a los clientes, recupera su dinero, y todos los plazos están bien calculados."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.safe",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.once",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.idle",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.jan",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.jul",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cust",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.net",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								},
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Cuts the check and moves the cost to the customer.",
+							"es": "Recorta la comprobación y traslada el coste al cliente."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Keeps the check as long as it is worth its money.",
+							"es": "Mantiene la comprobación mientras vale lo que cuesta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also says from which figure on less checking is a real saving.",
+							"es": "También dice a partir de qué cifra comprobar menos es un ahorro de verdad."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cards.group",
+								"eq": true
+							},
+							{
+								"metric": "ok.taste.group",
+								"eq": true
+							},
+							{
+								"metric": "ok.again.group",
+								"eq": true
+							},
+							{
+								"metric": "ok.steaks.group",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "measure",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.taste.cost",
+								"eq": true
+							},
+							{
+								"metric": "ok.steaks.cost",
+								"eq": true
+							},
+							{
+								"metric": "ok.party.cost",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "checking_is_prevention",
+			"title": {
+				"en": "Whoever checks prevents faults",
+				"es": "Quien comprueba previene fallos"
+			},
+			"explain": {
+				"en": "A test finds the fault, but it is already made and paid for. In a trial at Ohio University this was a frequent slip, too: of the wrong answers about checking costs, 38% said prevention.",
+				"es": "Una prueba encuentra el fallo, pero ya está hecho y pagado. En un ensayo de la Universidad de Ohio también fue un error frecuente: de las respuestas equivocadas sobre costes de comprobar, el 38% decía prevención."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.checking_is_prevention",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "every_test_is_checking",
+			"title": {
+				"en": "A test is a test",
+				"es": "Una prueba es una prueba"
+			},
+			"explain": {
+				"en": "The first one is planned. The second one is there only because something was wrong, so it is part of what the fault costs.",
+				"es": "La primera está planificada. La segunda solo existe porque algo estaba mal, así que forma parte de lo que cuesta el fallo."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.every_test_is_checking",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "training_is_failure",
+			"title": {
+				"en": "We train because people make mistakes, so training is a cost of mistakes",
+				"es": "Formamos porque la gente se equivoca, así que es un coste de los errores"
+			},
+			"explain": {
+				"en": "Planned training comes before the fault and is there to keep it away. That is prevention.",
+				"es": "La formación planificada llega antes que el fallo y sirve para evitarlo. Eso es prevención."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.training_is_failure",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "account_says_it",
+			"title": {
+				"en": "Freight is freight, wages are wages",
+				"es": "El transporte es transporte y los salarios son salarios"
+			},
+			"explain": {
+				"en": "The account says what was paid for, not why. Ask whether the line would be there without the fault.",
+				"es": "La cuenta dice qué se pagó, no por qué. Pregunta si la línea estaría ahí sin el fallo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.account_says_it",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "mended_here_is_internal",
+			"title": {
+				"en": "It is put right here, so it is an internal failure",
+				"es": "Se arregla aquí, así que es un fallo interno"
+			},
+			"explain": {
+				"en": "What counts is where the fault was noticed. If the customer noticed it, it is external, even if your own people mend it.",
+				"es": "Cuenta dónde se notó el fallo. Si lo notó el cliente, es externo, aunque lo repare tu propia gente."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.mended_here_is_internal",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ledger_is_all",
+			"title": {
+				"en": "What is not in the ledger costs nothing",
+				"es": "Lo que no está en el libro no cuesta nada"
+			},
+			"explain": {
+				"en": "Ledgers record what was paid, not what never came in. A full line that repairs, or a guest who stays away, costs the lost contribution.",
+				"es": "Los libros anotan lo que se pagó, no lo que nunca entró. Una línea llena que repara, o un cliente que no vuelve, cuesta el margen perdido."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ledger_is_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "same_work_same_share",
+			"title": {
+				"en": "The same work gives the same share of sales",
+				"es": "El mismo trabajo da la misma parte de las ventas"
+			},
+			"explain": {
+				"en": "Only if all costs move with sales. Prevention and appraisal hardly do. In a quiet month the share goes up even if nothing has got worse.",
+				"es": "Solo si todos los costes se mueven con las ventas. La prevención y la evaluación apenas lo hacen. En un mes flojo la parte sube aunque nada haya empeorado."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.same_work_same_share",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "dearer_so_wrong",
+			"title": {
+				"en": "It has become dearer, so it does not work",
+				"es": "Ha salido más caro, así que no funciona"
+			},
+			"explain": {
+				"en": "Prevention is paid today, and the faults go away later. Agree beforehand when you will look at it, and at which figure.",
+				"es": "La prevención se paga hoy y los fallos se van después. Acordad antes cuándo lo vais a mirar y con qué cifra."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.dearer_so_wrong",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "found_more_is_worse",
+			"title": {
+				"en": "More faults found means worse work",
+				"es": "Encontrar más fallos significa trabajar peor"
+			},
+			"explain": {
+				"en": "Whoever looks more closely finds more. First ask whether the check has changed.",
+				"es": "Quien mira mejor encuentra más. Primero pregunta si ha cambiado la comprobación."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.found_more_is_worse",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "some_faults_are_best",
+			"title": {
+				"en": "A few faults are the cheapest",
+				"es": "Lo más barato es tener algunos fallos"
+			},
+			"explain": {
+				"en": "Perhaps at some point. But whoever says so should show the figures. A curve in a textbook does not prove it for your plant.",
+				"es": "Quizá en algún punto. Pero quien lo diga debería enseñar las cifras. Que alguien lo haya dibujado en un manual no lo demuestra para tu planta."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.some_faults_are_best",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "zero_must_pay",
+			"title": {
+				"en": "It has paid so far, so it will pay down to zero",
+				"es": "Hasta ahora ha compensado, así que compensará hasta cero"
+			},
+			"explain": {
+				"en": "Each step has its own sum. Work out the next one, and do not promise the last one.",
+				"es": "Cada paso tiene su propia cuenta. Calcula el siguiente y no prometas el último."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.zero_must_pay",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "checking_saves",
+			"title": {
+				"en": "More checking lowers the cost of faults",
+				"es": "Comprobar más abarata los fallos"
+			},
+			"explain": {
+				"en": "It lowers the claims, but the wages and the repairs go up. The fault is still made. Always count all four groups.",
+				"es": "Baja las reclamaciones, pero suben los salarios y las reparaciones. El fallo se sigue produciendo. Cuenta siempre los cuatro grupos."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.checking_saves",
+						"eq": true
+					},
+					{
+						"metric": "pick.test.when",
+						"eq": "jan"
+					},
+					{
+						"metric": "pick.test.when",
+						"eq": "jul"
+					}
+				]
+			}
+		},
+		{
+			"id": "campaign_is_prevention",
+			"title": {
+				"en": "Posters make people more careful, and that is prevention",
+				"es": "Los carteles hacen que la gente tenga más cuidado, y eso es prevención"
+			},
+			"explain": {
+				"en": "Prevention changes something about the work. If nobody can name the fault that it stops, it is decoration.",
+				"es": "La prevención cambia algo del trabajo. Si nadie sabe decir qué fallo evita, es decoración."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.poster.when",
+						"eq": "jan"
+					},
+					{
+						"metric": "pick.poster.when",
+						"eq": "jul"
+					}
+				]
+			}
+		},
+		{
+			"id": "slow_can_wait",
+			"title": {
+				"en": "What pays back slowest comes last",
+				"es": "Lo que más tarda en pagarse va al final"
+			},
+			"explain": {
+				"en": "That holds for money. A fault that hurts somebody comes first, whatever the payback.",
+				"es": "Eso vale para el dinero. Un fallo que hace daño a alguien va primero, tarde lo que tarde en pagarse."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.rim.when",
+						"eq": "jul"
+					},
+					{
+						"metric": "pick.rim.when",
+						"eq": "no"
+					}
+				]
+			}
+		},
+		{
+			"id": "cut_checks_first",
+			"title": {
+				"en": "Checking makes nothing, so save there first",
+				"es": "Comprobar no produce nada, así que ahorra ahí primero"
+			},
+			"explain": {
+				"en": "As long as faults are being made, the check is cheaper than what gets through. First fewer faults, then less checking.",
+				"es": "Mientras se produzcan fallos, la comprobación es más barata que lo que se escapa. Primero menos fallos, después menos comprobaciones."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "cut"
+					}
+				]
+			}
+		},
+		{
+			"id": "ledger_warns_in_time",
+			"title": {
+				"en": "If it goes wrong, we shall see it in the figures",
+				"es": "Si sale mal, lo veremos en las cifras"
+			},
+			"explain": {
+				"en": "Not in time. External failure arrives months later. Until then, a mistake looks like a saving.",
+				"es": "No a tiempo. El fallo externo llega meses después. Hasta entonces, un error parece un ahorro."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "trial"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 130,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what was the last fault at your work, and who paid for it?",
+					"es": "Para empezar: ¿cuál fue el último fallo en vuestro trabajo y quién lo pagó?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 in pairs. Argue about every line on which you disagree: would it be there without a fault?",
+					"es": "Caso 1 en parejas. Discutid cada línea en la que no estéis de acuerdo: ¿estaría ahí sin un fallo?"
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 2 alone, then compare. One of you speaks for quality, one for finance.",
+					"es": "Caso 2 por separado y después comparad. Una persona habla por calidad y otra por finanzas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in groups. Then draw the five quarters as a line and mark where most firms would have given up.",
+					"es": "Caso 3 en grupos. Después dibujad los cinco trimestres como una línea y marcad dónde os habríais rendido."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 4 alone, then swap plans. Halve one saving: does the plan still hold?",
+					"es": "Caso 4 por separado y después cambiad los planes. Reducid un ahorro a la mitad: ¿aguanta el plan?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: play the talk with finance. You have one minute and three figures.",
+					"es": "Caso 5: representad la conversación con finanzas. Tenéis un minuto y tres cifras."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: name one cost at work that is booked under a harmless name.",
+					"es": "Cierre: nombrad un coste de vuestro trabajo que esté anotado con un nombre inofensivo."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Should the plant write the lost customers into its quality cost, although nobody can count them? What speaks for it, and what against?",
+				"es": "¿Debería la planta incluir en su coste de la calidad a los clientes perdidos, aunque nadie pueda contarlos? ¿Qué hay a favor y qué en contra?"
+			},
+			{
+				"en": "At Raytheon people asked whether the costs were only being moved from one group to another. Which further figure would you look at to find out?",
+				"es": "En Raytheon hubo quien preguntó si los costes solo pasaban de un grupo a otro. ¿Qué otra cifra mirarías para averiguarlo?"
+			},
+			{
+				"en": "A department is judged by its internal failure cost. What will it stop reporting, and how do you prevent that?",
+				"es": "A un departamento se le juzga por su coste de fallo interno. ¿Qué dejará de notificar y cómo lo evitas?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; managerial accounting; operations management",
+				"es": "Gestión de la calidad; contabilidad de gestión; gestión de operaciones"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Ohio University, M. Shraim, 'A Simple Model for Identifying Costs of Quality', American Society for Engineering Education, paper 31068, 2020",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Carnegie Mellon University, Software Engineering Institute, T. Haley and others, 'Raytheon Electronic Systems Experience in Software Process Improvement', CMU/SEI-95-TR-017, section 7.1, 1995",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Erlangen-Nuremberg and Nordhausen University of Applied Sciences, M. Plewa, G. Kaiser and E. Hartmann, 'Long-run quality performance dynamics and quality cost changes: new empirical evidence', Production and Operations Management Society conference paper, 2015",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Sidi Mohamed Ben Abdellah University, Fez, M. Zahar, A. El Barkany and A. El Biyaali, 'Cost of Quality in Health Care: A Case Study in Clinical Laboratory', Annals of Faculty Engineering Hunedoara, 13(1), 2015",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Melikşah University, C. Cebeci, 'Analysis and Evaluation of Different Approaches to Determine Quality Costs', Journal of Management and Economics Research 21, 2013",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Pennsylvania, C. D. Ittner, 'Exploratory Evidence on the Behavior of Quality Costs', Operations Research 44(1), INFORMS, 1996 (only the summary was read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "eCampusOntario, A. Abbas and S. Goosheh, 'Fundamentals of Operations Management', section 6.3, 'Cost of Quality', open textbook",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Portland State University, S. Badelon, 'The Cost of Quality', student project in engineering management, 1993",
+				"status": "confirmed"
+			},
+			{
+				"cite": "National Institute of Standards and Technology, D. Thomas and B. Weiss, 'Economics of Manufacturing Machinery Maintenance', NIST AMS 100-34, 2020",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "Finish a few shifts. Open \"Menu\", then \"Safety and quality desk\", then \"Cost of quality\". Read the four groups and close the period. Then change one thing that prevents a fault, play a few shifts more and compare the two periods. Did your sales change as well?",
+		"es": "Termina varios turnos. Abre «Menú», luego «Mesa de seguridad y calidad» y luego «Coste de la calidad». Lee los cuatro grupos y cierra el periodo. Después cambia una sola cosa que evite un fallo, juega algunos turnos más y compara los dos periodos. ¿Han cambiado también tus ventas?"
+	}
+}

@@ -1,0 +1,4061 @@
+{
+	"id": "sa15-leading-lagging-indicators",
+	"kind": "method_module",
+	"method_id": "SA15",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Lagging and Leading Safety Indicators (SA15)",
+		"es": "Indicadores de seguridad: de resultado y anticipados (SA15)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Averages and percentages. It helps to know the lesson on data quality and KPI design (DA14): what a figure needs before you can believe it.",
+		"es": "Medias y porcentajes. Ayuda conocer la lección sobre calidad de los datos y diseño de indicadores (DA14): qué necesita una cifra para poder creerla."
+	},
+	"outcomes": [
+		{
+			"id": "chance",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out how much of a change in an injury figure can be luck.",
+				"es": "Calcular cuánto de un cambio en una cifra de lesiones puede ser suerte."
+			}
+		},
+		{
+			"id": "polish",
+			"bloom": "analyse",
+			"text": {
+				"en": "Say what a safety figure really counts, and how it could look better with nobody any safer.",
+				"es": "Decir qué cuenta de verdad una cifra de seguridad y cómo podría mejorar sin más seguridad."
+			}
+		},
+		{
+			"id": "forecast",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Test with your own data which figures go before injuries and which ones say nothing.",
+				"es": "Comprobar con datos propios qué cifras se adelantan a las lesiones y cuáles no dicen nada."
+			}
+		},
+		{
+			"id": "lines",
+			"bloom": "create",
+			"text": {
+				"en": "Set red lines and an answer to red that warn in time, without too many false alarms.",
+				"es": "Fijar líneas rojas y una respuesta al rojo que avisen a tiempo, sin demasiadas falsas alarmas."
+			}
+		},
+		{
+			"id": "choose",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose the figure that fits the danger, not the one that looks best.",
+				"es": "Elegir la cifra que corresponde al peligro, no la que queda mejor."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Construction Safety Research Alliance, University of Colorado, and American Society of Safety Professionals: Hallowell, M., Quashne, M., Salas, R., Jones, M., MacLean, B. and Quinn, E., 'The Statistical Invalidity of TRIR as a Measure of Safety Performance', Professional Safety, April 2021",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://cms.eei.org/-/media/Project/EEI/Documents/Issues-and-Policy/Power-to-Prevent-SIF/PSJ---TRIR-Paper.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Australian National University, Hopkins, A., 'Thinking about process safety indicators', Safety Science 47, 2009",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openresearch-repository.anu.edu.au/bitstream/1885/34458/4/02_Hopkins_Thinking_about_process_safety_2009.pdf",
+			"jurisdiction": "Australia",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "University College London and University of Manchester, Xu, J., Cheung, C., Manu, P. and Ejohwomu, O., 'Safety leading indicators in construction: a systematic review', Safety Science, 2021 (accepted version)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://discovery.ucl.ac.uk/10124688/7/Xu_Author%20Accepted%20Version.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "University of Waterloo, Versteeg, K., Bigelow, P., Dale, A. M. and Chaurasia, A., 'Utilizing construction safety leading and lagging indicators to measure project safety performance: A case study', Safety Science 120, 2019",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://stacks.cdc.gov/view/cdc/226112/cdc_226112_DS1.pdf",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Institute for Work & Health, Amick, B. and Saunders, R., 'Developing leading indicators of work injury and illness', issue briefing, October 2013",
+			"status": "confirmed",
+			"type": "research institute",
+			"url": "https://www.iwh.on.ca/sites/iwh/files/iwh/reports/iwh_issue_briefing_leading_indicators_2013.pdf",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Institute for Work & Health, 'IWH eight-item questionnaire may predict future claims rates', At Work 77, 2014",
+			"status": "confirmed",
+			"type": "research institute",
+			"url": "https://www.iwh.on.ca/node/219",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "US Government Accountability Office, 'Workplace Safety and Health: Better OSHA Guidance Needed on Safety Incentive Programs', GAO-12-329, 2012 (summary page)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.gao.gov/products/gao-12-329",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Do leading figures forecast injuries? The Institute for Work & Health wrote in 2013 that there was little strong evidence for any of them. A year later its own eight questions went with later claims in 325 firms in Ontario. The firms had volunteered, and the institute asks for repeats. The Waterloo study of 47 building projects saw only very small effects. The review from London and Manchester reports a summary of 114 studies in which regular meetings before a task and regular inspections helped, and other studies that found nothing. It calls the results inconsistent. This lesson takes no list from a book: it tests each figure on its own data.",
+			"es": "¿Predicen lesiones las cifras anticipadas? El Institute for Work & Health escribió en 2013 que había pocas pruebas sólidas para cualquiera de ellas. Un año después, sus propias ocho preguntas iban a la par de las reclamaciones posteriores en 325 empresas de Ontario. Eran empresas voluntarias, y el instituto pide repetirlo. El estudio de Waterloo con 47 obras vio solo efectos muy pequeños. La revisión de Londres y Mánchester recoge un resumen de 114 estudios en el que ayudaban las reuniones regulares antes de la tarea y las inspecciones regulares, y otros estudios que no hallaron nada. Dice que los resultados no concuerdan. Esta lección no toma ninguna lista de un libro: prueba cada cifra con sus propios datos."
+		},
+		{
+			"en": "Where is the line between leading and lagging? Hopkins shows that a guide of the British authority HSE itself draws it in three ways, and holds that the name matters little. What matters is whether the figure says how well the safeguards work. The review from London and Manchester also finds no agreed definition. This lesson uses four kinds instead, and names the two big words only in passing.",
+			"es": "¿Dónde está la línea entre anticipado y de resultado? Hopkins muestra que una guía de la propia autoridad británica HSE la traza de tres maneras, y opina que el nombre importa poco. Lo que importa es si la cifra dice cómo funcionan las barreras. La revisión de Londres y Mánchester tampoco encuentra una definición común. Esta lección usa en su lugar cuatro tipos, y los dos nombres famosos solo de paso."
+		},
+		{
+			"en": "Is the injury rate worthless, then? The Colorado study says that in nearly every practical case it cannot be used to compare firms, sites or teams, and that it only forecasts anything with more than 100 months of data. Hopkins says that a count of harm is a good measure wherever it happens often enough. The two fit together: it depends on how many cases you have.",
+			"es": "¿Entonces la tasa de lesiones no vale nada? El estudio de Colorado dice que, en casi todos los casos prácticos, no sirve para comparar empresas, obras o equipos, y que solo predice algo con más de 100 meses de datos. Hopkins dice que contar daños es una buena medida allí donde ocurren con bastante frecuencia. Las dos cosas encajan: depende de cuántos casos tengas."
+		},
+		{
+			"en": "Should pay depend on such figures? Hopkins reports that the inquiry into the Texas City refinery fire wanted part of the pay tied to them. He himself urges great care with activities, because their quality can sink unseen. In case 4 a lost bonus costs five warnings. That number is this lesson’s own.",
+			"es": "¿Debe depender el sueldo de estas cifras? Hopkins cuenta que la investigación del incendio de la refinería de Texas City quería vincular a ellas una parte del sueldo. Él mismo pide mucho cuidado con las actividades, porque su calidad puede bajar sin que se vea. En el caso 4, perder la prima cuesta cinco avisos. Ese número es de esta lección."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Luck in small injury figures, four kinds of figure, how each can be polished, a simple test of what forecasts injuries, red lines with false alarms, and the choice between two firms.",
+				"es": "La suerte en cifras pequeñas de lesiones, cuatro tipos de cifra, cómo se puede maquillar cada uno, una prueba sencilla de qué predice lesiones, líneas rojas con falsas alarmas y la elección entre dos empresas."
+			},
+			{
+				"en": "All figures and names are the lesson’s own, except where a case says “real” or names a study. The rule of a gap of 2, and all the limits in case 4, are its own too.",
+				"es": "Todas las cifras y los nombres son de la lección, salvo donde un caso dice «real» o nombra un estudio. La regla de una diferencia de 2 y todos los límites del caso 4 también son propios."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Which injuries the law makes you record and report. That differs from country to country: ask somebody who knows it.",
+				"es": "Qué lesiones hay que registrar y comunicar por ley. Cambia de un país a otro: pregunta a alguien que lo conozca."
+			},
+			{
+				"en": "How to get reports of near misses (SA11), how to treat people after a mistake (SA13), and control charts (QU1, DA3).",
+				"es": "Cómo conseguir avisos de casi accidentes (SA11), cómo tratar a la gente después de un error (SA13) y los gráficos de control (QU1, DA3)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Splitting eight halls into two halves is a first look, not a proof. A statistician would ask for more halls, more time and a test. The chance table treats injuries as independent of each other. In case 4 the warnings of the four figures simply add up.",
+				"es": "Partir ocho naves en dos mitades es una primera mirada, no una prueba. En estadística se pedirían más naves, más tiempo y un contraste. La tabla del azar trata cada lesión como independiente de las demás. En el caso 4, los avisos de las cuatro cifras simplemente se suman."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "The banner over the gate",
+				"es": "La pancarta de la entrada"
+			},
+			"brief": {
+				"en": "A plant that freezes vegetables, 125 people. Last year 4 of them needed treatment after an injury, this year 1. “75% fewer injuries: our safety programme works!” says the new banner. Before you are photographed under it, work out how much of that can be luck.",
+				"es": "Una planta de verdura congelada, 125 personas. El año pasado 4 necesitaron tratamiento tras una lesión; este año, 1. «75% menos lesiones: ¡nuestro programa funciona!», dice la pancarta nueva. Antes de hacerte la foto debajo, calcula cuánto puede ser suerte."
+			},
+			"sheet": [
+				{
+					"en": "The plant works 250,000 hours a year. In the last ten years there were 25 such injuries, so 2.5 a year on average.",
+					"es": "La planta trabaja 250.000 horas al año. En los últimos diez años hubo 25 lesiones de este tipo, o sea, 2,5 al año de media."
+				},
+				{
+					"en": "Injury rates are often given per 200,000 hours: injuries / hours x 200,000.",
+					"es": "Las tasas de lesiones se dan a menudo por 200.000 horas: lesiones / horas x 200.000."
+				},
+				{
+					"en": "The table shows what chance does when nothing changes. It comes from a standard formula for rare events (Poisson).",
+					"es": "La tabla muestra lo que hace el azar cuando nada cambia. Sale de una fórmula habitual para sucesos raros (Poisson)."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Ten years are a long time. Machines and people have changed, so 2.5 is only a rough average.",
+				"es": "Diez años son mucho tiempo. Han cambiado las máquinas y las personas, así que 2,5 es solo una media aproximada."
+			},
+			"task": {
+				"type": "calculation",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "100 years in a plant where nothing changes",
+							"es": "100 años en una planta donde nada cambia"
+						},
+						"x": {
+							"en": "Injuries in the year",
+							"es": "Lesiones en el año"
+						},
+						"y": {
+							"en": "Years out of 100",
+							"es": "Años de cada 100"
+						},
+						"value": [
+							8,
+							21,
+							26,
+							21,
+							13,
+							7,
+							4
+						],
+						"labels": [
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "1",
+								"es": "1"
+							},
+							{
+								"en": "2",
+								"es": "2"
+							},
+							{
+								"en": "3",
+								"es": "3"
+							},
+							{
+								"en": "4",
+								"es": "4"
+							},
+							{
+								"en": "5",
+								"es": "5"
+							},
+							{
+								"en": "6+",
+								"es": "6+"
+							}
+						]
+					}
+				],
+				"items": [
+					{
+						"id": "last",
+						"label": {
+							"en": "Last year: 4 injuries in 250,000 hours. How many is that per 200,000 hours?",
+							"es": "El año pasado: 4 lesiones en 250.000 horas. ¿Cuántas son por 200.000 horas?"
+						},
+						"expect": {
+							"value": 3.2
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "4 / 250,000 x 200,000 = 3.2. 200,000 hours are about 100 people working for a year.",
+							"es": "4 / 250.000 x 200.000 = 3,2. 200.000 horas son más o menos 100 personas trabajando un año."
+						},
+						"errors": [
+							{
+								"near": 5,
+								"tolerance": 0.01,
+								"why": {
+									"en": "That is 4 x 250,000 / 200,000: the wrong way round. You worked more than 200,000 hours, so the rate is below 4.",
+									"es": "Eso es 4 x 250.000 / 200.000: al revés. Trabajasteis más de 200.000 horas, así que la tasa es menor que 4."
+								}
+							},
+							{
+								"near": 4,
+								"tolerance": 0.01,
+								"why": {
+									"en": "That is the number of injuries, in 250,000 hours.",
+									"es": "Ese es el número de lesiones, en 250.000 horas."
+								}
+							}
+						]
+					},
+					{
+						"id": "now",
+						"label": {
+							"en": "This year: 1 injury in the same hours. What is the rate now?",
+							"es": "Este año: 1 lesión en las mismas horas. ¿Cuál es la tasa ahora?"
+						},
+						"expect": {
+							"value": 0.8
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "1 / 250,000 x 200,000 = 0.8. From 3.2 to 0.8 is a fall of 75%. That much on the banner is right.",
+							"es": "1 / 250.000 x 200.000 = 0,8. De 3,2 a 0,8 es una bajada del 75%. Hasta ahí, la pancarta tiene razón."
+						},
+						"errors": [
+							{
+								"near": 1.25,
+								"tolerance": 0.01,
+								"why": {
+									"en": "The wrong way round: you worked more than 200,000 hours, so the rate is below 1.",
+									"es": "Al revés: trabajasteis más de 200.000 horas, así que la tasa es menor que 1."
+								}
+							}
+						]
+					},
+					{
+						"id": "luck",
+						"label": {
+							"en": "Now look at the table. Suppose nothing at all has changed. In how many of 100 years would there still be 1 injury or none?",
+							"es": "Ahora mira la tabla. Supón que no ha cambiado nada. ¿En cuántos de 100 años habría aun así 1 lesión o ninguna?"
+						},
+						"expect": {
+							"value": 29
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "8 + 21 = 29. Almost one year in three looks as good as this one, by luck alone. The banner may be right, but this figure does not prove it.",
+							"es": "8 + 21 = 29. Casi uno de cada tres años sale tan bien como este, solo por suerte. Quizá la pancarta tenga razón, pero esta cifra no lo demuestra."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.5,
+								"misconception": "fewer_is_safer",
+								"why": {
+									"en": "You think such a fall must have a reason. The table says otherwise: 8 years with none and 21 with one, although nothing changed.",
+									"es": "Piensas que una bajada así tiene que tener un motivo. La tabla dice otra cosa: 8 años con ninguna y 21 con una, aunque nada cambió."
+								}
+							},
+							{
+								"near": 21,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is exactly 1. The 8 years with none belong to it too.",
+									"es": "Eso es exactamente 1. Los 8 años con ninguna también cuentan."
+								}
+							},
+							{
+								"near": 55,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is 2 or fewer. We ask for 1 or none.",
+									"es": "Eso es 2 o menos. Se pide 1 o ninguna."
+								}
+							}
+						]
+					},
+					{
+						"id": "bad",
+						"label": {
+							"en": "And in how many of 100 years would there be 4 or more, again with nothing changed?",
+							"es": "¿Y en cuántos de 100 años habría 4 o más, también sin que cambie nada?"
+						},
+						"expect": {
+							"value": 24
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "13 + 7 + 4 = 24. So last year may simply have been bad luck. After a bad year an ordinary one usually follows, and whatever you did in between gets the praise.",
+							"es": "13 + 7 + 4 = 24. Así que el año pasado quizá fue solo mala suerte. Después de un año malo suele venir uno normal, y el mérito se lo lleva lo que hayas hecho entre medias."
+						},
+						"errors": [
+							{
+								"near": 11,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is 5 or more. The 13 years with exactly 4 belong to it.",
+									"es": "Eso es 5 o más. Faltan los 13 años con exactamente 4."
+								}
+							},
+							{
+								"near": 13,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is exactly 4. The years with more belong to it too.",
+									"es": "Eso es exactamente 4. También cuentan los años con más."
+								}
+							}
+						]
+					},
+					{
+						"id": "small",
+						"label": {
+							"en": "The branch works 100,000 hours a year and has had no injury this year. “Safest place in the group!” Suppose the work there is just as dangerous as yours. How many injuries a year would you expect on average?",
+							"es": "La sucursal trabaja 100.000 horas al año y este año no ha tenido lesiones. «¡El lugar más seguro del grupo!» Supón que allí el trabajo es igual de peligroso que el tuyo. ¿Cuántas lesiones al año esperarías de media?"
+						},
+						"expect": {
+							"value": 1
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "2.5 x 100,000 / 250,000 = 1. With an average of 1, about 37 of 100 years pass without any injury. A small place is often at zero, and it can be just as dangerous.",
+							"es": "2,5 x 100.000 / 250.000 = 1. Con una media de 1, unos 37 de cada 100 años pasan sin ninguna lesión. Un sitio pequeño está a menudo en cero y puede ser igual de peligroso."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.01,
+								"misconception": "zero_is_safe",
+								"why": {
+									"en": "None happened. But the danger is the same as in your plant, and so are the chances for each hour of work.",
+									"es": "No pasó ninguna. Pero el peligro es el mismo que en tu planta, y la probabilidad por hora de trabajo también."
+								}
+							},
+							{
+								"near": 2.5,
+								"tolerance": 0.01,
+								"misconception": "size_ignored",
+								"why": {
+									"en": "Just as dangerous for each hour. But there they work far fewer hours.",
+									"es": "Igual de peligroso por hora. Pero allí se trabajan muchas menos horas."
+								}
+							}
+						]
+					},
+					{
+						"id": "firm",
+						"label": {
+							"en": "From a real study, an example firm: 7 injuries in 980,000 hours. What is its rate per 200,000 hours?",
+							"es": "De un estudio real, una empresa de ejemplo: 7 lesiones en 980.000 horas. ¿Cuál es su tasa por 200.000 horas?"
+						},
+						"expect": {
+							"value": 1.4
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "About 1.4. A second firm has 24 in 6,000,000 hours, so 0.8. It looks almost twice as good. But luck alone leaves the first anywhere between 0.69 and 2.95, and the second between 0.54 and 1.19. The study cannot tell the two apart.",
+							"es": "Más o menos 1,4. Otra empresa tiene 24 en 6.000.000 de horas, o sea, 0,8. Parece casi el doble de buena. Pero, solo por azar, la primera puede estar entre 0,69 y 2,95, y la segunda entre 0,54 y 1,19. El estudio no puede distinguirlas."
+						}
+					},
+					{
+						"id": "years",
+						"label": {
+							"en": "The same study: to state a rate of 1.0 exactly to one decimal, you need about 300 million hours. How many years would your plant have to count?",
+							"es": "El mismo estudio: para dar una tasa de 1,0 con un decimal exacto hacen falta unos 300 millones de horas. ¿Cuántos años tendría que contar tu planta?"
+						},
+						"expect": {
+							"value": 1200
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "300,000,000 / 250,000 = 1,200 years. So write “1 injury this year, 25 in ten years”, and keep the decimals off the banner.",
+							"es": "300.000.000 / 250.000 = 1.200 años. Así que escribe «1 lesión este año, 25 en diez años» y deja los decimales fuera de la pancarta."
+						},
+						"errors": [
+							{
+								"near": 1500,
+								"tolerance": 1,
+								"why": {
+									"en": "That is with 200,000 hours a year. Your plant works 250,000.",
+									"es": "Eso es con 200.000 horas al año. Tu planta trabaja 250.000."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "If the average stays at 2.5 injuries a year: what 100 years look like",
+						"es": "Si la media sigue en 2,5 lesiones al año: así son 100 años"
+					},
+					"columns": [
+						{
+							"en": "Injuries in the year",
+							"es": "Lesiones en el año"
+						},
+						{
+							"en": "Years out of 100",
+							"es": "Años de cada 100"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "0",
+								"es": "0"
+							},
+							8
+						],
+						[
+							{
+								"en": "1",
+								"es": "1"
+							},
+							21
+						],
+						[
+							{
+								"en": "2",
+								"es": "2"
+							},
+							26
+						],
+						[
+							{
+								"en": "3",
+								"es": "3"
+							},
+							21
+						],
+						[
+							{
+								"en": "4",
+								"es": "4"
+							},
+							13
+						],
+						[
+							{
+								"en": "5",
+								"es": "5"
+							},
+							7
+						],
+						[
+							{
+								"en": "6 or more",
+								"es": "6 o más"
+							},
+							4
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Nine figures on the wall",
+				"es": "Nueve cifras en la pared"
+			},
+			"brief": {
+				"en": "The safety wall of the plant shows nine figures. All are green. For each one say what it really counts, and how it could look better although nobody is any safer.",
+				"es": "La pared de seguridad de la planta muestra nueve cifras. Todas están en verde. De cada una, di qué cuenta de verdad y cómo podría mejorar sin que nadie esté más seguro."
+			},
+			"sheet": [
+				{
+					"en": "The first two kinds, activity and check, are often called leading indicators: they can speak before something happens. The last two, failed in use and harm, are called lagging: something has happened.",
+					"es": "Los dos primeros tipos, actividad y control, se llaman a menudo indicadores anticipados: pueden hablar antes de que pase algo. Los dos últimos, fallo en marcha y daño, se llaman de resultado: algo ya ha pasado."
+				},
+				{
+					"en": "An activity says that something was done. A check says what was found. A plant can test everything on time and still find that half of it is broken.",
+					"es": "Una actividad dice que se hizo algo. Un control dice qué se encontró. Una planta puede probarlo todo a tiempo y ver que la mitad está roto."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One line of text for each figure. In real life ask the person who writes it down: “Show me how you count.”",
+				"es": "Una línea de texto por cifra. En la realidad, pregunta a quien la apunta: «Enséñame cómo cuentas»."
+			},
+			"task": {
+				"type": "register",
+				"register": "wall"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Nine figures",
+						"es": "Nueve cifras"
+					},
+					"columns": [
+						{
+							"en": "Figure",
+							"es": "Cifra"
+						},
+						{
+							"en": "What is counted, and by whom",
+							"es": "Qué se cuenta y quién lo hace"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Injuries",
+								"es": "Lesiones"
+							},
+							{
+								"en": "Injuries that needed treatment. The shift leader writes them in the accident book.",
+								"es": "Lesiones que necesitaron tratamiento. Quien lleva el turno las apunta en el libro de accidentes."
+							}
+						],
+						[
+							{
+								"en": "Talks",
+								"es": "Charlas"
+							},
+							{
+								"en": "Five-minute safety talks held. One tick for each talk.",
+								"es": "Charlas de seguridad de cinco minutos. Una marca por charla."
+							}
+						],
+						[
+							{
+								"en": "Repairs",
+								"es": "Arreglos"
+							},
+							{
+								"en": "Repairs of dangerous faults finished by their date, in %. Each hall sets the date itself.",
+								"es": "Arreglos de fallos peligrosos hechos en fecha, en %. Cada nave pone su propia fecha."
+							}
+						],
+						[
+							{
+								"en": "Guards",
+								"es": "Protecciones"
+							},
+							{
+								"en": "Machine guards found missing on the walk each first Monday. Everybody knows the route.",
+								"es": "Protecciones de máquina que faltaban en la ronda del primer lunes de mes. Todo el mundo conoce la ruta."
+							}
+						],
+						[
+							{
+								"en": "Leaks",
+								"es": "Fugas"
+							},
+							{
+								"en": "Small ammonia leaks while the cooling runs. Sensors on the wall store each one.",
+								"es": "Pequeñas fugas de amoniaco con el frío en marcha. Los sensores de la pared guardan cada una."
+							}
+						],
+						[
+							{
+								"en": "Brakes",
+								"es": "Frenos"
+							},
+							{
+								"en": "Forklift brakes that failed while driving. The drivers write it in a notebook.",
+								"es": "Frenos de carretilla que fallaron en plena marcha. Quien conduce lo apunta en un cuaderno."
+							}
+						],
+						[
+							{
+								"en": "Sensors",
+								"es": "Sensores"
+							},
+							{
+								"en": "Ammonia sensors that failed the monthly test. The tester picks 10 of the 60.",
+								"es": "Sensores de amoniaco que no pasaron la prueba mensual. Quien prueba elige 10 de los 60."
+							}
+						],
+						[
+							{
+								"en": "Course",
+								"es": "Curso"
+							},
+							{
+								"en": "People with the ammonia course, in %. The certificate counts.",
+								"es": "Personas con el curso de amoniaco, en %. Cuenta el certificado."
+							}
+						],
+						[
+							{
+								"en": "Boiler",
+								"es": "Caldera"
+							},
+							{
+								"en": "Times the boiler went over its pressure limit at work. The controller stores each one.",
+								"es": "Veces que la caldera superó su límite de presión en marcha. El control guarda cada una."
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Which figure knew it first?",
+				"es": "¿Qué cifra lo supo antes?"
+			},
+			"brief": {
+				"en": "“Leading indicators look into the future”, says the consultant. You check it. Eight halls, all with the same working hours. Take each figure, split the halls into the four with the most and the four with the least of it, and see where people were hurt later.",
+				"es": "«Los indicadores anticipados ven el futuro», dice la consultora. Lo compruebas. Ocho naves, todas con las mismas horas de trabajo. Con cada cifra, separa las cuatro naves que tienen más y las cuatro que tienen menos, y mira dónde hubo heridos después."
+			},
+			"sheet": [
+				{
+					"en": "Our rule: only a gap of 2 or more between the two averages says something. And what comes after the injuries is no forecast.",
+					"es": "Nuestra regla: solo dice algo una diferencia de 2 o más entre las dos medias. Y lo que llega después de las lesiones no predice nada."
+				},
+				{
+					"en": "“Stops”: how often a crew stopped work because something looked dangerous. “Overdue”: repairs of dangerous faults that are past their date. “In order”: places found in order on unannounced walks.",
+					"es": "«Paradas»: cuántas veces paró un equipo porque algo parecía peligroso. «Atrasados»: arreglos de fallos peligrosos fuera de fecha. «En orden»: lugares hallados en orden en rondas sin aviso."
+				},
+				{
+					"en": "“Visits”: the safety office comes to a hall after each injury, and sometimes once more. Every injury counts here, small ones too.",
+					"es": "«Visitas»: la oficina de seguridad va a la nave después de cada lesión, y a veces una vez más. Aquí cuenta cada lesión, también las pequeñas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Eight halls and one year are few. A gap of 2 can still be luck. And a link is not yet a cause. Look again after the next half year.",
+				"es": "Ocho naves y un año son pocos datos. Una diferencia de 2 aún puede ser suerte. Y una relación todavía no es una causa. Vuelve a mirarlo dentro de medio año."
+			},
+			"task": {
+				"type": "register",
+				"register": "halls"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "First three figures, January to June",
+						"es": "Tres primeras cifras, de enero a junio"
+					},
+					"columns": [
+						{
+							"en": "Hall",
+							"es": "Nave"
+						},
+						{
+							"en": "Talks",
+							"es": "Charlas"
+						},
+						{
+							"en": "Injuries before",
+							"es": "Lesiones antes"
+						},
+						{
+							"en": "Stops",
+							"es": "Paradas"
+						},
+						{
+							"en": "Injuries Jul-Dec",
+							"es": "Lesiones jul-dic"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Peeling",
+								"es": "Pelado"
+							},
+							30,
+							5,
+							2,
+							7
+						],
+						[
+							{
+								"en": "Slicing",
+								"es": "Corte"
+							},
+							24,
+							3,
+							6,
+							6
+						],
+						[
+							{
+								"en": "Boiling",
+								"es": "Cocción"
+							},
+							22,
+							3,
+							1,
+							6
+						],
+						[
+							{
+								"en": "Filling",
+								"es": "Llenado"
+							},
+							28,
+							6,
+							3,
+							5
+						],
+						[
+							{
+								"en": "Packing",
+								"es": "Envasado"
+							},
+							25,
+							5,
+							8,
+							3
+						],
+						[
+							{
+								"en": "Cold store",
+								"es": "Frío"
+							},
+							31,
+							2,
+							7,
+							2
+						],
+						[
+							{
+								"en": "Loading",
+								"es": "Carga"
+							},
+							29,
+							4,
+							4,
+							2
+						],
+						[
+							{
+								"en": "Workshop",
+								"es": "Taller"
+							},
+							20,
+							2,
+							9,
+							1
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "Three more. Visits are from July to December",
+						"es": "Otras tres. Las visitas son de julio a diciembre"
+					},
+					"columns": [
+						{
+							"en": "Hall",
+							"es": "Nave"
+						},
+						{
+							"en": "Overdue",
+							"es": "Atrasados"
+						},
+						{
+							"en": "In order, %",
+							"es": "En orden, %"
+						},
+						{
+							"en": "Visits",
+							"es": "Visitas"
+						},
+						{
+							"en": "Injuries Jul-Dec",
+							"es": "Lesiones jul-dic"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Peeling",
+								"es": "Pelado"
+							},
+							9,
+							71,
+							8,
+							7
+						],
+						[
+							{
+								"en": "Slicing",
+								"es": "Corte"
+							},
+							8,
+							78,
+							6,
+							6
+						],
+						[
+							{
+								"en": "Boiling",
+								"es": "Cocción"
+							},
+							11,
+							74,
+							7,
+							6
+						],
+						[
+							{
+								"en": "Filling",
+								"es": "Llenado"
+							},
+							3,
+							90,
+							5,
+							5
+						],
+						[
+							{
+								"en": "Packing",
+								"es": "Envasado"
+							},
+							7,
+							82,
+							3,
+							3
+						],
+						[
+							{
+								"en": "Cold store",
+								"es": "Frío"
+							},
+							2,
+							93,
+							2,
+							2
+						],
+						[
+							{
+								"en": "Loading",
+								"es": "Carga"
+							},
+							4,
+							88,
+							2,
+							2
+						],
+						[
+							{
+								"en": "Workshop",
+								"es": "Taller"
+							},
+							1,
+							96,
+							1,
+							1
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Where does red begin?",
+				"es": "¿Dónde empieza el rojo?"
+			},
+			"brief": {
+				"en": "Four figures stay on the wall. Now each one needs a red line, and you must decide what happens at red. Your team has tried out four lines for each figure on last year’s records. Last year had 16 bad events that could have been warned of. Choose one option in each row. Several plans are right.",
+				"es": "En la pared quedan cuatro cifras. Ahora cada una necesita una línea roja, y tienes que decidir qué pasa en rojo. Tu equipo ha probado cuatro líneas por cifra con los datos del año pasado. Hubo 16 sucesos malos de los que se podía avisar. Elige una opción en cada fila. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Too strict: red for every trifle, and soon nobody looks. Too loose: red comes when it is too late.",
+					"es": "Demasiado estricta: rojo por cualquier tontería, y pronto nadie mira. Demasiado floja: el rojo llega cuando ya es tarde."
+				},
+				{
+					"en": "The 16 events: 5 could be seen in overdue repairs, 4 in missing guards, 3 in failed sensors, 4 in small leaks. The last seven had to do with ammonia.",
+					"es": "Los 16 sucesos: 5 se podían ver en los arreglos atrasados, 4 en las protecciones que faltaban, 3 en los sensores que fallaron y 4 en las fugas pequeñas. Los siete últimos tenían que ver con amoniaco."
+				},
+				{
+					"en": "A minus sign in the last row: so many warnings are lost, because figures get polished or because the answer comes too late.",
+					"es": "Un signo menos en la última fila: tantos avisos se pierden, porque la cifra se maquilla o porque la respuesta llega tarde."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The lines were tried out on one year. The next year will be different. What gets lost at red is an estimate by the crews.",
+				"es": "Las líneas se probaron con un solo año. El próximo será distinto. Lo que se pierde en rojo es una estimación de los equipos."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "warn",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"repairs": {
+								"a": 5,
+								"b": 4,
+								"c": 2,
+								"d": 0
+							},
+							"guards": {
+								"a": 4,
+								"b": 3,
+								"c": 3,
+								"d": 0
+							},
+							"sensors": {
+								"a": 3,
+								"b": 3,
+								"c": 1,
+								"d": 0
+							},
+							"leaks": {
+								"a": 4,
+								"b": 4,
+								"c": 2,
+								"d": 1
+							},
+							"red": {
+								"a": -5,
+								"b": -3,
+								"c": 0,
+								"d": -1
+							}
+						},
+						"min": 12,
+						"show": true,
+						"text": {
+							"en": "At least 12 of the 16 bad events are warned of in time.",
+							"es": "Al menos 12 de los 16 sucesos malos se avisan a tiempo."
+						},
+						"why": {
+							"en": "Add up the first column, the last row too. Where do you lose warnings?",
+							"es": "Suma la primera columna, también la última fila. ¿Dónde pierdes avisos?"
+						}
+					},
+					{
+						"id": "false",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"repairs": {
+								"a": 9,
+								"b": 3,
+								"c": 1,
+								"d": 0
+							},
+							"guards": {
+								"a": 8,
+								"b": 4,
+								"c": 1,
+								"d": 0
+							},
+							"sensors": {
+								"a": 3,
+								"b": 1,
+								"c": 0,
+								"d": 0
+							},
+							"leaks": {
+								"a": 5,
+								"b": 2,
+								"c": 1,
+								"d": 0
+							},
+							"red": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							}
+						},
+						"max": 8,
+						"show": true,
+						"text": {
+							"en": "Red for nothing: 8 times a year at most.",
+							"es": "Rojo sin motivo: 8 veces al año como mucho."
+						},
+						"why": {
+							"en": "A light that is always red is soon a decoration. Which line is so strict that it goes red over every trifle?",
+							"es": "Una luz que siempre está en rojo pronto es un adorno. ¿Qué línea es tan estricta que salta por cualquier tontería?"
+						}
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"repairs": {
+								"a": 60,
+								"b": 36,
+								"c": 18,
+								"d": 6
+							},
+							"guards": {
+								"a": 52,
+								"b": 34,
+								"c": 22,
+								"d": 8
+							},
+							"sensors": {
+								"a": 26,
+								"b": 16,
+								"c": 8,
+								"d": 4
+							},
+							"leaks": {
+								"a": 36,
+								"b": 28,
+								"c": 14,
+								"d": 6
+							},
+							"red": {
+								"a": 0,
+								"b": 24,
+								"c": 40,
+								"d": 12
+							}
+						},
+						"max": 140,
+						"show": true,
+						"text": {
+							"en": "It takes 140 hours a year at most.",
+							"es": "Lleva 140 horas al año como mucho."
+						},
+						"why": {
+							"en": "Going to look takes time, and so does counting. Where do a few hours less cost you no warning?",
+							"es": "Ir a mirar lleva tiempo, y contar también. ¿Dónde puedes ahorrar horas sin perder avisos?"
+						}
+					},
+					{
+						"id": "gas",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"repairs": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"guards": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"sensors": {
+								"a": 3,
+								"b": 3,
+								"c": 1,
+								"d": 0
+							},
+							"leaks": {
+								"a": 4,
+								"b": 4,
+								"c": 2,
+								"d": 1
+							},
+							"red": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							}
+						},
+						"min": 7,
+						"text": {
+							"en": "No ammonia event goes by without a warning: all 7 of them are seen in time.",
+							"es": "Ningún suceso con amoniaco pasa sin aviso: los 7 se ven a tiempo."
+						},
+						"why": {
+							"en": "A missing guard can cost a finger. Ammonia can reach a whole hall. Look at sensors and leaks.",
+							"es": "Una protección que falta puede costar un dedo. El amoniaco puede llegar a toda una nave. Mira los sensores y las fugas."
+						}
+					},
+					{
+						"id": "who",
+						"kind": "filled",
+						"column": "who",
+						"min_length": 20,
+						"text": {
+							"en": "Each line says who looks and what they do first.",
+							"es": "Cada línea dice quién mira y qué hace primero."
+						},
+						"why": {
+							"en": "A red light without a name warns nobody. Write a person or a job, and the first step.",
+							"es": "Una luz roja sin nombre no avisa a nadie. Escribe una persona o un puesto, y el primer paso."
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Tried out on last year: four options for each line",
+						"es": "Probado con el año pasado: cuatro opciones por línea"
+					},
+					"columns": [
+						{
+							"en": "Line",
+							"es": "Línea"
+						},
+						{
+							"en": "Option",
+							"es": "Opción"
+						},
+						{
+							"en": "Warned in time",
+							"es": "Avisos a tiempo"
+						},
+						{
+							"en": "Red for nothing",
+							"es": "Rojo sin motivo"
+						},
+						{
+							"en": "Hours a year",
+							"es": "Horas al año"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Repairs",
+								"es": "Arreglos"
+							},
+							{
+								"en": "A: Red from the first one",
+								"es": "A: Rojo desde el primero"
+							},
+							"5",
+							"9",
+							"60"
+						],
+						[
+							{
+								"en": "Repairs",
+								"es": "Arreglos"
+							},
+							{
+								"en": "B: Red from 4",
+								"es": "B: Rojo desde 4"
+							},
+							"4",
+							"3",
+							"36"
+						],
+						[
+							{
+								"en": "Repairs",
+								"es": "Arreglos"
+							},
+							{
+								"en": "C: Red from 8",
+								"es": "C: Rojo desde 8"
+							},
+							"2",
+							"1",
+							"18"
+						],
+						[
+							{
+								"en": "Repairs",
+								"es": "Arreglos"
+							},
+							{
+								"en": "D: Red from 15",
+								"es": "D: Rojo desde 15"
+							},
+							"0",
+							"0",
+							"6"
+						],
+						[
+							{
+								"en": "Guards",
+								"es": "Protecciones"
+							},
+							{
+								"en": "A: Red from the first one",
+								"es": "A: Rojo desde la primera"
+							},
+							"4",
+							"8",
+							"52"
+						],
+						[
+							{
+								"en": "Guards",
+								"es": "Protecciones"
+							},
+							{
+								"en": "B: Red from 3",
+								"es": "B: Rojo desde 3"
+							},
+							"3",
+							"4",
+							"34"
+						],
+						[
+							{
+								"en": "Guards",
+								"es": "Protecciones"
+							},
+							{
+								"en": "C: Red from 5",
+								"es": "C: Rojo desde 5"
+							},
+							"3",
+							"1",
+							"22"
+						],
+						[
+							{
+								"en": "Guards",
+								"es": "Protecciones"
+							},
+							{
+								"en": "D: Red from 12",
+								"es": "D: Rojo desde 12"
+							},
+							"0",
+							"0",
+							"8"
+						],
+						[
+							{
+								"en": "Sensors",
+								"es": "Sensores"
+							},
+							{
+								"en": "A: Red from the first one",
+								"es": "A: Rojo desde el primero"
+							},
+							"3",
+							"3",
+							"26"
+						],
+						[
+							{
+								"en": "Sensors",
+								"es": "Sensores"
+							},
+							{
+								"en": "B: Red from 2",
+								"es": "B: Rojo desde 2"
+							},
+							"3",
+							"1",
+							"16"
+						],
+						[
+							{
+								"en": "Sensors",
+								"es": "Sensores"
+							},
+							{
+								"en": "C: Red from 5",
+								"es": "C: Rojo desde 5"
+							},
+							"1",
+							"0",
+							"8"
+						],
+						[
+							{
+								"en": "Sensors",
+								"es": "Sensores"
+							},
+							{
+								"en": "D: Red from 10",
+								"es": "D: Rojo desde 10"
+							},
+							"0",
+							"0",
+							"4"
+						],
+						[
+							{
+								"en": "Leaks",
+								"es": "Fugas"
+							},
+							{
+								"en": "A: Red from the first one",
+								"es": "A: Rojo desde la primera"
+							},
+							"4",
+							"5",
+							"36"
+						],
+						[
+							{
+								"en": "Leaks",
+								"es": "Fugas"
+							},
+							{
+								"en": "B: Red from 2",
+								"es": "B: Rojo desde 2"
+							},
+							"4",
+							"2",
+							"28"
+						],
+						[
+							{
+								"en": "Leaks",
+								"es": "Fugas"
+							},
+							{
+								"en": "C: Red from 4",
+								"es": "C: Rojo desde 4"
+							},
+							"2",
+							"1",
+							"14"
+						],
+						[
+							{
+								"en": "Leaks",
+								"es": "Fugas"
+							},
+							{
+								"en": "D: Red from 8",
+								"es": "D: Rojo desde 8"
+							},
+							"1",
+							"0",
+							"6"
+						],
+						[
+							{
+								"en": "At red",
+								"es": "En rojo"
+							},
+							{
+								"en": "A: The hall loses its bonus for the month",
+								"es": "A: La nave pierde la prima del mes"
+							},
+							"-5",
+							"0",
+							"0"
+						],
+						[
+							{
+								"en": "At red",
+								"es": "En rojo"
+							},
+							{
+								"en": "B: The hall writes a report by the end of the month",
+								"es": "B: La nave escribe un informe antes de fin de mes"
+							},
+							"-3",
+							"0",
+							"24"
+						],
+						[
+							{
+								"en": "At red",
+								"es": "En rojo"
+							},
+							{
+								"en": "C: You go there the same day and ask what is needed",
+								"es": "C: Vas allí el mismo día y preguntas qué hace falta"
+							},
+							"0",
+							"0",
+							"40"
+						],
+						[
+							{
+								"en": "At red",
+								"es": "En rojo"
+							},
+							{
+								"en": "D: It comes first in the weekly meeting",
+								"es": "D: Es el primer punto de la reunión semanal"
+							},
+							"-1",
+							"0",
+							"12"
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Two roofing firms",
+				"es": "Dos empresas de tejados"
+			},
+			"brief": {
+				"en": "The cold store needs a new roof, 9 metres up. Two firms cost the same. The buyer shows you the table: “North has zero injuries. The case is clear, isn’t it? Sign here.” What do you say?",
+				"es": "La nave de frío necesita un tejado nuevo, a 9 metros de altura. Dos empresas cuestan lo mismo. De compras te enseñan la tabla: «Norte tiene cero lesiones. Está claro, ¿no? Firma aquí». ¿Qué dices?"
+			},
+			"sheet": [
+				{
+					"en": "If North were exactly as dangerous as South, you would expect 1.9 x 60,000 / 200,000 = 0.57 injuries. In 57 of 100 cases it would then stand at zero.",
+					"es": "Si Norte fuera exactamente igual de peligrosa que Sur, esperarías 1,9 x 60.000 / 200.000 = 0,57 lesiones. En 57 de cada 100 casos estaría entonces en cero."
+				},
+				{
+					"en": "The study from Colorado found no link between the injury rate and deaths, and advises against choosing firms by it.",
+					"es": "El estudio de Colorado no encontró relación entre la tasa de lesiones y las muertes, y desaconseja elegir empresas por ella."
+				},
+				{
+					"en": "North pays a bonus for every month without an injury. Experts suspect that such bonuses keep people from reporting. A US report of 2012 found only two studies that had looked at it, and they saw no link.",
+					"es": "Norte paga una prima por cada mes sin lesiones. Hay especialistas que sospechan que estas primas hacen que se avise menos. Un informe de EE. UU. de 2012 solo encontró dos estudios que lo habían mirado, y no vieron relación."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Both firms filled in the table themselves. Nobody has checked it.",
+				"es": "Las dos empresas han rellenado la tabla. Nadie la ha comprobado."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "north",
+						"level": 0,
+						"label": {
+							"en": "“North. Zero is zero: nobody has been hurt there, and South has hurt 19 people. With a figure like that I would not let them on our roof.”",
+							"es": "«Norte. Cero es cero: allí nadie se ha hecho daño, y en Sur se han hecho daño 19 personas. Con esa cifra no los dejaría subir a nuestro tejado.»"
+						},
+						"why": {
+							"en": "North has worked only 60,000 hours. Even if it were exactly as dangerous as South, it would stand at zero in 57 of 100 cases. The zero says almost nothing.",
+							"es": "Norte solo ha trabajado 60.000 horas. Aunque fuera igual de peligrosa que Sur, estaría en cero en 57 de cada 100 casos. El cero no dice casi nada."
+						}
+					},
+					{
+						"id": "paper",
+						"level": 0,
+						"label": {
+							"en": "“Neither rate means much. So let us take the leading figures: North holds twice as many safety talks for each worker. That looks forward.”",
+							"es": "«Ninguna de las dos tasas dice mucho. Miremos entonces las cifras anticipadas: Norte da el doble de charlas de seguridad por persona. Eso mira hacia delante.»"
+						},
+						"why": {
+							"en": "The first sentence is right. But talks are ticks on a sheet, and in case 3 their number forecast nothing. Looking forward is not enough: a figure has to have something to do with falling off a roof.",
+							"es": "La primera frase es correcta. Pero las charlas son marcas en una hoja, y en el caso 3 su número no predecía nada. Mirar hacia delante no basta: la cifra tiene que tener algo que ver con caerse de un tejado."
+						}
+					},
+					{
+						"id": "south",
+						"level": 1,
+						"label": {
+							"en": "“South. Its rate rests on 2 million hours, so at least we know what we are getting. With North we know nothing.”",
+							"es": "«Sur. Su tasa se apoya en 2 millones de horas, así que al menos sabemos qué contratamos. De Norte no sabemos nada.»"
+						},
+						"why": {
+							"en": "You have seen that hours make a rate firmer. But even a firm rate mostly counts cuts and sprains. It does not say how they work at the edge of a roof.",
+							"es": "Has visto que las horas dan firmeza a una tasa. Pero incluso una tasa firme cuenta sobre todo cortes y torceduras. No dice cómo trabajan al borde de un tejado."
+						}
+					},
+					{
+						"id": "look",
+						"level": 2,
+						"label": {
+							"en": "“Neither rate decides this. I will visit a roof of each firm this week, unannounced, and count how many edges and harnesses are secured. Then we choose.”",
+							"es": "«Ninguna de las dos tasas decide esto. Esta semana visito sin avisar un tejado de cada empresa y cuento cuántos bordes y arneses están asegurados. Después elegimos.»"
+						},
+						"why": {
+							"en": "You count what holds people on the roof, where it matters and while they work. That is a check, taken when nobody has tidied up for you. Announce it in the invitation to bid, without naming the day, so that it is fair to both.",
+							"es": "Cuentas lo que sujeta a la gente en el tejado, donde importa y mientras trabajan. Es un control, hecho cuando nadie ha ordenado para ti. Anúncialo en la petición de ofertas, sin decir el día, para que sea justo con las dos."
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Two offers for the new roof",
+						"es": "Dos ofertas para el tejado nuevo"
+					},
+					"columns": [
+						{
+							"en": "Last three years",
+							"es": "Últimos tres años"
+						},
+						{
+							"en": "North",
+							"es": "Norte"
+						},
+						{
+							"en": "South",
+							"es": "Sur"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Injuries that needed treatment",
+								"es": "Lesiones que necesitaron tratamiento"
+							},
+							0,
+							19
+						],
+						[
+							{
+								"en": "Hours worked",
+								"es": "Horas trabajadas"
+							},
+							{
+								"en": "60,000",
+								"es": "60.000"
+							},
+							{
+								"en": "2,000,000",
+								"es": "2.000.000"
+							}
+						],
+						[
+							{
+								"en": "Rate per 200,000 hours",
+								"es": "Tasa por 200.000 horas"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "1.9",
+								"es": "1,9"
+							}
+						],
+						[
+							{
+								"en": "Safety talks for each worker and year",
+								"es": "Charlas de seguridad por persona y año"
+							},
+							40,
+							20
+						],
+						[
+							{
+								"en": "Roof edges secured on a site today",
+								"es": "Bordes de tejado asegurados hoy en una obra"
+							},
+							{
+								"en": "not known",
+								"es": "no se sabe"
+							},
+							{
+								"en": "not known",
+								"es": "no se sabe"
+							}
+						]
+					]
+				}
+			]
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: ten swimming pools",
+			"es": "Caso nuevo: diez piscinas"
+		},
+		"brief": {
+			"en": "A town runs ten swimming pools and collects six safety figures. “Which ones may I trust?” asks the mayor. For each figure the ten pools were split into the five with the most and the five with the least of it. Work out the gap, say what it tells you, and how the figure could be polished. Work on your own.",
+			"es": "Una ciudad tiene diez piscinas y reúne seis cifras de seguridad. «¿De cuáles me puedo fiar?», preguntan desde la alcaldía. Con cada cifra se separaron las cinco piscinas que tienen más y las cinco que tienen menos. Calcula la diferencia, di qué te dice y cómo se podría maquillar la cifra. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Gap: accidents later in the five pools with the MOST of it, divided by 5, minus the same for the five with the LEAST. A minus sign means fewer accidents where there was more of it.",
+				"es": "Diferencia: accidentes después en las cinco piscinas con MÁS, divididos por 5, menos lo mismo en las cinco con MENOS. Un signo menos quiere decir menos accidentes donde había más."
+			},
+			{
+				"en": "Our rule: only a gap of 2 or more between the two averages says something. And what comes after the accidents is no forecast.",
+				"es": "Nuestra regla: solo dice algo una diferencia de 2 o más entre las dos medias. Y lo que llega después de los accidentes no predice nada."
+			},
+			{
+				"en": "All pools have about the same number of visitors. From July to December there were 44 accidents in all. The first five figures are from January to June.",
+				"es": "Todas las piscinas tienen más o menos el mismo número de visitantes. De julio a diciembre hubo 44 accidentes en total. Las cinco primeras cifras son de enero a junio."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Ten pools and half a year are few. The warm summer may have changed more than any figure here.",
+			"es": "Diez piscinas y medio año son pocos datos. El verano caluroso puede haber cambiado más que cualquiera de estas cifras."
+		},
+		"task": {
+			"type": "register",
+			"register": "pools"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "Six figures, and the accidents from July to December",
+					"es": "Seis cifras y los accidentes de julio a diciembre"
+				},
+				"columns": [
+					{
+						"en": "Figure",
+						"es": "Cifra"
+					},
+					{
+						"en": "What is counted",
+						"es": "Qué se cuenta"
+					},
+					{
+						"en": "Accidents, 5 pools with MOST",
+						"es": "Accidentes, 5 piscinas con MÁS"
+					},
+					{
+						"en": "Accidents, 5 pools with LEAST",
+						"es": "Accidentes, 5 piscinas con MENOS"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "Drills",
+							"es": "Simulacros"
+						},
+						{
+							"en": "Rescue drills held. One tick for each drill, however long it was.",
+							"es": "Simulacros de rescate hechos. Una marca por simulacro, dure lo que dure."
+						},
+						23,
+						21
+					],
+					[
+						{
+							"en": "Tiles",
+							"es": "Baldosas"
+						},
+						{
+							"en": "Slippery tiles found on the Monday walk. The pool chooses the route.",
+							"es": "Baldosas resbaladizas halladas en la ronda del lunes. La piscina elige la ruta."
+						},
+						32,
+						12
+					],
+					[
+						{
+							"en": "Gate",
+							"es": "Puerta"
+						},
+						{
+							"en": "Times the door to the deep pool stood open without a lifeguard. A door sensor stores it.",
+							"es": "Veces que la puerta de la piscina honda quedó abierta sin socorrista. Lo guarda un sensor."
+						},
+						33,
+						11
+					],
+					[
+						{
+							"en": "Repairs",
+							"es": "Arreglos"
+						},
+						{
+							"en": "Repairs of dangerous faults done by their date, in %. Each pool sets the date itself.",
+							"es": "Arreglos de fallos peligrosos hechos en fecha, en %. Cada piscina pone su propia fecha."
+						},
+						11,
+						33
+					],
+					[
+						{
+							"en": "Accidents before",
+							"es": "Accidentes antes"
+						},
+						{
+							"en": "Accidents from January to June. The staff write them in a book.",
+							"es": "Accidentes de enero a junio. El personal los apunta en un libro."
+						},
+						24,
+						20
+					],
+					[
+						{
+							"en": "Visits",
+							"es": "Visitas"
+						},
+						{
+							"en": "Visits by the town’s safety officer, July to December, each one after an accident. Signing in counts.",
+							"es": "Visitas de seguridad del ayuntamiento, de julio a diciembre, cada una tras un accidente. Cuenta la firma de entrada."
+						},
+						34,
+						10
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"wall": {
+			"id": "wall",
+			"title": {
+				"en": "Nine figures",
+				"es": "Nueve cifras"
+			},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What does it count?",
+						"es": "¿Qué cuenta?"
+					},
+					"choices": [
+						{
+							"id": "act",
+							"label": {
+								"en": "Activity: what we did for safety",
+								"es": "Actividad: lo que hicimos por la seguridad"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Found in a check: we went looking",
+								"es": "Hallado en un control: fuimos a mirar"
+							}
+						},
+						{
+							"id": "use",
+							"label": {
+								"en": "Failed in use, nobody hurt",
+								"es": "Falló en marcha, sin heridos"
+							}
+						},
+						{
+							"id": "harm",
+							"label": {
+								"en": "Harm: somebody was hurt",
+								"es": "Daño: alguien se hizo daño"
+							}
+						}
+					]
+				},
+				{
+					"id": "polish",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "How could it look better, with nobody any safer?",
+						"es": "¿Cómo podría mejorar la cifra sin más seguridad?"
+					},
+					"choices": [
+						{
+							"id": "thin",
+							"label": {
+								"en": "Do it quicker or worse: the tick is the same",
+								"es": "Hacerlo más rápido o peor: la marca es igual"
+							}
+						},
+						{
+							"id": "date",
+							"label": {
+								"en": "Move the date",
+								"es": "Mover la fecha"
+							}
+						},
+						{
+							"id": "choose",
+							"label": {
+								"en": "Look where all is well",
+								"es": "Mirar donde todo está bien"
+							}
+						},
+						{
+							"id": "hide",
+							"label": {
+								"en": "Leave it out, or give it a milder name",
+								"es": "No apuntarlo, o llamarlo algo más leve"
+							}
+						},
+						{
+							"id": "hard",
+							"label": {
+								"en": "Hardly at all: a device records it",
+								"es": "Casi imposible: lo registra un aparato"
+							}
+						}
+					],
+					"mixed": true
+				}
+			],
+			"rows": [
+				{
+					"id": "treated",
+					"label": {
+						"en": "Injuries",
+						"es": "Lesiones"
+					}
+				},
+				{
+					"id": "talks",
+					"label": {
+						"en": "Talks",
+						"es": "Charlas"
+					}
+				},
+				{
+					"id": "repairs",
+					"label": {
+						"en": "Repairs",
+						"es": "Arreglos"
+					}
+				},
+				{
+					"id": "guards",
+					"label": {
+						"en": "Guards",
+						"es": "Protecciones"
+					}
+				},
+				{
+					"id": "puffs",
+					"label": {
+						"en": "Leaks",
+						"es": "Fugas"
+					}
+				},
+				{
+					"id": "brakes",
+					"label": {
+						"en": "Brakes",
+						"es": "Frenos"
+					}
+				},
+				{
+					"id": "sensors",
+					"label": {
+						"en": "Sensors",
+						"es": "Sensores"
+					}
+				},
+				{
+					"id": "course",
+					"label": {
+						"en": "Course",
+						"es": "Curso"
+					}
+				},
+				{
+					"id": "boiler",
+					"label": {
+						"en": "Boiler",
+						"es": "Caldera"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"treated.kind": {
+						"accept": [
+							"harm"
+						],
+						"why": {
+							"en": "Somebody was hurt. It is the latest of all signs.",
+							"es": "Alguien se hizo daño. Es la señal que llega más tarde."
+						}
+					},
+					"treated.polish": {
+						"accept": [
+							"hide"
+						],
+						"why": {
+							"en": "A cut becomes “just a plaster”, and the book stays clean.",
+							"es": "Un corte pasa a ser «solo una tirita», y el libro queda limpio."
+						},
+						"errors": {
+							"hard": {
+								"en": "A person writes this book. And people know who reads it.",
+								"es": "Este libro lo escribe una persona. Y se sabe quién lo lee."
+							}
+						}
+					},
+					"talks.kind": {
+						"accept": [
+							"act"
+						],
+						"why": {
+							"en": "It counts what you did. Whether anybody listened stands nowhere.",
+							"es": "Cuenta lo que hiciste. Si alguien escuchó no consta en ningún sitio."
+						},
+						"errors": {
+							"check": {
+								"en": "Nobody looked at anything here. A talk was held, no more.",
+								"es": "Aquí nadie ha mirado nada. Se dio una charla y ya está.",
+								"misconception": "done_is_safe"
+							}
+						}
+					},
+					"talks.polish": {
+						"accept": [
+							"thin"
+						],
+						"why": {
+							"en": "Read the sheet aloud in 40 seconds, make the tick. Nobody has lied.",
+							"es": "Se lee la hoja en 40 segundos y se pone la marca. Nadie ha mentido."
+						},
+						"errors": {
+							"hide": {
+								"en": "Leaving out talks would make the figure worse. And no lie is needed: a short, bad talk counts in full.",
+								"es": "No apuntar charlas empeoraría la cifra. Y no hace falta mentir: una charla corta y mala cuenta entera.",
+								"misconception": "gaming_is_lying"
+							},
+							"hard": {
+								"en": "One tick for each talk, however bad it was. Few figures are easier to raise.",
+								"es": "Una marca por charla, por mala que sea. Pocas cifras son tan fáciles de subir.",
+								"misconception": "leading_is_honest"
+							}
+						}
+					},
+					"repairs.kind": {
+						"accept": [
+							"act"
+						],
+						"why": {
+							"en": "Repairing is something you do. What still is broken, a check would show.",
+							"es": "Arreglar es algo que se hace. Lo que sigue roto lo mostraría un control."
+						},
+						"errors": {
+							"check": {
+								"en": "It says that somebody kept a date, not that anybody tested the repair.",
+								"es": "Dice que alguien cumplió una fecha, no que alguien probara el arreglo.",
+								"misconception": "done_is_safe"
+							}
+						}
+					},
+					"repairs.polish": {
+						"accept": [
+							"date",
+							"thin"
+						],
+						"why": {
+							"en": "The hall moves the date, and late becomes “on time”. A quick patch in place of a repair works too, so both answers count.",
+							"es": "La nave mueve la fecha, y lo tarde pasa a ser «en fecha». Un apaño rápido en vez de un arreglo también sirve, así que valen las dos respuestas."
+						},
+						"errors": {
+							"hard": {
+								"en": "Who sets the date? The same people who are judged by it.",
+								"es": "¿Quién pone la fecha? La misma gente a la que se juzga por ella.",
+								"misconception": "leading_is_honest"
+							}
+						}
+					},
+					"guards.kind": {
+						"accept": [
+							"check"
+						],
+						"why": {
+							"en": "You went to look and found a gap before a hand did.",
+							"es": "Fuiste a mirar y encontraste el hueco antes que una mano."
+						},
+						"errors": {
+							"use": {
+								"en": "Then a machine would have caught somebody, or nearly. Here you found the gap on a walk.",
+								"es": "Entonces una máquina habría pillado a alguien, o casi. Aquí encontraste el hueco en una ronda.",
+								"misconception": "fault_is_fault"
+							}
+						}
+					},
+					"guards.polish": {
+						"accept": [
+							"choose"
+						],
+						"why": {
+							"en": "On the first Monday every guard on the route is in its place. On Tuesday nobody looks.",
+							"es": "El primer lunes, en la ruta no falta ninguna. El martes no mira nadie."
+						},
+						"errors": {
+							"hard": {
+								"en": "A walk that everybody expects finds what everybody has tidied up.",
+								"es": "Una ronda que todos esperan encuentra lo que todos han ordenado.",
+								"misconception": "leading_is_honest"
+							}
+						}
+					},
+					"puffs.kind": {
+						"accept": [
+							"use"
+						],
+						"why": {
+							"en": "It leaked while running. Nobody was hurt, and the pipe has had its say.",
+							"es": "Hubo fuga en marcha. No hubo heridos, y la tubería ya ha avisado."
+						},
+						"errors": {
+							"check": {
+								"en": "Nobody was testing the pipe. It gave way at work.",
+								"es": "Nadie estaba probando la tubería. Cedió en pleno trabajo.",
+								"misconception": "fault_is_fault"
+							},
+							"harm": {
+								"en": "Not yet. Nobody breathed it in.",
+								"es": "Todavía no. Nadie lo respiró."
+							}
+						}
+					},
+					"puffs.polish": {
+						"accept": [
+							"hard"
+						],
+						"why": {
+							"en": "Nobody has to write anything. Only somebody who tampers with the sensors could change it.",
+							"es": "Nadie tiene que apuntar nada. Solo podría cambiarlo quien manipule los sensores."
+						}
+					},
+					"brakes.kind": {
+						"accept": [
+							"use"
+						],
+						"why": {
+							"en": "It failed on the way, in the middle of traffic.",
+							"es": "Falló de camino, en medio del tráfico."
+						},
+						"errors": {
+							"check": {
+								"en": "Nobody was testing. The driver put a foot down and nothing happened.",
+								"es": "Nadie estaba probando nada. Alguien pisó el freno y no pasó nada.",
+								"misconception": "fault_is_fault"
+							},
+							"harm": {
+								"en": "Nobody was hurt this time.",
+								"es": "Esta vez no hubo heridos."
+							}
+						}
+					},
+					"brakes.polish": {
+						"accept": [
+							"hide"
+						],
+						"why": {
+							"en": "The notebook stays empty when writing means trouble or a form.",
+							"es": "El cuaderno se queda vacío cuando apuntar trae problemas o papeleo."
+						},
+						"errors": {
+							"hard": {
+								"en": "The forklift stores nothing. It takes a driver with a pencil.",
+								"es": "La carretilla no guarda nada. Hace falta alguien con un lápiz."
+							}
+						}
+					},
+					"sensors.kind": {
+						"accept": [
+							"check"
+						],
+						"why": {
+							"en": "The test found the dead sensor before the gas did.",
+							"es": "La prueba encontró el sensor muerto antes que el gas."
+						},
+						"errors": {
+							"use": {
+								"en": "In use would be: gas is there and the sensor says nothing. Here it failed in the test, in good time.",
+								"es": "En marcha sería: hay gas y el sensor calla. Aquí falló en la prueba, a tiempo.",
+								"misconception": "fault_is_fault"
+							}
+						}
+					},
+					"sensors.polish": {
+						"accept": [
+							"choose"
+						],
+						"why": {
+							"en": "Pick the ten that hang dry and warm, and all is well. Draw lots instead.",
+							"es": "Eliges los diez que están secos y al calor, y todo va bien. Mejor por sorteo."
+						},
+						"errors": {
+							"hard": {
+								"en": "A person picks which ones are tested.",
+								"es": "Una persona elige cuáles se prueban.",
+								"misconception": "leading_is_honest"
+							}
+						}
+					},
+					"course.kind": {
+						"accept": [
+							"act"
+						],
+						"why": {
+							"en": "A course is something you did. A check would be: show me which valve you would close.",
+							"es": "Un curso es algo que se hizo. Un control sería: enséñame qué válvula cerrarías."
+						},
+						"errors": {
+							"check": {
+								"en": "Nobody has looked at what people can do.",
+								"es": "Nadie ha mirado qué sabe hacer la gente.",
+								"misconception": "done_is_safe"
+							}
+						}
+					},
+					"course.polish": {
+						"accept": [
+							"thin"
+						],
+						"why": {
+							"en": "Cut the course from a day to an hour, and twice as many have one. The researcher Andrew Hopkins names just this trick, and says that nobody has to be dishonest for it.",
+							"es": "Se recorta el curso de un día a una hora, y lo tiene el doble de gente. El investigador Andrew Hopkins nombra justo este truco, y dice que no hace falta ser deshonesto para usarlo."
+						},
+						"errors": {
+							"hide": {
+								"en": "Nobody would hide a certificate. And nobody has to lie: a shorter course is enough.",
+								"es": "Nadie escondería un certificado. Y nadie tiene que mentir: basta con un curso más corto.",
+								"misconception": "gaming_is_lying"
+							},
+							"hard": {
+								"en": "The certificate is real. What it is worth is another question.",
+								"es": "El certificado es real. Cuánto vale es otra pregunta.",
+								"misconception": "leading_is_honest"
+							}
+						}
+					},
+					"boiler.kind": {
+						"accept": [
+							"use"
+						],
+						"why": {
+							"en": "It went over the limit while working. The next safeguard held.",
+							"es": "Superó el límite en pleno trabajo. La siguiente barrera aguantó."
+						},
+						"errors": {
+							"check": {
+								"en": "Nobody was checking. It happened at work.",
+								"es": "Nadie estaba controlando nada. Ocurrió en marcha.",
+								"misconception": "fault_is_fault"
+							}
+						}
+					},
+					"boiler.polish": {
+						"accept": [
+							"hard"
+						],
+						"why": {
+							"en": "The controller does not know who gets a bonus.",
+							"es": "El control no sabe quién cobra una prima."
+						}
+					}
+				}
+			}
+		},
+		"halls": {
+			"id": "halls",
+			"title": {
+				"en": "Six figures",
+				"es": "Seis cifras"
+			},
+			"columns": [
+				{
+					"id": "high",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 190,
+					"label": {
+						"en": "Later injuries: average of the 4 halls with the MOST of it",
+						"es": "Lesiones después: media de las 4 naves con MÁS"
+					}
+				},
+				{
+					"id": "low",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 170,
+					"label": {
+						"en": "Average of the 4 halls with the LEAST",
+						"es": "Media de las 4 naves con MENOS"
+					}
+				},
+				{
+					"id": "read",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What does it tell you?",
+						"es": "¿Qué te dice?"
+					},
+					"choices": [
+						{
+							"id": "warns",
+							"label": {
+								"en": "A warning: more of it, more injuries later",
+								"es": "Una alarma: cuanto más hay, más lesiones después"
+							}
+						},
+						{
+							"id": "good",
+							"label": {
+								"en": "A good sign: more of it, fewer injuries later",
+								"es": "Buena señal: cuanto más hay, menos lesiones después"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Says nothing: less than 2 apart",
+								"es": "No dice nada: menos de 2 de diferencia"
+							}
+						},
+						{
+							"id": "after",
+							"label": {
+								"en": "No forecast: it comes after the injuries",
+								"es": "No predice nada: llega después de las lesiones"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "talks",
+					"label": {
+						"en": "Talks",
+						"es": "Charlas"
+					}
+				},
+				{
+					"id": "before",
+					"label": {
+						"en": "Injuries before",
+						"es": "Lesiones antes"
+					}
+				},
+				{
+					"id": "stops",
+					"label": {
+						"en": "Stops",
+						"es": "Paradas"
+					}
+				},
+				{
+					"id": "overdue",
+					"label": {
+						"en": "Overdue",
+						"es": "Atrasados"
+					}
+				},
+				{
+					"id": "order",
+					"label": {
+						"en": "In order, %",
+						"es": "En orden, %"
+					}
+				},
+				{
+					"id": "visits",
+					"label": {
+						"en": "Visits",
+						"es": "Visitas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"talks.high": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Peeling, Filling, Cold store, Loading: (7 + 5 + 2 + 2) / 4 = 4.",
+							"es": "Pelado, Llenado, Frío, Carga: (7 + 5 + 2 + 2) / 4 = 4."
+						},
+						"errors": {
+							"16": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							}
+						}
+					},
+					"talks.low": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Slicing, Boiling, Packing, Workshop: (6 + 6 + 3 + 1) / 4 = 4.",
+							"es": "Corte, Cocción, Envasado, Taller: (6 + 6 + 3 + 1) / 4 = 4."
+						},
+						"errors": {
+							"16": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							}
+						}
+					},
+					"talks.read": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The number of talks makes no difference here. Real studies are not clear either: 47 building projects of one firm showed only a very small effect, and only on first-aid cases.",
+							"es": "El número de charlas no cambia nada aquí. Los estudios reales tampoco son claros: en 47 obras de una empresa el efecto fue muy pequeño, y solo en las curas de primeros auxilios."
+						},
+						"errors": {
+							"good": {
+								"en": "It comes before the injuries, so it is called leading. But 4 and 4: it forecasts nothing.",
+								"es": "Va antes que las lesiones, por eso se llama anticipado. Pero 4 y 4: no predice nada.",
+								"misconception": "leading_predicts"
+							}
+						}
+					},
+					"before.high": {
+						"accept": [
+							4.25
+						],
+						"why": {
+							"en": "Peeling, Filling, Packing, Loading: (7 + 5 + 3 + 2) / 4 = 4.25.",
+							"es": "Pelado, Llenado, Envasado, Carga: (7 + 5 + 3 + 2) / 4 = 4,25."
+						},
+						"errors": {
+							"17": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"3.75": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"before.low": {
+						"accept": [
+							3.75
+						],
+						"why": {
+							"en": "Slicing, Boiling, Cold store, Workshop: (6 + 6 + 2 + 1) / 4 = 3.75.",
+							"es": "Corte, Cocción, Frío, Taller: (6 + 6 + 2 + 1) / 4 = 3,75."
+						},
+						"errors": {
+							"15": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"4.25": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"before.read": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Half an injury apart. With so few cases, luck moves the figure more than the danger does. You saw it in case 1.",
+							"es": "Media lesión de diferencia. Con tan pocos casos, la suerte mueve la cifra más que el peligro. Lo viste en el caso 1."
+						},
+						"errors": {
+							"warns": {
+								"en": "The halls with many injuries before the summer had hardly more afterwards: 4.25 against 3.75.",
+								"es": "Las naves con muchas lesiones antes del verano apenas tuvieron más después: 4,25 frente a 3,75.",
+								"misconception": "past_repeats"
+							}
+						}
+					},
+					"stops.high": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Slicing, Packing, Cold store, Workshop: (6 + 3 + 2 + 1) / 4 = 3.",
+							"es": "Corte, Envasado, Frío, Taller: (6 + 3 + 2 + 1) / 4 = 3."
+						},
+						"errors": {
+							"12": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"5": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"stops.low": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Peeling, Boiling, Filling, Loading: (7 + 6 + 5 + 2) / 4 = 5.",
+							"es": "Pelado, Cocción, Llenado, Carga: (7 + 6 + 5 + 2) / 4 = 5."
+						},
+						"errors": {
+							"20": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"3": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"stops.read": {
+						"accept": [
+							"good"
+						],
+						"why": {
+							"en": "Where the crew stopped work when something looked wrong, fewer people were hurt later. So do not press this figure down.",
+							"es": "Donde el equipo paró al ver algo raro, hubo después menos heridos. Así que no presiones para que baje esta cifra."
+						},
+						"errors": {
+							"warns": {
+								"en": "Many stops look like many problems. Work it out: 3 injuries against 5. Those crews catch things early.",
+								"es": "Muchas paradas parecen muchos problemas. Calcúlalo: 3 lesiones frente a 5. Esos equipos lo cogen a tiempo.",
+								"misconception": "more_is_worse"
+							}
+						}
+					},
+					"overdue.high": {
+						"accept": [
+							5.5
+						],
+						"why": {
+							"en": "Peeling, Slicing, Boiling, Packing: (7 + 6 + 6 + 3) / 4 = 5.5.",
+							"es": "Pelado, Corte, Cocción, Envasado: (7 + 6 + 6 + 3) / 4 = 5,5."
+						},
+						"errors": {
+							"22": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"2.5": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"overdue.low": {
+						"accept": [
+							2.5
+						],
+						"why": {
+							"en": "Filling, Cold store, Loading, Workshop: (5 + 2 + 2 + 1) / 4 = 2.5.",
+							"es": "Llenado, Frío, Carga, Taller: (5 + 2 + 2 + 1) / 4 = 2,5."
+						},
+						"errors": {
+							"10": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"5.5": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"overdue.read": {
+						"accept": [
+							"warns"
+						],
+						"why": {
+							"en": "More than twice as many injuries where dangerous faults lie waiting. And you can do something about it today.",
+							"es": "Más del doble de lesiones donde los fallos peligrosos se quedan esperando. Y hoy mismo puedes hacer algo."
+						}
+					},
+					"order.high": {
+						"accept": [
+							2.5
+						],
+						"why": {
+							"en": "Filling, Cold store, Loading, Workshop: (5 + 2 + 2 + 1) / 4 = 2.5.",
+							"es": "Llenado, Frío, Carga, Taller: (5 + 2 + 2 + 1) / 4 = 2,5."
+						},
+						"errors": {
+							"10": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"5.5": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"order.low": {
+						"accept": [
+							5.5
+						],
+						"why": {
+							"en": "Peeling, Slicing, Boiling, Packing: (7 + 6 + 6 + 3) / 4 = 5.5.",
+							"es": "Pelado, Corte, Cocción, Envasado: (7 + 6 + 6 + 3) / 4 = 5,5."
+						},
+						"errors": {
+							"22": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"2.5": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"order.read": {
+						"accept": [
+							"good"
+						],
+						"why": {
+							"en": "Where more was in order, fewer people were hurt. It counts what somebody saw, not how often somebody went.",
+							"es": "Donde había más en orden, hubo menos heridos. Cuenta lo que alguien vio, no cuántas veces fue."
+						}
+					},
+					"visits.high": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Peeling, Slicing, Boiling, Filling: (7 + 6 + 6 + 5) / 4 = 6.",
+							"es": "Pelado, Corte, Cocción, Llenado: (7 + 6 + 6 + 5) / 4 = 6."
+						},
+						"errors": {
+							"24": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"2": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"visits.low": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Packing, Cold store, Loading, Workshop: (3 + 2 + 2 + 1) / 4 = 2.",
+							"es": "Envasado, Frío, Carga, Taller: (3 + 2 + 2 + 1) / 4 = 2."
+						},
+						"errors": {
+							"8": {
+								"en": "That is all four halls together. Divide by 4.",
+								"es": "Eso son las cuatro naves juntas. Divide por 4."
+							},
+							"6": {
+								"en": "That is the other half of the halls.",
+								"es": "Esa es la otra mitad de las naves."
+							}
+						}
+					},
+					"visits.read": {
+						"accept": [
+							"after"
+						],
+						"why": {
+							"en": "The largest gap in the table, and no forecast at all: the office comes after an injury. Always ask which came first.",
+							"es": "La mayor diferencia de la tabla, y no predice nada: la oficina llega después de una lesión. Pregunta siempre qué fue primero."
+						},
+						"errors": {
+							"warns": {
+								"en": "6 against 2, true. But the visits are from July to December too, and they follow the injuries, as an ambulance does.",
+								"es": "6 frente a 2, cierto. Pero las visitas también son de julio a diciembre y van detrás de las lesiones, como una ambulancia.",
+								"misconception": "follows_is_forecast"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your red lines",
+				"es": "Tus líneas rojas"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 150,
+					"label": {
+						"en": "Which option?",
+						"es": "¿Qué opción?"
+					},
+					"choices": [
+						{
+							"id": "a",
+							"label": {
+								"en": "A",
+								"es": "A"
+							}
+						},
+						{
+							"id": "b",
+							"label": {
+								"en": "B",
+								"es": "B"
+							}
+						},
+						{
+							"id": "c",
+							"label": {
+								"en": "C",
+								"es": "C"
+							}
+						},
+						{
+							"id": "d",
+							"label": {
+								"en": "D",
+								"es": "D"
+							}
+						}
+					]
+				},
+				{
+					"id": "who",
+					"kind": "text",
+					"width": 380,
+					"label": {
+						"en": "Who looks at it, and what do they do first?",
+						"es": "¿Quién lo mira y qué hace primero?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "repairs",
+					"label": {
+						"en": "Overdue repairs of dangerous faults",
+						"es": "Arreglos atrasados de fallos peligrosos"
+					}
+				},
+				{
+					"id": "guards",
+					"label": {
+						"en": "Guards missing on the walk",
+						"es": "Protecciones que faltan en la ronda"
+					}
+				},
+				{
+					"id": "sensors",
+					"label": {
+						"en": "Ammonia sensors that fail the test",
+						"es": "Sensores de amoniaco que fallan la prueba"
+					}
+				},
+				{
+					"id": "leaks",
+					"label": {
+						"en": "Small ammonia leaks in a week",
+						"es": "Pequeñas fugas de amoniaco en una semana"
+					}
+				},
+				{
+					"id": "red",
+					"label": {
+						"en": "What happens when a figure turns red?",
+						"es": "¿Qué pasa cuando una cifra se pone en rojo?"
+					}
+				}
+			]
+		},
+		"pools": {
+			"id": "pools",
+			"title": {
+				"en": "Six figures from ten pools",
+				"es": "Seis cifras de diez piscinas"
+			},
+			"columns": [
+				{
+					"id": "gap",
+					"kind": "number",
+					"min": -99,
+					"max": 99,
+					"width": 180,
+					"label": {
+						"en": "Later accidents for each pool: MOST minus LEAST",
+						"es": "Accidentes después por piscina: MÁS menos MENOS"
+					}
+				},
+				{
+					"id": "read",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What does it tell you?",
+						"es": "¿Qué te dice?"
+					},
+					"choices": [
+						{
+							"id": "warns",
+							"label": {
+								"en": "A warning: more of it, more accidents later",
+								"es": "Una alarma: cuanto más hay, más accidentes después"
+							}
+						},
+						{
+							"id": "good",
+							"label": {
+								"en": "A good sign: more of it, fewer accidents later",
+								"es": "Buena señal: cuanto más hay, menos accidentes después"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Says nothing: less than 2 apart",
+								"es": "No dice nada: menos de 2 de diferencia"
+							}
+						},
+						{
+							"id": "after",
+							"label": {
+								"en": "No forecast: it comes after the accidents",
+								"es": "No predice nada: llega después de los accidentes"
+							}
+						}
+					]
+				},
+				{
+					"id": "polish",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "How could it look better, with nobody any safer?",
+						"es": "¿Cómo podría mejorar la cifra sin más seguridad?"
+					},
+					"choices": [
+						{
+							"id": "thin",
+							"label": {
+								"en": "Do it quicker or worse: the tick is the same",
+								"es": "Hacerlo más rápido o peor: la marca es igual"
+							}
+						},
+						{
+							"id": "date",
+							"label": {
+								"en": "Move the date",
+								"es": "Mover la fecha"
+							}
+						},
+						{
+							"id": "choose",
+							"label": {
+								"en": "Look where all is well",
+								"es": "Mirar donde todo está bien"
+							}
+						},
+						{
+							"id": "hide",
+							"label": {
+								"en": "Leave it out, or give it a milder name",
+								"es": "No apuntarlo, o llamarlo algo más leve"
+							}
+						},
+						{
+							"id": "hard",
+							"label": {
+								"en": "Hardly at all: a device records it",
+								"es": "Casi imposible: lo registra un aparato"
+							}
+						}
+					],
+					"mixed": true
+				}
+			],
+			"rows": [
+				{
+					"id": "drills",
+					"label": {
+						"en": "Drills",
+						"es": "Simulacros"
+					}
+				},
+				{
+					"id": "tiles",
+					"label": {
+						"en": "Tiles",
+						"es": "Baldosas"
+					}
+				},
+				{
+					"id": "gate",
+					"label": {
+						"en": "Gate",
+						"es": "Puerta"
+					}
+				},
+				{
+					"id": "repairs",
+					"label": {
+						"en": "Repairs",
+						"es": "Arreglos"
+					}
+				},
+				{
+					"id": "before",
+					"label": {
+						"en": "Accidents before",
+						"es": "Accidentes antes"
+					}
+				},
+				{
+					"id": "visits",
+					"label": {
+						"en": "Visits",
+						"es": "Visitas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"drills.gap": {
+						"accept": [
+							0.4
+						],
+						"why": {
+							"en": "23 / 5 - 21 / 5 = 4.6 - 4.2 = 0.4.",
+							"es": "23 / 5 - 21 / 5 = 4,6 - 4,2 = 0,4."
+						},
+						"errors": {
+							"2": {
+								"en": "That is the difference of the totals. Divide by the 5 pools.",
+								"es": "Esa es la diferencia entre los totales. Divide por las 5 piscinas."
+							},
+							"-0.4": {
+								"en": "The other way round: first the pools with the most, then those with the least.",
+								"es": "Al revés: primero las piscinas con más, después las que tienen menos."
+							}
+						}
+					},
+					"drills.read": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Hardly any difference. How many drills were held does not say what somebody can do in the water.",
+							"es": "Casi no hay diferencia. Cuántos simulacros se hicieron no dice qué sabe hacer alguien en el agua."
+						},
+						"errors": {
+							"good": {
+								"en": "It comes first, and it sounds good. But the gap is only 0.4, and in the wrong direction.",
+								"es": "Va antes y suena bien. Pero la diferencia es solo de 0,4, y en la dirección contraria.",
+								"misconception": "leading_predicts"
+							}
+						}
+					},
+					"drills.polish": {
+						"accept": [
+							"thin"
+						],
+						"why": {
+							"en": "Two minutes at the edge, tick. A long drill in the water counts no more.",
+							"es": "Dos minutos en el borde y una marca. Un simulacro largo en el agua no cuenta más."
+						},
+						"errors": {
+							"hide": {
+								"en": "Leaving out drills would lower the figure. No lie is needed: a short one counts in full.",
+								"es": "No apuntar simulacros bajaría la cifra. No hace falta mentir: uno corto cuenta entero.",
+								"misconception": "gaming_is_lying"
+							},
+							"hard": {
+								"en": "One tick each, whatever it was worth.",
+								"es": "Una marca por cada uno, valga lo que valga.",
+								"misconception": "leading_is_honest"
+							}
+						}
+					},
+					"tiles.gap": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "32 / 5 - 12 / 5 = 6.4 - 2.4 = 4.",
+							"es": "32 / 5 - 12 / 5 = 6,4 - 2,4 = 4."
+						},
+						"errors": {
+							"20": {
+								"en": "That is the difference of the totals. Divide by the 5 pools.",
+								"es": "Esa es la diferencia entre los totales. Divide por las 5 piscinas."
+							},
+							"-4": {
+								"en": "The other way round: first the pools with the most, then those with the least.",
+								"es": "Al revés: primero las piscinas con más, después las que tienen menos."
+							}
+						}
+					},
+					"tiles.read": {
+						"accept": [
+							"warns"
+						],
+						"why": {
+							"en": "Four accidents more in the pools with many slippery tiles. This is where to begin.",
+							"es": "Cuatro accidentes más en las piscinas con muchas baldosas resbaladizas. Hay que empezar por aquí."
+						}
+					},
+					"tiles.polish": {
+						"accept": [
+							"choose"
+						],
+						"why": {
+							"en": "The route goes past the dry side. Draw lots for it, and go on another day.",
+							"es": "La ruta pasa por el lado seco. Que se sortee, y que cambie el día."
+						},
+						"errors": {
+							"hard": {
+								"en": "The pool itself chooses where to look.",
+								"es": "La propia piscina elige dónde mirar.",
+								"misconception": "leading_is_honest"
+							}
+						}
+					},
+					"gate.gap": {
+						"accept": [
+							4.4
+						],
+						"why": {
+							"en": "33 / 5 - 11 / 5 = 6.6 - 2.2 = 4.4.",
+							"es": "33 / 5 - 11 / 5 = 6,6 - 2,2 = 4,4."
+						},
+						"errors": {
+							"22": {
+								"en": "That is the difference of the totals. Divide by the 5 pools.",
+								"es": "Esa es la diferencia entre los totales. Divide por las 5 piscinas."
+							},
+							"-4.4": {
+								"en": "The other way round: first the pools with the most, then those with the least.",
+								"es": "Al revés: primero las piscinas con más, después las que tienen menos."
+							}
+						}
+					},
+					"gate.read": {
+						"accept": [
+							"warns"
+						],
+						"why": {
+							"en": "An open door, nobody hurt yet, and later more accidents.",
+							"es": "Una puerta abierta, sin heridos aún, y después más accidentes."
+						}
+					},
+					"gate.polish": {
+						"accept": [
+							"hard"
+						],
+						"why": {
+							"en": "The door counts for itself.",
+							"es": "La puerta se cuenta sola."
+						}
+					},
+					"repairs.gap": {
+						"accept": [
+							-4.4
+						],
+						"why": {
+							"en": "11 / 5 - 33 / 5 = 2.2 - 6.6 = -4.4.",
+							"es": "11 / 5 - 33 / 5 = 2,2 - 6,6 = -4,4."
+						},
+						"errors": {
+							"-22": {
+								"en": "That is the difference of the totals. Divide by the 5 pools.",
+								"es": "Esa es la diferencia entre los totales. Divide por las 5 piscinas."
+							},
+							"4.4": {
+								"en": "The other way round: first the pools with the most, then those with the least.",
+								"es": "Al revés: primero las piscinas con más, después las que tienen menos."
+							}
+						}
+					},
+					"repairs.read": {
+						"accept": [
+							"good"
+						],
+						"why": {
+							"en": "Fewer accidents where repairs are done in time. That is what the minus sign says.",
+							"es": "Menos accidentes donde se arregla a tiempo. Eso es lo que dice el signo menos."
+						}
+					},
+					"repairs.polish": {
+						"accept": [
+							"date",
+							"thin"
+						],
+						"why": {
+							"en": "A later date, and all is “on time”. A quick patch works too, so both answers count.",
+							"es": "Una fecha más tardía, y todo está «en fecha». Un apaño rápido también sirve, así que valen las dos respuestas."
+						},
+						"errors": {
+							"hard": {
+								"en": "The pool that is judged by the date also sets it.",
+								"es": "La piscina a la que se juzga por la fecha es quien la pone.",
+								"misconception": "leading_is_honest"
+							}
+						}
+					},
+					"before.gap": {
+						"accept": [
+							0.8
+						],
+						"why": {
+							"en": "24 / 5 - 20 / 5 = 4.8 - 4 = 0.8.",
+							"es": "24 / 5 - 20 / 5 = 4,8 - 4 = 0,8."
+						},
+						"errors": {
+							"4": {
+								"en": "That is the difference of the totals. Divide by the 5 pools.",
+								"es": "Esa es la diferencia entre los totales. Divide por las 5 piscinas."
+							},
+							"-0.8": {
+								"en": "The other way round: first the pools with the most, then those with the least.",
+								"es": "Al revés: primero las piscinas con más, después las que tienen menos."
+							}
+						}
+					},
+					"before.read": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Less than 1 apart. A quiet spring does not promise a quiet autumn.",
+							"es": "Menos de 1 de diferencia. Una primavera tranquila no promete un otoño tranquilo."
+						},
+						"errors": {
+							"warns": {
+								"en": "0.8 is less than 2. With so few accidents in each pool, that can be luck.",
+								"es": "0,8 es menos de 2. Con tan pocos accidentes por piscina, puede ser suerte.",
+								"misconception": "past_repeats"
+							}
+						}
+					},
+					"before.polish": {
+						"accept": [
+							"hide"
+						],
+						"why": {
+							"en": "“Just a scrape”, and it is not in the book.",
+							"es": "«Solo un rasguño», y no está en el libro."
+						},
+						"errors": {
+							"hard": {
+								"en": "A person writes this book.",
+								"es": "Este libro lo escribe una persona."
+							}
+						}
+					},
+					"visits.gap": {
+						"accept": [
+							4.8
+						],
+						"why": {
+							"en": "34 / 5 - 10 / 5 = 6.8 - 2 = 4.8.",
+							"es": "34 / 5 - 10 / 5 = 6,8 - 2 = 4,8."
+						},
+						"errors": {
+							"24": {
+								"en": "That is the difference of the totals. Divide by the 5 pools.",
+								"es": "Esa es la diferencia entre los totales. Divide por las 5 piscinas."
+							},
+							"-4.8": {
+								"en": "The other way round: first the pools with the most, then those with the least.",
+								"es": "Al revés: primero las piscinas con más, después las que tienen menos."
+							}
+						}
+					},
+					"visits.read": {
+						"accept": [
+							"after"
+						],
+						"why": {
+							"en": "The largest gap, but the officer comes because there was an accident.",
+							"es": "La mayor diferencia, pero la visita llega porque hubo un accidente."
+						},
+						"errors": {
+							"warns": {
+								"en": "First the accident, then the visit. The visits forecast nothing.",
+								"es": "Primero el accidente, luego la visita. Las visitas no predicen nada.",
+								"misconception": "follows_is_forecast"
+							}
+						}
+					},
+					"visits.polish": {
+						"accept": [
+							"thin"
+						],
+						"why": {
+							"en": "Sign in, greet, leave. It is a visit.",
+							"es": "Firmar, saludar y marcharse. Ya es una visita."
+						},
+						"errors": {
+							"hide": {
+								"en": "Nobody has to leave out or invent a visit. A short one is enough.",
+								"es": "Nadie tiene que callar ni inventar una visita. Basta con una corta.",
+								"misconception": "gaming_is_lying"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "chance",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takes every fall for progress, and zero for safe.",
+							"es": "Toma cada bajada por un avance y el cero por seguridad."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees how often luck alone would give such a year.",
+							"es": "Ve cuántas veces la suerte sola daría un año así."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.now",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.luck",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.bad",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also sees why small places and decimals mislead.",
+							"es": "También ve por qué engañan los sitios pequeños y los decimales."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "polish",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takes what was done for what was found.",
+							"es": "Confunde lo que se hizo con lo que se encontró."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Tells the kinds apart, and sees how activities can be polished.",
+							"es": "Distingue los tipos y ve cómo se maquillan las actividades."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.talks.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.talks.polish",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.guards.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.puffs.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.course.polish",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reads all nine figures that way.",
+							"es": "Lee así las nueve cifras."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "forecast",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Believes the name “leading” and not the data.",
+							"es": "Se fía del nombre «anticipado» y no de los datos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the warning, and sees that the talks say nothing.",
+							"es": "Encuentra la alarma y ve que las charlas no dicen nada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.talks.read",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.overdue.high",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.overdue.low",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.overdue.read",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also asks which came first, and reads the good signs.",
+							"es": "También pregunta qué fue primero y lee las buenas señales."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "lines",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Red comes too late, or red gets polished away.",
+							"es": "El rojo llega tarde o se maquilla."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Warns in time, above all of ammonia.",
+							"es": "Avisa a tiempo, sobre todo del amoniaco."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.warn",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.gas",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also keeps false alarms and hours low, and names who acts.",
+							"es": "Además limita las falsas alarmas y las horas, y dice quién actúa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.warn",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.gas",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.false",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.who",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "choose",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The best-looking figure decides.",
+							"es": "Decide la cifra que queda mejor."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees that a rate needs many hours behind it.",
+							"es": "Ve que una tasa necesita muchas horas detrás."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Goes and counts what protects from this danger.",
+							"es": "Va a contar lo que protege de este peligro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "chance",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.before.gap",
+								"eq": true
+							},
+							{
+								"metric": "ok.before.read",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "polish",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.drills.polish",
+								"eq": true
+							},
+							{
+								"metric": "ok.tiles.polish",
+								"eq": true
+							},
+							{
+								"metric": "ok.gate.polish",
+								"eq": true
+							},
+							{
+								"metric": "ok.before.polish",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "forecast",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.drills.read",
+								"eq": true
+							},
+							{
+								"metric": "ok.tiles.read",
+								"eq": true
+							},
+							{
+								"metric": "ok.repairs.read",
+								"eq": true
+							},
+							{
+								"metric": "ok.visits.read",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "fewer_is_safer",
+			"title": {
+				"en": "Fewer injuries this year, so our programme works",
+				"es": "Menos lesiones este año, así que el programa funciona"
+			},
+			"explain": {
+				"en": "With a handful of cases a year, luck alone halves and doubles the figure. First ask how often that would happen if nothing had changed.",
+				"es": "Con unos pocos casos al año, la suerte sola duplica la cifra o la parte por la mitad. Pregunta primero cuántas veces pasaría eso sin ningún cambio."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fewer_is_safer",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "zero_is_safe",
+			"title": {
+				"en": "No injury, no danger",
+				"es": "Sin lesiones no hay peligro"
+			},
+			"explain": {
+				"en": "Zero is what a small place shows most easily. The danger lies in the work, not in the figure.",
+				"es": "El cero es lo que un sitio pequeño enseña con más facilidad. El peligro está en el trabajo, no en la cifra."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.zero_is_safe",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "size_ignored",
+			"title": {
+				"en": "As dangerous means as many injuries",
+				"es": "Igual de peligroso significa las mismas lesiones"
+			},
+			"explain": {
+				"en": "Fewer hours bring fewer injuries, even when each hour is just as dangerous.",
+				"es": "Menos horas traen menos lesiones, aunque cada hora sea igual de peligrosa."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.size_ignored",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "fault_is_fault",
+			"title": {
+				"en": "A fault is a fault, wherever it shows",
+				"es": "Un fallo es un fallo, aparezca donde aparezca"
+			},
+			"explain": {
+				"en": "Found in a check, you were in time. Failed in use, you were lucky. The second tells you that you are closer to an accident.",
+				"es": "Hallado en un control, llegaste a tiempo. Si falló en marcha, tuviste suerte. Lo segundo dice que estás más cerca de un accidente."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fault_is_fault",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "done_is_safe",
+			"title": {
+				"en": "It was done, so it is safe",
+				"es": "Se ha hecho, así que es seguro"
+			},
+			"explain": {
+				"en": "Talks, courses and kept dates count effort. Only somebody who looks can say whether the safeguard holds.",
+				"es": "Charlas, cursos y fechas cumplidas cuentan esfuerzo. Solo mirando se sabe si la barrera aguanta."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.done_is_safe",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "leading_is_honest",
+			"title": {
+				"en": "Leading figures cannot be polished",
+				"es": "Las cifras anticipadas no se pueden maquillar"
+			},
+			"explain": {
+				"en": "They are the easiest of all: do more of it, and do it worse. Ask what a bad one would look like in the figure.",
+				"es": "Son las más fáciles: se hace más, y se hace peor. Pregunta cómo se vería en la cifra una mal hecha."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.leading_is_honest",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "gaming_is_lying",
+			"title": {
+				"en": "Only a liar polishes a figure",
+				"es": "Solo quien miente maquilla una cifra"
+			},
+			"explain": {
+				"en": "A shorter course and a quick talk are no lie. Decent people do it when the number counts and the time is short.",
+				"es": "Un curso más corto y una charla rápida no son mentira. Lo hace gente honrada cuando cuenta el número y falta tiempo."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.gaming_is_lying",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "leading_predicts",
+			"title": {
+				"en": "It is called leading, so it forecasts",
+				"es": "Se llama anticipado, así que predice"
+			},
+			"explain": {
+				"en": "The name only says that it comes earlier. Whether it forecasts injuries, your own data must show.",
+				"es": "El nombre solo dice que llega antes. Si predice lesiones lo tienen que mostrar tus propios datos."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.leading_predicts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "past_repeats",
+			"title": {
+				"en": "Many injuries before, many injuries again",
+				"es": "Muchas lesiones antes, muchas después"
+			},
+			"explain": {
+				"en": "With few cases, last half year’s order is mostly luck. Look for the danger, not for the hall that had bad luck.",
+				"es": "Con pocos casos, el orden del último semestre es sobre todo suerte. Busca el peligro, no la nave que tuvo mala suerte."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.past_repeats",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "follows_is_forecast",
+			"title": {
+				"en": "They rise together, so one forecasts the other",
+				"es": "Suben a la vez, así que una predice la otra"
+			},
+			"explain": {
+				"en": "Umbrellas do not bring the rain. Ask for the dates: which came first?",
+				"es": "Los paraguas no traen la lluvia. Pide las fechas: ¿qué fue primero?"
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.follows_is_forecast",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_is_worse",
+			"title": {
+				"en": "A hall that often stops has many problems",
+				"es": "Una nave que para mucho tiene muchos problemas"
+			},
+			"explain": {
+				"en": "It has people who say something in time. Press the figure down, and they will stop saying it.",
+				"es": "Tiene gente que avisa a tiempo. Si presionas para bajar la cifra, dejarán de avisar."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_is_worse",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "punish_red",
+			"title": {
+				"en": "Red must hurt, or nobody takes it seriously",
+				"es": "El rojo tiene que doler, o nadie lo toma en serio"
+			},
+			"explain": {
+				"en": "What hurts gets hidden. Red has to bring help, then people let it turn red.",
+				"es": "Lo que duele se esconde. El rojo tiene que traer ayuda; entonces la gente lo deja ponerse rojo."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.red.do",
+						"eq": "a"
+					}
+				]
+			}
+		},
+		{
+			"id": "strict_is_safe",
+			"title": {
+				"en": "The stricter the line, the safer the plant",
+				"es": "Cuanto más estricta la línea, más segura la planta"
+			},
+			"explain": {
+				"en": "Red over every trifle, and after a month nobody looks up. The one warning that matters drowns in it.",
+				"es": "Rojo por cualquier tontería, y en un mes nadie levanta la vista. El aviso que importa se ahoga entre los demás."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.repairs.do",
+						"eq": "a"
+					},
+					{
+						"metric": "pick.guards.do",
+						"eq": "a"
+					}
+				]
+			}
+		},
+		{
+			"id": "red_when_bad",
+			"title": {
+				"en": "Red is for when it is really bad",
+				"es": "El rojo es para cuando está muy mal"
+			},
+			"explain": {
+				"en": "Then you do not need it any more: you can hear it. A line is there for the time when something can still be done.",
+				"es": "Entonces ya no hace falta: se oye. La línea sirve para cuando aún se puede hacer algo."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.repairs.do",
+						"eq": "d"
+					},
+					{
+						"metric": "pick.guards.do",
+						"eq": "d"
+					},
+					{
+						"metric": "pick.sensors.do",
+						"eq": "d"
+					},
+					{
+						"metric": "pick.leaks.do",
+						"eq": "d"
+					}
+				]
+			}
+		},
+		{
+			"id": "best_rate_wins",
+			"title": {
+				"en": "The firm with the lowest rate is the safest",
+				"es": "La empresa con la tasa más baja es la más segura"
+			},
+			"explain": {
+				"en": "Ask first how many hours stand behind it. Few hours and zero injuries go together easily.",
+				"es": "Pregunta primero cuántas horas hay detrás. Pocas horas y cero lesiones van juntas con facilidad."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "north"
+					}
+				]
+			}
+		},
+		{
+			"id": "any_leading_will_do",
+			"title": {
+				"en": "Any leading figure is better than an injury rate",
+				"es": "Cualquier cifra anticipada es mejor que una tasa de lesiones"
+			},
+			"explain": {
+				"en": "It has to belong to the danger. For a roof, count edges and harnesses, not talks.",
+				"es": "Tiene que corresponder al peligro. En un tejado, cuenta bordes y arneses, no charlas."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "paper"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 95,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: everybody throws two dice ten times and counts the sixes. One group has “halved its accidents”. What did it do right?",
+					"es": "Para empezar: cada persona tira dos dados diez veces y cuenta los seises. Un grupo ha «reducido los accidentes a la mitad». ¿Qué ha hecho bien?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Then together: what would an honest banner say?",
+					"es": "Caso 1 por separado. Después, en común: ¿qué diría una pancarta honrada?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. Each pair adds one figure from its own workplace and polishes it.",
+					"es": "Caso 2 en parejas. Cada pareja añade una cifra de su trabajo y la maquilla."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in pairs: one adds up, the other checks. Then: which figure would you have bet on?",
+					"es": "Caso 3 en parejas: una persona suma y la otra comprueba. Después: ¿por qué cifra habríais apostado?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone, then swap plans. Look for the event that the other plan misses.",
+					"es": "Caso 4 por separado; después, intercambiad los planes. Buscad el suceso que se le escapa al otro plan."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5 with a show of hands, before and after reading the sheet.",
+					"es": "Caso 5 a mano alzada, antes y después de leer la hoja."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: name one figure at your workplace that you will no longer celebrate, and one that you will go and count yourself.",
+					"es": "Cierre: nombra una cifra de tu trabajo que ya no vas a celebrar y otra que vas a ir a contar en persona."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Your figures have been green for a year. How do you find out whether the plant is safe or the figures are?",
+				"es": "Tus cifras llevan un año en verde. ¿Cómo averiguas si lo que está bien es la planta o solo las cifras?"
+			},
+			{
+				"en": "The managing director wants one single safety figure for the annual report. Which one do you give, and which sentence has to stand beside it?",
+				"es": "La dirección quiere una sola cifra de seguridad para el informe anual. ¿Cuál das, y qué frase tiene que ir al lado?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational safety and health; safety performance measurement; process safety; operations management; applied statistics",
+				"es": "Seguridad y salud en el trabajo; medición del desempeño en seguridad; seguridad de procesos; dirección de operaciones; estadística aplicada"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Construction Safety Research Alliance, University of Colorado, and American Society of Safety Professionals: Hallowell, M., Quashne, M., Salas, R., Jones, M., MacLean, B. and Quinn, E., 'The Statistical Invalidity of TRIR as a Measure of Safety Performance', Professional Safety, April 2021",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Australian National University, Hopkins, A., 'Thinking about process safety indicators', Safety Science 47, 2009",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University College London and University of Manchester, Xu, J., Cheung, C., Manu, P. and Ejohwomu, O., 'Safety leading indicators in construction: a systematic review', Safety Science, 2021 (accepted version)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Waterloo, Versteeg, K., Bigelow, P., Dale, A. M. and Chaurasia, A., 'Utilizing construction safety leading and lagging indicators to measure project safety performance: A case study', Safety Science 120, 2019",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Institute for Work & Health, Amick, B. and Saunders, R., 'Developing leading indicators of work injury and illness', issue briefing, October 2013",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Institute for Work & Health, 'IWH eight-item questionnaire may predict future claims rates', At Work 77, 2014",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Government Accountability Office, 'Workplace Safety and Health: Better OSHA Guidance Needed on Safety Incentive Programs', GAO-12-329, 2012 (summary page)",
+				"status": "confirmed"
+			}
+		]
+	}
+}

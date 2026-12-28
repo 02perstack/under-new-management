@@ -1,0 +1,3508 @@
+{
+	"id": "ma13-weibull-analysis",
+	"kind": "method_module",
+	"method_id": "MA13",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Weibull Analysis: How Parts Grow Old (MA13)",
+		"es": "Análisis de Weibull: cómo envejecen las piezas (MA13)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "MTBF and failure rate (MA12). A calculator with the keys ln and e^x, or a spreadsheet.",
+		"es": "MTBF y tasa de fallos (MA12). Una calculadora con las teclas ln y e^x, o una hoja de cálculo."
+	},
+	"outcomes": [
+		{
+			"id": "fit",
+			"bloom": "apply",
+			"text": {
+				"en": "Turn a log into ages, median ranks and dots on a Weibull plot.",
+				"es": "Convertir un registro en edades, rangos medianos y puntos de un gráfico de Weibull."
+			}
+		},
+		{
+			"id": "count",
+			"bloom": "apply",
+			"text": {
+				"en": "Count parts that have not failed, without treating them as failures and without leaving them out.",
+				"es": "Contar las piezas que no han fallado, sin tratarlas como fallos y sin dejarlas fuera."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read shape and scale: tell early, random and wear-out failures apart, say what helps, and say when the dots are too few or mixed.",
+				"es": "Leer la forma y la escala: distinguir fallos tempranos, al azar y por desgaste, decir qué ayuda y cuándo los puntos son pocos o están mezclados."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Draw up a service plan with ages that keep people safe, save money and fit the hours of the crew.",
+				"es": "Preparar un plan de servicio con edades que protejan a las personas, ahorren dinero y quepan en las horas del equipo."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a proposal that rests on very few failures.",
+				"es": "Juzgar una propuesta que se apoya en muy pocos fallos."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "National Institute of Standards and Technology and SEMATECH, e-Handbook of Statistical Methods, section 8.2.2.1, 'Probability plotting'",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/apr/section2/apr221.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "National Institute of Standards and Technology and SEMATECH, e-Handbook of Statistical Methods, section 8.1.6.2, 'Weibull'",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/apr/section1/apr162.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Virginia Tech, D. Olteanu and L. Freeman, 'Technical Report on the Evaluation of Median Rank Regression and Maximum Likelihood Estimation Techniques for a Two-Parameter Weibull Distribution', report 08-4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.stat.vt.edu/content/dam/stat_vt_edu/graphics-and-pdfs/research-papers/Technical_Reports/TechReport08-4.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "University of Durham, P. Coolen-Schrijner and F. P. A. Coolen, 'On optimality criteria for age replacement'",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.maths.dur.ac.uk/stats/people/ps/jrr1.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Furman University, K. C. Abernethy, 'A Monte Carlo Study of Weibull Reliability Analysis for Space Shuttle Main Engine Components', NASA/ASEE Summer Faculty Research Fellowship Program, 1985",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ntrs.nasa.gov/api/citations/19860015037/downloads/19860015037.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Jackson State University, L. A. Bell Gray, 'Application of Weibull Analysis to SSME Hardware', NASA/ASEE Summer Faculty Research Fellowship Program, 1985",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ntrs.nasa.gov/api/citations/19860015055/downloads/19860015055.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Norwegian University of Science and Technology, J. Vatn, 'Introduction to maintenance optimization', lecture memo PK8207, 2022",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://jvatn.folk.ntnu.no/eLearning/PK8207/LectureNotes/PK8207Introduction.pdf",
+			"jurisdiction": "Norway",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Boeing Information and Support Services, F. Scholz, 'Plotting on Weibull Paper', 1996 (on the author's page at the University of Washington)",
+			"status": "confirmed",
+			"type": "industry",
+			"url": "https://faculty.washington.edu/fscholz/Reports/weibullplotting.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Defense Systems Information Analysis Center, 'Using Weibull Analysis to Guide Preventative Maintenance Strategy'",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://dsiac.dtic.mil/articles/using-weibull-analysis-to-guide-preventative-maintenance-strategy",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Where does a dot go? NIST recommends the median rank, (i - 0.3) / (n + 0.4). Scholz at Boeing uses i / (n + 1), and finds the choice hardly worth a quarrel: with few parts, chance matters more. The way you draw the line matters too. For one set of 16 windings he gets shape 1.99 or 2.06, depending on which axis is fitted, and 2.38 with another method (maximum likelihood). Choose one way and keep to it.",
+			"es": "¿Dónde va un punto? El NIST recomienda el rango mediano, (i - 0,3) / (n + 0,4). Scholz, de Boeing, usa i / (n + 1) y cree que apenas merece discusión: con pocas piezas pesa más el azar. También importa cómo se traza la recta. Con los mismos 16 devanados obtiene una forma de 1,99 o de 2,06, según el eje que se ajuste, y de 2,38 con otro método (máxima verosimilitud). Elige una manera y mantenla."
+		},
+		{
+			"en": "Which method is better with few failures? Virginia Tech let a computer draw samples with the true shape 3. With 3 failures, median ranks gave 3.1 in the middle, and maximum likelihood 4.6. But for the number of failures to expect in the next year, maximum likelihood came closer in the same report. The best method depends on the question.",
+			"es": "¿Qué método es mejor con pocos fallos? En Virginia Tech un ordenador sorteó muestras con la forma verdadera 3. Con 3 fallos, los rangos medianos dieron 3,1 en el valor central, y la máxima verosimilitud, 4,6. Pero para saber cuántos fallos esperar el año siguiente, en el mismo informe se acercó más la máxima verosimilitud. El mejor método depende de la pregunta."
+		},
+		{
+			"en": "What does a bend in the dots mean? NIST says: plot each kind of failure on its own. Gray took the plots of engine actuators with ten failures or fewer as a possible sign of two kinds. Scholz warns that in small samples a bend is often mere chance and that they are a poor place to look for a second kind. So do not trust the bend alone. Look at the parts.",
+			"es": "¿Qué significa que los puntos se doblen? El NIST dice: dibuja cada tipo de fallo por separado. Gray vio en los gráficos de actuadores de motor con diez fallos o menos una posible señal de dos tipos. Scholz advierte que en muestras pequeñas suele ser puro azar y que son mal lugar para buscar un segundo tipo. Así que no te fíes solo de la curva. Mira las piezas."
+		},
+		{
+			"en": "Which age is the cheapest? It depends on how far you look ahead. For shape 2 and a failure ten times as dear as a planned change, the Durham study gives 0.34 of the scale if you go on like that for ever, and 0.24 if only the next change counts. For shape 5 the two are nearly the same: 0.49 and 0.47.",
+			"es": "¿Qué edad es la más barata? Depende de hasta dónde mires. Con forma 2 y un fallo diez veces más caro que un cambio previsto, el estudio de Durham da 0,34 de la escala si vas a seguir siempre así, y 0,24 si solo cuenta el próximo cambio. Con forma 5 son casi iguales: 0,49 y 0,47."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Ages from a log, median ranks, the Weibull plot, shape and scale, parts that have not failed, early, random and wear-out failures, a service plan by age, and a proposal that rests on three failures.",
+				"es": "Edades a partir de un registro, rangos medianos, el gráfico de Weibull, forma y escala, piezas que no han fallado, fallos tempranos, al azar y por desgaste, un plan de servicio por edad y una propuesta basada en tres fallos."
+			},
+			{
+				"en": "The cup line, the valves, the bikes and all their figures are the lesson’s own. The test with 20 parts is published by NIST.",
+				"es": "La línea de vasos, las válvulas, las bicis y todas sus cifras son de la lección. El ensayo con 20 piezas está publicado por el NIST."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Confidence limits, the Weibull line with a third figure (a time without failures), maximum likelihood, repairable machines whose failures come faster or slower over the years, hidden failures (MA2), and signs of wear that can be measured (MA7).",
+				"es": "Límites de confianza, la recta de Weibull con una tercera cifra (un tiempo sin fallos), la máxima verosimilitud, máquinas reparables cuyos fallos se aceleran o se frenan con los años, fallos ocultos (MA2) y señales de desgaste que se pueden medir (MA7)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "A changed part is taken to be as good as new, and all parts of a kind are taken to live alike. In truth, a hot station ages its heater faster.",
+				"es": "Se supone que una pieza cambiada queda como nueva y que todas las de un tipo viven igual. En realidad, una estación caliente envejece antes su calentador."
+			},
+			{
+				"en": "The costs in case 4 assume that the plan goes on for years. A failure is one amount there. The memo from Trondheim shows what belongs in it: repair, lost production, damage, and harm to people.",
+				"es": "Los costes del caso 4 suponen que el plan sigue durante años. Allí un fallo es un solo importe. El texto de Trondheim muestra lo que contiene: reparación, producción perdida, daños materiales y daños a personas."
+			},
+			{
+				"en": "Where the method stops: it needs failures of the same kind under the same conditions. Parts that left must have left for another reason than their state. And where a failure can hurt somebody, no line from a few dots is enough: ask the maker, and follow the inspection rules that apply.",
+				"es": "Dónde deja de valer el método: necesita fallos del mismo tipo en las mismas condiciones. Las piezas retiradas deben haber salido por un motivo ajeno a su estado. Y donde un fallo puede hacer daño a alguien, no basta una recta de pocos puntos: pregunta a quien fabrica la pieza y sigue las normas de inspección que correspondan."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "From the log to six dots",
+				"es": "Del registro a seis puntos"
+			},
+			"brief": {
+				"en": "A plant makes paper cups. A heater seals the bottom of each cup. Six stations have had a heater burn out. Does a heater grow old, or does it simply have bad luck? Turn the log into dots, and you will see.",
+				"es": "Una planta hace vasos de papel. Un calentador sella el fondo de cada vaso. En seis estaciones se ha quemado un calentador. ¿Envejece un calentador, o solo tiene mala suerte? Convierte el registro en puntos y lo verás."
+			},
+			"sheet": [
+				{
+					"en": "The log shows the hour meter of the line. All six stations run whenever the line runs. Age = hour burnt out - hour fitted.",
+					"es": "El registro muestra el contador de horas de la línea. Las seis estaciones funcionan siempre que funciona la línea. Edad = hora en que se quemó - hora en que se montó."
+				},
+				{
+					"en": "Now number the six ages, the lowest is 1. Median rank in % = (number - 0.3) / (6 + 0.4) x 100. It is an estimate of how many of all such heaters have failed by this age.",
+					"es": "Ahora numera las seis edades; la más baja es 1. Rango mediano en % = (número - 0,3) / (6 + 0,4) x 100. Es una estimación de cuántos de todos los calentadores así han fallado a esa edad."
+				},
+				{
+					"en": "x = ln(age). For y, take F as a decimal: y = ln(ln(1 / (1 - F))). Example: 20% is 0.2. 1 / 0.8 = 1.25, ln of it 0.223, ln again -1.50. Two decimals are enough.",
+					"es": "x = ln(edad). Para y, toma F como decimal: y = ln(ln(1 / (1 - F))). Ejemplo: 20% es 0,2. 1 / 0,8 = 1,25; su ln, 0,223; otra vez ln, -1,50. Bastan dos decimales."
+				},
+				{
+					"en": "Why all this? In these units a Weibull life is a straight line. If the dots come close to one, you may read the line instead of the dots.",
+					"es": "¿Para qué todo esto? En estas unidades, una vida de Weibull es una línea recta. Si los puntos se acercan a una, puedes leer la recta en vez de los puntos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Six is not many. If one heater had held on for a week longer, the line would lie a little differently.",
+				"es": "Seis no son muchos. Si un calentador hubiera aguantado una semana más, la recta estaría en un sitio algo distinto."
+			},
+			"task": {
+				"type": "register",
+				"register": "heaters",
+				"charts": [
+					{
+						"kind": "dots",
+						"title": {
+							"en": "Your Weibull plot",
+							"es": "Tu gráfico de Weibull"
+						},
+						"x": {
+							"en": "x = ln(age)",
+							"es": "x = ln(edad)"
+						},
+						"y": {
+							"en": "y = ln(ln(1 / (1 - F)))",
+							"es": "y = ln(ln(1 / (1 - F)))"
+						},
+						"along": "x",
+						"value": "y"
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What the line says, and who is missing",
+				"es": "Qué dice la recta y quién falta"
+			},
+			"brief": {
+				"en": "Your six dots lie nearly on a line. Read its two figures. Then look at a second hall, where not every heater has failed, and at a published test in which half of the parts still worked at the end.",
+				"es": "Tus seis puntos están casi en una recta. Lee sus dos cifras. Después mira una segunda nave, donde no todos los calentadores han fallado, y un ensayo publicado en el que la mitad de las piezas aún funcionaba al final."
+			},
+			"sheet": [
+				{
+					"en": "Shape = sum of (x - mean x)(y - mean y) / sum of (x - mean x)^2. Scale = e^(mean x - mean y / shape). For your six heaters the two sums are 1.871 and 0.624, the means 6.991 and -0.501. In a spreadsheet, SLOPE gives you the shape.",
+					"es": "Forma = suma de (x - media de x)(y - media de y) / suma de (x - media de x)^2. Escala = e^(media de x - media de y / forma). Para tus seis calentadores, las dos sumas son 1,871 y 0,624, y las medias, 6,991 y -0,501. En una hoja de cálculo, PENDIENTE te da la forma."
+				},
+				{
+					"en": "Go on with shape 3 and scale 1,280 hours. Share that has failed by age t: F = 1 - e^(-(t / scale)^shape). Age at which a share F has failed: t = scale x (ln(1 / (1 - F)))^(1 / shape). The failure rate grows with age to the power (shape - 1).",
+					"es": "Sigue con forma 3 y escala 1.280 horas. Parte que ha fallado a la edad t: F = 1 - e^(-(t / escala)^forma). Edad a la que ha fallado una parte F: t = escala x (ln(1 / (1 - F)))^(1 / forma). La tasa de fallos crece con la edad elevada a (forma - 1)."
+				},
+				{
+					"en": "If parts left without failing: order number = number of the failure before + (n + 1 - that number) / (1 + parts that reached this age, the failed one included). For the first failure the number before is 0.",
+					"es": "Si hay piezas que salieron sin fallar: número de orden = número del fallo anterior + (n + 1 - ese número) / (1 + piezas que llegaron a esta edad, contando la que falló). Para el primer fallo, el número anterior es 0."
+				},
+				{
+					"en": "Published test (NIST): 20 parts, 10 had failed by the end, 10 still worked. The logarithms there are log10, and all 20 parts were counted. The line has the slope 1.46 and the intercept -4.114. Scale = 10^(4.114 / slope).",
+					"es": "Ensayo publicado (NIST): 20 piezas; al final habían fallado 10 y 10 aún funcionaban. Allí los logaritmos son log10 y se contaron las 20 piezas. La recta tiene la pendiente 1,46 y la ordenada en el origen -4,114. Escala = 10^(4,114 / pendiente)."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The second hall wrote down when a heater was taken out, but not what it looked like. If somebody took out those that already smelt burnt, the sum is wrong: then “taken out” was half a failure.",
+				"es": "En la segunda nave se anotó cuándo se retiró un calentador, pero no qué aspecto tenía. Si se retiraron los que ya olían a quemado, la cuenta está mal: entonces «retirado» era medio fallo."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "shape",
+						"label": {
+							"en": "Six heaters: shape of the line",
+							"es": "Seis calentadores: forma de la recta"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "1.871 / 0.624 = 3.0. Above 1: the older a heater is, the sooner it fails. That is wear-out.",
+							"es": "1,871 / 0,624 = 3,0. Más de 1: cuanto más viejo es un calentador, antes falla. Eso es desgaste."
+						},
+						"errors": [
+							{
+								"near": 0.333,
+								"tolerance": 0.01,
+								"why": {
+									"en": "That is upside down. Divide by the sum with the square.",
+									"es": "Está al revés. Divide entre la suma del cuadrado."
+								}
+							}
+						]
+					},
+					{
+						"id": "scale",
+						"label": {
+							"en": "Six heaters: scale (hours)",
+							"es": "Seis calentadores: escala (horas)"
+						},
+						"expect": {
+							"value": 1280
+						},
+						"tolerance": 15,
+						"why": {
+							"en": "e^(6.991 + 0.501 / 3.0) = about 1,280 hours. By that age 63.2% have failed, whatever the shape is.",
+							"es": "e^(6,991 + 0,501 / 3,0) = unas 1.280 horas. A esa edad ha fallado el 63,2%, sea cual sea la forma."
+						},
+						"errors": [
+							{
+								"near": 1142,
+								"tolerance": 8,
+								"misconception": "scale_is_mean",
+								"why": {
+									"en": "That is the average of the six ages. The scale is the age at which 63.2% have failed.",
+									"es": "Esa es la media de las seis edades. La escala es la edad a la que ha fallado el 63,2%."
+								}
+							},
+							{
+								"near": 921,
+								"tolerance": 10,
+								"why": {
+									"en": "Mean y is negative, so minus becomes plus.",
+									"es": "La media de y es negativa, así que el menos se convierte en más."
+								}
+							}
+						]
+					},
+					{
+						"id": "f500",
+						"label": {
+							"en": "How many % fail before 500 hours?",
+							"es": "¿Qué % falla antes de 500 horas?"
+						},
+						"expect": {
+							"value": 5.8
+						},
+						"tolerance": 0.4,
+						"why": {
+							"en": "1 - e^(-(500 / 1,280)^3) = 5.8%. About 1 heater in 17.",
+							"es": "1 - e^(-(500 / 1.280)^3) = 5,8%. Más o menos 1 calentador de cada 17."
+						},
+						"errors": [
+							{
+								"near": 39,
+								"tolerance": 1,
+								"misconception": "straight_line",
+								"why": {
+									"en": "That is 500 / 1,280. Failures do not come in step with age here: few at first, then many.",
+									"es": "Eso es 500 / 1.280. Aquí los fallos no van al paso de la edad: al principio pocos, después muchos."
+								}
+							},
+							{
+								"near": 94.2,
+								"tolerance": 0.6,
+								"why": {
+									"en": "That many are still working.",
+									"es": "Esos son los que siguen funcionando."
+								}
+							}
+						]
+					},
+					{
+						"id": "b10",
+						"label": {
+							"en": "At what age have 10% failed? (hours)",
+							"es": "¿A qué edad ha fallado el 10%? (horas)"
+						},
+						"expect": {
+							"value": 605
+						},
+						"tolerance": 15,
+						"why": {
+							"en": "1,280 x (ln(1 / 0.9))^(1/3) = about 605 hours. Planners call it the B10 life. It says more about a service date than any average.",
+							"es": "1.280 x (ln(1 / 0,9))^(1/3) = unas 605 horas. En planificación se llama vida B10. Dice más sobre una fecha de servicio que cualquier media."
+						},
+						"errors": [
+							{
+								"near": 128,
+								"tolerance": 2,
+								"misconception": "straight_line",
+								"why": {
+									"en": "That is 10% of the scale. At 128 hours only 1 heater in 1,000 has failed.",
+									"es": "Eso es el 10% de la escala. A las 128 horas solo ha fallado 1 calentador de cada 1.000."
+								}
+							}
+						]
+					},
+					{
+						"id": "ratio",
+						"label": {
+							"en": "How many times higher is the failure rate at 1,000 hours than at 500?",
+							"es": "¿Cuántas veces mayor es la tasa de fallos a las 1.000 horas que a las 500?"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "(1,000 / 500)^(3 - 1) = 4. With shape 1 it would be 1: the same at every age.",
+							"es": "(1.000 / 500)^(3 - 1) = 4. Con forma 1 sería 1: igual a cualquier edad."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0.05,
+								"misconception": "straight_line",
+								"why": {
+									"en": "Twice the age, but not twice the rate. Use the shape less 1 as the power.",
+									"es": "El doble de edad, pero no el doble de tasa. Usa la forma menos 1 como exponente."
+								}
+							},
+							{
+								"near": 8,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is 2^3. The rate goes with the shape less 1.",
+									"es": "Eso es 2^3. La tasa va con la forma menos 1."
+								}
+							}
+						]
+					},
+					{
+						"id": "order",
+						"label": {
+							"en": "Second hall: order number of the third failure (1,300 h)",
+							"es": "Segunda nave: número de orden del tercer fallo (1.300 h)"
+						},
+						"expect": {
+							"value": 3.51
+						},
+						"tolerance": 0.03,
+						"why": {
+							"en": "Second failure: 1 + (9 - 1) / (1 + 6) = 2.14. Third: 2.14 + (9 - 2.14) / (1 + 4) = 3.51. The two that were taken out might have failed before it, so it moves up a little.",
+							"es": "Segundo fallo: 1 + (9 - 1) / (1 + 6) = 2,14. Tercero: 2,14 + (9 - 2,14) / (1 + 4) = 3,51. Los dos retirados quizá habrían fallado antes, así que sube un poco."
+						},
+						"errors": [
+							{
+								"near": 3,
+								"tolerance": 0.02,
+								"misconception": "leave_out_survivors",
+								"why": {
+									"en": "It is the third one that failed, yes. But two heaters left before it, and nobody knows when they would have failed.",
+									"es": "Es el tercero que falló, sí. Pero antes salieron dos calentadores, y nadie sabe cuándo habrían fallado."
+								}
+							},
+							{
+								"near": 5,
+								"tolerance": 0.02,
+								"misconception": "removed_is_failed",
+								"why": {
+									"en": "You have counted the two that were taken out as failures. They were still working.",
+									"es": "Has contado como fallos los dos retirados. Aún funcionaban."
+								}
+							}
+						]
+					},
+					{
+						"id": "rank",
+						"label": {
+							"en": "Second hall: median rank of that failure (%)",
+							"es": "Segunda nave: rango mediano de ese fallo (%)"
+						},
+						"expect": {
+							"value": 38.3
+						},
+						"tolerance": 0.4,
+						"why": {
+							"en": "(3.51 - 0.3) / 8.4 x 100 = 38.3%. All eight heaters count, not only the three that failed.",
+							"es": "(3,51 - 0,3) / 8,4 x 100 = 38,3%. Cuentan los ocho calentadores, no solo los tres que fallaron."
+						},
+						"errors": [
+							{
+								"near": 79.4,
+								"tolerance": 0.5,
+								"misconception": "leave_out_survivors",
+								"why": {
+									"en": "That is (3 - 0.3) / 3.4: only the failed ones. The line would give a scale of about 1,120 hours instead of 1,680.",
+									"es": "Eso es (3 - 0,3) / 3,4: solo los que fallaron. La recta daría una escala de unas 1.120 horas en vez de 1.680."
+								}
+							},
+							{
+								"near": 56,
+								"tolerance": 0.4,
+								"misconception": "removed_is_failed",
+								"why": {
+									"en": "That is number 5. The two heaters taken out did not fail.",
+									"es": "Ese es el número 5. Los dos calentadores retirados no fallaron."
+								}
+							},
+							{
+								"near": 32.1,
+								"tolerance": 0.3,
+								"why": {
+									"en": "The 8 is right. Now use the corrected order number, not 3.",
+									"es": "El 8 está bien. Ahora usa el número de orden corregido, no el 3."
+								}
+							}
+						]
+					},
+					{
+						"id": "nist",
+						"label": {
+							"en": "Published test: scale (hours)",
+							"es": "Ensayo publicado: escala (horas)"
+						},
+						"expect": {
+							"value": 657
+						},
+						"tolerance": 3,
+						"why": {
+							"en": "4.114 / 1.46 = 2.818, and 10^2.818 = 657, as printed. The ages were drawn by a computer with a scale of 500. So even a clean fit to 10 failures can miss by a third.",
+							"es": "4,114 / 1,46 = 2,818, y 10^2,818 = 657, tal como está publicado. Las edades las sorteó un ordenador con una escala de 500. O sea, incluso un ajuste limpio con 10 fallos puede errar en un tercio."
+						},
+						"errors": [
+							{
+								"near": 335,
+								"tolerance": 6,
+								"misconception": "leave_out_survivors",
+								"why": {
+									"en": "You have left out the ten that were still running. That is far too low: half of the parts lived longer than 386 hours.",
+									"es": "Has dejado fuera los diez que aún funcionaban. Es demasiado bajo: la mitad de las piezas duró más de 386 horas."
+								}
+							},
+							{
+								"near": 2.818,
+								"tolerance": 0.01,
+								"why": {
+									"en": "That is the logarithm of the scale. Now 10 to that power.",
+									"es": "Ese es el logaritmo de la escala. Ahora, 10 elevado a esa cifra."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Second hall: eight heaters",
+						"es": "Segunda nave: ocho calentadores"
+					},
+					"columns": [
+						{
+							"en": "Age (h)",
+							"es": "Edad (h)"
+						},
+						{
+							"en": "What happened",
+							"es": "Qué pasó"
+						}
+					],
+					"rows": [
+						[
+							700,
+							{
+								"en": "burnt out",
+								"es": "quemado"
+							}
+						],
+						[
+							900,
+							{
+								"en": "taken out in a rebuild, still working",
+								"es": "retirado en una reforma, aún funcionaba"
+							}
+						],
+						[
+							1000,
+							{
+								"en": "burnt out",
+								"es": "quemado"
+							}
+						],
+						[
+							1100,
+							{
+								"en": "taken out in a rebuild, still working",
+								"es": "retirado en una reforma, aún funcionaba"
+							}
+						],
+						[
+							1300,
+							{
+								"en": "burnt out",
+								"es": "quemado"
+							}
+						],
+						[
+							{
+								"en": "1,500 (three heaters)",
+								"es": "1.500 (tres calentadores)"
+							},
+							{
+								"en": "still running today",
+								"es": "siguen funcionando hoy"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "What does the shape say?",
+				"es": "¿Qué dice la forma?"
+			},
+			"brief": {
+				"en": "The same line, nine parts. For each one somebody has fitted a line and copied out a few words from the log. Say what kind of failure it is, and what helps against it.",
+				"es": "La misma línea, nueve piezas. Para cada una, alguien ha ajustado una recta y ha copiado unas palabras del registro. Di qué tipo de fallo es y qué ayuda contra él."
+			},
+			"sheet": [
+				{
+					"en": "Shape below 1: the failure rate falls with age. Around 1: it stays the same. Above 1: it rises.",
+					"es": "Forma menor que 1: la tasa de fallos baja con la edad. Alrededor de 1: no cambia. Mayor que 1: sube."
+				},
+				{
+					"en": "A change by age helps only if a new part is less likely to fail than the old one, and if the old one would fail while you still need it.",
+					"es": "Cambiar por edad solo ayuda si una pieza nueva tiene menos probabilidad de fallar que la vieja, y si la vieja fallaría mientras aún la necesitas."
+				},
+				{
+					"en": "The figure alone is not enough. Always read what the log says next to it.",
+					"es": "La cifra sola no basta. Lee siempre lo que dice el registro al lado."
+				},
+				{
+					"en": "Unless a row says otherwise, the line will run for many more years.",
+					"es": "Si la fila no dice otra cosa, la línea funcionará muchos años más."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Not everybody writes “torn” and “worn” in the log. Where it only says “belt changed”, nobody can sort the failures afterwards.",
+				"es": "No todo el mundo escribe «rota» o «gastada» en el registro. Donde solo pone «correa cambiada», nadie puede separar los fallos después."
+			},
+			"task": {
+				"type": "register",
+				"register": "parts"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Set the ages",
+				"es": "Fija las edades"
+			},
+			"brief": {
+				"en": "Next year the cup line runs 6,000 hours. Decide for six parts at what age they are changed, or whether they run until they fail. First work out how many fail before 1,000 hours. Several plans work.",
+				"es": "El año que viene la línea de vasos funciona 6.000 horas. Decide para seis piezas a qué edad se cambian, o si funcionan hasta que fallen. Calcula primero cuántas fallan antes de 1.000 horas. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "F = 1 - e^(-(t / scale)^shape). One decimal is enough.",
+					"es": "F = 1 - e^(-(t / escala)^forma). Basta con un decimal."
+				},
+				{
+					"en": "Cost a year = changes a year x (planned cost + share that fails first x extra cost of a failure). Example: heater every 500 hours. A few fail sooner, so there are 12.2 changes, not 12: 12.2 x (80 + 0.058 x 720) = about $1,480. Your total appears when you check.",
+					"es": "Coste al año = cambios al año x (coste previsto + parte que falla antes x coste extra de un fallo). Ejemplo: calentador cada 500 horas. Algunos fallan antes, así que son 12,2 cambios, no 12: 12,2 x (80 + 0,058 x 720) = unos 1.480 $. Tu total aparece al comprobar."
+				},
+				{
+					"en": "A rule of thumb from a study at Durham University: if a failure costs ten times as much as a planned change, the cheapest age is about 0.34 of the scale for shape 2, 0.38 for shape 3 and 0.49 for shape 5.",
+					"es": "Una regla práctica de un estudio de la Universidad de Durham: si un fallo cuesta diez veces más que un cambio previsto, la edad más barata es más o menos 0,34 de la escala con forma 2, 0,38 con forma 3 y 0,49 con forma 5."
+				},
+				{
+					"en": "If all six run until they fail, the year costs about $11,200.",
+					"es": "Si las seis funcionan hasta que fallen, el año cuesta unos 11.200 $."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Every shape here comes from 6 to 14 failures. In a simulation at Virginia Tech with 5 failures each, half of the fitted shapes missed the true 3 by more than about 0.9. So write down what would make you change the age.",
+				"es": "Cada forma sale aquí de entre 6 y 14 fallos. En una simulación de Virginia Tech con 5 fallos cada vez, la mitad de las formas ajustadas se alejaba del 3 verdadero en más de 0,9, más o menos. Así que escribe qué te haría cambiar la edad."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "safe",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"heater": {
+								"500": 0,
+								"1000": 0,
+								"2000": 0,
+								"run": 0
+							},
+							"hose": {
+								"500": 1,
+								"1000": 1,
+								"2000": 0,
+								"run": 0
+							},
+							"card": {
+								"500": 0,
+								"1000": 0,
+								"2000": 0,
+								"run": 0
+							},
+							"gasket": {
+								"500": 0,
+								"1000": 0,
+								"2000": 0,
+								"run": 0
+							},
+							"chain": {
+								"500": 0,
+								"1000": 0,
+								"2000": 0,
+								"run": 0
+							},
+							"blade": {
+								"500": 0,
+								"1000": 0,
+								"2000": 0,
+								"run": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "Before its change, at most 2 of 100 glue hoses burst.",
+							"es": "Antes de su cambio revientan como mucho 2 de cada 100 mangueras de cola."
+						},
+						"why": {
+							"en": "By which age have more than 2% burst? Money does not come into this line.",
+							"es": "¿A qué edad ha reventado más del 2%? En esta línea no cuenta el dinero."
+						}
+					},
+					{
+						"id": "idle",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"heater": {
+								"500": 0,
+								"1000": 0,
+								"2000": 0,
+								"run": 0
+							},
+							"hose": {
+								"500": 0,
+								"1000": 0,
+								"2000": 0,
+								"run": 0
+							},
+							"card": {
+								"500": 1,
+								"1000": 1,
+								"2000": 1,
+								"run": 0
+							},
+							"gasket": {
+								"500": 1,
+								"1000": 1,
+								"2000": 1,
+								"run": 0
+							},
+							"chain": {
+								"500": 0,
+								"1000": 0,
+								"2000": 0,
+								"run": 0
+							},
+							"blade": {
+								"500": 1,
+								"1000": 1,
+								"2000": 1,
+								"run": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nothing is changed by age that gains nothing by it.",
+							"es": "No se cambia por edad nada que no gane con ello."
+						},
+						"why": {
+							"en": "For which parts is a new one no safer than an old one? And where does a change after the failure cost no more than a planned one?",
+							"es": "¿En qué piezas una nueva no es más segura que una vieja? ¿Y dónde un cambio tras el fallo no cuesta más que uno previsto?"
+						}
+					},
+					{
+						"id": "cost",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"heater": {
+								"500": 1482,
+								"1000": 2366,
+								"2000": 4128,
+								"run": 4199
+							},
+							"hose": {
+								"500": 1447,
+								"1000": 779,
+								"2000": 810,
+								"run": 1986
+							},
+							"card": {
+								"500": 4730,
+								"1000": 2934,
+								"2000": 2044,
+								"run": 1350
+							},
+							"gasket": {
+								"500": 1854,
+								"1000": 1311,
+								"2000": 968,
+								"run": 479
+							},
+							"chain": {
+								"500": 2165,
+								"1000": 1621,
+								"2000": 1817,
+								"run": 2708
+							},
+							"blade": {
+								"500": 1087,
+								"1000": 576,
+								"2000": 430,
+								"run": 429
+							}
+						},
+						"max": 7100,
+						"show": true,
+						"text": {
+							"en": "All six parts together cost $7,100 a year at most.",
+							"es": "Las seis piezas juntas cuestan 7.100 $ al año como mucho."
+						},
+						"why": {
+							"en": "Where is a failure ten times as dear as a planned change, and how many fail before the age you chose?",
+							"es": "¿Dónde cuesta un fallo diez veces más que un cambio previsto, y cuántas fallan antes de la edad que has elegido?"
+						}
+					},
+					{
+						"id": "work",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"heater": {
+								"500": 12.0,
+								"1000": 6.0,
+								"2000": 3.0,
+								"run": 0
+							},
+							"hose": {
+								"500": 24.0,
+								"1000": 12.0,
+								"2000": 6.0,
+								"run": 0
+							},
+							"card": {
+								"500": 24.0,
+								"1000": 12.0,
+								"2000": 6.0,
+								"run": 0
+							},
+							"gasket": {
+								"500": 12.0,
+								"1000": 6.0,
+								"2000": 3.0,
+								"run": 0
+							},
+							"chain": {
+								"500": 36.0,
+								"1000": 18.0,
+								"2000": 9.0,
+								"run": 0
+							},
+							"blade": {
+								"500": 6.0,
+								"1000": 3.0,
+								"2000": 1.5,
+								"run": 0
+							}
+						},
+						"max": 45,
+						"show": true,
+						"text": {
+							"en": "Planned changes take 45 crew hours a year at most.",
+							"es": "Los cambios previstos ocupan como mucho 45 horas del equipo al año."
+						},
+						"why": {
+							"en": "Every 500 hours means 12 changes a year. Which part takes the most hours each time?",
+							"es": "Cada 500 horas son 12 cambios al año. ¿Qué pieza ocupa más horas cada vez?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 12,
+						"text": {
+							"en": "Every line gives a reason and says what would change your mind.",
+							"es": "Cada línea da un motivo y dice qué te haría cambiar de idea."
+						},
+						"why": {
+							"en": "Which new failure, or which part that lasts, would make you fit the line again?",
+							"es": "¿Qué fallo nuevo, o qué pieza que aguanta, te haría ajustar la recta otra vez?"
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "What the fit says",
+						"es": "Lo que dice el ajuste"
+					},
+					"columns": [
+						{
+							"en": "Part",
+							"es": "Pieza"
+						},
+						{
+							"en": "Shape",
+							"es": "Forma"
+						},
+						{
+							"en": "Scale (h)",
+							"es": "Escala (h)"
+						},
+						{
+							"en": "Fail before 500 h (%)",
+							"es": "Fallan antes de 500 h (%)"
+						},
+						{
+							"en": "Fail before 2,000 h (%)",
+							"es": "Fallan antes de 2.000 h (%)"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Heater",
+								"es": "Calentador"
+							},
+							3,
+							1280,
+							5.8,
+							97.8
+						],
+						[
+							{
+								"en": "Glue hose",
+								"es": "Manguera de cola"
+							},
+							4,
+							3000,
+							0.1,
+							17.9
+						],
+						[
+							{
+								"en": "Control card",
+								"es": "Tarjeta"
+							},
+							1,
+							4000,
+							11.8,
+							39.3
+						],
+						[
+							{
+								"en": "Gasket",
+								"es": "Junta"
+							},
+							0.6,
+							2500,
+							31.7,
+							58.3
+						],
+						[
+							{
+								"en": "Chain",
+								"es": "Cadena"
+							},
+							2,
+							3000,
+							2.7,
+							35.9
+						],
+						[
+							{
+								"en": "Blade",
+								"es": "Cuchilla"
+							},
+							3.5,
+							1400,
+							2.7,
+							96.9
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "What a change takes",
+						"es": "Lo que lleva un cambio"
+					},
+					"columns": [
+						{
+							"en": "Part",
+							"es": "Pieza"
+						},
+						{
+							"en": "Planned ($)",
+							"es": "Previsto ($)"
+						},
+						{
+							"en": "After a failure ($)",
+							"es": "Tras un fallo ($)"
+						},
+						{
+							"en": "Crew hours, planned",
+							"es": "Horas del equipo, previsto"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Heater",
+								"es": "Calentador"
+							},
+							80,
+							800,
+							1
+						],
+						[
+							{
+								"en": "Glue hose",
+								"es": "Manguera de cola"
+							},
+							120,
+							900,
+							2
+						],
+						[
+							{
+								"en": "Control card",
+								"es": "Tarjeta"
+							},
+							300,
+							900,
+							2
+						],
+						[
+							{
+								"en": "Gasket",
+								"es": "Junta"
+							},
+							40,
+							300,
+							1
+						],
+						[
+							{
+								"en": "Chain",
+								"es": "Cadena"
+							},
+							150,
+							1200,
+							3
+						],
+						[
+							{
+								"en": "Blade",
+								"es": "Cuchilla"
+							},
+							90,
+							90,
+							0.5
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Three dots and a proposal",
+				"es": "Tres puntos y una propuesta"
+			},
+			"brief": {
+				"en": "Twenty-four compressed-air valves were fitted on the same day. Three have failed. A colleague has drawn a line through the three dots: shape 2.3, scale 770 hours. On Monday the plan for the valves is to be signed. What do you say?",
+				"es": "Veinticuatro válvulas de aire comprimido se montaron el mismo día. Tres han fallado. Alguien del equipo ha trazado una recta por los tres puntos: forma 2,3, escala 770 horas. El lunes hay que firmar el plan de las válvulas. ¿Qué dices?"
+			},
+			"sheet": [
+				{
+					"en": "Failed at 400, 700 and 900 hours. The other 21 have now run for 1,500 hours and still work.",
+					"es": "Fallaron a las 400, 700 y 900 horas. Las otras 21 llevan 1.500 horas y siguen funcionando."
+				},
+				{
+					"en": "With all 24 valves in the fit, the shape is 1.7 and the scale about 3,200 hours.",
+					"es": "Con las 24 válvulas en el ajuste, la forma es 1,7 y la escala, unas 3.200 horas."
+				},
+				{
+					"en": "A planned change costs $60, a failure $240. Nobody is in danger when a valve fails.",
+					"es": "Un cambio previsto cuesta 60 $; un fallo, 240 $. Si falla una válvula, nadie corre peligro."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Few failures mislead. In a computer trial at NASA with 3 failures in each sample, the fitted shape was 2.76 on average, while the true one was 2.0.",
+				"es": "Pocos fallos engañan. En un ensayo por ordenador en la NASA con 3 fallos por muestra, la forma ajustada fue de 2,76 de media, y la verdadera era 2,0."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "age300",
+						"level": 0,
+						"label": {
+							"en": "Change all 24 valves every 300 hours from now on. The three dots lie close to a line, and by 300 hours hardly any will have failed",
+							"es": "Cambiar las 24 válvulas cada 300 horas desde ahora. Los tres puntos están cerca de una recta, y a las 300 horas casi ninguna habrá fallado"
+						},
+						"why": {
+							"en": "The line knows only the three that failed. It says that 99 of 100 are dead by 1,500 hours, and yet 21 of 24 work. With all 24 in the fit, a change every 300 hours costs about $212 per valve and 1,000 hours, and letting them run $84.",
+							"es": "La recta solo conoce las tres que fallaron. Dice que a las 1.500 horas han muerto 99 de cada 100, y sin embargo funcionan 21 de 24. Con las 24 en el ajuste, cambiar cada 300 horas cuesta unos 212 $ por válvula y 1.000 horas; dejarlas funcionar, 84 $."
+						}
+					},
+					{
+						"id": "overdue",
+						"level": 0,
+						"label": {
+							"en": "Change the 21 old valves this week, because they are past 770 hours and therefore overdue. After that, let the new ones run",
+							"es": "Cambiar esta semana las 21 válvulas viejas, porque pasan de 770 horas y ya les toca. Después, dejar funcionar las nuevas"
+						},
+						"why": {
+							"en": "No part owes you a failure. Of the 21, about 2 will fail in the next 300 hours, which costs $480. To change them all costs $1,260.",
+							"es": "Ninguna pieza te debe un fallo. De las 21, unas 2 fallarán en las próximas 300 horas, y eso cuesta 480 $. Cambiarlas todas cuesta 1.260 $."
+						}
+					},
+					{
+						"id": "refit",
+						"level": 2,
+						"label": {
+							"en": "Put the 21 into the fit, open up the three that failed, keep two spares and set no age yet. Fit the line again at every new failure",
+							"es": "Meter las 21 en el ajuste, abrir las tres que fallaron, tener dos repuestos y no fijar edad todavía. Ajustar la recta otra vez con cada fallo nuevo"
+						},
+						"why": {
+							"en": "With all 24, the scale is about 3,200 hours instead of 770. The best age would be somewhere near 2,000 hours and save about $11 per valve and 1,000 hours. Three dots are too few to bet on that. What the three look like inside may tell you more than the line.",
+							"es": "Con las 24, la escala es de unas 3.200 horas en vez de 770. La mejor edad estaría cerca de las 2.000 horas y ahorraría unos 11 $ por válvula y 1.000 horas. Tres puntos son muy pocos para apostar por eso. Lo que se vea dentro de las tres puede decirte más que la recta."
+						}
+					},
+					{
+						"id": "never",
+						"level": 1,
+						"label": {
+							"en": "Forget the fit and let every valve run until it fails. 21 of 24 still work, so valves of this make do not wear out",
+							"es": "Olvidar el ajuste y dejar funcionar cada válvula hasta que falle. Funcionan 21 de 24, así que las de esta marca no se desgastan"
+						},
+						"why": {
+							"en": "Letting them run is right for now. But the reason is not: 1,500 hours say nothing about 3,000. The line, thin as it is, points to wear (1.7). If you stop looking, you will notice only when many fail at once.",
+							"es": "Dejarlas funcionar es correcto por ahora. Pero el motivo no: 1.500 horas no dicen nada de 3.000. La recta, con lo floja que es, apunta a desgaste (1,7). Si dejas de mirar, lo notarás cuando fallen muchas a la vez."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the hire bikes",
+			"es": "Caso nuevo: las bicis de alquiler"
+		},
+		"brief": {
+			"en": "A town hires out electric bikes. Ten of them were followed for three years. Work out what the batteries tell you, and what the locks do. Work on your own.",
+			"es": "Una ciudad alquila bicicletas eléctricas. A diez de ellas se les siguió la pista durante tres años. Calcula qué te dicen las baterías y qué te dicen los candados. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Median rank = (order number - 0.3) / (n + 0.4) x 100.",
+				"es": "Rango mediano = (número de orden - 0,3) / (n + 0,4) x 100."
+			},
+			{
+				"en": "If parts left without failing: order number = number of the failure before + (n + 1 - that number) / (1 + parts that reached this age, the failed one included). For the first failure the number before is 0.",
+				"es": "Si hay piezas que salieron sin fallar: número de orden = número del fallo anterior + (n + 1 - ese número) / (1 + piezas que llegaron a esta edad, contando la que falló). Para el primer fallo, el número anterior es 0."
+			},
+			{
+				"en": "The line through the four dots has the shape 2.6. Mean x is 3.115, mean y is -1.494. Scale = e^(mean x - mean y / shape). Round it to whole months and go on with that.",
+				"es": "La recta por los cuatro puntos tiene la forma 2,6. La media de x es 3,115 y la de y, -1,494. Escala = e^(media de x - media de y / forma). Redondéala a meses enteros y sigue con esa cifra."
+			},
+			{
+				"en": "Share that has failed by age t: F = 1 - e^(-(t / scale)^shape).",
+				"es": "Parte que ha fallado a la edad t: F = 1 - e^(-(t / escala)^forma)."
+			},
+			{
+				"en": "Age at which a share F has failed: t = scale x (ln(1 / (1 - F)))^(1 / shape). The electronic locks have shape 1.0 and scale 50 months, from 30 failures.",
+				"es": "Edad a la que ha fallado una parte F: t = escala x (ln(1 / (1 - F)))^(1 / forma). Los candados electrónicos tienen forma 1,0 y escala 50 meses, con 30 fallos."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Months are only a stand-in for age here. A battery on a busy hill is older after a year than one in the park.",
+			"es": "Aquí los meses solo sustituyen a la edad. Una batería en una cuesta muy usada está más vieja al cabo de un año que una del parque."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "order",
+					"label": {
+						"en": "Order number of the battery that failed at 22 months",
+						"es": "Número de orden de la batería que falló a los 22 meses"
+					},
+					"expect": {
+						"value": 2.11
+					},
+					"tolerance": 0.02,
+					"why": {
+						"en": "8 batteries reached 22 months. 1 + (11 - 1) / (1 + 8) = 2.11.",
+						"es": "8 baterías llegaron a los 22 meses. 1 + (11 - 1) / (1 + 8) = 2,11."
+					},
+					"errors": [
+						{
+							"near": 2,
+							"tolerance": 0.02,
+							"misconception": "leave_out_survivors",
+							"why": {
+								"en": "One battery was stolen at 18 months. It might have failed before month 22. Correct the number for that.",
+								"es": "Una batería se robó a los 18 meses. Quizá habría fallado antes del mes 22. Corrige el número por eso."
+							}
+						},
+						{
+							"near": 3,
+							"tolerance": 0.02,
+							"misconception": "removed_is_failed",
+							"why": {
+								"en": "The stolen one did not fail.",
+								"es": "La robada no falló."
+							}
+						}
+					]
+				},
+				{
+					"id": "rank",
+					"label": {
+						"en": "Median rank of that battery (%)",
+						"es": "Rango mediano de esa batería (%)"
+					},
+					"expect": {
+						"value": 17.4
+					},
+					"tolerance": 0.3,
+					"why": {
+						"en": "(2.11 - 0.3) / 10.4 x 100 = 17.4%.",
+						"es": "(2,11 - 0,3) / 10,4 x 100 = 17,4%."
+					},
+					"errors": [
+						{
+							"near": 38.6,
+							"tolerance": 0.5,
+							"misconception": "leave_out_survivors",
+							"why": {
+								"en": "You have divided by 4.4. There were ten batteries, not four.",
+								"es": "Has dividido entre 4,4. Había diez baterías, no cuatro."
+							}
+						},
+						{
+							"near": 26,
+							"tolerance": 0.3,
+							"misconception": "removed_is_failed",
+							"why": {
+								"en": "That is number 3. The stolen battery was still good.",
+								"es": "Ese es el número 3. La batería robada aún estaba bien."
+							}
+						},
+						{
+							"near": 16.3,
+							"tolerance": 0.3,
+							"why": {
+								"en": "The 10 is right. Now use the corrected order number, not 2.",
+								"es": "El 10 está bien. Ahora usa el número de orden corregido, no el 2."
+							}
+						}
+					]
+				},
+				{
+					"id": "scale",
+					"label": {
+						"en": "Scale of the line (months)",
+						"es": "Escala de la recta (meses)"
+					},
+					"expect": {
+						"value": 40
+					},
+					"tolerance": 1,
+					"why": {
+						"en": "e^(3.115 + 1.494 / 2.6) = about 40 months. By then 63.2% have failed.",
+						"es": "e^(3,115 + 1,494 / 2,6) = unos 40 meses. Para entonces ha fallado el 63,2%."
+					},
+					"errors": [
+						{
+							"near": 23.5,
+							"tolerance": 0.5,
+							"misconception": "scale_is_mean",
+							"why": {
+								"en": "That is the average of the four that failed. Four others have already lasted 36 months.",
+								"es": "Esa es la media de las cuatro que fallaron. Otras cuatro ya han durado 36 meses."
+							}
+						}
+					]
+				},
+				{
+					"id": "f24",
+					"label": {
+						"en": "How many % of the batteries fail before 24 months?",
+						"es": "¿Qué % de las baterías falla antes de 24 meses?"
+					},
+					"expect": {
+						"value": 23.3
+					},
+					"tolerance": 1.5,
+					"why": {
+						"en": "1 - e^(-(24 / 40)^2.6) = about 23%.",
+						"es": "1 - e^(-(24 / 40)^2,6) = un 23%."
+					},
+					"errors": [
+						{
+							"near": 60,
+							"tolerance": 1,
+							"misconception": "straight_line",
+							"why": {
+								"en": "That is 24 / 40. The shape is missing.",
+								"es": "Eso es 24 / 40. Falta la forma."
+							}
+						},
+						{
+							"near": 76.7,
+							"tolerance": 1.5,
+							"why": {
+								"en": "That many are still working.",
+								"es": "Esas son las que siguen funcionando."
+							}
+						}
+					]
+				},
+				{
+					"id": "change",
+					"label": {
+						"en": "At most 10 of 100 may fail before the change. After how many whole months at the latest do you change?",
+						"es": "Antes del cambio pueden fallar como mucho 10 de cada 100. ¿Tras cuántos meses enteros, como muy tarde, se cambian?"
+					},
+					"expect": {
+						"value": 16
+					},
+					"tolerance": 0.3,
+					"why": {
+						"en": "40 x (ln(1 / 0.9))^(1 / 2.6) = 16.8 months. Round down: 16. After 17 it would be a little more than 10%.",
+						"es": "40 x (ln(1 / 0,9))^(1 / 2,6) = 16,8 meses. Redondea hacia abajo: 16. Tras 17 sería algo más del 10%."
+					},
+					"errors": [
+						{
+							"near": 17,
+							"tolerance": 0.3,
+							"why": {
+								"en": "Rounded up. By month 17 it is a little more than 10 of 100.",
+								"es": "Has redondeado hacia arriba. En el mes 17 son algo más de 10 de cada 100."
+							}
+						},
+						{
+							"near": 4,
+							"tolerance": 0.3,
+							"misconception": "straight_line",
+							"why": {
+								"en": "That is 10% of 40 months. Failures do not come in step with age.",
+								"es": "Eso es el 10% de 40 meses. Los fallos no van al paso de la edad."
+							}
+						}
+					]
+				},
+				{
+					"id": "new",
+					"label": {
+						"en": "Lock: chance that a new one fails within 12 months (%)",
+						"es": "Candado: probabilidad de que uno nuevo falle en 12 meses (%)"
+					},
+					"expect": {
+						"value": 21.3
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "1 - e^(-12 / 50) = 21.3%.",
+						"es": "1 - e^(-12 / 50) = 21,3%."
+					},
+					"errors": [
+						{
+							"near": 24,
+							"tolerance": 0.4,
+							"misconception": "straight_line",
+							"why": {
+								"en": "That is 12 / 50. Close, but the first ones to fail cannot fail twice.",
+								"es": "Eso es 12 / 50. Cerca, pero los que ya han fallado no pueden fallar otra vez."
+							}
+						}
+					]
+				},
+				{
+					"id": "old",
+					"label": {
+						"en": "Lock: chance that one that has worked for 24 months fails within the next 12 (%)",
+						"es": "Candado: probabilidad de que uno que lleva 24 meses falle en los 12 siguientes (%)"
+					},
+					"expect": {
+						"value": 21.3
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "Also 21.3%. With shape 1, age does not count. So changing old locks brings nothing.",
+						"es": "También 21,3%. Con forma 1, la edad no cuenta. Así que cambiar candados viejos no aporta nada."
+					},
+					"errors": [
+						{
+							"near": 51.3,
+							"tolerance": 0.8,
+							"misconception": "old_is_due",
+							"why": {
+								"en": "That is the chance for a new lock to fail within 36 months. This one already has 24 good months behind it, and with shape 1 it is as good as new.",
+								"es": "Esa es la probabilidad de que un candado nuevo falle en 36 meses. Este ya lleva 24 buenos meses, y con forma 1 está como nuevo."
+							}
+						}
+					]
+				}
+			]
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "Ten batteries",
+					"es": "Diez baterías"
+				},
+				"columns": [
+					{
+						"en": "Age (months)",
+						"es": "Edad (meses)"
+					},
+					{
+						"en": "What happened",
+						"es": "Qué pasó"
+					}
+				],
+				"rows": [
+					[
+						14,
+						{
+							"en": "failed",
+							"es": "falló"
+						}
+					],
+					[
+						18,
+						{
+							"en": "stolen, was still good",
+							"es": "robada, aún estaba bien"
+						}
+					],
+					[
+						22,
+						{
+							"en": "failed",
+							"es": "falló"
+						}
+					],
+					[
+						25,
+						{
+							"en": "lost in a crash, was still good",
+							"es": "perdida en un choque, aún estaba bien"
+						}
+					],
+					[
+						27,
+						{
+							"en": "failed",
+							"es": "falló"
+						}
+					],
+					[
+						31,
+						{
+							"en": "failed",
+							"es": "falló"
+						}
+					],
+					[
+						{
+							"en": "36 (four batteries)",
+							"es": "36 (cuatro baterías)"
+						},
+						{
+							"en": "still in use",
+							"es": "siguen en uso"
+						}
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"heaters": {
+			"id": "heaters",
+			"title": {
+				"en": "Six heaters that burnt out",
+				"es": "Seis calentadores quemados"
+			},
+			"columns": [
+				{
+					"id": "age",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Age when it failed (h)",
+						"es": "Edad al fallar (h)"
+					}
+				},
+				{
+					"id": "rank",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 130,
+					"label": {
+						"en": "Median rank (%)",
+						"es": "Rango mediano (%)"
+					}
+				},
+				{
+					"id": "x",
+					"kind": "number",
+					"min": -99,
+					"max": 99,
+					"width": 120,
+					"label": {
+						"en": "x = ln(age)",
+						"es": "x = ln(edad)"
+					}
+				},
+				{
+					"id": "y",
+					"kind": "number",
+					"min": -99,
+					"max": 99,
+					"width": 170,
+					"label": {
+						"en": "y = ln(ln(1 / (1 - F)))",
+						"es": "y = ln(ln(1 / (1 - F)))"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "s1",
+					"label": {
+						"en": "Station 1: fitted at 2,300, burnt out at 3,520",
+						"es": "Estación 1: montado a las 2.300, quemado a las 3.520"
+					}
+				},
+				{
+					"id": "s2",
+					"label": {
+						"en": "Station 2: fitted at 3,100, burnt out at 3,720",
+						"es": "Estación 2: montado a las 3.100, quemado a las 3.720"
+					}
+				},
+				{
+					"id": "s3",
+					"label": {
+						"en": "Station 3: fitted at 2,200, burnt out at 3,880",
+						"es": "Estación 3: montado a las 2.200, quemado a las 3.880"
+					}
+				},
+				{
+					"id": "s4",
+					"label": {
+						"en": "Station 4: fitted at 3,200, burnt out at 4,080",
+						"es": "Estación 4: montado a las 3.200, quemado a las 4.080"
+					}
+				},
+				{
+					"id": "s5",
+					"label": {
+						"en": "Station 5: fitted at 2,900, burnt out at 4,290",
+						"es": "Estación 5: montado a las 2.900, quemado a las 4.290"
+					}
+				},
+				{
+					"id": "s6",
+					"label": {
+						"en": "Station 6: fitted at 3,400, burnt out at 4,460",
+						"es": "Estación 6: montado a las 3.400, quemado a las 4.460"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"s1.age": {
+						"accept": [
+							1220
+						],
+						"why": {
+							"en": "3,520 - 2,300 = 1,220 hours.",
+							"es": "3.520 - 2.300 = 1.220 horas."
+						},
+						"errors": {
+							"3520": {
+								"en": "That is how old the line was. How old was this heater?",
+								"es": "Esa es la edad de la línea. ¿Qué edad tenía este calentador?",
+								"misconception": "clock_is_age"
+							}
+						}
+					},
+					"s1.rank": {
+						"accept": [
+							{
+								"min": 57.663,
+								"max": 57.962
+							}
+						],
+						"why": {
+							"en": "Number 4 of 6 by age: (4 - 0.3) / 6.4 x 100 = 57.8%.",
+							"es": "Número 4 de 6 por edad: (4 - 0,3) / 6,4 x 100 = 57,8%."
+						},
+						"errors": {
+							"10.9": {
+								"en": "You have counted in the order of the log. Which age is the lowest of the six?",
+								"es": "Has contado en el orden del registro. ¿Cuál de las seis edades es la más baja?",
+								"misconception": "log_order"
+							}
+						}
+					},
+					"s1.x": {
+						"accept": [
+							{
+								"min": 7.087,
+								"max": 7.127
+							}
+						],
+						"why": {
+							"en": "ln(1220) = 7.11.",
+							"es": "ln(1220) = 7,11."
+						},
+						"errors": {
+							"3.09": {
+								"en": "That is log10. Take the key ln.",
+								"es": "Eso es log10. Usa la tecla ln."
+							}
+						}
+					},
+					"s1.y": {
+						"accept": [
+							{
+								"min": -0.177,
+								"max": -0.117
+							}
+						],
+						"why": {
+							"en": "1 / (1 - 0.578) = 2.370, ln of it 0.863, ln again -0.15.",
+							"es": "1 / (1 - 0,578) = 2,370; su ln es 0,863, y otra vez ln, -0,15."
+						}
+					},
+					"s2.age": {
+						"accept": [
+							620
+						],
+						"why": {
+							"en": "3,720 - 3,100 = 620 hours.",
+							"es": "3.720 - 3.100 = 620 horas."
+						}
+					},
+					"s2.rank": {
+						"accept": [
+							{
+								"min": 10.787,
+								"max": 11.087
+							}
+						],
+						"why": {
+							"en": "Number 1 of 6 by age: (1 - 0.3) / 6.4 x 100 = 10.9%.",
+							"es": "Número 1 de 6 por edad: (1 - 0,3) / 6,4 x 100 = 10,9%."
+						},
+						"errors": {
+							"26.6": {
+								"en": "You have counted in the order of the log. Which age is the lowest of the six?",
+								"es": "Has contado en el orden del registro. ¿Cuál de las seis edades es la más baja?",
+								"misconception": "log_order"
+							},
+							"16.7": {
+								"en": "That is number / 6. The oldest would then stand at 100%, as if no heater could ever last longer.",
+								"es": "Eso es número / 6. El más viejo quedaría en el 100%, como si ningún calentador pudiera durar más.",
+								"misconception": "rank_is_share"
+							}
+						}
+					},
+					"s2.x": {
+						"accept": [
+							{
+								"min": 6.41,
+								"max": 6.45
+							}
+						],
+						"why": {
+							"en": "ln(620) = 6.43.",
+							"es": "ln(620) = 6,43."
+						}
+					},
+					"s2.y": {
+						"accept": [
+							{
+								"min": -2.186,
+								"max": -2.126
+							}
+						],
+						"why": {
+							"en": "1 / (1 - 0.109) = 1.123, ln of it 0.116, ln again -2.16.",
+							"es": "1 / (1 - 0,109) = 1,123; su ln es 0,116, y otra vez ln, -2,16."
+						}
+					},
+					"s3.age": {
+						"accept": [
+							1680
+						],
+						"why": {
+							"en": "3,880 - 2,200 = 1,680 hours.",
+							"es": "3.880 - 2.200 = 1.680 horas."
+						},
+						"errors": {
+							"3880": {
+								"en": "That is how old the line was. How old was this heater?",
+								"es": "Esa es la edad de la línea. ¿Qué edad tenía este calentador?",
+								"misconception": "clock_is_age"
+							}
+						}
+					},
+					"s3.rank": {
+						"accept": [
+							{
+								"min": 88.912,
+								"max": 89.213
+							}
+						],
+						"why": {
+							"en": "Number 6 of 6 by age: (6 - 0.3) / 6.4 x 100 = 89.1%.",
+							"es": "Número 6 de 6 por edad: (6 - 0,3) / 6,4 x 100 = 89,1%."
+						},
+						"errors": {
+							"42.2": {
+								"en": "You have counted in the order of the log. Which age is the lowest of the six?",
+								"es": "Has contado en el orden del registro. ¿Cuál de las seis edades es la más baja?",
+								"misconception": "log_order"
+							},
+							"100": {
+								"en": "That is number / 6. The oldest would then stand at 100%, as if no heater could ever last longer.",
+								"es": "Eso es número / 6. El más viejo quedaría en el 100%, como si ningún calentador pudiera durar más.",
+								"misconception": "rank_is_share"
+							}
+						}
+					},
+					"s3.x": {
+						"accept": [
+							{
+								"min": 7.407,
+								"max": 7.447
+							}
+						],
+						"why": {
+							"en": "ln(1680) = 7.43.",
+							"es": "ln(1680) = 7,43."
+						}
+					},
+					"s3.y": {
+						"accept": [
+							{
+								"min": 0.764,
+								"max": 0.824
+							}
+						],
+						"why": {
+							"en": "1 / (1 - 0.891) = 9.143, ln of it 2.213, ln again 0.79.",
+							"es": "1 / (1 - 0,891) = 9,143; su ln es 2,213, y otra vez ln, 0,79."
+						}
+					},
+					"s4.age": {
+						"accept": [
+							880
+						],
+						"why": {
+							"en": "4,080 - 3,200 = 880 hours.",
+							"es": "4.080 - 3.200 = 880 horas."
+						}
+					},
+					"s4.rank": {
+						"accept": [
+							{
+								"min": 26.413,
+								"max": 26.712
+							}
+						],
+						"why": {
+							"en": "Number 2 of 6 by age: (2 - 0.3) / 6.4 x 100 = 26.6%.",
+							"es": "Número 2 de 6 por edad: (2 - 0,3) / 6,4 x 100 = 26,6%."
+						},
+						"errors": {
+							"57.8": {
+								"en": "You have counted in the order of the log. Which age is the lowest of the six?",
+								"es": "Has contado en el orden del registro. ¿Cuál de las seis edades es la más baja?",
+								"misconception": "log_order"
+							}
+						}
+					},
+					"s4.x": {
+						"accept": [
+							{
+								"min": 6.76,
+								"max": 6.8
+							}
+						],
+						"why": {
+							"en": "ln(880) = 6.78.",
+							"es": "ln(880) = 6,78."
+						}
+					},
+					"s4.y": {
+						"accept": [
+							{
+								"min": -1.205,
+								"max": -1.145
+							}
+						],
+						"why": {
+							"en": "1 / (1 - 0.266) = 1.362, ln of it 0.309, ln again -1.18.",
+							"es": "1 / (1 - 0,266) = 1,362; su ln es 0,309, y otra vez ln, -1,18."
+						}
+					},
+					"s5.age": {
+						"accept": [
+							1390
+						],
+						"why": {
+							"en": "4,290 - 2,900 = 1,390 hours.",
+							"es": "4.290 - 2.900 = 1.390 horas."
+						}
+					},
+					"s5.rank": {
+						"accept": [
+							{
+								"min": 73.287,
+								"max": 73.588
+							}
+						],
+						"why": {
+							"en": "Number 5 of 6 by age: (5 - 0.3) / 6.4 x 100 = 73.4%.",
+							"es": "Número 5 de 6 por edad: (5 - 0,3) / 6,4 x 100 = 73,4%."
+						}
+					},
+					"s5.x": {
+						"accept": [
+							{
+								"min": 7.217,
+								"max": 7.257
+							}
+						],
+						"why": {
+							"en": "ln(1390) = 7.24.",
+							"es": "ln(1390) = 7,24."
+						}
+					},
+					"s5.y": {
+						"accept": [
+							{
+								"min": 0.252,
+								"max": 0.312
+							}
+						],
+						"why": {
+							"en": "1 / (1 - 0.734) = 3.765, ln of it 1.326, ln again 0.28.",
+							"es": "1 / (1 - 0,734) = 3,765; su ln es 1,326, y otra vez ln, 0,28."
+						}
+					},
+					"s6.age": {
+						"accept": [
+							1060
+						],
+						"why": {
+							"en": "4,460 - 3,400 = 1,060 hours.",
+							"es": "4.460 - 3.400 = 1.060 horas."
+						}
+					},
+					"s6.rank": {
+						"accept": [
+							{
+								"min": 42.038,
+								"max": 42.337
+							}
+						],
+						"why": {
+							"en": "Number 3 of 6 by age: (3 - 0.3) / 6.4 x 100 = 42.2%.",
+							"es": "Número 3 de 6 por edad: (3 - 0,3) / 6,4 x 100 = 42,2%."
+						},
+						"errors": {
+							"89.1": {
+								"en": "You have counted in the order of the log. Which age is the lowest of the six?",
+								"es": "Has contado en el orden del registro. ¿Cuál de las seis edades es la más baja?",
+								"misconception": "log_order"
+							}
+						}
+					},
+					"s6.x": {
+						"accept": [
+							{
+								"min": 6.946,
+								"max": 6.986
+							}
+						],
+						"why": {
+							"en": "ln(1060) = 6.97.",
+							"es": "ln(1060) = 6,97."
+						}
+					},
+					"s6.y": {
+						"accept": [
+							{
+								"min": -0.632,
+								"max": -0.572
+							}
+						],
+						"why": {
+							"en": "1 / (1 - 0.422) = 1.730, ln of it 0.548, ln again -0.60.",
+							"es": "1 / (1 - 0,422) = 1,730; su ln es 0,548, y otra vez ln, -0,60."
+						}
+					}
+				}
+			}
+		},
+		"parts": {
+			"id": "parts",
+			"title": {
+				"en": "Nine parts of the cup line",
+				"es": "Nueve piezas de la línea de vasos"
+			},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "What kind of failure?",
+						"es": "¿Qué tipo de fallo?"
+					},
+					"choices": [
+						{
+							"id": "early",
+							"label": {
+								"en": "Early failures",
+								"es": "Fallos tempranos"
+							}
+						},
+						{
+							"id": "random",
+							"label": {
+								"en": "Random, at any age",
+								"es": "Al azar, a cualquier edad"
+							}
+						},
+						{
+							"id": "wear",
+							"label": {
+								"en": "Wear-out",
+								"es": "Desgaste"
+							}
+						},
+						{
+							"id": "mixed",
+							"label": {
+								"en": "Two kinds in one line",
+								"es": "Dos tipos en una recta"
+							}
+						},
+						{
+							"id": "few",
+							"label": {
+								"en": "Too few to tell",
+								"es": "Demasiado pocos"
+							}
+						}
+					]
+				},
+				{
+					"id": "help",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What helps?",
+						"es": "¿Qué ayuda?"
+					},
+					"choices": [
+						{
+							"id": "age",
+							"label": {
+								"en": "Change it at a set age",
+								"es": "Cambiarla a una edad fija"
+							}
+						},
+						{
+							"id": "start",
+							"label": {
+								"en": "Look at fitting, start-up and new parts",
+								"es": "Mirar el montaje, el arranque y las piezas nuevas"
+							}
+						},
+						{
+							"id": "run",
+							"label": {
+								"en": "Let it run and keep a spare",
+								"es": "Dejarla funcionar y tener un repuesto"
+							}
+						},
+						{
+							"id": "split",
+							"label": {
+								"en": "Sort the failures and plot them apart",
+								"es": "Separar los fallos y dibujarlos aparte"
+							}
+						},
+						{
+							"id": "wait",
+							"label": {
+								"en": "Keep recording, set no age yet",
+								"es": "Seguir anotando, sin fijar edad todavía"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "heater",
+					"label": {
+						"en": "Heater: 6 failures, shape 3.0, scale 1,280 h",
+						"es": "Calentador: 6 fallos, forma 3,0, escala 1.280 h"
+					}
+				},
+				{
+					"id": "card",
+					"label": {
+						"en": "Control card: 14 failures, shape 1.0, scale 4,000 h. The log speaks of power dips and lightning",
+						"es": "Tarjeta de control: 14 fallos, forma 1,0, escala 4.000 h. El registro habla de bajones de tensión y rayos"
+					}
+				},
+				{
+					"id": "gasket",
+					"label": {
+						"en": "Gasket: 12 failures, shape 0.6. Most of them leaked within days of being fitted",
+						"es": "Junta: 12 fallos, forma 0,6. La mayoría perdió a los pocos días de montarla"
+					}
+				},
+				{
+					"id": "belt",
+					"label": {
+						"en": "Belt: 13 failures, shape 1.1, but the dots bend. 6 tore within 40 h of fitting, 7 were worn thin after 2,000 h",
+						"es": "Correa: 13 fallos, forma 1,1, pero los puntos se doblan. 6 se rompieron en las primeras 40 h, 7 estaban gastadas tras 2.000 h"
+					}
+				},
+				{
+					"id": "valve",
+					"label": {
+						"en": "Valve: 2 failures, shape 4.2. The line goes exactly through both dots",
+						"es": "Válvula: 2 fallos, forma 4,2. La recta pasa justo por los dos puntos"
+					}
+				},
+				{
+					"id": "chain",
+					"label": {
+						"en": "Chain: 9 failures, shape 2.0, scale 3,000 h. Its links get a little longer every month",
+						"es": "Cadena: 9 fallos, forma 2,0, escala 3.000 h. Los eslabones se alargan un poco cada mes"
+					}
+				},
+				{
+					"id": "fan",
+					"label": {
+						"en": "Fan: 8 failures in sister plants, shape 3.2, scale 40,000 h. Ours is new, and the line will be scrapped in 5,000 h",
+						"es": "Ventilador: 8 fallos en plantas hermanas, forma 3,2, escala 40.000 h. El nuestro es nuevo, y la línea se retira dentro de 5.000 h"
+					}
+				},
+				{
+					"id": "fuse",
+					"label": {
+						"en": "Fuse of the drying oven: 20 failures, shape 1.0, scale 900 h. The shift wants a new one every month",
+						"es": "Fusible del horno de secado: 20 fallos, forma 1,0, escala 900 h. El turno quiere uno nuevo cada mes"
+					}
+				},
+				{
+					"id": "sensor",
+					"label": {
+						"en": "Sensor: 10 failures since the supplier changed, shape 0.5. If one gets through the first week, it lasts for years",
+						"es": "Sensor: 10 fallos desde el cambio de proveedor, forma 0,5. El que pasa la primera semana dura años"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"heater.kind": {
+						"accept": [
+							"wear"
+						],
+						"why": {
+							"en": "Shape 3: the failures crowd together late in life.",
+							"es": "Forma 3: los fallos se juntan al final de la vida."
+						}
+					},
+					"heater.help": {
+						"accept": [
+							"age"
+						],
+						"why": {
+							"en": "A new one is safer than an old one, and failures come long before the line is scrapped.",
+							"es": "Uno nuevo es más seguro que uno viejo, y los fallos llegan mucho antes de retirar la línea."
+						}
+					},
+					"card.kind": {
+						"accept": [
+							"random"
+						],
+						"why": {
+							"en": "Shape 1: the rate is the same at every age. Lightning does not ask how old a card is.",
+							"es": "Forma 1: la tasa es la misma a cualquier edad. Al rayo le da igual la edad de la tarjeta."
+						}
+					},
+					"card.help": {
+						"accept": [
+							"run"
+						],
+						"why": {
+							"en": "A new card would be just as likely to fail tomorrow. A spare shortens the stop, and protection against dips could prevent it.",
+							"es": "Una tarjeta nueva tendría mañana la misma probabilidad de fallar. Un repuesto acorta la parada, y una protección contra bajones podría evitarla."
+						},
+						"errors": {
+							"age": {
+								"en": "Is a new card safer from lightning than an old one?",
+								"es": "¿Está una tarjeta nueva más a salvo de los rayos que una vieja?",
+								"misconception": "new_is_safer"
+							}
+						}
+					},
+					"gasket.kind": {
+						"accept": [
+							"early"
+						],
+						"why": {
+							"en": "Shape below 1: the rate falls with age. Those that survive the first days last.",
+							"es": "Forma menor que 1: la tasa baja con la edad. Las que pasan los primeros días duran."
+						}
+					},
+					"gasket.help": {
+						"accept": [
+							"start"
+						],
+						"why": {
+							"en": "Each new gasket brings the dangerous first days back. So ask how it is fitted.",
+							"es": "Cada junta nueva trae de vuelta los primeros días, los peligrosos. Así que pregunta cómo se monta."
+						},
+						"errors": {
+							"age": {
+								"en": "Then you would have more first days, and it is in the first days that they leak.",
+								"es": "Entonces tendrías más primeros días, y es en los primeros días cuando pierden.",
+								"misconception": "change_more_often"
+							}
+						}
+					},
+					"belt.kind": {
+						"accept": [
+							"mixed"
+						],
+						"why": {
+							"en": "Torn when new, and worn when old: two stories. One line through both shows neither.",
+							"es": "Rotas de nuevas y gastadas de viejas: dos historias. Una sola recta no muestra ninguna."
+						},
+						"errors": {
+							"random": {
+								"en": "The 1.1 is only an average of two kinds. What does the log say about the torn ones and the worn ones?",
+								"es": "El 1,1 es solo una media de dos tipos. ¿Qué dice el registro de las rotas y de las gastadas?",
+								"misconception": "one_line_for_all"
+							}
+						}
+					},
+					"belt.help": {
+						"accept": [
+							"split"
+						],
+						"why": {
+							"en": "Plot each kind on its own, and count the other kind as parts that left without this failure.",
+							"es": "Dibuja cada tipo por separado y cuenta el otro como piezas que salieron sin este fallo."
+						}
+					},
+					"valve.kind": {
+						"accept": [
+							"few"
+						],
+						"why": {
+							"en": "A line goes exactly through any two dots. That proves nothing.",
+							"es": "Una recta pasa justo por dos puntos cualesquiera. Eso no demuestra nada."
+						},
+						"errors": {
+							"wear": {
+								"en": "How often does a straight line miss one of two dots?",
+								"es": "¿Cuántas veces no pasa una recta por dos puntos?",
+								"misconception": "perfect_line"
+							}
+						}
+					},
+					"valve.help": {
+						"accept": [
+							"wait"
+						],
+						"why": {
+							"en": "Each further failure, and each valve that still works, makes the line more reliable.",
+							"es": "Cada nuevo fallo, y cada válvula que sigue funcionando, hace la recta más fiable."
+						}
+					},
+					"chain.kind": {
+						"accept": [
+							"wear"
+						],
+						"why": {
+							"en": "Shape 2, and what is seen on the part fits: it gets longer and longer.",
+							"es": "Forma 2, y lo que se ve en la pieza encaja: se alarga cada vez más."
+						}
+					},
+					"chain.help": {
+						"accept": [
+							"age"
+						],
+						"why": {
+							"en": "The rate rises with age, so a change in time saves failures.",
+							"es": "La tasa sube con la edad, así que un cambio a tiempo ahorra fallos."
+						}
+					},
+					"fan.kind": {
+						"accept": [
+							"wear"
+						],
+						"why": {
+							"en": "Shape 3.2: fans do wear out.",
+							"es": "Forma 3,2: los ventiladores sí se desgastan."
+						}
+					},
+					"fan.help": {
+						"accept": [
+							"run"
+						],
+						"why": {
+							"en": "But not here: by 5,000 hours about 1 fan in 800 has failed. The line goes before the fan does.",
+							"es": "Pero aquí no: a las 5.000 horas ha fallado más o menos 1 de cada 800. La línea se va antes que el ventilador."
+						},
+						"errors": {
+							"age": {
+								"en": "It wears out, yes. But how old will it be when the line is scrapped?",
+								"es": "Se desgasta, sí. Pero ¿qué edad tendrá cuando se retire la línea?",
+								"misconception": "wear_means_replace"
+							}
+						}
+					},
+					"fuse.kind": {
+						"accept": [
+							"random"
+						],
+						"why": {
+							"en": "Twenty failures and still shape 1. Something from outside blows it, at any age.",
+							"es": "Veinte fallos y la forma sigue en 1. Algo de fuera lo funde, a cualquier edad."
+						}
+					},
+					"fuse.help": {
+						"accept": [
+							"run"
+						],
+						"why": {
+							"en": "New fuses would blow just as often. Keep some at the oven, and look for what overloads it.",
+							"es": "Los nuevos se fundirían igual de a menudo. Ten algunos junto al horno y busca qué lo sobrecarga."
+						},
+						"errors": {
+							"age": {
+								"en": "A month-old fuse is as good as a new one here. What would you gain?",
+								"es": "Aquí un fusible de un mes es tan bueno como uno nuevo. ¿Qué ganarías?",
+								"misconception": "new_is_safer"
+							}
+						}
+					},
+					"sensor.kind": {
+						"accept": [
+							"early"
+						],
+						"why": {
+							"en": "Shape 0.5, and the first week decides.",
+							"es": "Forma 0,5, y decide la primera semana."
+						}
+					},
+					"sensor.help": {
+						"accept": [
+							"start"
+						],
+						"why": {
+							"en": "Something is wrong with the new batch or the way it is fitted. Test sensors before they go in.",
+							"es": "Algo pasa con el lote nuevo o con el montaje. Prueba los sensores antes de ponerlos."
+						},
+						"errors": {
+							"age": {
+								"en": "You would swap good old sensors for doubtful new ones.",
+								"es": "Cambiarías sensores viejos y buenos por otros nuevos y dudosos.",
+								"misconception": "change_more_often"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Six parts, one service plan",
+				"es": "Seis piezas, un plan de servicio"
+			},
+			"columns": [
+				{
+					"id": "share",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 170,
+					"label": {
+						"en": "How many % fail before 1,000 h?",
+						"es": "¿Qué % falla antes de 1.000 h?"
+					}
+				},
+				{
+					"id": "when",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "When is it changed?",
+						"es": "¿Cuándo se cambia?"
+					},
+					"choices": [
+						{
+							"id": "500",
+							"label": {
+								"en": "Every 500 h",
+								"es": "Cada 500 h"
+							}
+						},
+						{
+							"id": "1000",
+							"label": {
+								"en": "Every 1,000 h",
+								"es": "Cada 1.000 h"
+							}
+						},
+						{
+							"id": "2000",
+							"label": {
+								"en": "Every 2,000 h",
+								"es": "Cada 2.000 h"
+							}
+						},
+						{
+							"id": "run",
+							"label": {
+								"en": "Let it run",
+								"es": "Dejarla funcionar"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 340,
+					"label": {
+						"en": "Why this age, and what would make you change it?",
+						"es": "¿Por qué esa edad, y qué te haría cambiarla?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "heater",
+					"label": {
+						"en": "Heater: 6 failures so far, cups leak when it goes",
+						"es": "Calentador: 6 fallos hasta ahora; cuando se quema, los vasos pierden"
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "Glue hose: when it bursts, glue at 160 °C sprays out where people stand",
+						"es": "Manguera de cola: si revienta, sale cola a 160 °C donde hay gente"
+					}
+				},
+				{
+					"id": "card",
+					"label": {
+						"en": "Control card: fails after power dips",
+						"es": "Tarjeta de control: falla tras bajones de tensión"
+					}
+				},
+				{
+					"id": "gasket",
+					"label": {
+						"en": "Gasket: leaks in the first days or hardly ever",
+						"es": "Junta: pierde los primeros días o casi nunca"
+					}
+				},
+				{
+					"id": "chain",
+					"label": {
+						"en": "Chain: gets longer, then jumps",
+						"es": "Cadena: se alarga y luego salta"
+					}
+				},
+				{
+					"id": "blade",
+					"label": {
+						"en": "Blade: gets blunt slowly, you see it on the edge of the cup and change it in the break",
+						"es": "Cuchilla: se desafila poco a poco, se ve en el borde del vaso y se cambia en la pausa"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"heater.share": {
+						"accept": [
+							{
+								"min": 37.626,
+								"max": 38.226
+							}
+						],
+						"why": {
+							"en": "1 - e^(-(1,000 / 1,280)^3) = 37.9%. More than a third. At 500 hours it is about 6%.",
+							"es": "1 - e^(-(1.000 / 1.280)^3) = 37,9%. Más de un tercio. A las 500 horas es un 6%."
+						}
+					},
+					"hose.share": {
+						"accept": [
+							{
+								"min": 0.927,
+								"max": 1.527
+							}
+						],
+						"why": {
+							"en": "1 - e^(-(1,000 / 3,000)^4) = 1.2%. About 1 in 80. At 2,000 hours it would be 1 in 6.",
+							"es": "1 - e^(-(1.000 / 3.000)^4) = 1,2%. Más o menos 1 de cada 80. A las 2.000 horas sería 1 de cada 6."
+						},
+						"errors": {
+							"33.3": {
+								"en": "That is 1,000 / 3,000. The share does not grow in step with age.",
+								"es": "Eso es 1.000 / 3.000. La parte no crece al paso de la edad.",
+								"misconception": "straight_line"
+							}
+						}
+					},
+					"card.share": {
+						"accept": [
+							{
+								"min": 21.82,
+								"max": 22.42
+							}
+						],
+						"why": {
+							"en": "1 - e^(-(1,000 / 4,000)^1) = 22.1%. And in the next 1,000 hours again 22% of those still working. It never gets worse, and never better.",
+							"es": "1 - e^(-(1.000 / 4.000)^1) = 22,1%. Y en las 1.000 horas siguientes, otra vez el 22% de las que quedan. Ni empeora ni mejora."
+						}
+					},
+					"gasket.share": {
+						"accept": [
+							{
+								"min": 43.546,
+								"max": 44.146
+							}
+						],
+						"why": {
+							"en": "1 - e^(-(1,000 / 2,500)^0.6) = 43.8%. Most of these fail in the first days. Whoever gets past them has a good gasket.",
+							"es": "1 - e^(-(1.000 / 2.500)^0,6) = 43,8%. La mayoría falla en los primeros días. Si los pasa, la junta es buena."
+						}
+					},
+					"chain.share": {
+						"accept": [
+							{
+								"min": 10.216,
+								"max": 10.816
+							}
+						],
+						"why": {
+							"en": "1 - e^(-(1,000 / 3,000)^2) = 10.5%. About 1 in 10.",
+							"es": "1 - e^(-(1.000 / 3.000)^2) = 10,5%. Más o menos 1 de cada 10."
+						},
+						"errors": {
+							"33.3": {
+								"en": "That is 1,000 / 3,000. The share does not grow in step with age.",
+								"es": "Eso es 1.000 / 3.000. La parte no crece al paso de la edad.",
+								"misconception": "straight_line"
+							}
+						}
+					},
+					"blade.share": {
+						"accept": [
+							{
+								"min": 26.209,
+								"max": 26.809
+							}
+						],
+						"why": {
+							"en": "1 - e^(-(1,000 / 1,400)^3.5) = 26.5%. More than a quarter. But compare what a planned change costs with a late one.",
+							"es": "1 - e^(-(1.000 / 1.400)^3,5) = 26,5%. Más de una cuarta parte. Pero compara lo que cuesta un cambio previsto con uno tardío."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "fit",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Uses clock hours or the order of the log instead of ages.",
+							"es": "Usa las horas del contador o el orden del registro en vez de las edades."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the ages and their median ranks.",
+							"es": "Halla las edades y sus rangos medianos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.s1.age",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s1.rank",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s2.age",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s2.rank",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s3.age",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s3.rank",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s4.age",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s4.rank",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s5.age",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s5.rank",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s6.age",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.s6.rank",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also places all six dots.",
+							"es": "También coloca los seis puntos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "count",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Leaves out parts that have not failed, or counts them as failures.",
+							"es": "Deja fuera las piezas que no han fallado o las cuenta como fallos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Corrects the order number for parts that left.",
+							"es": "Corrige el número de orden por las piezas que salieron."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.order",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also ranks against all parts and checks the method on a published test.",
+							"es": "También calcula el rango sobre todas las piezas y comprueba el método con un ensayo publicado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.order",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rank",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.nist",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takes the scale for an average or every failure for wear.",
+							"es": "Toma la escala por una media o cualquier fallo por desgaste."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Reads shape and scale, and does not change by age where the shape is 1 or less.",
+							"es": "Lee la forma y la escala, y no cambia por edad donde la forma es 1 o menos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.shape",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.scale",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.card.help",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.gasket.help",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.fuse.help",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.sensor.help",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also turns the line into shares and ages, and sees mixed, few and harmless cases.",
+							"es": "También convierte la recta en partes y edades, y ve los casos mezclados, escasos e inofensivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.shape",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.scale",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.f500",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.b10",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.ratio",
+									"eq": true
+								},
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The plan leaves a danger in place or changes parts for nothing.",
+							"es": "El plan deja un peligro o cambia piezas para nada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The hose is changed in time, and nothing is changed for nothing.",
+							"es": "La manguera se cambia a tiempo y nada se cambia para nada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.safe",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.idle",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "It also keeps to money and hours, gives reasons, and every share is right.",
+							"es": "Además respeta el dinero y las horas, da motivos, y todas las partes están bien calculadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.safe",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.idle",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cost",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.work",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								},
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Signs a plan that forgets 21 working valves.",
+							"es": "Firma un plan que olvida 21 válvulas que funcionan."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Does not change what still works.",
+							"es": "No cambia lo que aún funciona."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also keeps on learning from every failure.",
+							"es": "Además sigue aprendiendo de cada fallo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "count",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.order",
+								"eq": true
+							},
+							{
+								"metric": "ok.rank",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "read",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.scale",
+								"eq": true
+							},
+							{
+								"metric": "ok.f24",
+								"eq": true
+							},
+							{
+								"metric": "ok.old",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "clock_is_age",
+			"title": {
+				"en": "The hour on the meter is the age",
+				"es": "La hora del contador es la edad"
+			},
+			"explain": {
+				"en": "The line grows old without a break, but the part began when it was fitted. Always subtract.",
+				"es": "La línea envejece sin parar, pero la pieza empezó cuando se montó. Resta siempre."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.clock_is_age",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "log_order",
+			"title": {
+				"en": "First in the log, first in rank",
+				"es": "Primero en el registro, primero en el rango"
+			},
+			"explain": {
+				"en": "The log follows the calendar. The rank follows the age. Sort by age first.",
+				"es": "El registro sigue el calendario. El rango sigue la edad. Ordena primero por edad."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.log_order",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "rank_is_share",
+			"title": {
+				"en": "Six of six have failed, so the oldest stands at 100%",
+				"es": "Han fallado seis de seis, así que el más viejo está en el 100%"
+			},
+			"explain": {
+				"en": "You have seen six, not all there are. Another one may live longer. The median rank leaves room for it.",
+				"es": "Has visto seis, no todos los que hay. Otro puede durar más. El rango mediano le deja sitio."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rank_is_share",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "scale_is_mean",
+			"title": {
+				"en": "The scale is the average life",
+				"es": "La escala es la vida media"
+			},
+			"explain": {
+				"en": "The scale is the age at which 63.2% have failed. The average of the failed parts is something else, and it is too low as long as others still work.",
+				"es": "La escala es la edad a la que ha fallado el 63,2%. La media de las piezas que fallaron es otra cosa, y es demasiado baja mientras otras sigan funcionando."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.scale_is_mean",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "straight_line",
+			"title": {
+				"en": "At half the scale, half have failed",
+				"es": "A media escala ha fallado la mitad"
+			},
+			"explain": {
+				"en": "Failures do not come in step with age. With shape 3 they are rare for a long time and then come close together.",
+				"es": "Los fallos no van al paso de la edad. Con forma 3 son raros mucho tiempo y luego llegan juntos."
+			},
+			"exposed_by": [
+				"s2",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.straight_line",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "leave_out_survivors",
+			"title": {
+				"en": "Only failed parts say something",
+				"es": "Solo dicen algo las piezas que fallaron"
+			},
+			"explain": {
+				"en": "A part that still works says: my life is longer than this. Leave it out, and every life looks too short.",
+				"es": "Una pieza que aún funciona dice: mi vida es más larga que esto. Si la dejas fuera, todas las vidas parecen demasiado cortas."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.leave_out_survivors",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "removed_is_failed",
+			"title": {
+				"en": "Out is out: a part taken out counts as failed",
+				"es": "Fuera es fuera: una pieza retirada cuenta como fallo"
+			},
+			"explain": {
+				"en": "It worked until the last day. Count it among those that reached this age, but give it no dot.",
+				"es": "Funcionó hasta el último día. Cuéntala entre las que llegaron a esa edad, pero no le pongas un punto."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.removed_is_failed",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "change_more_often",
+			"title": {
+				"en": "It fails early, so change it more often",
+				"es": "Falla pronto, así que cámbiala más a menudo"
+			},
+			"explain": {
+				"en": "With a shape below 1, the new part is the dangerous one. Every change brings the first days back.",
+				"es": "Con una forma menor que 1, la peligrosa es la pieza nueva. Cada cambio trae de vuelta los primeros días."
+			},
+			"exposed_by": [
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.change_more_often",
+						"eq": true
+					},
+					{
+						"metric": "pick.gasket.when",
+						"eq": "500"
+					},
+					{
+						"metric": "pick.gasket.when",
+						"eq": "1000"
+					},
+					{
+						"metric": "pick.gasket.when",
+						"eq": "2000"
+					}
+				]
+			}
+		},
+		{
+			"id": "new_is_safer",
+			"title": {
+				"en": "New is always safer than old",
+				"es": "Lo nuevo siempre es más seguro que lo viejo"
+			},
+			"explain": {
+				"en": "Only if the rate rises with age. With shape 1, a part that works is as good as a new one.",
+				"es": "Solo si la tasa sube con la edad. Con forma 1, una pieza que funciona es tan buena como una nueva."
+			},
+			"exposed_by": [
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.new_is_safer",
+						"eq": true
+					},
+					{
+						"metric": "pick.card.when",
+						"eq": "500"
+					},
+					{
+						"metric": "pick.card.when",
+						"eq": "1000"
+					},
+					{
+						"metric": "pick.card.when",
+						"eq": "2000"
+					}
+				]
+			}
+		},
+		{
+			"id": "one_line_for_all",
+			"title": {
+				"en": "One part, one line",
+				"es": "Una pieza, una recta"
+			},
+			"explain": {
+				"en": "If a part fails in two ways, one line shows an average of both. It may look like chance, and yet be two clear causes.",
+				"es": "Si una pieza falla de dos maneras, una sola recta muestra una media de las dos. Puede parecer azar y ser dos causas claras."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_line_for_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "perfect_line",
+			"title": {
+				"en": "The line fits perfectly, so it is certain",
+				"es": "La recta encaja perfectamente, así que es segura"
+			},
+			"explain": {
+				"en": "Two dots always lie on a line. How well it fits says nothing as long as there are so few.",
+				"es": "Dos puntos siempre están en una recta. Que encaje bien no dice nada mientras haya tan pocos."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.perfect_line",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wear_means_replace",
+			"title": {
+				"en": "It wears out, so it is changed by age",
+				"es": "Se desgasta, así que se cambia por edad"
+			},
+			"explain": {
+				"en": "That pays only if a failure costs more than a planned change, and if it comes while you still need the part.",
+				"es": "Eso solo compensa si un fallo cuesta más que un cambio previsto y si llega mientras aún necesitas la pieza."
+			},
+			"exposed_by": [
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wear_means_replace",
+						"eq": true
+					},
+					{
+						"metric": "pick.blade.when",
+						"eq": "500"
+					},
+					{
+						"metric": "pick.blade.when",
+						"eq": "1000"
+					},
+					{
+						"metric": "pick.blade.when",
+						"eq": "2000"
+					}
+				]
+			}
+		},
+		{
+			"id": "cheap_beats_safe",
+			"title": {
+				"en": "What is cheap over the year is good enough",
+				"es": "Lo que sale barato al año es suficiente"
+			},
+			"explain": {
+				"en": "For the hose, 2,000 hours cost hardly more than 1,000. But 1 in 6 would burst. Where people can be hurt, the share decides, not the sum.",
+				"es": "En la manguera, 2.000 horas cuestan apenas más que 1.000. Pero reventaría 1 de cada 6. Donde alguien puede salir herido decide la parte, no la suma."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.hose.when",
+						"eq": "2000"
+					},
+					{
+						"metric": "pick.hose.when",
+						"eq": "run"
+					}
+				]
+			}
+		},
+		{
+			"id": "few_dots_are_enough",
+			"title": {
+				"en": "Three dots near a line are enough for a plan",
+				"es": "Tres puntos cerca de una recta bastan para un plan"
+			},
+			"explain": {
+				"en": "With three failures, the shape is hardly more than a guess, and here 21 parts were missing as well.",
+				"es": "Con tres fallos, la forma es poco más que una suposición, y aquí además faltaban 21 piezas."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "age300"
+					}
+				]
+			}
+		},
+		{
+			"id": "old_is_due",
+			"title": {
+				"en": "It has lasted so long that it must fail soon",
+				"es": "Ha durado tanto que tiene que fallar pronto"
+			},
+			"explain": {
+				"en": "Ask for the chance from today on, not from the day it was fitted. The good hours behind it are already won.",
+				"es": "Pregunta por la probabilidad desde hoy, no desde el día en que se montó. Las horas buenas ya están ganadas."
+			},
+			"exposed_by": [
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.old_is_due",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "overdue"
+					}
+				]
+			}
+		},
+		{
+			"id": "still_working_is_proof",
+			"title": {
+				"en": "They still work, so they do not wear out",
+				"es": "Siguen funcionando, así que no se desgastan"
+			},
+			"explain": {
+				"en": "Until now. What happens after that age, nobody has seen yet.",
+				"es": "Hasta ahora. Lo que pasa después de esa edad, nadie lo ha visto todavía."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "never"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 130,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: which part at your work do you change by age? Who set the age, and from what?",
+					"es": "Para empezar: ¿qué pieza cambiáis por edad en vuestro trabajo? ¿Quién fijó la edad y a partir de qué?"
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 1 in pairs. One of you calculates, one checks. Lay a ruler along the dots.",
+					"es": "Caso 1 en parejas. Una persona calcula y otra comprueba. Poned una regla sobre los puntos."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 alone, then compare. What would the second hall say if the three that still run were left out?",
+					"es": "Caso 2 por separado y después comparad. ¿Qué diría la segunda nave si se dejaran fuera los tres que aún funcionan?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in groups. Every group defends one part on which the others disagree.",
+					"es": "Caso 3 en grupos. Cada grupo defiende una pieza en la que los demás no están de acuerdo."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 4 alone, then swap plans. Take 1 off the shape of the heater: does the plan still hold?",
+					"es": "Caso 4 por separado y después cambiad los planes. Restad 1 a la forma del calentador: ¿aguanta el plan?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: explain to a colleague in one minute, without a formula, why 21 working valves count.",
+					"es": "Caso 5: explicad en un minuto y sin fórmulas por qué cuentan 21 válvulas que funcionan."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: what would your log have to record so that you could draw such a line?",
+					"es": "Cierre: ¿qué tendría que anotar vuestro registro para poder trazar una recta así?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A crew always changes heaters after 500 hours. After two years there are hardly any failures left to learn from. How do you find out whether 500 is still right?",
+				"es": "Un equipo cambia siempre los calentadores a las 500 horas. Al cabo de dos años apenas quedan fallos de los que aprender. ¿Cómo averiguas si 500 sigue siendo lo correcto?"
+			},
+			{
+				"en": "NIST got a scale of 657 where 500 was true, from ten failures out of twenty. Would you have set a date from that line? What would you have written beside it?",
+				"es": "El NIST obtuvo una escala de 657 donde la verdadera era 500, con diez fallos de veinte. ¿Habrías fijado una fecha con esa recta? ¿Qué habrías escrito al lado?"
+			},
+			{
+				"en": "A supplier sends you a shape of 3.5 “from laboratory tests”. What do you ask before you use it for your line?",
+				"es": "Un proveedor te manda una forma de 3,5 «de ensayos de laboratorio». ¿Qué preguntas antes de usarla en tu línea?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Reliability engineering; maintenance management; applied statistics",
+				"es": "Ingeniería de fiabilidad; gestión del mantenimiento; estadística aplicada"
+			}
+		],
+		"reading": [
+			{
+				"cite": "National Institute of Standards and Technology and SEMATECH, e-Handbook of Statistical Methods, section 8.2.2.1, 'Probability plotting'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "National Institute of Standards and Technology and SEMATECH, e-Handbook of Statistical Methods, section 8.1.6.2, 'Weibull'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Virginia Tech, D. Olteanu and L. Freeman, 'Technical Report on the Evaluation of Median Rank Regression and Maximum Likelihood Estimation Techniques for a Two-Parameter Weibull Distribution', report 08-4",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Durham, P. Coolen-Schrijner and F. P. A. Coolen, 'On optimality criteria for age replacement'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Furman University, K. C. Abernethy, 'A Monte Carlo Study of Weibull Reliability Analysis for Space Shuttle Main Engine Components', NASA/ASEE Summer Faculty Research Fellowship Program, 1985",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Jackson State University, L. A. Bell Gray, 'Application of Weibull Analysis to SSME Hardware', NASA/ASEE Summer Faculty Research Fellowship Program, 1985",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Norwegian University of Science and Technology, J. Vatn, 'Introduction to maintenance optimization', lecture memo PK8207, 2022",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Boeing Information and Support Services, F. Scholz, 'Plotting on Weibull Paper', 1996 (on the author's page at the University of Washington)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Defense Systems Information Analysis Center, 'Using Weibull Analysis to Guide Preventative Maintenance Strategy'",
+				"status": "confirmed"
+			}
+		]
+	}
+}

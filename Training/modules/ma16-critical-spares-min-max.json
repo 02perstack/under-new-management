@@ -1,0 +1,3613 @@
+{
+	"id": "ma16-critical-spares-min-max",
+	"kind": "method_module",
+	"method_id": "MA16",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Critical Spares and Min-Max Stock (MA16)",
+		"es": "Repuestos críticos y stock mínimo-máximo (MA16)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "How to judge which machine matters most (MA1). Reorder point and safety stock (SU1). A, B and C items by yearly value (SU2).",
+		"es": "Cómo valorar qué máquina importa más (MA1). Punto de pedido y stock de seguridad (SU1). Artículos A, B y C por valor anual (SU2)."
+	},
+	"outcomes": [
+		{
+			"id": "pay",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out how many pieces of a rarely used spare pay for themselves.",
+				"es": "Calcular cuántas piezas de un repuesto poco usado salen a cuenta."
+			}
+		},
+		{
+			"id": "sort",
+			"bloom": "analyse",
+			"text": {
+				"en": "Class spares by how badly they are missed and by yearly value, and choose how to stock them.",
+				"es": "Clasificar repuestos por la falta que hacen y por su valor anual, y elegir cómo guardarlos."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read a stock list: what ran out, what is too much, and what must stay although nobody uses it.",
+				"es": "Leer una lista de existencias: qué faltó, qué sobra y qué debe quedarse aunque nadie lo use."
+			}
+		},
+		{
+			"id": "set",
+			"bloom": "create",
+			"text": {
+				"en": "Set minimums and maximums within a budget, and see what then runs out.",
+				"es": "Fijar mínimos y máximos dentro de un presupuesto y ver qué se agota después."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge an offer to hold a critical part elsewhere, by the record and not by the promise.",
+				"es": "Valorar una oferta para guardar fuera una pieza crítica, según el historial y no según la promesa."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Università degli Studi di Trieste, R. Campanella, 'Spare Parts Management', Industrial Plants II, chapter 2, part 5 (lecture slides), no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://moodle2.units.it/pluginfile.php/464710/mod_resource/content/1/2.5%20Maintenance%20of%20Industrial%20Plants%20-%20Spare%20Parts%20Management.pdf",
+			"jurisdiction": "Italy",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Technische Universiteit Eindhoven, Driessen, M. A. et al., 'Maintenance spare parts planning and control: a framework for control and agenda for future research', BETA working paper 325, 2010",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pure.tue.nl/ws/files/3003792/690691.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Universität Duisburg-Essen, Verma, S., doctoral thesis on spare parts classification and stock control, 2018 (sections on stock rules and on part criticality read)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://duepublico2.uni-due.de/servlets/MCRFileNodeServlet/duepublico_derivate_00047015/Diss_Verma.pdf",
+			"jurisdiction": "Germany",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Erasmus University Rotterdam, Plousios, A., 'Maintenance and spare parts inventory optimization at container terminals: the case of ECT', master's thesis, 2009 (chapter 5 read)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://thesis.eur.nl/pub/33304/Plousios-A.-Maintenance-and-spare-parts-inventory-optimization-at-container-terminals-the-case-of-ECT.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "US Postal Service, Office of Inspector General, 'Inventory Management - Maintenance Stockrooms', audit report AC-AR-03-007, 30 September 2003",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.uspsoig.gov/sites/default/files/reports/2023-01/AC-AR-03-007.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "NASA Ames Research Center, Jones, H. W., 'Redundancy: How Many Unreliable Spares are Needed for High Reliability and Confidence on a Time Limited Mission?', ICES-2021-139, 2021",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://ntrs.nasa.gov/api/citations/20210010767/downloads/139%20Redundancy%20How%20many%20spares%20FINAL.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What makes a part critical? The working paper from Eindhoven looks only at what happens when it fails, and treats price and supply separately. The thesis from Duisburg-Essen also counts the price and the wait into it, and says that each firm may define the three classes itself. This lesson keeps them apart: first the class, then the wait.",
+			"es": "¿Qué hace crítico a un repuesto? El documento de Eindhoven solo mira qué pasa cuando falla, y trata aparte el precio y el suministro. La tesis de Duisburgo-Essen también cuenta el precio y la espera, y dice que cada empresa puede definir las tres clases a su manera. Esta lección lo separa: primero la clase, después la espera."
+		},
+		{
+			"en": "What is A, B, C good for? The thesis from Rotterdam describes a common way: first pick the critical parts, then sort those by value and control class A closely. The paper from Eindhoven uses the usual A, B, C methods for parts that are not critical. The Rotterdam thesis also warns that A, B, C leaves out what standing still costs.",
+			"es": "¿Para qué sirve el A, B, C? La tesis de Róterdam describe un camino habitual: primero elegir los repuestos críticos, luego ordenarlos por valor y controlar de cerca la clase A. El documento de Eindhoven usa los métodos A, B, C habituales para los repuestos no críticos. La tesis de Róterdam avisa además de que el A, B, C deja fuera lo que cuesta una parada."
+		},
+		{
+			"en": "One piece or several? The slides from Trieste say that a dear part used once a year at most is usually bought one at a time. But their own cost example comes to three, because standing still costs so much there. So do the sum as in case 1.",
+			"es": "¿Una pieza o varias? Las diapositivas de Trieste dicen que una pieza cara que se usa como mucho una vez al año suele comprarse de una en una. Pero su propio ejemplo de costes da tres, porque allí la parada cuesta muchísimo. Así que haz la cuenta como en el caso 1."
+		},
+		{
+			"en": "Order at the minimum or only below it? The thesis from Duisburg-Essen describes both rules. This lesson orders below the minimum. Look up what your own system does: it makes a difference of one piece.",
+			"es": "¿Pedir al llegar al mínimo o solo por debajo? La tesis de Duisburgo-Essen describe las dos reglas. Esta lección pide por debajo. Mira qué hace tu propio sistema: la diferencia es de una pieza."
+		},
+		{
+			"en": "What does a year on the shelf cost? Trieste reckons with 10% of the price in an example. The Rotterdam thesis gives 10 to 20%, and 12% for the container terminal it studied. This lesson takes 20%.",
+			"es": "¿Cuánto cuesta un año en el estante? Trieste calcula en un ejemplo con el 10% del precio. La tesis de Róterdam da entre el 10 y el 20%, y un 12% en la terminal de contenedores que estudió. Esta lección usa el 20%."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Vital, essential and desirable parts, yearly value, one piece as insurance, minimum and maximum, reading a stock list, and stock kept at a supplier.",
+				"es": "Repuestos vitales, esenciales y deseables, valor anual, una pieza como seguro, mínimo y máximo, leer una lista de existencias y stock guardado en casa del proveedor."
+			},
+			{
+				"en": "The 0.9 motors a year, the wait of 3 months and the answers for 90 and 99% come from the slides from Trieste. All other figures and all rules of thumb are the lesson’s own.",
+				"es": "Los 0,9 motores al año, la espera de 3 meses y las respuestas para el 90 y el 99% vienen de las diapositivas de Trieste. Las demás cifras y todas las reglas prácticas son de la lección."
+			},
+			{
+				"en": "Case 5 is made up, but such contracts exist. At the terminal in Rotterdam a supplier kept dear parts nearby for 10% of their value a year and promised 24 hours. By the thesis, that was rarely kept.",
+				"es": "El caso 5 es inventado, pero esos contratos existen. En la terminal de Róterdam, un proveedor guardaba cerca piezas caras por el 10% de su valor al año y prometía 24 horas. Según la tesis, rara vez se cumplía."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Order size at the lowest cost (SU1), forecasting (SU3), counting (SU17), parts that are repaired and come back, and one stock for several plants.",
+				"es": "Tamaño del pedido al menor coste (SU1), previsión (SU3), recuentos (SU17), piezas que se reparan y vuelven, y un stock común para varias plantas."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Case 1 assumes failures by pure chance, always equally likely. A part that wears out fails more or less on time: then plan the change and order for that day.",
+				"es": "El caso 1 supone fallos por puro azar, siempre igual de probables. Una pieza que se desgasta falla más o menos a su hora: entonces planifica el cambio y pide para ese día."
+			},
+			{
+				"en": "Case 1 also counts a motor that came by express like any other, and rounds the chances to whole percentages.",
+				"es": "El caso 1 también cuenta como cualquier otro el motor que llegó por envío urgente, y redondea las probabilidades a porcentajes enteros."
+			},
+			{
+				"en": "Where the method stops working: money does not decide about parts that protect people. They are there, or the machine stands still.",
+				"es": "Dónde deja de valer el método: el dinero no decide sobre las piezas que protegen a personas. O están, o la máquina se para."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "One motor, or two?",
+				"es": "¿Un motor o dos?"
+			},
+			"brief": {
+				"en": "A box factory has only one gluing machine. Its drive motor costs $2,400. Finance asks why one should lie on the shelf. Work out what the first motor saves, and then the second.",
+				"es": "Una fábrica de cajas tiene una sola encoladora. Su motor cuesta 2.400 $. Finanzas pregunta por qué debe haber uno en el estante. Calcula qué ahorra el primer motor y después el segundo."
+			},
+			"sheet": [
+				{
+					"en": "0.9 motors a year fail on average. When one is taken, a new one is ordered the same day. It takes 3 months.",
+					"es": "Fallan 0,9 motores al año de media. Cuando se coge uno, ese mismo día se pide otro. Tarda 3 meses."
+				},
+				{
+					"en": "If the shelf is empty, an express brings a motor in 16 working hours. Each hour that the machine stands costs $350.",
+					"es": "Si el estante está vacío, un envío urgente trae un motor en 16 horas de trabajo. Cada hora de parada cuesta 350 $."
+				},
+				{
+					"en": "With one motor kept, a failure finds the shelf empty if one or more were needed in the last 3 months. With two kept, if two or more were.",
+					"es": "Si guardas un motor, un fallo encuentra el estante vacío cuando en los últimos 3 meses hicieron falta uno o más. Si guardas dos, cuando hicieron falta dos o más."
+				},
+				{
+					"en": "A motor on the shelf costs 20% of its price a year: money tied up, space, care.",
+					"es": "Tener un motor en el estante cuesta al año el 20% de su precio: dinero parado, espacio y cuidados."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 0.9 comes from a few years only. One more failure would change it.",
+				"es": "El 0,9 sale de unos pocos años. Un solo fallo más lo cambiaría."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "need",
+						"label": {
+							"en": "Motors needed on average during one wait of 3 months",
+							"es": "Motores que hacen falta de media durante una espera de 3 meses"
+						},
+						"expect": {
+							"value": 0.225
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "0.9 x 3 / 12 = 0.225.",
+							"es": "0,9 x 3 / 12 = 0,225."
+						},
+						"errors": [
+							{
+								"near": 0.9,
+								"tolerance": 0.001,
+								"why": {
+									"en": "That is a whole year. The wait is 3 months of 12.",
+									"es": "Eso es un año entero. La espera son 3 meses de 12."
+								}
+							},
+							{
+								"near": 2.7,
+								"tolerance": 0.01,
+								"why": {
+									"en": "The 0.9 is for a year, not for a month.",
+									"es": "El 0,9 es por año, no por mes."
+								}
+							}
+						]
+					},
+					{
+						"id": "ninety",
+						"label": {
+							"en": "How many motors must lie there so that they last the wait in at least 90 of 100 cases?",
+							"es": "¿Cuántos motores tiene que haber para que duren toda la espera en al menos 90 de cada 100 casos?"
+						},
+						"expect": {
+							"value": 1
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "None is enough in 80 cases, one in 80 + 18 = 98.",
+							"es": "Ninguno basta en 80 casos; uno, en 80 + 18 = 98."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.01,
+								"misconception": "average_is_enough",
+								"why": {
+									"en": "0.225 rounds to 0, but in 20 of 100 cases you need at least one.",
+									"es": "0,225 se redondea a 0, pero en 20 de cada 100 casos necesitas al menos uno."
+								}
+							}
+						]
+					},
+					{
+						"id": "ninetynine",
+						"label": {
+							"en": "And in at least 99 of 100 cases?",
+							"es": "¿Y en al menos 99 de cada 100?"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "One gives 98. Only the second gets you above 99.",
+							"es": "Con uno llegas a 98. Solo el segundo te lleva por encima de 99."
+						},
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0.01,
+								"why": {
+									"en": "Close: one is enough in 98 of 100 cases.",
+									"es": "Casi: uno basta en 98 de cada 100 casos."
+								}
+							}
+						]
+					},
+					{
+						"id": "bare",
+						"label": {
+							"en": "No motor on the shelf: what does the waiting cost in an average year ($)?",
+							"es": "Sin ningún motor en el estante: ¿cuánto cuesta la espera en un año medio ($)?"
+						},
+						"expect": {
+							"value": 5040.0
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "0.9 failures x 16 hours x $350 = $5,040.",
+							"es": "0,9 fallos x 16 horas x 350 $ = 5.040 $."
+						},
+						"errors": [
+							{
+								"near": 5600,
+								"tolerance": 1,
+								"why": {
+									"en": "That is one failure. There are 0.9 a year.",
+									"es": "Eso es un fallo. Hay 0,9 al año."
+								}
+							},
+							{
+								"near": 2400,
+								"tolerance": 1,
+								"misconception": "price_is_yearly_cost",
+								"why": {
+									"en": "That is the price of the motor. You pay it with or without a shelf. What costs extra is the standing still.",
+									"es": "Eso es el precio del motor. Lo pagas con estante o sin él. Lo que cuesta de más es la parada."
+								}
+							}
+						]
+					},
+					{
+						"id": "first",
+						"label": {
+							"en": "One motor on the shelf: how much does it save a year, after what it costs to keep ($)?",
+							"es": "Un motor en el estante: ¿cuánto ahorra al año, después de restar lo que cuesta guardarlo ($)?"
+						},
+						"expect": {
+							"value": 3552.0
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "Now only 20 of 100 failures find the shelf empty: $1,008 of waiting is left. Saved: $4,032. Minus $480 for keeping it, $3,552.",
+							"es": "Ahora solo 20 de cada 100 fallos encuentran el estante vacío: quedan 1.008 $ de espera. Ahorro: 4.032 $. Menos 480 $ por guardarlo, 3.552 $."
+						},
+						"errors": [
+							{
+								"near": 4032,
+								"tolerance": 1,
+								"why": {
+									"en": "Take away what the motor costs on the shelf: 20% of $2,400.",
+									"es": "Resta lo que cuesta tener el motor en el estante: el 20% de 2.400 $."
+								}
+							},
+							{
+								"near": 1632,
+								"tolerance": 1,
+								"misconception": "price_is_yearly_cost",
+								"why": {
+									"en": "You took away the whole price. The motor still has its value. A year on the shelf costs 20% of it.",
+									"es": "Has restado el precio entero. El motor sigue teniendo su valor. Un año en el estante cuesta el 20%."
+								}
+							},
+							{
+								"near": 4560,
+								"tolerance": 1,
+								"why": {
+									"en": "Even with one motor there, 20 of 100 failures find the shelf empty.",
+									"es": "Aunque haya un motor, 20 de cada 100 fallos encuentran el estante vacío."
+								}
+							}
+						]
+					},
+					{
+						"id": "second",
+						"label": {
+							"en": "A second motor beside it: how much more does that one save a year, after what it costs to keep ($)?",
+							"es": "Un segundo motor al lado: ¿cuánto más ahorra ese al año, después de restar lo que cuesta guardarlo ($)?"
+						},
+						"expect": {
+							"value": 427.20000000000016
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "From 20 empty shelves to 2 of 100: $1,008 falls to $100.80. That saves $907.20, minus $480 is $427.20. A third could save $100.80 at most and costs $480 as well. So: two.",
+							"es": "De 20 estantes vacíos a 2 de cada 100: 1.008 $ baja a 100,80 $. Ahorra 907,20 $, menos 480 $ son 427,20 $. Un tercero ahorraría como mucho 100,80 $ y cuesta también 480 $. Así que dos."
+						},
+						"errors": [
+							{
+								"near": 907.2,
+								"tolerance": 1,
+								"why": {
+									"en": "The second one costs its 20% as well.",
+									"es": "El segundo también cuesta su 20%."
+								}
+							},
+							{
+								"near": 3979.2,
+								"tolerance": 1,
+								"why": {
+									"en": "Those are both motors together. Look at the second one alone.",
+									"es": "Esos son los dos motores juntos. Mira solo el segundo."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "How many motors are needed in 3 months",
+						"es": "Cuántos motores hacen falta en 3 meses"
+					},
+					"columns": [
+						{
+							"en": "Motors needed",
+							"es": "Motores necesarios"
+						},
+						{
+							"en": "In how many of 100 cases",
+							"es": "En cuántos de 100 casos"
+						}
+					],
+					"rows": [
+						[
+							0,
+							80
+						],
+						[
+							1,
+							18
+						],
+						[
+							2,
+							2
+						],
+						[
+							{
+								"en": "3 or more",
+								"es": "3 o más"
+							},
+							{
+								"en": "almost never",
+								"es": "casi nunca"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What would you miss most?",
+				"es": "¿Qué echarías más en falta?"
+			},
+			"brief": {
+				"en": "Eight spares from the box factory’s store. Say how badly each one is missed when it is not there, which value class it is in, and how you stock it.",
+				"es": "Ocho repuestos del almacén de la fábrica de cajas. Di cuánta falta hace cada uno cuando no está, en qué clase de valor cae y cómo lo guardas."
+			},
+			"sheet": [
+				{
+					"en": "Vital: without it work stops, or somebody is in danger. Essential: work goes on, but slower or without a reserve. Desirable: nothing goes slower.",
+					"es": "Vital: sin él se para el trabajo o alguien corre peligro. Esencial: se sigue trabajando, pero más despacio o sin reserva. Deseable: nada va más despacio."
+				},
+				{
+					"en": "Yearly value = price x pieces used a year.",
+					"es": "Valor anual = precio x piezas usadas al año."
+				},
+				{
+					"en": "Keep one as insurance: vital, hardly ever used, and a wait of more than a day.",
+					"es": "Guardar uno como seguro: es vital, casi nunca se usa y tarda más de un día."
+				},
+				{
+					"en": "Minimum and maximum: vital or essential, used twice a year or more, and a wait of more than a day. Everything else is ordered when needed.",
+					"es": "Mínimo y máximo: es vital o esencial, se usa dos o más veces al año y tarda más de un día. Todo lo demás se pide cuando haga falta."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "“Used a year” is what was booked out. Two people say that they sometimes take a part without a slip.",
+				"es": "«Uso al año» es lo que se anotó al salir. Dos personas dicen que a veces cogen una pieza sin vale."
+			},
+			"task": {
+				"type": "register",
+				"register": "sort"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "From the purchase list",
+						"es": "De la lista de compras"
+					},
+					"columns": [
+						{
+							"en": "Part",
+							"es": "Repuesto"
+						},
+						{
+							"en": "Price ($)",
+							"es": "Precio ($)"
+						},
+						{
+							"en": "Used a year",
+							"es": "Uso al año"
+						},
+						{
+							"en": "Wait for a new one",
+							"es": "Espera"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Main shaft",
+								"es": "Eje principal"
+							},
+							7800,
+							{
+								"en": "0 in nine years",
+								"es": "0 en nueve años"
+							},
+							{
+								"en": "16 weeks",
+								"es": "16 semanas"
+							}
+						],
+						[
+							{
+								"en": "Hall display",
+								"es": "Pantalla de la nave"
+							},
+							2600,
+							2,
+							{
+								"en": "3 weeks",
+								"es": "3 semanas"
+							}
+						],
+						[
+							{
+								"en": "Oil hose",
+								"es": "Manguera de aceite"
+							},
+							60,
+							24,
+							{
+								"en": "1 hour",
+								"es": "1 hora"
+							}
+						],
+						[
+							{
+								"en": "Knife set",
+								"es": "Juego de cuchillas"
+							},
+							620,
+							14,
+							{
+								"en": "3 weeks",
+								"es": "3 semanas"
+							}
+						],
+						[
+							{
+								"en": "Fan motor",
+								"es": "Motor de ventilador"
+							},
+							1900,
+							{
+								"en": "about 0.3",
+								"es": "unos 0,3"
+							},
+							{
+								"en": "1 week",
+								"es": "1 semana"
+							}
+						],
+						[
+							{
+								"en": "Door switch",
+								"es": "Interruptor de la puerta"
+							},
+							85,
+							3,
+							{
+								"en": "2 weeks",
+								"es": "2 semanas"
+							}
+						],
+						[
+							{
+								"en": "Ink seals",
+								"es": "Juntas de tinta"
+							},
+							90,
+							20,
+							{
+								"en": "2 weeks",
+								"es": "2 semanas"
+							}
+						],
+						[
+							{
+								"en": "Floor paint",
+								"es": "Pintura de suelo"
+							},
+							30,
+							10,
+							{
+								"en": "same day",
+								"es": "el mismo día"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "$17,820 on the shelf",
+				"es": "17.820 $ en el estante"
+			},
+			"brief": {
+				"en": "It is the end of the year. The finance manager points at the stock list: “Half of this is never used. Sell it!” Read each line. What does it tell you, and how much money can really go?",
+				"es": "Es fin de año. La directora financiera señala la lista de existencias: «La mitad no se usa nunca. ¡Vendedlo!». Lee cada línea. ¿Qué te dice y cuánto dinero puede salir de verdad?"
+			},
+			"sheet": [
+				{
+					"en": "Money you can free: pieces above the maximum x price. If the machine is gone: all pieces x price. Otherwise 0.",
+					"es": "Dinero que puedes liberar: piezas por encima del máximo x precio. Si la máquina ya no está: todas las piezas x precio. Si no, 0."
+				},
+				{
+					"en": "Except for the old gluer, every machine still runs.",
+					"es": "Salvo la encoladora vieja, todas las máquinas siguen en marcha."
+				},
+				{
+					"en": "“Days without” are days on which somebody asked for the part and the shelf was empty.",
+					"es": "«Días sin» son los días en que alguien pidió el repuesto y el estante estaba vacío."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The list shows the shelf on one day. What it looked like in June, only “days without” can tell you.",
+				"es": "La lista muestra el estante de un solo día. Cómo estaba en junio, solo te lo dicen los «días sin»."
+			},
+			"task": {
+				"type": "register",
+				"register": "stock",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Where the money lies",
+							"es": "Dónde está el dinero"
+						},
+						"x": {
+							"en": "Part",
+							"es": "Repuesto"
+						},
+						"y": {
+							"en": "Dollars on the shelf",
+							"es": "Dólares en el estante"
+						},
+						"value": {
+							"belt": 180,
+							"bearing": 70,
+							"roller": 6300,
+							"shaft": 7800,
+							"card": 2600,
+							"seal": 270,
+							"sensor": 600
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Stock list, 31 December",
+						"es": "Lista de existencias, 31 de diciembre"
+					},
+					"columns": [
+						{
+							"en": "Part",
+							"es": "Repuesto"
+						},
+						{
+							"en": "Min–max",
+							"es": "Mín.–máx."
+						},
+						{
+							"en": "There now",
+							"es": "Hay ahora"
+						},
+						{
+							"en": "Used this year",
+							"es": "Uso este año"
+						},
+						{
+							"en": "Days without",
+							"es": "Días sin"
+						},
+						{
+							"en": "Price ($)",
+							"es": "Precio ($)"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Belts",
+								"es": "Correas"
+							},
+							"2–6",
+							4,
+							12,
+							0,
+							45
+						],
+						[
+							{
+								"en": "Bearings",
+								"es": "Rodamientos"
+							},
+							"2–8",
+							1,
+							24,
+							19,
+							70
+						],
+						[
+							{
+								"en": "Rollers",
+								"es": "Rodillos"
+							},
+							"1–2",
+							7,
+							2,
+							0,
+							900
+						],
+						[
+							{
+								"en": "Shaft",
+								"es": "Eje"
+							},
+							"1–1",
+							1,
+							0,
+							0,
+							7800
+						],
+						[
+							{
+								"en": "Cards",
+								"es": "Tarjetas"
+							},
+							"2–4",
+							4,
+							0,
+							0,
+							650
+						],
+						[
+							{
+								"en": "Seals",
+								"es": "Juntas"
+							},
+							"1–3",
+							3,
+							20,
+							31,
+							90
+						],
+						[
+							{
+								"en": "Sensors",
+								"es": "Sensores"
+							},
+							"2–5",
+							5,
+							10,
+							0,
+							120
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "A year on your rules",
+				"es": "Un año con tus reglas"
+			},
+			"brief": {
+				"en": "Now set the minimum and the maximum for five spares yourself. Then twelve months run on your figures, and you see which shelf runs empty. Many settings work. Try as often as you like.",
+				"es": "Ahora fija tú el mínimo y el máximo de cinco repuestos. Después pasan doce meses con tus cifras y ves qué estante se vacía. Valen muchos ajustes. Prueba las veces que quieras."
+			},
+			"sheet": [
+				{
+					"en": "On the last day of each month you count what is there and what is on its way. Is it less than the minimum? Then you order up to the maximum.",
+					"es": "El último día de cada mes cuentas lo que hay y lo que viene de camino. ¿Es menos que el mínimo? Pides hasta el máximo."
+				},
+				{
+					"en": "What you order then misses the next month and is there for the one after. And a shelf just at its minimum waits a month longer. So a minimum must last two months.",
+					"es": "Lo que pides entonces no llega para el mes siguiente, sino para el otro. Y un estante justo en su mínimo espera un mes más. Así que un mínimo debe durar dos meses."
+				},
+				{
+					"en": "You have $12,600 for full shelves, and time for 8 orders a year. All shelves start full.",
+					"es": "Tienes 12.600 $ para los estantes llenos y tiempo para 8 pedidos al año. Todos los estantes empiezan llenos."
+				},
+				{
+					"en": "0 and 0 means: order it when needed. A new shaft takes 16 weeks. The old one has held for nine years.",
+					"es": "0 y 0 significa: pedirlo cuando haga falta. Un eje nuevo tarda 16 semanas. El actual lleva nueve años aguantando."
+				},
+				{
+					"en": "In the drawing, one round is one month.",
+					"es": "En el dibujo, una ronda es un mes."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You know last year’s figures. This year uses about as much, but in which months, nobody knows.",
+				"es": "Conoces las cifras del año pasado. Este año se gasta más o menos lo mismo, pero nadie sabe en qué meses."
+			},
+			"task": {
+				"type": "register",
+				"register": "rules",
+				"faces": {
+					"lead": 1,
+					"items": {
+						"knife": {
+							"pack": 1,
+							"demand": [
+								1,
+								1,
+								1,
+								2,
+								0,
+								1,
+								2,
+								2,
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						"switch": {
+							"pack": 1,
+							"demand": [
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								1,
+								1,
+								0,
+								0,
+								0,
+								0
+							]
+						},
+						"shaft": {
+							"pack": 1,
+							"demand": [
+								0,
+								0,
+								0,
+								0,
+								0,
+								0,
+								0,
+								0,
+								0,
+								0,
+								0,
+								0
+							]
+						},
+						"seal": {
+							"pack": 1,
+							"demand": [
+								2,
+								1,
+								2,
+								1,
+								0,
+								2,
+								3,
+								2,
+								1,
+								2,
+								2,
+								2
+							]
+						},
+						"display": {
+							"pack": 1,
+							"demand": [
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0
+							]
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "knife",
+						"kind": "total",
+						"column": "min",
+						"each": {
+							"knife": 1,
+							"switch": 0,
+							"shaft": 0,
+							"seal": 0,
+							"display": 0
+						},
+						"min": 4,
+						"text": {
+							"en": "The minimum for the knives lasts two busy months.",
+							"es": "El mínimo de las cuchillas dura dos meses fuertes."
+						},
+						"why": {
+							"en": "A new set misses the next month. What was the most used in two months in a row?",
+							"es": "Un juego nuevo no llega para el mes siguiente. ¿Cuál fue el mayor gasto en dos meses seguidos?"
+						}
+					},
+					{
+						"id": "door",
+						"kind": "total",
+						"column": "min",
+						"each": {
+							"knife": 0,
+							"switch": 1,
+							"shaft": 0,
+							"seal": 0,
+							"display": 0
+						},
+						"min": 2,
+						"text": {
+							"en": "So does the minimum for the door switch.",
+							"es": "El del interruptor de la puerta, también."
+						},
+						"why": {
+							"en": "It is cheap and rarely used, and still nobody may cut without it.",
+							"es": "Es barato y se usa poco, pero sin él nadie puede cortar."
+						}
+					},
+					{
+						"id": "shaft",
+						"kind": "total",
+						"column": "max",
+						"each": {
+							"knife": 0,
+							"switch": 0,
+							"shaft": 1,
+							"seal": 0,
+							"display": 0
+						},
+						"min": 1,
+						"text": {
+							"en": "There is one shaft on the shelf.",
+							"es": "Hay un eje en el estante."
+						},
+						"why": {
+							"en": "It eats most of the money and will hardly ever be used. But what do 16 weeks without the cutter cost?",
+							"es": "Se lleva casi todo el dinero y casi nunca se usará. Pero ¿cuánto cuestan 16 semanas sin cortadora?"
+						}
+					},
+					{
+						"id": "short",
+						"kind": "refill",
+						"measure": "short",
+						"max": 2,
+						"text": {
+							"en": "At most 2 pieces are missing in the year.",
+							"es": "En todo el año faltan como mucho 2 piezas."
+						},
+						"why": {
+							"en": "Look at the drawing: which shelf ran empty, and when? Then ask how bad that is for this part.",
+							"es": "Mira el dibujo: ¿qué estante se vació y cuándo? Luego pregunta cuánto importa en ese repuesto."
+						}
+					},
+					{
+						"id": "calls",
+						"kind": "refill",
+						"measure": "calls",
+						"max": 8,
+						"text": {
+							"en": "At most 8 orders in the year.",
+							"es": "Como mucho 8 pedidos en el año."
+						},
+						"why": {
+							"en": "Too many small orders. Leave more room between minimum and maximum where a piece costs little.",
+							"es": "Demasiados pedidos pequeños. Deja más distancia entre el mínimo y el máximo donde la pieza cuesta poco."
+						}
+					},
+					{
+						"id": "cash",
+						"kind": "total",
+						"column": "max",
+						"each": {
+							"knife": 620,
+							"switch": 85,
+							"shaft": 7800,
+							"seal": 90,
+							"display": 2600
+						},
+						"max": 12600,
+						"show": true,
+						"text": {
+							"en": "Full shelves cost $12,600 or less.",
+							"es": "Con los estantes llenos hay 12.600 $ o menos."
+						},
+						"why": {
+							"en": "Which part ties up much money, although hardly anybody would miss it?",
+							"es": "¿Qué repuesto ocupa mucho dinero aunque casi nadie lo echaría en falta?"
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "The machine maker’s list",
+							"es": "La lista del fabricante"
+						},
+						"cells": {
+							"knife.min": 6.0,
+							"knife.max": 12.0,
+							"switch.min": 3.0,
+							"switch.max": 6.0,
+							"shaft.min": 1.0,
+							"shaft.max": 1.0,
+							"seal.min": 10.0,
+							"seal.max": 20.0,
+							"display.min": 1.0,
+							"display.max": 2.0
+						}
+					},
+					{
+						"label": {
+							"en": "Only the average, no shaft",
+							"es": "Solo la media, sin eje"
+						},
+						"cells": {
+							"knife.min": 2.0,
+							"knife.max": 4.0,
+							"switch.min": 1.0,
+							"switch.max": 1.0,
+							"shaft.min": 0.0,
+							"shaft.max": 0.0,
+							"seal.min": 3.0,
+							"seal.max": 6.0,
+							"display.min": 1.0,
+							"display.max": 1.0
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Last year",
+						"es": "El año pasado"
+					},
+					"columns": [
+						{
+							"en": "Part",
+							"es": "Repuesto"
+						},
+						{
+							"en": "Used",
+							"es": "Uso"
+						},
+						{
+							"en": "Most in two months in a row",
+							"es": "Máximo en dos meses seguidos"
+						},
+						{
+							"en": "Price ($)",
+							"es": "Precio ($)"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Knives",
+								"es": "Cuchillas"
+							},
+							14,
+							4,
+							620
+						],
+						[
+							{
+								"en": "Door switch",
+								"es": "Interruptor"
+							},
+							3,
+							2,
+							85
+						],
+						[
+							{
+								"en": "Shaft",
+								"es": "Eje"
+							},
+							0,
+							0,
+							7800
+						],
+						[
+							{
+								"en": "Ink seals",
+								"es": "Juntas"
+							},
+							20,
+							5,
+							90
+						],
+						[
+							{
+								"en": "Display",
+								"es": "Pantalla"
+							},
+							2,
+							1,
+							2600
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "“We keep it for you”",
+				"es": "«Se lo guardamos nosotros»"
+			},
+			"brief": {
+				"en": "A gearbox for the box line costs $18,000 and lies on your shelf. The supplier offers: “We keep it for you, for $1,800 a year. If you need it, it is there within 24 hours.” What do you answer?",
+				"es": "Un reductor de la línea de cajas cuesta 18.000 $ y está en tu estante. El proveedor ofrece: «Se lo guardamos nosotros por 1.800 $ al año. Si lo necesita, lo tiene en 24 horas». ¿Qué respondes?"
+			},
+			"sheet": [
+				{
+					"en": "On your shelf it costs 20% of its price a year.",
+					"es": "En tu estante cuesta al año el 20% de su precio."
+				},
+				{
+					"en": "It breaks about once in eight years. A newly built one takes five months.",
+					"es": "Se rompe más o menos una vez cada ocho años. Fabricar uno nuevo lleva cinco meses."
+				},
+				{
+					"en": "Without it the line stands: 16 hours a day at $400.",
+					"es": "Sin él, la línea se para: 16 horas al día a 400 $."
+				},
+				{
+					"en": "The supplier’s last ten rush deliveries in the area: three took one day, seven took four days.",
+					"es": "Las últimas diez entregas urgentes del proveedor en la zona: tres tardaron un día y siete, cuatro días."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Ten deliveries are few, and none of them was a gearbox.",
+				"es": "Diez entregas son pocas, y ninguna era un reductor."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "keep",
+						"level": 2,
+						"label": {
+							"en": "We keep it here for now, and tell the supplier which delivery record would change our mind",
+							"es": "De momento lo guardamos aquí, y le decimos al proveedor con qué historial de entregas cambiaríamos de idea"
+						},
+						"why": {
+							"en": "By the record, 7 of 10 deliveries take four days. Per year that makes $1,800 + $2,480 = $4,280. The gearbox on your own shelf costs $3,600. If the supplier really kept to one day, the offer would come to $2,600. So it is a good idea with a poor record, and the record can change.",
+							"es": "Según el historial, 7 de cada 10 entregas tardan cuatro días. Al año son 1.800 $ + 2.480 $ = 4.280 $. El reductor en tu estante cuesta 3.600 $. Si el proveedor cumpliera de verdad con un día, la oferta saldría por 2.600 $. Así que es una buena idea con un mal historial, y el historial puede cambiar."
+						}
+					},
+					{
+						"id": "fine",
+						"level": 1,
+						"label": {
+							"en": "We take the offer, with a penalty of $500 written in for each day that they are late",
+							"es": "Aceptamos la oferta, con una penalización de 500 $ por cada día de retraso"
+						},
+						"why": {
+							"en": "You have seen the weak point. But three days late bring you $1,500 and cost you $19,200. A penalty of that size does not start the line.",
+							"es": "Has visto el punto débil. Pero tres días de retraso te dan 1.500 $ y te cuestan 19.200 $. Una penalización así no pone en marcha la línea."
+						}
+					},
+					{
+						"id": "take",
+						"level": 0,
+						"label": {
+							"en": "We take the offer: with the promised 24 hours it comes out $1,000 a year cheaper",
+							"es": "Aceptamos la oferta: con las 24 horas prometidas sale 1.000 $ más barata al año"
+						},
+						"why": {
+							"en": "The sum is right, if the promise is. In 7 of 10 cases it was not.",
+							"es": "La cuenta es correcta si la promesa se cumple. En 7 de cada 10 casos no se cumplió."
+						}
+					},
+					{
+						"id": "none",
+						"level": 0,
+						"label": {
+							"en": "We keep none anywhere: it breaks once in eight years, and $18,000 is a lot of money",
+							"es": "No guardamos ninguno: se rompe una vez cada ocho años y 18.000 $ es mucho dinero"
+						},
+						"why": {
+							"en": "Once in eight years can be next week. Then the line stands for five months: by these figures $960,000.",
+							"es": "Una vez cada ocho años puede ser la semana que viene. Entonces la línea se para cinco meses: con estas cifras, 960.000 $."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: spares on a ferry",
+			"es": "Caso nuevo: repuestos en un ferri"
+		},
+		"brief": {
+			"en": "A small car ferry sails between two islands. The engineer orders spares by a list that is ten years old. For each part, say how badly it is missed, work out the right minimum and decide what to do. Work on your own.",
+			"es": "Un pequeño ferri de coches navega entre dos islas. La jefa de máquinas pide repuestos con una lista de hace diez años. En cada uno, di cuánta falta hace, calcula el mínimo correcto y decide qué hacer. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Vital: without it the ferry cannot or may not sail. Essential: it sails, but slower or without a reserve. Desirable: it sails just as well.",
+				"es": "Vital: sin él, el ferri no puede o no debe salir. Esencial: sale, pero más lento o sin reserva. Deseable: sale igual de bien."
+			},
+			{
+				"en": "Right minimum. Vital: the most ever needed between two deliveries, and never less than 1. Essential: the average. Desirable: 0.",
+				"es": "Mínimo correcto. Vital: lo máximo que hizo falta entre dos entregas, y nunca menos de 1. Esencial: la media. Deseable: 0."
+			},
+			{
+				"en": "Compare it with the minimum now. Leave, raise or lower it. If nothing on board needs the part any more, sell it.",
+				"es": "Compáralo con el mínimo de ahora. Déjalo, súbelo o bájalo. Si ya nada a bordo necesita la pieza, véndela."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The five years hold two mild winters. A hard one could ask for more.",
+			"es": "En esos cinco años hubo dos inviernos suaves. Uno duro podría pedir más."
+		},
+		"task": {
+			"type": "register",
+			"register": "ferry"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "Needed between two deliveries, in the last five years",
+					"es": "Lo que hizo falta entre dos entregas en los últimos cinco años"
+				},
+				"columns": [
+					{
+						"en": "Part",
+						"es": "Repuesto"
+					},
+					{
+						"en": "Min–max now",
+						"es": "Mín.–máx. ahora"
+					},
+					{
+						"en": "On average",
+						"es": "De media"
+					},
+					{
+						"en": "At most",
+						"es": "Como mucho"
+					},
+					{
+						"en": "Price ($)",
+						"es": "Precio ($)"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "Fire pump seal",
+							"es": "Junta contra incendios"
+						},
+						"0–0",
+						0.2,
+						1,
+						25
+					],
+					[
+						{
+							"en": "Coffee machine pump",
+							"es": "Bomba de la cafetera"
+						},
+						"1–3",
+						1,
+						2,
+						95
+					],
+					[
+						{
+							"en": "Propeller",
+							"es": "Hélice"
+						},
+						"1–1",
+						0,
+						0,
+						14000
+					],
+					[
+						{
+							"en": "Impeller",
+							"es": "Rodete"
+						},
+						"1–3",
+						1,
+						3,
+						60
+					],
+					[
+						{
+							"en": "Radar screen",
+							"es": "Pantalla de radar"
+						},
+						"1–2",
+						0,
+						0,
+						2100
+					],
+					[
+						{
+							"en": "Wiper motor",
+							"es": "Motor de limpiaparabrisas"
+						},
+						"1–2",
+						1,
+						2,
+						110
+					],
+					[
+						{
+							"en": "Side light lamp",
+							"es": "Bombilla de costado"
+						},
+						"4–10",
+						2,
+						4,
+						8
+					],
+					[
+						{
+							"en": "Ramp hose",
+							"es": "Manguera de la rampa"
+						},
+						"5–12",
+						2,
+						5,
+						70
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"sort": {
+			"id": "sort",
+			"title": {
+				"en": "Eight spares",
+				"es": "Ocho repuestos"
+			},
+			"columns": [
+				{
+					"id": "ved",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "How badly is it missed?",
+						"es": "¿Cuánta falta hace?"
+					},
+					"choices": [
+						{
+							"id": "v",
+							"label": {
+								"en": "Vital",
+								"es": "Vital"
+							}
+						},
+						{
+							"id": "e",
+							"label": {
+								"en": "Essential",
+								"es": "Esencial"
+							}
+						},
+						{
+							"id": "d",
+							"label": {
+								"en": "Desirable",
+								"es": "Deseable"
+							}
+						}
+					]
+				},
+				{
+					"id": "abc",
+					"kind": "choice",
+					"width": 250,
+					"label": {
+						"en": "Yearly value",
+						"es": "Valor anual"
+					},
+					"choices": [
+						{
+							"id": "a",
+							"label": {
+								"en": "A: $5,000 or more a year",
+								"es": "A: 5.000 $ o más al año"
+							}
+						},
+						{
+							"id": "b",
+							"label": {
+								"en": "B: $1,000 to $4,999",
+								"es": "B: de 1.000 $ a 4.999 $"
+							}
+						},
+						{
+							"id": "c",
+							"label": {
+								"en": "C: less than $1,000",
+								"es": "C: menos de 1.000 $"
+							}
+						}
+					]
+				},
+				{
+					"id": "way",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "How do you stock it?",
+						"es": "¿Cómo lo guardas?"
+					},
+					"choices": [
+						{
+							"id": "one",
+							"label": {
+								"en": "Keep one, as insurance",
+								"es": "Guardar uno, como seguro"
+							}
+						},
+						{
+							"id": "range",
+							"label": {
+								"en": "Set a minimum and a maximum",
+								"es": "Fijar un mínimo y un máximo"
+							}
+						},
+						{
+							"id": "order",
+							"label": {
+								"en": "Order it when needed",
+								"es": "Pedirlo cuando haga falta"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "shaft",
+					"label": {
+						"en": "Main shaft: without it the cutter stands still",
+						"es": "Eje principal: sin él, la cortadora se para"
+					}
+				},
+				{
+					"id": "display",
+					"label": {
+						"en": "Hall display: shows visitors the number of boxes made",
+						"es": "Pantalla de la nave: enseña a las visitas cuántas cajas se han hecho"
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "Oil hose: without it the cutter stands still",
+						"es": "Manguera de aceite: sin ella, la cortadora se para"
+					}
+				},
+				{
+					"id": "knife",
+					"label": {
+						"en": "Knife set: without it the cutter stands still",
+						"es": "Juego de cuchillas: sin él, la cortadora se para"
+					}
+				},
+				{
+					"id": "fan",
+					"label": {
+						"en": "Fan motor: two fans clear the cutter’s dust, and one alone is enough",
+						"es": "Motor de ventilador: dos ventiladores quitan el polvo de la cortadora, y uno solo basta"
+					}
+				},
+				{
+					"id": "switch",
+					"label": {
+						"en": "Door switch: stops the knives when somebody opens the cutter’s door",
+						"es": "Interruptor de la puerta: para las cuchillas si alguien abre la cortadora"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Ink seals: without them the printer runs on, but in one colour only",
+						"es": "Juntas de tinta: sin ellas, la impresora sigue, pero solo en un color"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Floor paint: for the yellow lines in the hall",
+						"es": "Pintura de suelo: para las líneas amarillas de la nave"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"shaft.ved": {
+						"accept": [
+							"v"
+						],
+						"why": {
+							"en": "The cutter stands, and with it the whole hall.",
+							"es": "Se para la cortadora y, con ella, toda la nave."
+						},
+						"errors": {
+							"e": {
+								"en": "It has not failed for nine years. But how badly would it be missed on the day it does?",
+								"es": "Lleva nueve años sin fallar. Pero ¿cuánta falta haría el día que falle?",
+								"misconception": "never_used_so_useless"
+							},
+							"d": {
+								"en": "It has not failed for nine years. But how badly would it be missed on the day it does?",
+								"es": "Lleva nueve años sin fallar. Pero ¿cuánta falta haría el día que falle?",
+								"misconception": "never_used_so_useless"
+							}
+						}
+					},
+					"shaft.abc": {
+						"accept": [
+							"c"
+						],
+						"why": {
+							"en": "0 x $7,800 = $0 a year.",
+							"es": "0 x 7.800 $ = 0 $ al año."
+						},
+						"errors": {
+							"a": {
+								"en": "$7,800 is the price. The yearly value counts what is used, and that is nothing.",
+								"es": "7.800 $ es el precio. El valor anual cuenta lo que se gasta, y es nada."
+							}
+						}
+					},
+					"shaft.way": {
+						"accept": [
+							"one"
+						],
+						"why": {
+							"en": "16 weeks of waiting. You pay for this one so that you never need it.",
+							"es": "16 semanas de espera. Este lo pagas para no necesitarlo nunca."
+						},
+						"errors": {
+							"order": {
+								"en": "Then the hall stands still for 16 weeks.",
+								"es": "Entonces la nave se para 16 semanas.",
+								"misconception": "never_used_so_useless"
+							},
+							"range": {
+								"en": "A minimum and a maximum need regular use. Here one piece is enough.",
+								"es": "Un mínimo y un máximo piden un uso regular. Aquí basta una pieza."
+							}
+						}
+					},
+					"display.ved": {
+						"accept": [
+							"d"
+						],
+						"why": {
+							"en": "Not one box fewer is made.",
+							"es": "No se hace ni una caja menos."
+						},
+						"errors": {
+							"v": {
+								"en": "It is dear. But what stops when it is dark?",
+								"es": "Es cara. Pero ¿qué se para si está apagada?",
+								"misconception": "value_is_importance"
+							},
+							"e": {
+								"en": "It is dear. But what stops when it is dark?",
+								"es": "Es cara. Pero ¿qué se para si está apagada?",
+								"misconception": "value_is_importance"
+							}
+						}
+					},
+					"display.abc": {
+						"accept": [
+							"a"
+						],
+						"why": {
+							"en": "2 x $2,600 = $5,200 a year.",
+							"es": "2 x 2.600 $ = 5.200 $ al año."
+						}
+					},
+					"display.way": {
+						"accept": [
+							"order"
+						],
+						"why": {
+							"en": "The visitors can wait three weeks.",
+							"es": "Las visitas pueden esperar tres semanas."
+						},
+						"errors": {
+							"one": {
+								"en": "$2,600 on the shelf for something that nobody needs to make boxes?",
+								"es": "¿2.600 $ en el estante por algo que nadie necesita para hacer cajas?",
+								"misconception": "value_is_importance"
+							},
+							"range": {
+								"en": "$2,600 on the shelf for something that nobody needs to make boxes?",
+								"es": "¿2.600 $ en el estante por algo que nadie necesita para hacer cajas?",
+								"misconception": "value_is_importance"
+							}
+						}
+					},
+					"hose.ved": {
+						"accept": [
+							"v"
+						],
+						"why": {
+							"en": "The cutter stands without it, even if only for an hour.",
+							"es": "Sin ella, la cortadora se para, aunque sea una hora."
+						}
+					},
+					"hose.abc": {
+						"accept": [
+							"b"
+						],
+						"why": {
+							"en": "24 x $60 = $1,440 a year.",
+							"es": "24 x 60 $ = 1.440 $ al año."
+						}
+					},
+					"hose.way": {
+						"accept": [
+							"order"
+						],
+						"why": {
+							"en": "The workshop next door makes one in an hour, at any time. And rubber gets old on the shelf.",
+							"es": "El taller de al lado hace una en una hora, a cualquier hora del día. Y la goma envejece en el estante."
+						},
+						"errors": {
+							"one": {
+								"en": "What would your shelf do better than the workshop next door?",
+								"es": "¿Qué haría tu estante mejor que el taller de al lado?",
+								"misconception": "more_is_safer"
+							},
+							"range": {
+								"en": "What would your shelf do better than the workshop next door?",
+								"es": "¿Qué haría tu estante mejor que el taller de al lado?",
+								"misconception": "more_is_safer"
+							}
+						}
+					},
+					"knife.ved": {
+						"accept": [
+							"v"
+						],
+						"why": {
+							"en": "No knives, no boxes.",
+							"es": "Sin cuchillas no hay cajas."
+						}
+					},
+					"knife.abc": {
+						"accept": [
+							"a"
+						],
+						"why": {
+							"en": "14 x $620 = $8,680 a year.",
+							"es": "14 x 620 $ = 8.680 $ al año."
+						}
+					},
+					"knife.way": {
+						"accept": [
+							"range"
+						],
+						"why": {
+							"en": "Used every month, and three weeks of waiting.",
+							"es": "Se gastan cada mes y tardan tres semanas."
+						},
+						"errors": {
+							"one": {
+								"en": "One set lasts less than a month, and the next takes three weeks.",
+								"es": "Un juego dura menos de un mes, y el siguiente tarda tres semanas."
+							}
+						}
+					},
+					"fan.ved": {
+						"accept": [
+							"e"
+						],
+						"why": {
+							"en": "The second fan carries on. You are without a reserve for a week, but nothing stops.",
+							"es": "El segundo ventilador sigue. Estás una semana sin reserva, pero no se para nada."
+						},
+						"errors": {
+							"v": {
+								"en": "The cutter is vital. But does it stand still when one of two fans fails?",
+								"es": "La cortadora es vital. Pero ¿se para si falla uno de los dos ventiladores?",
+								"misconception": "important_machine"
+							}
+						}
+					},
+					"fan.abc": {
+						"accept": [
+							"c"
+						],
+						"why": {
+							"en": "0.3 x $1,900 = $570 a year.",
+							"es": "0,3 x 1.900 $ = 570 $ al año."
+						}
+					},
+					"fan.way": {
+						"accept": [
+							"order"
+						],
+						"why": {
+							"en": "The second fan is the reserve, and it is already running.",
+							"es": "La reserva es el segundo ventilador, y ya está en marcha."
+						},
+						"errors": {
+							"one": {
+								"en": "You already have a second one: it hangs on the wall and turns.",
+								"es": "Ya tienes otro: está en la pared y gira.",
+								"misconception": "important_machine"
+							}
+						}
+					},
+					"switch.ved": {
+						"accept": [
+							"v"
+						],
+						"why": {
+							"en": "Without it nobody may run the cutter. It guards somebody’s hand.",
+							"es": "Sin él, nadie puede usar la cortadora. Protege la mano de alguien."
+						},
+						"errors": {
+							"e": {
+								"en": "$85, and a hand depends on it.",
+								"es": "85 $, y de él depende una mano.",
+								"misconception": "cheap_is_minor"
+							},
+							"d": {
+								"en": "$85, and a hand depends on it.",
+								"es": "85 $, y de él depende una mano.",
+								"misconception": "cheap_is_minor"
+							}
+						}
+					},
+					"switch.abc": {
+						"accept": [
+							"c"
+						],
+						"why": {
+							"en": "3 x $85 = $255 a year.",
+							"es": "3 x 85 $ = 255 $ al año."
+						}
+					},
+					"switch.way": {
+						"accept": [
+							"range"
+						],
+						"why": {
+							"en": "Used three times a year, two weeks of waiting. For so little money there is no excuse.",
+							"es": "Se gastan tres al año y tardan dos semanas. Por tan poco dinero no hay excusa."
+						},
+						"errors": {
+							"order": {
+								"en": "Two weeks without a cutter, for $85. Or worse: somebody bridges the switch.",
+								"es": "Dos semanas sin cortadora por 85 $. O peor: alguien puentea el interruptor.",
+								"misconception": "cheap_is_minor"
+							}
+						}
+					},
+					"seal.ved": {
+						"accept": [
+							"e"
+						],
+						"why": {
+							"en": "Printing goes on, but some orders have to wait.",
+							"es": "Se sigue imprimiendo, pero algunos pedidos tienen que esperar."
+						},
+						"errors": {
+							"v": {
+								"en": "Does the printer stand still? It prints in one colour.",
+								"es": "¿Se para la impresora? Imprime en un color.",
+								"misconception": "important_machine"
+							}
+						}
+					},
+					"seal.abc": {
+						"accept": [
+							"b"
+						],
+						"why": {
+							"en": "20 x $90 = $1,800 a year.",
+							"es": "20 x 90 $ = 1.800 $ al año."
+						}
+					},
+					"seal.way": {
+						"accept": [
+							"range"
+						],
+						"why": {
+							"en": "20 a year and two weeks of waiting: the usual case for a minimum and a maximum.",
+							"es": "20 al año y dos semanas de espera: el caso normal para un mínimo y un máximo."
+						}
+					},
+					"paint.ved": {
+						"accept": [
+							"d"
+						],
+						"why": {
+							"en": "No machine waits for it.",
+							"es": "Ninguna máquina la espera."
+						}
+					},
+					"paint.abc": {
+						"accept": [
+							"c"
+						],
+						"why": {
+							"en": "10 x $30 = $300 a year.",
+							"es": "10 x 30 $ = 300 $ al año."
+						}
+					},
+					"paint.way": {
+						"accept": [
+							"order"
+						],
+						"why": {
+							"en": "The shop in town has it today.",
+							"es": "La tienda del pueblo la tiene hoy mismo."
+						},
+						"errors": {
+							"one": {
+								"en": "It dries up in the tin, and the shop is ten minutes away.",
+								"es": "Se seca en el bote, y la tienda está a diez minutos.",
+								"misconception": "more_is_safer"
+							},
+							"range": {
+								"en": "It dries up in the tin, and the shop is ten minutes away.",
+								"es": "Se seca en el bote, y la tienda está a diez minutos.",
+								"misconception": "more_is_safer"
+							}
+						}
+					}
+				}
+			}
+		},
+		"stock": {
+			"id": "stock",
+			"title": {
+				"en": "Seven lines of the stock list",
+				"es": "Siete líneas de la lista de existencias"
+			},
+			"columns": [
+				{
+					"id": "says",
+					"kind": "choice",
+					"width": 370,
+					"label": {
+						"en": "What does the line tell you?",
+						"es": "¿Qué te dice la línea?"
+					},
+					"choices": [
+						{
+							"id": "fine",
+							"label": {
+								"en": "In order, leave it",
+								"es": "En orden, dejarlo"
+							}
+						},
+						{
+							"id": "low",
+							"label": {
+								"en": "The minimum is too low",
+								"es": "El mínimo es demasiado bajo"
+							}
+						},
+						{
+							"id": "over",
+							"label": {
+								"en": "Somebody ordered above the maximum",
+								"es": "Alguien pidió por encima del máximo"
+							}
+						},
+						{
+							"id": "sure",
+							"label": {
+								"en": "Never used, and right to keep",
+								"es": "Nunca se usa, y está bien guardarlo"
+							}
+						},
+						{
+							"id": "gone",
+							"label": {
+								"en": "Its machine is gone: sell it, strike it off",
+								"es": "Su máquina ya no está: venderlo y borrarlo"
+							}
+						}
+					]
+				},
+				{
+					"id": "free",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 200,
+					"label": {
+						"en": "Money you can free ($)",
+						"es": "Dinero que puedes liberar ($)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "belt",
+					"label": {
+						"en": "Belts: for the conveyor",
+						"es": "Correas: para la cinta"
+					}
+				},
+				{
+					"id": "bearing",
+					"label": {
+						"en": "Bearings: for the conveyor",
+						"es": "Rodamientos: para la cinta"
+					}
+				},
+				{
+					"id": "roller",
+					"label": {
+						"en": "Rollers: for the printer",
+						"es": "Rodillos: para la impresora"
+					}
+				},
+				{
+					"id": "shaft",
+					"label": {
+						"en": "Shaft: for the cutter",
+						"es": "Eje: para la cortadora"
+					}
+				},
+				{
+					"id": "card",
+					"label": {
+						"en": "Cards: control cards for the old gluer, scrapped in May",
+						"es": "Tarjetas: de control, para la encoladora vieja, desguazada en mayo"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Seals: for the printer",
+						"es": "Juntas: para la impresora"
+					}
+				},
+				{
+					"id": "sensor",
+					"label": {
+						"en": "Sensors: for the conveyor",
+						"es": "Sensores: para la cinta"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"belt.says": {
+						"accept": [
+							"fine"
+						],
+						"why": {
+							"en": "Between minimum and maximum, used every month, never missing.",
+							"es": "Entre el mínimo y el máximo, se usan cada mes y nunca han faltado."
+						}
+					},
+					"belt.free": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No more than the maximum lies there, and the machine still runs.",
+							"es": "No hay más que el máximo, y la máquina sigue en marcha."
+						}
+					},
+					"bearing.says": {
+						"accept": [
+							"low"
+						],
+						"why": {
+							"en": "19 days without. By the time the order comes, the shelf has long been empty.",
+							"es": "19 días sin ellos. Cuando llega el pedido, el estante lleva tiempo vacío."
+						}
+					},
+					"bearing.free": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No more than the maximum lies there, and the machine still runs.",
+							"es": "No hay más que el máximo, y la máquina sigue en marcha."
+						}
+					},
+					"roller.says": {
+						"accept": [
+							"over"
+						],
+						"why": {
+							"en": "Two is the maximum, seven lie there. That is enough for more than three years.",
+							"es": "El máximo es dos y hay siete. Eso dura más de tres años."
+						},
+						"errors": {
+							"fine": {
+								"en": "Nothing is missing, true. But who decided on seven?",
+								"es": "No falta nada, es verdad. Pero ¿quién decidió que fueran siete?",
+								"misconception": "more_is_safer"
+							},
+							"gone": {
+								"en": "The printer still runs. Only the number is wrong.",
+								"es": "La impresora sigue en marcha. Solo está mal la cantidad."
+							}
+						}
+					},
+					"roller.free": {
+						"accept": [
+							4500
+						],
+						"why": {
+							"en": "(7 - 2) x $900 = $4,500. Order none until they are used up.",
+							"es": "(7 - 2) x 900 $ = 4.500 $. No pidas más hasta gastarlos."
+						},
+						"errors": {
+							"6300": {
+								"en": "That is all seven. Two may stay.",
+								"es": "Esos son los siete. Dos se pueden quedar."
+							},
+							"0": {
+								"en": "Five rollers are lying there that no rule asked for.",
+								"es": "Hay cinco rodillos que ninguna regla pidió.",
+								"misconception": "more_is_safer"
+							}
+						}
+					},
+					"shaft.says": {
+						"accept": [
+							"sure"
+						],
+						"why": {
+							"en": "Not used is what you hope for here. The cutter still runs, and a new shaft takes 16 weeks.",
+							"es": "Que no se use es lo que esperas aquí. La cortadora sigue en marcha y un eje nuevo tarda 16 semanas."
+						},
+						"errors": {
+							"gone": {
+								"en": "The cutter still runs. What do you do on the day the shaft breaks?",
+								"es": "La cortadora sigue en marcha. ¿Qué haces el día que se rompa el eje?",
+								"misconception": "never_used_so_useless"
+							}
+						}
+					},
+					"shaft.free": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "This is the biggest sum on the list, and the last one to touch.",
+							"es": "Es la suma más grande de la lista, y la última que debes tocar."
+						},
+						"errors": {
+							"7800": {
+								"en": "You would free $7,800 and risk 16 weeks without the cutter.",
+								"es": "Liberarías 7.800 $ y arriesgarías 16 semanas sin cortadora.",
+								"misconception": "never_used_so_useless"
+							}
+						}
+					},
+					"card.says": {
+						"accept": [
+							"gone"
+						],
+						"why": {
+							"en": "Not used, like the shaft. But here there is no machine left that could need them.",
+							"es": "No se usan, como el eje. Pero aquí ya no queda máquina que las necesite."
+						},
+						"errors": {
+							"sure": {
+								"en": "Just in case of what? The gluer has been scrapped.",
+								"es": "¿Por si acaso qué? La encoladora está desguazada.",
+								"misconception": "more_is_safer"
+							},
+							"fine": {
+								"en": "Between minimum and maximum, yes. But for which machine?",
+								"es": "Entre el mínimo y el máximo, sí. Pero ¿para qué máquina?",
+								"misconception": "more_is_safer"
+							}
+						}
+					},
+					"card.free": {
+						"accept": [
+							2600
+						],
+						"why": {
+							"en": "4 x $650 = $2,600, if somebody buys them. In any case the line leaves the list, or the system will order again.",
+							"es": "4 x 650 $ = 2.600 $, si alguien las compra. En todo caso, la línea sale de la lista, o el sistema volverá a pedir."
+						},
+						"errors": {
+							"0": {
+								"en": "Four cards for a machine that no longer exists.",
+								"es": "Cuatro tarjetas para una máquina que ya no existe.",
+								"misconception": "more_is_safer"
+							}
+						}
+					},
+					"seal.says": {
+						"accept": [
+							"low"
+						],
+						"why": {
+							"en": "The shelf is full today, but it was empty for 31 days. Look at the year, not at today.",
+							"es": "Hoy el estante está lleno, pero estuvo vacío 31 días. Mira el año, no el día de hoy."
+						},
+						"errors": {
+							"fine": {
+								"en": "Three of three lie there today. And on the other days?",
+								"es": "Hoy hay tres de tres. ¿Y los otros días?",
+								"misconception": "full_today"
+							}
+						}
+					},
+					"seal.free": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No more than the maximum lies there, and the machine still runs.",
+							"es": "No hay más que el máximo, y la máquina sigue en marcha."
+						}
+					},
+					"sensor.says": {
+						"accept": [
+							"fine"
+						],
+						"why": {
+							"en": "At the maximum, not above it, and never missing.",
+							"es": "Están en el máximo, no por encima, y nunca han faltado."
+						},
+						"errors": {
+							"over": {
+								"en": "Five is the maximum, and five lie there.",
+								"es": "El máximo es cinco, y hay cinco."
+							}
+						}
+					},
+					"sensor.free": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No more than the maximum lies there, and the machine still runs.",
+							"es": "No hay más que el máximo, y la máquina sigue en marcha."
+						}
+					}
+				}
+			}
+		},
+		"rules": {
+			"id": "rules",
+			"title": {
+				"en": "Your minimum and maximum",
+				"es": "Tu mínimo y tu máximo"
+			},
+			"columns": [
+				{
+					"id": "min",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 200,
+					"label": {
+						"en": "Minimum: order below this",
+						"es": "Mínimo: pedir por debajo"
+					}
+				},
+				{
+					"id": "max",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 200,
+					"label": {
+						"en": "Maximum: fill up to this",
+						"es": "Máximo: llenar hasta"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "knife",
+					"label": {
+						"en": "Knives: vital",
+						"es": "Cuchillas: vitales"
+					}
+				},
+				{
+					"id": "switch",
+					"label": {
+						"en": "Door switch: vital",
+						"es": "Interruptor: vital"
+					}
+				},
+				{
+					"id": "shaft",
+					"label": {
+						"en": "Shaft: vital",
+						"es": "Eje: vital"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Ink seals: essential",
+						"es": "Juntas: esenciales"
+					}
+				},
+				{
+					"id": "display",
+					"label": {
+						"en": "Display: desirable",
+						"es": "Pantalla: deseable"
+					}
+				}
+			]
+		},
+		"ferry": {
+			"id": "ferry",
+			"title": {
+				"en": "Eight spares on a ferry",
+				"es": "Ocho repuestos de un ferri"
+			},
+			"columns": [
+				{
+					"id": "ved",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "How badly is it missed?",
+						"es": "¿Cuánta falta hace?"
+					},
+					"choices": [
+						{
+							"id": "v",
+							"label": {
+								"en": "Vital",
+								"es": "Vital"
+							}
+						},
+						{
+							"id": "e",
+							"label": {
+								"en": "Essential",
+								"es": "Esencial"
+							}
+						},
+						{
+							"id": "d",
+							"label": {
+								"en": "Desirable",
+								"es": "Deseable"
+							}
+						}
+					]
+				},
+				{
+					"id": "least",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 150,
+					"label": {
+						"en": "Right minimum",
+						"es": "Mínimo correcto"
+					}
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "same",
+							"label": {
+								"en": "Leave the minimum as it is",
+								"es": "Dejar el mínimo como está"
+							}
+						},
+						{
+							"id": "up",
+							"label": {
+								"en": "Raise the minimum",
+								"es": "Subir el mínimo"
+							}
+						},
+						{
+							"id": "down",
+							"label": {
+								"en": "Lower the minimum",
+								"es": "Bajar el mínimo"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Sell the parts and strike them off",
+								"es": "Vender las piezas y borrarlas de la lista"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "pump",
+					"label": {
+						"en": "Fire pump seal: without it the fire pump fails, and then the ferry may not sail",
+						"es": "Junta de la bomba contra incendios: sin ella la bomba falla, y entonces el ferri no puede salir"
+					}
+				},
+				{
+					"id": "coffee",
+					"label": {
+						"en": "Coffee machine pump: without it there is only tea on board",
+						"es": "Bomba de la cafetera: sin ella solo hay té a bordo"
+					}
+				},
+				{
+					"id": "screw",
+					"label": {
+						"en": "Propeller: without it the ferry cannot sail. It has never been needed, and a new one takes five months",
+						"es": "Hélice: sin ella el ferri no puede navegar. Nunca ha hecho falta, y una nueva tarda cinco meses"
+					}
+				},
+				{
+					"id": "wheel",
+					"label": {
+						"en": "Cooling water impeller: without it the only engine gets too hot",
+						"es": "Rodete del agua de refrigeración: sin él se calienta demasiado el único motor"
+					}
+				},
+				{
+					"id": "radar",
+					"label": {
+						"en": "Radar screen: fits only the old radar, which was taken out in May",
+						"es": "Pantalla de radar: solo sirve para el radar viejo, que se retiró en mayo"
+					}
+				},
+				{
+					"id": "wiper",
+					"label": {
+						"en": "Wiper motor: the bridge has three wipers, and with two the crew still see enough",
+						"es": "Motor de limpiaparabrisas: el puente tiene tres, y con dos la tripulación aún ve bien"
+					}
+				},
+				{
+					"id": "lamp",
+					"label": {
+						"en": "Lamp for the red side light: without it the ferry may not sail at night",
+						"es": "Bombilla de la luz roja de costado: sin ella el ferri no puede salir de noche"
+					}
+				},
+				{
+					"id": "ramp",
+					"label": {
+						"en": "Hose for the front ramp: without it cars drive on over the rear ramp, 20 minutes slower",
+						"es": "Manguera de la rampa de proa: sin ella los coches suben por la de popa, 20 minutos más lento"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"pump.ved": {
+						"accept": [
+							"v"
+						],
+						"why": {
+							"en": "Nobody sails without a fire pump.",
+							"es": "Sin bomba contra incendios no se sale."
+						},
+						"errors": {
+							"e": {
+								"en": "$25. And what does the day in port cost?",
+								"es": "25 $. ¿Y cuánto cuesta el día en puerto?",
+								"misconception": "cheap_is_minor"
+							},
+							"d": {
+								"en": "$25. And what does the day in port cost?",
+								"es": "25 $. ¿Y cuánto cuesta el día en puerto?",
+								"misconception": "cheap_is_minor"
+							}
+						}
+					},
+					"pump.least": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Vital: the most that was ever needed, one.",
+							"es": "Vital: lo máximo que hizo falta, una."
+						},
+						"errors": {
+							"0": {
+								"en": "0.2 on average is almost none. But once it was needed, and then the ferry lay in port.",
+								"es": "0,2 de media es casi nada. Pero una vez hizo falta, y el ferri se quedó en puerto.",
+								"misconception": "average_is_enough"
+							}
+						}
+					},
+					"pump.do": {
+						"accept": [
+							"up"
+						],
+						"why": {
+							"en": "From 0 to 1. The cheapest day in port that you will ever save.",
+							"es": "De 0 a 1. Nunca te ahorrarás tan barato un día en puerto."
+						},
+						"errors": {
+							"same": {
+								"en": "So far there is none on board.",
+								"es": "Hasta ahora no hay ninguna a bordo.",
+								"misconception": "cheap_is_minor"
+							}
+						}
+					},
+					"coffee.ved": {
+						"accept": [
+							"d"
+						],
+						"why": {
+							"en": "A pity, but the ferry sails on time.",
+							"es": "Una pena, pero el ferri sale a su hora."
+						}
+					},
+					"coffee.least": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Desirable: order it when it breaks.",
+							"es": "Deseable: se pide cuando se rompa."
+						},
+						"errors": {
+							"1": {
+								"en": "Would the ferry stay in port for lack of coffee?",
+								"es": "¿Se quedaría el ferri en puerto por falta de café?",
+								"misconception": "more_is_safer"
+							},
+							"2": {
+								"en": "Would the ferry stay in port for lack of coffee?",
+								"es": "¿Se quedaría el ferri en puerto por falta de café?",
+								"misconception": "more_is_safer"
+							}
+						}
+					},
+					"coffee.do": {
+						"accept": [
+							"down"
+						],
+						"why": {
+							"en": "To 0. Use up what is there.",
+							"es": "A 0. Gasta las que hay."
+						},
+						"errors": {
+							"same": {
+								"en": "Would the ferry stay in port for lack of coffee?",
+								"es": "¿Se quedaría el ferri en puerto por falta de café?",
+								"misconception": "more_is_safer"
+							}
+						}
+					},
+					"screw.ved": {
+						"accept": [
+							"v"
+						],
+						"why": {
+							"en": "No propeller, no ferry.",
+							"es": "Sin hélice no hay ferri."
+						},
+						"errors": {
+							"e": {
+								"en": "Never needed. And on the day it is?",
+								"es": "Nunca ha hecho falta. ¿Y el día que la haga?",
+								"misconception": "never_used_so_useless"
+							},
+							"d": {
+								"en": "Never needed. And on the day it is?",
+								"es": "Nunca ha hecho falta. ¿Y el día que la haga?",
+								"misconception": "never_used_so_useless"
+							}
+						}
+					},
+					"screw.least": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Never needed, but vital: then the minimum is one all the same.",
+							"es": "Nunca ha hecho falta, pero es vital: entonces el mínimo es uno de todos modos."
+						},
+						"errors": {
+							"0": {
+								"en": "Then the ferry lies in port for five months.",
+								"es": "Entonces el ferri se queda cinco meses en puerto.",
+								"misconception": "never_used_so_useless"
+							}
+						}
+					},
+					"screw.do": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "$14,000 that you hope never to use. Leave it.",
+							"es": "14.000 $ que esperas no usar nunca. Déjala."
+						},
+						"errors": {
+							"out": {
+								"en": "The money would be there. The ferry would not.",
+								"es": "El dinero estaría ahí. El ferri, no.",
+								"misconception": "never_used_so_useless"
+							},
+							"down": {
+								"en": "Then the ferry lies in port for five months.",
+								"es": "Entonces el ferri se queda cinco meses en puerto.",
+								"misconception": "never_used_so_useless"
+							}
+						}
+					},
+					"wheel.ved": {
+						"accept": [
+							"v"
+						],
+						"why": {
+							"en": "There is only one engine.",
+							"es": "Solo hay un motor."
+						}
+					},
+					"wheel.least": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Vital: the most that was ever needed, three.",
+							"es": "Vital: lo máximo que hizo falta, tres."
+						},
+						"errors": {
+							"1": {
+								"en": "One is the average. In a bad stretch it took three.",
+								"es": "Uno es la media. En una mala racha hicieron falta tres.",
+								"misconception": "average_is_enough"
+							}
+						}
+					},
+					"wheel.do": {
+						"accept": [
+							"up"
+						],
+						"why": {
+							"en": "From 1 to 3. The maximum has to go up with it.",
+							"es": "De 1 a 3. El máximo tiene que subir también."
+						},
+						"errors": {
+							"same": {
+								"en": "One is the average. In a bad stretch it took three.",
+								"es": "Uno es la media. En una mala racha hicieron falta tres.",
+								"misconception": "average_is_enough"
+							}
+						}
+					},
+					"radar.ved": {
+						"accept": [
+							"d"
+						],
+						"why": {
+							"en": "Nothing on board needs it any more.",
+							"es": "Ya nada a bordo la necesita."
+						},
+						"errors": {
+							"v": {
+								"en": "It is dear. But into what would you plug it?",
+								"es": "Es cara. Pero ¿dónde la conectarías?",
+								"misconception": "value_is_importance"
+							},
+							"e": {
+								"en": "It is dear. But into what would you plug it?",
+								"es": "Es cara. Pero ¿dónde la conectarías?",
+								"misconception": "value_is_importance"
+							}
+						}
+					},
+					"radar.least": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "There is no radar left that it fits.",
+							"es": "Ya no hay radar en el que encaje."
+						},
+						"errors": {
+							"1": {
+								"en": "Just in case of what?",
+								"es": "¿Por si acaso qué?",
+								"misconception": "more_is_safer"
+							}
+						}
+					},
+					"radar.do": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "Somebody may still have such a radar. Strike it off, or the list will order a new one.",
+							"es": "Quizá alguien tenga todavía un radar así. Bórrala, o la lista pedirá otra."
+						},
+						"errors": {
+							"same": {
+								"en": "Below the minimum, the list orders another one for $2,100.",
+								"es": "Por debajo del mínimo, la lista pide otra por 2.100 $.",
+								"misconception": "more_is_safer"
+							},
+							"down": {
+								"en": "With a minimum of 0 nothing new comes. But the old ones lie there and lose value.",
+								"es": "Con un mínimo de 0 no llega ninguna nueva. Pero las viejas siguen ahí y pierden valor."
+							}
+						}
+					},
+					"wiper.ved": {
+						"accept": [
+							"e"
+						],
+						"why": {
+							"en": "Two are left. That is enough, but no more than enough.",
+							"es": "Quedan dos. Basta, pero justo."
+						},
+						"errors": {
+							"v": {
+								"en": "The bridge is vital. One of three wipers is not.",
+								"es": "El puente es vital. Uno de tres limpiaparabrisas, no.",
+								"misconception": "important_machine"
+							}
+						}
+					},
+					"wiper.least": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Essential: the average.",
+							"es": "Esencial: la media."
+						},
+						"errors": {
+							"2": {
+								"en": "That is what a vital part would get. Here two wipers still work.",
+								"es": "Eso le tocaría a un repuesto vital. Aquí aún funcionan dos limpiaparabrisas.",
+								"misconception": "more_is_safer"
+							}
+						}
+					},
+					"wiper.do": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "The minimum is already 1.",
+							"es": "El mínimo ya es 1."
+						}
+					},
+					"lamp.ved": {
+						"accept": [
+							"v"
+						],
+						"why": {
+							"en": "A lamp for $8 decides about the night sailings.",
+							"es": "Una bombilla de 8 $ decide las salidas de noche."
+						},
+						"errors": {
+							"e": {
+								"en": "$8. And without it the last sailing is cancelled.",
+								"es": "8 $. Y sin ella se cancela la última salida.",
+								"misconception": "cheap_is_minor"
+							},
+							"d": {
+								"en": "$8. And without it the last sailing is cancelled.",
+								"es": "8 $. Y sin ella se cancela la última salida.",
+								"misconception": "cheap_is_minor"
+							}
+						}
+					},
+					"lamp.least": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Vital: the most that was ever needed, four.",
+							"es": "Vital: lo máximo que hizo falta, cuatro."
+						},
+						"errors": {
+							"2": {
+								"en": "Two is the average. In the worst stretch it took four.",
+								"es": "Dos es la media. En la peor racha hicieron falta cuatro.",
+								"misconception": "average_is_enough"
+							}
+						}
+					},
+					"lamp.do": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "The minimum is already 4.",
+							"es": "El mínimo ya es 4."
+						}
+					},
+					"ramp.ved": {
+						"accept": [
+							"e"
+						],
+						"why": {
+							"en": "It takes longer, but the cars get on board.",
+							"es": "Se tarda más, pero los coches suben."
+						}
+					},
+					"ramp.least": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Essential: the average.",
+							"es": "Esencial: la media."
+						},
+						"errors": {
+							"5": {
+								"en": "That is the worst stretch. For 20 minutes of delay the average is enough.",
+								"es": "Esa es la peor racha. Para 20 minutos de retraso basta la media.",
+								"misconception": "more_is_safer"
+							}
+						}
+					},
+					"ramp.do": {
+						"accept": [
+							"down"
+						],
+						"why": {
+							"en": "From 5 to 2. Hoses get old on the shelf.",
+							"es": "De 5 a 2. Las mangueras envejecen en el estante."
+						},
+						"errors": {
+							"same": {
+								"en": "Three hoses more than this delay is worth.",
+								"es": "Tres mangueras más de lo que vale ese retraso.",
+								"misconception": "more_is_safer"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "pay",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Price and yearly cost are mixed up, or the waiting is left out.",
+							"es": "Se confunden precio y coste anual, o se olvida la espera."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds how many pieces are enough and what the waiting costs.",
+							"es": "Halla cuántas piezas bastan y cuánto cuesta la espera."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ninety",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ninetynine",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.bare",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Judges each further piece by what it saves itself.",
+							"es": "Valora cada pieza más por lo que ahorra ella sola."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.need",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ninety",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ninetynine",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.bare",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.first",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.second",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "sort",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Price decides what counts as important.",
+							"es": "El precio decide qué es importante."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees the cheap vital part, the dear unimportant one and the one that nobody uses.",
+							"es": "Ve el repuesto vital barato, el caro sin importancia y el que nadie usa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.shaft.ved",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.shaft.way",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.switch.ved",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.switch.way",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.display.ved",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.display.way",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Class, value and way of stocking are right for all eight.",
+							"es": "Clase, valor y forma de guardar son correctos en los ocho."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "What is not used goes, and what is there today is fine.",
+							"es": "Lo que no se usa se va, y lo que hoy está ahí vale."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Tells the shaft from the old cards, and sees the shelf that was empty.",
+							"es": "Distingue el eje de las tarjetas viejas y ve el estante que estuvo vacío."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.shaft.says",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.card.says",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.seal.says",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.bearing.says",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also finds exactly the money that can go.",
+							"es": "También halla exactamente el dinero que puede salir."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "set",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A vital part runs out.",
+							"es": "Falta un repuesto vital."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The vital parts are there.",
+							"es": "Los repuestos vitales están."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.knife",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.door",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.shaft",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Money and orders are enough as well, and only what nobody needs is missing.",
+							"es": "Además alcanzan el dinero y los pedidos, y solo falta lo que nadie necesita."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.knife",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.door",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.shaft",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.short",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.calls",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cash",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A promise, or a long quiet time, counts as stock.",
+							"es": "Una promesa, o mucho tiempo sin fallos, cuenta como stock."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees that the promise is often not kept.",
+							"es": "Ve que la promesa a menudo no se cumple."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reckons with the record and stays open to a better one.",
+							"es": "Calcula con el historial y sigue abierto a uno mejor."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.pump.ved",
+								"eq": true
+							},
+							{
+								"metric": "ok.lamp.ved",
+								"eq": true
+							},
+							{
+								"metric": "ok.screw.ved",
+								"eq": true
+							},
+							{
+								"metric": "ok.radar.ved",
+								"eq": true
+							},
+							{
+								"metric": "ok.wiper.ved",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "set",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.pump.least",
+								"eq": true
+							},
+							{
+								"metric": "ok.screw.least",
+								"eq": true
+							},
+							{
+								"metric": "ok.wheel.least",
+								"eq": true
+							},
+							{
+								"metric": "ok.coffee.least",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "read",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.screw.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.radar.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.wheel.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.ramp.do",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "price_is_yearly_cost",
+			"title": {
+				"en": "A spare costs its price every year",
+				"es": "Un repuesto cuesta su precio cada año"
+			},
+			"explain": {
+				"en": "You pay the price once, and the part keeps its value for a while. A year on the shelf costs a share of it: 20% here.",
+				"es": "El precio se paga una vez, y la pieza conserva su valor un tiempo. Un año en el estante cuesta una parte: aquí, el 20%."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.price_is_yearly_cost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "average_is_enough",
+			"title": {
+				"en": "The average is enough",
+				"es": "Con la media basta"
+			},
+			"explain": {
+				"en": "An average hides the bad stretch. For vital parts, look at the most that was ever needed, or at the chance that it does not last.",
+				"es": "Una media esconde la mala racha. En los repuestos vitales, mira lo máximo que hizo falta o la probabilidad de que no alcance."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "cheap_is_minor",
+			"title": {
+				"en": "What costs little matters little",
+				"es": "Lo que cuesta poco importa poco"
+			},
+			"explain": {
+				"en": "A switch for $85 can stop the whole hall. Ask what stands still, not what it costs.",
+				"es": "Un interruptor de 85 $ puede parar toda la nave. Pregunta qué se para, no cuánto cuesta."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cheap_is_minor",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "value_is_importance",
+			"title": {
+				"en": "What is dear must be important",
+				"es": "Lo que es caro tiene que ser importante"
+			},
+			"explain": {
+				"en": "Value tells you where the money is. How badly a part is missed is a second question.",
+				"es": "El valor te dice dónde está el dinero. Cuánta falta hace una pieza es otra pregunta."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.value_is_importance",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "never_used_so_useless",
+			"title": {
+				"en": "Nobody has used it for years, so it can go",
+				"es": "Nadie lo usa desde hace años, así que sobra"
+			},
+			"explain": {
+				"en": "Two questions: does its machine still run, and how long would you wait? With “yes” and “long”, it is insurance.",
+				"es": "Dos preguntas: ¿sigue en marcha su máquina y cuánto esperarías? Si la respuesta es «sí» y «mucho», es un seguro."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.never_used_so_useless",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "none"
+					}
+				]
+			}
+		},
+		{
+			"id": "important_machine",
+			"title": {
+				"en": "On an important machine every part is vital",
+				"es": "En una máquina importante, cada pieza es vital"
+			},
+			"explain": {
+				"en": "Ask part by part: does work stop without it? A second fan that is already running is worth as much as a spare.",
+				"es": "Pregunta pieza por pieza: ¿se para el trabajo sin ella? Un segundo ventilador que ya funciona vale tanto como un repuesto."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.important_machine",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_is_safer",
+			"title": {
+				"en": "Better too much than too little",
+				"es": "Más vale que sobre y no que falte"
+			},
+			"explain": {
+				"en": "What lies there without a reason gets old and ties up the money for the part that is really missing.",
+				"es": "Lo que está ahí sin motivo envejece y ocupa el dinero del repuesto que de verdad falta."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_is_safer",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "full_today",
+			"title": {
+				"en": "The shelf is full, so the minimum is right",
+				"es": "El estante está lleno, así que el mínimo está bien"
+			},
+			"explain": {
+				"en": "A list shows one day. Look at how many days in the year the shelf was empty.",
+				"es": "Una lista muestra un día. Mira cuántos días del año estuvo vacío el estante."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.full_today",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "promise_is_stock",
+			"title": {
+				"en": "A promised delivery is as good as a part on the shelf",
+				"es": "Una entrega prometida vale tanto como una pieza en el estante"
+			},
+			"explain": {
+				"en": "Reckon with the days that deliveries really took. If you have no record, ask for one.",
+				"es": "Calcula con los días que tardaron de verdad las entregas. Si no tienes historial, pídelo."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "take"
+					}
+				]
+			}
+		},
+		{
+			"id": "penalty_covers",
+			"title": {
+				"en": "A penalty in the contract covers the risk",
+				"es": "Una penalización en el contrato cubre el riesgo"
+			},
+			"explain": {
+				"en": "Compare it with what a day of standing still costs. Mostly it covers only a small part.",
+				"es": "Compárala con lo que cuesta un día de parada. Casi siempre cubre solo una pequeña parte."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "fine"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 110,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: each person names one part whose lack has stopped their work. What did it cost, and how long did it take to come?",
+					"es": "Para empezar: cada persona nombra una pieza cuya falta le paró el trabajo. ¿Cuánto costaba y cuánto tardó en llegar?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 in pairs. Then halve the $350: does the second motor still pay?",
+					"es": "Caso 1 en parejas. Después reducid los 350 $ a la mitad: ¿sale todavía a cuenta el segundo motor?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in threes. Put the parts in a table of nine boxes: V, E, D across, A, B, C down.",
+					"es": "Caso 2 en tríos. Poned los repuestos en una tabla de nueve casillas: V, E, D en horizontal y A, B, C en vertical."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 alone. Then one of you plays finance and the other defends the shaft.",
+					"es": "Caso 3 por separado. Después una persona hace de finanzas y otra defiende el eje."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 alone. Compare the settings: who had the least money on the shelf, and what ran out?",
+					"es": "Caso 4 por separado. Comparad los ajustes: ¿quién tenía menos dinero en el estante y qué se agotó?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: say your answer to the supplier aloud, with one figure in it.",
+					"es": "Caso 5: decid en voz alta vuestra respuesta al proveedor, con una cifra."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: name one part at work that you will look up tomorrow.",
+					"es": "Cierre: nombrad un repuesto de vuestro trabajo que vais a consultar mañana."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "In 2003 auditors of the US Postal Service compared two large mail centres. Each had spares worth more than $2 million. One had marked none as critical, the other more than $1 million’s worth. How can that happen, and who should decide?",
+				"es": "En 2003, una auditoría del servicio postal de Estados Unidos comparó dos grandes centros de correo. Cada uno tenía repuestos por más de 2 millones de dólares. Uno no había marcado ninguno como crítico; el otro, más de un millón. ¿Cómo puede pasar eso y quién debería decidirlo?"
+			},
+			{
+				"en": "The same audit found that staff often ordered more than the system proposed. Which good reasons might they have had? What would have to change so that they trust the figure?",
+				"es": "La misma auditoría vio que el personal pedía a menudo más de lo que proponía el sistema. ¿Qué buenas razones podía tener? ¿Qué tendría que cambiar para que se fíe de la cifra?"
+			},
+			{
+				"en": "Two plants 100 km apart each keep the same shaft. Could one be enough? What would you have to agree on?",
+				"es": "Dos plantas a 100 km guardan cada una el mismo eje. ¿Bastaría con uno? ¿Qué tendríais que acordar?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; inventory management; purchasing",
+				"es": "Gestión del mantenimiento; gestión de inventarios; compras"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Università degli Studi di Trieste, R. Campanella, 'Spare Parts Management', Industrial Plants II, chapter 2, part 5 (lecture slides), no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Technische Universiteit Eindhoven, Driessen, M. A. et al., 'Maintenance spare parts planning and control: a framework for control and agenda for future research', BETA working paper 325, 2010",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Universität Duisburg-Essen, Verma, S., doctoral thesis on spare parts classification and stock control, 2018 (sections on stock rules and on part criticality read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Erasmus University Rotterdam, Plousios, A., 'Maintenance and spare parts inventory optimization at container terminals: the case of ECT', master's thesis, 2009 (chapter 5 read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Postal Service, Office of Inspector General, 'Inventory Management - Maintenance Stockrooms', audit report AC-AR-03-007, 30 September 2003",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NASA Ames Research Center, Jones, H. W., 'Redundancy: How Many Unreliable Spares are Needed for High Reliability and Confidence on a Time Limited Mission?', ICES-2021-139, 2021",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "Open \"Menu\", then \"Inventory ledger\". Ask of each item: what stops if it is missing? Then use \"Set reorder rule\" to give the most important one a higher reorder point than the others. After the shift, the report shows how long an item was missing and how much money lay on the shelf.",
+		"es": "Abre «Menú», luego «Libro de inventario». Pregunta en cada artículo: ¿qué se para si falta? Después usa «Fijar la regla de pedido» para dar al más importante un punto de pedido más alto que a los demás. Tras el turno, el informe muestra cuánto tiempo faltó un artículo y cuánto dinero había en el estante."
+	}
+}
