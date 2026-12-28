@@ -104,6 +104,12 @@ static func compare(heading: String, answers: Array, rows: Array, chosen: int, g
 	if guessed>=0: chart.legend.append([3,5,L.t("Your guess for the highest figure")])
 	return chart
 
+## In how many of `total` tries each thing happened: `rows` are {"name","count"}, one filled square for each time (#1817).
+static func chances(heading: String, rows: Array, total: int):
+	var chart=new("chances",heading,{"rows":rows,"total":total})
+	chart.legend=[[0,1,L.t("Goal met")],[1,5,L.t("Goal missed")]]
+	return chart
+
 ## A long answer cut at a comma, or at a whole word when a comma would leave too little to tell two answers apart.
 static func short(answer: String) -> String:
 	if answer.length()<=COMPARE_NAME: return answer
@@ -217,7 +223,7 @@ func fit() -> void:
 		"stream": body=line_height()*5.4
 		"floor": body=line_height()*(9.0 if data.places.values().any(func(at): return at[1]>0) else 6.0)
 		"plot": body=line_height()*8.0 if data.kind!="fish" else 2.0*fish_side()+4.0
-		"compare": body=line_height()*(data.rows.size()*2.1+0.4)
+		"compare","chances": body=line_height()*(data.rows.size()*2.1+0.4)
 	var tall: float=ceilf(top()+body)
 	if not is_equal_approx(custom_minimum_size.y,tall): custom_minimum_size.y=tall
 	queue_redraw()
@@ -259,6 +265,7 @@ func _draw() -> void:
 		"parts": draw_parts()
 		"matrix": draw_matrix()
 		"compare": draw_compare()
+		"chances": draw_chances()
 		"refills": draw_refills()
 		"floor": draw_floor()
 		"stream": draw_stream()
@@ -542,6 +549,17 @@ func draw_compare() -> void:
 			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room*row.values[i]/most,words*0.6),INKS[i])
 			if r==0 and i==data.guessed: draw_rect(Rect2(x-words*0.3,middle-words*0.75,slot-words*0.4,words*1.5),INKS[3],false,2.0)
 			hits.append([Rect2(x,y+line_height(),slot,line_height()),"%s\n%s: %s" % [data.answers[i],row.name,row.shown[i]]])
+
+func draw_chances() -> void:
+	var step: float=minf(words*1.8,(size.x-words*7.0)/data.total)
+	for r in data.rows.size():
+		var row: Dictionary=data.rows[r]
+		var y: float=top()+line_height()*2.1*r
+		var shown: String=L.f("%d of %d",[int(row.count),int(data.total)])
+		write(row.name,Vector2(12.0,y+line_height()*0.7),size.x-24.0,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.INK,UiTheme.heading_font())
+		for i in data.total: mark(1 if i<int(row.count) else 5,Vector2(12.0+step*(i+0.5),y+line_height()*1.45),INKS[int(i>=int(row.count))])
+		write(shown,Vector2(12.0+step*data.total+words*0.6,y+line_height()*1.45+words*0.35))
+		hits.append([Rect2(0,y,size.x,line_height()*2.0),"%s: %s" % [row.name,shown]])
 
 func draw_floor() -> void:
 	var far:=Vector2(1.0,0.0)

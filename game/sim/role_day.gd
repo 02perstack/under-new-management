@@ -58,6 +58,14 @@ const CALLS={"late":"Customer told that the order will be late.","door":"Custome
 const MAX_TICKS=60
 const MEASURING="Customer told that parts of this order are being measured."
 
+## #1547: the numbered versions of a day whose facts may change. Every one is measured (harness/role_days.py), so none is impossible.
+const VERSIONS=12
+## #1558: what a person at work must never wait to hear, so no day may withhold it.
+const DANGER=["exposed_minutes","held_minutes","unexposed","told_at_once","fixed","fixed_properly","restarts","restarted","quick_restart","machine_stopped","concerns","machines_down"]
+
+## #1551: days a trainer opened from a file in this visit, as role_day_pack.gd checked them: "assessed/<id>" -> {"day", "goals_shown"}.
+static var assessed: Dictionary={}
+
 static var _read: Dictionary={} # each file of days is a megabyte, so it is parsed once
 
 static func _file(path: String) -> Dictionary:
@@ -77,7 +85,37 @@ static func dilemmas() -> Dictionary:
 
 ## The day or dilemma with this id, {} when there is none. A copy, so that a day played never changes the data.
 static func entry_for(id: String) -> Dictionary:
+	if assessed.has(id): return assessed[id].day.duplicate(true)
 	return dilemmas().get(id,roles().get(id,{})).duplicate(true)
+
+## The numbers a day can be opened with: 0 is the day as written, the others change the facts in `play.vary`.
+static func versions(role: Dictionary) -> int:
+	return VERSIONS if role.get("play",{}).has("vary") else 0
+
+## The place in `play` that a fact changes, as [holder, key], [] when there is no such place.
+static func _place(play: Dictionary, path: Array) -> Array:
+	var holder=play
+	for index in path.size():
+		var key=int(path[index]) if holder is Array else str(path[index])
+		if not (holder is Array and key<holder.size() or holder is Dictionary and holder.has(key)): return []
+		if index==path.size()-1:
+			var numbers: Array=holder[key] if holder[key] is Array else [holder[key]]
+			return [holder,key] if not numbers.is_empty() and numbers.all(func(number): return number is float or number is int) else []
+		holder=holder[key]
+	return []
+
+## The day with this number (#1547). Its facts are drawn from the number and the name of the fact alone, never from the clock, so the
+## same number is always the same day. A text shows a fact as {id}. A fact at a list, such as `dues`, moves every number in it together.
+static func varied(role: Dictionary, version: int) -> Dictionary:
+	for fact in role.play.get("vary",[]):
+		var place: Array=_place(role.play,fact.at)
+		var list: bool=place[0][place[1]] is Array
+		var value: int=0 if list else int(place[0][place[1]])
+		if version>0:
+			value=int(fact.from)+int(fact.step)*(("%d %s" % [version,fact.id]).md5_text().left(8).hex_to_int()%((int(fact.to)-int(fact.from))/int(fact.step)+1))
+			place[0][place[1]]=place[0][place[1]].map(func(number): return int(number)+value) if list else value
+		role.play.get_or_add("drawn",{})[fact.id]=value
+	return role
 
 static func text(entry, spanish: bool=false) -> String:
 	if entry is Dictionary: return str(entry.get("es" if spanish else "en",entry.get("en","")))
@@ -521,7 +559,7 @@ static func _regular(model) -> Array:
 	return orders.slice(8*(int(model.s.business.shift)-1))
 
 static func measured(model, role: Dictionary) -> Dictionary:
-	var values: Dictionary={}
+	var values: Dictionary=role.play.get("drawn",{}).duplicate()
 	var read: Dictionary=measures()
 	for key in role.play.get("measures",[]): values[key]=int(read[key].call(model))
 	return values
@@ -581,7 +619,8 @@ static func problems(id: String, role: Dictionary) -> Array:
 	for goal in role.goals: if not _both(goal.get("text")): bad.append(id+" goal lacks a Spanish string")
 	for key in role.labels: if not _both(role.labels[key]): bad.append(id+" label lacks Spanish: "+key)
 	for hidden in role.hidden: if not _both(hidden.get("why")): bad.append(id+" hidden reason lacks Spanish")
-	var known: Array=["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed","fixed_properly","low_cash"]+role.get("play",{}).get("measures",[])
+	bad.append_array(_vary_problems(id,role)+_later_problems(id,role)+_reason_problems(id,role))
+	var known: Array=role.get("play",{}).get("vary",[]).map(func(fact): return str(fact.get("id","")))+["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed","fixed_properly","low_cash"]+role.get("play",{}).get("measures",[])
 	for key in role.get("play",{}).get("measures",[]): if not measures().has(key): bad.append("%s uses unknown measure %s" % [id,key])
 	var also: Array=role.get("play_also",[]).duplicate()
 	for goal in role.get("play_goals",[]): if goal.fact not in known: bad.append("%s play goal names unknown measure %s" % [id,goal.fact])
@@ -610,6 +649,62 @@ static func problems(id: String, role: Dictionary) -> Array:
 		for hidden in window.get("hidden",[]): if not _both(hidden.get("why")) or hidden.id in window.sees: bad.append("%s play view hides %s wrongly" % [id,hidden.id])
 		if role.has("play_question") and not _both(role.play_question): bad.append(id+" play question lacks Spanish")
 		for tradeoff in role.get("play_tradeoffs",[]): for key in ["choice","gain","cost"]: if not _both(tradeoff.get(key)): bad.append(id+" play trade-off lacks "+key)
+	return bad
+
+## #1547: limits that would make the written story false. The written value must be one of the values that can be drawn, a text must
+## name the fact and not its number, an event stays between the same two decisions, and a machine keeps the state the story gives it.
+static func _vary_problems(id: String, role: Dictionary) -> Array:
+	var bad: Array=[]
+	var told: String=_all_text([role.get("play_question",""),role.get("moments",[]),role.get("play",{}),role.get("play_debrief",""),role.get("play_also",[]),role.get("play_goals",[])])
+	for fact in role.get("play",{}).get("vary",[]):
+		var name: String="%s fact %s " % [id,fact.get("id","")]
+		var path: Array=fact.get("at",[])
+		var place: Array=_place(role.play,path)
+		if str(fact.get("id","")).is_empty() or measures().has(fact.id) or place.is_empty() or str(path[0]) not in ["setup","events"]:
+			bad.append(name+"needs a name of its own and a number in the setup or an event")
+			continue
+		var list: bool=place[0][place[1]] is Array
+		var written: int=0 if list else int(place[0][place[1]])
+		var from: int=int(fact.get("from",0))
+		var to: int=int(fact.get("to",0))
+		var step: int=int(fact.get("step",0))
+		if step<1 or from>=to or (to-from)%step!=0 or written<from or written>to or (written-from)%step!=0: bad.append(name+"has limits that leave out the day as written")
+		if list and place[0][place[1]].any(func(number): return int(number)+from<0): bad.append(name+"would make a number negative")
+		if not list and RegEx.create_from_string("(?<![\\d.,])%d(?![\\d])" % written).search(told)!=null: bad.append(name+"is written as %d in a text; write {%s}" % [written,fact.id])
+		if str(path[0])=="events":
+			if str(path[-1])!="at" or role.moments.any(func(moment): return (int(moment.at)<=from)!=(int(moment.at)<=to)): bad.append(name+"would move an event past a decision")
+		elif path.size()>1 and str(path[1])=="wear" and [Model.SERVICE_INTERVAL,Model.FAILURE_WEAR].any(func(limit): return (from>=limit)!=(to>=limit)): bad.append(name+"would change whether a service is due or the machine fails")
+	return bad
+
+static func _all_text(entry) -> String:
+	if entry is Dictionary: return " ".join(entry.values().map(_all_text)) if not entry.has("en") else str(entry.en)+" "+str(entry.get("es",""))+_all_text(entry.get("also",[]))
+	return " ".join(entry.map(_all_text)) if entry is Array else ""
+
+## #1558: a result that arrives later says why, is never a danger, and is nothing a later decision of the same day depends on.
+static func _later_problems(id: String, role: Dictionary) -> Array:
+	var bad: Array=[]
+	for goal in role.get("play_goals",[]).filter(func(entry): return entry.has("later")):
+		if not _both(goal.later): bad.append("%s does not say in both languages why %s is known later" % [id,goal.fact])
+		if goal.fact in DANGER: bad.append("%s would withhold a danger: %s" % [id,goal.fact])
+		if _uses(role.get("moments",[]),str(goal.fact)) or _uses(role.play.get("events",[]),str(goal.fact)): bad.append("%s withholds %s, which a decision depends on" % [id,goal.fact])
+		if str(role.play_debrief.en).contains("{"+goal.fact): bad.append("%s tells %s in its debrief although it is known later" % [id,goal.fact])
+	return bad
+
+static func _uses(entry, fact: String) -> bool:
+	if entry is Array: return entry.any(func(part): return _uses(part,fact))
+	if entry is Dictionary: return entry.get("fact","")==fact or entry.values().any(func(part): return _uses(part,fact))
+	return entry is String and entry.contains("{"+fact)
+
+## #1566: the checks of sound reasoning name choices that exist, and an example names a version that exists.
+static func _reason_problems(id: String, role: Dictionary) -> Array:
+	var bad: Array=[]
+	var moments: Array=role.get("moments",[])
+	for reason in role.get("play_reasons",[]):
+		if not _both(reason.get("text")): bad.append(id+" reason lacks a language")
+		var at: int=int(reason.get("moment",-1))
+		if at<0 or at>=moments.size() or reason.get("options",[]).is_empty() or reason.options.size()>=moments[at].options.size() or reason.options.any(func(option): return int(option)<0 or int(option)>=moments[at].options.size()): bad.append(id+" reason names no real choice")
+	for example in role.get("play_examples",[]):
+		if not _both(example.get("text")) or not _both(example.get("title")) or int(example.get("version",-1)) not in range(versions(role)+1) or example.get("picks",[]).size()!=moments.size(): bad.append(id+" example is incomplete")
 	return bad
 
 static func _both(entry) -> bool:
@@ -908,6 +1003,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			if not doubtful.get("held",false): return {"ok":false,"text":""}
 			if int(model.s.jobs[int(d.order)].finished)<0 and not model.remake_held_batch(int(d.order)).begins_with("Held batch scrapped"): return {"ok":false,"text":""}
 			return _apply(model,d.merged({"do":"sort_lot"},true))
+
 		"release_passed":
 			# Whoever finds a held lot whose record shows no failure releases it: a record is all they can go by.
 			var found: Dictionary=model.s.supply.lots[int(d.lot)]
@@ -981,8 +1077,12 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			model.s.business.product_plan=plan
 			return _empty_ok("")
 		"pause_machine":
-			# The batch in hand is finished; then nothing new starts here for this long.
-			model.s.stations[int(d.station)].trial_outage_until=int(model.s.minute)+int(d.minutes)
+			# The batch in hand is finished; then nothing new starts here for this long. With "clear" everybody keeps away at once,
+			# also the person who is bringing the next batch.
+			var paused: Dictionary=model.s.stations[int(d.station)]
+			paused.trial_outage_until=int(model.s.minute)+int(d.minutes)
+			if d.get("clear",false): paused.outages=[[int(model.s.minute),paused.trial_outage_until]]
+			elif int(d.minutes)==0: paused.erase("outages")
 			return _empty_ok("")
 		"try_on_copy":
 			# Nothing on the running floor changes; the two figures are for the choice's own `after` text.
@@ -1263,9 +1363,10 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 ## A role may name one `station` whose hazard the day follows; the measures are read off the running floor. With
 ## `overnight` the day runs on into the next shift, so a choice about people or money is seen to land.
 ## In a career (#540) `carried` changes how the day opens: what the player did in an earlier job.
-static func play(id: String, picks: Array, spanish: bool=false, carried: Dictionary={}) -> Dictionary:
+static func play(id: String, picks: Array, spanish: bool=false, carried: Dictionary={}, version: int=0) -> Dictionary:
 	var role: Dictionary=entry_for(id)
 	if not role.has("moments"): return {}
+	varied(role,version)
 	var model=_case(role.play.setup)
 	if model==null:
 		model=Model.new()
@@ -1328,10 +1429,18 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	var counts: Dictionary={"exposed_minutes":exposed,"held_minutes":held,"on_time":model.on_time(),"restarts":restarts,
 		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0),"fixed_properly":int(restarts>0 and refusals.is_empty()),"low_cash":floori(low_cash)}
 	counts.merge(measured(model,role),true)
+	var waiting: Array=role.play_goals.filter(func(g): return g.has("later")).map(func(g): return g.fact)
 	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
-	return {"done":true,"counts":counts,"log":log,"marks":marks,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
-		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least)}),
+	return {"done":true,"counts":counts,"debrief_now":say(role.play_debrief,role.get("play_also",[]).filter(func(line): return line.fact not in waiting),counts,spanish),
+		"later":say("",role.get("play_also",[]).filter(func(line): return line.fact in waiting),counts,spanish).strip_edges(),
+		"reasons":role.get("play_reasons",[]).map(func(r): return {"text":text(r.text,spanish),"met":sound(r,picks)}),"log":log,"marks":marks,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
+		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least),"later":text(g.get("later",""),spanish)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
+
+## #1566: whether the choices show this piece of sound reasoning. It sees the choices alone and never what came of them, so luck
+## cannot change it.
+static func sound(reason: Dictionary, picks: Array) -> bool:
+	return int(picks[int(reason.moment)]) in reason.options.map(func(option): return int(option))
 
 ## Minutes spent looking for things at the bench are part of every Assembly job, as they are in a routed workplace.
 static func _search_slows_bench(model) -> void:

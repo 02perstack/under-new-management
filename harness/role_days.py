@@ -16,15 +16,16 @@ from .core import ROOT, godot_path, read_json, suite_env
 
 BAND = (1, 25)  # percent of the sets of choices that should meet every goal; 1.6% is a sound day of five decisions, three with one right answer
 RECORD = 'harness/role-day-sets.json'
+VERSIONS = 12  # as RoleDay.VERSIONS: the numbered versions of a day whose facts may change (#1547); every one is measured
 
 
-def play(role, part, parts, root=ROOT):
-    """Rows of harness/probes/role_day_sets.gd for one part of a day, and the seconds its days took to play."""
+def play(role, part, parts, root=ROOT, version=0):
+    """Rows of harness/probes/role_day_sets.gd for one part of one version of a day, and the seconds its days took to play."""
     runtime = root/'harness/runtime'
     runtime.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=runtime, prefix='role-day-', ignore_cleanup_errors=True) as profile:
         run = subprocess.run([godot_path(), '--headless', '--path', str(root), '--script',
-                              'res://harness/probes/role_day_sets.gd', '--', role, str(part), str(parts)],
+                              'res://harness/probes/role_day_sets.gd', '--', role, str(part), str(parts), str(version)],
                              cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', errors='replace',
                              env=suite_env(os.environ, Path(profile), 'run'))
     lines = run.stdout.splitlines()
@@ -50,7 +51,7 @@ def name(picks):
 def fingerprint(role):
     """Changes with everything that decides who wins a day, and not with its wording."""
     def rules(value):
-        if isinstance(value, dict): return {key: rules(entry) for key, entry in value.items() if key not in ('en', 'es')}
+        if isinstance(value, dict): return {key: rules(entry) for key, entry in value.items() if key not in ('en', 'es', 'later')}
         return [rules(entry) for entry in value] if isinstance(value, list) else value
     day = rules({key: role.get(key) for key in ('play', 'moments', 'play_goals')})
     return hashlib.sha256(json.dumps(day, sort_keys=True).encode()).hexdigest()[:16]
@@ -73,6 +74,25 @@ def balance(role, wins):
             if wins and option != int(best[index]) and won[option] >= right and not equal.pop(f'{index}.{option}', ''):
                 faults.append(f"moment {index}, option {option} wins as often as option {best[index]} of play_best ({won[option]} against {right}) and play_equal does not say why: {entry['text']['en']}")
     return faults+[f'play_equal {key} is no longer needed' for key in equal]
+
+
+def near_misses(role, rows):
+    """The sets that miss one goal alone, by goal, with what they reached: where a second good answer may be blocked (#1819)."""
+    lines = []
+    for index, goal in enumerate(role['play_goals']):
+        close = [row for row in rows if not row['met'][index] and sum(row['met']) == len(row['met'])-1]
+        if close: lines.append(f"  {goal['text']['en']} (needs {goal['at_least']}): " + ', '.join(f"{name(row['picks'])} had {row['had'][index]}" for row in close))
+    return ['', 'One goal short:']+lines if lines else []
+
+
+def version_faults(role, versions):
+    """Faults in the numbered versions of a day, from the winning sets of each: none may be impossible or almost always won."""
+    wanted = [str(number) for number in range(1, VERSIONS+1)] if 'vary' in role['play'] else []
+    faults = [] if sorted(versions, key=int) == wanted else [f'versions {wanted} should be measured, not {sorted(versions, key=int)}']
+    for number, wins in versions.items():
+        share = 100*len(wins)/sets(role)
+        if not BAND[0] <= share <= BAND[1]: faults.append(f'version {number}: {share:.1f}% of the sets win; {BAND[0]} to {BAND[1]}% is sensible')
+    return faults
 
 
 def summary(role, rows):
@@ -110,7 +130,7 @@ def summary(role, rows):
             text += [f"  {option}: {won:3} of {len(wins)}  {entry['text']['en']}", f"       -> {entry['after']['en']}"]
             if wins and won == 0: look.append(f"moment {index}, option {option} never wins: {entry['text']['en']}")
             elif won > len(wins)/2: look.append(f"moment {index}, option {option} is in {won} of {len(wins)} winning sets: {entry['text']['en']}")
-    text += ['', 'Winning sets: ' + ' '.join(wins)]
+    text += ['', 'Winning sets: ' + ' '.join(wins)] + near_misses(role, rows)
     return {'text': '\n'.join(text), 'faults': faults, 'look': look, 'sets': len(rows), 'wins': wins, 'share': share, 'goals': goal_shares}
 
 
@@ -131,15 +151,25 @@ def run(names=(), jobs=3, parts=0, root=ROOT):
     with ThreadPoolExecutor(jobs) as pool:
         counts = {role: parts or parts_for(roles[role]) for role in names or roles}
         runs = {role: [pool.submit(play, role, part, count, root) for part in range(count)] for role, count in counts.items()}
+        numbered = {role: {str(number): [pool.submit(play, role, part, count, root, number) for part in range(count)] for number in range(1, VERSIONS+1)}
+                    if 'vary' in roles[role]['play'] else {} for role, count in counts.items()}
         for role, played in runs.items():
             done = [part.result() for part in played]
             results[role] = found = summary(roles[role], [row for rows, _ in done for row in rows])
+            versions = {}
+            for number, parts_played in numbered[role].items():
+                rows = [row for part in parts_played for row in part.result()[0]]
+                if len(rows) != sets(roles[role]): raise ValueError(f'Incomplete: {len(rows)} sets of version {number} were played')
+                versions[number] = sorted(name(row['picks']) for row in rows if all(row['met']))
+                found['text'] += f'\nVersion {number}: ' + ' '.join(versions[number])
+                found['faults'] += [f'version {number}, {name(row["picks"])}: invalid state or unfilled text' for row in rows if not row['valid'] or row['holes'] or row['bare']]
+            found['faults'] += version_faults(roles[role], versions)
             print(f"## {role}\n\n{found['text']}\n\nSeconds for each part: " + ', '.join(f'{seconds:.0f}' for _, seconds in done))
             for line in found['look']: print('LOOK: ' + line)
             for line in found['faults']: print('FAULT: ' + line)
             print(flush=True)
             record = read_json(root/RECORD) if (root/RECORD).exists() else {}
-            record[role] = {'fingerprint': fingerprint(roles[role]), 'goals': found['goals'], 'wins': found['wins']}
+            record[role] = {'fingerprint': fingerprint(roles[role]), 'goals': found['goals'], 'wins': found['wins']} | ({'versions': versions} if versions else {})
             lines = [f'  "{key}": {json.dumps(record[key])}' for key in roles if key in record]
             (root/RECORD).write_text('{\n'+',\n'.join(lines)+'\n}\n', encoding='utf-8', newline='\n')
     print(table(results))

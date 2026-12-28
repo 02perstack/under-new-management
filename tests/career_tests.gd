@@ -31,6 +31,7 @@ func play_day(picks: Array) -> void:
 	var id: String=Page.read(game).now
 	press(L.t("Start the day"))
 	for moment in picks.size(): press(option(RoleDay.roles()[id].moments[moment].options[picks[moment]]))
+	press("Skip this question")
 
 func best(id: String) -> Array:
 	var role: Dictionary=RoleDay.roles()[id]

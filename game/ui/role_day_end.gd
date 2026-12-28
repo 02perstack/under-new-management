@@ -1,0 +1,247 @@
+extends RefCounted
+## Epic #1490: what follows the last choice of a role day or a dilemma. First, for a day with versions, how sure the player is; then the
+## result without its explanation, and the question what made the difference; then the game's explanation beside the player's own.
+## `ctx` is one finished visit: game, id, picks, back, home, job, version, day, role, dilemma, and later `sure` and `said`.
+
+const L=preload("res://game/ui/localization.gd")
+const RoleDay=preload("res://game/sim/role_day.gd")
+const Journal=preload("res://game/sim/practice_journal.gd")
+const Days=preload("res://game/ui/role_day_ui.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
+const SURE=["It is a guess","I think so","I am fairly sure","I am certain"]
+const LATER="role_days_later" # the last try of a day with a result that arrives on another day (#1558), kept with the player's settings
+const PRIVATE="Your answer goes into your private practice journal on this device. You can leave the question out."
+
+static func open(ctx: Dictionary) -> void:
+	if ctx.job.is_empty() and not ctx.dilemma and RoleDay.versions(ctx.role)>0: ask_sure(ctx)
+	else: result(ctx)
+
+static func begin(ctx: Dictionary, lines: Array) -> void:
+	var game=ctx.game
+	game.clear_report_links()
+	game.session_panels.set_report_style("CASE FILE" if ctx.dilemma else "ROLE DAYS")
+	game.session_panels.other_floor=true
+	game.session_panels.directory=true
+	game.session_panels.report_header.text=Days.heading(ctx.role,ctx.version,ctx.id)
+	game.report_text.text="\n\n".join(lines.filter(func(part): return not part.is_empty()))
+	game.inspector_history.guard("")
+
+static func finish(ctx: Dictionary) -> void:
+	var game=ctx.game
+	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
+	game.session_panels.empty_panel(under)
+	if not ctx.dilemma: game.session_panels.note(under,Days.foot(ctx.id))
+	under.show()
+	game.report_text.set_meta("story",true)
+	game.report_scroll.set_deferred("scroll_vertical",0)
+	game.open_detail_report()
+
+## A note for the private journal. A journal that cannot be written is told and stops nothing.
+static func note(ctx: Dictionary, about: String, text: String) -> bool:
+	if text.strip_edges().is_empty(): return false
+	var problem: String=Journal.add(about+"/"+ctx.id,text)
+	if not problem.is_empty(): ctx.game.set_status(L.t(problem))
+	return problem.is_empty()
+
+## #1811: before the result, never after it.
+static func ask_sure(ctx: Dictionary) -> void:
+	begin(ctx,[L.t("Before you see the result: how sure are you that your choices meet every goal of the day?"),L.t(PRIVATE)])
+	for step in SURE.size():
+		ctx.game.report_link(L.t(SURE[step]),func():
+			ctx.sure=step
+			note(ctx,"role_day",L.f("How sure I was before the result: %s (version %d of the day)",[L.t(SURE[step]),ctx.version]))
+			result(ctx))
+	ctx.game.report_link(L.t("Skip this question"),func(): result(ctx))
+	finish(ctx)
+
+## The goals whose result this player does not know yet; in a career the next job needs them all at once.
+static func withheld(ctx: Dictionary) -> Array:
+	return [] if ctx.dilemma or not ctx.job.is_empty() or RoleDay.assessed.has(ctx.id) else ctx.day.goals.filter(func(goal): return not goal.later.is_empty())
+
+static func known(ctx: Dictionary) -> int:
+	var waiting: Array=withheld(ctx)
+	return ctx.day.goals.filter(func(goal): return goal.met and goal not in waiting).size()
+
+static func score(ctx: Dictionary) -> String:
+	if ctx.dilemma: return ""
+	var total: int=ctx.day.goals.size()
+	if not ctx.job.is_empty() or RoleDay.assessed.has(ctx.id): return L.f("Goals met: %d of %d.",[known(ctx),total])
+	return L.f("Goals met: %d of %d. Your best: %d.",[known(ctx),total,best(ctx.game,ctx.id,known(ctx))])
+
+static func best(game, id: String, met: int) -> int:
+	var most: int=maxi(met,int(game.shell.settings.get_value(Days.SECTION,id,0)))
+	game.shell.settings.set_value(Days.SECTION,id,most)
+	game.shell.store_settings()
+	return most
+
+static func goal_lines(ctx: Dictionary) -> String:
+	var waiting: Array=withheld(ctx)
+	return "\n".join(ctx.day.get("goals",[]).map(func(goal): return L.f("Not known yet: %s",[goal.text])+"\n   "+goal.later if goal in waiting else L.f("Met: %s" if goal.met else "Not met: %s",[goal.text])))
+
+## Each choice with what followed it: cause beside effect.
+static func course(ctx: Dictionary) -> String:
+	var day: Dictionary=ctx.day
+	var told: Array=["" if day.marks[0]==0 else "\n".join(day.log.slice(0,day.marks[0]).map(func(line): return "• "+L.dynamic(line,true)))]
+	for index in ctx.picks.size():
+		var news: Array=day.log.slice(day.marks[index],day.marks[index+1] if index+1<ctx.picks.size() else day.log.size())
+		told.append("\n".join([str(index+1)+". "+RoleDay.text(ctx.role.moments[index].options[ctx.picks[index]].text,L.spanish())]+news.map(func(line): return "   → "+L.dynamic(line,true))))
+	return "\n".join([L.t("Your choices, and what followed")]+told.filter(func(part): return not part.is_empty()))
+
+## #1561: what happened, without why.
+static func result(ctx: Dictionary) -> void:
+	if not ctx.job.is_empty(): ctx.job.done.call(ctx.picks,ctx.day)
+	elif not withheld(ctx).is_empty():
+		ctx.game.shell.settings.set_value(LATER,ctx.id,{"picks":ctx.picks,"version":ctx.version,"day":Journal.today(),"expects":false,"shown":false})
+		ctx.game.shell.store_settings()
+	begin(ctx,[L.t("This dilemma is a draft. Nobody has reviewed it.") if ctx.dilemma else score(ctx),"" if ctx.dilemma else goal_lines(ctx),course(ctx),L.t(PRIVATE)])
+	var field: LineEdit=ProjectPanel.add_input(ctx.game.report_links,"Explanation",L.t("What made the difference? Explain it before the game does."))
+	field.max_length=Journal.LIMIT
+	var go=func():
+		ctx.said=field.text.strip_edges()
+		note(ctx,"dilemma" if ctx.dilemma else "role_day",ctx.said)
+		explain(ctx)
+	field.text_submitted.connect(func(_text): go.call())
+	ctx.game.report_link(L.t("Compare with the game's explanation"),go)
+	ctx.game.report_link(L.t("Skip this question"),func(): explain(ctx))
+	finish(ctx)
+
+## #1823: the reasoning and the result, side by side and never added together.
+static func reasoning(ctx: Dictionary) -> String:
+	var reasons: Array=ctx.day.get("reasons",[])
+	if ctx.dilemma or reasons.is_empty(): return ""
+	var shown: int=reasons.filter(func(reason): return reason.met).size()
+	var sound: bool=shown==reasons.size()
+	var won: bool=known(ctx)==ctx.day.goals.size()
+	var verdict: String="Sound reasoning and a good result. The reasoning is what you can repeat." if sound and won else \
+		"Sound reasoning and a poor result. Some of this day was luck; keep the reasoning." if sound else \
+		"A lucky result: it ended well although the reasoning had gaps. Do not count on it next time." if won else \
+		"The reasoning had gaps, and the result shows it."
+	return "\n".join([L.f("Your reasoning: %d of %d checks. It counts your choices, not what came of them.",[shown,reasons.size()]),
+		L.f("Your result: %d of %d goals.",[known(ctx),ctx.day.goals.size()]),L.t(verdict)]+reasons.map(func(reason): return "• "+L.f("Shown: %s" if reason.met else "Missing: %s",[reason.text])))
+
+static func explain(ctx: Dictionary) -> void:
+	var game=ctx.game
+	var day: Dictionary=ctx.day
+	var waiting: Array=withheld(ctx)
+	var debrief: String=day.debrief if waiting.is_empty() else day.debrief_now
+	var said: String=ctx.get("said","")
+	var lines: Array=[L.t("This dilemma is a draft. Nobody has reviewed it.") if ctx.dilemma else "",score(ctx)]
+	if said.is_empty(): lines.append(debrief) # the explanation is the lesson, so it comes before the list of what was picked (T-074)
+	else: lines.append_array([L.t("Your explanation")+"\n"+said,L.t("The game's explanation")+"\n"+debrief])
+	if not ctx.dilemma: lines.append(goal_lines(ctx))
+	lines.append_array([reasoning(ctx),course(ctx)])
+	# T-037: the figures can reward a lie, so the page asks before anybody closes it.
+	if ctx.dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
+	lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))
+	begin(ctx,lines)
+	if not waiting.is_empty(): ask_expectation(ctx)
+	var count: int=RoleDay.versions(ctx.role) if ctx.job.is_empty() and not ctx.dilemma else 0
+	if count>0:
+		var range_link: Button=game.report_link(L.f("Play the same choices on %d versions of this day",[count]),func(): pass)
+		range_link.pressed.connect(func(): play_range(ctx,range_link),CONNECT_ONE_SHOT)
+		var next: int=int(ctx.version)%count+1
+		game.report_link(L.f("Play version %d: some facts are different",[next]),func(): Days.show_day(game,ctx.id,[],Callable(),"",{},next))
+	if ctx.job.is_empty() and not ctx.dilemma:
+		for example in ctx.role.get("play_examples",[]): game.report_link(RoleDay.text(example.title,L.spanish()),func(): show_example(ctx,example))
+	if ctx.job.is_empty() and not RoleDay.assessed.has(ctx.id): game.report_link(L.t("Play the day again"),func(): Days.show_day(game,ctx.id,[],ctx.back,ctx.home,{},ctx.version))
+	if not ctx.job.is_empty(): game.report_link(L.t("Your career"),func(): game.inspector_history.up(game,"CAREER",ctx.job.back))
+	elif ctx.dilemma: game.report_link(L.t(ctx.home),ctx.back)
+	else: game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): Days.show_list(game)))
+	finish(ctx)
+
+## #1814: one version a step with a drawn frame between them, so the page answers while they are played. Leaving the page stops it.
+static func play_range(ctx: Dictionary, link: Button) -> void:
+	var game=ctx.game
+	var total: int=RoleDay.versions(ctx.role)
+	var met: Array=ctx.day.goals.map(func(_goal): return 0)
+	var won: int=0
+	link.disabled=true
+	for version in range(1,total+1):
+		link.text=L.f("Playing version %d of %d…",[version,total])
+		for frame in 2: await game.get_tree().process_frame
+		if not is_instance_valid(link) or link.is_queued_for_deletion(): return
+		var goals: Array=RoleDay.play(ctx.id,ctx.picks,false,{},version).goals
+		for index in goals.size(): met[index]+=int(goals[index].met)
+		won+=int(goals.all(func(goal): return goal.met))
+	link.hide()
+	var rows: Array=range(met.size()).map(func(index): return {"name":ctx.day.goals[index].text,"count":met[index]})
+	rows.append({"name":L.t("Every goal at once"),"count":won})
+	var words: String=range_sentence(won,total,int(ctx.get("sure",-1)))
+	game.report_text.text=words+"\n"+"\n".join(rows.map(func(row): return "• %s: %s" % [row.name,L.f("%d of %d",[row.count,total])]))+"\n\n"+game.report_text.text
+	game.session_panels.add_chart(PageChart.chances(L.f("The same choices on %d versions of the day",[total]),rows,total))
+	game.report_scroll.scroll_vertical=0
+
+## #1817: the confidence beside the range. The steps stand for less than a third, less than two thirds, less than all, and all.
+static func range_sentence(won: int, total: int, sure: int=-1) -> String:
+	if sure<0: return L.f("The same choices met every goal in %d of %d versions of this day.",[won,total])
+	var fit: int=3 if won==total else 2 if won*3>=total*2 else 1 if won*3>=total else 0
+	var words: String="You said \"%s\", and the same choices met every goal in %d of %d versions: that fits." if sure==fit else \
+		"You said \"%s\", but the same choices met every goal in only %d of %d versions: you were surer than this day allows." if sure>fit else \
+		"You said \"%s\", and the same choices met every goal in %d of %d versions: you could have been surer."
+	return L.f(words,[L.t(SURE[sure]),won,total])
+
+## #1825: a finished day to read, not to play.
+static func show_example(ctx: Dictionary, example: Dictionary) -> void:
+	var spanish: bool=L.spanish()
+	var picks: Array=example.picks.map(func(pick): return int(pick))
+	var shown: Dictionary=ctx.merged({"picks":picks,"version":int(example.version),"day":RoleDay.play(ctx.id,picks,spanish,{},int(example.version))},true)
+	begin(shown,[RoleDay.text(example.title,spanish),RoleDay.text(example.text,spanish),reasoning(shown),goal_lines(shown),course(shown)])
+	for other in ctx.role.play_examples: if other!=example: ctx.game.report_link(RoleDay.text(other.title,spanish),func(): show_example(ctx,other))
+	ctx.game.report_link(L.t("Back to your own day"),func(): explain(ctx))
+	finish(shown)
+
+## #1821: what the player expects of a result that is still to come.
+static func ask_expectation(ctx: Dictionary) -> void:
+	var field: LineEdit=ProjectPanel.add_input(ctx.game.report_links,"Expectation",L.t("One result is not known yet. What do you expect, and why? It stays in your private practice journal on this device, and the result arrives when you come back on another day."))
+	field.max_length=Journal.LIMIT
+	var button: Button=ctx.game.report_link(L.t("Save what I expect"),func(): pass)
+	var save=func():
+		if field.text.strip_edges().is_empty(): ctx.game.set_status(L.t("Write something first."))
+		if not note(ctx,"expect",field.text): return
+		var kept: Dictionary=ctx.game.shell.settings.get_value(LATER,ctx.id,{})
+		kept.expects=true
+		ctx.game.shell.settings.set_value(LATER,ctx.id,kept)
+		ctx.game.shell.store_settings()
+		field.editable=false
+		button.disabled=true
+		button.text=L.t("Saved in your practice journal")
+	button.pressed.connect(save)
+	field.text_submitted.connect(func(_text): save.call())
+
+## The try whose result is still to come or has arrived, {} when there is none.
+static func pending(game, id: String) -> Dictionary:
+	var kept=game.shell.settings.get_value(LATER,id,{})
+	if not kept is Dictionary or not kept.get("picks") is Array or kept.picks.size()!=RoleDay.roles().get(id,{}).get("moments",[]).size() or kept.picks.is_empty(): return {}
+	return kept
+
+static func arrived(kept: Dictionary) -> bool:
+	return not kept.is_empty() and str(kept.get("day",""))!=Journal.today()
+
+## The first day whose result arrived and was not shown yet, "" when there is none.
+static func news(game) -> String:
+	if not game.shell.settings.has_section(LATER): return ""
+	for id in game.shell.settings.get_section_keys(LATER): if arrived(pending(game,id)) and not pending(game,id).get("shown",false): return id
+	return ""
+
+## #1824: the result that was held back, beside what the player expected.
+static func show_arrival(game, id: String) -> void:
+	var spanish: bool=L.spanish()
+	var kept: Dictionary=pending(game,id)
+	var picks: Array=kept.picks.map(func(pick): return int(pick))
+	var role: Dictionary=RoleDay.roles()[id]
+	var ctx: Dictionary={"game":game,"id":id,"picks":picks,"version":int(kept.get("version",0)),"role":role,"dilemma":false,"job":{},"day":RoleDay.play(id,picks,spanish,{},int(kept.get("version",0)))}
+	var expected: Array=Journal.notes("expect/"+id) if kept.get("expects",false) else []
+	var lines: Array=[L.f("On %s you played this day. One result was not known then. This is how it ended.",[kept.day])]
+	lines.append("\n".join(withheld(ctx).map(func(goal): return L.f("Met: %s" if goal.met else "Not met: %s",[goal.text]))))
+	lines.append(ctx.day.later)
+	lines.append(L.t("You wrote nothing about what you expected.") if expected.is_empty() else L.t("What you expected")+"\n"+expected[0].text)
+	lines.append(course(ctx))
+	kept.shown=true
+	game.shell.settings.set_value(LATER,id,kept)
+	best(game,id,ctx.day.goals.filter(func(goal): return goal.met).size())
+	Days.way_out(game,L.t("All role days"),func(): Days.show_list(game))
+	begin(ctx,lines)
+	game.report_link(L.t("Play the day again"),func(): Days.show_day(game,id,[]))
+	game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): Days.show_list(game)))
+	finish(ctx)

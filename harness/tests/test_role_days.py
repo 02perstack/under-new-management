@@ -2,17 +2,17 @@ import copy
 import itertools
 import unittest
 from harness.core import ROOT, read_json
-from harness.role_days import RECORD, balance, fingerprint, parts_for, summary, table
+from harness.role_days import RECORD, VERSIONS, balance, fingerprint, near_misses, parts_for, summary, table, version_faults
 
 
 def role(*options):
     text = lambda value: {'en': value, 'es': value}
     return {'moments': [{'at': 10*i, 'options': [{'text': text(f'option {o}'), 'after': text(f'news {o}')} for o in range(n)]} for i, n in enumerate(options)],
-            'play_goals': [{'text': text('a goal')}], 'play_best': [0, 1]}
+            'play': {}, 'play_goals': [{'text': text('a goal'), 'at_least': 1}], 'play_best': [0, 1]}
 
 
 def rows(options, wins):
-    return [{'picks': list(p), 'met': [p in wins], 'valid': True, 'bare': [], 'holes': []} for p in itertools.product(*map(range, options))]
+    return [{'picks': list(p), 'met': [p in wins], 'had': [int(p in wins)], 'valid': True, 'bare': [], 'holes': []} for p in itertools.product(*map(range, options))]
 
 
 class RoleDayTests(unittest.TestCase):
@@ -74,7 +74,34 @@ class RoleDayTests(unittest.TestCase):
             with self.subTest(key):
                 self.assertEqual(record[key]['fingerprint'], fingerprint(day), 'changed after it was measured')
                 self.assertEqual(balance(day, record[key]['wins']), [])
+                self.assertEqual(version_faults(day, record[key].get('versions', {})), [])
                 self.assertFalse([share for share in record[key]['goals'] if share in (0, 100)])
+
+    def test_the_three_days_with_one_answer_have_a_second(self):
+        """#1826: each was measured again after a second defensible route was added."""
+        record = read_json(ROOT/RECORD)
+        for key in ('production_operator', 'maintenance_manager', 'quality_manager'):
+            with self.subTest(key): self.assertGreaterEqual(len(record[key]['wins']), 2)
+
+    def test_a_version_nobody_can_win_or_that_was_not_measured_is_a_fault(self):
+        """#1815: every published version is measured and stays within the share a day may have."""
+        day = role(4, 3) | {'play': {'vary': []}}
+        sound = {str(number): ['01'] for number in range(1, VERSIONS+1)}
+        self.assertEqual(version_faults(day, sound), [])
+        self.assertIn('version 2: 0.0% of the sets win', version_faults(day, sound | {'2': []})[0])
+        self.assertIn('version 3: 33.3% of the sets win', version_faults(day, sound | {'3': ['00', '01', '02', '10']})[0])
+        self.assertIn('should be measured', version_faults(day, {'1': ['01']})[0])
+        self.assertEqual(version_faults(role(4, 3), {}), [])
+
+    def test_the_gdscript_and_the_harness_know_the_same_versions(self):
+        self.assertIn(f'const VERSIONS={VERSIONS}\n', (ROOT/'game/sim/role_day.gd').read_text(encoding='utf-8'))
+
+    def test_near_misses_name_the_goal_and_what_was_reached(self):
+        """#1819: where a second good answer is blocked, and by how much."""
+        day = role(2, 2)
+        day['play_goals'] = [{'text': {'en': 'six orders'}, 'at_least': 6}, {'text': {'en': 'no breakdown'}, 'at_least': 1}]
+        played = [{'picks': [0, 0], 'met': [False, True], 'had': [5, 1]}, {'picks': [0, 1], 'met': [False, False], 'had': [2, 0]}, {'picks': [1, 1], 'met': [True, True], 'had': [6, 1]}]
+        self.assertEqual(near_misses(day, played), ['', 'One goal short:', '  six orders (needs 6): 00 had 5'])
 
     def test_a_long_day_is_shared_by_more_runs(self):
         self.assertEqual([parts_for(role(*[3]*n) | {'play': {'length': length}}) for n, length in ((2, 240), (5, 439), (6, 879))], [1, 3, 12])

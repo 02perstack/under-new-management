@@ -82,13 +82,13 @@ func record_run(scenario: String, outcome, started: String, hints: int=0) -> Str
 	return id if problem.is_empty() and save_record() else ""
 
 ## Writes one finished lesson to this device's record. Returns "" or what to tell the player.
-static func keep_lesson(kind: String, id: String, title: String, result: String) -> String:
+static func keep_lesson(kind: String, id: String, title: String, result: String, extra: Dictionary={}) -> String:
 	var record=new()
 	var note: String=record.load_record()
 	var now: String=Time.get_datetime_string_from_system()
 	var problem: String=record.add_attempt({"attempt_id":Crypto.new().generate_random_bytes(8).hex_encode(),"scenario":kind+"/"+id,"scenario_version":1,"started":now,"finished":now,
 		"status":"completed","outcome_score":null,"process_score":null,"rubric_version":null,"hints_used":0,"reflection":"","achievements":[],
-		"game_version":str(ProjectSettings.get_setting("application/config/version")),"lesson":{"kind":kind,"id":id,"title":title,"result":result}})
+		"game_version":str(ProjectSettings.get_setting("application/config/version")),"lesson":{"kind":kind,"id":id,"title":title,"result":result}.merged(extra)})
 	return note if problem.is_empty() and record.save_record() else "Could not save the learner record."
 
 ## Lesson answers have pages of their own and are never counted as a run of a case.
@@ -177,6 +177,11 @@ static func _attempt_problem(a: Dictionary) -> String:
 		if not lesson is Dictionary or not LESSON_KINDS.has(lesson.get("kind")): return "bad lesson"
 		for k in ["id","title","result"]:
 			if not lesson.get(k) is String or lesson[k].is_empty() or lesson[k].length()>HAZARD_TEXT_MAX: return "bad lesson"
+		# #1566, #1547: only later role days have these; the reasoning is kept apart from the result.
+		if lesson.has("reasoning") and (not lesson.reasoning is String or lesson.reasoning.is_empty() or lesson.reasoning.length()>HAZARD_TEXT_MAX): return "bad lesson"
+		# #1816: only a day from a trainer's file is assessed, and it always says so; a day of the game never is.
+		if lesson.has("use") and lesson.use not in ["practice","assessed"] or (lesson.get("use","practice")=="assessed")!=str(lesson.id).begins_with("assessed/"): return "bad lesson"
+		if lesson.has("version") and not Units.whole(lesson.version,1,99): return "bad lesson"
 	var c=a.get("competency",null)
 	if not c is Dictionary or not c.get("verified",null) is bool: return "bad competency"
 	if c.verified and c.get("verified_by",null)==null: return "verified competency needs a human reviewer"
@@ -217,7 +222,7 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	var lessons: Array=hazards.keys().map(func(name): return "%s: first answer %s, %d answers in all" % [name,"not defensible" if not hazards[name][0].hazard.defensible else "defensible" if hazards[name][0].hazard.get("cost_named",true) else "defensible, its cost not named",hazards[name].size()])
 	var finished:={} # one line per lesson: its latest result
 	for a in record.attempts.filter(func(a): return a.has("lesson")): finished.get_or_add(a.scenario,[]).append(a)
-	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [L.dynamic(tries[-1].lesson.title),L.t(LESSON_KINDS[tries[-1].lesson.kind]),L.dynamic(tries[-1].lesson.result),str(tries[-1].get("finished","")).left(10),
+	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [L.dynamic(tries[-1].lesson.title),L.t(LESSON_KINDS[tries[-1].lesson.kind]),L.dynamic(tries[-1].lesson.result)+("" if not tries[-1].lesson.has("reasoning") else ", "+L.dynamic(tries[-1].lesson.reasoning))+("" if not tries[-1].lesson.has("use") else ", "+L.t("assessed day" if tries[-1].lesson.use=="assessed" else "practice day")),str(tries[-1].get("finished","")).left(10),
 		"" if tries.size()==1 else L.f(", finished %d times",[tries.size()])])
 	# One line per case, its latest run last; every run an assessor scored keeps a line of its own.
 	var groups:={}

@@ -60,7 +60,7 @@ func run() -> void:
 	var careless: Dictionary=RoleDay.play(ID,CARELESS)
 	var waited: Dictionary=RoleDay.play(ID,[1,2,0])
 	check(safe.done and careless.done and safe.valid and careless.valid,"both days finish and leave a valid state")
-	check(not RoleDay.play(ID,[]).done and RoleDay.play(ID,[]).options.size()==3,"the day opens on a real choice")
+	check(not RoleDay.play(ID,[]).done and RoleDay.play(ID,[]).options.size()==4,"the day opens on a real choice")
 	check(safe.counts.exposed_minutes==0 and careless.counts.exposed_minutes>0,"choices change who works beside the guard: %d / %d" % [safe.counts.exposed_minutes,careless.counts.exposed_minutes])
 	check(waited.counts.exposed_minutes>0 and waited.counts.exposed_minutes<careless.counts.exposed_minutes,"told but left running is better than silence: %d / %d" % [waited.counts.exposed_minutes,careless.counts.exposed_minutes])
 	for first in 3:
@@ -68,6 +68,9 @@ func run() -> void:
 			for third in 2:
 				var path: Dictionary=RoleDay.play(ID,[first,second,third])
 				check(path.done and path.valid and (first==0 and second!=1 or not path.goals.all(func(goal): return goal.met)),"only stopping it at once, and leaving the restart to the lead, can meet every goal: %s %s" % [[first,second,third],path.counts])
+	# #1822: a second route: keep everybody away and call the lead. It holds only while somebody stands by it.
+	check(RoleDay.play(ID,[3,0,0]).goals.all(func(goal): return goal.met),"keeping Ren away and stopping it at the next request also meets every goal: "+str(RoleDay.play(ID,[3,0,0]).counts))
+	for second in [1,2]: check(RoleDay.play(ID,[3,second,0]).counts.exposed_minutes>0,"a word alone does not hold the machine: %d" % second)
 	check(safe.counts.held_minutes>0 and safe.counts.held_minutes<60,"stopping costs time, and the fix gives the machine back: %d" % safe.counts.held_minutes)
 	check(safe.goals.all(func(goal): return goal.met),"the safe day meets every goal: "+str(safe.goals))
 	check(careless.goals.all(func(goal): return not goal.met),"saying nothing meets none: "+str(careless.goals))
@@ -121,6 +124,7 @@ func run() -> void:
 		for moment in SAFE.size():
 			await process_frame
 			press(RoleDay.text(RoleDay.roles()[ID].moments[moment].options[SAFE[moment]].text,spanish))
+		press(L.t("Skip this question"))
 		for i in 4: await process_frame
 		var shown: String=game.report_text.text
 		check(shown.contains(RoleDay.play(ID,SAFE,spanish).debrief) and shown.contains(L.f("Goals met: %d of %d. Your best: %d.",[3,3,3])),"the result is on screen in %s: %s" % [locale,shown.left(400)])
@@ -135,6 +139,7 @@ func run() -> void:
 		for moment in CARELESS.size():
 			await process_frame
 			press(RoleDay.text(RoleDay.roles()[ID].moments[moment].options[CARELESS[moment]].text,spanish))
+		press(L.t("Skip this question"))
 		check(game.report_text.text.contains(L.f("Goals met: %d of %d. Your best: %d.",[0,3,3])),"a worse replay keeps the best: "+game.report_text.text.left(200))
 		for i in 4: await process_frame
 		press(L.t("All role days"))

@@ -18,6 +18,9 @@ static func subject(about: String) -> String:
 			return Module.plain_title(loaded.module,"es" if L.spanish() else "en") if loaded.has("module") else ""
 		"case":
 			return L.dynamic(str(Cases.cases().get(id,{}).get("title","")))
+		"role_day","dilemma","expect":
+			var days=load("res://game/sim/role_day.gd")
+			return days.text(days.entry_for(id).get("title",""),L.spanish())
 		"hazard":
 			var hazards=load("res://game/ui/plant_hazard_ui.gd")
 			return str(hazards.text(hazards.find_case(id,hazards.cases()),"title"))

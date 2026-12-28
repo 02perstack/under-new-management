@@ -26728,7 +26728,7 @@
   {
     "id": "ACC-4510",
     "description": "A production operator who tries to restart a stopped machine without authority misses the goal about the restart",
-    "acceptance": "role_day_screen_tests.gd plays all 18 sets of choices: only those that stop the machine at once and leave the restart to the lead can meet every goal (2 of 18; before, the wrong idea was in as many winning sets as the right one).",
+    "acceptance": "role_day_screen_tests.gd plays the sets of choices: a player who restarts the machine, or leaves it to a workmate, misses a goal; before, the wrong idea was in as many winning sets as the right one. Since #1555 a second course wins too: keep people away, call the lead, and stop the machine at the next request.",
     "release": "v1",
     "owner": "Simulation",
     "status": "implemented",
@@ -32346,6 +32346,161 @@
     ],
     "dependencies": [],
     "next_action": "A maintenance planner and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5930",
+    "description": "The production operator, maintenance manager and quality manager days can each be won in more than one way (#1555)",
+    "acceptance": "python -m harness role-day lists near misses with the goal that failed and by how much; harness/role-day-sets.json holds at least two winning sets for each of the three days, none by lowering a goal; play_tradeoffs says what each route costs; role_day_screen_tests.gd plays the second route of the production operator and shows that a word alone does not hold the machine.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "harness/role_days.py",
+      "harness/role-day-sets.json"
+    ],
+    "tests": [
+      "harness/tests/test_role_days.py",
+      "tests/role_day_screen_tests.gd",
+      "tests/role_day_floor_tests.gd",
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does each job must check its second route; the days stay drafts until then."
+  },
+  {
+    "id": "ACC-5931",
+    "description": "After a role day or a dilemma the player can explain the result before the game does (#1561)",
+    "acceptance": "role_day_end_tests.gd and dilemma_tests.gd: the page after the last choice shows what happened without the explanation and asks one question; an answer is kept in the private practice journal and then stands beside the explanation of the game; the question can be skipped and then nothing is written.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/ui/role_day_end.gd",
+      "game/ui/role_day_ui.gd",
+      "game/ui/practice_journal_ui.gd"
+    ],
+    "tests": [
+      "tests/role_day_end_tests.gd",
+      "tests/dilemma_tests.gd",
+      "tests/career_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Watch a few players use the question."
+  },
+  {
+    "id": "ACC-5932",
+    "description": "A role day can be played in numbered versions with other facts (#1547)",
+    "acceptance": "role_day_versions_tests.gd: play.vary names the facts and their limits; the same number and choices give the same day, another number another day, and 0 the day as written; a day without the block is unchanged; problems() refuses limits that make the story false. role_day_end_tests.gd: the page says which version it is, and a number opens it again.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "game/ui/role_day_ui.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_versions_tests.gd",
+      "tests/role_day_end_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Give more days versions, one at a time, each measured."
+  },
+  {
+    "id": "ACC-5933",
+    "description": "Every published version of a role day can be won and is not almost always won (#1815)",
+    "acceptance": "python -m harness role-day plays every set of choices on each of the 12 versions, in parts; test_role_days.py fails when a version was not measured or when fewer than 1% or more than 25% of its sets win.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "harness/role_days.py",
+      "harness/probes/role_day_sets.gd",
+      "harness/role-day-sets.json"
+    ],
+    "tests": [
+      "harness/tests/test_role_days.py",
+      "tests/role_day_versions_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Run it after every change to a role day."
+  },
+  {
+    "id": "ACC-5934",
+    "description": "The player says how sure they are, and sees the range of results behind the same choices (#1553)",
+    "acceptance": "role_day_end_tests.gd: the question comes before the result, can be skipped and is kept in the private journal; the same choices are played on all versions one step at a time and stop when the page is left; the counts match separate plays; the page and a chart with shapes and words show them, with one sentence that compares them with the answer, for lucky, ordinary and hopeless choices.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/ui/role_day_end.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/role_day_end_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Watch a few players read the chart."
+  },
+  {
+    "id": "ACC-5935",
+    "description": "A role day shows sound reasoning apart from luck (#1566)",
+    "acceptance": "role_day_versions_tests.gd: the checks see the choices alone; a lucky win and a sound course that loses are played as the examples tell. role_day_end_tests.gd: reasoning and result stand on two lines and are never added; the learner record keeps both, and entries without them stay valid.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "game/ui/role_day_end.gd",
+      "game/sim/learner_record.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_versions_tests.gd",
+      "tests/role_day_end_tests.gd",
+      "tests/learner_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A maintenance manager must read the checks of the day; no person has yet."
+  },
+  {
+    "id": "ACC-5936",
+    "description": "One result of a role day can arrive on another day, beside what the player expected (#1558)",
+    "acceptance": "role_day_versions_tests.gd: a goal marked later is left out of the result, the explanation and the story; problems() refuses to withhold a danger or a result that a decision depends on. role_day_end_tests.gd: the expectation is kept with its date in the private journal; on the same day nothing arrives; a week later the result stands beside it once, and can be opened again from the day; a damaged or missing journal stops nothing.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "game/ui/role_day_end.gd",
+      "game/ui/role_day_ui.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_versions_tests.gd",
+      "tests/role_day_end_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Watch whether players come back for the result."
+  },
+  {
+    "id": "ACC-5937",
+    "description": "A trainer can open an assessed role day from a file of their own, and practice and assessed days are told apart (#1551)",
+    "acceptance": "role_day_pack_tests.gd: every playable built-in day loads from a file and passes the same checks; damaged, very large, unknown and misshapen files are refused with a reason in both languages and leave nothing behind; the start, the day, the result and the learner record say which kind it is; goals are hidden in advance unless the trainer allows them; practice cannot be passed off as assessed.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day_pack.gd",
+      "game/ui/role_day_ui.gd",
+      "game/sim/learner_record.gd"
+    ],
+    "tests": [
+      "tests/role_day_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A trainer must write and try one assessed day."
   },
   {
     "id": "ACC-5893",
