@@ -25,6 +25,7 @@ Build the Web export (see [DEPLOY.md](DEPLOY.md)):
 
 ```powershell
 godot --headless --path . --export-release Web ../unm-web/index.html
+python -m harness.real_pack ../unm-web
 ```
 
 Copy the whole folder to your web server and keep the files together. Requirements:

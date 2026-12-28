@@ -160,6 +160,7 @@ const WorkshopArt=preload("res://game/render/workshop_art.gd")
 const Shell=preload("res://game/ui/shell.gd")
 const FloorPainter=preload("res://game/render/floor_painter.gd")
 const FloorCamera=preload("res://game/ui/floor_camera.gd")
+const RealDownload=preload("res://game/render/real_download.gd")
 const PlacementTool=preload("res://game/ui/placement_tool.gd")
 const ReportDialogs=preload("res://game/ui/report_dialogs.gd")
 const AlertInbox=preload("res://game/ui/alert_inbox.gd")
@@ -806,9 +807,11 @@ func make_toolbar() -> void:
 	if view_settings.load(VIEW_SETTINGS_PATH)==OK:
 		reduced_motion=view_settings.get_value("view","reduced_motion",false)==true
 		strong_grid=view_settings.get_value("view","strong_grid",false)==true
-	floor_camera.realistic=view_settings.get_value("view","real_floor",false)==true and FloorCamera.RealArt.available()
-	# Without a screen (tests, servers) there is nothing to draw it on; tests switch it on themselves.
-	floor_3d.set_on(view_settings.get_value("view","floor_3d",true)==true and DisplayServer.get_name()!="headless")
+	RealDownload.mount()
+	# Without a screen (tests, servers) there is nothing to draw a rich floor on; tests switch it on themselves.
+	var look: int=FloorCamera.saved_look(view_settings) if DisplayServer.get_name()!="headless" else 1
+	floor_camera.realistic=(look==2 or view_settings.get_value("view","real_floor",false)==true) and FloorCamera.RealArt.available()
+	floor_3d.set_on(look==0)
 	floor_camera.update_view_labels()
 	orders_toggle=button_at("Orders",Rect2(18,108,125,32),func(): open_floor_drawer("orders"))
 	station_toggle=button_at("Machines",Rect2(1297,108,125,32),hud_panels.open_machine_overview)

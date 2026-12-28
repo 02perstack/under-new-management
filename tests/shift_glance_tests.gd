@@ -47,8 +47,11 @@ func run() -> void:
 	game.shell.settings.set_value("player","seen_landing",false)
 	game.shell.open_start()
 	assert(game.shell.screen==game.shell.LANDING)
+	# ACC-5893: a new player starts on the realistic floor; a later launch leaves the floor as it was.
+	assert(game.floor_camera.RealArt.available() and game.floor_camera.floor_look()==2)
+	game.floor_camera.set_floor_look(1)
 	game.shell.open_start()
-	assert(game.shell.screen==game.shell.TITLE)
+	assert(game.shell.screen==game.shell.TITLE and game.floor_camera.floor_look()==1)
 	game.shell.visible=false
 
 	# ACC-1141: eight due orders, two on time, three delivered late, three open past due.

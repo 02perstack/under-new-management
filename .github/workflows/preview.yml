@@ -75,6 +75,7 @@ jobs:
           export_dir="$RUNNER_TEMP/unm-site"
           mkdir -p "$export_dir"
           godot --headless --path . --export-release Web "$export_dir/index.html"
+          python3 -m harness.real_pack "$export_dir"  # the realistic pictures, fetched only when somebody chooses them
           for asset in index.html index.js index.pck index.wasm; do
             test -s "$export_dir/$asset"
           done
