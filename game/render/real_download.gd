@@ -26,7 +26,7 @@ static func mount() -> bool:
 
 var request: HTTPRequest
 
-func fetch() -> void:
+func begin() -> void:
 	var url:=str(JavaScriptBridge.eval("new URL('%s',document.baseURI).href" % file_name()))
 	request=HTTPRequest.new()
 	request.download_chunk_size=4<<20 # a browser reads one piece a frame, and the standard 64 KB would take 1,400 frames

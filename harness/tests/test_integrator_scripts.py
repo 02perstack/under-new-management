@@ -187,6 +187,7 @@ class ReleaseExecuteTests(unittest.TestCase):
             for file in font[3]: put(self.repo, 'Art/Fonts/' + file, file)
         put(self.repo, 'THIRD_PARTY_NOTICES.md', ' '.join(f'`Art/Fonts/{file}`' for font in sbom.FONTS for file in font[3]))
         put(self.repo, 'harness/requirements-tools.txt', 'pillow==1.0\n')
+        put(self.repo, 'Art/Real/pictures.json', '{}')  # names the browser's picture download
         put(self.repo, 'project.godot', 'config/version="build1-dev"\n')
         put(self.repo, '.gitignore', '/harness/runtime/\n/harness/evidence/\n')
         sh(self.repo, 'add', '-A'); sh(self.repo, 'commit', '-m', 'base'); sh(self.repo, '-c', 'tag.gpgSign=false', '-c', 'tag.forceSignAnnotated=false', 'tag', 'candidate')

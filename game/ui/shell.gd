@@ -1596,7 +1596,7 @@ func fetch_real_floor() -> void:
 		game.set_status(said)
 		if visible and screen=="display": open_display_settings()
 		message.text=said)
-	download.fetch()
+	download.begin()
 
 
 func add_choice(label: String, options: Array, selected: int, chosen: Callable) -> OptionButton:
