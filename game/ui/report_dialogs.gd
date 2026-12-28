@@ -37,6 +37,7 @@ const HazardReportUi=preload("res://game/ui/hazard_report_ui.gd")
 const HazardResults=preload("res://game/sim/hazard_results.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
+const TrialUi=preload("res://game/ui/trial_ui.gd")
 const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
@@ -1199,6 +1200,10 @@ func show_run_scoring() -> void:
 		var problem: String=record.update_attempt(recorded_attempt,{"evidence":"practice" if kind=="transfer" else "transfer"})
 		if not problem.is_empty(): main.refuse(problem)
 		show_run_scoring())
+	for a in record.data.attempts:
+		if a.attempt_id!=recorded_attempt: continue
+		var run_now: Dictionary=a
+		report_link(L.t("Follow-up attempt: no") if a.get("follow_up")==null else L.f("Follow-up attempt: %s, %s",[a.follow_up.date,a.follow_up.purpose]),func(): TrialUi.mark_follow_up(main,record,run_now,show_run_scoring))
 	var open: int=RunRubric.CRITERIA.size()-rubric_levels.size()
 	var save: Callable=func():
 		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
@@ -1242,7 +1247,9 @@ func show_learner_record() -> void:
 		if not TeachingNotes.problem(f,n).is_empty(): continue
 		lines.append("\n%s\n%s\n%s\n%s" % [L.t(n.title),L.f("Objectives: %s","; ".join(n.learning_objectives.map(func(text): return L.t(text)))),L.f("Prerequisite: %s",L.t(n.prerequisite)),L.f("Cannot claim: %s",L.t(n.assessment_cannot_claim))])
 	report_link(L.t("Set learner name"),edit_learner_name)
+	report_link(L.t("Questions about you (optional)"),func(): TrialUi.edit_about(main,show_learner_record))
 	report_link(L.t("Export learner record"),export_learner_record)
+	report_link(L.t("Take part in a study (optional)"),func(): TrialUi.open_study(main))
 	report_link(L.t("Completion record"),func(): show_completion_record(record.data,show_learner_record))
 	report_link(L.t("My practice journal"),func(): preload("res://game/ui/practice_journal_ui.gd").open(main))
 	report_link(L.t("Cohort and course view (instructor)"),show_cohort_view)
@@ -1345,6 +1352,8 @@ func show_cohort_view() -> void:
 			cohort_policy=policy
 			show_cohort_view())
 	report_link(L.t("Import a learner record"),import_cohort_record)
+	report_link(L.t("Follow-up some weeks later"),func(): TrialUi.show_follow_up(main,records,show_cohort_view))
+	report_link(L.t("Results by group"),func(): TrialUi.show_groups(main,records,cohort_policy,TrialUi.QUESTIONS[0][0],show_cohort_view))
 	report_link(L.t("Team results (class comparison)"),show_team_results)
 	report_link(L.t("Hazard training report"),func(): HazardReportUi.show(main,records,show_cohort_view))
 	for row in passed:

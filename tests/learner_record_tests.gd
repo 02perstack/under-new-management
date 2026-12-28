@@ -65,7 +65,39 @@ func transfer_evidence() -> void:
 	assert(again.load_record()=="" and again.data.attempts[1].evidence=="transfer","the mark is saved")
 	DirAccess.remove_absolute(r.path)
 
+## #1787: a dated follow-up. Records from before it stay valid and mean the same, and the mark survives export and import.
+func follow_up() -> void:
+	var r=Record.new("user://learner_record_test_follow.json")
+	var plain: Dictionary=attempt("w0",60.0)
+	assert(r.add_attempt(plain)=="" and Record.validate(r.data)=="" and not Record.completion_record(r.data).text.contains("Follow-up"),"a record without the field")
+	assert(r.add_attempt(attempt("w1",75.0))=="")
+	assert(r.update_attempt("w1",{"follow_up":{"date":"2028-02-29","purpose":"Find the limit in a new shop <b>"}})=="")
+	for bad in [{"date":"2027-02-29","purpose":"x"},{"date":"2027-13-01","purpose":"x"},{"date":"soon","purpose":"x"},{"date":"2027-01-01","purpose":" "},{"date":"2027-01-01"},{"purpose":"x"},"yes",{"date":"2027-01-01","purpose":"x".repeat(201)}]:
+		assert(r.update_attempt("w0",{"follow_up":bad}).begins_with("A follow-up needs") and not r.data.attempts[0].has("follow_up"),str(bad))
+	var other=Record.new("user://learner_record_test_follow_b.json")
+	assert(other.import_text(r.export_text())==2 and other.data.attempts[1].follow_up.date=="2028-02-29" and not other.data.attempts[0].has("follow_up"))
+	var page: Dictionary=Record.completion_record(r.data)
+	assert(page.text.contains("2028-02-29, rush-order.json: assessed score 75/100. Purpose: Find the limit") and page.html.contains("new shop &lt;b&gt;") and not page.html.contains("shop <b>"),page.text)
+	assert(r.update_attempt("w1",{"follow_up":null})=="" and Record.validate(JSON.parse_string(r.export_text()))=="" and not Record.completion_record(r.data).text.contains("Follow-up"),"the mark can be taken away")
+	DirAccess.remove_absolute(r.path)
+
+## #1783: two optional answers; empty ones leave no trace, and no printed page repeats them.
+func about() -> void:
+	var r=Record.new("user://learner_record_test_about.json")
+	r.set_about("  Euskara ","1 to 5 years")
+	assert(r.data.about=={"first_language":"Euskara","years_in_job":"1 to 5 years"} and Record.validate(r.data)=="")
+	var page: Dictionary=Record.completion_record(r.data)
+	assert(not page.text.contains("Euskara") and not page.html.contains("Euskara") and not page.html.contains("1 to 5"),"the printed record keeps them out")
+	r.set_about("","made up")
+	assert(not r.data.has("about"))
+	for bad in ["x",{"first_language":5},{"years_in_job":"ten"},{"first_language":"x".repeat(41)}]:
+		var data: Dictionary=r.data.duplicate(true)
+		data.about=bad
+		assert(Record.validate(data)=="bad answers about the learner",str(bad))
+
 func run() -> void:
+	follow_up()
+	about()
 	completion_record()
 	transfer_evidence()
 	var path="user://learner_record_test.json"

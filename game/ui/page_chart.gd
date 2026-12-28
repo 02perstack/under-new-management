@@ -110,6 +110,12 @@ static func chances(heading: String, rows: Array, total: int):
 	chart.legend=[[0,1,L.t("Goal met")],[1,5,L.t("Goal missed")]]
 	return chart
 
+## The mean of each group on a scale from 0 to 100, on the line of the range that fits the data (#1789). `rows` as cohort_view.gd:summary gives them.
+static func ranges(heading: String, rows: Array):
+	var chart=new("ranges",heading,{"rows":rows})
+	chart.legend=[[0,0,L.t("Mean score")],[3,3,L.t("Range that fits the data (95%)")]]
+	return chart
+
 ## A long answer cut at a comma, or at a whole word when a comma would leave too little to tell two answers apart.
 static func short(answer: String) -> String:
 	if answer.length()<=COMPARE_NAME: return answer
@@ -223,7 +229,7 @@ func fit() -> void:
 		"stream": body=line_height()*5.4
 		"floor": body=line_height()*(9.0 if data.places.values().any(func(at): return at[1]>0) else 6.0)
 		"plot": body=line_height()*8.0 if data.kind!="fish" else 2.0*fish_side()+4.0
-		"compare","chances": body=line_height()*(data.rows.size()*2.1+0.4)
+		"compare","chances","ranges": body=line_height()*(data.rows.size()*2.1+0.4)
 	var tall: float=ceilf(top()+body)
 	if not is_equal_approx(custom_minimum_size.y,tall): custom_minimum_size.y=tall
 	queue_redraw()
@@ -266,6 +272,7 @@ func _draw() -> void:
 		"matrix": draw_matrix()
 		"compare": draw_compare()
 		"chances": draw_chances()
+		"ranges": draw_ranges()
 		"refills": draw_refills()
 		"floor": draw_floor()
 		"stream": draw_stream()
@@ -549,6 +556,20 @@ func draw_compare() -> void:
 			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room*row.values[i]/most,words*0.6),INKS[i])
 			if r==0 and i==data.guessed: draw_rect(Rect2(x-words*0.3,middle-words*0.75,slot-words*0.4,words*1.5),INKS[3],false,2.0)
 			hits.append([Rect2(x,y+line_height(),slot,line_height()),"%s\n%s: %s" % [data.answers[i],row.name,row.shown[i]]])
+
+func draw_ranges() -> void:
+	var wide: float=size.x-24.0-words*3.0
+	for r in data.rows.size():
+		var row: Dictionary=data.rows[r]
+		var y: float=top()+line_height()*2.1*r
+		var at:=Vector2(12.0+wide*row.mean/100.0,y+line_height()*1.45)
+		var said: String=L.f("%s: mean %s from %d learners, range %s to %s",[row.name,L.num(snappedf(row.mean,0.1)),int(row.n),L.num(snappedf(row.low,0.1)),L.num(snappedf(row.high,0.1))])
+		write(row.name,Vector2(12.0,y+line_height()*0.7),size.x-24.0,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.INK,UiTheme.heading_font())
+		draw_line(Vector2(12.0,at.y),Vector2(12.0+wide,at.y),GRID,1.0)
+		draw_line(Vector2(12.0+wide*row.low/100.0,at.y),Vector2(12.0+wide*row.high/100.0,at.y),INKS[3],3.0)
+		mark(0,at,INKS[0])
+		write(L.num(snappedf(row.mean,0.1)),Vector2(12.0+wide+words*0.5,at.y+words*0.35))
+		hits.append([Rect2(0,y,size.x,line_height()*2.0),said])
 
 func draw_chances() -> void:
 	var step: float=minf(words*1.8,(size.x-words*7.0)/data.total)

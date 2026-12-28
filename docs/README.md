@@ -46,6 +46,8 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | --- | --- |
 | [How it is built](TECHNICAL.md) | Architecture, testing, use of AI and weak spots |
 | [Performance](PERFORMANCE.md) | Measured frame rates, memory and sizes |
+| [Trial kit](trial/README.md) | How to find out whether the game teaches anything. No trial has been run |
+| [Beside other ways to learn](COMPARISON.md) | The game, a course, a book and a good supervisor, with the case for something else |
 | [Privacy](PRIVACY.md) | What the game stores and what can leave your computer |
 | [Security policy](../SECURITY.md) | How to report a vulnerability |
 | [Class market security self-assessment](SECURITY_REVIEW_MARKET.md) | Findings and accepted risks. AI-assisted, not independent |

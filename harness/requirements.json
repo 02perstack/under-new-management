@@ -32525,5 +32525,157 @@
       "ACC-5719"
     ],
     "next_action": "The owner tries the download in the browser preview; only Chrome is tested, and only automatically."
+  },
+  {
+    "id": "ACC-5960",
+    "description": "A trial kit in the repository: plan with a waiting group, consent note, practical test in two versions, results sheet and the size of the groups (#1526)",
+    "acceptance": "test_trial_documents.py: the numbers of people follow from the stated power, the empty sheet has the described columns and no names, the invented sheet is marked in every row and gives the printed result, both test versions have the answers of the key, and the settings of the test occur nowhere in the game.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "docs/trial/README.md",
+      "docs/trial/consent.md",
+      "docs/trial/practical-test.md",
+      "docs/trial/results.csv"
+    ],
+    "tests": [
+      "harness/tests/test_trial_documents.py"
+    ],
+    "dependencies": [],
+    "next_action": "Somebody outside the project reads the plan, checks the test and tries it with two people (#1775, #1777). No trial has been run."
+  },
+  {
+    "id": "ACC-5961",
+    "description": "A one-page trial statement that is dated before the first test, and a report that is published whatever the result is (#1529, #1534)",
+    "acceptance": "test_trial_documents.py: the report check finds missing headings, addresses, telephone numbers and participant codes, accepts dates and figures, and runs on every published report; the list of reports says that there are none.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "docs/trial/statement.md",
+      "docs/trial/report.md",
+      "docs/trial/reports/README.md",
+      "harness/trial_report.py"
+    ],
+    "tests": [
+      "harness/tests/test_trial_documents.py"
+    ],
+    "dependencies": [
+      "ACC-5960"
+    ],
+    "next_action": "The programme owner fills in the first statement before the first trial."
+  },
+  {
+    "id": "ACC-5962",
+    "description": "An assessor marks an attempt as a follow-up with its day and purpose (#1787)",
+    "acceptance": "learner_record_tests.gd: a day that does not exist and an empty purpose are refused, the mark survives export and import and is on the completion record, and records from before stay valid. fair_trial_tests.gd: the mark is set and taken away on the scoring page.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/sim/learner_record.gd",
+      "game/ui/trial_ui.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/learner_record_tests.gd",
+      "tests/fair_trial_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An instructor agrees the follow-up cases (#1782)."
+  },
+  {
+    "id": "ACC-5963",
+    "description": "The cohort view shows who was invited to a follow-up, came back, stopped or stayed away beside the mean (#1790)",
+    "acceptance": "cohort_view_tests.gd: with half of the class missing the mean uses only those who were assessed, nobody missing is a zero, and the first scores of those who stayed away are shown apart. fair_trial_tests.gd: the page says it in words.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "game/ui/trial_ui.gd"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd",
+      "tests/fair_trial_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-5962"
+    ],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5964",
+    "description": "Results by a group the learners named themselves, without small groups and with the uncertainty of a difference (#1785, #1789)",
+    "acceptance": "cohort_view_tests.gd: for every size tried, the hidden learners are none or at least ten; equal, clearly different and nearly equal groups give the ranges worked out by hand. fair_trial_tests.gd: a small group is neither named nor drawn, and an uncertain difference names no winner.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/sim/cohort_view.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/page_chart.gd",
+      "game/ui/trial_ui.gd"
+    ],
+    "tests": [
+      "tests/cohort_view_tests.gd",
+      "tests/learner_record_tests.gd",
+      "tests/fair_trial_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The owner agrees the two optional questions (#1783)."
+  },
+  {
+    "id": "ACC-5965",
+    "description": "A volunteer can save a study file after seeing everything in it; nothing is sent (#1543)",
+    "acceptance": "fair_trial_tests.gd: the file holds the listed counts and nothing else, no name, id, date, answer, score or text, the page shows the text of the file, no file exists before the button or after Cancel, and docs/PRIVACY.md lists every measure; Tab goes round and Escape closes the dialog, also in the problem report.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/sim/study_file.gd",
+      "game/ui/trial_ui.gd",
+      "docs/PRIVACY.md"
+    ],
+    "tests": [
+      "tests/fair_trial_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The owner confirms how long study files are kept."
+  },
+  {
+    "id": "ACC-5966",
+    "description": "One page compares the game with a course, a book and practice with a good supervisor, with the case for something else (#1546)",
+    "acceptance": "test_trial_documents.py: the page says that no trial of this game has been run while there is no report, and its links work.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "docs/COMPARISON.md"
+    ],
+    "tests": [
+      "harness/tests/test_trial_documents.py"
+    ],
+    "dependencies": [
+      "ACC-5961"
+    ],
+    "next_action": "Somebody outside the project checks the page and its sources."
+  },
+  {
+    "id": "ACC-5967",
+    "description": "An observer sheet for the first ten minutes of a newcomer who does not play management games (#1537)",
+    "acceptance": "test_trial_documents.py: the links work and the sheet holds no personal details.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "docs/trial/first-ten-minutes.md"
+    ],
+    "tests": [
+      "harness/tests/test_trial_documents.py"
+    ],
+    "dependencies": [],
+    "next_action": "Somebody watches real newcomers with the sheet (#1537)."
   }
 ]

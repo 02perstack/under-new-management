@@ -6,6 +6,10 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- A trainer can mark a run as a follow-up some weeks later and see who came back and who did not. Learners can answer two optional questions about themselves, and the trainer sees results by group, never for a group of fewer than 10 people.
+- Volunteers in a study can save a small file of counts from their learner record. The game shows everything in it first and sends nothing.
+- A trial kit with a plan, a practical test and a report form, and a page that sets the game beside a course, a book and a good supervisor. No trial has been run yet.
+- In the window that saves a problem report, the Tab key no longer gets stuck in the preview.
 - After a role day or a dilemma, the game first shows what happened and asks what you think made the difference. Its own explanation comes next, beside yours. You can skip the question.
 - Two role days, the maintenance manager and the quality manager, can be played in 12 numbered versions in which some facts are different. The game asks how sure you are, and can then play your choices on all 12 to show how often they reach each goal (draft).
 - The maintenance manager's day shows your reasoning and your result as two separate lines, with an example of a lucky win and its opposite. The sales representative learns one result only on another day (draft).
