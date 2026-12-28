@@ -1410,7 +1410,9 @@ func layout_panel(panel: PanelContainer) -> void:
 			if directory and not row.vertical and row.get_node("Categories").visible:
 				row.vertical=true
 				row.move_child(row.get_node("Categories"),3)
-				host.report_links.columns=3 if logical.x>=1152 else 2
+				# A text field and its question need the whole width; in a column the question wraps letter by letter.
+				var fields: bool=host.report_links.get_children().any(func(child): return child is LineEdit and not child.is_queued_for_deletion())
+				host.report_links.columns=1 if fields else 3 if logical.x>=1152 else 2
 			pad_groups()
 		if panel==host.people_panel and action_grid!=null:
 			action_grid.columns=2 if row.vertical and pixels.x>=800 else 1

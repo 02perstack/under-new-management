@@ -349,12 +349,15 @@
     "role_day_chiefs_tests.gd",
     "role_day_customers_tests.gd",
     "role_day_directors_tests.gd",
+    "role_day_end_tests.gd",
     "role_day_floor_tests.gd",
     "role_day_management_tests.gd",
     "role_day_office_tests.gd",
+    "role_day_pack_tests.gd",
     "role_day_planning_tests.gd",
     "role_day_screen_tests.gd",
     "role_day_tests.gd",
+    "role_day_versions_tests.gd",
     "room_abilities_tests.gd",
     "room_works_tests.gd",
     "route_model_tests.gd",
@@ -1614,6 +1617,18 @@
     },
     "role_day_screen_tests.gd": {
       "pattern": "PASS: role day screen \\d+ checks",
+      "count": 1
+    },
+    "role_day_end_tests.gd": {
+      "pattern": "PASS: role day end \\d+ checks",
+      "count": 1
+    },
+    "role_day_pack_tests.gd": {
+      "pattern": "PASS: role day pack \\d+ checks",
+      "count": 1
+    },
+    "role_day_versions_tests.gd": {
+      "pattern": "PASS: role day versions \\d+ checks",
       "count": 1
     },
     "role_day_tests.gd": {

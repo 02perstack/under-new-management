@@ -1254,6 +1254,8 @@ const MESSAGES={
 	"Fill in: %s":"t",
 	"Next for dock: %s":"t",
 	"%d of %d goals met":"nn",
+	"%d of %d goals met, %d known later":"nnn",
+	"%d of %d checks of reasoning":"nn",
 	"Invalid. This save cannot be loaded; it is here for diagnosis only. %s":"t",
 	"Transfer assessment · %s score %d/8.":"tn",
 	"The revised ETA transfer score %d/8. Compare the evidence and trade-offs across the two cases.":"n",

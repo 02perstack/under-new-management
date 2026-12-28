@@ -6,6 +6,11 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- After a role day or a dilemma, the game first shows what happened and asks what you think made the difference. Its own explanation comes next, beside yours. You can skip the question.
+- Two role days, the maintenance manager and the quality manager, can be played in 12 numbered versions in which some facts are different. The game asks how sure you are, and can then play your choices on all 12 to show how often they reach each goal (draft).
+- The maintenance manager's day shows your reasoning and your result as two separate lines, with an example of a lucky win and its opposite. The sales representative learns one result only on another day (draft).
+- A trainer can keep an assessed role day in a file of their own and learners can open it in the game. The game checks the file first, and shows everywhere whether a day is practice or assessed.
+- The days of the production operator, the maintenance manager and the quality manager can now be won in more than one way, and each says what every way costs. Nobody who does these jobs has checked them.
 - The printed shift debrief and the printed completion record are in Spanish when the game is, and about 45 messages that were still in English, or half in Spanish, are translated. No native speaker has read them yet.
 - A realistic floor on Windows: machines, crew, vehicles, rooms and walls as detailed pictures that follow the work, the wear and the upkeep. Choose it in Settings, Window and performance, Floor pictures. It is off until you do, and the browser version does not have it.
 - The window for belts and handoffs fits a small screen, and a recorded improvement project names its values as the form does.

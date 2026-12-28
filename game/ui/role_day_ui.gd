@@ -7,6 +7,9 @@ const RoleDay=preload("res://game/sim/role_day.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait
+const DayPack=preload("res://game/sim/role_day_pack.gd")
+const Exchange=preload("res://game/ui/document_exchange.gd")
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const SECTION="role_days" # the best result of each role, kept with the player's settings
 
 ## The five areas of the business, each with its jobs from the first rung up. Every playable role belongs to exactly one.
@@ -20,7 +23,15 @@ const AREAS=[
 static func playable(roles: Dictionary, area: Array) -> Array:
 	return area[1].filter(func(id): return roles.has(id) and roles[id].has("moments"))
 
+## The pages after the last choice; loaded when needed, because they lead back here.
+static func after():
+	return load("res://game/ui/role_day_end.gd")
+
 static func show_list(game) -> void:
+	var news: String=after().news(game)
+	if not news.is_empty(): # once; afterwards it opens from the day itself
+		after().show_arrival(game,news)
+		return
 	game.clear_report_links()
 	game.session_panels.set_report_style("ROLE DAYS")
 	game.session_panels.directory=true
@@ -33,6 +44,23 @@ static func show_list(game) -> void:
 		game.report_link(L.t(area[0])+" · "+L.f("%d played of %d",[ids.filter(func(id): return game.shell.settings.has_section_key(SECTION,id)).size(),ids.size()]),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): show_area(game,area)))
 	game.report_text.text=L.t("Role days (draft, not reviewed)")
 	game.open_detail_report()
+
+## #1812: a refused file says why and opens nothing.
+static func open_assessed(game, area: Array, file: Dictionary) -> void:
+	var found: Dictionary=file if file.has("error") else DayPack.parse(str(file.get("text","")))
+	if found.has("error"): game.set_status(L.f(found.error,[found.detail]) if found.has("detail") else L.t(found.error))
+	else: game.inspector_history.step(game,"ROLE AREA",func(): show_area(game,area),func(): show_start(game,found.id))
+
+## #1816: which kind of day this is, at its start, while it is played and in its result.
+static func kind(id: String) -> String:
+	return L.t("assessed day" if RoleDay.assessed.has(id) else "practice day")
+
+## The line under every page of a day.
+static func foot(id: String) -> String:
+	return kind(id).left(1).to_upper()+kind(id).substr(1)+". "+L.t("No person who does this job has checked this day.")
+
+static func goals_known(id: String) -> bool:
+	return not RoleDay.assessed.has(id) or RoleDay.assessed[id].goals_shown
 
 ## What the day is about, in the card of a job: the end of its question, as many whole sentences as fit three lines.
 static func hook(question: String) -> String:
@@ -55,6 +83,7 @@ static func show_area(game, area: Array) -> void:
 		var card: String=RoleDay.text(role.title,spanish).to_upper()+"\n"+hook(RoleDay.text(role.get("play_question",role.question),spanish))
 		if game.shell.settings.has_section_key(SECTION,id): card+="\n"+L.f("Your best: %d of %d goals.",[int(game.shell.settings.get_value(SECTION,id,0)),role.play_goals.size()])
 		game.report_link(card,func(): game.inspector_history.step(game,"ROLE AREA",func(): show_area(game,area),func(): show_start(game,id)))
+	game.report_link(L.t("Open an assessed day from a trainer's file…"),func(): Exchange.open_json(game,DayPack.Pack.MAX_BYTES,func(file: Dictionary): open_assessed(game,area,file)))
 	game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): show_list(game)))
 	game.report_text.text=L.t(area[0])
 	game.report_scroll.set_deferred("scroll_vertical",0)
@@ -76,19 +105,32 @@ static func bullets(lines: Array) -> String:
 ## The first page of a day (T-071): the question, what the day is judged by, and who does what in this company.
 static func show_start(game, id: String) -> void:
 	var spanish: bool=L.spanish()
-	var role: Dictionary=RoleDay.roles()[id]
+	var role: Dictionary=RoleDay.entry_for(id)
 	way_out(game,L.t("All role days"),func(): show_list(game))
 	game.clear_report_links()
 	game.session_panels.set_report_style("ROLE DAYS")
 	game.session_panels.directory=true
 	game.session_panels.other_floor=true
-	game.session_panels.report_header.text=RoleDay.text(role.title,spanish).to_upper()
+	game.session_panels.report_header.text=heading(role,0,id)
 	game.report_text.text="\n\n".join([RoleDay.text(role.get("play_question",role.question),spanish),
-		L.t("Your goals for the day")+"\n"+bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))),
+		L.t("Your goals for the day")+"\n"+bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))) if goals_known(id) else L.t("The goals of this assessed day are shown with your result."),
+		L.t("This is an assessed day from a trainer's file. Your result is kept as assessed in your learner record.") if RoleDay.assessed.has(id) else L.t("This is a practice day. Its answers are public, and it is never kept as assessed."),
 		L.t("Every day has a company of its own. The faces are the ones you know, but here they may do another job."),
 		L.t("No person who does this job has checked this day.")])
+	var kept: Dictionary=after().pending(game,id)
+	if not kept.is_empty() and not after().arrived(kept): game.report_text.text+="\n\n"+L.t("One result of your last try is still to come. Look again on another day.")
 	game.report_text.set_meta("story",true)
 	var start: Button=game.report_link(L.t("Start the day"),func(): show_day(game,id,[]))
+	if after().arrived(kept): game.report_link(L.t("How your last try ended"),func(): after().show_arrival(game,id))
+	var count: int=RoleDay.versions(role) # none for an assessed day
+	if count>0: # #1813: the day as written comes first for everybody; a version is a choice, by a number that can be told to others
+		var number: LineEdit=ProjectPanel.add_input(game.report_links,"Version",L.f("This day has %d versions in which some facts are different. Enter a number from 1 to %d; the same number is always the same day.",[count,count]))
+		number.text="1"
+		var open_version=func():
+			if number.text.is_valid_int() and int(number.text)>=1 and int(number.text)<=count: show_day(game,id,[],Callable(),"",{},int(number.text))
+			else: game.set_status(L.f("Enter a number from 1 to %d.",[count]))
+		number.text_submitted.connect(func(_text): open_version.call())
+		game.report_link(L.t("Play this version"),open_version)
 	game.open_detail_report()
 	game.session_panels.pin_report_action(start) # above the text, which in Spanish fills a small window
 	show_people(game,role.cast,role.cast.keys())
@@ -141,22 +183,35 @@ static func seen(value: String) -> String:
 	return whole if whole!=value else ", ".join(Array(value.split(", ")).map(func(part): return L.dynamic(part,true)))
 
 ## A finished day goes to the learner record. A dilemma has no goals, so only that it was finished is kept.
-static func keep(game, id: String, picks: Array, dilemma: bool, carried: Dictionary={}) -> void:
-	var role: Dictionary=RoleDay.dilemmas()[id] if dilemma else RoleDay.roles()[id]
-	var goals: Array=[] if dilemma else RoleDay.play(id,picks,false,carried).goals
-	var result: String="finished" if dilemma else "%d of %d goals met" % [goals.filter(func(goal): return goal.met).size(),goals.size()]
-	var problem: String=LearnerRecord.keep_lesson("dilemma" if dilemma else "role_day",id,RoleDay.text(role.title,false),result)
+static func keep(game, id: String, picks: Array, dilemma: bool, carried: Dictionary={}, version: int=0) -> void:
+	var role: Dictionary=RoleDay.entry_for(id)
+	var day: Dictionary={} if dilemma else RoleDay.play(id,picks,false,carried,version)
+	var goals: Array=day.get("goals",[])
+	var later: int=goals.filter(func(goal): return not goal.later.is_empty()).size() if carried.is_empty() and not RoleDay.assessed.has(id) else 0
+	var met: int=goals.filter(func(goal): return goal.met and (later==0 or goal.later.is_empty())).size()
+	var result: String="finished" if dilemma else "%d of %d goals met" % [met,goals.size()] if later==0 else "%d of %d goals met, %d known later" % [met,goals.size(),later]
+	var extra: Dictionary={} if version==0 else {"version":version}
+	if not dilemma: extra.use="assessed" if RoleDay.assessed.has(id) else "practice"
+	var reasons: Array=day.get("reasons",[])
+	if not reasons.is_empty(): extra.reasoning="%d of %d checks of reasoning" % [reasons.filter(func(reason): return reason.met).size(),reasons.size()]
+	var problem: String=LearnerRecord.keep_lesson("dilemma" if dilemma else "role_day",id,RoleDay.text(role.title,false),result,extra)
 	if not problem.is_empty(): game.set_status(L.t(problem))
+
+static func heading(role: Dictionary, version: int, id: String) -> String:
+	return (RoleDay.text(role.title,L.spanish())+(" · "+kind(id) if RoleDay.assessed.has(id) else "")+("" if version==0 else " · "+L.f("version %d",[version]))).to_upper()
 
 ## `back` leads to the case files for a dilemma (#541), which plays the same way but has no goals, no score and no best.
 ## In a career (#540) `job` holds what the player brings along, what to do with the finished day, and the way back.
-static func show_day(game, id: String, picks: Array, back: Callable=Callable(), home: String="All dilemmas", job: Dictionary={}) -> void:
+static func show_day(game, id: String, picks: Array, back: Callable=Callable(), home: String="All dilemmas", job: Dictionary={}, version: int=0) -> void:
 	var spanish: bool=L.spanish()
 	var dilemma: bool=back.is_valid()
-	var role: Dictionary=RoleDay.dilemmas()[id] if dilemma else RoleDay.roles()[id]
-	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}))
+	var role: Dictionary=RoleDay.entry_for(id)
+	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}),version)
 	if job.is_empty(): way_out(game,L.t(home if dilemma else "All role days"),back if dilemma else func(): show_list(game))
 	else: way_out(game,L.t("Your career"),job.back)
+	if day.done:
+		after().open({"game":game,"id":id,"picks":picks,"back":back,"home":home,"job":job,"version":version,"day":day,"role":role,"dilemma":dilemma})
+		return
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILE" if dilemma else "ROLE DAYS")
 	game.session_panels.other_floor=true
@@ -168,55 +223,29 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	var below: Array=[] # what can wait is folded away under the choices
 	var named: Array=[]
 	if dilemma: lines.append(L.t("This dilemma is a draft. Nobody has reviewed it."))
-	if not day.done:
-		game.session_panels.report_header.text=L.f("%s · decision %d of %d",[RoleDay.text(role.title,spanish),picks.size()+1,role.moments.size()]).to_upper()
-		if picks.is_empty(): lines.append(RoleDay.text(role.get("play_question",role.question),spanish))
-		lines.append(latest)
-		lines.append(day.prompt)
-		var page_words: String=latest+day.prompt+"".join(day.options)
-		named=role.get("cast",{}).keys().filter(func(person): return page_words.contains(person))
-		if not dilemma: below.append(L.t("Your goals for the day")+"\n"+bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))))
-		below.append("  |  ".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))])))
-		below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
-		below.append(told.call("Earlier",day.log.slice(0,before)))
-		for index in day.options.size():
-			var choice: int=index
-			game.report_link(day.options[index],func():
-				show_day(game,id,picks+[choice],back,home,job)
-				if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{})))
-	elif not job.is_empty():
-		job.done.call(picks,day)
-		lines.append(L.f("Goals met: %d of %d.",[day.goals.filter(func(goal): return goal.met).size(),day.goals.size()]))
-	elif not dilemma:
-		var met: int=day.goals.filter(func(goal): return goal.met).size()
-		var settings: ConfigFile=game.shell.settings
-		var best: int=maxi(met,int(settings.get_value(SECTION,id,0)))
-		settings.set_value(SECTION,id,best)
-		game.shell.store_settings()
-		lines.append(L.f("Goals met: %d of %d. Your best: %d.",[met,day.goals.size(),best]))
-	if day.done:
-		game.session_panels.report_header.text=RoleDay.text(role.title,spanish).to_upper()
-		lines.append(day.debrief) # the explanation is the lesson, so it comes before the list of what was picked (T-074)
-		if not dilemma: lines.append("\n".join(day.goals.map(func(goal): return L.f("Met: %s" if goal.met else "Not met: %s",[goal.text]))))
-		var course: Array=["" if day.marks[0]==0 else "\n".join(day.log.slice(0,day.marks[0]).map(func(line): return "• "+L.dynamic(line,true)))] # each choice with what followed it: cause beside effect
-		for index in picks.size():
-			var news: Array=day.log.slice(day.marks[index],day.marks[index+1] if index+1<picks.size() else day.log.size())
-			course.append("\n".join([str(index+1)+". "+RoleDay.text(role.moments[index].options[picks[index]].text,spanish)]+news.map(func(line): return "   → "+L.dynamic(line,true))))
-		lines.append("\n".join([L.t("Your choices, and what followed")]+course.filter(func(part): return not part.is_empty())))
-		# T-037: the figures can reward a lie, so the page asks before anybody closes it.
-		if dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
-		lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))
-		if job.is_empty(): game.report_link(L.t("Play the day again"),func(): show_day(game,id,[],back,home))
-		if not job.is_empty(): game.report_link(L.t("Your career"),func(): game.inspector_history.up(game,"CAREER",job.back))
-		elif dilemma: game.report_link(L.t(home),back)
-		else: game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): show_list(game)))
+	game.session_panels.report_header.text=L.f("%s · decision %d of %d",[heading(role,version,id),picks.size()+1,role.moments.size()]).to_upper()
+	if version>0 and picks.is_empty(): lines.append(L.f("This is version %d of the day. Some facts differ from the day as it was written.",[version]))
+	if picks.is_empty(): lines.append(RoleDay.text(role.get("play_question",role.question),spanish))
+	lines.append(latest)
+	lines.append(day.prompt)
+	var page_words: String=latest+day.prompt+"".join(day.options)
+	named=role.get("cast",{}).keys().filter(func(person): return page_words.contains(person))
+	if not dilemma and goals_known(id): below.append(L.t("Your goals for the day")+"\n"+bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))))
+	below.append("  |  ".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))])))
+	below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
+	below.append(told.call("Earlier",day.log.slice(0,before)))
+	for index in day.options.size():
+		var choice: int=index
+		game.report_link(day.options[index],func():
+			show_day(game,id,picks+[choice],back,home,job,version)
+			if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{}),version))
 	var page=func(parts: Array) -> String: return "\n\n".join(parts.filter(func(part): return not part.is_empty()))
 	game.report_text.text=page.call(lines)
-	game.inspector_history.guard("" if day.done or picks.is_empty() else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022
+	game.inspector_history.guard("" if picks.is_empty() else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)
 	if not page.call(below).is_empty(): fold(under,game,page.call(below),L.t("Figures and what happened earlier" if dilemma else "Goals, figures and what happened earlier"))
-	if not dilemma: game.session_panels.note(under,L.t("No person who does this job has checked this day."))
+	if not dilemma: game.session_panels.note(under,foot(id))
 	under.show()
 	game.report_text.set_meta("story",true) # read before choosing, so a small window never folds it away
 	game.report_scroll.set_deferred("scroll_vertical",0)
