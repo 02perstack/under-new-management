@@ -5,6 +5,7 @@ import os
 import tempfile
 import zipfile
 from .core import ROOT, digest, execute, now, source_digest, write_json
+from .release import pck_files
 
 
 def files(directory):
@@ -74,6 +75,16 @@ def packaged_session(archive,evidence,run=execute):
     return gates
 
 
+def pack_differences(windows,web):
+    """Files that are not the same in both packs. Only the browser pack may lack something: the realistic floor pictures, for its download size."""
+    windows,web=pck_files(windows),pck_files(web)
+    pictures={Path(name).name.removesuffix('.import') for name in windows if name.startswith('Art/Real/')}
+    left_out={name for name in windows.keys()-web.keys() if name.startswith('Art/Real/')
+              or name.startswith('.godot/imported/') and name.split('/')[-1].rsplit('-',1)[0] in pictures}
+    if left_out: left_out.add('.godot/uid_cache.bin')  # Godot's list of the files in the pack, so it differs with them
+    return sorted(name for name in (windows.keys()|web.keys())-left_out if windows.get(name)!=web.get(name))
+
+
 def inspect_build(windows,web,evidence,root=ROOT,build_source_sha256=None):
     windows,web,evidence=Path(windows).resolve(),Path(web).resolve(),Path(evidence).resolve()
     evidence.mkdir(parents=True,exist_ok=True)
@@ -86,8 +97,8 @@ def inspect_build(windows,web,evidence,root=ROOT,build_source_sha256=None):
     report['gates'].append(dict(name='required-assets',passed=not missing,missing=missing))
     if missing:
         report['passed']=False; write_json(evidence/'report.json',report); return report
-    parity=digest((windows/'UnderNewManagement.pck').read_bytes())==digest((web/'index.pck').read_bytes())
-    report['gates'].append(dict(name='resource-pack-parity',passed=parity))
+    differences=pack_differences((windows/'UnderNewManagement.pck').read_bytes(),(web/'index.pck').read_bytes())
+    report['gates'].append(dict(name='resource-pack-parity',passed=not differences,differences=differences[:20]))
     report['windows_files'],report['web_files']=files(windows),files(web)
     report['packages']=[package_directory(windows,evidence/'Windows.zip'),package_directory(web,evidence/'Web.zip')]
     env=os.environ.copy()
@@ -115,6 +126,8 @@ def main():
     parser.add_argument('--build-source-sha256')
     args=parser.parse_args()
     result=inspect_build(args.windows,args.web,args.evidence,build_source_sha256=args.build_source_sha256)
+    for gate in result['gates']:
+        if not gate['passed']: print('FAILED GATE', gate)
     print('Artifact integrity/startup:', 'PASS' if result['passed'] else 'FAIL')
     return int(not result['passed'])
 

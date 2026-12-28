@@ -86,6 +86,7 @@ func set_on(setting: bool) -> void:
 
 func show_floor(shown_now: bool) -> void:
 	on=shown_now
+	main.floor_camera.show_flat(not on)
 	if not on: leave_eyes()
 	if on and view==null: build()
 	visible=on

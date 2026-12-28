@@ -4,6 +4,7 @@ const Batched=preload("res://game/render/batched.gd")
 const L=preload("res://game/ui/localization.gd")
 const Shipping=preload("res://game/sim/shipping.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
+const RealArt=preload("res://game/render/real_art.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const APPROACH_MINUTES=3
 const EXIT_MINUTES=5
@@ -52,7 +53,9 @@ static func draw_at(canvas: CanvasItem, point: Vector2, zoom: float, font: Font,
 	var heading: Vector2=Vector2(31,15.5)
 	if canvas.has_method("iso"): heading=canvas.iso(Vector2(1,0))-canvas.iso(Vector2.ZERO)
 	var loaded: bool=pose.get("inbound",false) or int(pose.get("loads",0))>0
-	if FloorArt.draw_vehicle(canvas,"p06",point,heading,zoom,loaded):
+	# shortcut: the van has pictures for two of the four ways, so on a turned floor it backs in; render two more if that looks wrong
+	var along:=Vector2i(2,1) if heading.x*heading.y>0.0 else Vector2i(1,2)
+	if RealArt.machine(canvas,"van0",0,point-Vector2(0,15.5)*zoom,along,Vector2i(2,1),zoom) or FloorArt.draw_vehicle(canvas,"p06",point,heading,zoom,loaded):
 		var count: String=" · %d" % pose.loads if pose.get("loads",0)>0 else ""
 		label(canvas,font,point+Vector2(0,-62)*zoom,pose.label+count,12)
 		return

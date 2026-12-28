@@ -12,6 +12,7 @@
     "campaign_end_to_end_turnaround_tests.gd": "#1177: one origin of the campaign matrix with the per-minute state check; run without competing game suites."
   },
   "suite_timeouts": {
+    "godot-import": 300,
     "finance_surface_tests.gd": 240,
     "phone_screen_tests.gd": 240,
     "spanish_screens_tests.gd": 240,
@@ -323,6 +324,7 @@
     "quote_actual_tests.gd",
     "rca_evidence_tests.gd",
     "rcm_modules_tests.gd",
+    "real_floor_tests.gd",
     "recall_customers_tests.gd",
     "receiving_tests.gd",
     "reference_catalogue_tests.gd",
@@ -1510,6 +1512,10 @@
     },
     "recall_customers_tests.gd": {
       "pattern": "PASS: recall customers \\d+ checks",
+      "count": 1
+    },
+    "real_floor_tests.gd": {
+      "pattern": "PASS: real floor \\d+ checks",
       "count": 1
     },
     "receiving_tests.gd": {
