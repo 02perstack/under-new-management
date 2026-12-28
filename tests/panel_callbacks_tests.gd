@@ -12,6 +12,7 @@ const PipelinePage=preload("res://game/ui/pipeline_page.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
 const RoomWorksUi=preload("res://game/ui/room_works_ui.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
 
 var status: String=""
 var refreshed: int=0
@@ -20,10 +21,48 @@ func run() -> void:
 	shift_plan()
 	await regional_transfer()
 	material_routes()
+	projects()
 	await debrief()
 	await small_windows()
 	if failures.is_empty(): print("PASS: panel callbacks %d checks: ACC-2148 " % checks)
 	quit(0 if failures.is_empty() else 1)
+
+## The report's text, links and open call, without a game behind them.
+class Report extends RefCounted:
+	var box:=Node.new()
+	var buttons: Dictionary={}
+	var text: String=""
+	var opened: int=0
+	func clear_report_links() -> void:
+		buttons.clear()
+		for child in box.get_children():
+			box.remove_child(child)
+			child.free()
+	func report_link(label: String, action: Callable) -> void: buttons[label]=action
+	func report_navigation_link(label: String, _reopen: Callable, action: Callable) -> void: buttons[label]=action
+	func links() -> Node: return box
+	func say_report(words: String) -> void: text=words
+	func open_detail_report() -> void: opened+=1
+
+func projects() -> void:
+	var current: Array=[Model.new()]
+	var report:=Report.new()
+	ProjectPanel.show(report,func(): return current[0])
+	check(report.opened==1 and report.text.contains("No projects yet"),"The projects screen reads the model it is given.")
+	report.buttons["Start PDCA project"].call()
+	check(current[0].s.projects.size()==1 and report.buttons.keys().any(func(label): return label.begins_with("Open 1")),"A project starts on the model and is listed.")
+	report.buttons[report.buttons.keys().filter(func(label): return label.begins_with("Open 1"))[0]].call()
+	report.box.get_node("change").text="A stop on the saw"
+	report.buttons["Record plan"].call()
+	check(report.text.begins_with("Fill in: ") and current[0].s.projects[0].steps.is_empty(),"An unfinished step is refused with its reason.")
+	for entry in [["base_d","8"],["base_n","100"],["scope_n","50"],["predicted_rate","0.02"]]: report.box.get_node(entry[0]).text=entry[1]
+	report.buttons["Record plan"].call()
+	check(current[0].s.projects[0].steps.size()==1,"The finished step is on the model: "+report.text)
+	current[0]=Model.new()
+	ProjectPanel.show(report,func(): return current[0])
+	check(report.text.contains("No projects yet"),"After a load the screen reads the new model.")
+	report.clear_report_links()
+	report.box.free()
 
 func shift_plan() -> void:
 	var model=Model.new()

@@ -79,6 +79,11 @@ func report_link(label: String, action: Callable) -> Button:
 	return link
 
 
+## What a page needs besides the model, so it can be shown without the main scene (#80).
+func links() -> Node: return main.report_links
+func say_report(text: String) -> void: main.report_text.text=text
+
+
 func report_navigation_link(label: String, reopen: Callable, action: Callable) -> void:
 	var link=Button.new()
 	link.text=L.show(label)
@@ -1770,7 +1775,7 @@ func show_report() -> void:
 		if focus.status=="Delivered": caption=L.t("Late")+"  +"+L.duration(int(focus.finished-focus.due))
 		report_navigation_link("#%02d   "%(id+1)+L.job(focus.name)+"   /   "+caption,show_report,func(): inspect_order(id))
 		main.report_links.get_child(-1).theme_type_variation="AccentButton"
-	report_navigation_link("Improvement projects",show_report,func(): ProjectPanel.show(self,main))
+	report_navigation_link("Improvement projects",show_report,func(): ProjectPanel.show(self,func(): return main.model))
 	if main.ghost!=null and main.ghost.s.minute==main.model.s.minute:
 		report_navigation_link("Debrief board",show_report,func(): main.debrief_board.open())
 		report_navigation_link("Compare material routes",show_report,func(): main.layout_routes.open())

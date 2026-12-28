@@ -80,7 +80,7 @@ func run() -> void:
 	press("Add evidence")
 	check(floor_model.s.projects.size()==1 and floor_model.s.projects[0].evidence.size()==1 and floor_model.s.projects[0].evidence[0].ref.contains(fault.text.left(30)),"the picked event is in the A3")
 	check(links().all(func(button): return not button.text.begins_with("Add evidence")),"the same event is not offered twice")
-	ProjectPanel.show_project(game.report_dialogs,game,0)
+	ProjectPanel.show_project(game.report_dialogs,func(): return game.model,0)
 	var inputs: Array=game.report_links.get_children().filter(func(node): return node is LineEdit and not node.is_queued_for_deletion() and node.text.contains(fault.text.left(30)))
 	check(inputs.size()==1,"the A3 current-condition page lists the event as evidence")
 	press("Open the pinned events")

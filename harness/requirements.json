@@ -17285,7 +17285,8 @@
     "sources": [
       "game/ui/shift_plan_ui.gd",
       "game/ui/regional_network_ui.gd",
-      "game/ui/scorm.gd"
+      "game/ui/scorm.gd",
+      "game/ui/project_panel.gd"
     ],
     "tests": [
       "tests/panel_callbacks_tests.gd",
