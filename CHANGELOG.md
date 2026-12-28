@@ -7,7 +7,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
 - The printed shift debrief and the printed completion record are in Spanish when the game is, and about 45 messages that were still in English, or half in Spanish, are translated. No native speaker has read them yet.
-- A realistic floor on Windows: machines, crew, vehicles, rooms and walls as detailed pictures that follow the work, the wear and the upkeep. Choose it in Settings, Window and performance, Floor pictures. It is off until you do, and the browser version does not have it.
+- A realistic floor on Windows: machines, crew, vehicles, rooms and walls as detailed pictures that follow the work, the wear and the upkeep. Choose it in Settings, Window and performance, Floor pictures. New players see it first; if you have played before, you keep the floor you had. In the browser it is a download of its own, about 90 MB, that starts when you choose it.
 - The window for belts and handoffs fits a small screen, and a recorded improvement project names its values as the form does.
 - About 700 more texts are in Spanish: the case list, improvement projects, messages of the factory, and the designer of your own factory. No native speaker has read them yet.
 - More of the Spanish game is in Spanish: machine, material, area and operation names inside longer lines, in the work orders, the site designer, the traffic study and the warehouse.

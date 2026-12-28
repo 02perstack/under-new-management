@@ -24,9 +24,9 @@ static func texture(id: String) -> Texture2D:
 	if id.begins_with("m"): _seen[id]=_frame
 	return _textures[id]
 
-## False in a build that leaves the pictures out, as the browser version does because of its download size.
+## False in the browser version until its player has fetched the pictures (real_download.gd).
 static func available() -> bool:
-	return FileAccess.file_exists(LIST)
+	return ResourceLoader.exists(FOLDER+"/ground_concrete.webp")
 
 ## Only the live floor and its still layer are realistic. The site designer and the saves' small pictures share the drawing of
 ## machines and racks, but keep their drawn style.

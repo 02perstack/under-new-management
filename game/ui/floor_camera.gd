@@ -120,6 +120,17 @@ func toggle_grid_contrast() -> void:
 	save_view_settings()
 
 
+## The floor a new player sees first, and the one "Restore display defaults" gives back: the realistic one where its pictures are.
+static func standard_look() -> int:
+	return 2 if RealArt.available() else 0
+
+
+## The floor of the saved view settings. Somebody who played before the realistic floor came may have no such file, and keeps the 3D floor.
+static func saved_look(settings: ConfigFile) -> int:
+	if settings.get_value("view","floor_3d",true)==true: return 0
+	return 2 if settings.get_value("view","real_floor",false)==true and RealArt.available() else 1
+
+
 ## The floor's look: 0 the 3D floor, 1 the drawn pictures, 2 the realistic ones (real_art.gd).
 func floor_look() -> int:
 	return 0 if main.floor_3d.wanted else 2 if realistic else 1

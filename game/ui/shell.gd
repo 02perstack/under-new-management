@@ -324,6 +324,7 @@ func open_start() -> void:
 	if not returning:
 		settings.set_value("player","seen_landing",true)
 		save_settings()
+		game.floor_camera.set_floor_look(game.floor_camera.standard_look())
 		open_landing()
 	else: open_title()
 
@@ -1538,7 +1539,13 @@ func open_display_settings() -> void:
 		add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
 			enter_session() # G-218: closing one page only opens the page before it, and photo mode waits for the floor
 			game.floor_camera.enter_photo_mode())
-	add_choice("Floor pictures",["3D","Drawn","Realistic"] if game.floor_camera.RealArt.available() else ["3D","Drawn"],game.floor_camera.floor_look(),func(index: int):
+	var looks: Array=["3D","Drawn"]
+	if game.floor_camera.RealArt.available(): looks.append("Realistic")
+	elif game.RealDownload.offered(): looks.append("Realistic (about 90 MB to download)")
+	add_choice("Floor pictures",looks,game.floor_camera.floor_look(),func(index: int):
+		if index==2 and not game.floor_camera.RealArt.available():
+			fetch_real_floor()
+			return
 		game.floor_camera.set_floor_look(index)
 		open_display_settings()) # without the 3D models the choice falls back
 	add_settings_section("Readability and motion")
@@ -1554,8 +1561,8 @@ func open_display_settings() -> void:
 			if settings.has_section_key(row[0],row[1]): settings.erase_section_key(row[0],row[1])
 		if game.reduced_motion: game.toggle_motion()
 		if game.strong_grid: game.toggle_grid_contrast()
-		game.floor_camera.set_floor_look(1) # forgets the realistic pictures
-		game.floor_camera.set_floor_look(0)
+		game.floor_camera.set_floor_look(1) # forgets an earlier choice of the realistic pictures
+		game.floor_camera.set_floor_look(game.floor_camera.standard_look())
 		store_settings()
 		apply_window_size()
 		open_display_settings()
@@ -1575,6 +1582,23 @@ func hud_text_extra() -> int:
 	return 2*maxi(floor_text_step(),MENU_TEXT_SIZES.find(menu_text_size()))
 
 ## G-216: a setting with its choices in a list, so all of them can be seen before one is picked.
+## The browser version fetches the realistic pictures when they are first chosen. Play can go on meanwhile.
+func fetch_real_floor() -> void:
+	if has_node("RealDownload"): return
+	var download=game.RealDownload.new()
+	download.name="RealDownload"
+	add_child(download)
+	download.progress.connect(func(done: int):
+		if visible and screen=="display": message.text=L.f("Downloading the realistic pictures: %s of about 90 MB. You can go on playing.",str(done/1000000)))
+	download.finished.connect(func(ok: bool):
+		if ok: game.floor_camera.set_floor_look(2)
+		var said:=L.t("The realistic pictures are ready, and the floor shows them now." if ok else "The realistic pictures could not be downloaded. Check the connection and choose them again.")
+		game.set_status(said)
+		if visible and screen=="display": open_display_settings()
+		message.text=said)
+	download.begin()
+
+
 func add_choice(label: String, options: Array, selected: int, chosen: Callable) -> OptionButton:
 	var row:=HBoxContainer.new()
 	var caption:=Label.new()

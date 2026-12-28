@@ -6,7 +6,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from harness import perf_release, release
+from harness import perf_release, real_pack, release
 from harness.artifacts import pack_differences
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,11 +51,27 @@ class PackageContentTests(unittest.TestCase):
         for line in filters:
             for pattern in ('docs/*', 'fixtures/*', 'harness/*'): self.assertIn(pattern, line)
 
-    def test_the_realistic_floor_is_whole_in_the_package_and_left_out_of_the_browser_version(self):
+    def test_the_realistic_floor_is_whole_in_the_package_and_a_download_of_its_own_in_the_browser_version(self):
         windows, web = (ROOT / 'export_presets.cfg').read_text(encoding='utf-8').split('[preset.1]')
         self.assertIn('Art/Real/*.json', re.search(r'^include_filter="(.*)"', windows, re.M)[1])
         self.assertNotIn('Art/Real', re.search(r'^exclude_filter="(.*)"', windows, re.M)[1])
-        self.assertIn('Art/Real/*', re.search(r'^exclude_filter="(.*)"', web, re.M)[1].split(', '))
+        self.assertIn('Art/Real/*.webp', re.search(r'^exclude_filter="(.*)"', web, re.M)[1].split(', '))
+        self.assertIn('Art/Real/*.json', re.search(r'^include_filter="(.*)"', web, re.M)[1])  # names the download
+        for name in ('.github/workflows/pages.yml', '.github/workflows/preview.yml', 'harness/release.py'):
+            self.assertIn('real_pack', (ROOT / name).read_text(encoding='utf-8'), name)
+
+    def test_the_browser_download_holds_every_picture_where_the_game_looks_for_it(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp) / 'game', Path(temp) / 'site'
+            (root / 'Art/Real').mkdir(parents=True); (root / '.godot/imported').mkdir(parents=True); site.mkdir()
+            (root / 'Art/Real/pictures.json').write_bytes(b'{}')
+            (root / 'Art/Real/a.webp.import').write_text('[remap]\npath="res://.godot/imported/a.ctex"\n', encoding='utf-8')
+            with self.assertRaises(FileNotFoundError): real_pack.pack(site, root)  # a project that was not imported
+            (root / '.godot/imported/a.ctex').write_bytes(b'picture')
+            packed = real_pack.pack(site, root)
+            self.assertEqual('real-floor-99914b932bd3.zip', packed.name)  # md5 of the picture list, as real_download.gd names it
+            with zipfile.ZipFile(packed) as z:
+                self.assertEqual(['Art/Real/a.webp.import', '.godot/imported/a.ctex'], z.namelist())
 
     def test_both_packs_hold_the_same_game_and_only_the_realistic_pictures_may_be_missing_in_the_browser(self):
         same = [('game/main.gdc', b'a' * 16), ('.godot/imported/crew.webp-0a.ctex', b'b' * 16)]
