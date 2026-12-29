@@ -1,5 +1,6 @@
 extends "res://tests/test_case.gd"
-## Epic #1493 in a role day: an answer in the learner's own words before the answers of the game are shown (#1549).
+## Epic #1493 in a role day: an answer in the learner's own words before the answers of the game are shown (#1549), and two answers
+## joined into one at the cost of both (#1552).
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Days=preload("res://game/ui/role_day_ui.gd")
@@ -9,6 +10,8 @@ const Record=preload("res://game/sim/learner_record.gd")
 const L=preload("res://game/ui/localization.gd")
 const DAY="supply_chain_manager"
 const WORDS="Borrow eight sheets from the shop next door."
+const JOINED="plant_manager"
+const REASON="They tell me what is wrong while the metal is on its way."
 
 var game
 
@@ -68,6 +71,74 @@ func without_writing() -> void:
 	press(L.t("Go on without writing"))
 	check(has(option(DAY,at,0)) and not text().contains(L.t("Your answer")) and not has(L.t("Copy my answer, to share it")) and Journal.notes().size()==notes,"#1549: writing is not a duty, and the last visit's words are gone")
 
+func toggle(index: int, on: bool=true) -> Button:
+	var found: Button=links().filter(func(node): return node.toggle_mode and node.text.begins_with(option(JOINED,0,index)))[0]
+	found.button_pressed=on
+	return found
+
+func verdict() -> String:
+	return game.report_links.find_child("Verdict*",true,false).text
+
+func join_two(spanish: bool) -> void:
+	var moment: Dictionary=RoleDay.roles()[JOINED].moments[0]
+	Days.show_day(game,JOINED,[])
+	check(has(option(JOINED,0,2)) and not has(option(JOINED,0,3)) and not has(option(JOINED,0,4)),"#1552: the joined answers are not listed beside the others")
+	press(L.t("Join two of these answers…"))
+	check(toggle(0,false).text.contains(L.money(640)) and toggle(0,false).text.contains(L.t("can be joined")) and toggle(1,false).text.contains(L.f("%d minutes",[16])),"#1552: each answer shows its own cost and whether it can be joined")
+	var both: Button=links().filter(func(node): return node.text==L.t("Do both"))[0]
+	check(both.disabled,"#1552: nothing is joined yet")
+	toggle(0)
+	toggle(1)
+	check(both.disabled and verdict().contains(RoleDay.text(moment.apart[0].why,spanish)) and verdict().contains("760 $" if spanish else "$760"),"#1552: a pair that cannot work is explained: "+verdict())
+	toggle(2)
+	check(not toggle(0,false).button_pressed and not both.disabled and verdict().contains(L.money(120)+" + "+L.f("%d minutes",[26])),"#1552: the third choice lets the first go; the cost and time of both are added up: "+verdict())
+	toggle(1,false)
+	toggle(0)
+	check(verdict().contains(L.money(640)+" + "+L.f("%d minutes",[10])),"#1552: the sum follows the pair: "+verdict())
+	field("Defend").text=REASON
+	both.pressed.emit()
+	check(Own.visit.id==JOINED and text().contains(RoleDay.play(JOINED,[3],spanish).prompt) and text().contains("60 $" if spanish else "$60"),"#1552: the day goes on with both, and both are paid: "+text())
+	check(Journal.notes("role_day/"+JOINED)[0].text==REASON,"#1552: why the two belong together is kept in the private journal")
+	Days.show_day(game,JOINED,[])
+	press(L.t("Join two of these answers…"))
+	press(L.t("Back to the answers"))
+	check(has(option(JOINED,0,0)),"#1552: the way back leads to the answers")
+
+func price_on_floor(option_index: int) -> Array:
+	var model=RoleDay.Model.new()
+	var role: Dictionary=RoleDay.entry_for(JOINED)
+	RoleDay._setup(model,role.play.setup)
+	while int(model.s.minute)<int(role.moments[0].at): model.tick()
+	var limit: int=RoleDay.Delegation.remaining(model,"gm")
+	var last: int=0 # the minute after which the last part has begun
+	for d in role.moments[0].options[option_index]["do"]:
+		last=maxi(last,int(d.get("in",0)))
+	for minute in last+1:
+		for d in role.moments[0].options[option_index]["do"]: if int(d.get("in",0))==minute: check(RoleDay._apply(model,d).ok,"#1552: the floor accepts part %s of answer %d" % [d["do"],option_index])
+		model.tick()
+	return [limit-RoleDay.Delegation.remaining(model,"gm"),last]
+
+## What the page adds up is what the floor takes: the parts were bought on a real floor.
+func paid_in_full() -> void:
+	var moment: Dictionary=RoleDay.roles()[JOINED].moments[0]
+	for index in moment.options.size():
+		var each: Dictionary=moment.options[index]
+		var parts: Array=each.join.map(func(part): return int(part)) if each.has("join") else [index]
+		var price: Dictionary=Own.joined(moment,parts).price if parts.size()==2 else each.price
+		var paid: Array=price_on_floor(index)
+		check(paid[0]==int(price.dollars),"#1552: answer %d costs what the page says: %s" % [index,paid])
+		if 2 in parts: check(paid[1]==10,"#1552: whoever listens first starts the repair ten minutes later, joined or not")
+
+func join_rules() -> void:
+	check(RoleDay.problems(JOINED,RoleDay.entry_for(JOINED)).is_empty(),"#1552: the day keeps the rules for joined answers: %s" % [RoleDay.problems(JOINED,RoleDay.entry_for(JOINED))])
+	var broken=func(change: Callable) -> String:
+		var role: Dictionary=RoleDay.entry_for(JOINED)
+		change.call(role.moments[0])
+		return "\n".join(RoleDay.problems(JOINED,role))
+	check(broken.call(func(moment): moment.erase("apart")).contains("neither joined nor explained"),"#1552: a pair without a reason is a fault")
+	check(broken.call(func(moment): moment.options[0].erase("price")).contains("without a price"),"#1552: an answer without a price is a fault")
+	check(broken.call(func(moment): moment.options[3]["do"].pop_back()).contains("leaves out a part"),"#1552: a joined answer that skips a part is a fault")
+
 ## The page of a small and of a large window: the line and its buttons are reached with the Tab key alone.
 func by_keyboard() -> void:
 	for size in [Vector2i(960,600),Vector2i(1440,900),Vector2i(1920,1080)]:
@@ -90,6 +161,23 @@ func by_keyboard() -> void:
 		check(reached.any(func(control): return control is Button and control.text==L.t("Compare my answer")),"#1549: Tab goes on to the button at %s" % size)
 		check(game.report_back.is_visible_in_tree() and game.report_back.text==L.t("All role days"),"#1549: the way out stays at %s" % size)
 
+func join_by_keyboard() -> void:
+	for size in [Vector2i(960,600),Vector2i(1440,900),Vector2i(1920,1080)]:
+		root.size=size
+		Days.show_day(game,JOINED,[])
+		press(L.t("Join two of these answers…"))
+		for i in 4: await process_frame
+		toggle(0,false).grab_focus()
+		for code in [KEY_SPACE,KEY_TAB,KEY_TAB,KEY_SPACE]:
+			for down in [true,false]:
+				var key:=InputEventKey.new()
+				key.keycode=code
+				key.pressed=down
+				root.push_input(key)
+				await process_frame
+		check(verdict().contains(L.money(640)+" + "+L.f("%d minutes",[10])),"#1552: two answers are chosen with the keys alone at %s: %s" % [size,verdict()])
+		check(game.report_back.is_visible_in_tree(),"#1552: the way out stays at %s" % size)
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -105,6 +193,10 @@ func run() -> void:
 		own_answer(locale=="es")
 		without_writing()
 		await by_keyboard()
+		join_two(locale=="es")
+		await join_by_keyboard()
+	paid_in_full()
+	join_rules()
 	game.queue_free()
 	await process_frame
 	print(("PASS: role day own %d checks" % checks) if failures.is_empty() else ("FAIL: %d of %d role day own checks" % [failures.size(),checks]))

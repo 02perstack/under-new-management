@@ -1,6 +1,7 @@
 extends RefCounted
 ## Epic #1493: what a learner does before picking an answer of a role day. For a decision named in `play_own` the answers wait until the
-## learner wrote their own or went past the line (#1549). The words go into the private journal and are never marked.
+## learner wrote their own or went past the line (#1549). The words go into the private journal and are never marked. Where the day allows
+## it, two answers can be joined into one, at the cost of both (#1552).
 
 const L=preload("res://game/ui/localization.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
@@ -67,3 +68,63 @@ static func offer_copy(game, moment: int) -> void:
 			return
 		DisplayServer.clipboard_set(said(moment))
 		game.set_status(L.t("Copied. Paste it where you want to share it.")))
+
+## #1552: the link to the page where two answers of this decision become one. An option with `join` is such a pair; it is played like any other.
+static func offer_join(game, id: String, moment: Dictionary, prompt: String, choose: Callable, show: Callable) -> void:
+	if moment.options.any(func(option): return option.has("join")): game.report_link(L.t("Join two of these answers…"),func(): join_page(game,id,moment,prompt,choose,show))
+
+static func price_text(price: Dictionary) -> String:
+	var parts: Array=[]
+	if int(price.dollars)>0: parts.append(L.money(int(price.dollars)))
+	if int(price.minutes)>0: parts.append(L.f("%d minutes",[int(price.minutes)]))
+	return L.t("nothing extra") if parts.is_empty() else " + ".join(parts)
+
+## What becomes of these two answers: {"index", "price"} of the joined one, or {"why"} they cannot go together.
+static func joined(moment: Dictionary, pair: Array) -> Dictionary:
+	var parts: Array=[pair.min(),pair.max()]
+	for index in moment.options.size():
+		if moment.options[index].get("join",[]).map(func(part): return int(part))!=parts: continue
+		var prices: Array=parts.map(func(part): return moment.options[part].price)
+		return {"index":index,"price":{"dollars":int(prices[0].dollars)+int(prices[1].dollars),"minutes":int(prices[0].minutes)+int(prices[1].minutes)}}
+	for pairing in moment.apart: if pairing.options.map(func(part): return int(part))==parts: return {"why":RoleDay.text(pairing.why,L.spanish())}
+	return {}
+
+static func join_page(game, id: String, moment: Dictionary, prompt: String, choose: Callable, show: Callable) -> void:
+	var header: String=game.session_panels.report_header.text
+	var plain: Array=range(moment.options.size()).filter(func(index): return not moment.options[index].has("join"))
+	game.clear_report_links()
+	game.session_panels.set_report_style("ROLE DAYS")
+	game.session_panels.other_floor=true
+	game.session_panels.directory=true
+	game.session_panels.report_header.text=header
+	game.report_text.text=prompt+"\n\n"+L.t("Choose two answers. You get what is useful in both, and you pay for both.")
+	game.report_text.set_meta("story",true)
+	game.session_panels.story.hide()
+	var chosen: Array=[]
+	var found: Array=[{}]
+	var toggles: Dictionary={}
+	for index in plain:
+		var mark: String=L.t("can be joined") if moment.options.any(func(option): return index in option.get("join",[]).map(func(part): return int(part))) else L.t("stands alone")
+		var toggle: Button=game.report_link(RoleDay.text(moment.options[index].text,L.spanish())+"\n"+L.f("Costs %s",[price_text(moment.options[index].price)])+" · "+mark,func(): pass)
+		toggle.toggle_mode=true
+		toggles[index]=toggle
+	var verdict: Label=game.session_panels.note(game.report_links,L.t("Two answers are needed."))
+	verdict.name="Verdict"
+	var why: LineEdit=ProjectPanel.add_input(game.report_links,"Defend",L.t("Why do these two belong together? One sentence for your private practice journal, if you like."))
+	why.max_length=Journal.LIMIT
+	var go: Button=game.report_link(L.t("Do both"),func():
+		if not why.text.strip_edges().is_empty(): Journal.add("role_day/"+id,why.text.strip_edges())
+		choose.call(found[0].index))
+	go.disabled=true
+	for index in plain:
+		toggles[index].toggled.connect(func(on: bool):
+			chosen.erase(index)
+			if on: chosen.append(index)
+			if chosen.size()>2: toggles[chosen[0]].button_pressed=false # the third choice lets the first one go
+			if chosen.size()>2: return
+			found[0]=joined(moment,chosen) if chosen.size()==2 else {}
+			go.disabled=not found[0].has("index")
+			verdict.text=L.t("Two answers are needed.") if found[0].is_empty() else L.f("These two cannot go together. %s",[found[0].why]) if found[0].has("why") else L.f("Together they cost %s: %s and %s.",[price_text(found[0].price)]+chosen.map(func(part): return price_text(moment.options[part].price))))
+	game.report_link(L.t("Back to the answers"),func(): again(show))
+	game.report_scroll.set_deferred("scroll_vertical",0)
+	game.open_detail_report()

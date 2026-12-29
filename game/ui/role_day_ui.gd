@@ -239,13 +239,16 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	below.append("  |  ".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))])))
 	below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
 	below.append(told.call("Earlier",day.log.slice(0,before)))
+	var choose: Callable=func(choice: int):
+		show_day(game,id,picks+[choice],back,home,job,version)
+		if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{}),version)
 	if waits: Own.ask(game,id,role,picks.size(),show_again)
 	for index in 0 if waits else day.options.size():
 		var choice: int=index
-		game.report_link(day.options[index],func():
-			show_day(game,id,picks+[choice],back,home,job,version)
-			if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{}),version))
-	if not waits: Own.offer_copy(game,picks.size())
+		if not role.moments[picks.size()].options[index].has("join"): game.report_link(day.options[index],func(): choose.call(choice))
+	if not waits:
+		Own.offer_join(game,id,role.moments[picks.size()],day.prompt,choose,show_again)
+		Own.offer_copy(game,picks.size())
 	var page=func(parts: Array) -> String: return "\n\n".join(parts.filter(func(part): return not part.is_empty()))
 	game.report_text.text=page.call(lines)
 	game.inspector_history.guard("" if picks.is_empty() else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022

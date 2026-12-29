@@ -32895,5 +32895,27 @@
  ],
  "dependencies": [],
  "next_action": "People who do this job must replace the example answers with their own."
+},
+{
+ "id": "ACC-6091",
+ "description": "A learner can join two answers of a decision and pays for both (#1552)",
+ "acceptance": "role_day_own_tests.gd: at the first decision of the plant manager the page for joining marks each answer as joinable and shows its cost; it adds up the money and the minutes of the chosen two, and says why the pair over the spending limit cannot work; the day goes on with both. Every answer, joined or not, takes from a real floor what the page says. A pair that is neither joined nor explained, a missing price and a missing part are refused. role_day_pack_tests.gd: a trainer's file cannot join answers. Works with the keys alone at three window sizes, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/ui/role_day_own.gd",
+  "game/sim/role_day.gd",
+  "game/sim/role_day_pack.gd",
+  "Training/roles/role-days.json",
+  "harness/role-day-sets.json",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/role_day_own_tests.gd",
+  "tests/role_day_pack_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who runs a plant should say whether these pairs are the ones that matter."
 }
 ]
