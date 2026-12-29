@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Version | build20-dev, a development preview, commit `COMMIT` |
+| Version | build20-dev, a development preview, commit `938e19b6ab` |
 | Date | 28 December 2026 |
 | Standard | WCAG 2.2, levels A and AA (proposed, see [below](#which-standard-and-why)) |
 | Edition | The Windows game. The browser edition is the same program, drawn on one canvas. |
