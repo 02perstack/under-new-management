@@ -1415,6 +1415,10 @@ func team_results() -> Array:
 		results.append(result)
 	return results
 
+## #1750: the results the trainer imported for the case that is open, at the same minute.
+func teams_of_case() -> Array:
+	return team_results().filter(func(row): return main.model.is_workplace() and row.case==str(main.model.s.workplace.name) and row.horizon==[main.model.shift_start(),int(main.model.s.minute)])
+
 ## "" when stored, else why the file was refused.
 func add_team_result(team: String, text: String) -> String:
 	if team.strip_edges().is_empty(): return "Type a team name."
@@ -1460,6 +1464,7 @@ func show_team_results() -> void:
 		lines.append(L.f("Safety incidents: %d · first-pass quality: %d of %d",[row.safety,row.first_passes,row.first_checks]))
 		lines.append(L.f("Changed from Ghost: %s","; ".join(row.decisions) if not row.decisions.is_empty() else L.t("nothing")))
 	report_link(L.t("Import a team result"),import_team_result)
+	if rows.size()>1: report_link(L.t("Three moments to talk about"),func(): main.debrief_board.open_class(rows,show_team_results))
 	report_link(L.t("Show names only, no ranking") if teams_ranked else L.t("Rank by on-time orders"),func():
 		teams_ranked=not teams_ranked
 		show_team_results())

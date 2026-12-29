@@ -126,6 +126,8 @@ static func start(host, entry: Dictionary) -> String:
 		var error: String=host.start_workplace_case(JSON.stringify(checked.pack.scenario))
 		if not error.is_empty(): return error
 	elif host.shell.is_open(): host.shell.enter_session()
+	host.debrief_board.lines.clear() # what the last group wrote is not for this one
+	host.debrief_board.lines_shown=false
 	var old=host.get_node_or_null(NODE)
 	if old!=null:
 		host.remove_child(old)
@@ -309,7 +311,9 @@ func open_lesson() -> void:
 ## Plan beside Ghost for the group to talk about; a lesson has no shift to compare.
 func show_board() -> void:
 	game.running=false
-	if not pack.has("scenario"): return
+	if not pack.has("scenario"): # a lesson: everybody writes one line
+		game.debrief_board.open_class([],game.debrief_board.hide,"lines")
+		return
 	if game.ghost==null: game.set_status(Insights.comparison(game.model,null)) # the group has removed it: say why no board opens
 	else: game.debrief_board.open()
 

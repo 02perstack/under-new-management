@@ -32935,5 +32935,45 @@
  ],
  "dependencies": [],
  "next_action": "A trainer must say whether the cuts and their minutes are right in a real session."
+},
+{
+ "id": "ACC-6163",
+ "description": "A trainer can open the debrief with the most useful moment (#1750)",
+ "acceptance": "The debrief board compares the groups' choices on seven points (first orders, floor, people, buying, limit, queue rule, quality holds), read from the saved shifts and their logs, and suggests the three where they differed most, each with a reason that names the results without claiming a cause. When fewer than three differ it adds points where everybody did the same. One press opens a moment with every group's choice, result and an opening question, and the floor is one press further for the player's own shift. The groups are the imported team results of the same case and minute, or else the shift and its unchanged Ghost.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/sim/debrief_moments.gd",
+  "game/ui/debrief_talk.gd",
+  "game/ui/debrief_board.gd",
+  "game/sim/cohort_view.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/debrief_talk_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer must say whether the suggested moments start a good discussion."
+},
+{
+ "id": "ACC-6164",
+ "description": "A trainer can hear from the quiet people (#1753)",
+ "acceptance": "One line from everybody on the debrief board, also at the end of a timed lesson: five questions to choose from, one field that hides each line when it is added, a count, and then the lines without names in alphabetical order. Pressing a line gives a follow-up question for the whole room that fits a word in it, and pressing again gives another. No line is written to a file, a save, a result or an export, and a new workshop starts empty.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/sim/debrief_moments.gd",
+  "game/ui/debrief_talk.gd",
+  "game/ui/debrief_board.gd",
+  "game/ui/workshop_session_ui.gd",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/debrief_talk_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer must try the questions with a group."
 }
 ]

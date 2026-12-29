@@ -9,9 +9,11 @@ const Flow=preload("res://game/sim/flow_metrics.gd")
 const Record=preload("res://game/sim/learner_record.gd")
 const Report=preload("res://game/sim/experiment_report.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
+const Talk=preload("res://game/ui/debrief_talk.gd")
 ## Limit: the page lists this many orders, late and open ones first, so it stays one page.
 const PAGE_ORDERS=18
 
+signal turned # another page of the talk: its controls are new
 var plan_of: Callable
 var ghost_of: Callable
 var cover: Callable # closes the report and pauses, before the board opens
@@ -25,6 +27,19 @@ var fullscreen: bool=false
 var top: float=96.0 # just under the floor's top strip
 var full_button: Button
 var data: Dictionary={}
+## Epic #1522: the talk above the comparison (debrief_talk.gd).
+var talk: VBoxContainer
+var content: VBoxContainer
+var teams_of: Callable # the imported results of the case that is open
+var mode: String="" # "", "moment" or "lines"
+var moments: Array=[]
+var picked: int=0
+var own_shift: bool=true
+var class_only: bool=false # opened from the team results or a lesson: no shift of its own to compare
+var lines: Array=[] # {"text","turn"}, never written to a file
+var lines_shown: bool=false
+var prompt: int=0
+var leave: Callable # where Back goes when the board was not opened from the shift report
 
 class Bars extends Control:
 	var values: Array=[]
@@ -71,10 +86,16 @@ func setup(parent: Control, plan: Callable, ghost: Callable, cover_report: Calla
 	grid.columns=4
 	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	# Wrapped cells know their height only once they have a width.
-	grid.minimum_size_changed.connect(func(): if visible: place.call_deferred())
+	content=VBoxContainer.new()
+	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	content.minimum_size_changed.connect(func(): if visible: place.call_deferred())
+	talk=VBoxContainer.new()
+	talk.name="Talk"
+	content.add_child(talk)
+	content.add_child(grid)
 	grid.add_theme_constant_override("h_separation",12)
 	grid.add_theme_constant_override("v_separation",8)
-	scroll.add_child(grid)
+	scroll.add_child(content)
 	var actions=HFlowContainer.new()
 	page.add_child(actions)
 	full_button=Button.new()
@@ -86,7 +107,8 @@ func setup(parent: Control, plan: Callable, ghost: Callable, cover_report: Calla
 	close.text=L.t("Back to the report")
 	close.pressed.connect(func():
 		hide()
-		show_report.call())
+		if leave.is_valid(): leave.call()
+		else: show_report.call())
 	actions.add_child(close)
 	var save=Button.new()
 	save.name="ExportPage"
@@ -104,9 +126,36 @@ func prediction_note() -> String:
 func open() -> void:
 	cover.call()
 	data=Board.gather(plan_of.call(),ghost_of.call(),prediction_note())
+	var teams: Array=teams_of.call() if teams_of.is_valid() else []
+	own_shift=teams.size()<2
+	begin(Talk.own(plan_of.call(),ghost_of.call()) if own_shift else teams,false,Callable())
+
+## Without a shift of its own: the results of a class, or only the lines after a lesson.
+func open_class(teams: Array, back: Callable, at: String="") -> void:
+	cover.call()
+	own_shift=false
+	begin(teams,true,back)
+	if not at.is_empty(): turn_to(at,"LineField")
+
+func begin(teams: Array, only_class: bool, back: Callable) -> void:
+	moments=Talk.Moments.suggest(teams)
+	class_only=only_class
+	leave=back
+	mode=""
 	rebuild()
 	show()
 	place()
+
+## Another page of the talk, with the keyboard on `focus` or on its first control.
+func turn_to(page_name: String, focus: String="") -> void:
+	mode=page_name
+	rebuild()
+	place()
+	scroll.scroll_vertical=0
+	var controls: Array=talk.get_children().filter(func(child): return child.focus_mode==Control.FOCUS_ALL)
+	var wanted: Array=controls.filter(func(child): return child.name==focus)
+	if not controls.is_empty(): (wanted if not wanted.is_empty() else controls)[0].grab_focus()
+	turned.emit()
 
 func place() -> void:
 	var logical: Vector2=get_parent_control().size
@@ -115,7 +164,7 @@ func place() -> void:
 		size=logical
 	else:
 		var width: float=minf(logical.x-48.0,900.0*text_scale())
-		var wanted: float=get_combined_minimum_size().y+grid.get_combined_minimum_size().y+8.0
+		var wanted: float=get_combined_minimum_size().y+content.get_combined_minimum_size().y+8.0
 		position=Vector2((logical.x-width)*0.5,top)
 		size=Vector2(width,minf(logical.y-position.y-24.0,wanted))
 
@@ -125,12 +174,15 @@ func text_scale() -> float:
 	return clampf(1.0/maxf(minf(pixels.x/1440.0,pixels.y/900.0),0.01),1.0,1.5)
 
 func size_buttons() -> void:
-	for button in find_children("*","Button",true,false): button.add_theme_font_size_override("font_size",roundi(base_font*text_scale()))
+	for button in find_children("*","Button",true,false).filter(func(made): return not talk.is_ancestor_of(made)): button.add_theme_font_size_override("font_size",roundi(base_font*text_scale()))
 
 func toggle_fullscreen() -> void:
 	fullscreen=not fullscreen
 	rebuild()
 	place()
+
+func words(caption: bool=false) -> int:
+	return (20 if caption else 26) if fullscreen else roundi((13 if caption else 15)*text_scale())
 
 func cell(text: String, caption: bool=false) -> Label:
 	var label=Label.new()
@@ -138,8 +190,7 @@ func cell(text: String, caption: bool=false) -> Label:
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	label.add_theme_color_override("font_color",UiTheme.INK)
-	var words: int=(26 if fullscreen else 15) if not caption else (20 if fullscreen else 13)
-	label.add_theme_font_size_override("font_size",words if fullscreen else roundi(words*text_scale()))
+	label.add_theme_font_size_override("font_size",words(caption))
 	return label
 
 ## The record's figure in the player's language; the record itself stays as saved.
@@ -149,7 +200,14 @@ func shown(id: String, value: int, text: String) -> String:
 	return text if parts.size()<2 else L.f("%d of %d",[int(parts[0]),int(parts[1])])
 
 func rebuild() -> void:
-	find_child("Title",true,false).text=L.t("CASE DEBRIEF · prediction, outcome and unchanged Ghost")
+	find_child("Title",true,false).text=L.t("CLASS DEBRIEF") if class_only else L.t("CASE DEBRIEF · prediction, outcome and unchanged Ghost")
+	find_child("BoardBack",true,false).text=L.t("Back") if class_only else L.t("Back to the report")
+	find_child("ExportPage",true,false).visible=not class_only
+	Talk.fill(self)
+	grid.visible=mode.is_empty() and not class_only
+	if class_only:
+		size_buttons()
+		return
 	full_button.text=L.t("Exit full screen") if fullscreen else L.t("Show full screen")
 	for child in grid.get_children():
 		grid.remove_child(child)

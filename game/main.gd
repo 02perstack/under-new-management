@@ -744,6 +744,7 @@ func make_ui() -> void:
 		report_panel.hide()
 		running=false,
 		show_report,jump_to_event,set_status)
+	debrief_board.teams_of=report_dialogs.teams_of_case
 	make_inventory_panel()
 
 ## Overlay picker and the floor tool buttons above the floor.

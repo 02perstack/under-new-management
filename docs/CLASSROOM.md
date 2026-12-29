@@ -104,6 +104,17 @@ After a lesson, the useful question is not who was wrong, but which idea stood b
 
 The ideas come from the hazard lessons and the method lessons. Lessons that were finished in an older version of the game do not name their ideas, and case files and role days are not counted. The activities are drafts: no trainer has tried them, and no qualified safety person has reviewed them.
 
+## Start the discussion after a shift
+
+The debrief board opens from the shift report, and at the last step of a timed workshop. Its first part starts the talk.
+
+1. **Three moments to talk about.** The game compares what each group did with its orders, floor, people, buying, queue rule and quality holds, and names the three points where the groups differed most, with the reason. When fewer than three differ, it adds a point where everybody did the same, because an idea that nobody said aloud is worth a question too. Press a moment to see every group's choice, its result and a question to open with. For your own shift, **Show on the floor** opens the place where it happened.
+2. **One line from everybody.** Choose one of five questions, pass the keyboard round, and let each person add one line before anybody speaks. The lines then appear without names and in alphabetical order. Press a line to get a follow-up question for the whole room; press again for another one.
+
+The three moments compare the results of your groups when you have imported at least two for this case at the same minute (**Team results**, which has the same button). Otherwise they compare your shift with its unchanged Ghost. The results stand beside the choices; whether one caused the other is for the group to argue. In a small group, handwriting is hidden but a turn of phrase can still give somebody away, so never ask who wrote a line.
+
+After a timed lesson the board opens with the lines only. No trainer has tried the questions with a class.
+
 ## A class market on your own computer (#132)
 
 Each team runs a firm and competes for the same customers. Students join from a browser and install nothing.

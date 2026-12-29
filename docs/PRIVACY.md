@@ -24,6 +24,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Instructor cohort: learner records you drop in | `user://cohort/` |
 | Team results you import to compare a class | `user://class_results` |
 | Results of timed workshops | `user://workshop-result-*` |
+| The lines people write on the debrief board ("One line from everybody") | Not stored. They stay in memory until you delete them, start another workshop or close the game |
 | Photos you take in the game, and plan pictures you place under a floor | `user://photos`, `user://underlays` |
 | Your own plans, blueprints, Ghost experiments, trial setups and variants, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `ghost_trial_setups.cfg`, `ghost_variants`, `brand.json`, `translations`, `content-packs.json` |
 | The moment you mark under "Try a different decision", with what you wrote there, and observations you enter for the calibration report | `user://decision_moment.json`, `user://calibration.json` |

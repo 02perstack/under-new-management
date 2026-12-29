@@ -37,6 +37,7 @@ These work in the current source build and have automated tests. None has been t
 | One request, three levels | One customer request, decided as supervisor, plant manager and chief executive | **Train others → One request, three levels** |
 | Case files | Eight problems, four decisions each. The game names the method only after the learner passes | **Learn → Case files** |
 | One-page debrief | A printable summary of a shift | The shift report |
+| [Debrief board](CLASSROOM.md#start-the-discussion-after-a-shift) | Three moments to talk about, and one line from everybody without names | The shift report, or the end of a timed workshop |
 | Class market | Teams run competing firms from a browser on your network | [Classroom guide](CLASSROOM.md) |
 | Learning platform package | One case as a SCORM 1.2 package, which sends a score and completion to your platform | [Classroom guide](CLASSROOM.md) |
 | Your own sites and cases | Design a floor, or import a scenario file | **Create** |
