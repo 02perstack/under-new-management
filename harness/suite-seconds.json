@@ -203,6 +203,7 @@
   "partial_blueprint_tests.gd": 2.6,
   "partial_blueprint_ui_tests.gd": 4.8,
   "pass_marks_tests.gd": 12.0,
+  "passed_on_tests.gd": 6.0,
   "people_surface_tests.gd": 39.8,
   "people_tests.gd": 2.1,
   "performance_tests.gd": 14.3,

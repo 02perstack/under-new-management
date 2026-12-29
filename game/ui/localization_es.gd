@@ -5404,6 +5404,8 @@ const PATTERNS=[
 
 ## #83/#999: Spanish for the composed messages in EventText.MESSAGES (moved from PATTERNS; keyed by English template).
 const EVENTS={
+	# One learner's shift for another, with its note (#1580)
+	"Not in the handover note: %s":"No estaba en la nota de relevo: %s",
 	# Lines that were half in Spanish or not at all (#1004)
 	"No area %s.":"No existe el área %s.",
 	"No operator qualified for %s is available for %s.":"No hay ningún operario cualificado para %s disponible para %s.",
@@ -11765,6 +11767,50 @@ const RITUALS={
 
 ## Classroom delivery: the learning package (#145) and the class market host and its page (#132).
 const CLASSROOM={
+	# One learner's shift for another, with its note (#1580)
+	"From one learner to the next":"De una persona a la siguiente",
+	"Hand this shift to another learner":"Pasar este turno a otra persona",
+	"Save the shift with this note…":"Guardar el turno con esta nota…",
+	"The next person gets this floor as it is now, and only this note. Write what you would want to know. Nobody tells you here what you have forgotten.":"La siguiente persona recibe esta fábrica tal como está ahora y solo esta nota. Escribe lo que tú querrías saber. Aquí nadie te dice qué has olvidado.",
+	"Your name":"Tu nombre",
+	"What this line is about":"De qué trata esta línea",
+	"What the next person must know":"Qué debe saber la siguiente persona",
+	"The shop as a whole":"El taller en conjunto",
+	"The shift is saved with its note. Give the file to the next learner.":"El turno está guardado con su nota. Da el archivo a la siguiente persona.",
+	"Shift left by %s":"Turno dejado por %s",
+	"This shift cannot be handed on because its saved state did not validate.":"Este turno no se puede pasar porque su estado guardado no es válido.",
+	"Write your name, so that the next person knows who left the note.":"Escribe tu nombre, para que la siguiente persona sepa quién dejó la nota.",
+	"Take over this shift?":"¿Tomar este turno?",
+	"It replaces the shift on the floor now. Saved games stay.":"Sustituye el turno que está ahora en marcha. Las partidas guardadas se conservan.",
+	"This file is not a shift that this version can open.":"Este archivo no es un turno que esta versión pueda abrir.",
+	"This saved game has no handover note. Open it as a portable save.":"Esta partida no tiene nota de relevo. Ábrela como partida portátil.",
+	"Somebody has taken over this shift already. Use the file that the first learner saved.":"Alguien ya ha tomado este turno. Usa el archivo que guardó la primera persona.",
+	"HANDOVER NOTE":"NOTA DE RELEVO",
+	"%s left you this floor at minute %d, with this note:":"%s te dejó esta fábrica en el minuto %d, con esta nota:",
+	"The note is empty.":"La nota está vacía.",
+	"This is all you are told. Walk the floor before you trust it. The note stays on this page; at the end you compare it with what you needed.":"Esto es todo lo que se te dice. Recorre la planta antes de fiarte. La nota se queda en esta página; al final la comparas con lo que necesitabas.",
+	"The shift is over: compare the note with what was needed":"El turno ha terminado: comparar la nota con lo que hacía falta",
+	"Is your shift over?":"¿Ha terminado tu turno?",
+	"The comparison names everything that the note left out.":"La comparación nombra todo lo que faltaba en la nota.",
+	"NOT WRITTEN":"NO ESCRITO",
+	"minute %d":"minuto %d",
+	"Written, though nothing was wrong with it: %s":"Escrito, aunque no había ningún problema con ello: %s",
+	"Talk about it together: which missing line cost the most time, and which line would you write now? The game knows what a line was about, not whether it was right.":"Habladlo: ¿qué línea que faltaba costó más tiempo, y cuál escribirías ahora? El juego sabe de qué trataba una línea, no si era correcta.",
+	"%d things were needed, and %d of them were not in the note.":"Hacían falta %d cosas, y %d de ellas no estaban en la nota.",
+	"In the note: %s. Known: %s. Over: %s.":"En la nota: %s. Se supo: %s. Resuelto: %s.",
+	"NOTE AND NEED":"NOTA Y NECESIDAD",
+	"Save this comparison to print":"Guardar esta comparación para imprimir",
+	"Comparison saved. Open the page in a browser to print.":"Comparación guardada. Abre la página en un navegador para imprimirla.",
+	"What was needed":"Qué hacía falta",
+	"What the note said":"Qué decía la nota",
+	"Known":"Se supo",
+	"Over":"Resuelto",
+	"Open a shift that somebody left you":"Abrir un turno que alguien te dejó",
+	"Hand this shift on":"Pasar este turno",
+	"Write a note, and save the floor as it is now for a second learner.":"Escribe una nota y guarda la fábrica tal como está para una segunda persona.",
+	"Start from another learner's real floor, with only the note.":"Empieza con la fábrica real de otra persona, solo con su nota.",
+	"The note I was left":"La nota que me dejaron",
+	"Read it again, or compare it at the end of your shift.":"Léela otra vez, o compárala al final de tu turno.",
 	# The weekly review (#1590)
 	"Weekly review":"Revisión semanal",
 	"%d of %d right the first time":"%d de %d bien a la primera",

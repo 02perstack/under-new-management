@@ -99,6 +99,15 @@ For instructors with people in the room. Every tool is on **Train others → Run
 
 Play on. The next review brings every action back and asks whether it is done. The record is part of the saved game, so save the game to go on next week. It contains the names you typed.
 
+### Let one learner inherit another's shift (#1580)
+
+1. The first learner stops, for example when the time of the workshop is up, and chooses **Hand this shift on**. The learner writes a note: up to eight lines, each about a machine, an order, a material or the shop as a whole. The game does not say what is wrong or what is missing.
+2. **Save the shift with this note** makes one file. Take it to the second computer. It contains the name in the note.
+3. The second learner chooses **Open a shift that somebody left you** and stands on the real floor with only the note. What the note left out turns up ten minutes later, as news in the log.
+4. When the second shift is over, the learner opens **The note I was left** and compares it with what was needed. Both learners read the page together, and you can print it.
+
+A case ends when every order is delivered, so hand on a shift that still has open orders. In a campaign, a finished shift can be handed on too: the second learner starts the next one. The game knows what a line is about, not whether it is right. That is for the two of them to talk about.
+
 ## A class market on your own computer (#132)
 
 Each team runs a firm and competes for the same customers. Students join from a browser and install nothing.

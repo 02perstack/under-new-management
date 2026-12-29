@@ -275,6 +275,7 @@
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
     "pass_marks_tests.gd",
+    "passed_on_tests.gd",
     "people_leaving_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
@@ -1329,6 +1330,10 @@
     },
     "pass_marks_tests.gd": {
       "pattern": "PASS: pass marks are per case and per level",
+      "count": 1
+    },
+    "passed_on_tests.gd": {
+      "pattern": "PASS: a second learner takes over a real shift",
       "count": 1
     },
     "people_surface_tests.gd": {
