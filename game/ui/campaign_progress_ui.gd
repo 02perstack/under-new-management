@@ -222,6 +222,7 @@ static func show_morning(game) -> void:
 	panels.briefing.show()
 	lines.append(L.t("THIS SHIFT")+"\n"+game.chapter_commitment(Model.Chapters.brief(model))+" "+trust_line(model))
 	game.report_text.text="\n\n".join(lines)
+	game.report_navigation_link("Before the shift",func(): show_morning(game),func(): game.preparation_page.open())
 	game.report_navigation_link("Review campaign progress",func(): show_morning(game),func(): show_board(game))
 	game.open_detail_report()
 

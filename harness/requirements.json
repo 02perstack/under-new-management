@@ -32874,5 +32874,23 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6120",
+ "description": "The crew names why a shift could fail before it starts, and the manager takes one precaution (#1717)",
+ "acceptance": "shift_preparation_tests.gd: asking takes the speakers off the floor for four minutes each and is offered only while the shift opens; each reason comes from the state of the machines, people, material and orders and is marked known, guessed or only hoped against; one precaution a shift runs a real command at its real price; in the evening each reason is judged by what happened, so the worn machine that was not serviced comes true and the serviced one does not; the page and the shift report show it in English and Spanish, and a damaged record is refused.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shift_preparation.gd",
+  "game/ui/preparation_page.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/shift_preparation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who leads a crew must say whether the reasons are the ones a crew would give."
 }
 ]

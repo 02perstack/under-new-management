@@ -123,6 +123,7 @@ func open_desk() -> void:
 		culture.open())
 	heading("This shift")
 	link(L.t("Roster board"),show_roster)
+	link(L.t("Before the shift"),func(): main.preparation_page.open())
 	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
 	link(L.t("Crew advice"),show_advice)
 	link(L.t("Floor walk"),func(): show_walk())

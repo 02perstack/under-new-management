@@ -334,6 +334,12 @@ var shift_rituals:
 		if shift_rituals_module==null: shift_rituals_module=load("res://game/ui/shift_rituals.gd").new(self)
 		return shift_rituals_module
 var shift_rituals_module=null
+## Epic #1516: the pages before a shift load on first use.
+var preparation_page:
+	get:
+		if preparation_page_module==null: preparation_page_module=load("res://game/ui/preparation_page.gd").new(self)
+		return preparation_page_module
+var preparation_page_module=null
 ## What each later Game menu entry opens, shown as its tooltip (English source text).
 ## G-010: the Menu's entries under three headings, each with the id handle_game_menu() answers to. Find an entry by its id, never by its place.
 const GAME_MENU=[["Game",[["Save",0],["Load",1],["Restart",2],["Advance to next scheduled order",7],["Shift report",17],["Friday Rush",4],["Main menu",100]]],

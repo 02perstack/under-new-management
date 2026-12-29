@@ -1,0 +1,275 @@
+extends RefCounted
+## Epic #1516: what a manager can do before the work of a shift starts. Stored in the optional state.preparation:
+##   failures (#1717): the crew supposes that the shift has failed and names the reasons; the manager takes one precaution
+## Talks take people off the floor for real minutes; every precaution and every spare plan is an existing command of the
+## game. Nothing here predicts: a reason is judged by what the orders, machines and people did. Fictional balance numbers.
+
+const Units=preload("res://game/sim/units.gd")
+const Huddle=preload("res://game/sim/huddle.gd")
+const Daily=preload("res://game/sim/daily_management.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
+const KEY="preparation"
+const MAX_RECORDS=30
+## Preparation belongs before the work; the first minutes are still allowed for a floor that runs on by itself.
+const OPENING_MINUTES=5
+
+static func read(model) -> Dictionary: return model.s.get(KEY,{})
+
+static func shift(model) -> int: return int(model.s.get("business",{}).get("shift",1))
+
+## "" while the shift is opening, else the reason why it is too late or too early to prepare.
+static func opening_refusal(model) -> String:
+	if not model.s.has("business"): return "Preparation belongs to a running business."
+	if model.shift_ended(): return "Open the next shift first. Then prepare before the work starts."
+	if int(model.s.minute)-model.shift_start()>OPENING_MINUTES: return "The work has started. Prepare again when the next shift opens."
+	return ""
+
+## People who are at work today, also while they still change into their work clothes.
+static func crew(model) -> Array:
+	return range(model.s.workers.size()).filter(func(at):
+		var worker: Dictionary=model.s.workers[at]
+		return not worker.has("departed") and not worker.has("temporary") and not absent_now(model,worker) and not model.gone_home(worker))
+
+## A longer absence, not a talk: a huddle or a preparation lasts 30 minutes at the most.
+static func absent_now(model, worker: Dictionary) -> bool:
+	return worker.has("departed") or model.window_active(worker.get("personal_leave",[])) \
+		or model.window_active(worker.get("incident_absences",[]).filter(func(window): return int(window[1])-int(window[0])>Huddle.MAX_MINUTES))
+
+static func can_run(model, step: int) -> Array:
+	return crew(model).filter(func(at): return step in model.s.workers[at].skills)
+
+## Takes people off the floor, one talk after the other.
+static func leave_floor(model, people: Array, minutes: int) -> void:
+	for at in people:
+		var windows: Array=model.s.workers[at].get_or_add("incident_absences",[])
+		var start: int=int(model.s.minute)
+		for window in windows:
+			if int(window[0])<=start and int(window[1])>start: start=int(window[1])
+		windows.append([start,start+minutes])
+		windows.sort_custom(func(a,b): return a[0]<b[0])
+
+static func add(model, list: String, record: Dictionary) -> void:
+	var rows: Array=model.s.get_or_add(KEY,{}).get_or_add(list,[])
+	rows.append(record)
+	if rows.size()>MAX_RECORDS: rows.pop_front()
+
+## This shift's record of a list, or {}.
+static func today(model, list: String) -> Dictionary:
+	var rows: Array=read(model).get(list,[])
+	return rows.back() if not rows.is_empty() and int(rows.back().shift)==shift(model) else {}
+
+static func open_jobs(model) -> Array:
+	return model.s.jobs.filter(func(job): return not job.has("component_for") and not OrderStatus.is_finished(job) and job.status!="Scheduled")
+
+# ---------------------------------------------------------------- the failure imagined first (#1717)
+
+const ASK_MINUTES=4
+const REASONS=["machine","away","material","late","rework"]
+## Known: it is so already. Guessed: a number points to it. Hoped: nothing points to it, and nothing stands against it.
+const SURE=["known","guessed","hoped"]
+const TIGHT_MINUTES=30
+const SHORT_MINUTES=10
+const ACTIONS=["service","repair","spare","train","buy","policy","cap","later","coach"]
+
+## What could make this shift fail, read from the floor itself: one reason of each kind that applies, each told by the
+## person who is nearest to it. `ref` is a machine, person, material or order; `a` and `b` are the numbers behind it.
+static func reasons(model) -> Array:
+	var found: Array=[]
+	var here: Array=crew(model)
+	var told: Array=[]
+	var tell=func(kind: String, sure: String, ref: int, step: int, a: int, b: int, near: Array):
+		var free: Array=(near+here).filter(func(at): return at not in told)
+		if free.is_empty(): return
+		told.append(free[0])
+		found.append({"kind":kind,"sure":sure,"who":free[0],"ref":ref,"step":step,"a":a,"b":b,"base":held(model,kind,step)})
+	var jobs: Array=open_jobs(model)
+	var steps: Array=model.workplace_stages()
+	var machine: int=-1
+	for at in model.s.stations.size():
+		var station: Dictionary=model.s.stations[at]
+		if machine<0 or worn(station)>worn(model.s.stations[machine]): machine=at
+	if machine>=0 and model.s.has("supply"):
+		var station: Dictionary=model.s.stations[machine]
+		tell.call("machine","known" if station.get("broken",false) else ("guessed" if int(station.get("wear",0))>=model.SERVICE_INTERVAL/2 else "hoped"),
+			machine,int(station.kind),int(station.get("wear",0)),model.FAILURE_WEAR,can_run(model,int(station.kind)))
+	var thin: int=-1
+	for step in steps:
+		if can_run(model,step).is_empty() or not jobs.any(func(job): return step in model.remaining_operations(job)): continue
+		if thin<0 or can_run(model,step).size()<can_run(model,thin).size(): thin=step
+	if thin>=0:
+		var able: Array=can_run(model,thin)
+		tell.call("away","guessed" if able.size()==1 else "hoped",able[0],thin,able.size()-1,0,able)
+	if model.s.has("supply"):
+		var row: Dictionary=scarcest(model)
+		if not row.is_empty(): tell.call("material","known" if row.have<row.need else ("guessed" if row.have-row.need<model.SUPPLY_LOT else "hoped"),row.kind,-1,row.need,row.have,[])
+	var first: Dictionary={}
+	for row in Daily.estimate(model):
+		if first.is_empty() or int(row.due)-int(row.finish)<int(first.due)-int(first.finish): first=row
+	if not first.is_empty():
+		var spare: int=int(first.due)-int(first.finish)
+		tell.call("late","known" if spare<0 else ("guessed" if spare<TIGHT_MINUTES else "hoped"),int(first.id),-1,spare,int(first.due),[])
+	var custom: Array=jobs.filter(func(job): return int(job.get("spec",0))==2)
+	if not custom.is_empty(): tell.call("rework","guessed",int(custom[0].id),-1,custom.size(),0,can_run(model,model.ASSEMBLY))
+	return found
+
+static func worn(station: Dictionary) -> int:
+	return 100000 if station.get("broken",false) else int(station.get("wear",0))
+
+## The material with the least to spare for the orders not started yet: {kind, need, have}; {} when none is needed.
+static func scarcest(model) -> Dictionary:
+	var need: Array=[0,0,0]
+	for job in open_jobs(model):
+		if not OrderStatus.is_unreleased(job): continue
+		var bill: Array=model.order_bill(job)
+		for kind in need.size(): need[kind]+=int(bill[kind])
+	var worst: Dictionary={}
+	for kind in need.size():
+		if need[kind]==0: continue
+		var have: int=model.usable_stock(kind)
+		for delivery in model.s.supply.incoming: if int(delivery.kind)==kind: have+=int(delivery.units)
+		if worst.is_empty() or have-need[kind]<worst.have-worst.need: worst={"kind":kind,"need":need[kind],"have":have}
+	return worst
+
+## Minutes that orders have waited for this kind of trouble so far, from the orders' own record (wait_causes.gd).
+static func held(model, kind: String, step: int) -> int:
+	var word: String={"machine":"broken","material":"material"}.get(kind,"")
+	if word.is_empty(): return 0
+	var total: int=0
+	for job in model.s.jobs:
+		for key in job.get("held",{}):
+			if key.get_slice(":",1)==word and (step<0 or int(key.get_slice(":",0))==step): total+=int(job.held[key])
+	return total
+
+static func ask(model) -> String:
+	var no: String=opening_refusal(model)
+	if not no.is_empty(): return no
+	if not today(model,"failures").is_empty(): return "The crew has named its reasons for this shift."
+	var found: Array=reasons(model)
+	if found.is_empty(): return "Nobody is here who could name a reason."
+	var people: Array=found.map(func(reason): return reason.who)
+	leave_floor(model,people,ASK_MINUTES)
+	add(model,"failures",{"shift":shift(model),"minute":int(model.s.minute),"minutes":ASK_MINUTES*people.size(),"reasons":found,"choice":-1,"action":"","cost":0,"judged":false})
+	model.log_event("The crew named %d reasons why this shift could fail: %d person-minutes." % [found.size(),ASK_MINUTES*people.size()])
+	return "The crew has named its reasons. Choose the most likely one."
+
+## The cheapest thing in the game that works against this reason: {action, cost, value}; {} when there is none.
+static func precaution(model, reason: Dictionary) -> Dictionary:
+	var ref: int=int(reason.ref)
+	match reason.kind:
+		"machine":
+			if ref>=model.s.stations.size(): return {}
+			var station: Dictionary=model.s.stations[ref]
+			if int(station.get("service_left",0))>0 or station.has("planned_service"): return {}
+			var part: bool=int(model.s.supply.get("spares",0))>0
+			if station.get("broken",false) and part: return {"action":"repair","cost":0,"value":model.REPAIR_TIME}
+			if int(station.get("wear",0))>=model.SERVICE_INTERVAL/2 and not station.get("broken",false): return {"action":"service","cost":model.SERVICE_COST,"value":model.SERVICE_TIME}
+			if not part and int(model.s.supply.get("spare_due",0))==0: return {"action":"spare","cost":model.SPARE_COST,"value":0}
+		"away":
+			var pupil: int=pupil_for(model,int(reason.step))
+			if int(reason.a)==0 and pupil>=0: return {"action":"train","cost":300,"value":pupil}
+		"material": return {"action":"buy","cost":model.material_quote(ref,model.supplier_for(ref)),"value":ref}
+		"late":
+			if model.s.policy!=model.POLICIES[0]: return {"action":"policy","cost":0,"value":0}
+			var later: Dictionary=model.later_date(ref)
+			if not later.has("error"): return {"action":"later","cost":int(later.discount),"value":int(later.due)}
+			if int(model.s.cap)>model.MIN_WIP_CAP: return {"action":"cap","cost":0,"value":int(model.s.cap)-1}
+		"rework":
+			if model.s.has("business") and int(model.s.business.get("coach_until",0))==0 and not can_run(model,model.ASSEMBLY).is_empty(): return {"action":"coach","cost":0,"value":18}
+	return {}
+
+## Somebody whose next course is this step, the least busy one first; -1 with nobody.
+static func pupil_for(model, step: int) -> int:
+	var best: int=-1
+	for at in crew(model):
+		var worker: Dictionary=model.s.workers[at]
+		var gaps: Array=model.training_gaps(worker)
+		if worker.job!=-1 or worker.training>0 or gaps.is_empty() or int(gaps[0])!=step: continue
+		if best<0 or int(worker.worked)<int(model.s.workers[best].worked): best=at
+	return best
+
+## The manager calls one reason the most likely and takes its precaution. One a shift: the others stay as they are.
+static func choose(model, at: int) -> String:
+	var no: String=opening_refusal(model)
+	if not no.is_empty(): return no
+	var record: Dictionary=today(model,"failures")
+	if record.is_empty() or at<0 or at>=record.reasons.size(): return "Ask the crew for reasons first."
+	if int(record.choice)>=0: return "You have taken your one precaution for this shift."
+	var reason: Dictionary=record.reasons[at]
+	var plan: Dictionary=precaution(model,reason)
+	if plan.is_empty(): return "There is nothing cheap to do against this reason now."
+	var before: int=model.s.hash()
+	var result: String=""
+	match plan.action:
+		"service":
+			result=model.service_station(int(reason.ref))
+			if model.s.hash()==before: result=model.schedule_station_service(int(reason.ref),int(model.s.minute)+1) # the machine still has yesterday's batch
+		"repair": result=model.service_station(int(reason.ref))
+		"spare": result=model.buy_spare()
+		"train": result=model.train(int(plan.value))
+		"buy": result=model.buy_material(int(reason.ref))
+		"policy": result=model.set_dispatch_policy(model.POLICIES[0])
+		"cap": result=model.set_wip_cap(int(plan.value))
+		"later": result=model.ask_later_date(int(reason.ref))
+		"coach": result=model.coach_setup()
+	if model.s.hash()==before: return result
+	record.choice=at
+	record.action=plan.action
+	record.cost=int(plan.cost)
+	model.log_event("One precaution is taken. %s watches this reason today." % model.s.workers[int(reason.who)].name)
+	return "Precaution taken. The other reasons stay open, and the evening shows which one came true."
+
+## Did it happen, and did it hurt? Read from the orders, the machines and the people, never drawn.
+static func came_true(model, record: Dictionary, reason: Dictionary) -> bool:
+	match reason.kind:
+		"machine":
+			var ref: int=int(reason.ref)
+			return held(model,"machine",int(reason.step))>int(reason.base) or (ref<model.s.stations.size() and int(model.s.stations[ref].kind)==int(reason.step) and model.s.stations[ref].get("broken",false))
+		"away": return absent_minutes(model,int(reason.ref),int(record.minute))>=SHORT_MINUTES
+		"material": return held(model,"material",-1)-int(reason.base)>=SHORT_MINUTES
+		"late": return overdue(model,model.s.jobs[int(reason.ref)])
+		"rework": return int(model.s.get("business",{}).get("defects",0))>0
+	return false
+
+static func overdue(model, job: Dictionary) -> bool:
+	return int(job.finished)>int(job.due) if job.status=="Delivered" else int(model.s.minute)>int(job.due)
+
+static func absent_minutes(model, index: int, from: int) -> int:
+	var worker: Dictionary=model.s.workers[index]
+	var now: int=int(model.s.minute)
+	if worker.has("departed"): return maxi(0,now-maxi(from,int(worker.departed.get("minute",from))))
+	var total: int=0
+	for window in worker.get("personal_leave",[])+worker.get("incident_absences",[]).filter(func(each): return int(each[1])-int(each[0])>Huddle.MAX_MINUTES):
+		total+=maxi(0,mini(now,int(window[1]))-maxi(from,int(window[0])))
+	return total
+
+static func judge(model, record: Dictionary) -> void:
+	for reason in record.reasons: reason.happened=came_true(model,record,reason)
+	record.judged=true
+	var count: int=record.reasons.filter(func(reason): return reason.happened).size()
+	model.log_event("%d of the %d reasons the crew named came true." % [count,record.reasons.size()])
+
+# ---------------------------------------------------------------- every minute, and the save
+
+static func advance(model) -> void:
+	var kept: Dictionary=read(model)
+	for record in kept.get("failures",[]).slice(-1):
+		if not record.judged and (model.shift_ended() or int(record.shift)<shift(model)): judge(model,record)
+
+static func valid_state(state: Dictionary) -> bool:
+	if not state.has(KEY): return true
+	var kept=state[KEY]
+	if not kept is Dictionary or not state.has("business") or not kept.keys().all(func(key): return key in ["failures"]): return false
+	var crew_size: int=state.workers.size()
+	for list in kept:
+		if not kept[list] is Array or kept[list].size()>MAX_RECORDS: return false
+		for record in kept[list]:
+			if not record is Dictionary or not Units.whole(record.get("shift"),1,int(state.business.shift)) or not Units.whole(record.get("minute"),0,int(state.minute)): return false
+	return kept.get("failures",[]).all(func(record): return valid_failure(record,state,crew_size))
+
+static func valid_failure(record: Dictionary, state: Dictionary, crew_size: int) -> bool:
+	if not record.get("reasons") is Array or record.reasons.is_empty() or record.reasons.size()>REASONS.size() or not record.get("judged") is bool: return false
+	if not Units.whole(record.get("choice"),-1,record.reasons.size()-1) or not Units.whole(record.get("minutes"),0,1000) or not Units.whole(record.get("cost"),0,1000000): return false
+	if not record.get("action") is String or (record.action!="" and record.action not in ACTIONS): return false
+	return record.reasons.all(func(reason): return reason is Dictionary and reason.get("kind") in REASONS and reason.get("sure") in SURE and Units.whole(reason.get("who"),0,crew_size-1) \
+		and Units.whole(reason.get("ref"),0,{"away":crew_size-1,"material":2,"late":state.jobs.size()-1,"rework":state.jobs.size()-1}.get(reason.kind,100000)) and Units.whole(reason.get("step"),-1,100) \
+		and Units.whole(reason.get("a"),-1000000,1000000) and Units.whole(reason.get("b"),0,1000000000) and Units.whole(reason.get("base"),0,1000000000) and (not record.judged or reason.get("happened") is bool))
