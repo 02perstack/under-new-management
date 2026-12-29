@@ -409,6 +409,7 @@
     "seeded_challenge_tests.gd",
     "service_agreement_tests.gd",
     "session_panels_tests.gd",
+    "shared_ideas_tests.gd",
     "shared_tool_tests.gd",
     "shell_navigation_tests.gd",
     "shift_glance_tests.gd",
@@ -457,6 +458,7 @@
     "title_doors_tests.gd",
     "touch_tests.gd",
     "tpm_practice_tests.gd",
+    "trainer_rehearsal_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
     "true_causes_tests.gd",
@@ -1842,6 +1844,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "shared_ideas_tests.gd": {
+      "pattern": "PASS: \\d+ shared idea checks",
+      "count": 1
+    },
     "shared_tool_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1996,6 +2002,10 @@
     },
     "tpm_practice_tests.gd": {
       "pattern": "PASS: tpm practice \\d+ checks: ACC-299 ",
+      "count": 1
+    },
+    "trainer_rehearsal_tests.gd": {
+      "pattern": "PASS: \\d+ rehearsal checks",
       "count": 1
     },
     "training_tests.gd": {

@@ -19,6 +19,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const SharedIdeas=preload("res://game/sim/shared_ideas.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const TARGET=44
 const QUESTION=760 # widest question before it wraps beside its answer box
@@ -34,7 +35,7 @@ static func lang() -> String:
 static func show_list(game) -> void:
 	load("res://game/ui/lesson_list.gd").show(game)
 
-static func open(game, id: String) -> AcceptDialog:
+static func open(game, id: String, scenario: String="") -> AcceptDialog:
 	var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 	if loaded.has("error"):
 		game.refuse("This module cannot be opened.")
@@ -64,7 +65,7 @@ static func open(game, id: String) -> AcceptDialog:
 	dialog.add_child(page)
 	dialog.confirmed.connect(dialog.queue_free)
 	Dialogs.present(game,dialog,Vector2i(game.get_viewport().get_visible_rect().size)-MARGINS)
-	var ctx:={"game":game,"module":loaded.module,"body":body,"side":side,"scenario":str(loaded.module.scenarios[0].id)}
+	var ctx:={"game":game,"module":loaded.module,"body":body,"side":side,"scenario":scenario if not scenario.is_empty() else str(loaded.module.scenarios[0].id)}
 	render(ctx)
 	return dialog
 
@@ -253,7 +254,7 @@ static func render(ctx: Dictionary) -> void:
 		var unsaved: String=Journal.practise(str(m.id),str(s.id),Modules.book(model,str(m.id)).attempts.back().metrics) if not result.has("error") and answered(response) else ""
 		var now: String=Rubric.evaluate(m,Modules.book(model,str(m.id)),lang()).status
 		if unsaved=="" and now=="passed": unsaved=Journal.practise(str(m.id),"passed")
-		if unsaved=="" and now!=before and now!="pending": unsaved=LearnerRecord.keep_lesson("module",str(m.id),Text.pick(m.title,"en"),"passed" if now=="passed" else "not passed yet")
+		if unsaved=="" and now!=before and now!="pending": unsaved=LearnerRecord.keep_lesson("module",str(m.id),Text.pick(m.title,"en"),"passed" if now=="passed" else "not passed yet",{"ideas":SharedIdeas.of_book(m,Modules.book(model,str(m.id)))})
 		if unsaved!="": ctx.game.set_status(L.t(unsaved))
 		if not result.has("error"): result.rivals=Module.compared(m,str(s.id),response,lang())
 		result.passed=now=="passed" and before!="passed"

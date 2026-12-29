@@ -32874,5 +32874,47 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6160",
+ "description": "A trainer sees which wrong ideas a class shares, with one short activity for each (#1756)",
+ "acceptance": "Cohort and course view > Wrong ideas that learners share groups wrong first answers by the idea behind them: every hazard answer that is not defensible is linked to one of six ideas in game/data/shared_ideas.json, and a method lesson names its own ideas, which the learner record now keeps. Each idea says how many learners share it of those who met it, counts a learner once, shows no names and appears from two learners on. One press opens a three-step activity in English and Spanish, with the lesson's own task when there is one.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shared_ideas.gd",
+  "game/data/shared_ideas.json",
+  "game/ui/trainer_tools.gd",
+  "game/sim/learner_record.gd",
+  "game/ui/module_player.gd",
+  "game/ui/report_dialogs.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/shared_ideas_tests.gd",
+  "tests/lesson_record_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer must try the activities, and a qualified safety person must review the six ideas and their activities."
+},
+{
+ "id": "ACC-6161",
+ "description": "A trainer can rehearse a discussion with a pretend class and gets advice afterwards (#1762)",
+ "acceptance": "Run your first session > Rehearse with a pretend class shows eight moments with six invented learners: somebody early, a cold room, a silence that is counted in real seconds, six different answers, a joke, an argument, the trainer's own mistake and ten minutes left. The trainer says a sentence aloud, chooses the closest of three and sees what the class does. The advice afterwards follows the choices and the seconds of silence. Everything is in English and Spanish, says that it is invented, is not saved and does not touch the factory.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/data/trainer_rehearsal.json",
+  "game/ui/trainer_tools.gd",
+  "game/ui/first_session_ui.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/trainer_rehearsal_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who leads groups must try the rehearsal and correct the moments and the advice."
 }
 ]
