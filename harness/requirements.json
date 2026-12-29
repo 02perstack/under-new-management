@@ -32874,5 +32874,22 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6080",
+ "description": "A curious person changes one rule of a small factory and sees what it does (#1706)",
+ "acceptance": "Create, Change one rule lists ten numbers of an invented factory. Each number runs the same shift at once and shows it beside the usual one; every rule changes the factory with at least one of its numbers. A machine can be opened to read the steps that drive it and where its minutes went. A result under a changed rule says so on the page, on the floor, beside the save and in the shift report, says not to compare it, and is not kept in the learner record; the usual numbers carry no mark. English and Spanish, by keyboard.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/change_rule.gd",
+  "game/ui/change_rule_ui.gd"
+ ],
+ "tests": [
+  "tests/change_rule_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner confirms the choice of the ten rules; a child or another newcomer tries the page."
 }
 ]

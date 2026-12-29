@@ -534,6 +534,7 @@ func open_door(id: String) -> void:
 			add_mode("Design a site","Set the floor shape, machines and routes.",game.open_site_setup)
 			add_mode("Scenario packs","Add cases that somebody else made, or remove them.",game.open_workshop_library)
 			add_mode("Make a campaign","Put your own scenarios in an order and play them one after another.",game.open_campaign_builder)
+			add_mode("Change one rule","Change one number of a small factory and see what it does. No lesson and no score.",func(): open_learning(load("res://game/ui/change_rule_ui.gd").open,"Create"))
 			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
 
 ## A card of the Learn page: what it is, how much of it is done, how long it takes. `count` is [done, all]; -1 done when nothing keeps it.
@@ -967,7 +968,7 @@ func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
 	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew",
-		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Brand pack":"Zones"}
+		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Change one rule":"Select","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)
 	var colour=UiTheme.PAPER

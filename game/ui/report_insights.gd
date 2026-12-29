@@ -238,7 +238,7 @@ static func promises(result: Dictionary) -> String:
 ## Which attempts count as the same shift: mode, case, business origin and shift number.
 static func attempt_key(model) -> String:
 	var business: Dictionary=model.s.get("business",{})
-	return "%s|%s|%d|%d" % [model.mode(),str(model.s.get("workplace",{}).get("name","")),int(business.get("origin",0)),int(business.get("shift",0))]
+	return "%s|%s|%d|%d" % [model.mode(),str(model.s.get("workplace",{}).get("name",""))+"".join(model.s.get("changed_rule",{}).values().map(func(part): return "/"+str(part))),int(business.get("origin",0)),int(business.get("shift",0))]
 
 ## What this run gained and gave up against the previous attempt, or else against Ghost at the same minute.
 static func trade_off(model, ghost, previous: Dictionary={}) -> String:

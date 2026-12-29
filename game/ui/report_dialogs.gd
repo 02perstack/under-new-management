@@ -49,6 +49,7 @@ const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
+const ChangeRuleUi=preload("res://game/ui/change_rule_ui.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
@@ -1131,6 +1132,9 @@ func show_leadership_debrief() -> void:
 
 ## #141: a finished run writes one attempt to the learner record, once per run however often the report is reopened.
 func record_finished_run() -> void:
+	if main.model.s.has("changed_rule"): # #1706: a result under other rules proves nothing
+		recorded_attempt=""
+		return
 	var orders: int=main.model.s.jobs.filter(func(j): return not j.has("component_for")).size()
 	var outcome=RunRubric.score({"outcome":{"on_time":main.model.on_time(),"orders":orders}}).outcome.score
 	# #145: sent on every call, so a report the platform refused goes again when the shift report reopens.
@@ -1869,6 +1873,7 @@ func show_report() -> void:
 		SessionDebrief.add_link(main)
 	IndustryCampaign.append_report(main,lines)
 	PlayerCampaignUi.append_report(main,lines)
+	if not ChangeRuleUi.note(main.model).is_empty(): lines.insert(1,ChangeRuleUi.note(main.model)+" "+L.t("This shift is not kept in the learner record."))
 	if main.session_ended():
 		var changes: Array[Dictionary]=GhostPromiseReview.changed_promises(main.model,main.ghost)
 		if not changes.is_empty():

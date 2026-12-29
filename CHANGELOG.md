@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Create, Change one rule:** change one number of a small factory, such as the minutes to assemble an order, and see the same shift before and after. You can look inside a machine and play the changed factory. A result under a changed rule always says so and is not kept in the learner record.
 - An administrator can switch off shared play and web links for every user of a computer with one file beside the game. The game says so and still offers everything for one player.
 - Before a class market, a shared factory or a class save host opens, the game explains what others on the network can read. Join codes no longer appear in the log.
 - Every package holds a list of its parts, checksums and a script that finds changed, missing or added files without the internet.
