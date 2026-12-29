@@ -100,6 +100,6 @@
 
 ## Next
 
-- Disabled players try the game with their own equipment ([#1690](https://github.com/02perstack/under-new-management/issues/1690)).
+- Disabled players try the game with their own equipment, after [this plan](ACCESS_SESSIONS.md) ([#1690](https://github.com/02perstack/under-new-management/issues/1690)).
 - Players who see colours differently look at the shapes and words that now stand beside each colour ([#1687](https://github.com/02perstack/under-new-management/issues/1687)).
 - The report is made again before a new version claims a result. A result holds only for the commit named at the top.

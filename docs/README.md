@@ -25,6 +25,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Play together](PLAY_TOGETHER.md) | How two to six players run one factory on their own network |
 | [Known limitations](KNOWN_LIMITATIONS.md) | What is unfinished, slow or not checked |
 | [Accessibility](ACCESSIBILITY.md) | What is supported, what proves it and what is missing |
+| [Sessions with disabled players](ACCESS_SESSIONS.md) | Who to invite, what everybody tries, what is written down. A draft; none was held |
 | [Accessibility report](ACCESSIBILITY_REPORT.md) | WCAG 2.2 rule by rule, with the failures. A self-assessment |
 | [Changelog](../CHANGELOG.md) | Merged changes, grouped by theme |
 

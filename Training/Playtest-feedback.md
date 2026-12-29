@@ -9,3 +9,5 @@ Record the build version, operating system and browser if applicable, screen res
 5. Report visual, control or readability issues. Include the screen, action, expected result, and actual result.
 
 For crashes, missing work or blocked progress, note the steps to reproduce and whether retrying changes the result. Use fictional workplace examples or approved test data.
+
+If the game stops you because of a disability or the equipment you play with, use **Settings → Something stops me from playing…** instead. Say where and with what equipment. You do not have to say who you are. Sessions with disabled players follow [their own plan](../docs/ACCESS_SESSIONS.md).

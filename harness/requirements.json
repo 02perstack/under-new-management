@@ -32988,5 +32988,43 @@
  ],
  "dependencies": [],
  "next_action": "200% needs a new layout of the materials and experiment pages and of the Products window in Spanish."
+},
+{
+ "id": "ACC-6066",
+ "description": "A player can say from Settings where the game stops them (#1690)",
+ "acceptance": "Settings offers Something stops me from playing. It opens a text to fill in and copy that asks for the place, the barrier, the equipment, its effect and a way past it, carries the version, system, window size, language, text sizes, motion and grid contrast, and holds nothing of the save. The game sends nothing. It works by keyboard alone, in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/barrier_report.gd",
+  "game/ui/shell.gd",
+  "docs/SUPPORT_GUIDE.md",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/barrier_report_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Players must try it with their own equipment."
+},
+{
+ "id": "ACC-6067",
+ "description": "Sessions with disabled players are planned, and each barrier is public with its state and a way past it (#1690)",
+ "acceptance": "The plan names nine ways of playing with their equipment, the same three tasks for everybody, thanks for the time, what is written down (the place and the equipment) and what is not (the person), and how a line becomes an issue with a priority. A form asks for the same. The public list gives every barrier its place, equipment, state, way past it and issue. No session has been held.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "docs/ACCESS_SESSIONS.md",
+  ".github/ISSUE_TEMPLATE/access_barrier.yml",
+  "docs/ACCESSIBILITY.md",
+  "Training/Playtest-feedback.md"
+ ],
+ "tests": [
+  "harness/tests/test_access_barriers.py"
+ ],
+ "dependencies": [],
+ "next_action": "Issue 1690 stays open until several disabled players have tried the tasks and were thanked."
 }
 ]

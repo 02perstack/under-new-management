@@ -44,6 +44,7 @@
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
     "back_button_tests.gd",
+    "barrier_report_tests.gd",
     "bid_money_tests.gd",
     "board_pack_tests.gd",
     "bottleneck_changeover_modules_tests.gd",
@@ -522,6 +523,10 @@
     },
     "back_button_tests.gd": {
       "pattern": "PASS: every menu page",
+      "count": 1
+    },
+    "barrier_report_tests.gd": {
+      "pattern": "PASS: barrier report \\d+ checks: ACC-6066",
       "count": 1
     },
     "bid_money_tests.gd": {

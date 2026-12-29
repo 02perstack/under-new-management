@@ -56,11 +56,27 @@ All other places had a word, sign or shape already. The full list, line by line,
 
 **Not checked:** nobody who sees colours differently has looked at these marks. The pictures and texts of the lessons in `Training/` are not covered by the suite.
 
-## Known faults
+## Known barriers
 
-Found in play in December 2026 and confirmed in the source. They are tracked in [#42](https://github.com/02perstack/under-new-management/issues/42).
+Each barrier with its state and a way past it. This is the one public list: what a player reports with the [form](https://github.com/02perstack/under-new-management/issues/new?template=access_barrier.yml) becomes an issue, gets a priority and is added here. In the game, **Settings → Something stops me from playing…** gives you the text to paste. Tell us about the place and your equipment, not about yourself.
 
-- **Spanish in a small window:** the cash and on-time boxes are cut off ([#1423](https://github.com/02perstack/under-new-management/issues/1423)).
+**Open:** nobody has solved it. **Not tried:** nobody knows whether it stops you. **Fixed:** changed in the current source, and still to be tried by somebody whom it stopped.
+
+| Where | What stops you | Playing with | State | Way past it | Issue |
+|---|---|---|---|---|---|
+| The whole game | Whether a screen reader can be used at all | Screen reader | Not tried | None known. A reader's text for the floor exists | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| Browser edition | It draws its own buttons, so a screen reader may find nothing | Screen reader | Not tried | Use the Windows game, which is not tried either | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| The whole game | Flicker was never measured | Eyes sensitive to light | Not tried | None known. Ask somebody to look first. **Motion: Reduced** in the settings stops much of the movement, not all of it for certain | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| The floor | Space does not always run the shift | Keyboard | Open | Press Tab until **Run** has the focus, then Enter | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| The whole game | The mark around the control in use is hard to see | Keyboard | Open | None known | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| Menus and desks | Text grows to 150%, not more | Large text | Open | A magnifier of the system, such as Windows key and + | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| Lessons | Japanese and other foreign words are not marked as such | Screen reader | Open | None known | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| The whole game | Controllers, switches and voice control | Anything but keyboard and mouse | Not tried | Equipment that acts as a keyboard may work | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| Warnings, charts and routes | Some were told by colour only | Colour vision | Fixed | [What stands beside each colour](#colour-is-never-alone) | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
+| Drawing a room | It seemed to need dragging | One switch or a shaky hand | Fixed | Click each tile, then **Build** | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| Top bar, Spanish, small window | The cash and on-time boxes were cut off | Large text | Fixed | – | [#1423](https://github.com/02perstack/under-new-management/issues/1423) |
+
+No session with disabled players has been held. The [plan for such sessions](ACCESS_SESSIONS.md) says who to invite, what everybody tries and what is written down.
 
 ## Partly covered
 
@@ -76,5 +92,3 @@ Found in play in December 2026 and confirmed in the source. They are tracked in 
 - **Text sizes above 24 px (150%),** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.
 - **Browser edition:** only desktop Chrome is exercised by the automated smoke test. Phones and tablets are not verified.
 - **Windows below 960 × 600:** the visible 640 × 360 and 800 × 600 sizes are not verified.
-
-To report a barrier, open an [issue](https://github.com/02perstack/under-new-management/issues/new/choose) and say what you use and what stopped you.
