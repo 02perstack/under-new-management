@@ -20,6 +20,7 @@ const PageChart=preload("res://game/ui/page_chart.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
+const Place=preload("res://game/sim/lesson_place.gd")
 const TARGET=44
 const QUESTION=760 # widest question before it wraps beside its answer box
 const MARGINS=Vector2i(32,48) # of the screen left free around a lesson
@@ -65,8 +66,26 @@ static func open(game, id: String) -> AcceptDialog:
 	dialog.confirmed.connect(dialog.queue_free)
 	Dialogs.present(game,dialog,Vector2i(game.get_viewport().get_visible_rect().size)-MARGINS)
 	var ctx:={"game":game,"module":loaded.module,"body":body,"side":side,"scenario":str(loaded.module.scenarios[0].id)}
+	var stopped: Dictionary=Place.at("module/"+id,loaded.module)
+	if not stopped.is_empty():
+		ctx.scenario=stopped.scenario
+		ctx.drafts=stopped.drafts
+		Modules.resume(game.model,id,stopped.book)
 	render(ctx)
+	if not stopped.is_empty(): body.move_child(label(L.t("You are back where you stopped, with your answers."),body),1)
 	return dialog
+
+## #1689: written after every answer, so that a power cut costs one at most. A check before the lesson promises that nothing is
+## saved, and a passed lesson has nothing left to go on with.
+static func keep_place(ctx: Dictionary) -> void:
+	if ctx.has("check") or not is_instance_valid(ctx.game): return
+	var id: String=str(ctx.module.id)
+	var book: Dictionary=Modules.book(ctx.game.model,id)
+	if Rubric.evaluate(ctx.module,book,lang()).status=="passed": return Place.drop("module/"+id)
+	var drafts: Dictionary=ctx.get("drafts",{}).duplicate()
+	for name in drafts.keys(): if name.begins_with("check "): drafts.erase(name)
+	var unsaved: String=Place.keep("module/"+id,ctx.module,{"scenario":ctx.scenario,"drafts":drafts,"book":book})
+	if unsaved!="": ctx.game.set_status(L.t(unsaved))
 
 static func label(text: String, parent: Control, wrap: bool=true) -> Label:
 	var l:=Label.new()
@@ -143,6 +162,7 @@ static func button(text: String, node_name: String, parent: Control, pressed: Ca
 static func go_to(ctx: Dictionary, scenario_id: String) -> void:
 	ctx.erase("check")
 	ctx.scenario=scenario_id
+	keep_place(ctx)
 	render(ctx)
 	ctx.body.get_parent().scroll_vertical=0
 	ctx.body.find_child("scenario_"+scenario_id,true,false).grab_focus()
@@ -213,6 +233,7 @@ static func render(ctx: Dictionary) -> void:
 		var sid: String=str(s.id)
 		b.pressed.connect(func():
 			ctx.scenario=sid
+			keep_place(ctx)
 			render(ctx))
 		nav.add_child(b)
 		ctx.tabs[sid]=b
@@ -257,6 +278,7 @@ static func render(ctx: Dictionary) -> void:
 		if unsaved!="": ctx.game.set_status(L.t(unsaved))
 		if not result.has("error"): result.rivals=Module.compared(m,str(s.id),response,lang())
 		result.passed=now=="passed" and before!="passed"
+		keep_place(ctx)
 		show_result(ctx,feedback,result)
 	var add_check:=func(answer: Callable):
 		var last_question: bool=checking and ctx.check.at+1==m.scenarios.size()
@@ -305,7 +327,8 @@ static func render(ctx: Dictionary) -> void:
 				box.text_changed.connect(func(text: String): draft[str(item.id)]=text)
 				box.focus_exited.connect(func(): # the player sees what was read
 					var read: Variant=L.typed_number(box.text)
-					if read!=null: box.text=L.typed_text(read))
+					if read!=null: box.text=L.typed_text(read)
+					keep_place(ctx))
 				if not plots.is_empty(): box.text_changed.connect(func(_text): draw_plots.call(typed_now.call()))
 			add_check.call(func():
 				for box in boxes.values():
@@ -323,6 +346,7 @@ static func render(ctx: Dictionary) -> void:
 			table.tries=tried
 			table.explains=false # show_result() puts the result before the reasons
 			table.setup(Module.register_spec(m,str(s.id)),draft.get_or_add("state",Module.Reg.new_state(Module.register_spec(m,str(s.id)))))
+			table.changed.connect(keep_place.bind(ctx))
 			table.checked.connect(func(_r): submit.call({"state":table.state}))
 			if task.has("stream"): show_stream(ctx,task.stream,table)
 			if not plots.is_empty(): table.changed.connect(func(): draw_plots.call({"state":table.state}))
@@ -342,15 +366,21 @@ static func render(ctx: Dictionary) -> void:
 			body.add_child(builder)
 			builder.links=draft.get("links",[])
 			builder.setup(task)
-			builder.changed.connect(func(): draft.links=builder.links)
+			builder.changed.connect(func():
+				draft.links=builder.links
+				keep_place(ctx))
 			add_check.call(func(): return {"links":builder.links})
 		"talk":
 			var talk:=TalkPage.new()
 			talk.name="Talk"
 			body.add_child(talk)
 			talk.setup(task,draft.get("said",[]))
-			talk.spoken.connect(func(): draft.said=talk.said)
-			talk.restarted.connect(func(): draft.erase("said"))
+			talk.spoken.connect(func():
+				draft.said=talk.said
+				keep_place(ctx))
+			talk.restarted.connect(func():
+				draft.erase("said")
+				keep_place(ctx))
 			talk.restarted.connect(func(): clear(feedback))
 			if checking: add_check.call(func(): return {"said":talk.said})
 			else: talk.finished.connect(func(): submit.call({"said":talk.said})) # the talk marks itself when the last line is said
@@ -371,7 +401,8 @@ static func render(ctx: Dictionary) -> void:
 				b.button_pressed=oid==chosen[0]
 				b.pressed.connect(func():
 					chosen[0]=oid
-					draft.choice=oid)
+					draft.choice=oid
+					keep_place(ctx))
 				body.add_child(b)
 			add_check.call(func(): return {"choice":chosen[0]})
 	var submit_button: Button=body.find_child("CheckButton",true,false)

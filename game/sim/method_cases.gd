@@ -41,6 +41,10 @@ static func answer(model, id: String, option: int) -> String:
 	if data[id].method=="hoshin" and passed(model,id) and not model.s.has(Hoshin.KEY): Hoshin.configure(model,{})
 	return ""
 
+## Answers kept outside the save (lesson_place.gd) come back into it; anything that does not fit this case is ignored.
+static func resume(model, id: String, place: Dictionary) -> void:
+	if place.has("book") and valid_state({KEY:{id:place.book}}): model.s.get_or_add(KEY,{})[id]=place.book
+
 static func scores(model, id: String) -> Array:
 	var out: Array=[]
 	var given: Array=answers(model,id)

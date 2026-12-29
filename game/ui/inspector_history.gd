@@ -62,7 +62,7 @@ func back(host, sure: bool=false) -> bool:
 	if restoring or not has_entries(host): return false
 	var question: String=entries.back().get("ask","")
 	if not sure and not question.is_empty():
-		host.shell.confirm_discard(L.t(question),func(): back(host,true),L.t("What you chose so far in it is lost."))
+		host.shell.confirm_discard(L.t(question),func(): back(host,true),L.t("You can go on from this decision later."))
 		return true
 	var entry: Dictionary=entries.pop_back()
 	revision+=1
@@ -95,7 +95,7 @@ func back(host, sure: bool=false) -> bool:
 func leave(host, panel: Control, sure: bool=false) -> void:
 	var question: String=entries.back().get("ask","") if has_entries(host) else ""
 	if not sure and not question.is_empty():
-		host.shell.confirm_discard(L.t(question),func(): leave(host,panel,true),L.t("What you chose so far in it is lost."))
+		host.shell.confirm_discard(L.t(question),func(): leave(host,panel,true),L.t("You can go on from this decision later."))
 		return
 	if panel==host.report_panel and has_entries(host) and entries[0].get("home",false):
 		entries.resize(1)

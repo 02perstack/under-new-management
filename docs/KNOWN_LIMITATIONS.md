@@ -14,7 +14,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1696 rows, 1657 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1697 rows, 1658 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -39,6 +39,7 @@ These pass their tests, but a player can use only part of them ([#1041](https://
 - **Safety management:** all ten tabs, including emergency drills ([#448](https://github.com/02perstack/under-new-management/issues/448)) and the safety walk ([#533](https://github.com/02perstack/under-new-management/issues/533)), open from **Menu → Safety and quality desk → Safety management**. No person is recorded as having played the six newest. The content is a draft that no qualified person has reviewed.
 - **Assessed role days:** the game opens them from a file that a trainer keeps, and holds none itself. The file is plain text and not locked, so a learner who has it can read the answers. The learner record is a file on the learner's own device and is not proof of who played.
 - **Versions of a role day:** two of the 42 days have numbered versions, one shows reasoning apart from the result, and one has a result that arrives on another day. The range over 12 versions describes this game, not the odds in a real workplace. Results that arrive on another day follow the clock of the device.
+- **Going on after a power cut:** case files, lessons, role days and dilemmas open at the last decision ([#1689](https://github.com/02perstack/under-new-management/issues/1689)). A shift on the floor, the Guided First Shift included, goes back to its last save; the game saves by itself about every hour of the shift. Tested by killing the game, not by cutting the power of a real computer.
 - **Learner record:** finished case files, method modules, role days and dilemmas are listed with their date and result. The answers given in them are not kept there. Lessons finished before this was added are not there.
 - **Trial kit:** the [plan, test and sheets](trial/README.md) are drafts. No trial has been run, and nobody has checked that the two versions of the test are equally hard.
 - **Results by group and follow-ups:** they describe one class from the records it handed over. They need at least 10 learners in a group, say nothing about causes, and do not know about learners whose record is missing.

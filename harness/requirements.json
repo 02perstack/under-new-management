@@ -32874,5 +32874,29 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
-}
+},
+ {
+  "id": "ACC-6050",
+  "description": "A lesson that is cut off opens again at the same decision (#1689)",
+  "acceptance": "lesson_place_tests.gd kills a second copy of the game in the middle of a case file, a lesson, a role day, a dilemma and a day of a career. After a new start the Learn page begins with Go on where you stopped, and each of the five opens at the next decision with every earlier answer. A file cut in the middle of a write costs one decision; a lesson that has changed since starts from its beginning; the check before a lesson keeps nothing.",
+  "release": "v1",
+  "owner": "Training provider",
+  "status": "implemented",
+  "sources": [
+   "game/sim/lesson_place.gd",
+   "game/sim/method_cases.gd",
+   "game/sim/method_modules.gd",
+   "game/ui/method_cases_ui.gd",
+   "game/ui/module_player.gd",
+   "game/ui/role_day_ui.gd",
+   "game/ui/career_ui.gd",
+   "game/ui/shell.gd",
+   "docs/PRIVACY.md"
+  ],
+  "tests": [
+   "tests/lesson_place_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "A person pulls the plug of a real computer in the middle of a lesson; the test kills the program, which does not try the disk."
+ }
 ]

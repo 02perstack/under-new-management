@@ -29,6 +29,8 @@ As of 20 December 2026, the production-operator day has interactive moments and 
 
 Two days added on 25 December 2026. The adviser commands nobody: follow a signature to the machine, say no more than a measurement shows, have the one critical switch tried, win Mara's support for a control that costs money, and keep an awkward finding in the report. The consultant comes from outside for one day: ask what a number without accidents leaves out, let the crew choose who speaks for it, teach at the machine, send a medical question to a doctor, and write what the client does not want to read. Sources are public OSHA and HSE pages, read on 25 December 2026 and paraphrased. The measured dust and the bonus are made up. No safety professional has checked either day.
 
+**A day that is cut off (#1689).** The choices of a day are kept after every decision, so a power cut costs one at most. **Learn → Go on where you stopped**, or the first page of the day, goes on with the next decision. A day whose text has changed since begins again.
+
 ## A career (#540)
 
 `Training/roles/career.json` links days in one company: operator, then team leader or quality inspector, then shift supervisor or production planner, then plant manager. `needs` is how many goals of a day open the next job; `help` asks what the player does for their successor; each line of `carry` lays a `setup` over a later day when a figure of an earlier one is in range. `tests/career_tests.gd` plays every later day after both outcomes: the same choices end differently, and one set wins after either.
