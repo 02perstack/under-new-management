@@ -32905,7 +32905,7 @@
   "sources": [
    "game/sim/standards_drift.gd",
    "game/ui/go_and_see.gd",
-   "docs/PLAYER_GUIDE.md"
+   "docs/TRAINING.md"
   ],
   "tests": [
    "tests/standards_drift_tests.gd"
@@ -32923,7 +32923,7 @@
   "sources": [
    "game/sim/floor_visits.gd",
    "game/ui/go_and_see.gd",
-   "docs/PLAYER_GUIDE.md"
+   "docs/TRAINING.md"
   ],
   "tests": [
    "tests/floor_visits_tests.gd"
@@ -32941,7 +32941,7 @@
   "sources": [
    "game/sim/message_desk.gd",
    "game/ui/message_page.gd",
-   "docs/PLAYER_GUIDE.md"
+   "docs/TRAINING.md"
   ],
   "tests": [
    "tests/message_desk_tests.gd"
@@ -32960,7 +32960,7 @@
    "game/sim/slow_change.gd",
    "game/ui/go_and_see.gd",
    "game/ui/campaign_progress_ui.gd",
-   "docs/PLAYER_GUIDE.md"
+   "docs/TRAINING.md"
   ],
   "tests": [
    "tests/slow_change_tests.gd"
