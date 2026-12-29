@@ -6,7 +6,7 @@ const Late=preload("res://game/sim/late_payers.gd")
 
 const SIZES=[Vector2i(960,600),Vector2i(1440,900),Vector2i(1920,1080)]
 ## [desk link, page title]
-const PAGES=[["Late customers","LATE CUSTOMERS"]]
+const PAGES=[["Late customers","LATE CUSTOMERS"],["The next six weeks","THE NEXT SIX WEEKS"]]
 
 func run() -> void:
 	L.install()
@@ -18,6 +18,7 @@ func run() -> void:
 	game.shell.launch(1,false)
 	await settle()
 	check(game.model.is_campaign(),"a campaign is open")
+	await calendar(game)
 	await late(game)
 	await every_page(game)
 	game.queue_free()
@@ -65,6 +66,19 @@ func make_late(game, reason: String) -> Dictionary:
 	model.deliver_order(job)
 	while int(model.s.minute)<int(job.payment_due): model.tick()
 	return job
+
+func calendar(game) -> void:
+	await desk(game)
+	check(await click_link(game,"The next six weeks") and page(game).contains("WEEK 6 · in"),"six weeks are on the page: "+page(game))
+	check(game.report_scroll.find_children("*","Control",true,false).any(func(node): return node.get_script()==preload("res://game/ui/page_chart.gd") and node.is_visible_in_tree()),"and drawn as a chart")
+	check(page(game).contains("wages -$") and page(game).contains("orders on the book $"),"wages, bills and payments are named: "+page(game))
+	check(await click_link(game,"Count only agreed money") and page(game).contains("FIRST BAD DAY: week ") and page(game).contains("the wages of "),"without new orders the first bad day has a name: "+page(game))
+	var choice: Array=links(game).filter(func(text): return text.ends_with(": 1 week(s) later"))
+	check(not choice.is_empty() and await keyboard_link(game,choice[0]) and page(game).contains("comes 1 week(s) later: "),"one payment can come later: "+page(game))
+	check(await click_link(game,choice[0].replace(": 1 week",": 2 week")) and page(game).contains("comes 2 week(s) later: "),"one more week with each press")
+	check(await click_link(game,"Nothing comes later") and not page(game).contains("comes 2 week(s)"),"and back")
+	check(await click_link(game,"Pay a wage tax in this business: 20% of the wages, every 10 shifts") and page(game).contains("WAGE TAX · ") and page(game).contains("The rate is invented for the game."),"the tax can be switched on: "+page(game))
+	check(await click_link(game,"Ask the tax office for one more week: costs 5% more") and int(game.model.s.business.wage_tax.next)==16,"and put off once")
 
 func late(game) -> void:
 	await desk(game)

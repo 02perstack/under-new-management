@@ -2019,6 +2019,10 @@ const MESSAGES={
 	"The crane bay is open. Heavy frames leave through it, one lift at a time.":"",
 	"Crane lift takes %dm.":"n",
 	"%s is still in its trial and does not count yet; %d Assembly machine(s).":"on",
+	# The wage tax (#1738)
+	"Wage tax is on. The first payment is due in shift %d.":"n",
+	"The wage tax is now due in shift %d and costs %s more.":"no",
+	"Paid %s of wage tax. The next payment is due in shift %d.":"on",
 	# Late customers (#1732)
 	"%s has not paid order %02d. %s was due now.":"ono",
 	"%s has not kept the date it promised for order %02d.":"on",

@@ -121,6 +121,7 @@ func open_desk() -> void:
 	link(L.t("Budget against actual"),show_budget)
 	link(L.t("Turnaround plan"),show_turnaround)
 	heading("What can go wrong?")
+	link(L.t("The next six weeks"),guard().show_calendar)
 	link(L.t("Late customers"),guard().show_late)
 	heading("What earns?")
 	link(L.t("Quotes and bids"),func(): show_quotes())

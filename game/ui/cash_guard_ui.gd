@@ -2,6 +2,8 @@ extends "res://game/ui/desk_page.gd"
 ## Epic #1519: the finance desk pages on what can cost the firm its cash. Opened from finance_surface.gd:open_desk.
 
 const Late=preload("res://game/sim/late_payers.gd")
+const Calendar=preload("res://game/sim/cash_calendar.gd")
+const WageTax=preload("res://game/sim/wage_tax.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 
 var back: Callable
@@ -73,3 +75,76 @@ func late_detail(job: Dictionary, lines: Array) -> void:
 	lines.append(L.f("CASH · in the till %s · forecast at the end of the shift %s · without a date %s",[L.money(int(model().s.cash)),L.money(close),L.money(missing-dated)]))
 	lines.append(L.f("RELATIONSHIP · goodwill %+d of %d · it changes the price of the next offer by %+d%%",[Late.goodwill(model(),job.customer),Late.GOODWILL,Late.goodwill(model(),job.customer)*model().Wellbeing.GOODWILL_PERCENT]))
 	lines.append("  "+L.dynamic(model().customer_relationship_line(job.customer)))
+
+# ---------------------------------------------------------------- the next six weeks (#1738)
+
+const PAYMENT_NAMES={"wages":"wages","carrying":"machine and room costs","material":"material","new_material":"material for new orders","tax":"wage tax","interest":"interest","bridge":"repaying the emergency funding","invoice":"invoices","order":"orders on the book","new":"new orders"}
+var agreed_only: bool=false
+var moved: String=""  ## the payment the owner looks at arriving later
+var moved_weeks: int=0
+
+func day_name(day: int) -> String:
+	return L.f("week %d, day %d (shift %d)",[day/Calendar.WEEK+1,day%Calendar.WEEK+1,int(model().s.business.shift)+day])
+
+func payment_name(row: Dictionary) -> String:
+	if not row.has("order"): return L.t(PAYMENT_NAMES[row.kind])
+	var job: Dictionary=model().s.jobs[row.order]
+	return order_name(job) if job.has("customer") else L.f("Order %02d",[int(job.id)+1])
+
+func bad_day_line(calendar: Dictionary) -> String:
+	if calendar.bad<0: return L.f("No day ends below zero. The lowest is %s in %s.",[L.money(roundi(calendar.days[calendar.low].close)),day_name(calendar.low)])
+	var missing: int=-roundi(calendar.days[calendar.low].close)
+	return L.f("FIRST BAD DAY: %s ends at %s. At the worst, %s is missing: the wages of %d day(s).",[day_name(calendar.bad),L.money(roundi(calendar.days[calendar.bad].close)),L.money(missing),ceili(missing/maxf(1.0,calendar.wages))])
+
+func show_calendar() -> void:
+	begin("THE NEXT SIX WEEKS","calendar")
+	var plain: Dictionary=Calendar.plan(model(),agreed_only)
+	if plain.is_empty():
+		back_links()
+		finish([L.t("The calendar opens in a campaign or sandbox business.")])
+		return
+	var choices: Array=Calendar.movable(plain.rows)
+	if not choices.any(func(row): return row.id==moved): moved=""
+	var later: Dictionary=Calendar.plan(model(),agreed_only,moved,moved_weeks)
+	var lines: Array=[L.t("A week has five working days and a day is one shift. The first day is the rest of today."),bad_day_line(plain)]
+	var picked: Dictionary={}
+	if not moved.is_empty():
+		picked=choices.filter(func(row): return row.id==moved)[0]
+		lines.append(L.f("If %s (%s) comes %d week(s) later: %s",[payment_name(picked),L.money(absi(int(picked.amount))),moved_weeks,bad_day_line(later)]))
+	var names: Array=[L.t("Money in"),L.t("Money out"),L.t("Cash at the end")]
+	if not picked.is_empty(): names.append(L.t("Cash with the delay"))
+	var points: Array=[]
+	for index in Calendar.WEEKS:
+		var week: Dictionary=Calendar.week(plain,index)
+		var values: Array=[week["in"],week.out,week.close]
+		if not picked.is_empty(): values.append(Calendar.week(later,index).close)
+		points.append({"label":L.f("Week %d",[index+1]),"values":values})
+		lines.append(L.f("WEEK %d · in %s · out %s · cash at the end %s",[index+1,L.money(week["in"]),L.money(week.out),L.money(roundi(week.close))]))
+		lines.append("  "+", ".join(week.kinds.keys().map(func(kind): return "%s %s" % [L.t(PAYMENT_NAMES[kind]),L.money(int(week.kinds[kind]))])))
+	main.session_panels.add_chart(PageChart.cash(L.t("Money in and out for six weeks"),names,points))
+	lines.append(L.t("New orders are a guess: the pace of your last shifts at today's prices.") if not agreed_only else L.t("Only money that is agreed is counted: no new orders."))
+	link(L.t("Count new orders too") if agreed_only else L.t("Count only agreed money"),func():
+		agreed_only=not agreed_only
+		show_calendar())
+	tax_lines(lines)
+	lines.append(L.t("WHAT IF ONE PAYMENT COMES LATER? Pick it below; press again for one more week. Wages are not on the list: people are paid on the day."))
+	for row in choices.slice(0,6):
+		var id: String=row.id
+		var weeks: int=moved_weeks%3+1 if id==moved else 1
+		link(L.f("%s %s on %s: %d week(s) later",[payment_name(row),L.money(int(row.amount)),day_name(row.day),weeks]),func():
+			moved=id
+			moved_weeks=weeks
+			show_calendar())
+	if not moved.is_empty(): link(L.t("Nothing comes later"),func():
+		moved=""
+		show_calendar())
+	back_links()
+	finish(lines)
+
+func tax_lines(lines: Array) -> void:
+	var tax: Dictionary=WageTax.book(model())
+	if tax.is_empty():
+		if WageTax.available(model()): link(L.f("Pay a wage tax in this business: %d%% of the wages, every %d shifts",[WageTax.PERCENT,WageTax.PERIOD]),func(): act(WageTax.start(model()),show_calendar))
+		return
+	lines.append(L.f("WAGE TAX · %s so far · due in shift %d. The rate is invented for the game.",[L.money(WageTax.amount(model(),float(model().shift_finances().get("labor",0.0)))),int(tax.next)]))
+	if not tax.delayed: link(L.f("Ask the tax office for one more week: costs %d%% more",[WageTax.DELAY_PERCENT]),func(): act(WageTax.delay(model()),show_calendar))

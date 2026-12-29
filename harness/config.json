@@ -78,6 +78,7 @@
     "case_builder_tests.gd",
     "case_calibration_tests.gd",
     "case_pairs_tests.gd",
+    "cash_calendar_tests.gd",
     "cash_guard_ui_tests.gd",
     "cash_slip_tests.gd",
     "casual_progress_tests.gd",
@@ -638,6 +639,10 @@
     },
     "case_pairs_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "cash_calendar_tests.gd": {
+      "pattern": "PASS: cash calendar \\d+ checks",
       "count": 1
     },
     "cash_guard_ui_tests.gd": {
