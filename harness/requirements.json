@@ -32971,5 +32971,22 @@
  ],
  "dependencies": [],
  "next_action": "Players who cannot drag must try it; drawing a large room tile by tile is slow."
+},
+{
+ "id": "ACC-6065",
+ "description": "The desks grow with the largest menu text and nothing on them is cut off (#1511)",
+ "acceptance": "With the largest menu text, every text of up to 16 points on the report, business, materials, crew and experiment panels is larger than at the standard size, by four points or more except the captions under key figures (two points). At 960 x 600 and 1440 x 900 no button or label of one line is cut off. The accessibility report says that 200% is not reached.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/session_panels.gd",
+  "docs/ACCESSIBILITY_REPORT.md"
+ ],
+ "tests": [
+  "tests/accessibility_combined_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "200% needs a new layout of the materials and experiment pages and of the Products window in Spanish."
 }
 ]

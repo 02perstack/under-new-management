@@ -12,7 +12,7 @@
 
 **Result: the game does not conform.** Of 55 rules it supports 7, partly supports 28 and does not support 3. 3 were not tested and 14 do not apply. This is not a certificate and not a claim of conformance.
 
-**What will stop people most:** text in the desks stays small, no screen reader has been tried, and the focus is hard to see.
+**What will stop people most:** text grows to 150% and not to 200%, no screen reader has been tried, and the focus is hard to see.
 
 ## How to read the table
 
@@ -42,7 +42,7 @@
 | 1.4.1 Use of colour | A | Partly supports | Every place in the game that picks a colour by a state is on a [list](ACCESSIBILITY.md#colour-is-never-alone) and has a shape, a pattern or a word; a suite keeps the list complete. Pictures in the lessons were not checked, and nobody who sees colours differently has looked. | A | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
 | 1.4.2 Audio control | A | Supports | Sound can be switched off in the settings, and the whole core loop was played with it off. | A | – |
 | 1.4.3 Contrast (minimum) | AA | Partly supports | Text on every button of the theme has at least 4.5:1. The numbers on the parts of a chart have at least 4.5:1 too. Text drawn on the floor was not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
-| 1.4.4 Resize text | AA | **Does not support** | Menu text grows from 16 to 24 points, which is 150%, not 200%. The desks do not grow with it. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 1.4.4 Resize text | AA | **Does not support** | Menu text grows from 16 to 24 points, which is 150%, not 200%. The desks grow with it, except the captions under key figures, which grow by two points. At 200%, tried once, the materials and experiment pages were wider than the window. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 1.4.5 Images of text | AA | Partly supports | Text is drawn as text. Signs in the pictures of the realistic floor were not checked one by one. | R | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
 | 1.4.10 Reflow | AA | Partly supports | Menus and dialogs scroll down in a window of 960 × 600. Tables and the floor need both directions. The narrow width that the rule names was not tried. | A | [#62](https://github.com/02perstack/under-new-management/issues/62) |
 | 1.4.11 Non-text contrast | AA | Partly supports | The focus ring has at least 3:1 on the panels. So have the lines of the charts on their paper. Icons and floor marks were not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |

@@ -2,7 +2,7 @@
 
 **For players with access needs and the people who support them.** What the game supports today, what proves it and what is missing.
 
-**In short:** the main steps of a shift can be played with the keyboard alone, but not comfortably yet: Space does not always run the shift, and the focus is hard to see. Larger text reaches the menus, not the desks. Motion can be reduced, sounds have captions and keys can be changed. Screen readers, physical controllers and touch have not been tried, and there is no colour-blind mode.
+**In short:** the main steps of a shift can be played with the keyboard alone, but not comfortably yet: Space does not always run the shift, and the focus is hard to see. Text in the menus and on the desks can grow to 150%, not more. Motion can be reduced, sounds have captions and keys can be changed. Screen readers, physical controllers and touch have not been tried, and there is no colour-blind mode.
 
 "Tested" means an automated suite in `tests/` checks it headless, with injected input and measured text sizes. No person who relies on assistive technology has reviewed the game. Nothing here claims conformance with any standard. The [rule-by-rule report](ACCESSIBILITY_REPORT.md) compares the game with WCAG 2.2 and shows where it fails.
 
@@ -16,6 +16,7 @@
 | Tab leaves every text box, so the keyboard is never stuck | `tests/accessibility_combined_tests.gd` |
 | Largest menu text (24 px, from 16, 20 or 24), large floor text and reduced motion on together: no clipped buttons or labels on the title, the floor, Build and the shift report, in English | `tests/accessibility_combined_tests.gd` |
 | The same screens in the smallest and largest supported window (960 × 600, 1920 × 1200 and 1920 × 1080) | `tests/accessibility_combined_tests.gd` |
+| The report, business, materials, crew and experiment panels grow with the menu text, and nothing on them is cut off at the largest size (960 × 600 and 1440 × 900). The captions under key figures grow by two points only | `tests/accessibility_combined_tests.gd` |
 | Catalogue and crew panels reachable without a mouse | `tests/catalogue_access_tests.gd`, `tests/crew_access_tests.gd` |
 | With reduced motion, first person moves in steps instead of gliding | `tests/floor_3d_tests.gd` |
 | Captions for alert sounds, with a shape and a word, in English and Spanish | `tests/caption_soundscape_tests.gd` |
@@ -72,7 +73,7 @@ Found in play in December 2026 and confirmed in the source. They are tracked in 
 - **Physical controller and touch:** not tested.
 - **Colour-blind or high-contrast mode:** neither exists; the only contrast setting is for the floor grid. Colour always has [a second sign](#colour-is-never-alone). Theme buttons and the lines of the charts are checked for contrast; floor colours are not.
 - **Sound:** no review of the captions with deaf or hard-of-hearing players has been done.
-- **Text sizes above 24 px,** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.
+- **Text sizes above 24 px (150%),** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.
 - **Browser edition:** only desktop Chrome is exercised by the automated smoke test. Phones and tablets are not verified.
 - **Windows below 960 × 600:** the visible 640 × 360 and 800 × 600 sizes are not verified.
 
