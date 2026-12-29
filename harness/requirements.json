@@ -32874,5 +32874,113 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6022",
+ "description": "A set of small projects with a very wide range of results is funded in stages at fixed dates and judged as a whole (#1588)",
+ "acceptance": "The finance desk offers six ideas whose results range from nothing to very much and shows the range and the costs before any money is spent. The results are drawn once from the saved factory, so a loaded game gives the same outcome. At each of five dates an idea is funded for its next stage, waits or is closed; the page shows what each stage taught, the new chances, and the money spent apart from the money still needed. Every payment and return is in the ledger once. The verdict covers the whole set: how many ideas paid for the rest, what closing in time kept free, and a set in which every idea fails.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/small_bets.gd",
+  "game/sim/simulation.gd",
+  "game/ui/finance_surface.gd"
+ ],
+ "tests": [
+  "tests/small_bets_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who runs new products must say whether the chances and amounts teach the right lesson; they are invented."
+},
+{
+ "id": "ACC-6023",
+ "description": "The result of a role day says what asking somebody above cost, and never counts a report of danger (#1595)",
+ "acceptance": "An option that asks somebody above says whether the player already had the authority. The page after the day gives the minutes the work waited, or the minutes of the talk where nothing waited, and says whether the decision was the player's own. An option that reports, makes safe or repairs a danger cannot be marked: the data check refuses it, and going to the general manager about a danger adds nothing.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/roles/role-days.json",
+  "game/sim/role_day.gd",
+  "game/ui/role_day_end.gd"
+ ],
+ "tests": [
+  "tests/role_day_end_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who does each job must confirm which decisions are its own; the days stay drafts until then."
+},
+{
+ "id": "ACC-6024",
+ "description": "Low-stock play is measured over 72 campaigns, compared with its stated cause and published; no number needed correcting (#1598)",
+ "acceptance": "Four ways of buying metal are played over eight shifts from three sites with six runs of daily problems. Keeping almost nothing wins as often as keeping plenty and ends with no less money; only running dry without ordering again costs time, late orders and the contract. The figures, what the game leaves out and the limits of the measurement are in the published note.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/economy_balance.gd",
+  "harness/probes/low_stock.gd"
+ ],
+ "tests": [
+  "tests/low_stock_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Measure again when supplier failures or a cost of keeping stock enter the campaign."
+},
+{
+ "id": "ACC-6025",
+ "description": "One urgent case rewards paying for speed and shows what each saved hour cost, there and on an ordinary day (#1579, #1828, #1832, #1835)",
+ "acceptance": "Two parts for a flooded hospital leave in time only when the metal is ordered from two suppliers and both parts are assembled side by side; a named patient and nurse feel the difference. Each load and the bench are paid for once. The page plays the same picks on this day and on an ordinary one and gives the money, the minutes and the price of an hour, or says that not one minute was saved.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd",
+  "game/ui/role_day_end.gd"
+ ],
+ "tests": [
+  "tests/dilemma_limits_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A draft: somebody who has run an emergency order must read it before it counts as reviewed."
+},
+{
+ "id": "ACC-6026",
+ "description": "A manager can act past a spending limit for a stated reason, and the record says how far, why, who was told and when (#1591)",
+ "acceptance": "Without a reason the limit refuses as before. With one the purchase is made, the audit entry keeps the amount past the limit and the reason, and telling somebody adds the name and the minute once; a damaged record is refused on loading. In the draft case waiting for permission does real harm, hiding the act costs the limit, and the end asks who should carry the blame.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/delegation.gd",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/dilemma_limits_tests.gd",
+  "tests/delegation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Needs an expert: a named person who sets or audits authority limits must check the case. Until then it stays a draft."
+},
+{
+ "id": "ACC-6027",
+ "description": "A manager can remove a step that adds nothing, sees the time saved, and meets one step whose purpose was hidden (#1585)",
+ "acceptance": "In the draft case a copied book and an unread signature can go: orders leave earlier and nothing comes back. Dropping the third step, measuring the metal, sends unmeasured orders out and one comes back the next morning. The page gives the minutes saved against the same day with every step kept.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd",
+  "game/ui/role_day_end.gd"
+ ],
+ "tests": [
+  "tests/dilemma_limits_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A draft: somebody who runs a workshop must read it before it counts as reviewed."
 }
 ]

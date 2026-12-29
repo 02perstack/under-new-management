@@ -45,6 +45,7 @@ const BoardPack=preload("res://game/sim/board_pack.gd")
 const TurnaroundPlan=preload("res://game/sim/turnaround_plan.gd")
 const PublicCrisis=preload("res://game/sim/public_crisis.gd")
 const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
+const SmallBets=preload("res://game/sim/small_bets.gd")
 const RiskRegister=preload("res://game/sim/risk_register.gd")
 const Financing=preload("res://game/sim/financing.gd")
 const SiteStock=preload("res://game/sim/site_stock.gd")
@@ -957,6 +958,7 @@ func open_orders() -> int:
 func begin_shift_finances() -> void:
 	if not s.has("finance"): return
 	s.finance.shift={"cash_open":s.cash,"collected_open":s.finance.collected,"spent_open":s.finance.expenses,"funding_open":s.finance.get("recovery_funding",0),"labor":0.0,"upkeep":0.0,"materials_delivered":0}
+	if s.has(SmallBets.KEY): SmallBets.open_date(self) # #1588: after the opening figures, so the money counts for the new shift
 
 func shift_finances() -> Dictionary:
 	if not s.has("finance") or not s.finance.has("shift"): return {}
@@ -4592,6 +4594,7 @@ static func systems() -> Array[Dictionary]:
 		{name="neighbours",valid=func(st): return preload("res://game/sim/neighbours.gd").valid_state(st)},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
+		{name="small bets",valid=func(st): return SmallBets.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
 		{name="financing",valid=func(st): return Financing.valid_state(st),advance=func(sim): if sim.s.has(Financing.KEY): Financing.advance(sim)},
 		{name="site stock",valid=func(st): return SiteStock.valid_state(st),advance=func(sim): if sim.s.has(SiteStock.KEY): SiteStock.advance(sim)},

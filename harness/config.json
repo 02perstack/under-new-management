@@ -28,6 +28,7 @@
     "role_day_office_tests.gd": 240,
     "role_day_planning_tests.gd": 300,
     "proof_save_tests.gd": 240,
+    "dilemma_limits_tests.gd": 240,
     "dilemma_tests.gd": 240,
     "role_day_chiefs_tests.gd": 240,
     "role_day_directors_tests.gd": 240
@@ -121,6 +122,7 @@
     "department_measure_tests.gd",
     "diagram_tests.gd",
     "difficult_conversation_tests.gd",
+    "dilemma_limits_tests.gd",
     "dilemma_tests.gd",
     "dispatch_route_tests.gd",
     "display_units_tests.gd",
@@ -222,6 +224,7 @@
     "localization_tests.gd",
     "logic_regression_tests.gd",
     "long_history_tests.gd",
+    "low_stock_tests.gd",
     "ma1_template_tests.gd",
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
@@ -426,6 +429,7 @@
     "site_plan_tests.gd",
     "site_stock_tests.gd",
     "skills_matrix_tests.gd",
+    "small_bets_tests.gd",
     "soundscape_trace_tests.gd",
     "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
@@ -780,6 +784,10 @@
     },
     "difficult_conversation_tests.gd": {
       "pattern": "PASS: difficult conversation \\d+ checks: ACC-309 ",
+      "count": 1
+    },
+    "dilemma_limits_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
       "count": 1
     },
     "dilemma_tests.gd": {
@@ -1140,6 +1148,10 @@
     },
     "long_history_tests.gd": {
       "pattern": "PASS: long history \\d+ checks: ACC-2105 ACC-2106 ACC-2107 ACC-2108 ACC-2109",
+      "count": 1
+    },
+    "low_stock_tests.gd": {
+      "pattern": "PASS: low stock \\d+ checks",
       "count": 1
     },
     "ma1_template_tests.gd": {
@@ -1896,6 +1908,10 @@
     },
     "skills_matrix_tests.gd": {
       "pattern": "Skills matrix: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "small_bets_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "soundscape_trace_tests.gd": {

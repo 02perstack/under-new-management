@@ -120,6 +120,35 @@ static func reasoning(ctx: Dictionary) -> String:
 	return "\n".join([L.f("Your reasoning: %d of %d checks. It counts your choices, not what came of them.",[shown,reasons.size()]),
 		L.f("Your result: %d of %d goals.",[known(ctx),ctx.day.goals.size()]),L.t(verdict)]+reasons.map(func(reason): return "• "+L.f("Shown: %s" if reason.met else "Missing: %s",[reason.text])))
 
+## #1595: what asking upwards cost, and whether the answer was the player's own to give. Raising a danger is never listed here.
+static func asking(ctx: Dictionary) -> String:
+	var asked: Array=ctx.day.get("asked",[])
+	if ctx.dilemma or asked.is_empty(): return ""
+	var lines: Array=[L.t("Asking somebody above")]
+	for row in asked:
+		var cost: String=L.f("the work waited %d minutes",[row.waited]) if row.waited>0 else L.f("about %d minutes for two people",[row.minutes])
+		lines.append("• "+L.f("Decision %d: %s. This was yours to decide, so that time bought nothing." if row.own else "Decision %d: %s. It was not yours to decide alone, so asking was right.",[row.decision,cost]))
+	lines.append(L.t("Reporting a danger is never counted here. Raise it at once, every time."))
+	return "\n".join(lines)
+
+## #1585 and #1835: what the choices cost and saved against doing nothing special, on this day and, where there is one, on an ordinary day.
+static func comparison(ctx: Dictionary) -> String:
+	var days: Array=RoleDay.compared(ctx.id,ctx.picks)
+	if days.is_empty(): return ""
+	var speed: bool=days.size()==2
+	var lines: Array=[L.t("What each saved hour cost") if speed else L.t("Against a day on which every step stays")]
+	for index in days.size():
+		var saved: int=days[index].saved
+		var cost: int=days[index].cost
+		var said: String
+		if not speed: said=L.f("The first four orders left %d minutes earlier.",[saved]) if saved>0 else L.t("The first four orders left no earlier.")
+		elif cost<=0: said=L.t("nothing extra paid, and nothing saved")
+		elif saved<=0: said=L.f("%s more, and not one minute saved",[L.money(cost)])
+		else: said=L.f("%s more for %d minutes: %s for an hour",[L.money(cost),saved,L.money(roundi(cost*60.0/saved))])
+		lines.append("• "+(L.f("On this day: %s" if index==0 else "The same spending on an ordinary day, with metal on the shelf and dry roads: %s",[said]) if speed else said))
+	if speed: lines.append(L.t("An hour is worth its price only when what waits at the end of it is worth more than the money."))
+	return "\n".join(lines)
+
 static func explain(ctx: Dictionary) -> void:
 	var game=ctx.game
 	var day: Dictionary=ctx.day
@@ -130,7 +159,7 @@ static func explain(ctx: Dictionary) -> void:
 	if said.is_empty(): lines.append(debrief) # the explanation is the lesson, so it comes before the list of what was picked (T-074)
 	else: lines.append_array([L.t("Your explanation")+"\n"+said,L.t("The game's explanation")+"\n"+debrief])
 	if not ctx.dilemma: lines.append(goal_lines(ctx))
-	lines.append_array([reasoning(ctx),course(ctx)])
+	lines.append_array([reasoning(ctx),asking(ctx),comparison(ctx),course(ctx)])
 	# T-037: the figures can reward a lie, so the page asks before anybody closes it.
 	if ctx.dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
 	lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))

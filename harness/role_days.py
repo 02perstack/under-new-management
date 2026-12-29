@@ -52,7 +52,7 @@ def name(picks):
 def fingerprint(role):
     """Changes with everything that decides who wins a day, and not with its wording."""
     def rules(value):
-        if isinstance(value, dict): return {key: rules(entry) for key, entry in value.items() if key not in ('en', 'es', 'later')}
+        if isinstance(value, dict): return {key: rules(entry) for key, entry in value.items() if key not in ('en', 'es', 'later', 'asks')}
         return [rules(entry) for entry in value] if isinstance(value, list) else value
     day = rules({key: role.get(key) for key in ('play', 'moments', 'play_goals')})
     return hashlib.sha256(json.dumps(day, sort_keys=True).encode()).hexdigest()[:16]
