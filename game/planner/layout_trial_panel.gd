@@ -5,6 +5,7 @@ const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const Challenges=preload("res://game/sim/layout_challenges.gd")
 const BadDaysDialog=preload("res://game/planner/layout_bad_days_dialog.gd")
 const WalkDialog=preload("res://game/planner/layout_walk_dialog.gd")
+const VoicesDialog=preload("res://game/planner/layout_voices_dialog.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -169,6 +170,7 @@ func show_studies() -> void:
 	body.add_child(studies)
 	study(studies,"Walk","Walk one shift",WalkDialog)
 	study(studies,"BadDays","Ten bad days",BadDaysDialog)
+	study(studies,"Voices","What the crew says",VoicesDialog)
 
 func study(row: Control, key: String, caption: String, window: Script) -> void:
 	var button: Button=editor.tool_button(row,"Open"+key,caption)
@@ -199,10 +201,10 @@ func show_challenge() -> void:
 	if first: words.text+=" "+L.t("Now beat your own time, steps or cost.")
 	elif not records.is_empty(): words.text+=" "+L.f("New record: %s.",[", ".join(records.map(func(key): return L.t(RECORD_NAMES[key])))])
 
-func worded(key: String, amount: int, change: bool=false) -> String:
+func worded(key: String, amount: int, change: bool=false, of: Dictionary=result) -> String:
 	match key:
-		"on_time": return str(amount) if change else L.f("%d of %d",[amount,result.orders])
-		"minutes": return L.f("%d min",amount) if change or result.out==result.orders else L.t("Not all out")
+		"on_time": return str(amount) if change else L.f("%d of %d",[amount,of.orders])
+		"minutes": return L.f("%d min",amount) if change or of.out==of.orders else L.t("Not all out")
 		"cost": return L.money(amount)
 	return str(amount)
 

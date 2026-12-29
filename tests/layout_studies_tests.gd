@@ -3,6 +3,8 @@ extends "res://tests/test_case.gd"
 ## ACC-6150 to ACC-6154: what a layout designer can ask of a tested plan before it is built.
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const BadDays=preload("res://game/sim/layout_bad_days.gd")
+const Change=preload("res://game/sim/layout_change.gd")
+const Voices=preload("res://game/sim/layout_voices.gd")
 const Strain=preload("res://game/sim/layout_strain.gd")
 const BadDaysDialog=preload("res://game/planner/layout_bad_days_dialog.gd")
 const Panel_=preload("res://game/planner/layout_trial_panel.gd")
@@ -211,10 +213,104 @@ func walk_window() -> void:
 	check(editor.grid.marked==worst[0],"Show on the plan marks the place.")
 	await fits("Walk")
 
+## Another version of the plan: the second machine stands elsewhere, and a new one is bought.
+func moved_plan() -> Dictionary:
+	var draft: Dictionary=plan()
+	draft.stations[1].x=5.0
+	draft.stations[1].y=5.0
+	draft.stations.append({"kind":1.0,"name":"Press-fit station","x":2.0,"y":5.0,"footprint":[1.0,1.0],"process_minutes":6.0,"output_buffer":2.0})
+	return JSON.parse_string(JSON.stringify(draft))
+
+func change_and_price() -> void:
+	var old: Dictionary=plan()
+	var new: Dictionary=moved_plan()
+	var found: Array=Change.pieces(old,new)
+	check(found.map(func(piece): return piece.kind)==["add","move"],"A new machine and a moved one: %s" % [found])
+	check(Change.pieces(old,old).is_empty(),"The same plan has nothing to change.")
+	var gone: Dictionary=new.duplicate(true)
+	gone.stations.remove_at(1)
+	check(Change.pieces(new,gone).map(func(piece): return piece.kind)==["remove"] and Change.pieces(new,gone)[0].from.x==5.0,"A machine that is taken out is named, also when the others move up in the list.")
+	var usual: Dictionary=test(old)
+	var days: Array=Change.stages(JSON.stringify(old),JSON.stringify(new))
+	check(days.map(func(day): return day.day)==[1,2] and days[0].text=="Press-fit station is installed" and days[1].text=="Assembly moves","Every machine has its day, in order: %s" % [days])
+	check(days[0].lost==0 and days[0].on_time==usual.on_time,"The old floor keeps running while the new machine is fitted.")
+	var second: Dictionary=old.duplicate(true)
+	second.stations.append(new.stations[3])
+	second.stations[1].outages=[[0,220]]
+	var that_day: Dictionary=test(second)
+	check(days[1].on_time==that_day.on_time and days[1].lost==maxi(0,usual.worth-that_day.worth),"The lost work of a day is what that day's shift does not send out on time: %s" % [days[1]])
+	check(that_day.out>0,"The old floor works while the machine is away, with the new one in place.")
+	var alone: Dictionary=plan()
+	alone.stations[1].x=5.0
+	var hard: Array=Change.stages(JSON.stringify(old),JSON.stringify(alone))
+	check(hard.size()==1 and hard[0].on_time==0 and hard[0].lost==usual.worth and usual.worth>0,"Moving the only machine of a step costs that day's orders: %s" % [hard])
+	# Two machines that change places cannot move one after the other.
+	var swapped: Dictionary=plan()
+	for key in ["x","y"]:
+		swapped.stations[0][key]=old.stations[1][key]
+		swapped.stations[1][key]=old.stations[0][key]
+	var swap: Array=Change.stages(JSON.stringify(old),JSON.stringify(swapped))
+	check(swap.size()==1 and swap[0].text.contains("floor closed") and swap[0].lost==usual.worth,"What cannot go step by step says so: %s" % [swap])
+	var hall: Dictionary=plan()
+	hall.site.dispatch=[10.0,9.0]
+	check(Change.stages(JSON.stringify(old),JSON.stringify(hall))[0].text.contains("building"),"Another hall closes the floor for a day.")
+	var cost: Dictionary=Change.price(JSON.stringify(old),JSON.stringify(new))
+	check(cost.now==LayoutTest.price(new.stations[3]) and cost.move==200 and cost.later==cost.now+200+cost.lost and cost.lost==days[0].lost+days[1].lost,"Now costs the new machine; later costs that, two fittings and the lost work: %s" % [cost])
+	check(Change.price(JSON.stringify(old),JSON.stringify(alone)).now==0 and Change.price(JSON.stringify(old),JSON.stringify(alone)).later==100+usual.worth,"A move is free on the drawing and dear on the floor.")
+	check(Change.price(JSON.stringify(old),JSON.stringify(old)).later==0,"No change costs nothing.")
+
+func voices() -> void:
+	var person=func(places: Dictionary) -> Dictionary: return {"name":"Ana","places":places,"totals":Strain.totals(places)}
+	var place=func(alone: int, blind: int, reach: int, walk: int, work: int) -> Dictionary: return {"alone":alone,"blind":blind,"reach":reach,"walk":walk,"work":work}
+	var study={"machines":{Vector2i(3,3):{"name":"Panel saw","far":3}},"people":[],"tall":{}}
+	var hard: Dictionary=person.call({Vector2i(3,3):place.call(2,0,30,1,30),Vector2i(6,6):place.call(0,0,0,40,0)})
+	check(Voices.fear(study,hard).cell==Vector2i(3,3) and Voices.fear(study,hard).text=="I have to reach across Panel saw for 30 minutes.","The fear is about the long reach and not about the walk: %s" % [Voices.fear(study,hard)])
+	var easy: Dictionary=person.call({Vector2i(3,3):place.call(0,0,0,1,30),Vector2i(6,6):place.call(0,0,0,10,0)})
+	check(Voices.like(study,easy,{}).text=="Somebody can always see me at my machine." and Voices.like(study,easy,{}).cell==Vector2i(3,3),"What is good about the workplace is said, with the place.")
+	check(Voices.like(study,easy,hard).text=="I reach across a machine 30 minutes less than in the other plan.","With two plans the largest gain is what they like: %s" % Voices.like(study,easy,hard).text)
+	check(Voices.fear(study,easy).text=="I keep walking through here: 10 steps.","Walking is feared when nothing else is wrong.")
+	check(Voices.fear(study,person.call({})).cell==Vector2i(-1,-1) and Voices.like(study,person.call({}),{}).text=="I had no machine to work at.","Somebody without work says so.")
+	check(Voices.votes({"people":[easy]},{"people":[hard]})=={"first":1,"second":0,"same":0} and Voices.votes({"people":[hard]},{"people":[hard]}).same==1,"The easier shift gets the vote.")
+
+func voices_window() -> void:
+	var window: Window=await study("Voices")
+	check(window!=null and window.studies.size()==1 and window.table.columns==2 and window.find_child("Votes",true,false)==null,"With one version there is nothing to compare.")
+	check(shown(window).contains("Change something and test again"),"And the window says how to get there.")
+	window.confirmed.emit()
+	await wait()
+	editor.test.close()
+	var next: Dictionary=JSON.parse_string(editor.source.text)
+	next.stations[1].y=5.0
+	editor.write_draft(next)
+	editor.test_button.pressed.emit()
+	await wait()
+	window=await study("Voices")
+	for frame in 200:
+		if window.price.get_node_or_null("Later")!=null: break
+		await process_frame
+	check(window.table.columns==3 and window.table.get_child_count()==3*(1+LayoutTest.MEASURES.size()+4),"The figures and every person stand in one table, a column for each version.")
+	var cells: Array=window.table.get_children().map(func(label): return label.text)
+	var row: int=cells.find("Mara")
+	check(row>0 and range(1,3).all(func(index): return cells[row+index].contains("Likes: ") and cells[row+index].contains("Fears: ")),"Mara says what she likes and fears about both: %s" % [cells.slice(row,row+3)])
+	check(cells[cells.find("Steps walked")+1]==str(window.result.steps) and cells[cells.find("Steps walked")+2]==str(window.before.steps),"The figures are those of the two tests.")
+	check(window.find_child("Votes",true,false)!=null,"The window says for whom each version is easier.")
+	check(window.price.get_node_or_null("Now")!=null and window.price.get_node_or_null("Later")!=null and window.price.get_node_or_null("Day1")!=null,"The price now, the price later and the days of the move are there.")
+	check(window.price.get_node("Now").text.contains("$0") and not window.price.get_node("Later").text.contains("floor: $0"),"Now the move is free, later it is not: %s" % window.price.get_node("Later").text)
+	var spoken: Array=window.remarks
+	window.find_child("RemarksOnPlan",true,false).pressed.emit()
+	await wait()
+	check(not spoken.is_empty() and editor.grid.remarks==spoken and spoken.all(func(remark): return editor.grid.floor_or_wall(remark.cell)),"The comments stand at their places on the plan.")
+	editor.test.close()
+	check(editor.grid.remarks.is_empty(),"They leave with the test.")
+	editor.test_button.pressed.emit()
+	await wait()
+	await fits("Voices")
+
 ## With Spanish chosen no English is left in the windows.
 func in_spanish() -> void:
 	L.select_locale("es")
 	for day in BadDays.DAYS: check(L.has_spanish(day[1]),"Spanish for: "+day[1])
+	for text in Change.WORDS.values()+Voices.FEWER.values(): check(L.has_spanish(text),"Spanish for: "+text)
 	var usual: Dictionary=test(plan())
 	for day in BadDays.DAYS:
 		var english: String=BadDays.prepare(day[0],usual).brief
@@ -228,11 +324,14 @@ func run() -> void:
 	L.install()
 	bad_days()
 	strain()
+	change_and_price()
+	voices()
 	in_spanish()
 	await open_designer()
 	await bad_days_window()
 	await walk_window()
+	await voices_window()
 	game.queue_free()
 	await wait()
-	if failures.is_empty(): print("PASS: layout studies %d checks: ACC-6150 ACC-6151" % checks)
+	if failures.is_empty(): print("PASS: layout studies %d checks: ACC-6150 ACC-6151 ACC-6152 ACC-6153" % checks)
 	quit(0 if failures.is_empty() else 1)

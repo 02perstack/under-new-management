@@ -32912,5 +32912,45 @@
  ],
  "dependencies": [],
  "next_action": "An ergonomist must say whether the four counts point at the right places; they are a draft that nobody has reviewed."
+},
+{
+ "id": "ACC-6152",
+ "description": "A layout designer sees two versions of a plan with what the crew says about places beside the figures (#1749)",
+ "acceptance": "Every person of the game's crew likes and fears one thing in each version, worked out from the shift they had, with the place; the remarks stand in one table with the figures of both versions and can be shown on the plan; the window says how many have the easier shift in each version and that it does not replace asking real people.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_voices.gd",
+  "game/sim/layout_strain.gd",
+  "game/planner/layout_voices_dialog.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6151"
+ ],
+ "next_action": "Real crews still have to be asked; comments typed in by real people are not part of this."
+},
+{
+ "id": "ACC-6153",
+ "description": "A change between two versions of a plan is split into days and priced now and later (#1749 #1746)",
+ "acceptance": "The change is split machine by machine into days counted from the first move; the rest of the old floor keeps working and every day has a shift of its own, whose lost work is the price of the orders that no longer leave on time; what cannot go step by step closes the floor for a day; the price on the drawing stands beside the price on the finished floor with new machines, moving and lost work.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_change.gd",
+  "game/planner/layout_voices_dialog.gd"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6152"
+ ],
+ "next_action": "The owner decides on dated stages that the player starts on the running floor; the plan for that part of #1746 is written."
 }
 ]
