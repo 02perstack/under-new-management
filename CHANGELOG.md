@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- The workshop scenario library shows shared cases with their setting, length, licence and maintainer, and says when nobody has checked them. **Share a case** checks a case of your own and saves it to a file. The rules are a draft, so the library takes no cases from outside yet.
 - For contributors: one short page takes you through a first change, and the longer rules have a page of their own. A red check says what to do, and one command runs one test suite.
 - **Create, Change one rule:** change one number of a small factory, such as the minutes to assemble an order, and see the same shift before and after. You can look inside a machine and play the changed factory. A result under a changed rule always says so and is not kept in the learner record.
 - An administrator can switch off shared play and web links for every user of a computer with one file beside the game. The game says so and still offers everything for one player.

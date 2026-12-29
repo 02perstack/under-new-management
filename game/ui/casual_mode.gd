@@ -21,6 +21,8 @@ const SiteEditor=preload("res://game/planner/site_editor.gd")
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const LayoutStart=preload("res://game/planner/layout_start_dialog.gd")
 const Session=preload("res://game/sim/workshop_session.gd")
+const CaseLibrary=preload("res://game/sim/case_library.gd")
+const SharedCaseUi=preload("res://game/ui/shared_case_ui.gd")
 
 var main
 
@@ -101,16 +103,18 @@ func open_workshop_library(campaign: String="", use: Callable=Callable()) -> Con
 	dialog.add_child(body)
 	var picker=ItemList.new() # every case with its facts in view, not one name at a time (T-091)
 	var cases: Array=built_in_cases()
-	var packs: Array=ContentPack.load_installed().packs
+	var installed: Array=ContentPack.load_installed().packs.map(func(pack): return pack.id)
+	var packs: Array=CaseLibrary.available()
 	for entry in ContentPack.scenarios(packs):
 		cases.append([entry.name,"",L.f("Imported data-only case from %s",[entry.pack_id]),JSON.stringify(entry.scenario),entry.pack_id])
 	# #207: a campaign is one entry; its scenarios are also listed above, to play on their own.
 	for pack in packs:
 		if pack.has("campaign") and not use.is_valid(): cases.append([pack.name,"",campaign_text(pack),"",pack.id,pack])
 	var cards: Array=cases.map(func(entry):
-		if entry.size()>5: return {"stages":PlayerCampaign.stages(entry[5]).size()}
+		var shared: Dictionary=SharedCaseUi.card(packs.filter(func(pack): return pack.id==entry[4])[0]) if entry.size()>4 else {}
+		if entry.size()>5: return {"stages":PlayerCampaign.stages(entry[5]).size()}.merged(shared)
 		var data=JSON.parse_string(entry[3] if entry.size()>3 else FileAccess.get_file_as_string("res://Training/%s.json" % entry[1]))
-		return Library.card(entry[1],data if data is Dictionary else {}))
+		return Library.card(entry[1],data if data is Dictionary else {}).merged(shared))
 	var filters=HBoxContainer.new()
 	var search=LineEdit.new()
 	search.name="CaseSearch"
@@ -122,6 +126,11 @@ func open_workshop_library(campaign: String="", use: Callable=Callable()) -> Con
 	role.add_item(L.t("Any role"))
 	for id in Library.ROLES: role.add_item(L.t(Library.ROLE_NAMES[id]))
 	filters.add_child(role)
+	var origin=OptionButton.new()
+	origin.name="CaseSource"
+	origin.accessibility_name=L.t("Where the cases come from")
+	for text in ["All cases","Shared cases","Shared and checked"]: origin.add_item(L.t(text))
+	filters.add_child(origin)
 	body.add_child(filters)
 	picker.name="CasePicker"
 	picker.accessibility_name=L.t("Workshop scenario library")
@@ -147,30 +156,35 @@ func open_workshop_library(campaign: String="", use: Callable=Callable()) -> Con
 		for button in pack_buttons:
 			button.disabled=pack_id.call().is_empty()
 			button.tooltip_text="Choose a case from an imported pack first." if button.disabled else ""
+		if not pack_buttons[0].disabled and pack_id.call() not in installed:
+			pack_buttons[1].disabled=true
+			pack_buttons[1].tooltip_text="This case comes with the game."
 		edit.disabled=row<0 or cases[picker.get_item_metadata(row)].size()<=5
 		edit.tooltip_text="Choose a campaign in the list first." if edit.disabled else ""
 		if row<0: return
 		var index: int=picker.get_item_metadata(row)
 		var note: Dictionary=TeachingNotes.for_scenario(str(cases[index][1])+".json")
 		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",L.t(note.objective))+"\n"+L.f("Watch for: %s",L.t(note.watch_for))
-		briefing.text=L.dynamic(cases[index][2])+("\n"+Library.summary(cards[index])).strip_edges(false)+notes_text+("" if use.is_valid() else L.t("\nStarting replaces the current unsaved shift."))
+		briefing.text=((L.dynamic(cases[index][2])+"\n" if cards[index].has("stages") else "")+SharedCaseUi.about_text(cards[index]) if cards[index].has("about") else L.dynamic(cases[index][2])+("\n"+Library.summary(cards[index])).strip_edges(false))+notes_text+("" if use.is_valid() else L.t("\nStarting replaces the current unsaved shift."))
 	picker.item_selected.connect(describe)
 	var fill=func(_changed=null):
 		picker.clear()
 		for index in cases.size():
 			if not Library.matches(cases[index][0],cases[index][2],cards[index],search.text,"" if role.selected<=0 else Library.ROLES[role.selected-1]): continue
+			if origin.selected>0 and not cards[index].get("shared",false) or origin.selected==2 and cards[index].checks.is_empty(): continue
 			picker.add_item(L.t(cases[index][0])+"\n"+Library.facts(cards[index]))
 			picker.set_item_metadata(picker.item_count-1,index)
 			picker.set_item_custom_bg_color(picker.item_count-1,DeskTheme.PAPER)
 		dialog.get_ok_button().disabled=picker.item_count==0
 		if picker.item_count==0:
 			describe.call(-1)
-			briefing.text=L.t("No case matches. Clear the search or choose any role.")
+			briefing.text=L.t("Nobody has checked a shared case yet.") if origin.selected==2 and not cards.any(func(card): return card.get("shared",false) and not card.checks.is_empty()) else L.t("No case matches. Clear the search or choose any role.")
 		else:
 			picker.select(0)
 			describe.call(0)
 	search.text_changed.connect(fill)
 	role.item_selected.connect(fill)
+	origin.item_selected.connect(fill)
 	fill.call()
 	for row in cases.size():
 		if cases[row].size()>5 and cases[row][4]==campaign:
@@ -214,12 +228,19 @@ func open_workshop_library(campaign: String="", use: Callable=Callable()) -> Con
 	edit.text="Edit campaign…"
 	edit.pressed.connect(func(): PlayerCampaignUi.open_builder(main,dialog,campaign_saved,installed_pack(pack_id.call())))
 	pack_row.add_child(edit)
+	var share=Button.new()
+	share.name="ShareCase"
+	share.text="Share a case…"
+	share.pressed.connect(func(): SharedCaseUi.open_form(main,dialog,pack_id.call()))
 	var preparation=Button.new()
 	preparation.text=L.t("Changeover preparation practice…")
 	preparation.pressed.connect(func(): main.workshop_guide.open_changeover_practice(dialog))
-	body.add_child(preparation)
+	var last_row=HFlowContainer.new()
+	body.add_child(last_row)
+	last_row.add_child(share)
+	last_row.add_child(preparation)
 	pack_row.visible=not use.is_valid()
-	preparation.visible=not use.is_valid()
+	last_row.visible=not use.is_valid()
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():
@@ -252,7 +273,7 @@ func campaign_text(pack: Dictionary) -> String:
 
 
 func installed_pack(id: String) -> Dictionary:
-	return ContentPack.load_installed().packs.filter(func(pack): return pack.id==id)[0]
+	return CaseLibrary.available().filter(func(pack): return pack.id==id)[0]
 
 
 ## #207: says what installing would do to the pack of the same ID, before anything is replaced.

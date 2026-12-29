@@ -48,6 +48,7 @@ static func make(name: String, entries: Array, taken: Array) -> Dictionary:
 static func edited(pack: Dictionary, name: String, entries: Array, taken: Array=[]) -> Dictionary:
 	var result: Dictionary=make(name,entries,taken)
 	if taken.is_empty(): result.id=pack.id
+	if pack.has("about"): result.about=pack.about.duplicate(true)
 	for entry in pack.scenarios:
 		if not entry.id in pack.campaign.stages: result.scenarios.append({"id":"other-%d" % (result.scenarios.size()+1),"name":entry.name,"scenario":entry.scenario})
 	return result
@@ -60,7 +61,7 @@ static func stages(pack: Dictionary) -> Array:
 static func find(pack_id: String, name: String) -> Dictionary:
 	var installed: Dictionary=_packs().load_installed()
 	if not installed.errors.is_empty(): return {"error":installed.errors[0]}
-	for pack in installed.packs:
+	for pack in load("res://game/sim/case_library.gd").available(): # the shared cases too (#1703)
 		if pack.id==pack_id and pack.has("campaign"): return {"pack":pack}
 	return {"error":"The campaign “%s” is no longer in the library. Import its pack again to go on." % name}
 

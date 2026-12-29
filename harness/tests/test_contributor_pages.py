@@ -4,14 +4,15 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from harness.core import read_json, run_suites, trace_errors, write_json
+from harness.core import run_suites, trace_errors, write_json
+from harness.trial_report import PERSONAL
 
 ROOT = Path(__file__).resolve().parents[2]
 read = lambda path: (ROOT / path).read_text(encoding='utf-8')
 
 
 class ContributorPagesTests(unittest.TestCase):
-    PAGES = ['CONTRIBUTING.md', 'docs/CONTRIBUTOR_RULES.md', 'docs/trial/first-change.md']
+    PAGES = ['CONTRIBUTING.md', 'docs/CONTRIBUTOR_RULES.md', 'docs/trial/first-change.md', 'docs/SHARED_CASES.md', 'docs/WRITING_TOGETHER.md', 'docs/trial/unfinished-work.md']
 
     def test_first_page_is_one_page(self):
         page = read('CONTRIBUTING.md')
@@ -39,6 +40,24 @@ class ContributorPagesTests(unittest.TestCase):
 
     def test_commands_on_the_first_page_exist(self):
         for name in re.findall(r'python -m harness suite (\w+)', read('CONTRIBUTING.md')): self.assertTrue((ROOT / f'tests/{name}_tests.gd').is_file(), name)
+
+
+class PeoplePagesTests(unittest.TestCase):
+    """#1709 and #1716 wait for people: the pages prepare the work and say that it has not happened."""
+
+    def test_nothing_is_claimed_that_did_not_happen(self):
+        for page, words in (('docs/WRITING_TOGETHER.md', ('Draft. It was written without any of the people it speaks about', 'no case has been made with it yet', 'not legal advice', 'The project has not decided whether it can pay anybody')),
+                            ('docs/trial/unfinished-work.md', ('Nobody has been invited and no showing has been held', 'for the owner of the project to decide', '**None yet.**')),
+                            ('docs/SHARED_CASES.md', ('nobody has agreed to them yet', 'takes no cases from outside the project', 'not legal advice'))):
+            for word in words: self.assertIn(word, read(page), page)
+            for name in ('e-mail address', 'telephone number'): self.assertIsNone(re.search(PERSONAL[name], read(page)), f'{page}: {name}')
+
+    def test_credit_and_consent_come_before_the_writing(self):
+        page = read('docs/WRITING_TOGETHER.md')
+        self.assertLess(page.index('agree credit and consent first'), page.index('## Write it together'))
+        sheet = page.split('agree credit and consent first')[1].split('\n## ')[0]
+        for question in ('How I want to be named', '**not at all**', 'The exact words', 'must not appear', 'take back my part', 'for how many hours', 'What I get for it'): self.assertIn(question, sheet)
+        for page in ('docs/WRITING_TOGETHER.md', 'docs/trial/unfinished-work.md'): self.assertIn('Never commit a filled sheet', read(page))
 
 
 class ChecksExplainTests(unittest.TestCase):

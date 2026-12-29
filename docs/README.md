@@ -47,6 +47,8 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | --- | --- |
 | [How it is built](TECHNICAL.md) | Architecture, testing, use of AI and weak spots |
 | [Performance](PERFORMANCE.md) | Measured frame rates, memory and sizes |
+| [Shared cases](SHARED_CASES.md) | The cases that come with the game to share, how to make one ready, and the rules proposed for them |
+| [Write a case with the people it is about](WRITING_TOGETHER.md) | How to share the writing and the decisions, with a sheet for credit and consent. A draft that nobody has used yet |
 | [Trial kit](trial/README.md) | How to find out whether the game teaches anything. No trial has been run |
 | [Beside other ways to learn](COMPARISON.md) | The game, a course, a book and a good supervisor, with the case for something else |
 | [Privacy](PRIVACY.md) | What the game stores and what can leave your computer |

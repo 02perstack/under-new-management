@@ -32912,5 +32912,61 @@
  ],
  "dependencies": [],
  "next_action": "Watch newcomers make a first change with docs/trial/first-change.md and cut the page to what they used. Nobody has been watched yet."
+},
+{
+ "id": "ACC-6082",
+ "description": "Shared cases stand in one library with their setting, length, licence and maintainer, an automatic check, and who checked them (#1703)",
+ "acceptance": "case_library_tests.gd: every file in Training/library opens, says its setting, length, licence and maintainer, holds no address and plays to the end of its shift; the list in docs/SHARED_CASES.md equals the files; the library filters shared and checked cases in English and Spanish and shows the maintainer; an entry in checks.json stops counting when the case changes; the form refuses missing facts, names without agreement and addresses, then saves a file that passes the same check.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/case_library.gd",
+  "game/sim/content_pack.gd",
+  "game/ui/shared_case_ui.gd",
+  "game/ui/workshop_library.gd",
+  "Training/library/checks.json",
+  "docs/SHARED_CASES.md"
+ ],
+ "tests": [
+  "tests/case_library_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner agrees the rules and licences in docs/SHARED_CASES.md before the library takes a case from outside. No case has been checked by a person yet."
+},
+{
+ "id": "ACC-6084",
+ "description": "A case is written with the people it is about, and says who took part as each of them chose (#1716)",
+ "acceptance": "docs/WRITING_TOGETHER.md guides shared writing and puts a credit and consent sheet before the first story; a shared case names people only with the mark that everybody agreed, in up to 12 lines of their own words, and the library shows them. One case finished with the people it is about is still missing.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "open",
+ "sources": [
+  "docs/WRITING_TOGETHER.md",
+  "game/sim/content_pack.gd",
+  "game/ui/shared_case_ui.gd"
+ ],
+ "tests": [
+  "harness/tests/test_contributor_pages.py",
+  "tests/case_library_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person finishes one case together with workers, union educators or community members and has the guide corrected by them. The owner decides whether co-writers can be paid."
+},
+{
+ "id": "ACC-6085",
+ "description": "A few outsiders react to one unfinished part, and what changed because of it is published (#1709)",
+ "acceptance": "docs/trial/unfinished-work.md holds a draft invitation, a 30-minute plan, a sheet and an empty record of what changed. Nobody has been invited and no showing has been held.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "open",
+ "sources": [
+  "docs/trial/unfinished-work.md"
+ ],
+ "tests": [
+  "harness/tests/test_contributor_pages.py"
+ ],
+ "dependencies": [],
+ "next_action": "The owner decides on showings, invites people outside the project and fills in the record after the first one."
 }
 ]

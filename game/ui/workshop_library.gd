@@ -46,6 +46,9 @@ static func card(file: String, scenario: Dictionary) -> Dictionary:
 
 ## The second line of a case in the list. A campaign the player made has no tags of ours (T-117), only its length.
 static func facts(info: Dictionary) -> String:
+	if info.has("about"): # #1703: a shared case says who looks after it and whether anybody checked it
+		return " · ".join([L.t("Shared") if info.shared else L.t("Imported"),L.f("%d min",[int(info.about.minutes)]),
+			L.f("checked by %d",[info.checks.size()]) if not info.checks.is_empty() else L.t("not checked"),L.f("Maintainer: %s",[info.maintainer])])
 	if info.has("stages"): return L.f("Campaign · %d scenarios",[info.stages])
 	return L.f("%d min · up to %d people · %s",[info.minutes,info.group,", ".join(info.focus.slice(0,1).map(func(item): return L.t(item)))]) # the first topic fits one line; all stand below the list
 
@@ -57,7 +60,7 @@ static func summary(info: Dictionary) -> String:
 ## `search` matches the title, the problem or the focus, in the language shown.
 static func matches(title: String, purpose: String, info: Dictionary, search: String, role: String) -> bool:
 	if not role.is_empty() and not info.has("stages") and not role in info.roles: return false
-	var text: String=" ".join([title,purpose,L.t(title),L.t(purpose),summary(info)]).to_lower()
+	var text: String=" ".join([title,purpose,L.t(title),L.t(purpose),summary(info),facts(info) if info.has("about") else ""]).to_lower()
 	for word in search.to_lower().split(" ",false):
 		if not text.contains(word): return false
 	return true
