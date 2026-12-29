@@ -117,13 +117,25 @@ The window shows the address students open, and your instructor code. Join as in
 - **Rounds** run when you press the button. A 30-firm quarter takes about 6 minutes, and pages answer slowly meanwhile.
 - **Saving:** every accepted decision and every finished round. Start again with the same `folder` to continue; the saved teams, rivals, seed and round length are kept. A host stopped mid-round reopens at the last finished round. Use a new folder for a new class.
 
+### More than price: what teams can do besides the decisions
+
+All of this is on the same web page and optional. A class that ignores it plays the market as before.
+
+**Study a rival (#1736)**
+
+1. Under **Public facts** you choose what teams see of each other. The button *Only what can be seen from the street* leaves price, advert, the customers a firm serves and the machines it bought. The market has no hiring, so machines are the sign of a firm that grows. A team always sees its own results.
+2. Each team writes **its own aim**, which the others cannot see, and before every round a **guess** about the next firm: its aim, what makes them think so, and what it has decided not to do. You see whose guess is missing.
+3. **End the market and show the aims** closes the market for good. Everybody then sees each firm's aims beside the guesses, and the policy of each computer rival.
+
+An advert changes nothing for the customers. Ask the class which advert was only talk.
+
 ### What is exposed
 
 The host is off unless you start it, and stops when you close it. The [comparison of ways to encrypt it](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic) says why it still uses plain HTTP.
 
 - Anyone who can reach your computer on that port can open the join page.
 - Traffic is **plain HTTP**. Someone watching the network can read join codes, including yours, and act with them. Use a network you trust, never public Wi-Fi, and do not forward the port to the internet.
-- A code is the only authority. There are no accounts, and no student names are collected or stored.
+- A code is the only authority. There are no accounts, and no student names are asked for. Teams can type short texts (a guess, an aim), which are kept in the session folder and shown to the class at the end; the page asks them not to write names.
 - Someone on the network can slow or block the host by flooding it.
 - Requests are limited to 8 KB, two addresses and plain JSON; no objects are decoded from the network. No file on your computer is served.
 - Only this computer and private networks (10.x, 172.16–31.x, 192.168.x, link-local, IPv6 unique-local) are answered; a connection from any other address is closed. This is a backstop, not a firewall: still use `bind` and allow private networks only.

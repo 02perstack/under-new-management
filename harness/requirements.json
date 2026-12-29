@@ -32874,5 +32874,24 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
-}
+},
+ {
+  "id": "ACC-6140",
+  "description": "A team in the class market studies a rival from public facts, writes a guess each round and sees the real aims at the end (#1736)",
+  "acceptance": "market_course_tests.gd study(): the instructor chooses which facts are public and a team then gets only those about the other firms, without a rank or an order that gives the profits away; each team writes one aim of its own and one guess with a reason for every round, which it can replace until the round starts and which survive a restart; wrong, late or foreign entries change nothing; when the instructor ends the market every aim stands beside the guesses about it, with right or wrong; a class saved before this opens as it was.",
+  "release": "v1",
+  "owner": "Market",
+  "status": "implemented",
+  "sources": [
+   "game/sim/market_guess.gd",
+   "game/sim/market_session.gd",
+   "game/market_page.gd"
+  ],
+  "tests": [
+   "tests/market_course_tests.gd",
+   "tests/market_session_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Not tried with a class. The market has no hiring, so machines bought stand for it."
+ }
 ]

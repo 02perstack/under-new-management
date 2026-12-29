@@ -11,12 +11,13 @@ const Round=preload("res://game/sim/market_round.gd")
 const Standings=preload("res://game/sim/market_standings.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Units=preload("res://game/sim/units.gd")
+const Guess=preload("res://game/sim/market_guess.gd")
 const VERSION=1
 const MAX_FIRMS=30
 const MAX_ID=40
 const KEPT_RECEIPTS=100
 ## shortcut: a fixed split of the decisions; change it when a course asks for other roles.
-const ROLES={"sales":["price","markets"],"operations":["fixture","upgrade"],"purchasing":["supplier"]}
+const ROLES={"sales":["price","markets","advert"],"operations":["fixture","upgrade"],"purchasing":["supplier"]}
 
 var folder: String
 var market: Market
@@ -32,6 +33,11 @@ var revisions: Array=[]
 var receipts: Array=[]
 var notes: Array=[]
 var last: Dictionary={}
+## Every finished round: [{"round", "firms": [{orders, sales, on_time, cash, profit, price, ...}]}].
+var history: Array=[]
+## What the class writes and agrees beside its decisions (epic #1520): public facts, aims and guesses. An entry that is
+## missing stands for its default, so a session from before it opens as it was.
+var course: Dictionary={}
 ## The round being run: empty between rounds.
 var running: Dictionary={}
 ## Why the last write to disk failed, or "".
@@ -66,7 +72,7 @@ static func open(path: String, team_count: int=2, rival_count: int=0, class_seed
 	session.host_code=new_code(8)
 	for firm in range(team_count):
 		for role in ROLES: session.codes[new_code(5)]=[firm,role]
-		session.drafts.append({"price":Market.LIST_PRICE,"markets":range(Market.MARKETS.size()),"fixture":false,"upgrade":-1,"supplier":0})
+		session.drafts.append({"price":Market.LIST_PRICE,"markets":range(Market.MARKETS.size()),"fixture":false,"upgrade":-1,"supplier":0,"advert":0})
 		session.revisions.append(0)
 		session.receipts.append({})
 		session.notes.append("")
@@ -84,6 +90,8 @@ func handle(request) -> Dictionary:
 		match request.action:
 			"view": return host_view()
 			"run": return start_round(request.get("round"))
+			"facts": return change(func(): return Guess.choose_facts(self,request.get("facts")))
+			"end": return change(func(): return Guess.end(self))
 		return refuse("The instructor code can look and run rounds.")
 	if not codes.has(code): return refuse("This join code is not in this session.")
 	var firm: int=codes[code][0]
@@ -91,10 +99,23 @@ func handle(request) -> Dictionary:
 	match request.action:
 		"view": return team_view(firm,role)
 		"decide": return decide(firm,role,request)
+		"aim": return change(func(): return Guess.write(self,"aims",firm,request))
+		"guess": return change(func(): return Guess.write(self,"guesses",firm,request))
 	return refuse("A team code can look and send decisions.")
 
 static func refuse(reason: String) -> Dictionary:
 	return {"ok":false,"reason":reason}
+
+## An entry in the course book, between rounds. `entry` returns why it is refused, or "". A refusal and a failed save
+## change nothing.
+func change(entry: Callable) -> Dictionary:
+	if not running.is_empty(): return refuse("The round is running. Wait for its result.")
+	var before: Dictionary=course.duplicate(true)
+	var problem: String=entry.call()
+	if problem.is_empty() and not save_desk(): problem="The host could not save the decision. Tell your instructor."
+	if problem.is_empty(): return {"ok":true}
+	course=before
+	return refuse(problem)
 
 ## {"id": unique per command, "round", "revision" the sender last saw, "changes": {field: value}}.
 func decide(firm: int, role: String, request: Dictionary) -> Dictionary:
@@ -107,6 +128,7 @@ func decide(firm: int, role: String, request: Dictionary) -> Dictionary:
 	if receipts[firm].has(key):
 		return receipts[firm][key].reply if receipts[firm][key].changes==JSON.stringify(changes) else refuse("This command id was already used for another change.")
 	if not running.is_empty(): return refuse("The round is running. Wait for its result.")
+	if course.has("ended"): return refuse("This market has ended.")
 	if not Units.whole(request.get("round"),rounds+1,rounds+1): return refuse("That round is closed. Look again.")
 	if not Units.whole(request.get("revision"),revisions[firm],revisions[firm]): return refuse("Your team changed the decision meanwhile. Look again.")
 	var draft: Dictionary=drafts[firm].duplicate(true)
@@ -121,6 +143,7 @@ func decide(firm: int, role: String, request: Dictionary) -> Dictionary:
 			"fixture": valid=value is bool
 			"upgrade": valid=Units.whole(value,-1,model.s.stations.size()-1)
 			"supplier": valid=Units.whole(value,0,Model.SUPPLIERS.size()-1)
+			"advert": valid=Units.whole(value,0,Guess.ADVERTS.size()-1)
 		if not valid: return refuse("That value is not allowed.")
 		draft[field]=value if value is bool else (value.map(func(m): return int(m)) if value is Array else int(value))
 	var problem: String=Market.preview(model,decision_of(draft,true))
@@ -147,7 +170,11 @@ static func decision_of(draft: Dictionary, first: bool) -> Dictionary:
 ## `number` is the round the instructor saw, so a button pressed twice runs it once.
 func start_round(number) -> Dictionary:
 	if not running.is_empty() or not Units.whole(number,rounds+1,rounds+1): return refuse("That round is already running or closed.")
-	running={"before":Round.totals(market),"orders":market.firms.map(func(_firm): return 0),"asked":0,"played":0}
+	if course.has("ended"): return refuse("This market has ended.")
+	running={"before":Round.totals(market),"orders":market.firms.map(func(_firm): return 0),"asked":0,"played":0,"profit":market.firms.map(func(firm): return Standings.profit(firm.model))}
+	course.adverts={}
+	for firm in range(teams): course.adverts[firm]=int(drafts[firm].get("advert",0))
+	table_step=-1
 	return {"ok":true}
 
 ## Runs one shift of the open round, if any. The market is saved when the whole round is done, so a host
@@ -174,6 +201,7 @@ func step() -> void:
 	if running.played<shifts: return
 	last=Round.result(market,running.before,running.orders,running.asked,shifts)
 	rounds+=1
+	history.append({"round":rounds,"firms":range(market.firms.size()).map(func(i): return last.firms[i].merged({"price":market.firms[i].price,"profit":Standings.profit(market.firms[i].model)-running.profit[i]}))})
 	running={}
 	for draft in drafts:
 		draft.fixture=false
@@ -190,11 +218,11 @@ func public_table() -> Array:
 			var i: int=row.firm
 			var won: Dictionary=last.firms[i] if last.has("firms") else {}
 			return {"rank":row.rank,"firm":i+1,"price":market.firms[i].price,"orders":won.get("orders"),"share":won.get("share"),
-				"sales":won.get("sales"),"profit":row.profit,"cash":row.cash,"on_time":row.delivery,"quality":row.quality})
+				"sales":won.get("sales"),"profit":row.profit,"cash":row.cash,"on_time":row.delivery,"quality":row.quality}.merged(Guess.street(self,i)))
 	return table
 
 func shared_view() -> Dictionary:
-	return {"ok":true,"round":rounds+1,"shifts":shifts,"running":not running.is_empty(),"played":running.get("played",0),"table":public_table()}
+	return {"ok":true,"round":rounds+1,"shifts":shifts,"running":not running.is_empty(),"played":running.get("played",0),"table":public_table(),"facts":Guess.facts(self),"ended":course.has("ended"),"aims":Guess.AIMS,"adverts":Guess.ADVERTS,"market_names":Market.MARKETS.map(func(m): return m.name),"reveal":Guess.reveal(self)}
 
 func team_view(firm: int, role: String) -> Dictionary:
 	var model=market.firms[firm].model
@@ -202,21 +230,21 @@ func team_view(firm: int, role: String) -> Dictionary:
 	for i in range(model.s.stations.size()):
 		var station: Dictionary=model.s.stations[i]
 		if model.station_level(station)<3: upgrades.append({"station":i,"name":model.station_name(station),"cost":model.equipment_upgrade_cost(station)})
-	return shared_view().merged({"firm":firm+1,"role":role,"fields":ROLES[role],"revision":revisions[firm],"draft":drafts[firm],"note":notes[firm],
+	return shared_view().merged({"table":Guess.seen_by(self,public_table(),firm),"study":Guess.team_view(self,firm)},true).merged({"firm":firm+1,"role":role,"fields":ROLES[role],"revision":revisions[firm],"draft":drafts[firm],"note":notes[firm],
 		"stock":model.s.supply.stock[0],"open":model.open_orders(),"upgrades":upgrades,
 		"markets":Market.MARKETS.map(func(m): return m.name),"suppliers":Model.SUPPLIERS.map(func(s): return s.name),"fixture_cost":Model.FIXTURE_COST})
 
 func host_view() -> Dictionary:
 	var rows: Array=codes.keys().map(func(code): return {"firm":codes[code][0]+1,"role":codes[code][1],"code":code})
-	return shared_view().merged({"host":true,"codes":rows,"revisions":revisions,"save_problem":save_problem})
+	return shared_view().merged({"host":true,"codes":rows,"revisions":revisions,"save_problem":save_problem,"guessed":Guess.guessed(self),"all_facts":Guess.FACTS,"street":["price"]+Guess.STREET})
 
 func save_market() -> bool:
 	return write("market.save",{"version":VERSION,"teams":teams,"shifts":shifts,"rounds":rounds,"last":last,"step":market.step,
 		"seed":market.class_seed,"demand":market.demand,"report":market.report,"running":running,
-		"rules":market.first_rules,"season":market.season,"outside":market.outside,"firms":market.firms.map(func(firm): return firm.merged({"model":firm.model.s},true))})
+		"rules":market.first_rules,"season":market.season,"outside":market.outside,"history":history,"course":course,"firms":market.firms.map(func(firm): return firm.merged({"model":firm.model.s},true))})
 
 func save_desk() -> bool:
-	return write("desk.save",{"version":VERSION,"rounds":rounds,"host":host_code,"codes":codes,"drafts":drafts,"revisions":revisions,"receipts":receipts,"notes":notes})
+	return write("desk.save",{"version":VERSION,"rounds":rounds,"host":host_code,"codes":codes,"drafts":drafts,"revisions":revisions,"receipts":receipts,"notes":notes,"course":course})
 
 ## #166: the single-player market is the same market.save with no desk beside it, and the save before it kept as
 ## its backup. `market` stays null when there is nothing to resume. `running` is the round the game was closed in:
@@ -294,6 +322,8 @@ func restore() -> String:
 	revisions=desk.revisions
 	receipts=desk.receipts
 	notes=desk.notes
+	# The desk has every entry since the last round; the market's copy is newer only when the host stopped between the two files.
+	if desk.rounds>=rounds: course=desk.get("course",{})
 	# Stopped between the two files: the round ran, so its one-off purchases must not run again.
 	if desk.rounds<rounds:
 		for draft in drafts:
@@ -321,4 +351,6 @@ func load_market(saved) -> bool:
 	rounds=saved.rounds
 	last=saved.last
 	running=saved.get("running",{})
+	history=saved.get("history",[])
+	course=saved.get("course",{})
 	return true
