@@ -1,0 +1,5 @@
+{
+ "version": 1,
+ "note": "The one place where a review by a qualified person is recorded (docs/REVIEW_POLICY.md). A person adds a record only after a real reviewer sent it: python -m harness review changes FILE prints it. The game says reviewed only while the lesson is the one that was read.",
+ "reviews": []
+}

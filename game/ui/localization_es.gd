@@ -4797,6 +4797,7 @@ const HUD={
 	"%d played of %d":"%d jugadas de %d",
 	"Your best: %d of %d goals.":"Tu mejor marca: %d de %d objetivos.",
 	"No person who does this job has checked this day.":"Ninguna persona que haga este trabajo ha revisado esta jornada.",
+	"Reviewed by %s, %s, on %s.":"Revisado por %s, %s, el %s.",
 	"Restart needs the acting floor lead, general manager or business lead.":"El rearranque necesita al jefe de turno en funciones, al director general o al responsable del negocio.",
 	# #1219: messages returned by floor actions.
 	"Already qualified for every process in this workplace.":"Ya tiene la cualificación para todos los procesos de este lugar de trabajo.",

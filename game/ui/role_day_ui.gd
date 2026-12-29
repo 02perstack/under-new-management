@@ -7,6 +7,7 @@ const RoleDay=preload("res://game/sim/role_day.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait
+const Reviews=preload("res://game/sim/review_register.gd")
 const DayPack=preload("res://game/sim/role_day_pack.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
@@ -57,7 +58,11 @@ static func kind(id: String) -> String:
 
 ## The line under every page of a day.
 static func foot(id: String) -> String:
-	return kind(id).left(1).to_upper()+kind(id).substr(1)+". "+L.t("No person who does this job has checked this day.")
+	return kind(id).left(1).to_upper()+kind(id).substr(1)+". "+checked(id)
+
+## #1488: who checked this day, from the review register; an assessed day comes from a file and is never in it.
+static func checked(id: String) -> String:
+	return Reviews.line("role_day/"+id,{} if RoleDay.assessed.has(id) else RoleDay.roles().get(id,{}),L.t("No person who does this job has checked this day."))
 
 static func goals_known(id: String) -> bool:
 	return not RoleDay.assessed.has(id) or RoleDay.assessed[id].goals_shown
@@ -116,7 +121,7 @@ static func show_start(game, id: String) -> void:
 		L.t("Your goals for the day")+"\n"+bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))) if goals_known(id) else L.t("The goals of this assessed day are shown with your result."),
 		L.t("This is an assessed day from a trainer's file. Your result is kept as assessed in your learner record.") if RoleDay.assessed.has(id) else L.t("This is a practice day. Its answers are public, and it is never kept as assessed."),
 		L.t("Every day has a company of its own. The faces are the ones you know, but here they may do another job."),
-		L.t("No person who does this job has checked this day.")])
+		checked(id)])
 	var kept: Dictionary=after().pending(game,id)
 	if not kept.is_empty() and not after().arrived(kept): game.report_text.text+="\n\n"+L.t("One result of your last try is still to come. Look again on another day.")
 	game.report_text.set_meta("story",true)

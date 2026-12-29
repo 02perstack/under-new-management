@@ -94,7 +94,7 @@ rubric, misconceptions, instructor
 
 Every scenario has `title`, `brief`, `imperfect` (what is wrong with the data), `data` (anything the screen shows) and a `task`.
 
-**Review label.** A module says "Draft, not reviewed by a qualified person; sources not yet recorded" until it has three `confirmed` sources from a university or professional institute, each with `type`, `url`, `jurisdiction` and `checked` date; then it says "Research-based, not reviewed by a qualified person" (docs/REVIEW_POLICY.md, tier 2). Both hold unless `review.state` is `"reviewed"` with a real reviewer name and date. The checker refuses anything else. Do not set it yourself.
+**Review label.** A module says "Draft, not reviewed by a qualified person; sources not yet recorded" until it has three `confirmed` sources from a university or professional institute, each with `type`, `url`, `jurisdiction` and `checked` date; then it says "Research-based, not reviewed by a qualified person" (docs/REVIEW_POLICY.md, tier 2). Both hold until `game/data/reviews.json` holds the approval of a named person for the lesson as it is now ([how](REVIEW_POLICY.md#how-a-review-is-done-and-recorded)). The checker refuses a module that sets `review.state` to `"reviewed"` without one. Do not set it yourself.
 
 ### Task types
 

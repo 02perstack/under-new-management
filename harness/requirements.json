@@ -32874,5 +32874,45 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-5900",
+ "description": "A reviewer reads a role day, a hazard lesson or a method lesson on one page and writes corrections beside the lines (#1489)",
+ "acceptance": "python -m harness review page writes one self-contained page a lesson with every moment, option, result line, goal and explanation in English and Spanish, each with a number built from its place in the data and an empty place for a correction; the number stays when another text is edited and two pages of the same data are the same. python -m harness review changes lists the corrected lines of a returned page beside the text as it is now, marks a line whose text changed or that is gone, and changes nothing.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "harness/reviews.py",
+  "harness/__main__.py",
+  "docs/REVIEW_POLICY.md"
+ ],
+ "tests": [
+  "harness/tests/test_reviews.py"
+ ],
+ "dependencies": [],
+ "next_action": "People who do the jobs read the pages (#1412). Until then every day stays marked as not checked."
+},
+{
+ "id": "ACC-5901",
+ "description": "A review is recorded in one place, with a name, a job and a date, and ends when the lesson changes (#1488)",
+ "acceptance": "game/data/reviews.json holds the records and is empty. The game names the reviewer of a role day or a method lesson only while the newest record approves the text as it is now; harness trace refuses a record without a name, a job, a real date and an existing lesson, and refuses a lesson file that calls itself reviewed without such a record. Game and harness compute the same digest.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/data/reviews.json",
+  "game/sim/review_register.gd",
+  "harness/reviews.py",
+  "harness/core.py",
+  "game/sim/method_module.gd",
+  "game/ui/role_day_ui.gd"
+ ],
+ "tests": [
+  "tests/review_register_tests.gd",
+  "harness/tests/test_reviews.py"
+ ],
+ "dependencies": [],
+ "next_action": "The owner names reviewers and adds the first record after a real review."
 }
 ]

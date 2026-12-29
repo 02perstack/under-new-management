@@ -9,7 +9,7 @@
 | Take a small first task | [Good first issues](https://github.com/02perstack/under-new-management/labels/good%20first%20issue). Some need no code, such as trying the game in Firefox |
 | Say what confused you or broke | [Report a bug](https://github.com/02perstack/under-new-management/issues/new/choose). The [playtest questions](Training/Playtest-feedback.md) help |
 | Say how the work is really done | If you do one of the jobs in the game, tell us what is wrong. Open an issue and name the screen or lesson |
-| Review a lesson | Read the [review policy](docs/REVIEW_POLICY.md), then open an issue that says what you are qualified to check |
+| Review a lesson | Open an issue that says what you are qualified to check. You get [one page with every line](docs/REVIEW_POLICY.md#how-a-review-is-done-and-recorded) and a place for your corrections. You do not need the game |
 | Try a training session | Use the [75-minute plan](docs/INTRO_SESSION.md) and report what happened |
 | Fix or offer a translation | Choose **Translation** when you open an issue |
 | Write a lesson | Follow the [method module guide](docs/METHOD_MODULES.md). Lessons are data files, not code |

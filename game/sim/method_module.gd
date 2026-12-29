@@ -7,6 +7,7 @@ extends RefCounted
 ## Review label: a module is "draft, sources not yet recorded" (or, with its sources recorded, "research-based, not reviewed by a qualified person") until review.state is "reviewed" with a named reviewer and a date.
 const Text=preload("res://game/sim/module_text.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
+const Reviews=preload("res://game/sim/review_register.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
@@ -58,7 +59,8 @@ static func register_spec(module: Dictionary, scenario_id: String) -> Dictionary
 
 static func is_reviewed(module: Dictionary) -> bool:
 	var r: Dictionary=module.get("review",{})
-	return str(r.get("state",""))=="reviewed" and str(r.get("reviewer","")).strip_edges()!="" and str(r.get("date","")).strip_edges()!=""
+	if str(r.get("state",""))=="reviewed" and str(r.get("reviewer","")).strip_edges()!="" and str(r.get("date","")).strip_edges()!="": return true
+	return not Reviews.signed("module/"+str(module.get("id","")),module).is_empty() # #1488
 
 ## docs/REVIEW_POLICY.md tier 2, rule 1: three different sources from a university or professional institute, each with a
 ## link, a jurisdiction and the date it was checked. Law and regulator sources do not count, nor a source still to be confirmed.
@@ -96,7 +98,9 @@ static func plain_title(m: Dictionary, lang: String="en") -> String:
 	return RegEx.create_from_string(" \\(([A-Z]{2,3}\\d+)?\\)").sub(plain,"",true)
 
 static func review_label(module: Dictionary, lang: String="en") -> String:
-	if is_reviewed(module): return "%s: %s, %s" % [Text.pick({"en":"Reviewed by","es":"Revisado por"},lang),module.review.reviewer,module.review.date]
+	var record: Dictionary=Reviews.signed("module/"+str(module.get("id","")),module)
+	if record.is_empty(): record=module.get("review",{})
+	if is_reviewed(module): return "%s: %s, %s" % [Text.pick({"en":"Reviewed by","es":"Revisado por"},lang),record.reviewer,record.date]
 	return Text.pick(label_for(module),lang)
 
 # ---- checking a player's work --------------------------------------------------------------------------------------------

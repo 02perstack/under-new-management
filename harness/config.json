@@ -343,6 +343,7 @@
     "report_front_page_tests.gd",
     "report_styles_tests.gd",
     "returns_tests.gd",
+    "review_register_tests.gd",
     "revised_eta_tests.gd",
     "revision_editor_tests.gd",
     "revision_reconcile_tests.gd",
@@ -1588,6 +1589,10 @@
     },
     "returns_tests.gd": {
       "pattern": "PASS: missed carrier slot options, separate fulfilment events, proof of delivery, OTIF, payments and returns\\.",
+      "count": 1
+    },
+    "review_register_tests.gd": {
+      "pattern": "PASS: review register \\d+ checks: a lesson is called reviewed only with a named person",
       "count": 1
     },
     "revised_eta_tests.gd": {
