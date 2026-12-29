@@ -83,6 +83,7 @@
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
     "changeover_live_tests.gd",
+    "cleaner_method_lesson_tests.gd",
     "cohort_view_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
@@ -658,6 +659,10 @@
     },
     "changeover_live_tests.gd": {
       "pattern": "PASS: live changeover preparation",
+      "count": 1
+    },
+    "cleaner_method_lesson_tests.gd": {
+      "pattern": "PASS: cleaner method lesson \\d+ checks: ACC-6172\\b",
       "count": 1
     },
     "cohort_view_tests.gd": {

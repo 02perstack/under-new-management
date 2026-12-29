@@ -25,7 +25,7 @@ This turns the 395 methods in `methods-catalogue.md` into tiers and a build orde
 | 4 | 0 | 27 | 87 | 114 |
 | All | 35 | 198 | 162 | 395 |
 
-Tier A 35, tier B 198, tier C 162. Wave 1 23, wave 2 106, wave 3 152, wave 4 114. Counts are produced by a script from the rows below and add up to 395 (391 in the first draft; SA25 to SA28 were added on 21 December 2026 for the plant hazard rebuild).
+Tier A 35, tier B 198, tier C 162. Wave 1 23, wave 2 106, wave 3 152, wave 4 114. Counts are produced by a script from the rows below and add up to 395 (391 in the first draft; SA25 to SA28 were added on 21 December 2026 for the plant hazard rebuild). EV12 and EV13, added on 29 December 2026 for #1763 and #1760, are not in these counts.
 
 ## Wave 1 build order
 
@@ -419,6 +419,7 @@ The approved source list is in [METHOD_MODULES.md](../METHOD_MODULES.md#approved
 | EV9 | Life-cycle assessment | C | 4 | environment / compliance manager, engineer | Compare product life cycles | EV4 Carbon accounting | Nothing built. |
 | EV10 | Environmental incident reporting | C | 3 | environment / compliance manager | Report an incident to the regulator | CP4 Regulatory inspections and enforcement | Nothing built. |
 | EV11 | Noise, dust and odour with the community | C | 4 | environment / compliance manager | Handle a community complaint | SA17 Noise, dust and chemical exposure assessment | Nothing built. |
+| EV13 | Winning support for a cleaner method | C | 3 | environment / compliance manager | Choose whom to ask first and see what a small trial changes | nothing | Draft module built (`Training/modules/ev13-win-support-cleaner-method.json`, #1760), not reviewed. |
 
 ## Engineering, design and technology (18)
 

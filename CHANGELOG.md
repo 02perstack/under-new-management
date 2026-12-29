@@ -17,6 +17,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - A trial kit with a plan, a practical test and a report form, and a page that sets the game beside a course, a book and a good supervisor. No trial has been run yet.
 - An energy walk on the floor: when no machine works you can find the ones that were left on, leaking air and lost heat, each with its price for a year. The environment page shows the energy of every machine. Watts and hours are example values (draft).
 - A page that follows scrap back to its cause and works out what else could be done with offcuts, used packaging and returned products. It shows the ideas that lose money as plainly as the others. Prices and minutes are example values (draft).
+- A lesson on winning support for a cleaner method, not reviewed: you choose whom to ask first, find out what each person worries about, and see what a small trial changes.
 - In the window that saves a problem report, the Tab key no longer gets stuck in the preview.
 - After a role day or a dilemma, the game first shows what happened and asks what you think made the difference. Its own explanation comes next, beside yours. You can skip the question.
 - Two role days, the maintenance manager and the quality manager, can be played in 12 numbered versions in which some facts are different. The game asks how sure you are, and can then play your choices on all 12 to show how often they reach each goal (draft).

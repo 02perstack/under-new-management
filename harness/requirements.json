@@ -32912,5 +32912,23 @@
  ],
  "dependencies": [],
  "next_action": "Shares, trips and minutes are example values: a person who runs a recycling or repair point should check them."
+},
+{
+ "id": "ACC-6172",
+ "description": "A lesson lets the learner win support for a cleaner method: whose worry, in which order, and what a small trial changes (#1760)",
+ "acceptance": "Method module EV13 (draft, not reviewed): the finance controller, the crew, the customer and the cleaner with the idea each have a worry of their own that their words show. In the talk the learner chooses whom to see first, second and last, and what was learned in one talk decides the answer in the next: only orders that hear the work before the finance controller and the customer can win. A trial with a bad first morning changes what each person says, or does not when it is hidden. The saving measured in the trial is compared with the promise of the brochure. Several people can speak in one lesson talk, each under their own name and face.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "Training/modules/ev13-win-support-cleaner-method.json",
+  "game/ui/talk_page.gd",
+  "game/sim/conversation.gd"
+ ],
+ "tests": [
+  "tests/cleaner_method_lesson_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who leads changes in a factory should check the talks, and a native speaker the Spanish text."
 }
 ]
