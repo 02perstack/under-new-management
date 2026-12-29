@@ -32874,5 +32874,24 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6150",
+ "description": "A layout designer runs a tested plan through ten bad days and sees the first one that breaks it (#1743)",
+ "acceptance": "The designer chooses exactly ten of thirteen bad days, such as a blocked walkway or a double order; each changes a copy of the plan at its busiest machine, person or walkway and runs one shift; every day says in words whether the plan stands or breaks, the headline names the first that breaks it, and a day about one place marks it on the plan.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_bad_days.gd",
+  "game/planner/layout_bad_days_dialog.gd",
+  "game/planner/layout_study_dialog.gd",
+  "game/planner/layout_trial_panel.gd"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who plans floors for a living must say which bad days are missing."
 }
 ]

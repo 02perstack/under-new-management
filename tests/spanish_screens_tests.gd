@@ -87,6 +87,27 @@ func workshop(file: String) -> void:
 	know_people()
 	await process_frame
 
+## The site designer after a test, and every window that can be opened from there.
+func designer() -> void:
+	game.reduced_motion=true
+	game.casual_mode.open_site_setup()
+	for frame in 2: await process_frame
+	var editor=root.find_children("SiteEditor","",true,false).filter(func(node): return node.is_visible_in_tree())[0]
+	know_plan(editor)
+	editor.test_button.pressed.emit()
+	for frame in 2: await process_frame
+	scan("the tested layout")
+	for button in editor.test.find_children("Open*","Button",true,false):
+		button.pressed.emit()
+		for frame in 2: await process_frame
+		scan("the window "+button.name)
+		editor.get_child(-1).confirmed.emit()
+	for dialog in root.find_children("*","AcceptDialog",true,false): dialog.hide()
+	await process_frame
+
+func know_plan(editor) -> void:
+	for worker in JSON.parse_string(editor.source.text).workers: people.append(worker.name)
+
 ## The pages of SKIP, each with the case, machine or delivery it is about.
 func extra() -> void:
 	var desk=game.operations_desk
@@ -94,6 +115,7 @@ func extra() -> void:
 	game.shell.enter_session()
 	await open("the problem report",game.shell.open_problem_report)
 	for page in ["open_workplace_import","open_site_setup","open_workshop_library"]: await open(page,Callable(game.casual_mode,page))
+	await designer()
 	game.casual_mode.open_workshop_library()
 	var picker: ItemList=root.find_child("CasePicker",true,false)
 	for row in picker.item_count:
