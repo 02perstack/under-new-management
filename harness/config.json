@@ -2216,7 +2216,7 @@
       "count": 1
     },
     "layout_studies_tests.gd": {
-      "pattern": "PASS: layout studies \\d+ checks: ACC-6150",
+      "pattern": "PASS: layout studies \\d+ checks: ACC-6150 ACC-6151",
       "count": 1
     },
     "layout_test_tests.gd": {

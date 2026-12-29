@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## ACC-6150 to ACC-6154: what a layout designer can ask of a tested plan before it is built.
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const BadDays=preload("res://game/sim/layout_bad_days.gd")
+const Strain=preload("res://game/sim/layout_strain.gd")
 const BadDaysDialog=preload("res://game/planner/layout_bad_days_dialog.gd")
 const Panel_=preload("res://game/planner/layout_trial_panel.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
@@ -134,6 +135,82 @@ func bad_days_window() -> void:
 	await wait()
 	await fits("BadDays")
 
+## What a shift asks of a person: sight, reach and walking, counted from the same frames that the plan shows.
+func strain() -> void:
+	var wall={Vector2i(2,2):true}
+	check(Strain.clear({},Vector2i(0,0),Vector2i(5,3),true) and not Strain.clear(wall,Vector2i(0,2),Vector2i(4,2),false),"Nothing in the way is a clear view, a wall is not.")
+	check(Strain.clear(wall,Vector2i(1,2),Vector2i(2,3),false) and not Strain.clear(wall,Vector2i(1,2),Vector2i(2,3),true),"A corner that is only touched hides the person who steps out, not the one who stands there.")
+	check(Strain.hides({"kind":0,"name":"Cold saw"}) and not Strain.hides({"kind":2,"name":"Final audit table"}),"People see over a low table and not over a tall machine.")
+	var film: Dictionary=test(plan())
+	var study: Dictionary=Strain.study(film)
+	check(study.people.map(func(person): return person.totals.walk).reduce(func(sum,count): return sum+count,0)==film.steps,"The steps of all people are the steps of the test.")
+	check(study.people.size()==film.crew and study.people[0].name=="Mara","Everybody has a shift of their own.")
+	# By hand: one person alone in a hall, at a machine three tiles long.
+	var lone: Dictionary=plan()
+	lone.workers=[{"name":"Mara","skills":[0,1,2],"x":1,"y":8,"hourly_wage":30}]
+	lone.stations[0].footprint=[3,1]
+	var alone: Dictionary=test(lone)
+	check(not alone.has("error"),"One person can run the plan: "+str(alone.get("error","")))
+	var only: Dictionary=Strain.study(alone)
+	var mara: Dictionary=only.people[0]
+	var stand: Vector2i=alone.stations[0].cell
+	check(only.machines[stand].far==2 and mara.places[stand].reach>0 and mara.places[stand].reach==mara.places[stand].work,"Every minute at the long machine is a long reach: %s" % [mara.places[stand]])
+	check(mara.totals.alone>=mara.totals.walk+mara.totals.work and mara.totals.blind==0,"Nobody sees her in any minute she walks or works, and nobody comes round a corner.")
+	var worst: Array=Strain.worst(mara.places)
+	check(worst.size()==3 and range(1,3).all(func(index): return Strain.score(mara.places[worst[index-1]])>=Strain.score(mara.places[worst[index]])),"Three worst places, the worst first: %s" % [worst])
+	check(maxi(absi(worst[0].x-worst[1].x),absi(worst[0].y-worst[1].y))>1,"Two tiles side by side are one place.")
+	check(Strain.reasons(only,stand,mara.places[stand]).size()>=2,"The place says every reason.")
+	# Two people on both sides of a corner: whoever steps there cannot see the other coming.
+	var frames: Array=[]
+	for minute in 5: frames.append({"crew":[[Vector2(minute,1),"Moving",false],[Vector2(2,3-mini(minute,1)),"Moving",false]],"busy":[],"out":0})
+	var hall: Dictionary=plan()
+	hall.site.mask=range(10).map(func(row): return ".#.........." if row==2 else "............")
+	var met: Dictionary=Strain.study({"plan":JSON.stringify(hall),"frames":frames,"crew":2,"people":["Ana","Bo"]})
+	check(met.people[0].places[Vector2i(2,1)].blind==1 and met.people[0].totals.blind==1,"One blind corner, where somebody comes out from behind the wall: %s" % [met.people[0].places])
+
+func walk_window() -> void:
+	var window: Window=await study("Walk")
+	check(window!=null and window.who.item_count==4,"Everybody's shift can be walked.")
+	for frame in 3000:
+		if window.scene!=null: break
+		await process_frame
+	await wait()
+	check(window.scene!=null and window.marks!=null,"The plan stands there in 3D.")
+	if window.scene==null: return
+	window.who.item_selected.emit(1)
+	for minute in [0,17,40,18,int(window.result.minutes)]:
+		window.time.value=minute
+		await wait(1)
+		var there: Vector2=window.result.frames[minute].crew[1][0]
+		check(Vector2(window.model.cell_vec(window.model.s.workers[1].cell))==there,"Minute %d of the walk is minute %d of the test." % [minute,minute])
+		check(is_equal_approx(window.camera.position.y,1.65) and window.camera.position.is_equal_approx(Vector3(there.x*window.scene.tile,1.65,there.y*window.scene.tile)),"The camera is at the eyes of Jules in minute %d." % minute)
+	check(not window.scene.figures["crew:1"].node.visible and window.scene.figures["crew:0"].node.visible,"You do not stand in front of your own eyes; the others are there.")
+	var signs: Array=window.marks.get_children().filter(func(node): return node is Label3D)
+	var worst: Array=Strain.worst(window.study.people[1].places)
+	check(signs.size()==worst.size() and signs[0].text.contains(Strain.LABELS[Strain.main_kind(window.study.people[1].places[worst[0]])]),"The worst places carry a sign in words, not only a colour.")
+	check(window.marks.get_child_count()-signs.size()*2==window.study.people[1].places.values().filter(func(place): return place.walk>0).size(),"Every tile that is walked is marked.")
+	check(range(1,worst.size()+1).all(func(index): return window.list.find_child("Stand%d" % index,true,false)!=null),"The list names the worst places.")
+	window.list.find_child("Stand1",true,false).pressed.emit()
+	await wait(1)
+	check(Vector2i(window.at(window.minute))==worst[0] and int(window.time.value)==window.minute,"Stand there goes to the place.")
+	var heading: float=window.camera.rotation.y
+	window.find_child("LookLeft",true,false).pressed.emit()
+	check(is_equal_approx(wrapf(window.camera.rotation.y-heading,-PI,PI),PI/4),"The head turns.")
+	window.go_to(0)
+	window.play.pressed.emit()
+	check(window.minute==1 and not window.playing,"With movement off, one press is one minute.")
+	editor.test.still=false
+	window.play.pressed.emit()
+	check(window.playing and window.play.text=="Pause","With movement on, the shift runs.")
+	window._process(0.3)
+	check(window.along<1.0 or window.minute>1,"And the walk moves.")
+	window.play.pressed.emit()
+	editor.test.still=true
+	window.list.find_child("Mark1",true,false).pressed.emit()
+	await wait()
+	check(editor.grid.marked==worst[0],"Show on the plan marks the place.")
+	await fits("Walk")
+
 ## With Spanish chosen no English is left in the windows.
 func in_spanish() -> void:
 	L.select_locale("es")
@@ -150,10 +227,12 @@ func run() -> void:
 	root.size=Vector2i(1440,900)
 	L.install()
 	bad_days()
+	strain()
 	in_spanish()
 	await open_designer()
 	await bad_days_window()
+	await walk_window()
 	game.queue_free()
 	await wait()
-	if failures.is_empty(): print("PASS: layout studies %d checks: ACC-6150" % checks)
+	if failures.is_empty(): print("PASS: layout studies %d checks: ACC-6150 ACC-6151" % checks)
 	quit(0 if failures.is_empty() else 1)

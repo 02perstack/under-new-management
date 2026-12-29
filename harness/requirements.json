@@ -32893,5 +32893,24 @@
  ],
  "dependencies": [],
  "next_action": "Somebody who plans floors for a living must say which bad days are missing."
+},
+{
+ "id": "ACC-6151",
+ "description": "A layout designer walks one worker's shift through a tested plan at eye height and gets the three worst places (#1740)",
+ "acceptance": "The window follows the chosen person at 1.65 m in the 3D floor, minute by minute the same shift as the test; walked tiles, long reaches, blind corners and minutes out of everybody's sight are counted per tile and marked with words; the three worst places are listed with their reasons, and each can be visited and shown on the plan; with movement off the shift goes on one minute for each press.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_strain.gd",
+  "game/planner/layout_walk_dialog.gd",
+  "game/planner/layout_study_dialog.gd",
+  "game/planner/layout_trial_panel.gd"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An ergonomist must say whether the four counts point at the right places; they are a draft that nobody has reviewed."
 }
 ]

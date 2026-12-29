@@ -15,7 +15,7 @@ This is not a release. Only a [development preview for browsers](https://02perst
 - Build on the floor from a picture shelf or a mail-order catalogue, and draw rooms by dragging.
 - Production routing: draw which operations must finish before which, and build new work orders that way.
 - A site designer, scenario packs and a brand pack.
-- After **Test this layout** in the site designer, **Look closer before you build** runs the plan through ten bad days of your choice, such as a blocked walkway or a double order, and names the first one that breaks it.
+- After **Test this layout** in the site designer, **Look closer before you build** runs the plan through ten bad days of your choice, such as a blocked walkway or a double order, and names the first one that breaks it. **Walk one shift** follows one worker at eye height in the 3D floor and lists the three places that are hardest on them: out of sight, blind corners, long reaches and walking. It compares places in the game and is not a safety or ergonomic assessment.
 
 **Learn (drafts that no subject expert has reviewed)**
 - Case files, method modules and hazard lessons. A hazard lesson stays hidden until three checked sources are recorded for it.

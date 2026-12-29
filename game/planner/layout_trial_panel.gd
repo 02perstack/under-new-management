@@ -4,6 +4,7 @@ extends ScrollContainer
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const Challenges=preload("res://game/sim/layout_challenges.gd")
 const BadDaysDialog=preload("res://game/planner/layout_bad_days_dialog.gd")
+const WalkDialog=preload("res://game/planner/layout_walk_dialog.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -166,6 +167,7 @@ func show_studies() -> void:
 	body.add_child(title)
 	var studies=HFlowContainer.new()
 	body.add_child(studies)
+	study(studies,"Walk","Walk one shift",WalkDialog)
 	study(studies,"BadDays","Ten bad days",BadDaysDialog)
 
 func study(row: Control, key: String, caption: String, window: Script) -> void:
