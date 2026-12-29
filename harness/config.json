@@ -247,6 +247,7 @@
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
     "menu_gap_tests.gd",
+    "message_desk_tests.gd",
     "message_gap_tests.gd",
     "message_templates_tests.gd",
     "method_cases_tests.gd",
@@ -1235,6 +1236,10 @@
     },
     "menu_gap_tests.gd": {
       "pattern": "PASS: \\d+ menu checks",
+      "count": 1
+    },
+    "message_desk_tests.gd": {
+      "pattern": "PASS: message desk \\d+ checks: ACC-6113",
       "count": 1
     },
     "message_gap_tests.gd": {

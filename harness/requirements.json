@@ -32930,5 +32930,23 @@
   ],
   "dependencies": [],
   "next_action": "Watch players: are the minutes of a walk worth it?"
+ },
+ {
+  "id": "ACC-6113",
+  "description": "A manager can sort urgent news from noise (#1600)",
+  "acceptance": "From the second campaign shift on, messages of very different value arrive; those that matter follow from the state of the floor, and the mark urgent comes from the sender. A shift has room to read four. The manager sets a filter for each of four senders, and the evening page shows what it kept away and which of it mattered. Alerts and safety stops never pass through the filter.",
+  "release": "v1",
+  "owner": "Simulation",
+  "status": "implemented",
+  "sources": [
+   "game/sim/message_desk.gd",
+   "game/ui/message_page.gd",
+   "docs/PLAYER_GUIDE.md"
+  ],
+  "tests": [
+   "tests/message_desk_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Watch players: do they set the filter by sender or by the mark?"
  }
 ]

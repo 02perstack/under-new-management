@@ -54,7 +54,7 @@ const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","sit
 	"equipment","five_s","hazards","maintenance","continuity","public_crisis","neighbours","quality_gates","poka_yoke","outbound","utility_interruption",
 	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles",
 	"floor_walks","safety_walk","claim_walk","safety_drills","kaizen_event","inherited","crew_rapport",
-	"huddle","handover","leadership","delegation","process_audit","standards","floor_visits"]
+	"huddle","handover","leadership","delegation","process_audit","standards","floor_visits","messages"]
 const NAMED_HERE="A record on this floor names its crew or machines, so the game could not be saved from the other site. Finish the night run or the open record, then switch."
 ## Business fields that are crew numbers on one floor; they travel with it as its "roles".
 const ROLES=["lead","purchasing_backup"]

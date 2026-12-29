@@ -107,6 +107,7 @@ func open_evening() -> void:
 	lines.append(L.t("There was nothing else that a visit would have shown.") if missed.is_empty() else L.t("This was there to see, and no report said so:"))
 	for fact in missed: lines.append("  • %s: %s" % [L.t(PLACES[fact.place]),fact_text(fact)])
 	if not missed.is_empty(): lines.append(L.t("Nobody can see everything. Which of these would you have wanted to know, and where would you go tomorrow?"))
+	lines.append_array(preload("res://game/ui/message_page.gd").evening_lines(model()))
 	link(L.t("See the shift report"),main.report_dialogs.show_report)
 	ways_back()
 	finish(lines)
