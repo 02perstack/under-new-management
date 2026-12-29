@@ -6,6 +6,7 @@ from unittest.mock import patch
 import unittest
 from pathlib import Path
 
+from harness import release_record
 from harness.core import digest, release_status, source_digest, write_json, GATE_EVIDENCE
 import harness.core as core
 from harness.__main__ import main
@@ -58,6 +59,20 @@ class ReleaseGateTests(unittest.TestCase):
         self.all_v1(); s = self.status()
         self.assertTrue(s['release_verified'], s['blockers'])
         self.assertFalse(self.status('v2')['release_verified'])
+
+    def test_the_record_of_a_version_names_only_people_who_signed(self):
+        manifest = dict(version='1.0.0', build=1, commit='c0ffee', source_sha256='ab', packages={'game.zip': dict(sha256='cd')})
+        (self.root/'docs').mkdir(); (self.root/'docs/V1_RELEASE_CHECKLIST.md').write_text('| [ ] Clean system | open |\n| [x] Trace | done |\n')
+        self.all_v1(reviewer='Sam Tester'); self.assertTrue(self.status()['release_verified'])
+        page = release_record.text(self.root, manifest)
+        self.assertEqual(3, page.count('Sam Tester (reviewer)')); self.assertNotIn(release_record.NOBODY, page)
+        self.assertIn('- Clean system', page); self.assertIn('1 points', page); self.assertNotIn('Trace', page)
+        self.verify_gate('PLATFORMS', self.human('platform-acceptance', reviewer='integrator'))  # signed by whoever recorded it
+        self.status(); page = release_record.text(self.root, manifest)
+        self.assertNotIn('for PLATFORMS', page); self.assertIn('| PLATFORMS | open: No independent reviewer record |', page)
+        self.assertIn('**not a release**', page)
+        self.policy = [dict(id=g['id'], status='open') for g in self.policy]; self.status()
+        self.assertIn(release_record.NOBODY, release_record.text(self.root, manifest))
 
     def test_malformed_policy_fails_closed(self):
         (self.root/'harness/release-gates.json').write_text('{not json')

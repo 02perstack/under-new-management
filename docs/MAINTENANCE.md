@@ -38,6 +38,21 @@ Dependabot watches the GitHub Actions and the Python tools (`harness/requirement
 
 Not covered: the libraries inside Godot (listed in `licenses/GODOT-COPYRIGHT.txt`, without versions) were not checked one by one. An empty list here is not proof that nothing is wrong.
 
+## Support for a frozen version
+
+**Proposed text, not approved by the owner.** It counts only after that, and for the first release at the earliest. Until then nothing is promised.
+
+A frozen version is a published release with a number such as 1.0.0. One person maintains the project, so the promise is small:
+
+1. **It never changes.** The files of a published version stay as they are. A correction gets a new number.
+2. **It stays available** on the release page for at least 24 months after its date, with its checksums, parts list and record.
+3. **Some faults are corrected** for 12 months after its date: a security problem, lost or damaged saves, a game that does not start, and learning content that is dangerously wrong. Such a correction contains nothing else. Every other fault waits for the next version.
+4. **Corrections are announced** in the changelog and on the release page, with what was wrong and who should install it. The game does not look for updates itself.
+5. **No time to fix is promised.** Reports are read by one person, who may be away.
+6. **Saves of a frozen version** open in its corrections. If a later version cannot open them, its release notes say so first.
+
+**The record of a version.** `harness/release_record.py` writes it beside the packages: number, source revision, checksums, release gates, open points of the checklist and the people who accepted the version. It names a person only if a signed review in the evidence does. Do not add names by hand.
+
 ## Each release
 
 There is no release yet, only the browser preview. The owner approves every release.
@@ -46,6 +61,6 @@ There is no release yet, only the browser preview. The owner approves every rele
 2. Set `config/version` in `project.godot`. The release notes, known limitations, launch guide and support guide must name the same version, or packaging stops. Update `CITATION.cff` too.
 3. In the changelog, rename **Unreleased** to the version and date, and start a new empty **Unreleased**.
 4. Merge to `main` with green checks, then build and test the packages as in [build and publish](DEPLOY.md).
-5. Tag that commit and publish the GitHub release with the ZIP files, the parts list and their checksums. Do not attach the evidence ZIP.
+5. Tag that commit and publish the GitHub release with the ZIP files, the parts list, the record of the version and their checksums. Do not attach the evidence ZIP.
 6. Download the release on another computer and play it: start, save, quit, continue.
 7. Update the README, the [roadmap](ROADMAP.md) and the supported version in the [security policy](../SECURITY.md).

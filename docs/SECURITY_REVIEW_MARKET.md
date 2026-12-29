@@ -2,7 +2,7 @@
 
 **For training providers and security reviewers.** What was checked in the [class market](CLASSROOM.md) server, what was fixed and which risks remain. It describes the code on 15 December 2026; line numbers refer to that version.
 
-**Result:** nine findings. Four were fixed and five were accepted as risks, with advice for the provider.
+**Result:** nine findings. Four were fixed and five were accepted as risks, with advice for the provider. One of the five has been fixed since (finding 9).
 
 **This is a project-internal review carried out by an AI tool (Claude Code, model Claude Opus 5.5) at the project owner's request (owner decision of 15 December 2026, recorded on #1015 and #563). It is not an independent review, not a penetration test and not a certification.** A provider who needs an independent review must arrange one.
 
@@ -45,7 +45,7 @@ Severity is for the documented use: a class on a local network the instructor tr
 | 6 | Low | `game/market_host.gd:31` | The default `bind=*` listens on every network adapter, including a public, VPN or mobile-hotspot one. (V14) | **Accepted risk.** The right adapter differs per classroom and cannot be chosen safely in advance. Mitigation: `bind=<LAN address>`, firewall allowing private networks only, no port forwarding. |
 | 7 | Low | `game/sim/market_session.gd:61-63` | No limit on wrong-code attempts. (V2) | **Accepted risk.** Team codes are 40 random bits from `Crypto`, the instructor code 64. With finding 1 one computer makes at most about 480 attempts a second; finding a team code among 90 would take it months, the instructor code longer than any course. A wrong code gets one fixed answer and changes nothing. |
 | 8 | Low | `game/sim/market_session.gd:61-63` | Codes never expire and cannot be withdrawn during a session; students of one role in one firm share a code. (V3) | **Accepted risk** by design (no accounts). To withdraw all codes, stop the host and start a new `folder`; the old class can be continued only by keeping its folder. |
-| 9 | Info | `game/market_host.gd:58-60` | The instructor code is shown in the window and printed, so it also lands in Godot's log in the user data folder. (V7) | **Accepted.** The session folder in the same user folder already holds every code. No join code, request or refusal is logged. A problem report from a later game run reads only that run's log. |
+| 9 | Info | `game/market_host.gd:58-60` | The instructor code is shown in the window and printed, so it also lands in Godot's log in the user data folder. (V7) | **Fixed on 28 December 2026** (#1559): codes are shown in the window only, or kept in `codes.txt` in the session folder when there is no window. Test: `tests/network_policy_tests.gd`. Before that it was accepted: the session folder in the same user folder already holds every code. No join code, request or refusal is logged. A problem report from a later game run reads only that run's log. |
 
 ### Checked with no finding
 
@@ -65,6 +65,24 @@ Severity is for the documented use: a class on a local network the instructor tr
 - Codes and decisions travel unencrypted (finding 5).
 - `script-src 'unsafe-inline'` stays, because the page is one self-contained file; it is safe only while no outside text is placed in the page unescaped.
 - A crafted session file in the instructor's own user folder could stop the host. Whoever can write there already controls the account.
+
+## Ways to protect the traffic
+
+For finding 5 (#1802), compared on 28 December 2026 by an AI tool. The question for each way: what must a teacher do, and what does a browser accept? A page opened by number, such as `http://192.168.1.20:8910`, is the normal case.
+
+| Way | What the teacher does | What the browser does | Protects against a listener? |
+|---|---|---|---|
+| **A. Plain HTTP with a warning** (today) | Reads one page, uses a trusted network | Opens the page and may call it "not secure" | No |
+| **B. Certificate made on the spot** | Nothing more, but must tell every learner to click past a warning | Shows a full-page warning on every device. Learners are trained to ignore exactly the warning that protects them. | Against a listener, yes. Against somebody posing as the host, only if each learner compares the certificate's fingerprint. |
+| **C. Own certificate authority on every device** | Has IT install a certificate on each device first | Opens without a warning | Yes. Fits managed computers, not learners' own phones. |
+| **D. Public certificate for a real name** | Needs a domain name, a renewed certificate and a name server entry for the room | Opens without a warning | Yes. Work for an IT department, not for a teacher. |
+| **E. HTTPS server in front** | Has IT run a proxy with C or D | As C or D | Yes. The class save host supports it today (`hosts=`). The market and the shared factory do not. |
+| **F. The code as a key, in the page** | Nothing | The page itself comes over plain HTTP, so somebody who can change traffic can change the script. Browsers also offer their encryption functions only on secure pages. | Not reliably. It would also be encryption of our own making, which this project does not do. |
+| **G. A network without strangers** | Uses a cable, or a small router of the course with its own Wi-Fi password and no internet | As A | Keeps strangers out. Learners in the same room can still listen. |
+
+Public certificate authorities do not issue certificates for names such as `localhost`, and one key shipped with the game would be known to everybody who downloads it ([Let's Encrypt](https://letsencrypt.org/docs/certificates-for-localhost/), page of 31 July 2025, read on 28 December 2026).
+
+**Owner decision, 28 December 2026 (#1805):** shared play stays on plain HTTP, with the warning before each session (A). The reason: every way that a browser accepts needs certificates that a teacher cannot manage. Finding 5 stays an accepted risk. We recommend G for a class, and E to organisations with an IT department. E for the market and the shared factory is not planned; a provider who needs it can ask.
 
 ## What a human still has to check
 

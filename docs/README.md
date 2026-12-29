@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | A player | [Launch guide](LAUNCH_GUIDE.md) | [Support guide](SUPPORT_GUIDE.md), [known limitations](KNOWN_LIMITATIONS.md) |
 | A trainer or educator | [Training overview](TRAINING.md) | [Workshop pack](../Training/Workshop.md), [75-minute session plan](INTRO_SESSION.md) |
-| A training provider or IT lead | [Self-hosting](SELF_HOSTING.md) | [Classroom delivery](CLASSROOM.md), [privacy](PRIVACY.md), [market security self-assessment](SECURITY_REVIEW_MARKET.md) |
+| A training provider or IT lead | [Self-hosting](SELF_HOSTING.md) | [Classroom delivery](CLASSROOM.md), [privacy](PRIVACY.md), [switching the network off](DEPLOY.md#switch-off-every-network-feature), [market security self-assessment](SECURITY_REVIEW_MARKET.md) |
 | An engineer or technical reviewer | [How it is built](TECHNICAL.md) | [Performance](PERFORMANCE.md), [harness](../harness/README.md) |
 | A contributor | [Contributing](../CONTRIBUTING.md) | [Roadmap](ROADMAP.md), [open issues](https://github.com/02perstack/under-new-management/issues) |
 | A subject expert or reviewer | [Review policy](REVIEW_POLICY.md) | [Method modules](METHOD_MODULES.md), [pass marks](PASS_MARKS.md) |
@@ -25,6 +25,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Play together](PLAY_TOGETHER.md) | How two to six players run one factory on their own network |
 | [Known limitations](KNOWN_LIMITATIONS.md) | What is unfinished, slow or not checked |
 | [Accessibility](ACCESSIBILITY.md) | What is supported, what proves it and what is missing |
+| [Accessibility report](ACCESSIBILITY_REPORT.md) | WCAG 2.2 rule by rule, with the failures. A self-assessment |
 | [Changelog](../CHANGELOG.md) | Merged changes, grouped by theme |
 
 **Training**
@@ -51,6 +52,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Privacy](PRIVACY.md) | What the game stores and what can leave your computer |
 | [Security policy](../SECURITY.md) | How to report a vulnerability |
 | [Class market security self-assessment](SECURITY_REVIEW_MARKET.md) | Findings and accepted risks. AI-assisted, not independent |
+| [Outside security test](SECURITY_TEST_SCOPE.md) | Draft scope and rules. No test has been done |
 | [Third-party assets](THIRD_PARTY_ASSETS.md) | The licence and source of every font, picture and sound |
 | [Build and publish](DEPLOY.md) | How to build and test the packages |
 | [Maintenance guide](MAINTENANCE.md) | What the maintainer does for each pull request, month and release |

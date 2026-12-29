@@ -6,12 +6,13 @@
 
 **In short**
 
-- A case in a learning platform passes at 80% or more of its orders on time, and only if the learner did better than doing nothing.
+- A case in a learning platform is **practice**: the package sends completion and score, not pass or fail, because a learner can change what a browser sends. Whoever builds the package can ask for the mark, 80% or more of the orders on time and better than doing nothing, and must accept that risk.
+- For a result that counts, use the [supervised route](CLASSROOM.md#record-an-assessed-result-in-a-supervised-room).
 - A course level passes on how the learner reasoned, not on the game result: a mean of 75 out of 100 (80 for the MBA level), with no case below 50.
 - Lessons with eight points pass at 6, with no question at zero.
 - Method modules pass at 60% today. This page recommends 70%, and 80% for safety.
 
-Each assessment has its own mark, set from research (owner decision, [#1016](https://github.com/02perstack/under-new-management/issues/1016)). Whether instructors may override a mark is **not decided**, so the game has no screen for it. The `--pass-mark` option of the packaging tool and a learning platform's own mastery score can still replace a case's mark.
+Each assessment has its own mark, set from research (owner decision, [#1016](https://github.com/02perstack/under-new-management/issues/1016)). Whether instructors may override a mark is **not decided**, so the game has no screen for it. A package sends a mark only with `--pass-mark case` (the mark below) or `--pass-mark` and a number, together with `--i-accept-that-learners-can-change-it`. A learning platform can also apply its own mastery score to the score it receives.
 
 The values in use are in [`game/data/pass_marks.json`](../game/data/pass_marks.json).
 
@@ -44,7 +45,7 @@ None of these can be run honestly yet: there are no trained judges and no pilot 
 
 | Assessment | Where | Recommended rule | Applied here? |
 |---|---|---|---|
-| Case result sent to a learning platform (SCORM) | `harness/scorm.py`, `harness/scorm_bridge.js` | Per case: at least 80% of orders on time **and** at least one more order than a passive run. Case with nothing to beat: completed, no pass or fail. Table below. | Yes |
+| Case result sent to a learning platform (SCORM) | `harness/scorm.py`, `harness/scorm_bridge.js` | Practice by default: completion and score only. If a mark is asked for: at least 80% of orders on time **and** at least one more order than a passive run. Case with nothing to beat: completed, no pass or fail. Table below. | Yes |
 | Course levels (practice record, not a certificate) | `game/sim/cohort_view.gd`, `Training/course-rule.json` | Mean assessed process score of the level's cases, best attempt each: frontline 75, manager 75, executive 75, MBA 80; no mandatory case below 50. | Yes |
 | Run rubric, nine criteria 0–2 (#142) | `game/sim/run_rubric.gd` | No pass mark of its own; it feeds the course levels. Partly assessed stays pending. | No change |
 | Method learner cases, 4 questions 0–2 (8) | `game/sim/method_cases.gd` | Keep: no question at 0 and at least 6 of 8 (75%); retries allowed. | No change needed |

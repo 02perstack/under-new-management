@@ -3,7 +3,7 @@ import tempfile
 import unittest
 import zipfile
 from harness.core import ROOT, PROFILE_KEYS
-from harness.artifacts import files,inspect_build,package_directory,packaged_session,verify_zip
+from harness.artifacts import files,inspect_build,package_directory,network_off,packaged_session,verify_zip
 
 
 class ArtifactTests(unittest.TestCase):
@@ -77,6 +77,19 @@ class ArtifactTests(unittest.TestCase):
         package_directory(self.payload,self.root/'game.zip')
         gates=packaged_session(self.root/'game.zip',self.root,lambda *a:dict(passed=True))
         self.assertFalse(gates[-1]['passed'])
+
+    def test_the_packaged_game_must_refuse_every_host_beside_the_administrators_file(self):
+        package_directory(self.payload,self.root/'game.zip')
+        def game(code,said):
+            def fake(command,cwd,env,timeout,log):
+                self.assertTrue((cwd/'no-network.txt').is_file())
+                for key in PROFILE_KEYS: self.assertTrue(Path(env[key]).is_relative_to(cwd),key)
+                log.write_text(said,encoding='utf-8')
+                return dict(passed=code==0,exit_code=code)
+            return [g['passed'] for g in network_off(self.root/'game.zip',self.root,fake)]
+        self.assertEqual([True]*3,game(1,'the administrator placed the file no-network.txt beside the game.'))
+        self.assertEqual([False]*3,game(124,'Market host is running.'))
+        self.assertEqual([False]*3,game(1,'The port cannot be opened.'))
 
     def test_missing_export_assets_fail_closed(self):
         report=inspect_build(self.root/'windows',self.root/'web',self.root/'harness/evidence/check',self.root)

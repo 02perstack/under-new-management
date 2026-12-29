@@ -160,6 +160,7 @@ func answer(raw: String) -> Dictionary:
 func network(text: String) -> void:
 	var host=Host.new()
 	host.session=made("c")
+	host.warned=true
 	check(host.start(0,"127.0.0.1")==OK,"The save host listens when started.")
 	var c1: String=codes(host.session)[1]
 	var page: String=request(host,"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")

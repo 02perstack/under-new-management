@@ -29,6 +29,7 @@ Every change is saved on the host's computer. Open **Play together** again: the 
 ## Limits
 
 - The browser page shows a plain floor plan, not the 3D floor. It has the core of a campaign: machines, material, crew, orders and chapters. Everything else in the full game, such as finance or lessons, is not on it.
-- Traffic is plain HTTP. Somebody who watches the network can read the codes and act with them. Use a network you trust, never public Wi-Fi, and do not forward the port to the internet. The other limits are those of the [class market host](CLASSROOM.md#what-is-exposed), whose network code it shares.
+- Traffic is plain HTTP. Somebody who watches the network can read the codes and act with them. The game says so before it starts. Use a network you trust, never public Wi-Fi, and do not forward the port to the internet. The other limits are those of the [class market host](CLASSROOM.md#what-is-exposed), whose network code it shares.
+- An administrator can [switch shared play off](DEPLOY.md#switch-off-every-network-feature) for every user of a computer.
 - There is no matchmaking, no ranking and no hosted service.
 - No independent security review has been done, and no group of players has tried it yet.

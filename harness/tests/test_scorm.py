@@ -1,4 +1,6 @@
 """#145 (ACC-1601, ACC-1602): the SCORM 1.2 package and the results its bridge gives a learning platform."""
+import contextlib
+import io
 import json
 import shutil
 import subprocess
@@ -38,7 +40,7 @@ class PackageTests(unittest.TestCase):
 
     def test_package_holds_a_manifest_the_case_and_the_bridge(self):
         case = ROOT / 'Training/rush-order.json'
-        out = scorm.package(case, self.web, self.root / 'case.zip', 60)
+        out = scorm.package(case, self.web, self.root / 'case.zip', 60, accepted=True)
         with zipfile.ZipFile(out) as z:
             names = set(z.namelist())
             manifest = parseString(z.read('imsmanifest.xml'))
@@ -57,31 +59,49 @@ class PackageTests(unittest.TestCase):
         self.assertIsNone(scorm.case_mark(ROOT / 'Training/fabrication-shop.json'))
         self.assertEqual(80, scorm.case_mark(ROOT / 'Training/not-listed.json'))
         for case, mark in (('rush-order', '83'), ('fabrication-shop', None)):
-            with zipfile.ZipFile(scorm.package(ROOT / f'Training/{case}.json', self.web, self.root / f'{case}.zip')) as z:
+            with zipfile.ZipFile(scorm.package(ROOT / f'Training/{case}.json', self.web, self.root / f'{case}.zip', 'case', accepted=True)) as z:
                 found = parseString(z.read('imsmanifest.xml')).getElementsByTagName('adlcp:masteryscore')
                 self.assertEqual(mark, found[0].firstChild.data if found else None)
                 held = json.loads(z.read('unm_case.js').decode().removeprefix('window.unmCase = ').rstrip(';\n'))
                 self.assertEqual(None if mark is None else int(mark), held['passMark'])
+
+    def test_without_a_request_and_an_accepted_warning_nothing_passes_or_fails(self):
+        # #1548: practice by default; the titles that the platform shows say so.
+        case = ROOT / 'Training/rush-order.json'
+        with zipfile.ZipFile(scorm.package(case, self.web, self.root / 'plain.zip')) as z:
+            manifest = parseString(z.read('imsmanifest.xml'))
+            self.assertEqual([], manifest.getElementsByTagName('adlcp:masteryscore'))
+            self.assertEqual({'The Rush Order (practice)'}, {t.firstChild.data for t in manifest.getElementsByTagName('title')})
+            self.assertIn('"passMark": null', z.read('unm_case.js').decode())
+        for mark in ('case', 75):
+            with self.assertRaisesRegex(ValueError, 'learner can change'): scorm.package(case, self.web, self.root / 'no.zip', mark)
+        common = [str(case), '--web', str(self.web), '--out']
+        with contextlib.redirect_stderr(io.StringIO()) as told, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(1, scorm.main([*common, str(self.root / 'no.zip'), '--pass-mark', 'case']))
+            self.assertIn('learner can change', told.getvalue())
+            self.assertFalse((self.root / 'no.zip').exists())
+            self.assertEqual(0, scorm.main([*common, str(self.root / 'marked.zip'), '--pass-mark', 'case', '--i-accept-that-learners-can-change-it']))
+        with zipfile.ZipFile(self.root / 'marked.zip') as z: self.assertIn(b'<adlcp:masteryscore>83<', z.read('imsmanifest.xml'))
 
     def test_a_hazard_lesson_is_packaged_by_its_id_without_a_mark(self):
         # ACC-5703: the package names the lesson the game opens; it only reports completion.
         with zipfile.ZipFile(scorm.package('hazard:noise-exposure', self.web, self.root / 'lesson.zip')) as z:
             manifest = parseString(z.read('imsmanifest.xml'))
             self.assertEqual([], manifest.getElementsByTagName('adlcp:masteryscore'))
-            self.assertEqual('The press that is wearing down hearing', manifest.getElementsByTagName('title')[0].firstChild.data)
+            self.assertEqual('The press that is wearing down hearing (practice)', manifest.getElementsByTagName('title')[0].firstChild.data)
             self.assertEqual('unm-noise-exposure', manifest.documentElement.getAttribute('identifier'))
             held = json.loads(z.read('unm_case.js').decode().removeprefix('window.unmCase = ').rstrip(';\n'))
             self.assertEqual({'hazard_lesson': 'noise-exposure'}, json.loads(held['text']))
             self.assertIsNone(held['passMark'])
         for lesson, mark in (('hazard:no-such-lesson', 'case'), ('hazard:noise-exposure', 60)):
-            with self.assertRaises(ValueError): scorm.package(lesson, self.web, self.root / 'no.zip', mark)
+            with self.assertRaises(ValueError): scorm.package(lesson, self.web, self.root / 'no.zip', mark, accepted=True)
         self.assertFalse((self.root / 'no.zip').exists())
 
     def test_package_refuses_what_could_not_run(self):
         case = ROOT / 'Training/rush-order.json'
         empty = self.root / 'empty.json'; empty.write_text('{"name": "x"}')
         for args in ((empty, self.web, 75), (case, self.root, 75), (case, self.web, 101), (case, self.web, 75.5)):
-            with self.assertRaises(ValueError): scorm.package(args[0], args[1], self.root / 'no.zip', args[2])
+            with self.assertRaises(ValueError): scorm.package(args[0], args[1], self.root / 'no.zip', args[2], accepted=True)
         self.assertFalse((self.root / 'no.zip').exists())
 
 

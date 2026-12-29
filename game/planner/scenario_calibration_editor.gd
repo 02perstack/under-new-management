@@ -34,6 +34,7 @@ func setup(host, button: Control) -> void:
 	body.add_child(metric)
 	var note=label(body,"One line each: fit or holdout, window name, window minutes, measured value. Leave the value blank when it is missing. Do not tune the case on holdout lines.")
 	rows=TextEdit.new()
+	rows.tab_input_mode=false # Tab goes on to the next control, so the keyboard is never stuck here
 	rows.name="CalibrationRows"
 	rows.accessibility_name=note.text
 	rows.placeholder_text="fit, Monday, 220, 4"

@@ -122,6 +122,7 @@ func open_comparison_import() -> void:
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
 	var source=TextEdit.new()
+	source.tab_input_mode=false # Tab goes on to the next control, so the keyboard is never stuck here
 	source.custom_minimum_size=Vector2(560,170)
 	source.placeholder_text="Open or paste JSON from a Ghost experiment to replay its trial."
 	body.add_child(source)

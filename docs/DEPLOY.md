@@ -49,11 +49,70 @@ Release candidates come from `python -m harness.release`, which CI runs for ever
 - builds the source, Windows and web packages from one commit;
 - adds the guides, release notes, known limitations, licences, third-party notices and the `Training` folder;
 - stops if it finds saves or private data, or if the player guides name a different version;
-- writes the ZIP files with SHA-256 checksums.
+- puts a parts list, checksums and an offline check into each package ([how to use them](#check-a-package-without-the-internet));
+- starts the packaged Windows game with the network switched off and expects every host to refuse;
+- writes the ZIP files with SHA-256 checksums, and a record of the version with its checks, its open points and the people who accepted it. While nobody has, the record says so.
 
 It also makes an evidence ZIP with the build and test logs. That one stays private and is not attached to a release, because its logs are not scanned for private data.
 
 Before a release, extract the Windows ZIP on another computer and test launch, play, save, quit, Continue and recovery from a backup. Then attach the ZIP and its checksum to the GitHub release for the same commit as the web build.
+
+## Check a package without the internet
+
+Every package holds three files about itself:
+
+| File | What it is |
+|---|---|
+| `PARTS.spdx.json` | The parts inside, with version and licence, in the SPDX format |
+| `CHECKSUMS.txt` | The SHA-256 checksum of every other file in the package |
+| `Check-Package.ps1` | A script that compares the files with that list. It changes nothing. |
+
+On Windows, in the unpacked folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Check-Package.ps1
+```
+
+On Linux or macOS, and for the browser package: `sha256sum -c CHECKSUMS.txt` (`shasum -a 256 -c CHECKSUMS.txt` on macOS). This finds changed and missing files, but not added ones.
+
+**How to read a difference**
+
+| Line | Meaning | What to do |
+|---|---|---|
+| `CHANGED` | The file is not the one that was packed | Do not run the game. Unpack the ZIP again. If the line stays, download the ZIP again. |
+| `MISSING` | The file was in the package and is gone | Unpack again. A virus scanner may have moved it. |
+| `ADDED` | Somebody or something put the file there | Find out who. The game itself writes to the user data folder, not here. |
+
+**What the list cannot prove.** Somebody who can change a file can also change the list beside it. So the script ends with the checksum of `CHECKSUMS.txt` itself. Compare that with the same line in the manifest (`…-MANIFEST.json`) that you got from the release page, on another computer if yours has no internet. The packages are not signed with a certificate.
+
+## Switch off every network feature
+
+An administrator can close shared play and web links for every user of a computer. Put an empty file named `no-network.txt` beside `UnderNewManagement.exe`:
+
+```powershell
+New-Item -ItemType File 'C:/Program Files/UnderNewManagement/no-network.txt'
+```
+
+- **The file counts by being there.** What is written in it does not matter. No setting in the game can weaken it.
+- **Protect the folder.** Install the game where players may not write, such as `C:/Program Files`. A player who can delete the file can switch the features on again.
+- **The game says so.** The title screen and the shared factory page name the file, and so does each host when it refuses to start. Everything for one player still works.
+- **It covers the Windows game.** The browser edition has no hosts. When you serve it yourself, you decide what the page may reach. In a copy run from source, the file belongs beside the Godot program.
+
+### Every port, program and link
+
+This is the whole list for the game. `tests/network_policy_tests.gd` fails when the source holds one that is not here.
+
+| Where | What it does | When | With `no-network.txt` |
+|---|---|---|---|
+| `game/market_host.gd` | Opens port 8910 for a class market | Only when somebody starts it, after a page that explains the risk | Refused |
+| `game/coop_host.gd` | Opens port 8912 for a shared factory, and the browser on this computer | Only when somebody starts it, after the same page | Refused |
+| `game/save_host.gd` | Opens port 8911 for the saves of a class | Only with `--save-host` | Refused |
+| `game/ui/module_player.gd` | Follows a link in a lesson pack somebody installed | Only when the learner chooses the link | Refused, and the lesson says why |
+| `game/network_policy.gd` | The one place that follows web links | Called by the lesson above | This is the switch |
+| `game/render/real_download.gd` | Fetches the pictures of the realistic floor | Only in the browser, from the server the game came from | Browser only |
+| `game/ui/experiment_ui.gd` | Opens a folder of this computer in the file manager | When the player asks for it | Still works: it is not a network feature |
+
+The game looks for no updates and sends no usage data. Links on a printed or saved page are followed by the browser that shows the page, not by the game.
 
 ## Development preview
 

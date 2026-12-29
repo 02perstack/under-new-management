@@ -40,5 +40,5 @@ static func lesson_done(id: String) -> String:
 static func send(score) -> String:
 	# Answered as text: a JavaScript true did not arrive as a GDScript true in a real web build.
 	var sent: String=str(page("String(!!window.unmScorm && window.unmScorm.finish(%s))" % JSON.stringify(score)))
-	if sent=="true": return L.t("Result sent to your learning platform.")
+	if sent=="true": return L.t("Practice result sent to your learning platform. A result from a browser can be changed by the learner, so it is not proof.")
 	return L.t("The result could not be sent to your learning platform. Tell your instructor.")

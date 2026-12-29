@@ -4,7 +4,7 @@
 
 **In short:** the main steps of a shift can be played with the keyboard alone, but not comfortably yet: Space does not always run the shift, and the focus is hard to see. Larger text reaches the menus, not the desks. Motion can be reduced, sounds have captions and keys can be changed. Screen readers, physical controllers and touch have not been tried, and there is no colour-blind mode.
 
-"Tested" means an automated suite in `tests/` checks it headless, with injected input and measured text sizes. No person who relies on assistive technology has reviewed the game. Nothing here claims conformance with any standard.
+"Tested" means an automated suite in `tests/` checks it headless, with injected input and measured text sizes. No person who relies on assistive technology has reviewed the game. Nothing here claims conformance with any standard. The [rule-by-rule report](ACCESSIBILITY_REPORT.md) compares the game with WCAG 2.2 and shows where it fails.
 
 ## Tested
 
@@ -13,6 +13,7 @@
 | Keyboard-only core loop: title, Sandbox practice, floor cursor select and inspect, build, run, review, save, resume. | `tests/keyboard_journey_tests.gd`, and with sound muted `tests/muted_keyboard_tests.gd` |
 | Remapping keys | `tests/keyboard_journey_tests.gd` |
 | Focus moves into dialogs and tab cycles stay inside them | `tests/keyboard_journey_tests.gd` |
+| Tab leaves every text box, so the keyboard is never stuck | `tests/accessibility_combined_tests.gd` |
 | Largest menu text (24 px, from 16, 20 or 24), large floor text and reduced motion on together: no clipped buttons or labels on the title, the floor, Build and the shift report, in English | `tests/accessibility_combined_tests.gd` |
 | The same screens in the smallest and largest supported window (960 × 600, 1920 × 1200 and 1920 × 1080) | `tests/accessibility_combined_tests.gd` |
 | Catalogue and crew panels reachable without a mouse | `tests/catalogue_access_tests.gd`, `tests/crew_access_tests.gd` |

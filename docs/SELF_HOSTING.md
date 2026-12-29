@@ -50,6 +50,8 @@ Browser storage is not a backup: privacy settings or "clear site data" remove it
 
 See [CLASSROOM.md](CLASSROOM.md#a-class-market-on-your-own-computer-132). Everything in "What is exposed" there applies.
 
+**Where not to use the hosts.** The class market, the shared factory and the class save host send plain HTTP. Do not use them where strangers share the network (public or guest Wi-Fi, conference and hotel networks), where your rules ask for encrypted traffic, or where a result must be protected from another learner. The save host can stand behind an HTTPS server of yours; the other two cannot yet. The owner decided on 28 December 2026 to keep plain HTTP with a warning before each session, and accepts that risk ([the ways that were compared](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic), #1805). For a class, use a network of its own without strangers.
+
 ## 3. Keep learner saves centrally
 
 The class save host keeps each learner's latest portable save on your computer, so a save made in one browser opens in another ([#230](https://github.com/02perstack/under-new-management/issues/230)).

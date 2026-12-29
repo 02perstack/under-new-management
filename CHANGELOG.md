@@ -6,6 +6,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- An administrator can switch off shared play and web links for every user of a computer with one file beside the game. The game says so and still offers everything for one player.
+- Before a class market, a shared factory or a class save host opens, the game explains what others on the network can read. Join codes no longer appear in the log.
+- Every package holds a list of its parts, checksums and a script that finds changed, missing or added files without the internet.
+- The title screen says which version you have and whether it is a release, beside the menu. In the smallest window, Load game, Settings and Quit are no longer cut off when you have a save.
+- A case in a learning platform is marked as practice and sends its score and completion, not pass or fail, because a learner can change what a browser sends. A new page describes a supervised way to record a result that counts.
+- Tab now leaves every text box, so the keyboard is never stuck. A new report compares the game with 55 accessibility rules and shows what fails.
 - A trainer can mark a run as a follow-up some weeks later and see who came back and who did not. Learners can answer two optional questions about themselves, and the trainer sees results by group, never for a group of fewer than 10 people.
 - Volunteers in a study can save a small file of counts from their learner record. The game shows everything in it first and sends nothing.
 - A trial kit with a plan, a practical test and a report form, and a page that sets the game beside a course, a book and a good supervisor. No trial has been run yet.

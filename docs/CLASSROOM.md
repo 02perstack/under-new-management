@@ -21,15 +21,16 @@ python -m harness.scorm Training/rush-order.json --web <web folder> --out rush-o
 Upload the zip as a SCORM 1.2 package. The platform receives:
 
 - **Score:** the percentage of the case's orders delivered on time, 0 to 100. It is the game result, not an assessed score.
-- **Pass or fail:** against the platform's mastery score, or else the case's own pass mark from `game/data/pass_marks.json` (draft, see [PASS_MARKS.md](PASS_MARKS.md); `--pass-mark` replaces it). A case whose passive run already ships every order on time has no mark: it reports "completed" with its score, never pass or fail.
 - **Completion:** when the shift ends. A learner who leaves earlier stays "incomplete".
+
+**The package is for practice, and its title says so.** The result is worked out in the learner's browser, so a learner can change it. That is why it sends no pass or fail. If you want one all the same, add `--pass-mark case --i-accept-that-learners-can-change-it` (the case's own [draft mark](PASS_MARKS.md)) or a number in place of `case`. A platform with a mastery score of its own may still turn the score into a pass.
 
 Rules to know:
 
-- The best score of a platform attempt stands, so replaying a passed case cannot fail it.
+- The best score of a platform attempt stands, so replaying a case cannot lower it.
 - Only the packaged case reports. Other games started inside the package send nothing.
 - Opening the package again starts the case from its beginning.
-- The score is computed in the learner's browser, so a determined learner can forge it. Do not use it alone for a high-stakes grade.
+- For a result that counts, use the [supervised route](#record-an-assessed-result-in-a-supervised-room).
 - Fuller evidence stays in the learner record export in the game.
 
 Open the package once on your platform before giving it to learners.
@@ -43,6 +44,33 @@ python -m harness.scorm hazard:machine-guarding --web <web folder> --out machine
 ```
 
 The platform receives "completed" after the learner's first answer, whichever it is. A hazard lesson has no score, so it never reports pass or fail. The package holds the whole game, so each one is large.
+
+## Record an assessed result in a supervised room
+
+Use this when a result counts for something. The evidence is **your own judgement of how the learner reasoned**, not the number the game shows. Nobody outside the project has tried this text yet, and no assessment specialist has reviewed it.
+
+**Before**
+
+1. Use a computer you control, with the game started by you. Turn on **Settings → Trainer controls**. Give each learner a new learner record under their name or course number.
+2. Choose the case, and tell the learners which one it is and that you will ask for their reasons.
+3. Decide who watches. One assessor can follow about four learners. That number is a starting point, not a tested limit.
+
+**During**
+
+4. Stay in the room. Watch what each learner looks at before a decision, and ask "Why this, and what do you expect?" at least twice. Note the answers.
+5. The learner plays the case to the end without help. If you help, write it down.
+
+**After**
+
+6. **Score at once,** at that computer, on the shift report and before another run starts: nine criteria, each 0, 1 or 2. Leave a criterion open if you did not see it. An open one is "not assessed", never zero, and the total stays pending. Save the assessment to the learner record.
+7. Choose **Export learner record** and take the file yourself. Import it on your own computer in **Cohort and course view**.
+8. Keep your notes with the date, the version on the title screen, the case, your name and the learner's.
+
+**What is recorded:** the levels you gave, the total, and the time. The game does not record who the assessor was, so your notes must.
+
+**Who may correct it:** only the assessor, or the person your organisation names. While the shift report is still open, score the run again: the earlier assessment stays in the record and the latest one counts. Later the game cannot score that run again. Then write the correction in your notes, with the date and the reason.
+
+**What this does not give you:** the file on the learner's computer can be edited, so your imported copy and your notes are the record. It is not a certificate, and the [pass marks](PASS_MARKS.md) are drafts.
 
 ## Hazard lessons with a group
 
@@ -91,7 +119,7 @@ The window shows the address students open, and your instructor code. Join as in
 
 ### What is exposed
 
-The host is off unless you start it, and stops when you close it.
+The host is off unless you start it, and stops when you close it. The [comparison of ways to encrypt it](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic) says why it still uses plain HTTP.
 
 - Anyone who can reach your computer on that port can open the join page.
 - Traffic is **plain HTTP**. Someone watching the network can read join codes, including yours, and act with them. Use a network you trust, never public Wi-Fi, and do not forward the port to the internet.
@@ -111,4 +139,6 @@ Training providers host the market themselves. Its [security self-assessment](SE
 - **Open by number:** students type the address the window shows, such as `http://192.168.1.20:8910`. Computer names (`http://teacher-pc:8910`) are refused, so a web page elsewhere cannot pose as the host.
 - **One computer, 16 connections:** a computer that opens more is refused. Several students sharing one computer and one browser is fine; students behind a router that gives them all one address share the 16.
 - **New class, new folder:** codes never expire. A new `folder` gives new codes and leaves the old ones useless. Delete a finished class's folder when its results are no longer needed; it holds codes but no names.
-- **Logs:** the window and Godot's log in your user data folder show the instructor code. Do not share either while the class runs.
+- **Codes stay out of the log:** the window shows the instructor code. Without a window (`--headless`), the codes are in `codes.txt` in the session folder. Do not share either while the class runs.
+- **Before the port opens,** a page in the window says what others on the network can read. Nothing listens until you choose to start.
+- **Not allowed on your computers?** An administrator can [switch every network feature off](DEPLOY.md#switch-off-every-network-feature).
