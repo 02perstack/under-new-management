@@ -426,6 +426,7 @@
     "site_plan_tests.gd",
     "site_stock_tests.gd",
     "skills_matrix_tests.gd",
+    "small_bets_tests.gd",
     "soundscape_trace_tests.gd",
     "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
@@ -1896,6 +1897,10 @@
     },
     "skills_matrix_tests.gd": {
       "pattern": "Skills matrix: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "small_bets_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "soundscape_trace_tests.gd": {

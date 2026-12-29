@@ -35,6 +35,7 @@ var strategy_pair: int=0
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
+const SmallBets=preload("res://game/sim/small_bets.gd")
 const Risks=preload("res://game/sim/risk_register.gd")
 const Budget=preload("res://game/sim/budget_variance.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
@@ -123,6 +124,7 @@ func open_desk() -> void:
 		sites_page.open())
 	link(L.t("Capital plan"),show_capital)
 	link(L.t("Investment portfolio"),show_portfolio)
+	link(L.t("Small bets"),show_bets)
 	link(L.t("Compare two strategies"),show_strategies)
 	link(L.t("Daily management"),show_daily)
 	link(L.t("Investment appraisal"),show_appraisal)
@@ -716,6 +718,48 @@ func show_portfolio() -> void:
 			act(said,show_portfolio))
 	back_links()
 	finish(lines)
+
+# ---------------------------------------------------------------- small bets (#1588)
+
+func show_bets() -> void:
+	begin("SMALL BETS","bets")
+	var now: Dictionary=SmallBets.verdict(model())
+	var lines: Array=[L.t("Most of these ideas will bring nothing and one may bring very much, and nobody can tell which. Pay a little to learn, and judge the whole set.")]
+	lines.append(L.f("One whole idea brings nothing (%d%%), %s to %s (%d%%) or %s to %s (%d%%). All figures are invented.",[SmallBets.CHANCE[0],
+		L.money(SmallBets.RETURNS[1][0]),L.money(SmallBets.RETURNS[1][1]),SmallBets.CHANCE[1],L.money(SmallBets.RETURNS[2][0]),L.money(SmallBets.RETURNS[2][1]),SmallBets.CHANCE[2]]))
+	if now.date==0: lines.append(L.f("There are %d dates, one with each shift. The first is the shift in which you fund the first idea. An idea needs three paid dates; what is not finished by the last one closes.",[SmallBets.DATES]))
+	elif SmallBets.over(model()): lines.append(L.t("The last date has passed."))
+	else: lines.append(L.f("Date %d of %d. The next one comes with the next shift.",[now.date,SmallBets.DATES]))
+	for row in SmallBets.IDEAS:
+		var id: String=row.id
+		var bet: Dictionary=SmallBets.view(model(),id)
+		lines.append("")
+		lines.append("%s · %s" % [L.t(row.name),L.t(bet.state)])
+		if bet.has("returned"): lines.append("  "+L.f("Spent %s, brought in %s.",[L.money(bet.spent),L.money(bet.returned)]))
+		elif bet.state=="closed": lines.append("  "+L.f("Spent %s. It brings nothing.",[L.money(bet.spent)]) if bet.paid>0 else "  "+L.t("Never funded."))
+		else:
+			lines.append("  "+L.f("Spent so far %s · still needed %s, in stages of %s",[L.money(bet.spent),L.money(bet.needed),", ".join(row.costs.map(func(c): return L.money(int(c))))]))
+			for i in bet.signs.size(): lines.append("  "+L.f("Stage %d taught: %s",[i+1,L.t("it looks good") if bet.signs[i] else L.t("it looks weak")]))
+			lines.append("  "+L.f("Chances now: nothing %d%%, some %d%%, very much %d%%",bet.chances.map(func(c): return roundi(c))))
+			if bet.asked: lines.append("  "+L.t("Decided at this date."))
+			elif bet.next==0: lines.append("  "+L.t("All of it is paid. The result comes in with the next shift."))
+			else:
+				link(L.f("Fund stage %d of “%s”: %s",[bet.paid+1,L.t(row.name),L.money(bet.next)]),func(): act(SmallBets.fund(model(),id),show_bets))
+				if bet.paid>0: link(L.f("Close “%s”",[L.t(row.name)]),func(): act(SmallBets.close(model(),id),show_bets))
+	if now.funded>0:
+		lines.append("")
+		lines.append(L.t("THE WHOLE SET"))
+		lines.append("  "+L.f("%d ideas funded, %d still open. Spent %s, still needed %s, brought in %s: %s.",[now.funded,now.open,L.money(now.spent),L.money(now.needed),L.money(now.returned),L.signed_money(now.net)]))
+		if now.saved>0: lines.append("  "+L.f("Closing in time kept %s free.",[L.money(now.saved)]))
+		if now.final: lines.append("  "+bets_verdict(now))
+	if now.date>0 and not SmallBets.over(model()): lines.append(L.t("An idea without a decision waits. Waiting costs nothing but a date."))
+	back_links()
+	finish(lines)
+
+func bets_verdict(now: Dictionary) -> String:
+	if now.returned==0: return L.f("Every idea failed. With these chances that happens, so ask what the lessons cost: %s.",[L.money(now.spent)])
+	if now.net>0: return L.f("%d of %d ideas paid for all the others. Without the losers nobody would have found them.",[now.paid_off,now.funded])
+	return L.f("The set did not pay for itself, although %d of %d ideas earned more than they cost. Look at how much went into the losers after the first weak sign.",[now.paid_off,now.funded])
 
 ## Actual against the baseline frozen at launch. Installation is reported apart from the benefit.
 func project_figures(project: Dictionary, lines: Array) -> void:

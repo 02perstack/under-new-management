@@ -32874,5 +32874,23 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6022",
+ "description": "A set of small projects with a very wide range of results is funded in stages at fixed dates and judged as a whole (#1588)",
+ "acceptance": "The finance desk offers six ideas whose results range from nothing to very much and shows the range and the costs before any money is spent. The results are drawn once from the saved factory, so a loaded game gives the same outcome. At each of five dates an idea is funded for its next stage, waits or is closed; the page shows what each stage taught, the new chances, and the money spent apart from the money still needed. Every payment and return is in the ledger once. The verdict covers the whole set: how many ideas paid for the rest, what closing in time kept free, and a set in which every idea fails.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/small_bets.gd",
+  "game/sim/simulation.gd",
+  "game/ui/finance_surface.gd"
+ ],
+ "tests": [
+  "tests/small_bets_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who runs new products must say whether the chances and amounts teach the right lesson; they are invented."
 }
 ]

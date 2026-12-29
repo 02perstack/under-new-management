@@ -949,6 +949,9 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	"Small bet funded: %s.":"t",
+	"Small bet closed: %s.":"t",
+	"Small bet paid out: %s, $%d.":"tn",
 	# Lines that were half in Spanish or not at all (#1004)
 	"%d of %d":"nn",
 	"No area %s.":"o",
