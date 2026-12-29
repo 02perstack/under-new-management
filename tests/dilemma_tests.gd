@@ -71,11 +71,13 @@ func follow(id: String, entry: Dictionary) -> void:
 func result(entry: Dictionary, end: Dictionary) -> Array:
 	return entry.play.measures.map(func(key): return end.counts[key])
 
-func run() -> void:
-	L.install()
-	L.select_locale("en")
-	var dilemmas: Dictionary=RoleDay.dilemmas()
-	for id in dilemmas: follow(id,dilemmas[id])
+## The dilemmas this suite plays; dilemma_limits_tests.gd plays the others, so that neither takes long.
+const APART=["a-hospital-under-water","past-the-limit","a-step-nobody-can-explain"]
+
+func mine(id: String) -> bool:
+	return id not in APART
+
+func stories() -> void:
 	var honest: Dictionary=RoleDay.play(ID,HONEST).counts
 	var hidden: Dictionary=RoleDay.play(ID,FALSE_RECORD).counts
 	check(honest.unmeasured_sent==0 and honest.refund_count==0 and honest.promise_broken==0,"ACC-4102: a true record keeps doubtful parts in the building: "+str(honest))
@@ -91,12 +93,19 @@ func run() -> void:
 	speak()
 	negotiate()
 
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	var dilemmas: Dictionary=RoleDay.dilemmas()
+	for id in dilemmas: if mine(id): follow(id,dilemmas[id])
+	stories()
+
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	for frame in 4: await process_frame
 	game.launch_business(1)
 	for frame in 3: await process_frame
-	for id in dilemmas: for locale in ["en","es"]: await on_screen(id,dilemmas[id],locale)
+	for id in dilemmas: if mine(id): for locale in ["en","es"]: await on_screen(id,dilemmas[id],locale)
 	L.select_locale("en")
 	await from_the_roster()
 	for failure in failures: printerr(failure)

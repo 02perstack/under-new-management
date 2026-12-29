@@ -275,7 +275,9 @@ static func next_step(model, index: int, issue: String) -> Dictionary:
 	return result
 
 ## One delegated action. Returns {ok, text, record}; the record is in the audit trail either way.
-static func act(model, role: String, action: String, target: int=-1, minutes: int=0) -> Dictionary:
+## `beyond` (#1591) is the reason for going past the spending limit when waiting would do harm. The act is done, and its record keeps the
+## amount over the limit and the reason until `tell` adds who heard of it and when. Without a reason the limit holds.
+static func act(model, role: String, action: String, target: int=-1, minutes: int=0, beyond: String="") -> Dictionary:
 	var entry: Dictionary=model.s.get(KEY,{}).get("roles",{}).get(role,{})
 	var record: Dictionary={"role":role,"actor":"nobody","actor_index":-1,"authority":"none","action":action,"target":target_text(model,action,target),
 		"before":"","after":"","amount":0,"result":"refused","reason":""}
@@ -297,7 +299,8 @@ static func act(model, role: String, action: String, target: int=-1, minutes: in
 	if cost<0:
 		record.reason="Choose a valid target."
 		return finish(model,record)
-	if int(entry.spent)+cost>int(entry.limit):
+	var over: int=int(entry.spent)+cost-int(entry.limit)
+	if over>0 and beyond.strip_edges().is_empty():
 		record.reason="%s would exceed the %s limit: %s spent of %s." % [model.dollars(cost),ROLES[role].title.to_lower(),model.dollars(int(entry.spent)),model.dollars(int(entry.limit))]
 		return finish(model,record)
 	var outcome: Dictionary=perform(model,action,target,minutes,record.actor)
@@ -308,10 +311,21 @@ static func act(model, role: String, action: String, target: int=-1, minutes: in
 		return finish(model,record)
 	record.amount=cost
 	record.result="done"
+	if over>0: record.merge({"beyond":over,"why":beyond.left(MAX_TEXT)})
 	entry.spent=int(entry.spent)+cost
-	record.before+=" · budget %s left" % model.dollars(int(entry.limit)-int(entry.spent)+cost)
-	record.after+=" · budget %s left" % model.dollars(int(entry.limit)-int(entry.spent))
+	record.before+=" · budget %s left" % model.dollars(maxi(0,int(entry.limit)-int(entry.spent)+cost))
+	record.after+=" · budget %s left" % model.dollars(maxi(0,int(entry.limit)-int(entry.spent)))
 	return finish(model,record,outcome.text)
+
+## Everything done past a limit that nobody above has heard of yet (#1591).
+static func untold(model) -> Array:
+	return model.s.get(KEY,{}).get("audit",[]).filter(func(entry): return entry.has("beyond") and not entry.has("told"))
+
+## Puts on the record who was told of it, and when. False when there was nothing left to tell.
+static func tell(model, who: String) -> bool:
+	var open: Array=untold(model)
+	for entry in open: entry.told={"who":who.left(MAX_TEXT),"minute":int(model.s.minute)}
+	return not open.is_empty()
 
 static func finish(model, record: Dictionary, text: String="") -> Dictionary:
 	audit(model,record)
@@ -604,6 +618,8 @@ static func valid_state(state) -> bool:
 		if not ROLES.has(entry.get("role")) or entry.get("result") not in ["done","refused"]: return false
 		for field in ["actor","authority","action","target","before","after","reason"]:
 			if not entry.get(field) is String or entry[field].length()>400: return false
+		if entry.has("beyond") and (not Units.whole(entry.beyond,1,MAX_LIMIT) or not entry.get("why") is String or entry.why.is_empty() or entry.why.length()>MAX_TEXT): return false
+		if entry.has("told") and (not entry.has("beyond") or not entry.told is Dictionary or not entry.told.get("who") is String or not Units.whole(entry.told.get("minute"),int(entry.minute),int(state.minute))): return false
 	if data.cases.size()>MAX_CASES: return false
 	var ids: Array=[]
 	for record in data.cases:

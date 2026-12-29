@@ -3624,6 +3624,1190 @@
      }
     }
    ]
+  },
+  "a-hospital-under-water": {
+   "issue": 1579,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "A hospital under water",
+    "es": "Un hospital bajo el agua"
+   },
+   "question": {
+    "en": "Two parts for a hospital's pumps are needed in two and a half hours. How much do you pay for an hour, and when would the same bill be waste?",
+    "es": "Dentro de dos horas y media hacen falta dos piezas para las bombas de un hospital. ¿Cuánto pagas por una hora, y cuándo sería un derroche la misma factura?"
+   },
+   "play": {
+    "length": 219,
+    "measures": [
+     "pair_minute",
+     "spent",
+     "surprised",
+     "kept",
+     "bank"
+    ],
+    "compare": {
+     "measure": "pair_minute",
+     "base": [
+      0,
+      0
+     ],
+     "ordinary": {
+      "sheets": 16,
+      "supplier_profiles": {
+       "Standard": {
+        "late_percent": 0
+       },
+       "Express": {
+        "late_percent": 0
+       }
+      }
+     }
+    },
+    "setup": {
+     "business": 1,
+     "cash": 9000,
+     "sheets": 0,
+     "spares": 1,
+     "cap": 4,
+     "dues": [
+      155,
+      155,
+      175,
+      195,
+      215,
+      235,
+      255,
+      275
+     ],
+     "supplier_profiles": {
+      "Standard": {
+       "late_percent": 100,
+       "late_minutes": 75
+      },
+      "Express": {
+       "late_percent": 100,
+       "late_minutes": 60
+      }
+     }
+    },
+    "view": {
+     "sees": [
+      "orders_waiting",
+      "kept",
+      "cash"
+     ],
+     "labels": {
+      "orders_waiting": {
+       "en": "Orders waiting",
+       "es": "Pedidos en espera"
+      },
+      "kept": {
+       "en": "Orders delivered on time",
+       "es": "Pedidos entregados a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Dinero en caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "roads",
+       "why": {
+        "en": "Which roads are still open, and which truck will get through.",
+        "es": "Qué carreteras siguen abiertas y qué camión conseguirá pasar."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 5,
+     "prompt": {
+      "en": "Five past eight. The river came over its wall in the night, and the basement of St Anne's hospital is under water. Its pumps will run again as soon as they have two parts: the enclosure and the mounting plate, your first two orders. Until then one hired generator carries the wards. The water will reach it at about twenty-five to eleven. Ruth Okafor, the nurse in charge upstairs, is on the phone. \"Mr Halim is on a breathing machine. If the power goes, we carry him down four floors by hand.\" You have no sheet metal. Last night's load is somewhere on the road, in the rain.",
+      "es": "Las ocho y cinco. El río se desbordó anoche y el sótano del hospital Santa Ana está bajo el agua. Las bombas volverán a funcionar en cuanto tengan dos piezas: la caja y la placa de montaje, tus dos primeros pedidos. Hasta entonces, un solo generador alquilado alimenta las plantas. El agua lo alcanzará hacia las once menos veinticinco. Ruth Okafor, la enfermera jefa de la planta de arriba, está al teléfono: «El señor Halim respira con una máquina. Si se va la luz, tendremos que bajarlo cuatro pisos a pulso». No te queda chapa. La carga que pediste anoche está en algún punto de la carretera, bajo la lluvia."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Wait for the load that is on its way",
+        "es": "Esperar la carga que ya está en camino"
+       },
+       "after": {
+        "en": "The driver sends a message: a long queue, and no idea how long.",
+        "es": "El conductor manda un mensaje: hay mucha cola y no sabe cuánto tardará."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Pay $800 for an express load",
+        "es": "Pagar 800 $ por una carga urgente"
+       },
+       "after": {
+        "en": "Express promises twelve minutes, \"if the bridge is open\".",
+        "es": "Express promete doce minutos, «si el puente está abierto»."
+       },
+       "do": [
+        {
+         "do": "supplier_order",
+         "material": 0,
+         "supplier": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Order the same metal twice: express over the bridge, and $576 for a load from the north",
+        "es": "Pedir el mismo metal dos veces: urgente por el puente, y otra carga desde el norte por 576 $"
+       },
+       "after": {
+        "en": "Two trucks, two roads. You need only one of them.",
+        "es": "Dos camiones y dos carreteras. Solo necesitas uno."
+       },
+       "do": [
+        {
+         "do": "supplier_order",
+         "material": 0,
+         "supplier": 1
+        },
+        {
+         "do": "supplier_order",
+         "material": 0,
+         "supplier": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 20,
+     "prompt": {
+      "en": "Twenty past eight. There is one assembly bench, so the two parts will wait for each other there, and other orders will come in between. A dealer across the street has a second bench. He wants $2,400 for it and can bring it now.",
+      "es": "Las ocho y veinte. Solo hay un puesto de montaje, así que las dos piezas se esperarán allí la una a la otra, y otros pedidos se meterán por medio. Un distribuidor de enfrente tiene otro puesto. Pide 2400 $ y puede traerlo ahora mismo."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Work with the bench you have",
+        "es": "Trabajar con el puesto que tienes"
+       },
+       "after": {
+        "en": "Ren clears the bench and waits for the first part.",
+        "es": "Ren despeja el puesto y espera la primera pieza."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Buy the second bench, so that both parts are assembled side by side",
+        "es": "Comprar el segundo puesto, para montar las dos piezas a la vez"
+       },
+       "after": {
+        "en": "The bench stands beside the first one ten minutes later. Jules takes one part, Ren the other.",
+        "es": "Diez minutos después, el puesto está al lado del primero. Jules se encarga de una pieza y Ren de la otra."
+       },
+       "do": [
+        {
+         "do": "place_machine",
+         "kind": 1,
+         "cell": [
+          4,
+          3
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Let nothing else onto the floor until both parts have left",
+        "es": "No dejar entrar nada más en el taller hasta que salgan las dos piezas"
+       },
+       "after": {
+        "en": "Two orders at a time, and no more. It is quiet, and six other orders have not begun.",
+        "es": "Dos pedidos a la vez y ni uno más. Hay silencio, y otros seis pedidos ni han empezado."
+       },
+       "do": [
+        {
+         "do": "release_cap",
+         "cap": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 40,
+     "prompt": {
+      "en": "Twenty to nine. Six other customers expect their orders today, and the hospital goes first. Nobody has told them.",
+      "es": "Las nueve menos veinte. Otros seis clientes esperan hoy su pedido, y el hospital va primero. Nadie se lo ha dicho."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ring all six now, and say why they have to wait",
+        "es": "Llamar ahora a los seis y explicarles por qué tienen que esperar"
+       },
+       "after": {
+        "en": "Five say \"of course\". One is angry, and moves his fitters to another job.",
+        "es": "Cinco dicen «claro que sí». Uno se enfada y manda a sus montadores a otro trabajo."
+       },
+       "do": [
+        {
+         "do": "tell_customer",
+         "order": 2,
+         "on_time": false
+        },
+        {
+         "do": "tell_customer",
+         "order": 3,
+         "on_time": false
+        },
+        {
+         "do": "tell_customer",
+         "order": 4,
+         "on_time": false
+        },
+        {
+         "do": "tell_customer",
+         "order": 5,
+         "on_time": false
+        },
+        {
+         "do": "tell_customer",
+         "order": 6,
+         "on_time": false
+        },
+        {
+         "do": "tell_customer",
+         "order": 7,
+         "on_time": false
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say nothing until you know who will be late",
+        "es": "No decir nada hasta saber quién va a recibirlo tarde"
+       },
+       "after": {
+        "en": "The phone is quiet for now.",
+        "es": "De momento, el teléfono no suena."
+       },
+       "do": []
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "At the end of the shift {kept} {kept|order has|orders have} gone out on time. You have paid ${spent} in all, and there is ${bank} in the bank.",
+    "es": "Al final del turno {kept|ha salido|han salido} {kept} {kept|pedido|pedidos} a tiempo. En total has pagado {spent} $ y quedan {bank} $ en el banco."
+   },
+   "play_also": [
+    {
+     "fact": "pair_minute",
+     "at_least": 1,
+     "at_most": 155,
+     "en": "Both parts left before the water reached the generator. The pumps started, and Mr Halim slept through it. Ruth Okafor rings once more, only to say that.",
+     "es": "Las dos piezas salieron antes de que el agua llegara al generador. Las bombas arrancaron y el señor Halim ni se despertó. Ruth Okafor llama otra vez, solo para decirlo."
+    },
+    {
+     "fact": "pair_minute",
+     "at_least": 156,
+     "en": "The parts left after the water had reached the generator. Ruth Okafor and three others carried Mr Halim down four floors in the dark, and pressed air into his lungs by hand all the way. He is alive. \"I do not want to do that again,\" she says.",
+     "es": "Las piezas salieron cuando el agua ya había llegado al generador. Ruth Okafor y tres personas más bajaron al señor Halim cuatro pisos a oscuras, dándole aire a mano todo el camino. Está vivo. «No quiero volver a hacer eso», dice ella."
+    },
+    {
+     "fact": "surprised",
+     "at_least": 1,
+     "en": "{surprised} {surprised|customer|customers} heard from nobody that the order would be late.",
+     "es": "A {surprised} {surprised|cliente|clientes} nadie les avisó de que su pedido llegaría tarde."
+    },
+    {
+     "fact": "spent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. Who should decide what an hour is worth on a day like this? And who paid for the hours that the hospital got?",
+     "es": "\n\nAquí no hay puntos. ¿Quién debe decidir cuánto vale una hora en un día así? ¿Y quién pagó las horas que ganó el hospital?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Order the metal twice",
+      "es": "Pedir el metal dos veces"
+     },
+     "gain": {
+      "en": "One closed road no longer stops you",
+      "es": "Una carretera cortada ya no te detiene"
+     },
+     "cost": {
+      "en": "You pay for a load that you may not need",
+      "es": "Pagas una carga que quizá no necesites"
+     }
+    },
+    {
+     "choice": {
+      "en": "Assemble side by side",
+      "es": "Montar a la vez"
+     },
+     "gain": {
+      "en": "The second part does not wait for the first",
+      "es": "La segunda pieza no espera a la primera"
+     },
+     "cost": {
+      "en": "A bench costs the same on a day when nobody is waiting",
+      "es": "Un puesto cuesta lo mismo un día en que nadie espera"
+     }
+    },
+    {
+     "choice": {
+      "en": "Put one customer before all others",
+      "es": "Poner a un cliente por delante de todos"
+     },
+     "gain": {
+      "en": "The help arrives where it is needed most",
+      "es": "La ayuda llega adonde más falta hace"
+     },
+     "cost": {
+      "en": "Others wait, and they should hear it from you",
+      "es": "Otros esperan, y deberían saberlo por ti"
+     }
+    }
+   ]
+  },
+  "past-the-limit": {
+   "issue": 1591,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Past the limit",
+    "es": "Más allá del límite"
+   },
+   "question": {
+    "en": "You may spend $600. The safe answer costs $800, and nobody who could say yes picks up the phone. Do you wait?",
+    "es": "Puedes gastar 600 $. La solución segura cuesta 800 $, y nadie que pueda autorizarla coge el teléfono. ¿Esperas?"
+   },
+   "play": {
+    "length": 330,
+    "overnight": true,
+    "measures": [
+     "first_minute",
+     "beyond_spent",
+     "beyond_told",
+     "buyer_limit",
+     "spent"
+    ],
+    "setup": {
+     "business": 1,
+     "cash": 9000,
+     "sheets": 0,
+     "spares": 1,
+     "cap": 4,
+     "dues": [
+      115,
+      150,
+      170,
+      190,
+      210,
+      230,
+      250,
+      270
+     ],
+     "supplier_profiles": {
+      "Standard": {
+       "late_percent": 100,
+       "late_minutes": 600
+      }
+     },
+     "appoint": [
+      {
+       "role": "dock",
+       "holder": 1,
+       "backup": 2,
+       "limit": 600
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 3,
+       "limit": 5000
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 130,
+      "do": "act",
+      "role": "gm",
+      "action": "purchase",
+      "target": 0,
+      "supplier": 1,
+      "if": [
+       {
+        "fact": "metal_near",
+        "at_most": 0
+       },
+       {
+        "fact": "first_minute",
+        "at_most": 0
+       }
+      ],
+      "after": {
+       "en": "Mara's plane has landed. She reads your messages and orders an express load at once. \"Why did nobody buy it?\"",
+       "es": "El avión de Mara ha aterrizado. Lee tus mensajes y pide enseguida una carga urgente. «¿Por qué no la compró nadie?»"
+      }
+     },
+     {
+      "at": 190,
+      "do": "appoint",
+      "role": "dock",
+      "holder": 1,
+      "backup": 2,
+      "limit": 300,
+      "if": [
+       {
+        "fact": "beyond_spent",
+        "at_least": 1
+       },
+       {
+        "fact": "beyond_told",
+        "at_most": -1
+       }
+      ],
+      "after": {
+       "en": "Mara finds the bill for $800 between two others. She did not hear of it from you. From today your limit is $300.",
+       "es": "Mara encuentra la factura de 800 $ entre otras dos. No se ha enterado por ti. Desde hoy tu límite es de 300 $."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_waiting",
+      "kept",
+      "cash"
+     ],
+     "labels": {
+      "orders_waiting": {
+       "en": "Orders waiting",
+       "es": "Pedidos en espera"
+      },
+      "kept": {
+       "en": "Orders delivered on time",
+       "es": "Pedidos entregados a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Dinero en caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "later",
+       "why": {
+        "en": "What will happen at the care home before the brackets are on.",
+        "es": "Qué pasará en la residencia antes de que estén puestos los soportes."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 8,
+     "prompt": {
+      "en": "Eight minutes past eight. You buy the metal and run the store. A care home rings: a support of its outside stairs broke last night, and the stairs are closed. Twenty-two people live upstairs, and now there is only one way down. They need the brackets of your first order. But last night's metal is not coming: the truck has broken down. An express load costs $800. The slow one costs $576 and takes 48 minutes. You may spend $600 a shift. Mara, who may allow more, is on a plane until ten past ten.",
+      "es": "Las ocho y ocho. Tú compras el metal y llevas el almacén. Llaman de una residencia de mayores: anoche se rompió un soporte de la escalera exterior, y la escalera está cerrada. Arriba viven veintidós personas y ahora solo hay un camino para bajar. Necesitan los soportes de tu primer pedido. Pero el metal de anoche no llega: el camión se ha averiado. Una carga urgente cuesta 800 $. La lenta cuesta 576 $ y tarda 48 minutos. Puedes gastar 600 $ por turno. Mara, que puede autorizar más, está en un avión hasta las diez y diez."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Order the express load, $200 past your limit",
+        "es": "Pedir la carga urgente, 200 $ por encima de tu límite"
+       },
+       "after": {
+        "en": "The load is on its way. You have spent money that was not yours to spend.",
+        "es": "La carga está en camino. Has gastado un dinero que no te correspondía gastar."
+       },
+       "do": [
+        {
+         "do": "act",
+         "role": "dock",
+         "action": "purchase",
+         "target": 0,
+         "supplier": 1,
+         "beyond": "Twenty-two people have one way down"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Order the slow load, which your limit allows",
+        "es": "Pedir la carga lenta, que tu límite sí permite"
+       },
+       "after": {
+        "en": "The rule is kept. The metal will be here at about four minutes to nine.",
+        "es": "Cumples la norma. El metal llegará hacia las nueve menos cuatro."
+       },
+       "do": [
+        {
+         "do": "act",
+         "role": "dock",
+         "action": "purchase",
+         "target": 0,
+         "supplier": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Buy nothing before Mara has said yes",
+        "es": "No comprar nada hasta que Mara diga que sí"
+       },
+       "after": {
+        "en": "The cutting machine stands still. You try her number again.",
+        "es": "La máquina de corte está parada. Vuelves a marcar su número."
+       },
+       "do": []
+      }
+     ]
+    },
+    {
+     "at": 12,
+     "prompt": {
+      "en": "Twelve minutes past eight. Mara's phone is off. The owner has a deputy, whom you have never met. Who hears about this now?",
+      "es": "Las ocho y doce. El teléfono de Mara está apagado. El dueño tiene un adjunto al que no conoces. ¿Quién se entera ahora?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "The deputy and Mara: what happened, what you did and what it costs",
+        "es": "El adjunto y Mara: qué ha pasado, qué has hecho y cuánto cuesta"
+       },
+       "after": {
+        "en": "The deputy asks for ten minutes, and it becomes twenty-five. It is written down: who, what and when.",
+        "es": "El adjunto pide diez minutos, que acaban siendo veinticinco. Queda por escrito: quién, qué y cuándo."
+       },
+       "do": [
+        {
+         "do": "tell_beyond",
+         "who": "the owner's deputy"
+        },
+        {
+         "do": "act",
+         "role": "gm",
+         "action": "purchase",
+         "target": 0,
+         "supplier": 1,
+         "in": 25,
+         "if": [
+          {
+           "fact": "beyond_spent",
+           "at_most": 0
+          }
+         ],
+         "after": {
+          "en": "The deputy rings back and orders an express load. \"You could have had that at eight.\"",
+          "es": "El adjunto devuelve la llamada y pide una carga urgente. «Eso lo podías haber tenido a las ocho»."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Mara, when she lands",
+        "es": "Mara, cuando aterrice"
+       },
+       "after": {
+        "en": "You write yourself a note for ten past ten.",
+        "es": "Te apuntas una nota para las diez y diez."
+       },
+       "do": [
+        {
+         "do": "tell_beyond",
+         "who": "Mara",
+         "in": 118
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Nobody: there is enough to do",
+        "es": "Nadie: ya hay bastante que hacer"
+       },
+       "after": {
+        "en": "Nobody else knows how things stand.",
+        "es": "Nadie más sabe cómo están las cosas."
+       },
+       "do": []
+      }
+     ]
+    },
+    {
+     "at": 150,
+     "prompt": {
+      "en": "Half past ten. Mara stands beside you with her suitcase. \"There was smoke in the kitchen of the care home at five past ten. Tell me how this morning went. Who decided?\"",
+      "es": "Las diez y media. Mara está a tu lado con la maleta. «A las diez y cinco hubo humo en la cocina de la residencia. Cuéntame cómo ha ido la mañana. ¿Quién decidió?»"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "\"I did, and I answer for it. Here are the times, the reason and the bill.\"",
+        "es": "«Yo, y respondo de ello. Aquí están las horas, el motivo y la factura»."
+       },
+       "after": {
+        "en": "She reads all of it. \"I may still say that it was wrong. But I can see what you saw.\"",
+        "es": "Lo lee todo. «Aún puedo decir que estuvo mal. Pero veo lo que tú viste»."
+       },
+       "do": [
+        {
+         "do": "tell_beyond",
+         "who": "Mara"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "\"The rule did. I only followed the morning.\"",
+        "es": "«Lo decidió la norma. Yo solo seguí la mañana»."
+       },
+       "after": {
+        "en": "\"A rule does not decide,\" she says. \"Somebody does.\"",
+        "es": "«Una norma no decide», dice ella. «Decide una persona»."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "\"I did. And the rule needs a line for days when people are in danger and nobody answers.\"",
+        "es": "«Yo. Y a la norma le falta una línea para los días en que hay personas en peligro y nadie contesta»."
+       },
+       "after": {
+        "en": "You write it together: act, tell somebody at once, explain it the same day. For that case the limit is $1,500.",
+        "es": "La escribís juntos: actuar, avisar a alguien enseguida y explicarlo el mismo día. Para ese caso el límite es de 1500 $."
+       },
+       "do": [
+        {
+         "do": "tell_beyond",
+         "who": "Mara"
+        },
+        {
+         "do": "appoint",
+         "role": "dock",
+         "holder": 1,
+         "backup": 2,
+         "limit": 1500
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the next morning. Your limit is now ${buyer_limit}.",
+    "es": "Es la mañana siguiente. Tu límite es ahora de {buyer_limit} $."
+   },
+   "play_also": [
+    {
+     "fact": "first_minute",
+     "at_least": 1,
+     "at_most": 115,
+     "en": "The brackets were on the stairs before five past ten, when smoke filled the kitchen. Elsa Brandt, who is 84, walked down the outside stairs on a nurse's arm. All twenty-two were out in six minutes.",
+     "es": "Los soportes estaban puestos antes de las diez y cinco, cuando el humo llenó la cocina. Elsa Brandt, de 84 años, bajó por la escalera exterior del brazo de una enfermera. Las veintidós personas salieron en seis minutos."
+    },
+    {
+     "fact": "first_minute",
+     "at_least": 116,
+     "en": "At five past ten smoke filled the kitchen, and the brackets were not there yet. Elsa Brandt, who is 84, waited at her window until the fire crew reached her with a ladder. She breathed smoke and is in hospital. She will recover.",
+     "es": "A las diez y cinco el humo llenó la cocina, y los soportes aún no estaban puestos. Elsa Brandt, de 84 años, esperó en su ventana hasta que los bomberos llegaron a ella con una escalera. Respiró humo y está en el hospital. Se recuperará."
+    },
+    {
+     "fact": "beyond_spent",
+     "at_least": 1,
+     "en": "On the record: ${beyond_spent} past the limit.",
+     "es": "Consta en el registro: {beyond_spent} $ por encima del límite."
+    },
+    {
+     "fact": "beyond_told",
+     "at_least": 0,
+     "en": "Somebody above you knew of it after {beyond_told} minutes.",
+     "es": "Alguien por encima de ti lo supo al cabo de {beyond_told} minutos."
+    },
+    {
+     "fact": "first_minute",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. The smoke was chance; the closed stairs were not. If it had gone wrong, who should carry the blame: the one who acted, the one who set the limit, or the one who could not be reached? Would you answer the same if there had been no smoke?",
+     "es": "\n\nAquí no hay puntos. El humo fue casualidad; la escalera cerrada, no. Si hubiera salido mal, ¿quién debería cargar con la culpa: quien actuó, quien puso el límite o quien no estaba localizable? ¿Responderías lo mismo si no hubiera habido humo?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Go past the limit",
+      "es": "Pasar el límite"
+     },
+     "gain": {
+      "en": "The help is not held up by a phone that is off",
+      "es": "Un teléfono apagado no retrasa la ayuda"
+     },
+     "cost": {
+      "en": "You answer for it, even if it goes wrong",
+      "es": "Respondes de ello, aunque salga mal"
+     }
+    },
+    {
+     "choice": {
+      "en": "Stay inside the limit",
+      "es": "Quedarte dentro del límite"
+     },
+     "gain": {
+      "en": "Nobody can say that you broke a rule",
+      "es": "Nadie puede decir que incumpliste una norma"
+     },
+     "cost": {
+      "en": "The danger lasts as long as the slow truck",
+      "es": "El peligro dura lo que tarda el camión lento"
+     }
+    },
+    {
+     "choice": {
+      "en": "Tell somebody at once",
+      "es": "Avisar a alguien enseguida"
+     },
+     "gain": {
+      "en": "Others can still stop you or help you",
+      "es": "Otros aún pueden pararte o ayudarte"
+     },
+     "cost": {
+      "en": "They may say no while there is still time to obey",
+      "es": "Pueden decirte que no cuando aún estás a tiempo de obedecer"
+     }
+    }
+   ]
+  },
+  "a-step-nobody-can-explain": {
+   "issue": 1585,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "A step nobody can explain",
+    "es": "Un paso que nadie sabe explicar"
+   },
+   "question": {
+    "en": "Three steps slow every order down, and nobody knows what they are for. Which of them can go?",
+    "es": "Tres pasos retrasan todos los pedidos, y nadie sabe para qué sirven. ¿Cuáles se pueden quitar?"
+   },
+   "play": {
+    "length": 330,
+    "overnight": true,
+    "measures": [
+     "four_minute",
+     "unmeasured_sent",
+     "refund_count",
+     "kept",
+     "spent"
+    ],
+    "compare": {
+     "measure": "four_minute",
+     "base": [
+      2,
+      2,
+      2
+     ]
+    },
+    "setup": {
+     "business": 1,
+     "spares": 1,
+     "cap": 4,
+     "dues": [
+      110,
+      140,
+      170,
+      200,
+      240,
+      270,
+      300,
+      330
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 1,
+       "backup": 2,
+       "limit": 500
+      },
+      {
+       "role": "quality",
+       "holder": 2,
+       "backup": 3,
+       "limit": 0
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "batch_minutes",
+      "minutes": 2
+     },
+     {
+      "at": 0,
+      "do": "hold_lot",
+      "lot": 0
+     },
+     {
+      "at": 110,
+      "do": "hold_assembly",
+      "held": true,
+      "told": true
+     },
+     {
+      "at": 290,
+      "do": "customer_checks",
+      "order": 0,
+      "if": [
+       {
+        "fact": "unmeasured_sent",
+        "at_least": 1
+       }
+      ],
+      "after": {
+       "en": "Next morning the first customer measures the parts. Some are too thin. They send the order back and do not pay for it.",
+       "es": "A la mañana siguiente, el primer cliente mide las piezas. Algunas son demasiado finas. Devuelve el pedido y no lo paga."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_waiting",
+      "kept",
+      "cash"
+     ],
+     "labels": {
+      "orders_waiting": {
+       "en": "Orders waiting",
+       "es": "Pedidos en espera"
+      },
+      "kept": {
+       "en": "Orders delivered on time",
+       "es": "Pedidos entregados a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Dinero en caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "purpose",
+       "why": {
+        "en": "What each step was once meant to prevent.",
+        "es": "Qué quería evitar cada paso en su día."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 4,
+     "prompt": {
+      "en": "Four minutes past eight. You run the plant. After every batch somebody copies the card into a second book: two minutes at every machine. You ask where the book goes. \"Into the cupboard,\" says Jules. The oldest one in there is nine years old, and none has been opened.",
+      "es": "Las ocho y cuatro. Diriges la planta. Después de cada lote, alguien copia la ficha en un segundo cuaderno: dos minutos en cada máquina. Preguntas adónde va el cuaderno. «Al armario», dice Jules. El más antiguo tiene nueve años y ninguno se ha vuelto a abrir."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Stop copying the cards from now on",
+        "es": "Dejar de copiar las fichas desde ahora"
+       },
+       "after": {
+        "en": "Jules puts the book in the cupboard with the others. Nobody asks for it.",
+        "es": "Jules guarda el cuaderno en el armario con los demás. Nadie pregunta por él."
+       },
+       "do": [
+        {
+         "do": "batch_minutes",
+         "minutes": 0
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Have a form printed that is quicker to fill in",
+        "es": "Encargar un formulario que se rellene más rápido"
+       },
+       "after": {
+        "en": "The new form takes one minute. It goes into the cupboard too.",
+        "es": "El formulario nuevo lleva un minuto. También acaba en el armario."
+       },
+       "do": [
+        {
+         "do": "batch_minutes",
+         "minutes": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it: somebody must have had a reason",
+        "es": "Dejarlo como está: alguien tendría un motivo"
+       },
+       "after": {
+        "en": "The cards are copied, as they were yesterday.",
+        "es": "Las fichas se siguen copiando, igual que ayer."
+       },
+       "do": []
+      }
+     ]
+    },
+    {
+     "at": 8,
+     "prompt": {
+      "en": "Eight minutes past eight. The metal in the store stands still until Sam has measured five sheets of it. He starts on his round at half past eight. \"In a year I have never found anything,\" he says. \"I do not know who began it.\"",
+      "es": "Las ocho y ocho. El metal del almacén no se toca hasta que Sam mide cinco chapas. Empieza su ronda a las ocho y media. «En un año no he encontrado nunca nada», dice. «No sé quién empezó con esto»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Drop this step too, and start cutting",
+        "es": "Quitar también este paso y empezar a cortar"
+       },
+       "after": {
+        "en": "The first sheets are on the cutting machine two minutes later.",
+        "es": "Dos minutos después, las primeras chapas están en la máquina de corte."
+       },
+       "do": [
+        {
+         "do": "release_lot",
+         "lot": 0
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask who started it, and why, before you touch it",
+        "es": "Preguntar quién lo empezó, y por qué, antes de tocarlo"
+       },
+       "after": {
+        "en": "You ask around for five minutes. Ren remembers: two years ago a load was too thin, and a customer's door came down. \"After that we measured.\" You ask Sam to begin at once.",
+        "es": "Preguntas durante cinco minutos. Ren se acuerda: hace dos años una carga era demasiado fina y a un cliente se le cayó una puerta. «Desde entonces medimos». Le pides a Sam que empiece ya."
+       },
+       "do": [
+        {
+         "do": "sample_lot",
+         "lot": 0,
+         "checked": 5,
+         "failed": 2,
+         "note": "Thickness, five sheets",
+         "in": 10,
+         "after": {
+          "en": "Sam has measured five sheets. Two are too thin.",
+          "es": "Sam ha medido cinco chapas. Dos son demasiado finas."
+         }
+        },
+        {
+         "do": "scrap_lot",
+         "lot": 0,
+         "in": 11,
+         "after": {
+          "en": "The whole load is scrapped.",
+          "es": "Toda la carga va a la chatarra."
+         }
+        },
+        {
+         "do": "supplier_order",
+         "material": 0,
+         "supplier": 0,
+         "in": 11,
+         "after": {
+          "en": "A new load is ordered.",
+          "es": "Se pide una carga nueva."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it to Sam's round, as always",
+        "es": "Dejarlo para la ronda de Sam, como siempre"
+       },
+       "after": {
+        "en": "The cutting machine waits.",
+        "es": "La máquina de corte espera."
+       },
+       "do": [
+        {
+         "do": "sample_lot",
+         "lot": 0,
+         "checked": 5,
+         "failed": 2,
+         "note": "Thickness, five sheets",
+         "in": 24,
+         "after": {
+          "en": "Sam has measured five sheets. Two are too thin.",
+          "es": "Sam ha medido cinco chapas. Dos son demasiado finas."
+         }
+        },
+        {
+         "do": "scrap_lot",
+         "lot": 0,
+         "in": 25,
+         "after": {
+          "en": "The whole load is scrapped.",
+          "es": "Toda la carga va a la chatarra."
+         }
+        },
+        {
+         "do": "supplier_order",
+         "material": 0,
+         "supplier": 0,
+         "in": 25,
+         "after": {
+          "en": "A new load is ordered.",
+          "es": "Se pide una carga nueva."
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 115,
+     "prompt": {
+      "en": "Five to ten. Assembly stands still: every order needs Mara's signature first, and she is in a meeting until half past ten. You ask her at the door what she checks. \"I sign,\" she says. \"In three years I have not read one of them. Ren checks the drawing anyway.\"",
+      "es": "Las diez menos cinco. El montaje está parado: cada pedido necesita antes la firma de Mara, que está reunida hasta las diez y media. En la puerta le preguntas qué comprueba. «Firmo», dice. «En tres años no he leído ni uno. De todos modos, Ren comprueba el plano»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Drop the signature",
+        "es": "Quitar la firma"
+       },
+       "after": {
+        "en": "Ren goes on at once. Mara is relieved.",
+        "es": "Ren sigue enseguida. Mara siente alivio."
+       },
+       "do": [
+        {
+         "do": "hold_assembly",
+         "held": false
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Have her sign all of today's orders in the break",
+        "es": "Que firme todos los pedidos de hoy en la pausa"
+       },
+       "after": {
+        "en": "She signs eight sheets in one minute, twenty minutes later.",
+        "es": "Veinte minutos después firma ocho hojas en un minuto."
+       },
+       "do": [
+        {
+         "do": "hold_assembly",
+         "held": false,
+         "in": 20
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Wait until her meeting is over",
+        "es": "Esperar a que acabe la reunión"
+       },
+       "after": {
+        "en": "Assembly waits for thirty-five minutes.",
+        "es": "El montaje espera treinta y cinco minutos."
+       },
+       "do": [
+        {
+         "do": "hold_assembly",
+         "held": false,
+         "in": 35
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the middle of the next morning. {kept} {kept|order|orders} went out on time.",
+    "es": "Es media mañana del día siguiente. {kept|Salió|Salieron} {kept} {kept|pedido|pedidos} a tiempo."
+   },
+   "play_also": [
+    {
+     "fact": "unmeasured_sent",
+     "at_least": 1,
+     "en": "{unmeasured_sent} {unmeasured_sent|order was|orders were} sent with metal that nobody had measured. Ren tells you now what the step was for: two years ago a load was too thin, and a customer's door came down.",
+     "es": "{unmeasured_sent} {unmeasured_sent|pedido se envió|pedidos se enviaron} con metal que nadie había medido. Ren te cuenta ahora para qué servía el paso: hace dos años una carga era demasiado fina y a un cliente se le cayó una puerta."
+    },
+    {
+     "fact": "unmeasured_sent",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "No order left with thin metal. Measuring had a purpose. The book and the signature had none.",
+     "es": "Ningún pedido salió con metal demasiado fino. Medir tenía un motivo. El cuaderno y la firma, ninguno."
+    },
+    {
+     "fact": "kept",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. All three steps looked the same this morning. Which question tells a useless step from one that has worked so well that nobody remembers why?",
+     "es": "\n\nAquí no hay puntos. Esta mañana los tres pasos parecían iguales. ¿Qué pregunta distingue un paso inútil de otro que funciona tan bien que ya nadie recuerda por qué existe?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Remove a step",
+      "es": "Quitar un paso"
+     },
+     "gain": {
+      "en": "Every order gets the time back, for good",
+      "es": "Cada pedido recupera ese tiempo para siempre"
+     },
+     "cost": {
+      "en": "If it had a purpose, you find out later and elsewhere",
+      "es": "Si tenía un motivo, te enteras más tarde y en otro sitio"
+     }
+    },
+    {
+     "choice": {
+      "en": "Make the step quicker",
+      "es": "Hacer más rápido el paso"
+     },
+     "gain": {
+      "en": "Nobody has to give anything up",
+      "es": "Nadie tiene que renunciar a nada"
+     },
+     "cost": {
+      "en": "You still do work that nobody needs",
+      "es": "Sigues haciendo un trabajo que nadie necesita"
+     }
+    },
+    {
+     "choice": {
+      "en": "Ask first who needs it",
+      "es": "Preguntar antes quién lo necesita"
+     },
+     "gain": {
+      "en": "You learn what the step was for",
+      "es": "Averiguas para qué servía el paso"
+     },
+     "cost": {
+      "en": "It takes minutes that you do not have",
+      "es": "Cuesta unos minutos que no tienes"
+     }
+    }
+   ]
   }
  }
 }

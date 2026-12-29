@@ -262,6 +262,14 @@ static func measures() -> Dictionary:
 		"second_load":func(m): return int(int(m.s.supply.received[0])>=32),
 		"dock_minutes":func(m): return m.s.supply.receiving.receipts.reduce(func(total,load): return total+int(load.checked_at)-int(load.arrival),0),
 		"dock_prompt":func(m): return int(m.s.supply.receiving.receipts.size()>=2 and int(measures()["dock_minutes"].call(m))<=34),
+		"first_minute":func(m): return _finished(m,1),
+		"pair_minute":func(m): return _finished(m,2),
+		"four_minute":func(m): return _finished(m,4),
+		"beyond_spent":func(m): return _beyond(m).reduce(func(total,entry): return total+int(entry.beyond),0),
+		"beyond_told":func(m): return -1 if _beyond(m).is_empty() or not Delegation.untold(m).is_empty() else _beyond(m).map(func(entry): return int(entry.told.minute)-int(entry.minute)).max(),
+		"buyer_limit":func(m): return int(m.s.get(Delegation.KEY,{}).get("roles",{}).get("dock",{}).get("limit",0)),
+		"spent":func(m): return roundi(float(m.s.finance.expenses)),
+		"metal_near":func(m): return int(m.s.supply.stock[0])+m.s.supply.incoming.reduce(func(total,load): return total+(int(load.units) if int(load.kind)==0 and int(load.arrival)<=int(m.s.minute)+120 else 0),0),
 		"harness_on_time":func(m): return _arrived(m,0),
 		"pump_on_time":func(m): return _arrived(m,2),
 		"express_loads":func(m): return (m.s.supply.incoming+m.s.supply.receiving.receipts+[m.s.supply.receiving.dock]).filter(func(load): return load.get("supplier","")=="Express").size(),
@@ -470,6 +478,15 @@ static func _kept(model) -> int:
 ## Orders of every shift so far whose promised time has passed: delivered late, or still not out.
 static func _missed(model) -> int:
 	return model.s.jobs.filter(func(job): return int(job.due)<=int(model.s.minute) and not (int(job.finished)>=0 and int(job.finished)<=int(job.due))).size()
+
+## The minute at which the last of the first `count` orders left, 0 while one of them is still here.
+static func _finished(model, count: int) -> int:
+	var minutes: Array=model.s.jobs.slice(0,count).map(func(job): return int(job.finished))
+	return 0 if minutes.any(func(minute): return minute<0) else minutes.max()
+
+## What was done past somebody's spending limit (#1591).
+static func _beyond(model) -> Array:
+	return model.s.get(Delegation.KEY,{}).get("audit",[]).filter(func(entry): return entry.has("beyond"))
 
 static func _arrived(model, order: int) -> int:
 	var job: Dictionary=model.s.jobs[order]
@@ -731,7 +748,11 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			var stopped: String=Safety.stop_work(model,int(d.worker),int(d.station),str(d.hazard),str(d.note))
 			return {"ok":stopped.contains("stopped"),"text":stopped}
 		"act":
-			return Delegation.act(model,str(d.role),str(d.action),int(d.get("target",-1)),int(d.get("minutes",0)))
+			if d.has("supplier"): model.choose_supplier(int(d.target),int(d.supplier))
+			return Delegation.act(model,str(d.role),str(d.action),int(d.get("target",-1)),int(d.get("minutes",0)),str(d.get("beyond","")))
+		"tell_beyond": # #1591: nothing to tell is no fault
+			Delegation.tell(model,str(d.who))
+			return _empty_ok("")
 		"appoint":
 			var assigned: String=Delegation.appoint(model,str(d.role),int(d.holder),int(d.backup),int(d.limit))
 			return {"ok":assigned.contains("backup"),"text":assigned}
@@ -1445,6 +1466,18 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 		"asked":asked(role,picks),"reasons":role.get("play_reasons",[]).map(func(r): return {"text":text(r.text,spanish),"met":sound(r,picks)}),"log":log,"marks":marks,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least),"later":text(g.get("later",""),spanish)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
+
+## What the first picks of `compare.base` (pay nothing, change nothing) would have meant for the same day: the money these picks cost
+## more and the minutes they saved, on this day and, where the day names one, on an ordinary day (#1585, #1835). Every figure is played.
+static func compared(id: String, picks: Array) -> Array:
+	var role: Dictionary=entry_for(id)
+	var rule: Dictionary=role.get("play",{}).get("compare",{})
+	if rule.is_empty(): return []
+	var base: Array=rule.base.map(func(pick): return int(pick))+picks.slice(rule.base.size())
+	return ([{}]+([rule.ordinary] if rule.has("ordinary") else [])).map(func(changes):
+		var with: Dictionary=play(id,picks,false,changes).counts
+		var without: Dictionary=play(id,base,false,changes).counts
+		return {"cost":int(with.spent)-int(without.spent),"saved":int(without[rule.measure])-int(with[rule.measure])})
 
 ## #1595: what asking somebody above cost on this day. An option names whether the answer was the player's own to give ("own"); the
 ## minutes are those the work waited, or, where nothing waited, those the talk took. Raising a danger is never listed (see problems).
