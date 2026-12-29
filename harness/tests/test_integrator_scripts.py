@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -234,14 +235,15 @@ class ReleaseExecuteTests(unittest.TestCase):
             listed = next(p for p in parts['packages'] if p['name'] == name)
             self.assertEqual(listed['checksums'][0]['checksumValue'], manifest['packages'][name]['sha256'])
 
-    @unittest.skipUnless(shutil.which('powershell'), 'Windows PowerShell is not installed')
     def test_the_offline_check_finds_one_changed_byte_a_missing_and_an_added_file(self):
+        shell = shutil.which('powershell') or shutil.which('pwsh')
+        self.assertTrue(shell, 'This test needs PowerShell. On Linux and macOS, install pwsh.')
         self.execute()
         folder = self.base / 'Prüfung mit Leerzeichen'
         with zipfile.ZipFile(self.plan.zips['Windows']) as z: z.extractall(folder)
         put(folder, 'no-network.txt', '')  # an administrator's own file is named and is no difference
         def check():
-            r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(folder / release.CHECK)], capture_output=True, text=True, timeout=60)
+            r = subprocess.run([shell, '-NoProfile', *(['-ExecutionPolicy', 'Bypass'] if os.name == 'nt' else []), '-File', str(folder / release.CHECK)], capture_output=True, text=True, timeout=60)
             return r.returncode, r.stdout
         code, said = check()
         self.assertEqual(0, code, said)

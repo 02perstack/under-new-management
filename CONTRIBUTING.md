@@ -22,6 +22,7 @@ Issues are public. Leave out names, employers, client details and real incident 
 You need:
 
 - Python 3.11 or later. The harness uses the standard library only. The art, audio and web-test tools also need the packages in `harness/requirements-tools.txt`.
+- PowerShell. Windows has it; on Linux and macOS, install `pwsh`. One harness test runs the package check script with it.
 - The Godot 4.7.2 console build. Set `GODOT_BIN` to its full path if Godot is not on your path.
 
 Then run, from the project folder:
