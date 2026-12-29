@@ -32982,5 +32982,104 @@
  ],
  "dependencies": [],
  "next_action": "A draft: somebody who runs a workshop must read it before it counts as reviewed."
+},
+{
+ "id": "ACC-6150",
+ "description": "A layout designer runs a tested plan through ten bad days and sees the first one that breaks it (#1743)",
+ "acceptance": "The designer chooses exactly ten of thirteen bad days, such as a blocked walkway or a double order; each changes a copy of the plan at its busiest machine, person or walkway and runs one shift; every day says in words whether the plan stands or breaks, the headline names the first that breaks it, and a day about one place marks it on the plan.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_bad_days.gd",
+  "game/planner/layout_bad_days_dialog.gd",
+  "game/planner/layout_study_dialog.gd",
+  "game/planner/layout_trial_panel.gd"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who plans floors for a living must say which bad days are missing."
+},
+{
+ "id": "ACC-6151",
+ "description": "A layout designer walks one worker's shift through a tested plan at eye height and gets the three worst places (#1740)",
+ "acceptance": "The window follows the chosen person at 1.65 m in the 3D floor, minute by minute the same shift as the test; walked tiles, long reaches, blind corners and minutes out of everybody's sight are counted per tile and marked with words; the three worst places are listed with their reasons, and each can be visited and shown on the plan; with movement off the shift goes on one minute for each press.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_strain.gd",
+  "game/planner/layout_walk_dialog.gd",
+  "game/planner/layout_study_dialog.gd",
+  "game/planner/layout_trial_panel.gd"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An ergonomist must say whether the four counts point at the right places; they are a draft that nobody has reviewed."
+},
+{
+ "id": "ACC-6152",
+ "description": "A layout designer sees two versions of a plan with what the crew says about places beside the figures (#1749)",
+ "acceptance": "Every person of the game's crew likes and fears one thing in each version, worked out from the shift they had, with the place; the remarks stand in one table with the figures of both versions and can be shown on the plan; the window says how many have the easier shift in each version and that it does not replace asking real people.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_voices.gd",
+  "game/sim/layout_strain.gd",
+  "game/planner/layout_voices_dialog.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6151"
+ ],
+ "next_action": "Real crews still have to be asked; comments typed in by real people are not part of this."
+},
+{
+ "id": "ACC-6153",
+ "description": "A change between two versions of a plan is split into days and priced now and later (#1749 #1746)",
+ "acceptance": "The change is split machine by machine into days counted from the first move; the rest of the old floor keeps working and every day has a shift of its own, whose lost work is the price of the orders that no longer leave on time; what cannot go step by step closes the floor for a day; the price on the drawing stands beside the price on the finished floor with new machines, moving and lost work.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_change.gd",
+  "game/planner/layout_voices_dialog.gd"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6152"
+ ],
+ "next_action": "The owner decides on dated stages that the player starts on the running floor; the plan for that part of #1746 is written."
+},
+{
+ "id": "ACC-6154",
+ "description": "A layout designer prints a tested plan on one sheet that also says what the model leaves out (#1752)",
+ "acceptance": "One A4 landscape page with the designer's sentence, the plan from above with the way of the parts, the figures, the hardest places, the crew's fears, open questions and the limits of the model; names stand on it only when the designer types them; typed text is escaped and cut to length; the page loads nothing from anywhere and is in the chosen language.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/planner_sheet.gd",
+  "game/planner/layout_sheet_dialog.gd",
+  "docs/trial/printed-sheet.md"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6151",
+  "ACC-6152"
+ ],
+ "next_action": "Try the sheet with a person who never saw the game, with docs/trial/printed-sheet.md; nobody has done it yet."
 }
 ]

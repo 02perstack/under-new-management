@@ -13,6 +13,7 @@
 | [results-invented.csv](results-invented.csv) | The same sheet filled with **invented** figures and one more column that says so |
 | [report.md](report.md) | The report to publish, whatever the result is |
 | [first-ten-minutes.md](first-ten-minutes.md) | A sheet for watching where a newcomer gives up |
+| [printed-sheet.md](printed-sheet.md) | Ten minutes to find out whether a printed floor plan explains itself |
 
 **Copy a sheet somewhere private before you fill it in. Never commit a filled sheet:** this repository is public.
 
