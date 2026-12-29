@@ -185,6 +185,7 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const LatePayers=preload("res://game/sim/late_payers.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
+const LosingOrder=preload("res://game/sim/losing_order.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const CHANGEOVER_TIME=3
 
@@ -1997,6 +1998,7 @@ func next_business_shift() -> String:
 	receive_overnight()
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
+	LosingOrder.next_shift(self)
 	MarketPlan.next_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
 	return "New shift started. Open orders, worker assignments and training carry over."
@@ -4602,6 +4604,7 @@ static func systems() -> Array[Dictionary]:
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
 		{name="financing",valid=func(st): return Financing.valid_state(st),advance=func(sim): if sim.s.has(Financing.KEY): Financing.advance(sim)},
+		{name="large order",valid=func(st): return LosingOrder.valid_state(st)},
 		{name="wage tax",valid=func(st): return WageTax.valid_state(st)},
 		{name="late payer",valid=func(st): return LatePayers.valid_state(st)},
 		{name="site stock",valid=func(st): return SiteStock.valid_state(st),advance=func(sim): if sim.s.has(SiteStock.KEY): SiteStock.advance(sim)},

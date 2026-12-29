@@ -7,6 +7,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
 - A calendar on the finance desk shows money in and out for six weeks and names the first bad day. See what happens if one payment comes later, and switch on a wage tax if you want one (its rate is invented).
+- The finance desk sets the true cost of every offer beside its price. Now and then a store wants a very large order at a price below that cost: take it, or refuse it and follow the rival who took it.
 - Some customers in a campaign now pay late: one forgot, one has no money, one is testing you. On the finance desk you choose a reminder, a visit, instalments or a stop, and see what it does to your cash and to the customer's next price.
 - An administrator can switch off shared play and web links for every user of a computer with one file beside the game. The game says so and still offers everything for one player.
 - Before a class market, a shared factory or a class save host opens, the game explains what others on the network can read. Join codes no longer appear in the log.

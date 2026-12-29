@@ -123,6 +123,7 @@ func open_desk() -> void:
 	heading("What can go wrong?")
 	link(L.t("The next six weeks"),guard().show_calendar)
 	link(L.t("Late customers"),guard().show_late)
+	link(L.t("Price and true cost"),guard().show_prices)
 	heading("What earns?")
 	link(L.t("Quotes and bids"),func(): show_quotes())
 	link(L.t("Activity costing"),show_activity)

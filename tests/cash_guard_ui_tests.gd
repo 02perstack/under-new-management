@@ -2,11 +2,12 @@ extends "res://tests/finance_surface_tests.gd"
 ## Epic #1519 on the finance desk: each page opens from the desk by mouse and by keyboard, does what its buttons say, fits
 ## the supported windows in English and Spanish, and leads back to the desk.
 const Ledger=preload("res://game/sim/ledger.gd")
+const Losing=preload("res://game/sim/losing_order.gd")
 const Late=preload("res://game/sim/late_payers.gd")
 
 const SIZES=[Vector2i(960,600),Vector2i(1440,900),Vector2i(1920,1080)]
 ## [desk link, page title]
-const PAGES=[["Late customers","LATE CUSTOMERS"],["The next six weeks","THE NEXT SIX WEEKS"]]
+const PAGES=[["Late customers","LATE CUSTOMERS"],["The next six weeks","THE NEXT SIX WEEKS"],["Price and true cost","PRICE AND TRUE COST"]]
 
 func run() -> void:
 	L.install()
@@ -19,6 +20,7 @@ func run() -> void:
 	await settle()
 	check(game.model.is_campaign(),"a campaign is open")
 	await calendar(game)
+	await prices(game)
 	await late(game)
 	await every_page(game)
 	game.queue_free()
@@ -79,6 +81,27 @@ func calendar(game) -> void:
 	check(await click_link(game,"Nothing comes later") and not page(game).contains("comes 2 week(s)"),"and back")
 	check(await click_link(game,"Pay a wage tax in this business: 20% of the wages, every 10 shifts") and page(game).contains("WAGE TAX · ") and page(game).contains("The rate is invented for the game."),"the tax can be switched on: "+page(game))
 	check(await click_link(game,"Ask the tax office for one more week: costs 5% more") and int(game.model.s.business.wage_tax.next)==16,"and put off once")
+
+func prices(game) -> void:
+	var model=game.model
+	await desk(game)
+	check(await click_link(game,"Price and true cost") and page(game).contains("Northline Service · price $") and page(game).contains("true cost $") and page(game).contains("left over $"),"price and true cost stand side by side: "+page(game))
+	model.s.business.shift=4
+	Losing.next_shift(model)
+	model.s.business.shift=1
+	game.finance_surface.guard().show_prices()
+	await settle()
+	check(page(game).contains("A LARGE ORDER: Grand Union Stores offers") and page(game).contains("left over -$"),"the large order stands beside its loss: "+page(game))
+	check(await keyboard_link(game,"Refuse the order of Grand Union Stores") and page(game).contains("WHO TOOK IT: Dorn Works") and page(game).contains("You will hear more next shift."),"refused by keyboard: "+page(game))
+	Losing.next_shift(model)
+	game.finance_surface.guard().show_prices()
+	check(page(game).contains("Dorn Works works for Grand Union Stores now."),"the page follows the rival: "+page(game))
+	model.s.business.large_order.status="open"
+	model.s.business.large_order.told=0
+	game.finance_surface.guard().show_prices()
+	await settle()
+	check(await click_link(game,"Take the order of Grand Union Stores") and page(game).contains("WHO TOOK IT: you"),"or taken by mouse: "+page(game))
+	model.s.business.erase("large_order")
 
 func late(game) -> void:
 	await desk(game)

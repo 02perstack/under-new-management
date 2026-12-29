@@ -4,6 +4,7 @@ extends "res://game/ui/desk_page.gd"
 const Late=preload("res://game/sim/late_payers.gd")
 const Calendar=preload("res://game/sim/cash_calendar.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
+const Losing=preload("res://game/sim/losing_order.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 
 var back: Callable
@@ -148,3 +149,41 @@ func tax_lines(lines: Array) -> void:
 		return
 	lines.append(L.f("WAGE TAX · %s so far · due in shift %d. The rate is invented for the game.",[L.money(WageTax.amount(model(),float(model().shift_finances().get("labor",0.0)))),int(tax.next)]))
 	if not tax.delayed: link(L.f("Ask the tax office for one more week: costs %d%% more",[WageTax.DELAY_PERCENT]),func(): act(WageTax.delay(model()),show_calendar))
+
+# ---------------------------------------------------------------- price and true cost (#1735)
+
+func show_prices() -> void:
+	begin("PRICE AND TRUE COST","prices")
+	var rows: Array=Losing.offers(model())
+	if rows.is_empty():
+		back_links()
+		finish([L.t("Offers from customers come in a campaign.")])
+		return
+	var lines: Array=[L.t("The true cost is the material and the order's share of a shift: its minutes at the busiest step, with the wages, machines and rooms of that time.")]
+	main.session_panels.add_chart(PageChart.compare(L.t("Price and true cost"),[L.t("Price"),L.t("True cost")],rows.map(func(row): return {"name":row.name,"values":[row.price,row.total],"shown":[L.money(row.price),L.money(row.total)]}),-1))
+	for row in rows:
+		lines.append(L.f("%s · price %s · true cost %s (material %s, share of the shift %s) · left over %s",[row.name,L.money(row.price),L.money(row.total),L.money(row.material),L.money(row.share),L.money(row.price-row.total)]))
+	var order: Dictionary=Losing.book(model())
+	if order.get("status","")=="open":
+		lines.append(L.f("A LARGE ORDER: %s offers %s for %d batches, all due in one shift. It is the largest sum on this page.",[Losing.CUSTOMER,L.money(int(order.price)),Losing.BATCHES]))
+		lines.append(L.t("If machines would stand idle, only the material counts. If they are full, this order pushes better ones out."))
+		link(L.f("Take the order of %s",[Losing.CUSTOMER]),func(): act(Losing.answer(model(),true),show_prices))
+		link(L.f("Refuse the order of %s",[Losing.CUSTOMER]),func(): act(Losing.answer(model(),false),show_prices))
+	elif not order.is_empty(): followed(order,lines)
+	back_links()
+	finish(lines)
+
+func followed(order: Dictionary, lines: Array) -> void:
+	if order.status=="refused":
+		lines.append(L.f("WHO TOOK IT: %s, for %s. You refused.",[Losing.RIVAL,L.money(int(order.price))]))
+		if int(order.told)==0: lines.append("  "+L.t("You will hear more next shift."))
+		for text in Losing.story(model(),order).slice(0,int(order.told)): lines.append("  "+L.dynamic(text))
+		return
+	lines.append(L.f("WHO TOOK IT: you, for %s.",[L.money(int(order.price))]))
+	if not order.has("jobs"):
+		lines.append("  "+L.t("The work starts next shift."))
+		return
+	var jobs: Array=order.jobs.map(func(id): return model().s.jobs[id])
+	var paid: int=jobs.reduce(func(sum,job): return sum+(int(job.price) if job.has("paid_at") else 0),0)
+	lines.append("  "+L.f("%d of %d batches delivered · %s received · the work costs %s",[jobs.filter(func(job): return job.status=="Delivered").size(),jobs.size(),L.money(paid),L.money(int(order.cost))]))
+	if order.has("after"): lines.append("  "+L.f("Orders on time: %d the shift before, %d in the shift with the large order.",[int(order.before),int(order.after)]))

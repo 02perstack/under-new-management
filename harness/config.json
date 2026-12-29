@@ -13,6 +13,7 @@
   },
   "suite_timeouts": {
     "godot-import": 300,
+    "cash_guard_ui_tests.gd": 240,
     "finance_surface_tests.gd": 240,
     "phone_screen_tests.gd": 240,
     "spanish_screens_tests.gd": 240,
@@ -225,6 +226,7 @@
     "localization_tests.gd",
     "logic_regression_tests.gd",
     "long_history_tests.gd",
+    "losing_order_tests.gd",
     "ma1_template_tests.gd",
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
@@ -1155,6 +1157,10 @@
     },
     "long_history_tests.gd": {
       "pattern": "PASS: long history \\d+ checks: ACC-2105 ACC-2106 ACC-2107 ACC-2108 ACC-2109",
+      "count": 1
+    },
+    "losing_order_tests.gd": {
+      "pattern": "PASS: losing order \\d+ checks",
       "count": 1
     },
     "ma1_template_tests.gd": {
