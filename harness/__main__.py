@@ -22,6 +22,7 @@ def main():
     s.add_argument('reports', nargs='+')
     d = sub.add_parser('role-day', help='play every set of choices of role days (all when none is named) and say how each can be won')
     d.add_argument('role', nargs='*'); d.add_argument('--jobs', type=int, default=3, help='Godot runs side by side')
+    d.add_argument('--kinds', action='store_true', help='play nothing: say how often bold and cautious options win, from the record')
     d.add_argument('--parts', type=int, default=0, help='runs that share one day (default: as many as make each take about a minute)')
     p = sub.add_parser('plan')
     p.add_argument('task'); p.add_argument('requirements', nargs='+')
@@ -44,7 +45,7 @@ def main():
             path=merge_evidence(args.reports); print(path); validate_evidence(path); return 0
         elif args.command == 'record-seconds':
             print(record_seconds(args.reports)); return 0
-        elif args.command == 'role-day': return role_days.run(args.role, args.jobs, args.parts)
+        elif args.command == 'role-day': return role_days.print_kinds() if args.kinds else role_days.run(args.role, args.jobs, args.parts)
         elif args.command == 'release-check':
             result=release_status(release=args.release)
             print(json.dumps(result,indent=2)); return int(not result['release_verified'])

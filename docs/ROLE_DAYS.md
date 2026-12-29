@@ -47,6 +47,17 @@ Copy a pilot entry. Fill `research` (every claim names a listed source), `sees` 
 
 **When another option wins as often as the best one.** Decide which of three cases it is. The option is worse by the day's own text or by good practice: then the day teaches something wrong, so give the option a consequence on the floor, or add a goal that sees what it costs. It is really the better one: change `play_best`, and the debrief if it says otherwise. Both are sound for a professional: say why in one English sentence in `play_equal`, for example `"play_equal": {"3.0": "..."}` for moment 3, option 0. Players do not see that sentence. A reason that is no longer needed is a FAULT too. Never change a number only to make the FAULT go away.
 
+**Does boldness pay? (#1827)** `harness/option-kinds.json` marks every option of every day: **bold** commits money, a promise or an action before the result is certain; **cautious** waits, checks, asks first or keeps something back; **ordinary** is neither; a **shortcut** cuts a corner on safety, the truth or somebody's rights and never counts as bold. `python -m harness role-day --kinds` compares the marks with the winning sets on record. 1.0 is what an even choice would give.
+
+| Kind, 28 December 2026 | Options | In the best course | In winning sets, against chance |
+|---|---|---|---|
+| Bold | 138 | 35 | 0.78 |
+| Cautious | 167 | 69 | 1.16 |
+| Ordinary | 235 | 101 | 1.33 |
+| Shortcut | 75 | 0 | 0.04 |
+
+So bold options win less often than chance, and the best course of 18 of the 42 days holds nothing bold. The marks are the judgement of an AI tool, made before it looked at the results. Somebody else would mark some options differently, so read the table as a direction, not as a measurement to two decimals. A new or changed day needs its marks in that file.
+
 **Versions of a day (#1547).** `play.vary` lists the facts of a day that may change: `{"id": "wear_assembly", "at": ["setup", "wear", "1"], "from": 105, "to": 150, "step": 5}`. `at` is a place under `setup` or an event of `play`; at a list of numbers, such as `dues`, all of them move together and the written value is 0. `RoleDay.play(id, picks, spanish, carried, version)` draws the values from the version number alone, never from the clock, so the same number is always the same day; 0 is the day as written, and a day without the block has no versions. Texts show a fact as `{wear_assembly}`. `problems()` refuses limits that would make the story false: the written value must be possible, no text may name its number, an event stays between the same two decisions, and a machine whose service is due stays so. The run above also plays every set on each of the 12 versions, and a version that nobody can win, or that more than 25% of the sets win, is a FAULT.
 
 **Reasoning apart from luck (#1566).** `play_reasons` lists checks of sound reasoning, each a `moment` and the `options` that show it. A check sees the choices alone and never what came of them, and it may ask only for what the player could know at that decision. The result page shows reasoning and result as two lines that are never added up, and the learner record keeps both. `play_examples` holds finished days to read, such as a lucky win and its opposite; `tests/role_day_versions_tests.gd` fails when one no longer ends as its text says.

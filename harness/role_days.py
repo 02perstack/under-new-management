@@ -16,6 +16,7 @@ from .core import ROOT, godot_path, read_json, suite_env
 
 BAND = (1, 25)  # percent of the sets of choices that should meet every goal; 1.6% is a sound day of five decisions, three with one right answer
 RECORD = 'harness/role-day-sets.json'
+KINDS = 'harness/option-kinds.json'  # B bold, C cautious, O ordinary, S shortcut: one letter for each option of each moment (#1827)
 VERSIONS = 12  # as RoleDay.VERSIONS: the numbered versions of a day whose facts may change (#1547); every one is measured
 
 
@@ -141,6 +142,35 @@ def table(results):
         faults = '<br>'.join(fault.replace('|', '/') for fault in found['faults']) or 'none'
         lines.append(f"| {role} | {found['sets']} | {len(found['wins'])} | {found['share']:.0f}% | {goals} | {faults} |")
     return '\n'.join(lines)
+
+
+def by_kind(roles, record, marks):
+    """How often each kind of option is in a winning set, against an even choice among the options of its moment (#1827).
+
+    Every day counts the same, however many of its sets win. 1.0 is neither favoured nor punished."""
+    found = {kind: dict(options=0, best=0, won=0.0, even=0.0) for kind in 'BCOS'}
+    without_bold = []
+    for key, role in roles.items():
+        best, wins = name(role.get('play_best', [0]*len(role['moments']))), record[key]['wins']
+        for index, letters in enumerate(marks[key]):
+            found[letters[int(best[index])]]['best'] += 1
+            for option, kind in enumerate(letters):
+                found[kind]['options'] += 1
+                found[kind]['won'] += sum(int(win[index]) == option for win in wins)/len(wins)
+                found[kind]['even'] += 1/len(letters)
+        if all(letters[int(pick)] != 'B' for letters, pick in zip(marks[key], best)): without_bold.append(key)
+    return {kind: dict(options=row['options'], best=row['best'], ratio=round(row['won']/row['even'], 2) if row['even'] else None)
+            for kind, row in found.items()}, without_bold
+
+
+def print_kinds(root=ROOT):
+    roles = {key: role for key, role in read_json(root/'Training/roles/role-days.json')['roles'].items() if 'moments' in role}
+    found, without_bold = by_kind(roles, read_json(root/RECORD), read_json(root/KINDS))
+    print('| Kind | Options | In the best course | In winning sets, against chance |\n| --- | --- | --- | --- |')
+    for kind, word in dict(B='Bold', C='Cautious', O='Ordinary', S='Shortcut').items():
+        print(f"| {word} | {found[kind]['options']} | {found[kind]['best']} | {found[kind]['ratio']} |")
+    print(f'\n{len(without_bold)} of {len(roles)} days have a best course without anything bold: ' + ', '.join(without_bold))
+    return 0
 
 
 def run(names=(), jobs=3, parts=0, root=ROOT):
