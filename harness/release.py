@@ -12,7 +12,7 @@ import sys
 import tempfile
 import zipfile
 
-from . import real_pack, sbom
+from . import real_pack, release_record, sbom
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TEMPLATES = Path(os.environ.get('GODOT_TEMPLATES', Path(os.environ.get('APPDATA', Path.home())) / 'Godot/export_templates'))
@@ -61,6 +61,18 @@ def stage_notices(root, dest):
     for name in shipped(root):
         (Path(dest) / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(root) / name, Path(dest) / name)
+
+
+PARTS, SUMS, CHECK = 'PARTS.spdx.json', 'CHECKSUMS.txt', 'Check-Package.ps1'
+
+
+def package_extras(root, name, version, commit, members):
+    """#1557: what every package holds about itself: its parts, a script that compares the files offline, and their checksums
+    in the form that `sha256sum -c` reads. members: {path: sha256} of everything else in the package."""
+    extras = {PARTS: json.dumps(sbom.build(root, version, commit, {name: None}, TEMPLATE_VERSION), indent=1, ensure_ascii=False).encode(),
+              CHECK: (Path(__file__).with_name(CHECK)).read_bytes()}
+    sums = {**members, **{n: hashlib.sha256(data).hexdigest() for n, data in extras.items()}}
+    return {**extras, SUMS: ''.join(f'{digest}  {path}\n' for path, digest in sorted(sums.items())).encode()}
 
 
 def check_notices(archive, root, prefix=''):
@@ -175,6 +187,7 @@ class Plan:
         self.sums = self.outputs / f'Build{build}-Candidate-SHA256SUMS.txt'
         self.manifest = self.outputs / f'Build{build}-Candidate-MANIFEST.json'
         self.sbom = self.outputs / f'Build{build}-Candidate-SBOM.spdx.json'
+        self.record = self.outputs / f'Build{build}-Candidate-RECORD.md'
 
     def profile_env(self):
         p = self.profile
@@ -199,7 +212,7 @@ class Plan:
                 str(self.zips['Source']), self.tag]
 
     def existing(self):
-        return [p for p in list(self.zips.values()) + [self.sums, self.manifest, self.sbom] if p.exists()]
+        return [p for p in list(self.zips.values()) + [self.sums, self.manifest, self.sbom, self.record] if p.exists()]
 
     def evidence_members(self):
         items = [self.verify_run] + ([self.rereview_run] if self.rereview_run else []) + [
@@ -219,12 +232,14 @@ class Plan:
         yield ' '.join(self.artifact_cmd())
         yield ' '.join(self.archive_cmd())
         yield 'add to Windows and Web payloads: ' + ', '.join(NOTICES) + ', Training/'
+        yield f'add to the Source, Windows and Web packages: {PARTS}, {CHECK}, {SUMS}'
         yield f"zip {self.work / 'windows'} -> {self.zips['Windows']}"
         yield f"zip {self.work / WEB_DIR} -> {self.zips['Web']}"
         yield 'check that the Source, Windows and Web zips name one version (harness.package_versions)'
         yield f"zip evidence ({', '.join(q.name for q in self.evidence_members())}) -> {self.zips['Evidence']}"
         yield f'check notices, asset cover and private data in the Source, Windows and Web zips; write {self.manifest}'
         yield f'write the parts list {self.sbom} (harness.sbom)'
+        yield f'write the record of this version {self.record} (harness.release_record)'
         yield f'write + self-check {self.sums}'
 
 
@@ -319,6 +334,9 @@ def execute(p):
     p.outputs.mkdir(parents=True, exist_ok=True)
     run(p.archive_cmd(), cwd=p.root)
     prefix = f'UnderNewManagement-Build{p.build}/'
+    with zipfile.ZipFile(p.zips['Source'], 'a', zipfile.ZIP_DEFLATED) as z:
+        members = {n.removeprefix(prefix): hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not n.endswith('/')}
+        for name, data in package_extras(p.root, p.zips['Source'].name, version, commit, members).items(): z.writestr(prefix + name, data)
     check_notices(p.zips['Source'], p.root, prefix)
     check_private(p.zips['Source'], prefix)
     with zipfile.ZipFile(p.zips['Source']) as z:
@@ -327,6 +345,7 @@ def execute(p):
     if missing: raise ValueError('Not covered by THIRD_PARTY_NOTICES.md: ' + ', '.join(missing[:20]))
     for kind, folder in (('Windows', p.work / 'windows'), ('Web', p.work / WEB_DIR)):
         stage_notices(p.root, folder)
+        for name, data in package_extras(p.root, p.zips[kind].name, version, commit, files(folder)).items(): (folder / name).write_bytes(data)
         zip_tree([folder], p.zips[kind], flat=True)
         verify_zip(p.zips[kind], files(folder))
         check_notices(p.zips[kind], p.root)
@@ -337,7 +356,8 @@ def execute(p):
     zip_tree(p.evidence_members(), p.zips['Evidence'])
     write_manifest(p, commit, digest, version)
     sbom.write(p.sbom, p.root, version, commit, {p.zips[k].name: sha256_file(p.zips[k]) for k in ('Source', 'Windows', 'Web')}, TEMPLATE_VERSION)
-    print('checksums verified:', write_checksums([*p.zips.values(), p.manifest, p.sbom], p.sums))
+    with open(p.record, 'x', encoding='utf-8', newline='') as f: f.write(release_record.text(p.root, json.loads(p.manifest.read_text(encoding='utf-8'))))
+    print('checksums verified:', write_checksums([*p.zips.values(), p.manifest, p.sbom, p.record], p.sums))
 
 
 def main(argv=None):

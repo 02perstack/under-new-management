@@ -1,0 +1,48 @@
+"""#1545: one page about one version: its number, source, packages, checks, open points, known faults and who accepted it.
+
+Written by harness.release beside the packages. It only repeats what other records say: a check without evidence stays open,
+and a person appears only when a signed gate record names them.
+"""
+import re
+from pathlib import Path
+
+from .core import GATE_EVIDENCE, _gate_error, read_json, release_status, safe_path
+
+NOBODY = '**Nobody has accepted this version.** No signed review names a person for it.'
+
+
+def signatures(root, gates):
+    """(gate, person, role) from the evidence of gates that hold. A record that fails its gate signs nothing."""
+    signed = []
+    for gate in gates:
+        if not isinstance(gate, dict) or gate.get('id') not in GATE_EVIDENCE or gate.get('status') != 'verified' or _gate_error(root, gate): continue
+        if GATE_EVIDENCE[gate['id']] == 'harness-verify': continue  # a machine report, no person
+        signed.append((gate['id'], read_json(safe_path(root, gate['evidence']))['reviewer'], 'reviewer'))
+    return signed
+
+
+def open_points(checklist):
+    """The unticked rows of docs/V1_RELEASE_CHECKLIST.md, as written there."""
+    return [re.sub(r'\s+', ' ', m).strip() for m in re.findall(r'^\| \[ \] (.+?) \|', checklist, re.M)]
+
+
+def text(root, manifest, release='v1'):
+    root = Path(root)
+    status = release_status(root, release)
+    why = {b['id']: b['reason'] for b in status['blockers']}
+    checklist = root / 'docs/V1_RELEASE_CHECKLIST.md'
+    waiting = open_points(checklist.read_text(encoding='utf-8')) if checklist.is_file() else []
+    signed = signatures(root, status['gates'])
+    lines = [f"# Record of version {manifest['version']}", '',
+             'State: ' + ('every release gate holds; publishing still needs the owner' if status['release_verified'] else '**not a release**, because the checks below are open'), '',
+             '| | |', '|---|---|', f"| Version | {manifest['version']} |", f"| Build | {manifest['build']} |",
+             f"| Source revision | `{manifest['commit']}` |", f"| Checksum of the source | `{manifest['source_sha256']}` |", '',
+             '## Packages', '', '| File | SHA-256 |', '|---|---|',
+             *(f"| {name} | `{package['sha256']}` |" for name, package in manifest['packages'].items()), '',
+             '## Checks', '', '| Release gate | Result |', '|---|---|',
+             *(f"| {gate} | {'open: ' + why[gate] if gate in why else 'holds'} |" for gate in dict.fromkeys([g['id'] for g in status['gates'] if isinstance(g, dict) and g.get('id') in GATE_EVIDENCE and not g['id'].startswith('V')] + list(why))), '',
+             '## Accepted by', '',
+             *([f'- {who} ({role}), for {gate}' for gate, who, role in signed] or [NOBODY]), '',
+             f'## Not met yet: {len(waiting)} points of the version 1 checklist', '', *(f'- {point}' for point in waiting), '',
+             '## Known faults', '', 'The package holds them in `docs/KNOWN_LIMITATIONS.md`, as they were known for this revision.', '']
+    return '\n'.join(lines)

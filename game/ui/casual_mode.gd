@@ -956,6 +956,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		explanation.text="Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
 		content.add_child(explanation)
 	var input=TextEdit.new()
+	input.tab_input_mode=false # Tab goes on to the next control, so the keyboard is never stuck here
 	input.name="ScenarioJSON"
 	input.text=scenario_io.template()
 	var editor: Control

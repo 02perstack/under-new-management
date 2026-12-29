@@ -32677,5 +32677,161 @@
     ],
     "dependencies": [],
     "next_action": "Somebody watches real newcomers with the sheet (#1537)."
+  },
+  {
+    "id": "ACC-5990",
+    "description": "One file beside the game refuses every host and web link (#1554)",
+    "acceptance": "network_policy_tests.gd: with no-network.txt beside the game each host returns ERR_UNAUTHORIZED, no port listens and no link starts, whatever the player's settings; without it they work. The source holds no other place that opens a port, a program or a link, and docs/DEPLOY.md names each. test_artifacts.py: the packaged game must refuse each host.",
+    "release": "v1",
+    "owner": "Training provider",
+    "status": "implemented",
+    "sources": [
+      "game/network_policy.gd",
+      "game/market_host.gd",
+      "game/ui/module_player.gd",
+      "harness/artifacts.py",
+      "docs/DEPLOY.md"
+    ],
+    "tests": [
+      "tests/network_policy_tests.gd",
+      "harness/tests/test_artifacts.py"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5991",
+    "description": "A host explains the risk before it opens a port, and codes stay out of the log (#1559, #1808)",
+    "acceptance": "network_policy_tests.gd: a host that has not shown the warning cannot listen; the warning names what can be read; codes are shown in the window or kept in codes.txt, never printed.",
+    "release": "v1",
+    "owner": "Training provider",
+    "status": "implemented",
+    "sources": [
+      "game/market_host.gd",
+      "game/coop_host.gd",
+      "game/save_host.gd",
+      "docs/SECURITY_REVIEW_MARKET.md"
+    ],
+    "tests": [
+      "tests/network_policy_tests.gd",
+      "tests/market_session_tests.gd",
+      "tests/coop_session_tests.gd",
+      "tests/save_host_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The owner chooses whether to keep plain HTTP with a warning (#1805)."
+  },
+  {
+    "id": "ACC-5992",
+    "description": "Every package lists its parts and checksums and can be checked offline (#1557)",
+    "acceptance": "test_integrator_scripts.py: the source, Windows and web packages hold PARTS.spdx.json and a checksum of every other file; Check-Package.ps1 passes on an unchanged copy and names one changed byte, a missing file and an added file.",
+    "release": "v1",
+    "owner": "Training provider",
+    "status": "implemented",
+    "sources": [
+      "harness/release.py",
+      "harness/sbom.py",
+      "harness/Check-Package.ps1",
+      "docs/DEPLOY.md"
+    ],
+    "tests": [
+      "harness/tests/test_integrator_scripts.py",
+      "harness/tests/test_sbom.py"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5993",
+    "description": "A record of each version names its checks, open points and only people who signed (#1794)",
+    "acceptance": "test_release_gates.py: the record names a reviewer only from evidence that passes its gate, keeps open gates and unticked checklist rows, and says when nobody has accepted the version.",
+    "release": "v1",
+    "owner": "Training provider",
+    "status": "implemented",
+    "sources": [
+      "harness/release_record.py",
+      "harness/release.py",
+      "docs/MAINTENANCE.md"
+    ],
+    "tests": [
+      "harness/tests/test_release_gates.py",
+      "harness/tests/test_integrator_scripts.py"
+    ],
+    "dependencies": [],
+    "next_action": "The owner approves the support promise (#1791)."
+  },
+  {
+    "id": "ACC-5994",
+    "description": "The title screen shows the version and whether it is a release (#1799)",
+    "acceptance": "network_policy_tests.gd: only a number such as 1.0.0 is called a release; every other version string is called not a release, in English and Spanish.",
+    "release": "v1",
+    "owner": "Training provider",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/network_policy_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5995",
+    "description": "A learning platform package is practice unless its maker accepts that results can be changed (#1792, #1795)",
+    "acceptance": "test_scorm.py: without a pass mark the package reports score and completion only and its title says practice; a pass mark is refused without the acceptance option. scorm_tests.gd: the learner reads that the result is not proof.",
+    "release": "v1",
+    "owner": "Training provider",
+    "status": "implemented",
+    "sources": [
+      "harness/scorm.py",
+      "game/ui/scorm.gd",
+      "docs/PASS_MARKS.md",
+      "docs/CLASSROOM.md"
+    ],
+    "tests": [
+      "harness/tests/test_scorm.py",
+      "tests/scorm_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Somebody who has not used the game tries the supervised route (#1797)."
+  },
+  {
+    "id": "ACC-5996",
+    "description": "Tab leaves every text box (#1564, WCAG 2.1.2)",
+    "acceptance": "accessibility_combined_tests.gd: every text box made in the game lets the Tab key go on to the next control; fair_trial_tests.gd: Tab goes round the dialogs with a preview.",
+    "release": "v1",
+    "owner": "Training provider",
+    "status": "implemented",
+    "sources": [
+      "game/ui/document_exchange.gd",
+      "game/ui/casual_mode.gd",
+      "game/ui/experiment_ui.gd",
+      "game/planner/scenario_case_editor.gd",
+      "game/planner/scenario_calibration_editor.gd"
+    ],
+    "tests": [
+      "tests/accessibility_combined_tests.gd",
+      "tests/fair_trial_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5997",
+    "description": "A rule-by-rule accessibility report with every failure linked to an issue (#1564)",
+    "acceptance": "test_accessibility_report.py: the report has each of the 55 rules of WCAG 2.2 A and AA once, its totals match the table, and every rule that is not fully supported or not applicable links an issue.",
+    "release": "v1",
+    "owner": "Training provider",
+    "status": "implemented",
+    "sources": [
+      "docs/ACCESSIBILITY_REPORT.md",
+      "docs/ACCESSIBILITY.md"
+    ],
+    "tests": [
+      "harness/tests/test_accessibility_report.py"
+    ],
+    "dependencies": [],
+    "next_action": "The owner confirms the standard (#1800); disabled players test it (#1690, #1804)."
   }
 ]

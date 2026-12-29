@@ -143,6 +143,7 @@ func area(parent: Control, key: String, caption: String, text: String) -> TextEd
 	label.text=caption
 	parent.add_child(label)
 	var field=TextEdit.new()
+	field.tab_input_mode=false # Tab goes on to the next control, so the keyboard is never stuck here
 	field.name=key
 	field.accessibility_name=caption
 	field.text=text

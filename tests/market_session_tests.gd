@@ -162,6 +162,7 @@ func security(host) -> void:
 func network() -> void:
 	var host=Host.new()
 	host.session=Session.open(folder.path_join("c"),2,0,3,ROUND)
+	host.warned=true
 	check(host.start(0,"127.0.0.1")==OK,"The host listens when started.")
 	var a: String=code_of(host.session,0,"sales")
 	var b: String=code_of(host.session,1,"sales")
@@ -188,6 +189,7 @@ func network() -> void:
 	check(after_a.round==2 and after_b.round==2 and after_a.table==after_b.table and after_a.table.size()==2,"Two clients see the same market after reconnecting.")
 	var again=Host.new()
 	again.session=Session.open(folder.path_join("c"))
+	again.warned=true
 	again.start(0,"127.0.0.1")
 	check(look(again,a).table==after_a.table and look(again,b).table==after_b.table,"They see it too after the host restarts.")
 	var near: Array=["127.0.0.1","::1","10.1.2.3","172.16.0.9","172.31.255.1","192.168.1.20","169.254.3.4","fe80::1","fd12:3456::1"]

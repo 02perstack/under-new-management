@@ -21,12 +21,13 @@ static func put_aside(folder: String=FOLDER) -> bool:
 	if not FileAccess.file_exists(folder.path_join("factory.save")): return true
 	return DirAccess.rename_absolute(folder,"%s-%d" % [folder,int(Time.get_unix_time_from_system())])==OK
 
-## Replaces the game scene with the host. `set` overrides the options of the command line.
-static func share(game: Node, given: Dictionary={}) -> void:
+## Replaces the game scene with the host. `told`: the page that started it has shown the warning. `given` overrides the options of the command line.
+static func share(game: Node, given: Dictionary={}, told: bool=false) -> void:
 	game.set_process(false)
 	game.hide() # its last frame would draw a floor it has not got
 	var host=load("res://game/coop_host.gd").new()
 	host.chosen.merge(given,true)
+	host.warned=told
 	game.get_tree().root.add_child.call_deferred(host)
 	game.queue_free()
 
@@ -37,41 +38,15 @@ func _ready() -> void:
 	L.install()
 	if not chosen.lang.is_empty(): L.select_locale(chosen.lang)
 	Engine.max_fps=30
-	var opened=Coop.open(chosen.folder,chosen.players.to_int(),chosen.difficulty.to_int())
-	var problem: String=opened if opened is String else ""
-	if problem.is_empty():
-		session=opened
-		if start(chosen.port.to_int(),chosen.bind)!=OK: problem="The port cannot be opened. Is a host already running?"
-	var lines: Array=[L.t(problem),ProjectSettings.globalize_path(chosen.folder)]
-	if problem.is_empty():
-		lines=[L.t("The shared factory is open. Keep this window open while you play."),
-			L.f("Everybody opens this in a web browser: %s",", ".join(Array(IP.get_local_addresses()).filter(private_address).map(func(a): return "http://%s:%d" % [a,server.get_local_port()]))),""]
-		for i in session.codes.size(): lines.append(L.f("Player %d (%s): %s",[i+1,", ".join(session.duties(i).map(func(duty): return L.t(CoopPage.DUTY_NAMES[duty]))),session.codes[i]]))
-		lines.append_array([L.f("To watch only: %s",session.watch_code),"",L.t("Give each player their own code. Next time the same codes open the same factory."),
-			L.t("Use it only on a network you trust: codes and decisions travel unencrypted.")])
-	for line in lines: print(line)
-	var box=VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,32)
-	box.add_theme_constant_override("separation",16)
-	var label=Label.new()
-	label.text="\n".join(lines)
-	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(label)
-	if problem.is_empty(): button(box,"Play on this computer",func(): OS.shell_open("http://localhost:%d" % server.get_local_port())).grab_focus.call_deferred()
-	button(box,"Back to the game",func():
-		get_tree().change_scene_to_file("res://main.tscn")
-		queue_free())
-	add_child(box)
-	if not problem.is_empty() and DisplayServer.get_name()=="headless": get_tree().quit(1)
-
-func button(box: Container, text: String, action: Callable) -> Button:
-	var made=Button.new()
-	made.text=L.t(text)
-	made.custom_minimum_size=Vector2(260,44)
-	made.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
-	made.pressed.connect(action)
-	box.add_child(made)
-	return made
+	invite(func():
+		if not take(Coop.open(chosen.folder,chosen.players.to_int(),chosen.difficulty.to_int()),chosen): return
+		var codes: Array=[]
+		for i in session.codes.size(): codes.append(L.f("Player %d (%s): %s",[i+1,", ".join(session.duties(i).map(func(duty): return L.t(CoopPage.DUTY_NAMES[duty]))),session.codes[i]]))
+		codes.append(L.f("To watch only: %s",session.watch_code))
+		var box: VBoxContainer=tell([L.t("The shared factory is open. Keep this window open while you play."),L.f("Everybody opens this in a web browser: %s",addresses())],
+			codes,chosen.folder,[L.t("Give each player their own code. Next time the same codes open the same factory."),L.t("Use it only on a network you trust: codes and decisions travel unencrypted.")])
+		button(box,"Play on this computer",func(): OS.shell_open("http://localhost:%d" % server.get_local_port())).grab_focus.call_deferred()
+		leave_button(box))
 
 func _process(delta: float) -> void:
 	if session==null: return

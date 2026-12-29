@@ -36,7 +36,7 @@ def package(name, version, licence, **more):
 
 
 def build(root, version, commit, archives, template_version):
-    """archives: {file name: sha256} of the finished Source, Windows and Web zips."""
+    """archives: {file name: sha256} of the finished zips. The list inside a package has None: a zip cannot hold its own checksum."""
     root = Path(root)
     licence_text = (root / 'licenses/GODOT-COPYRIGHT.txt').read_text(encoding='utf-8')
     packages, links = [], []
@@ -51,7 +51,7 @@ def build(root, version, commit, archives, template_version):
 
     ships = {name: add(package(name, version, UNKNOWN, packageFileName=name,
                                comment=f'Built from commit {commit}. The licence of the game itself is in LICENSE.',
-                               checksums=[{'algorithm': 'SHA256', 'checksumValue': digest}])) for name, digest in archives.items()}
+                               **({'checksums': [{'algorithm': 'SHA256', 'checksumValue': digest}]} if digest else {}))) for name, digest in archives.items()}
     for ref in ships.values(): link('SPDXRef-DOCUMENT', 'DESCRIBES', ref)
     engine = add(package('Godot Engine runtime', template_version, 'MIT', downloadLocation='https://godotengine.org/',
                          comment='The export templates. The Source package holds only the licence texts, not the runtime.'),

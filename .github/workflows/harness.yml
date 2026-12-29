@@ -223,6 +223,7 @@ jobs:
           path: |
             ${{ runner.temp }}/outputs/*.json
             ${{ runner.temp }}/outputs/*.txt
+            ${{ runner.temp }}/outputs/*.md
             ${{ runner.temp }}/build/*.log
             ${{ runner.temp }}/smoke/report.json
             ${{ runner.temp }}/smoke/browser.log

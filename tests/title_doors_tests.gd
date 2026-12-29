@@ -133,6 +133,11 @@ func run() -> void:
 	var small_note: Label=shell.menu_box.find_child("SaveSummary",true,false)
 	check(small_note.get_visible_line_count()==2 and small_note.size.y>=2*small_note.get_line_height(),"the save summary shows two lines at 960x600: %d" % small_note.get_visible_line_count())
 	check(rows_in_view(shell),"every title button stays in view with a save at 960x600 in Spanish")
+	# #1799: however many lines it has, the version stands beside the menu, whole and inside the window.
+	shell.title_note.text="\n".join([shell.version_mark("build20-dev"),L.f("Development preview %s, not a release","0123456789"),L.t("Network switched off by the administrator")])
+	await settle(6)
+	var note_area: Rect2=shell.title_note.get_global_rect()
+	check(rows_in_view(shell) and shell.get_global_rect().encloses(note_area) and not shell.shell_panel.get_global_rect().intersects(note_area),"the version note leaves the menu alone at 960x600: %s" % note_area)
 	L.select_locale("en")
 	root.size=Vector2i(1440,900)
 	# G-004: the doors stand in the same place whatever the save card says.
@@ -238,7 +243,7 @@ func run() -> void:
 		check(shell.landing_preview.text.contains("Versión preliminar" if locale=="es" else "Development preview"),"the mark is in the player's language: "+shell.landing_preview.text)
 		shell.open_title()
 		await settle(6)
-		check(shell.message.is_visible_in_tree() and shell.message.text.contains(shell.preview_mark()),"the title names the preview in "+locale)
+		check(shell.title_note.is_visible_in_tree() and shell.title_note.text.contains(shell.preview_mark()),"the title names the preview in "+locale)
 		check(root.get_visible_rect().encloses(shell.message.get_global_rect()) and rows_in_view(shell),"the title still fits with the mark in "+locale)
 	shell.preview=""
 	L.select_locale("en")

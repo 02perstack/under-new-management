@@ -31,22 +31,11 @@ func _ready() -> void:
 	L.install()
 	L.select_locale(chosen.lang)
 	Engine.max_fps=30
-	var opened=Store.open(chosen.folder)
-	var problem: String=opened if opened is String else ""
-	if problem.is_empty():
-		session=opened
-		if start(chosen.port.to_int(),chosen.bind)!=OK: problem="The port cannot be opened. Is a host already running?"
-	var lines: Array=[L.t(problem),ProjectSettings.globalize_path(chosen.folder)]
-	if problem.is_empty():
-		lines=[L.t("Class save host is running. Close this window to stop it."),L.f("Learners open: %s",", ".join(Array(IP.get_local_addresses()).filter(private_address).map(func(a): return "http://%s:%d" % [a,server.get_local_port()]))),
-			L.f("Instructor code: %s",session.host_code),L.f("Class folder: %s",ProjectSettings.globalize_path(chosen.folder)),
-			L.t("Use it only on a network you trust, or behind HTTPS: codes and saves travel unencrypted.")]
-	for line in lines: print(line)
-	var label=Label.new()
-	label.text="\n".join(lines)
-	label.position=Vector2(32,32)
-	add_child(label)
-	if not problem.is_empty() and DisplayServer.get_name()=="headless": get_tree().quit(1)
+	invite(func():
+		if not take(Store.open(chosen.folder),chosen): return
+		tell([L.t("Class save host is running. Close this window to stop it."),L.f("Learners open: %s",addresses())],
+			[L.f("Instructor code: %s",session.host_code)],chosen.folder,
+			[L.f("Class folder: %s",ProjectSettings.globalize_path(chosen.folder)),L.t("Use it only on a network you trust, or behind HTTPS: codes and saves travel unencrypted.")]))
 
 func page() -> String:
 	var words: Dictionary={}

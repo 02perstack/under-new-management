@@ -75,6 +75,25 @@ def packaged_session(archive,evidence,run=execute):
     return gates
 
 
+def network_off(archive,evidence,run=execute):
+    """#1554: with no-network.txt beside the packaged game, each host refuses to start and says why."""
+    gates=[]
+    with tempfile.TemporaryDirectory(dir=ROOT/'harness/runtime') as temp:
+        folder=Path(temp)/'game'
+        with zipfile.ZipFile(archive) as z: z.extractall(folder)
+        (folder/'no-network.txt').write_bytes(b'')
+        env=os.environ.copy()
+        for key in ('APPDATA','LOCALAPPDATA','XDG_DATA_HOME','XDG_CONFIG_HOME','XDG_CACHE_HOME'):
+            (folder/'profile'/key).mkdir(parents=True,exist_ok=True); env[key]=str(folder/'profile'/key)
+        for host in ('market','coop','save'):
+            log=Path(evidence)/f'windows-no-network-{host}.log'
+            result=run([str(folder/'UnderNewManagement.exe'),'--headless','--',f'--{host}-host'],folder,env,60,log)
+            said=log.read_text(encoding='utf-8')
+            result['passed']=result['exit_code']==1 and 'no-network.txt' in said and 'ERROR:' not in said
+            gates.append(dict(name='packaged-no-network-'+host,**result))
+    return gates
+
+
 def pack_differences(windows,web):
     """Files that are not the same in both packs. Only the browser pack may lack something: the realistic floor pictures, for its download size."""
     windows,web=pck_files(windows),pck_files(web)
@@ -108,6 +127,7 @@ def inspect_build(windows,web,evidence,root=ROOT,build_source_sha256=None):
     result=execute([str(windows/'UnderNewManagement.exe'),'--headless','--quit-after','5'],windows,env,30,evidence/'windows-startup.log')
     report['gates'].append(dict(name='windows-headless-startup',**result))
     report['gates']+=packaged_session(evidence/'Windows.zip',evidence)
+    report['gates']+=network_off(evidence/'Windows.zip',evidence)
     report['source_unchanged']=source==source_digest(root)
     report['passed']=report['source_unchanged'] and all(g['passed'] for g in report['gates'])
     report['limitations']=['Headless startup does not verify player journeys, audio or rendering.',

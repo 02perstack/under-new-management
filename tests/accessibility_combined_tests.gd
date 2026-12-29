@@ -39,6 +39,7 @@ func run() -> void:
 	shell.apply_settings()
 	game.queue_free()
 	await settle()
+	no_box_keeps_the_tab_key("res://game")
 	if failures.is_empty():
 		print("PASS: accessibility combined %d checks: keyboard-only core loop with %d-point menu text, large floor text and reduced motion at %d × %d; nothing clipped on the title, Live floor, Build and shift report there (%d, %d, %d and %d controls) or at the largest window %d × %d." % [
 			checks,Shell.MENU_TEXT_SIZES.back(),Shell.WINDOW_SIZES[0].x,Shell.WINDOW_SIZES[0].y,clip_counts.get("title",0),clip_counts.get("floor",0),clip_counts.get("build",0),clip_counts.get("shift report",0),Shell.WINDOW_SIZES.back().x,Shell.WINDOW_SIZES.back().y])
@@ -46,6 +47,16 @@ func run() -> void:
 	else:
 		print("FAIL: %d of %d accessibility combined checks failed." % [failures.size(),checks])
 		quit(1)
+
+## #1564, WCAG 2.1.2: a TextEdit writes a tab when Tab is pressed, unless it is told not to. A keyboard could never leave it.
+func no_box_keeps_the_tab_key(folder: String) -> void:
+	for sub in DirAccess.get_directories_at(folder): no_box_keeps_the_tab_key(folder.path_join(sub))
+	for file in DirAccess.get_files_at(folder):
+		if not file.ends_with(".gd"): continue
+		var source: String=FileAccess.get_file_as_string(folder.path_join(file))
+		var made: int=source.count("TextEdit.new()")
+		var free: int=source.count(".tab_input_mode=false")+source.count("Exchange.read_only(")
+		if made>0: check(free>=made,"%s: %d text boxes, %d of them let the Tab key go on" % [file,made,free])
 
 ## PX-083: title, Live floor, Build and Review at the current window, with the settings still on.
 func screens(game, suffix: String) -> void:

@@ -143,14 +143,10 @@ const LOG_TAIL_LINES=200
 static func problem_report(build: String, save: String, save_status: String, log_text: String) -> String:
 	return JSON.stringify({"contains":REPORT_CONTENTS,"build":build,"save_status":save_status,"save":save,"log":log_text},"\t",false)
 
-## A text box keeps the Tab key for itself, also when it is only for reading, so a keyboard could never leave it.
+## A text box for reading only. Tab goes on to the next control, so the keyboard is never stuck in it.
 static func read_only(box: TextEdit) -> void:
 	box.editable=false
-	box.gui_input.connect(func(event: InputEvent):
-		var back: bool=event.is_action_pressed("ui_focus_prev",true)
-		if not back and not event.is_action_pressed("ui_focus_next",true): return
-		box.accept_event()
-		(box.find_prev_valid_focus() if back else box.find_next_valid_focus()).grab_focus())
+	box.tab_input_mode=false
 
 ## The report as the player reads it before saving: the same values, with the save laid out line by line.
 static func report_preview(report: String) -> String:

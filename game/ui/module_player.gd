@@ -5,6 +5,7 @@ extends RefCounted
 ## Every control is an ordinary focusable control, 44 pixels or more high, so keyboard and controller work. Text from module
 ## data is picked by language; screen words go through L.t. No random numbers.
 const L=preload("res://game/ui/localization.gd")
+const Network=preload("res://game/network_policy.gd")
 const Text=preload("res://game/sim/module_text.gd")
 const Module=preload("res://game/sim/method_module.gd")
 const Modules=preload("res://game/sim/method_modules.gd")
@@ -628,12 +629,12 @@ static func show_pack(ctx: Dictionary) -> void:
 	view.custom_minimum_size=Vector2(760,480)
 	view.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	view.accessibility_name=dialog.title
-	view.meta_clicked.connect(func(url): OS.shell_open(str(url)))
 	box.add_child(view)
 	view.text=pack_page(text,view.get_theme_font_size("normal_font_size")+5)
 	var told: Label=label("",box)
 	told.name="PackSaved"
 	told.accessibility_live=AccessibilityServer.LIVE_POLITE
+	view.meta_clicked.connect(func(url): told.text=L.t(Network.open_link(str(url))))
 	var save: Button=dialog.add_button(L.t("Save to a file"),false,"save")
 	save.name="SavePack"
 	dialog.custom_action.connect(func(_a): Exchange.save_text(dialog,"%s-instructor-pack.md" % m.id,text,func(r): told.text=L.t("File saved.") if r.get("saved",false) else L.t("The file could not be saved.")))

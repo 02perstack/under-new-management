@@ -114,6 +114,7 @@ var heading: Label
 var message: Label
 var background: ColorRect
 var menu_art: TextureRect
+var title_note: Label
 var menu_logo: Label
 var back_button: Button  ## #289: one Back at the card's top left; it does what Escape does (close_menu)
 var landing_button: Button
@@ -157,6 +158,15 @@ func setup(host) -> void:
 	menu_art.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(menu_art)
 	move_child(menu_art,0)
+	# Beside the menu and not in it: a line there pushes the bottom row of buttons out of the smallest window.
+	title_note=Label.new()
+	title_note.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	title_note.add_theme_color_override("font_color",UiTheme.CREAM)
+	title_note.add_theme_stylebox_override("normal",UiTheme.panel_style(UiTheme.INK,6))
+	title_note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT,Control.PRESET_MODE_MINSIZE,12)
+	title_note.grow_horizontal=Control.GROW_DIRECTION_BEGIN
+	title_note.grow_vertical=Control.GROW_DIRECTION_BEGIN
+	menu_art.add_child(title_note)
 	page_center=CenterContainer.new()
 	page_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(page_center)
@@ -308,6 +318,11 @@ func make_landing() -> void:
 	body.add_child(landing_preview)
 	landing.hide()
 
+## #1799: the version and whether it is a release, so that a photograph of this screen proves which one is installed. Only a plain
+## number such as 1.0.0 is a release; a build under work has a word in its version and says so.
+static func version_mark(version: String) -> String:
+	return L.f("Version %s, release" if RegEx.create_from_string("^\\d+\\.\\d+\\.\\d+$").search(version)!=null else "Version %s, not a release",version)
+
 func preview_mark() -> String:
 	return "" if preview.is_empty() else L.f("Development preview %s, not a release",preview)
 
@@ -334,7 +349,8 @@ func is_open() -> bool:
 func open_title() -> void:
 	stop_guide()
 	session_open=false
-	show_page(TITLE,"Under New Management: A Matter of Process","\n".join([str(ProjectSettings.get_setting("application/config/version")),preview_mark()]).strip_edges())
+	show_page(TITLE,"Under New Management: A Matter of Process")
+	title_note.text="\n".join([version_mark(str(ProjectSettings.get_setting("application/config/version"))),preview_mark(),L.t("Network switched off by the administrator") if CoopHost.Network.closed() else ""].filter(func(line): return not line.is_empty()))
 	var slot=latest_slot()
 	var data: Dictionary=game.read_slot(slot) if slot>=0 else {}
 	var market: Dictionary=MarketPanel.latest(int(data.get("modified",-1)))
@@ -606,13 +622,16 @@ func open_shared_factory() -> void:
 	var facts=Label.new()
 	facts.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	facts.text="\n".join(["Each player has their own duty: the floor and its machines, material and repairs, or the crew.","Starting the clock, the next shift and the expansion need a second player who agrees.",
-		"Start opens a port on your network until you close the page it shows. Windows may ask you to allow it: allow private networks only.","Anybody on that network can read the codes. Use a network you trust, never public Wi-Fi."].map(func(line): return "• "+L.t(line)))
+		"Start opens a port on your network until you close the page it shows. Windows may ask you to allow it: allow private networks only.",CoopHost.RISK].map(func(line): return "• "+L.t(line)))
 	menu_box.add_child(facts)
-	if FileAccess.file_exists(CoopHost.FOLDER.path_join("factory.save")): add_action("Open the shared factory again",func(): CoopHost.share(game)).theme_type_variation="AccentButton"
+	if CoopHost.Network.closed():
+		facts.text=L.t(CoopHost.Network.CLOSED)
+		return
+	if FileAccess.file_exists(CoopHost.FOLDER.path_join("factory.save")): add_action("Open the shared factory again",func(): CoopHost.share(game,{},true)).theme_type_variation="AccentButton"
 	for count in [2,3,4,6]: add_action(L.f("Start a new one with %d players",[count]),func(): refuse_or_share(count))
 
 func refuse_or_share(count: int) -> void:
-	if CoopHost.put_aside(): CoopHost.share(game,{"players":str(count)})
+	if CoopHost.put_aside(): CoopHost.share(game,{"players":str(count)},true)
 	else: message.text=L.t("The old shared factory could not be put aside. Close its window and try again.")
 
 func open_seeded_challenge() -> void:
@@ -845,7 +864,7 @@ func update_menu_layout() -> void:
 	if screen==TITLE:
 		page_center.offset_right=-maxf(0.0,logical_size.x*0.56)
 		target_width=maxf(140,minf(425.0*sqrt(text_scale),logical_size.x*0.43-52))
-		available_height=maxf(90,logical_size.y-250)
+		available_height=maxf(90,logical_size.y-190) # the logo, the margins and nothing below the rows
 		menu_logo.custom_minimum_size.y=minf(102,logical_size.y*0.13)
 		# Room for the title art and every menu button, so Settings, Load game and Quit are not hidden below a fold.
 		var rows: int=menu_box.get_children().filter(func(child): return child is Button).size()+DOORS.size()
@@ -886,6 +905,7 @@ func show_page(id: String, title: String, note: String="") -> void:
 	landing.visible=id==LANDING
 	page_center.visible=id!=LANDING
 	menu_logo.visible=id==TITLE
+	title_note.visible=id==TITLE
 	back_button.visible=id!=TITLE and id!=LANDING
 	back_button.custom_minimum_size.y=theme.default_font_size+20
 	heading.visible=id!=TITLE

@@ -11,6 +11,25 @@
 
 These are measurements on single computers, not a promise for yours. No worker count is claimed as supported. No minimum hardware has been set.
 
+## Computers the game was tried on
+
+State on 28 December 2026. Every figure so far comes from **one laptop**. Anything that is not in the first table is untested, which is not the same as "does not work".
+
+| Computer | System | Program | Version | Date | Largest sample site, at 1× |
+|---|---|---|---|---|---|
+| Laptop, Intel Iris Xe | Windows 11 | Chrome 159, no visible window | `6e0157a`, `6cced61` | 25 December 2026 | 25 frames a second |
+| The same | Windows 11 | Edge 159, no visible window | `6e0157a`, `6cced61` | 25 December 2026 | 27 frames a second |
+| The same | Windows 11 | Chrome 158, no visible window, floor only | `943c437` | 11 December 2026 | about 36 frames a second |
+
+| Untested | |
+|---|---|
+| Any second computer | Older or slower laptops, computers with 4 GB, AMD and NVIDIA graphics |
+| Other systems | Windows 10, macOS, Linux, ChromeOS, phones and tablets |
+| Other browsers | Firefox and Safari |
+| The Windows program in a visible window | Its frame rate has not been measured |
+
+To add a computer, follow the [method](#method) and send the result with the model, the memory, the system and the version on the title screen. Four more ordinary computers are wanted ([#1563](https://github.com/02perstack/under-new-management/issues/1563)).
+
 ## Method
 `python -m harness.perf_release --target web --sizes <real export folder>` exports a staging copy of the game as a **release** build with `tests/performance_tests.gd` as its main loop, and runs it on `Training/mature-workshop.json` (50 workers, 22 stations). The game packages hold no benchmark. `--target windows` does the same for Windows and needs the Windows export template.
 

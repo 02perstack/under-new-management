@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -8,7 +9,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from harness import integrate, release, sbom
+from harness import integrate, release, release_record, sbom
 
 
 def sh(repo, *args):
@@ -215,12 +216,43 @@ class ReleaseExecuteTests(unittest.TestCase):
         for kind, prefix in (('Source', 'UnderNewManagement-Build1/'), ('Windows', ''), ('Web', '')):
             listed = manifest['packages'][self.plan.zips[kind].name]['files']
             self.assertEqual([n for n in release.NOTICES if prefix + n not in listed], [], kind)
-        self.assertEqual(release.verify_checksums(self.plan.sums), 6)
+            # #1557: the package lists its own parts and the checksum of every other file in it.
+            with zipfile.ZipFile(self.plan.zips[kind]) as z:
+                sums = dict(reversed(line.split('  ', 1)) for line in z.read(prefix + release.SUMS).decode().splitlines())
+                parts = json.loads(z.read(prefix + release.PARTS))
+                self.assertIn(prefix + release.CHECK, z.namelist())
+            self.assertEqual({prefix + n: digest for n, digest in sums.items()}, {n: d for n, d in listed.items() if n != prefix + release.SUMS})
+            self.assertEqual({'Font ' + file for font in sbom.FONTS for file in font[3]}, {p['name'] for p in parts['packages'] if p['name'].startswith('Font ')})
+            self.assertIn(self.plan.zips[kind].name, [p['name'] for p in parts['packages']])
+        self.assertEqual(release.verify_checksums(self.plan.sums), 7)
+        record = self.plan.record.read_text(encoding='utf-8')
+        for part in ('build1-dev', manifest['commit'], manifest['source_sha256'], '**not a release**', release_record.NOBODY,
+                     *(package['sha256'] for package in manifest['packages'].values())): self.assertIn(part, record)
         parts = json.loads(self.plan.sbom.read_text(encoding='utf-8'))
         for kind in ('Source', 'Windows', 'Web'):
             name = self.plan.zips[kind].name
             listed = next(p for p in parts['packages'] if p['name'] == name)
             self.assertEqual(listed['checksums'][0]['checksumValue'], manifest['packages'][name]['sha256'])
+
+    @unittest.skipUnless(shutil.which('powershell'), 'Windows PowerShell is not installed')
+    def test_the_offline_check_finds_one_changed_byte_a_missing_and_an_added_file(self):
+        self.execute()
+        folder = self.base / 'Prüfung mit Leerzeichen'
+        with zipfile.ZipFile(self.plan.zips['Windows']) as z: z.extractall(folder)
+        put(folder, 'no-network.txt', '')  # an administrator's own file is named and is no difference
+        def check():
+            r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(folder / release.CHECK)], capture_output=True, text=True, timeout=60)
+            return r.returncode, r.stdout
+        code, said = check()
+        self.assertEqual(0, code, said)
+        self.assertIn(' 0 differences', said); self.assertIn('no-network.txt', said)
+        manifest = json.loads(self.plan.manifest.read_text(encoding='utf-8'))
+        self.assertIn(manifest['packages'][self.plan.zips['Windows'].name]['files'][release.SUMS], said)
+        data = bytearray((folder / 'LICENSE').read_bytes()); data[0] ^= 1; (folder / 'LICENSE').write_bytes(data)
+        (folder / 'docs/SUPPORT_GUIDE.md').unlink(); put(folder, 'extra.dll', 'x')
+        code, said = check()
+        self.assertEqual(1, code)
+        for line in ('CHANGED  LICENSE', 'MISSING  docs/SUPPORT_GUIDE.md', 'ADDED    extra.dll', ' 3 differences'): self.assertIn(line, said)
 
     def test_document_naming_another_version_fails(self):
         put(self.repo, 'docs/SUPPORT_GUIDE.md', 'Support for build11-dev\n')

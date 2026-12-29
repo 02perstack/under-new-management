@@ -8,6 +8,7 @@ extends Node
 const Session=preload("res://game/sim/market_session.gd")
 const Page=preload("res://game/market_page.gd")
 const L=preload("res://game/ui/localization.gd")
+const Network=preload("res://game/network_policy.gd")
 const FLAG="--market-host"
 const DEFAULT_PORT=8910
 const MAX_CLIENTS=256
@@ -16,6 +17,10 @@ const MAX_PER_ADDRESS=16
 const MAX_HEAD=4096
 const MAX_BODY=4096
 const TIMEOUT_MS=10000
+## #1808: what an eavesdropper can do, in plain words. Every host shows it before it opens anything.
+const RISK="This session is not encrypted. Anybody on the same network can read the codes, what players decide and any save they send, and can act with a code they have read. Use it only on a private network that you trust. Never use it on public or guest Wi-Fi, or where people do confidential work."
+## Written only without a window, because then there is no other place to show the codes. They are never printed: Godot copies that to a log.
+const CODES_FILE="codes.txt"
 
 var session
 ## Largest request body; game/save_host.gd allows a whole save.
@@ -25,6 +30,8 @@ var allowed_hosts: PackedStringArray=[]
 var server:=TCPServer.new()
 ## {peer, in: PackedByteArray, out: PackedByteArray, since}
 var clients: Array=[]
+## Set once the warning was on the screen, or printed when there is no window. No port opens before that.
+var warned: bool=false
 
 static func requested(args: PackedStringArray=OS.get_cmdline_user_args()) -> bool:
 	return FLAG in args
@@ -51,23 +58,89 @@ func _ready() -> void:
 	L.install()
 	L.select_locale(chosen.lang)
 	Engine.max_fps=30
-	var opened=Session.open(chosen.folder,chosen.teams.to_int(),chosen.rivals.to_int(),chosen.seed.to_int(),chosen.shifts.to_int())
-	var problem: String=opened if opened is String else ""
-	if problem.is_empty():
-		session=opened
-		if start(chosen.port.to_int(),chosen.bind)!=OK: problem="The port cannot be opened. Is a host already running?"
-	var lines: Array=[L.t(problem),ProjectSettings.globalize_path(chosen.folder)]
-	if problem.is_empty():
-		var addresses: Array=Array(IP.get_local_addresses()).filter(private_address).map(func(a): return "http://%s:%d" % [a,server.get_local_port()])
-		lines=[L.t("Market host is running. Close this window to stop it."),L.f("Students open: %s",", ".join(addresses)),
-			L.f("Instructor code: %s",session.host_code),L.f("Session folder: %s",ProjectSettings.globalize_path(chosen.folder)),
-			L.t("Use it only on a network you trust: codes and decisions travel unencrypted.")]
+	invite(func():
+		var opened=Session.open(chosen.folder,chosen.teams.to_int(),chosen.rivals.to_int(),chosen.seed.to_int(),chosen.shifts.to_int())
+		if not take(opened,chosen): return
+		tell([L.t("Market host is running. Close this window to stop it."),L.f("Students open: %s",addresses())],
+			[L.f("Instructor code: %s",session.host_code)],chosen.folder,
+			[L.f("Session folder: %s",ProjectSettings.globalize_path(chosen.folder)),L.t("Use it only on a network you trust: codes and decisions travel unencrypted.")]))
+
+## The warning first; `begin` opens the session. Refused when the administrator switched the network off.
+func invite(begin: Callable) -> void:
+	if Network.closed():
+		fail(Network.CLOSED,"")
+		return
+	if warned or DisplayServer.get_name()=="headless":
+		if not warned: print(L.t(RISK))
+		warned=true
+		begin.call()
+		return
+	var box: VBoxContainer=board([L.t(RISK)])
+	button(box,"I have read this. Start",func():
+		warned=true
+		box.free()
+		begin.call()).grab_focus.call_deferred()
+	leave_button(box)
+
+## Keeps the opened session and listens. False when either failed; the reason is then on the screen.
+func take(opened, chosen: Dictionary) -> bool:
+	if opened is String:
+		fail(opened,chosen.folder)
+		return false
+	session=opened
+	if start(chosen.port.to_int(),chosen.bind)==OK: return true
+	session=null
+	fail("The port cannot be opened. Is a host already running?",chosen.folder)
+	return false
+
+func fail(problem: String, folder: String) -> void:
+	var lines: Array=[L.t(problem)]
+	if not folder.is_empty(): lines.append(ProjectSettings.globalize_path(folder))
 	for line in lines: print(line)
+	leave_button(board(lines)).grab_focus.call_deferred()
+	if DisplayServer.get_name()=="headless": get_tree().quit(1)
+
+## Shows what the host has to say. `codes` are on the screen only, or in a file in the session's own folder when there is no window.
+func tell(lines: Array, codes: Array, folder: String, last: Array) -> VBoxContainer:
+	for line in lines+last: print(line)
+	if DisplayServer.get_name()=="headless":
+		var file=FileAccess.open(folder.path_join(CODES_FILE),FileAccess.WRITE)
+		if file==null: print(L.t("The codes could not be written to the folder."))
+		else:
+			file.store_string("\n".join(codes)+"\n")
+			file.close()
+			print(L.f("The codes are in this file: %s",ProjectSettings.globalize_path(folder.path_join(CODES_FILE))))
+	return board(lines+codes+last)
+
+func addresses() -> String:
+	return ", ".join(Array(IP.get_local_addresses()).filter(private_address).map(func(a): return "http://%s:%d" % [a,server.get_local_port()]))
+
+func board(lines: Array) -> VBoxContainer:
+	var box=VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,32)
+	box.add_theme_constant_override("separation",16)
 	var label=Label.new()
 	label.text="\n".join(lines)
-	label.position=Vector2(32,32)
-	add_child(label)
-	if not problem.is_empty() and DisplayServer.get_name()=="headless": get_tree().quit(1)
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(label)
+	add_child(box)
+	return box
+
+func button(box: Container, text: String, action: Callable) -> Button:
+	var made=Button.new()
+	made.text=L.t(text)
+	made.custom_minimum_size=Vector2(260,44)
+	made.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	made.pressed.connect(action)
+	box.add_child(made)
+	return made
+
+## A game that was started as a host would only become one again, so there the button closes it.
+func leave_button(box: Container) -> Button:
+	if Array(OS.get_cmdline_user_args()).any(func(arg): return arg.ends_with("-host")): return button(box,"Close",get_tree().quit)
+	return button(box,"Back to the game",func():
+		get_tree().change_scene_to_file("res://main.tscn")
+		queue_free())
 
 static func private_address(address: String) -> bool:
 	if address.begins_with("10.") or address.begins_with("192.168."): return true
@@ -80,7 +153,7 @@ static func local_peer(address: String) -> bool:
 	return lower.begins_with("fe8") or lower.begins_with("fe9") or lower.begins_with("fea") or lower.begins_with("feb") or lower.begins_with("fc") or lower.begins_with("fd")
 
 func start(port: int, bind: String="*") -> Error:
-	return server.listen(port,bind)
+	return server.listen(port,bind) if warned and not Network.closed() else ERR_UNAUTHORIZED
 
 func _exit_tree() -> void:
 	server.stop()

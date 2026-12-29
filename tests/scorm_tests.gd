@@ -33,7 +33,7 @@ func run() -> void:
 	Scorm.launch(game.start_workplace_case,func(): return game.model,game.set_status)
 	check(game.opened==source and Scorm.case_name=="The Rush Order","The packaged case opens.")
 	calls.clear()
-	check(Scorm.report(game.model,80.0)=="Result sent to your learning platform." and calls==["String(!!window.unmScorm && window.unmScorm.finish(80.0))"],"The case's score goes to the bridge.")
+	check(Scorm.report(game.model,80.0).begins_with("Practice result sent to your learning platform.") and calls==["String(!!window.unmScorm && window.unmScorm.finish(80.0))"],"The case's score goes to the bridge.")
 	calls.clear()
 	Scorm.report(game.model,null)
 	check(calls==["String(!!window.unmScorm && window.unmScorm.finish(null))"],"A case with nothing to score is sent without a score.")

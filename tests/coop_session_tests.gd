@@ -162,6 +162,7 @@ func network() -> void:
 	L.install()
 	var host=Host.new()
 	host.session=Coop.open(FOLDER.path_join("f"),2)
+	host.warned=true
 	check(host.start(0,"127.0.0.1")==OK,"the host opens")
 	var page: String=request(host,"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
 	check(page.begins_with("HTTP/1.1 200") and page.contains("Shared factory") and not host.session.codes.any(page.contains) and not page.contains(host.session.watch_code),"the page is served and holds no code")

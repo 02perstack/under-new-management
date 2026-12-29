@@ -51,7 +51,7 @@ Then choose **Start your first shift**. Something broken or unclear? [Tell us](h
 
 | You want | Read |
 | --- | --- |
-| What is unfinished | [Known limitations](docs/KNOWN_LIMITATIONS.md) and [accessibility](docs/ACCESSIBILITY.md) |
+| What is unfinished | [Known limitations](docs/KNOWN_LIMITATIONS.md) and [accessibility](docs/ACCESSIBILITY.md), with a [rule-by-rule report](docs/ACCESSIBILITY_REPORT.md) |
 | What comes next | [Roadmap](docs/ROADMAP.md) and [how the issues are organised](https://github.com/02perstack/under-new-management/issues/1185) |
 | Whether it works | [No trial has been run yet](docs/trial/reports/README.md). [The game beside other ways to learn](docs/COMPARISON.md) and a [kit for a fair trial](docs/trial/README.md) |
 | How it is built and tested | [Technical overview](docs/TECHNICAL.md) |

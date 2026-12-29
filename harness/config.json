@@ -257,6 +257,7 @@
     "muted_keyboard_tests.gd",
     "name_after_cases_tests.gd",
     "neighbours_tests.gd",
+    "network_policy_tests.gd",
     "new_stage_content_tests.gd",
     "next_shift_warning_tests.gd",
     "no_pass_by_clicking_tests.gd",
@@ -842,6 +843,10 @@
     },
     "factory_edit_tests.gd": {
       "pattern": "PASS: removal preview",
+      "count": 1
+    },
+    "network_policy_tests.gd": {
+      "pattern": "PASS: network policy \\d+ checks",
       "count": 1
     },
     "fair_trial_tests.gd": {
