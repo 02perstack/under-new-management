@@ -35,6 +35,7 @@ func open(note: String="") -> void:
 	var today: Array=summary(model())
 	if not today.is_empty(): lines.append(L.t("THIS SHIFT")+"\n"+"\n".join(today))
 	link(L.t("Imagine that the shift has failed"),show_failure)
+	link(L.t("Prepare a second plan"),show_spare)
 	link(L.t("Hear the plan said back"),show_repeat)
 	link(L.t("Agree a signal to stop"),show_signal)
 	back()
@@ -49,6 +50,8 @@ static func summary(sim) -> Array:
 	if not said.is_empty(): lines.append(repeat_line(sim,said))
 	var agreed: Dictionary=Prep.today(sim,"signals")
 	if not agreed.is_empty(): lines.append(signal_line(sim,agreed))
+	var days: Array=Prep.spare(sim).get("days",[])
+	if not days.is_empty() and int(days.back().shift)==Prep.shift(sim): lines.append(spare_line(sim,Prep.spare(sim)))
 	return lines
 
 # ---------------------------------------------------------------- the failure imagined first (#1717)
@@ -316,3 +319,79 @@ func signal_form(lines: Array) -> void:
 		everybody=not everybody
 		show_signal())
 	link(L.t("Agree this signal"),func(): command(func(): return Prep.set_signal(model(),plan,kind,value,holder,everybody),show_signal))
+
+# ---------------------------------------------------------------- a second plan for the weakest point (#1726)
+
+const SHOWN_POINTS=5
+
+## The machine, person or material a weak point or a second plan is about.
+static func point_name(sim, row: Dictionary) -> String:
+	match row.kind:
+		"person": return person(sim,int(row.ref))
+		"material": return L.t(sim.MATERIALS[int(row.ref)])
+	return machine_of(sim,row)
+
+static func point_text(sim, row: Dictionary) -> String:
+	var others: int=int(row.others)
+	var name: String=point_name(sim,row)
+	match row.kind:
+		"machine":
+			if others==0: return L.f("%s has no second machine. Without it %d orders stop.",[name,int(row.stops)])
+			return L.f("%s has %d other machine(s) beside it. %d orders need this step.",[name,others,int(row.stops)])
+		"person":
+			var step: String=L.t(sim.TYPES[int(row.step)])
+			if others==0: return L.f("Only %s can run %s. Without them %d orders stop.",[name,step,int(row.stops)])
+			return L.f("%s runs %s, and %d other(s) can. %d orders need this step.",[name,step,others,int(row.stops)])
+	if others==0: return L.f("%s: less than one lot to spare. %d waiting orders need it.",[name,int(row.stops)])
+	return L.f("%s: %d lot(s) to spare. %d waiting orders need it.",[name,others,int(row.stops)])
+
+const SECOND_WAY={
+	"machine":"A repair part and a written repair plan: the repair starts in the minute in which the machine breaks down.",
+	"person":"An agency keeps a stand-in ready, who comes when the person is missing and earns a wage from then on.",
+	"material":"The quickest supplier sends one lot, at that supplier's price, as soon as an order waits for the material.",
+}
+
+static func shifts_text(days: Array) -> String:
+	return ", ".join(days.map(func(day): return str(int(day.shift))))
+
+static func spare_line(sim, ready: Dictionary) -> String:
+	var day: Dictionary=ready.days.back()
+	var name: String=point_name(sim,ready)
+	if int(day.used)>=0: return L.f("The second plan for %s was needed at %s.",[name,sim.clock_at(int(day.used))])
+	return L.f("The second plan for %s was not needed. It cost %s all the same.",[name,L.money(int(day.cost))]) if sim.shift_ended() else L.f("The second plan for %s is ready and has not been needed yet today.",[name])
+
+## A SECOND PLAN. preparation_page.gd:show_spare
+func show_spare(note: String="") -> void:
+	begin("A SECOND PLAN","spare")
+	var lines: Array=[L.t("Find the one thing that would stop everything, and prepare another way. It costs a little every shift, whether you need it or not.")]
+	if not note.is_empty(): lines.append(L.dynamic(note))
+	var ready: Dictionary=Prep.spare(model())
+	var no: String=Prep.opening_refusal(model())
+	if ready.get("on",false):
+		lines.append(L.f("Ready for %s, for %s a shift.",[point_name(model(),ready),L.money(int(Prep.FEES[ready.kind]))])+" "+L.t(SECOND_WAY[ready.kind]))
+		lines.append(spare_line(model(),ready))
+		link(L.t("End the second plan"),func(): command(func(): return Prep.end_spare(model()),show_spare))
+	var rows: Array=Prep.weak_points(model()).slice(0,SHOWN_POINTS)
+	if not rows.is_empty(): lines.append(L.t("THE WEAKEST POINT FIRST"))
+	for row in rows: lines.append("  "+point_text(model(),row))
+	if not ready.get("on",false):
+		if not no.is_empty(): lines.append(L.t(no))
+		elif rows.is_empty(): lines.append(L.t("No open order depends on anything yet."))
+		else:
+			for kind in Prep.SPARES: if rows.any(func(row): return row.kind==kind): lines.append(L.t(SECOND_WAY[kind]))
+			for row in rows:
+				var now: int=Prep.spare_price(model(),row.kind)
+				var name: String=point_name(model(),row) if row.kind!="person" else "%s (%s)" % [point_name(model(),row),L.t(model().TYPES[int(row.step)])]
+				link(L.f("Prepare a second way for %s: %s now, then %s a shift",[name,L.money(now),L.money(int(Prep.FEES[row.kind]))]),func():
+					command(func(): return Prep.prepare_spare(model(),row.kind,int(row.ref),int(row.step)),show_spare))
+	var days: Array=ready.get("days",[])
+	if not days.is_empty():
+		var over: Array=days.filter(func(day): return int(day.shift)<Prep.shift(model()) or model().shift_ended())
+		var needed: Array=days.filter(func(day): return int(day.used)>=0)
+		var idle: Array=over.filter(func(day): return int(day.used)<0)
+		lines.append(L.t("WHAT IT CAME TO"))
+		lines.append(L.f("Needed: shift %s.",[shifts_text(needed)]) if not needed.is_empty() else L.t("Not needed so far."))
+		if not idle.is_empty(): lines.append(L.f("Not needed: shift %s. That cost %s.",[shifts_text(idle),L.money(idle.reduce(func(sum,day): return sum+int(day.cost),0))]))
+		lines.append(L.f("Paid for being ready: %s in %d shift(s).",[L.money(days.reduce(func(sum,day): return sum+int(day.cost),0)),days.size()]))
+	back()
+	finish(lines)

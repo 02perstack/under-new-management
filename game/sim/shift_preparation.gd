@@ -3,6 +3,7 @@ extends RefCounted
 ##   failures (#1717): the crew supposes that the shift has failed and names the reasons; the manager takes one precaution
 ##   signals  (#1720): the number or event that ends the plan, who holds it, and whether the manager then stopped
 ##   repeats  (#1723): two people say the plan back, and one point is corrected
+##   spare    (#1726): a second way for the weakest point, paid for every shift whether it is needed or not
 ## Talks take people off the floor for real minutes; every precaution and every spare plan is an existing command of the
 ## game. Nothing here predicts: a reason is judged by what the orders, machines and people did. Fictional balance numbers.
 
@@ -11,6 +12,7 @@ const Draws=preload("res://game/sim/draws.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
+const People=preload("res://game/sim/people.gd")
 const Rules=preload("res://game/sim/operating_rules.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const KEY="preparation"
@@ -449,6 +451,104 @@ static func correct(model, key: String) -> String:
 	model.log_event("One point of the plan was corrected for %d people." % missed.size())
 	return "Corrected. The other gaps stay as they are."
 
+# ---------------------------------------------------------------- a second plan for the weakest point (#1726)
+
+const SPARES=["machine","person","material"]
+## What keeping the second way ready costs a shift, used or not: the repair kit, the agency's standby, the second supplier.
+const FEES={"machine":30,"person":60,"material":40}
+const MAX_DAYS=60
+## A stand-in who would arrive in the last minutes of the shift is not called.
+const STAND_IN_MINUTES=20
+
+## Everything that could stop the work, the weakest first: how many other ways there are, and how many open orders need it.
+static func weak_points(model) -> Array:
+	var rows: Array=[]
+	var jobs: Array=open_jobs(model)
+	for step in model.workplace_stages():
+		var stops: int=jobs.filter(func(job): return step in model.remaining_operations(job)).size()
+		if stops==0: continue
+		var machines: Array=range(model.s.stations.size()).filter(func(at): return int(model.s.stations[at].kind)==step and not model.s.stations[at].get("broken",false))
+		machines.sort_custom(func(a,b): return worn(model.s.stations[a])>worn(model.s.stations[b]))
+		if not machines.is_empty() and model.s.has("supply"): rows.append({"kind":"machine","ref":machines[0],"step":step,"others":machines.size()-1,"stops":stops})
+		var able: Array=can_run(model,step)
+		if not able.is_empty(): rows.append({"kind":"person","ref":able[0],"step":step,"others":able.size()-1,"stops":stops})
+	if model.s.has("supply"):
+		var row: Dictionary=scarcest(model)
+		if not row.is_empty(): rows.append({"kind":"material","ref":row.kind,"step":-1,"others":maxi(0,(row.have-row.need)/model.SUPPLY_LOT),"stops":jobs.filter(func(job): return OrderStatus.is_unreleased(job) and int(model.order_bill(job)[row.kind])>0).size()})
+	rows.sort_custom(func(a,b): return [a.others,-a.stops,SPARES.find(a.kind)]<[b.others,-b.stops,SPARES.find(b.kind)])
+	return rows
+
+## What preparing it costs now: the first shift's fee, and the part when none is on the shelf or on its way.
+static func spare_price(model, kind: String) -> int:
+	return int(FEES[kind])+(model.SPARE_COST if kind=="machine" and needs_part(model) else 0)
+
+static func needs_part(model) -> bool:
+	return int(model.s.supply.get("spares",0))==0 and int(model.s.supply.get("spare_due",0))==0
+
+static func spare(model) -> Dictionary: return read(model).get("spare",{})
+
+static func prepare_spare(model, kind: String, ref: int, step: int) -> String:
+	var no: String=opening_refusal(model)
+	if not no.is_empty(): return no
+	if spare(model).get("on",false): return "One second plan at a time. End the present one first."
+	if not weak_points(model).any(func(row): return row.kind==kind and row.ref==ref and row.step==step): return "Choose one of the points on the list."
+	if float(model.s.cash)<spare_price(model,kind): return "You do not have the cash for this."
+	if kind=="machine" and needs_part(model): model.buy_spare()
+	var kept: Dictionary=model.s.get_or_add(KEY,{})
+	kept.spare={"kind":kind,"ref":ref,"step":step,"on":true,"days":kept.get("spare",{}).get("days",[])}
+	open_day(model,kept.spare)
+	model.log_event("A second plan is ready. It costs %s a shift, needed or not." % model.dollars(int(FEES[kind])))
+	return "The second plan is ready."
+
+static func open_day(model, plan: Dictionary) -> void:
+	model.spend(int(FEES[plan.kind]),"upkeep")
+	plan.days.append({"shift":shift(model),"kind":plan.kind,"cost":int(FEES[plan.kind]),"used":-1})
+	if plan.days.size()>MAX_DAYS: plan.days.pop_front()
+
+static func end_spare(model) -> String:
+	if not spare(model).get("on",false): return "No second plan is ready."
+	spare(model).on=false
+	model.log_event("The second plan has ended. Its weak point has no other way again.")
+	return "The second plan has ended. Today's price stays paid."
+
+static func watch_spare(model, plan: Dictionary) -> void:
+	if not plan.get("on",false) or model.shift_ended(): return
+	if int(plan.days.back().shift)!=shift(model):
+		if float(model.s.cash)<int(FEES[plan.kind]):
+			plan.on=false
+			model.log_event("There was no cash left to keep the second plan ready.")
+			return
+		open_day(model,plan)
+	var day: Dictionary=plan.days.back()
+	if not use_spare(model,plan,day) or int(day.used)>=0: return
+	day.used=int(model.s.minute)
+	model.log_event("The second plan is in use from minute %d." % int(day.used))
+
+## Uses the second way when the first one is gone; true when it has just started.
+static func use_spare(model, plan: Dictionary, day: Dictionary) -> bool:
+	match plan.kind:
+		"machine":
+			var at: int=int(plan.ref)
+			if at>=model.s.stations.size() or int(model.s.stations[at].kind)!=int(plan.step): at=model.s.stations.find_custom(func(station): return int(station.kind)==int(plan.step))
+			if at<0 or not model.s.stations[at].get("broken",false) or int(model.s.stations[at].get("service_left",0))>0: return false
+			if needs_part(model): model.buy_spare()
+			model.service_station(at)
+			return int(model.s.stations[at].get("service_left",0))>0
+		"person":
+			if int(day.used)>=0 or not absent_now(model,model.s.workers[int(plan.ref)]) or model.shift_limit()-int(model.s.minute)<STAND_IN_MINUTES: return false
+			return People.hire_temporary(model,"operators",int(plan.step)).contains(" joined ")
+		"material":
+			var kind: int=int(plan.ref)
+			if int(day.used)>=0 or model.s.supply.incoming.any(func(delivery): return int(delivery.kind)==kind): return false
+			if not open_jobs(model).any(func(job): return OrderStatus.is_unreleased(job) and model.material_shortage(job)==model.MATERIALS[kind]): return false
+			var before: int=model.s.supply.incoming.size()
+			model.buy_material(kind,quickest(model))
+			return model.s.supply.incoming.size()>before
+	return false
+
+static func quickest(model) -> int:
+	return range(model.SUPPLIERS.size()).reduce(func(best,at): return at if model.supplier_lead(at)<model.supplier_lead(best) else best,0)
+
 # ---------------------------------------------------------------- every minute, and the save
 
 static func advance(model) -> void:
@@ -456,18 +556,19 @@ static func advance(model) -> void:
 	for record in kept.get("failures",[]).slice(-1):
 		if not record.judged and (model.shift_ended() or int(record.shift)<shift(model)): judge(model,record)
 	for record in kept.get("signals",[]).slice(-1): watch_signal(model,record)
+	if kept.has("spare"): watch_spare(model,kept.spare)
 
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var kept=state[KEY]
-	if not kept is Dictionary or not state.has("business") or not kept.keys().all(func(key): return key in ["failures","signals","repeats"]): return false
+	if not kept is Dictionary or not state.has("business") or not kept.keys().all(func(key): return key in ["failures","signals","repeats","spare"]): return false
 	var crew_size: int=state.workers.size()
-	for list in kept:
-		if not kept[list] is Array or kept[list].size()>MAX_RECORDS: return false
-		for record in kept[list]:
+	for list in ["failures","signals","repeats"]:
+		if not kept.get(list,[]) is Array or kept.get(list,[]).size()>MAX_RECORDS: return false
+		for record in kept.get(list,[]):
 			if not record is Dictionary or not Units.whole(record.get("shift"),1,int(state.business.shift)) or not Units.whole(record.get("minute"),0,int(state.minute)): return false
 	return kept.get("failures",[]).all(func(record): return valid_failure(record,state,crew_size)) and kept.get("signals",[]).all(func(record): return valid_signal(record,crew_size)) \
-		and kept.get("repeats",[]).all(func(record): return valid_repeat(record,state,crew_size))
+		and kept.get("repeats",[]).all(func(record): return valid_repeat(record,state,crew_size)) and valid_spare(kept.get("spare",{}),state,crew_size)
 
 static func valid_failure(record: Dictionary, state: Dictionary, crew_size: int) -> bool:
 	if not record.get("reasons") is Array or record.reasons.is_empty() or record.reasons.size()>REASONS.size() or not record.get("judged") is bool: return false
@@ -487,3 +588,10 @@ static func valid_repeat(record: Dictionary, state: Dictionary, crew_size: int) 
 	if not record.get("corrected") is String or (record.corrected!="" and record.corrected not in POINTS) or not record.get("said") is Array or record.said.size()>2*POINTS.size(): return false
 	return record.said.all(func(row): return row is Dictionary and Units.whole(row.get("who"),0,crew_size-1) and row.get("key") in POINTS and row.get("heard") in HEARD and Units.whole(row.get("step"),0,100) \
 		and Units.whole(row.get("value"),-1,state.jobs.size()-1 if row.key=="first" else 100) and Units.whole(row.get("other"),-2,maxi(state.jobs.size(),100)))
+
+static func valid_spare(plan, state: Dictionary, crew_size: int) -> bool:
+	if not plan is Dictionary: return false
+	if plan.is_empty(): return true
+	if plan.get("kind") not in SPARES or not plan.get("on") is bool or not Units.whole(plan.get("ref"),0,{"person":crew_size-1,"material":2}.get(plan.kind,100000)) or not Units.whole(plan.get("step"),-1,100): return false
+	if plan.kind!="person" and not state.has("supply") or not plan.get("days") is Array or plan.days.is_empty() or plan.days.size()>MAX_DAYS: return false
+	return plan.days.all(func(day): return day is Dictionary and day.get("kind") in SPARES and Units.whole(day.get("shift"),1,int(state.business.shift)) and Units.whole(day.get("cost"),0,1000) and Units.whole(day.get("used"),-1,int(state.minute)))

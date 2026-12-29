@@ -37,12 +37,14 @@ func run() -> void:
 	failure_named_first()
 	stop_signal()
 	plan_said_back()
+	second_plan()
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
 	failure_page()
 	await signal_page()
 	repeat_page()
+	spare_page()
 	if failures.is_empty(): print("PASS: shift preparation %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -207,6 +209,89 @@ func plan_said_back() -> void:
 	Prep.correct(agreed,"stop")
 	check(pair[1] in Prep.today(agreed,"signals").told,"now both have heard it")
 
+# ---------------------------------------------------------------- #1726
+
+func point(model, kind: String, step: int=-1) -> Dictionary:
+	for each in Prep.weak_points(model): if each.kind==kind and (step<0 or int(each.step)==step): return each
+	return {}
+
+func prepare(model, row: Dictionary) -> String: return Prep.prepare_spare(model,row.kind,int(row.ref),int(row.step))
+
+func next_shift(model) -> void:
+	play(model)
+	set_cash(model,20000)
+	model.next_business_shift()
+
+func second_plan() -> void:
+	var model=fixture()
+	var points: Array=Prep.weak_points(model)
+	check(int(points[0].others)==0 and range(1,points.size()).all(func(at): return int(points[at-1].others)<=int(points[at].others)),"what has no other way comes first: %s" % [points])
+	check(points.any(func(each): return each.kind=="machine" and int(each.stops)==8),"it says how many orders would stop")
+	var before: String=JSON.stringify(model.s)
+	Prep.prepare_spare(model,"machine",99,0)
+	Prep.end_spare(model)
+	check(JSON.stringify(model.s)==before,"a point that is not on the list is refused")
+	# The machine: the repair starts by itself. The same floor without the second plan waits for the manager.
+	model.s.supply.spares=0
+	var bare=model.copy_model()
+	var cash: float=float(model.s.cash)
+	check(prepare(model,point(model,"machine",0)).contains("is ready"),"the second plan is prepared")
+	check(cash-float(model.s.cash)==Prep.FEES.machine+model.SPARE_COST and int(model.s.supply.spare_due)>0,"its price is the fee and the part that was missing")
+	before=JSON.stringify(model.s)
+	prepare(model,point(model,"machine",1))
+	check(JSON.stringify(model.s)==before,"one second plan at a time")
+	play(model,60)
+	play(bare,60)
+	for each in [model,bare]:
+		each.s.stations[0].broken=true
+		play(each,40)
+	check(not model.s.stations[0].broken and bare.s.stations[0].broken,"with the plan the machine is back, without it nobody came")
+	check(int(Prep.spare(model).days[0].used)==61,"the day shows when it was needed: %s" % [Prep.spare(model).days])
+	next_shift(model)
+	cash=float(model.s.cash)
+	model.tick()
+	next_shift(model)
+	model.tick()
+	var days: Array=Prep.spare(model).days
+	check(days.size()==3 and int(days[1].shift)==2 and int(days[1].used)<0 and int(days[1].cost)==Prep.FEES.machine,"the next shift is paid too, although it was not needed: %s" % [days])
+	check(model.validate_state() and saved(model).validate_state(),"the record is valid, also in a save: "+saved(model).state_problem())
+	Prep.end_spare(model)
+	next_shift(model)
+	model.tick()
+	check(Prep.spare(model).days.size()==3,"an ended plan costs nothing more")
+	# The person: a stand-in runs the step while they are away, and leaves with the shift.
+	var crew=fixture()
+	for at in crew.s.workers.size(): if at!=3: crew.s.workers[at].skills.erase(2)
+	if 2 not in crew.s.workers[3].skills: crew.s.workers[3].skills.append(2)
+	var only: Dictionary=point(crew,"person",2)
+	check(int(only.ref)==3 and int(only.others)==0,"only one person can inspect: %s" % only)
+	prepare(crew,only)
+	crew.s.workers[3].personal_leave=[[30,220]]
+	play(crew,29)
+	check(crew.s.workers.size()==4,"nobody comes while the person is here")
+	play(crew,2)
+	check(crew.s.workers.size()==5 and crew.s.workers[4].skills==[2] and crew.within_worker_calendar(crew.s.workers[4]),"the stand-in comes when they are gone")
+	play(crew)
+	check(int(crew.s.workers[4].worked)>0 and crew.validate_state(),"and does the work: %d minutes %s" % [int(crew.s.workers[4].worked),crew.state_problem()])
+	set_cash(crew,20000)
+	crew.next_business_shift()
+	check(crew.s.workers[4].has("departed"),"the stand-in leaves with the shift")
+	# The material: the quickest supplier, once an order waits.
+	var dry=fixture()
+	var stock: Dictionary=point(dry,"material")
+	prepare(dry,stock)
+	check(dry.s.supply.incoming.is_empty(),"nothing is bought while there is stock")
+	set_stock(dry,int(stock.ref),0)
+	play(dry,2)
+	check(dry.s.supply.incoming.size()==1 and dry.s.supply.incoming[0].supplier=="Express" and int(Prep.spare(dry).days[0].used)>=0,"one lot from the quickest supplier: %s" % [dry.s.supply.incoming])
+	var poor=fixture()
+	prepare(poor,point(poor,"machine",0))
+	play(poor)
+	poor.next_business_shift()
+	set_cash(poor,5)
+	poor.tick()
+	check(not Prep.spare(poor).on and Prep.spare(poor).days.size()==1,"without cash the plan ends and says so")
+
 # ---------------------------------------------------------------- the pages
 
 func links() -> Array:
@@ -299,3 +384,24 @@ func repeat_page() -> void:
 	game.preparation_page.show_repeat()
 	check(page().contains("[corregido] Yo hago") and page().contains("Corregiste un punto"),"the page is in Spanish: "+page())
 	L.select_locale("en")
+
+func spare_page() -> void:
+	var model=fixture()
+	install(model)
+	game.preparation_page.open()
+	press("Prepare a second plan")
+	check(page().contains("THE WEAKEST POINT FIRST") and page().contains("has no second machine. Without it 8 orders stop."),"the page helps to find it: "+page())
+	press("Prepare a second way for Cutting")
+	check(page().contains("Ready for Cutting, for $30 a shift.") and not offered("Prepare a second way"),"one is ready: "+page())
+	play(model)
+	game.preparation_page.show_spare()
+	check(page().contains("Not needed: shift 1. That cost $30."),"the day without need is shown with its price: "+page())
+	game.preparation_page.open()
+	check(page().contains("The second plan for Cutting was not needed. It cost $30 all the same."),"and in the evening: "+page())
+	L.select_locale("es")
+	game.preparation_page.show_spare()
+	check(page().contains("No hizo falta: turno 1."),"the page is in Spanish: "+page())
+	L.select_locale("en")
+	game.preparation_page.show_spare()
+	press("End the second plan")
+	check(not Prep.spare(model).on,"it can be ended")

@@ -32928,5 +32928,23 @@
  ],
  "dependencies": [],
  "next_action": "A person who briefs crews must say whether the five points are the ones that go wrong on a real floor."
+},
+{
+ "id": "ACC-6123",
+ "description": "A manager finds the weakest point of the shift, pays for a prepared second way, and sees the shifts in which it was not needed (#1726)",
+ "acceptance": "shift_preparation_tests.gd: the page lists the machine, person or material without which the most open orders stop, the weakest first; one second way is kept at its price now and a fee each shift: a repair that starts at the breakdown, a stand-in who comes when the person is missing, or a quick lot when an order waits; the evening and the page show the shifts in which it was needed and not needed with what the unneeded ones cost; it ends on demand or when the cash is gone; in English and Spanish, also after a save.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shift_preparation.gd",
+  "game/sim/people.gd",
+  "game/ui/preparation_page.gd"
+ ],
+ "tests": [
+  "tests/shift_preparation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The fees are fictional balance numbers; a person must say whether they feel fair in play."
 }
 ]
