@@ -36,6 +36,10 @@ commands, exit codes, timing, log hashes and source-change detection. Evidence i
 Back up both directories to preserve continuity. SQLite transactions and a hash
 chain protect against accidental corruption, not a hostile filesystem writer.
 
+### One suite
+
+`python -m harness suite NAME` runs `tests/NAME_tests.gd` with a throw-away player profile and prints why it failed. It is for working on a change and leaves no evidence.
+
 ### Parallel verify (HAR-010)
 
 `python -m harness verify --jobs N` runs the Godot suites on N workers (default:

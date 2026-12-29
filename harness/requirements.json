@@ -32891,5 +32891,26 @@
  ],
  "dependencies": [],
  "next_action": "The owner confirms the choice of the ten rules; a child or another newcomer tries the page."
+},
+{
+ "id": "ACC-6081",
+ "description": "A newcomer finishes a first change with one short page, and red checks say what to do (#1712)",
+ "acceptance": "test_contributor_pages.py: CONTRIBUTING.md stays one page, covers a change in the browser and one on a computer from start to finish, and names no internal bookkeeping; the longer rules stand in docs/CONTRIBUTOR_RULES.md without loss; every link and command exists. python -m harness trace names the file and the remedy, and python -m harness suite NAME runs one Godot suite in an isolated profile and prints why it failed.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "implemented",
+ "sources": [
+  "CONTRIBUTING.md",
+  "docs/CONTRIBUTOR_RULES.md",
+  "docs/trial/first-change.md",
+  "harness/core.py",
+  "harness/__main__.py",
+  ".github/pull_request_template.md"
+ ],
+ "tests": [
+  "harness/tests/test_contributor_pages.py"
+ ],
+ "dependencies": [],
+ "next_action": "Watch newcomers make a first change with docs/trial/first-change.md and cut the page to what they used. Nobody has been watched yet."
 }
 ]

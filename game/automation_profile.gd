@@ -39,6 +39,6 @@ static func check(tree: SceneTree) -> bool:
 		for key in KEYS:
 			if not direct_path(runtime,env[key]): safe=false
 		if safe: return true
-	printerr("FAIL: refusing automated play outside an isolated profile. Set all five profile roots under harness/runtime as described in CONTRIBUTING.md.")
+	printerr("FAIL: refusing automated play outside an isolated profile. Run a test suite with python -m harness suite NAME, which isolates it, or set all five profile roots under harness/runtime.")
 	tree.quit(1)
 	return false
