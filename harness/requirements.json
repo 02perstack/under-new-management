@@ -32892,5 +32892,23 @@
  ],
  "dependencies": [],
  "next_action": "Somebody who runs new products must say whether the chances and amounts teach the right lesson; they are invented."
+},
+{
+ "id": "ACC-6023",
+ "description": "The result of a role day says what asking somebody above cost, and never counts a report of danger (#1595)",
+ "acceptance": "An option that asks somebody above says whether the player already had the authority. The page after the day gives the minutes the work waited, or the minutes of the talk where nothing waited, and says whether the decision was the player's own. An option that reports, makes safe or repairs a danger cannot be marked: the data check refuses it, and going to the general manager about a danger adds nothing.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/roles/role-days.json",
+  "game/sim/role_day.gd",
+  "game/ui/role_day_end.gd"
+ ],
+ "tests": [
+  "tests/role_day_end_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who does each job must confirm which decisions are its own; the days stay drafts until then."
 }
 ]
