@@ -32898,5 +32898,47 @@
   ],
   "dependencies": [],
   "next_action": "A person pulls the plug of a real computer in the middle of a lesson; the test kills the program, which does not try the disk."
+ },
+ {
+  "id": "ACC-6051",
+  "description": "One short lesson for a small touch screen, without the game (#1682)",
+  "acceptance": "Training/Phone-Lesson.html is one file under 20 KB with a lesson on waiting time in an invented sewing workshop, in English and Spanish. web_smoke.py reads all of it by simulated touch at 320, 360 and 412 pixels wide without sideways scrolling and with no button under 48 pixels, closes it in the middle of a question and finds the same page and answer. test_phone_lesson.py checks the texts, the numbers, the answers and the draft label. The browser game links to it.",
+  "release": "v1",
+  "owner": "Training provider",
+  "status": "implemented",
+  "sources": [
+   "Training/Phone-Lesson.html",
+   "harness/real_pack.py",
+   "game/web/page.html",
+   "docs/TRAINING.md"
+  ],
+  "tests": [
+   "harness/tests/test_phone_lesson.py",
+   "harness/web_smoke.py"
+  ],
+  "dependencies": [],
+  "next_action": "Somebody who runs a small workshop reads the lesson, and three cheap phones open it. The issue stays open until then."
+ },
+ {
+  "id": "ACC-6052",
+  "description": "A first visit on a slow connection: the size first, a lesson to read, and the game again without a connection (#1685, #1689)",
+  "acceptance": "web_smoke.py holds the line to 400 kbit/s: the words with the size and the link to a lesson come before the engine script, and nothing of the game is asked for before Download and play is pressed. After one visit, with the server gone, the lesson opens at its page and the game starts. The measures are in docs/PERFORMANCE.md.",
+  "release": "v1",
+  "owner": "Training provider",
+  "status": "implemented",
+  "sources": [
+   "game/web/page.html",
+   "game/web/offline.js",
+   "harness/real_pack.py",
+   "harness/release.py",
+   "docs/DEPLOY.md",
+   "docs/PERFORMANCE.md"
+  ],
+  "tests": [
+   "harness/web_smoke.py",
+   "harness/tests/test_phone_lesson.py"
+  ],
+  "dependencies": [],
+  "next_action": "Repeat the measurement at the public address on a real slow line."
  }
 ]

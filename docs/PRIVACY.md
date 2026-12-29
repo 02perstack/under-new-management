@@ -12,7 +12,7 @@ This page describes what the code on `main` does. It is not legal advice, and no
 
 ## What the game stores locally
 
-On Windows these live in Godot's user data folder (`user://`). In the browser they live in that web address's browser storage.
+On Windows these live in Godot's user data folder (`user://`). In the browser they live in that web address's browser storage. The page around the game also keeps there the download size you agreed to, a copy of the game files so that the game opens without a connection, and for the phone lesson your page, your answers and the language. Nothing of this is sent anywhere, and clearing the site's data removes it.
 
 | What | File or place |
 |---|---|

@@ -14,7 +14,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1697 rows, 1658 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1699 rows, 1660 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -27,6 +27,8 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 - The browser's title menu has no **Quit**.
 - The realistic floor pictures (**Settings → Window and performance → Floor pictures**) are a download of their own in the browser version, about 90 MB, because they would make the first download about three times as large. The browser fetches them when you first choose **Realistic** and keeps them with your saves; clearing the site's data removes them, and a new version of the pictures is downloaded again.
 - If the browser blocks storage, the page says so and saves are lost when it closes.
+- The game itself is a large first download: 84 MB of files, about 44 MB on a server that compresses them, or 15 minutes at 400 kbit/s. The page says so and asks first. After one visit it opens again without a connection if the browser had room for a copy.
+- One short lesson, on waiting time in a sewing workshop, is made for a small touch screen and needs no game: `lesson.html` beside the browser game, or `Training/Phone-Lesson.html` in the package. It is a draft. **No real phone has been tried** and nobody who runs a small workshop has checked it ([#1682](https://github.com/02perstack/under-new-management/issues/1682)).
 - **Tested at the public address** on 25 December 2026, by a script on one Windows 11 computer, in Chrome 159 and Edge 159: the first shift, save, reload, **Continue**, export and import, and one case file, method module and the role day list. One role day was opened in Chrome. The smoke test of every change uses Chrome only, at a local address.
 - **Not tested:** Firefox, Safari, phones, tablets, touch and sound.
 - In a window that is squarer than 16:10, such as half a screen, bands stay free above and below the game.

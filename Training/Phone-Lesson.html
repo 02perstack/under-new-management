@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<!-- A small lesson for a phone (#1682), with nothing to download beside this file. It also works from a memory card or as a file sent
+     to a friend. The words are in the "lesson" part below, in both languages; harness/tests/test_phone_lesson.py checks them.
+     Plain old JavaScript on purpose: cheap phones have old browsers. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six days for six hours of work</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff8e7; color: #102324; font: 19px/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+main { max-width: 34rem; margin: 0 auto; padding: 12px 16px 120px; }
+h1 { font-size: 22px; line-height: 1.25; margin: 8px 0; }
+button { font: inherit; min-height: 56px; padding: 8px 14px; border: 2px solid #102324; border-radius: 12px; background: #fff; color: #102324; }
+button:focus, h2:focus { outline: 4px solid #b15a2c; outline-offset: 2px; }
+button[disabled] { border-color: #6d7a78; color: #4d5a58; }
+#top { overflow: hidden; }
+#language { float: right; min-height: 48px; margin: 0 0 4px 8px; }
+#step { font-size: 16px; margin: 8px 0; font-weight: normal; }
+.option { display: block; width: 100%; margin: 12px 0; text-align: left; }
+.chosen { background: #d8efe6; border-width: 4px; }
+#why { border-left: 6px solid #235d47; padding-left: 12px; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff8e7; border-top: 2px solid #102324; padding: 8px; }
+#bar div { max-width: 34rem; margin: 0 auto; padding: 6px; overflow: hidden; }
+#back { float: left; width: 32%; }
+#next { float: right; width: 64%; background: #1f5a55; color: #fff; }
+#next[disabled] { background: #fff8e7; color: #4d5a58; }
+table { border-collapse: collapse; table-layout: fixed; width: 100%; max-width: 24rem; font-size: 16px; line-height: 1; }
+td { border: 1px solid #102324; height: 30px; text-align: center; background: #ffe2b0; }
+td.work { background: #1f5a55; color: #fff; font-weight: bold; }
+th { font-weight: normal; text-align: left; width: 54px; }
+.small { font-size: 16px; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div id="top"><button id="language" type="button"></button><h1 id="title"></h1></div>
+  <h2 id="step" tabindex="-1"></h2>
+  <div id="page"></div>
+  <p id="note" class="small"></p>
+  <p id="label" class="small"></p>
+  <button id="again" type="button" hidden></button>
+  <noscript>This lesson needs JavaScript. Turn it on for this page. / Esta lección necesita JavaScript. Actívalo para esta página.</noscript>
+</main>
+<div id="bar"><div><button id="back" type="button"></button><button id="next" type="button"></button></div></div>
+<script type="application/json" id="lesson">
+{
+ "title": {"en": "Six days for six hours of work", "es": "Seis días para seis horas de trabajo"},
+ "label": {"en": "Draft. The workshop and its numbers are invented. Nobody who runs a small workshop has checked this lesson yet.", "es": "Borrador. El taller y sus números son inventados. Ninguna persona que lleve un taller pequeño ha comprobado todavía esta lección."},
+ "words": {
+  "step": {"en": "Page %1 of %2", "es": "Página %1 de %2"},
+  "next": {"en": "Next", "es": "Siguiente"},
+  "back": {"en": "Back", "es": "Atrás"},
+  "choose": {"en": "Choose an answer", "es": "Elige una respuesta"},
+  "again": {"en": "Start again", "es": "Empezar de nuevo"},
+  "day": {"en": "Day", "es": "Día"},
+  "picture": {"en": "%1 boxes in %2 rows, one row for each day. %3 boxes are work and %4 are waiting.", "es": "%1 casillas en %2 filas, una fila por día. %3 casillas son trabajo y %4 son espera."},
+  "returned": {"en": "You are back where you stopped.", "es": "Has vuelto a donde lo dejaste."},
+  "kept": {"en": "You can stop at any time. This phone remembers your page.", "es": "Puedes parar cuando quieras. Este teléfono recuerda tu página."},
+  "lost": {"en": "This browser cannot remember your page. If you close it, you start again.", "es": "Este navegador no puede recordar tu página. Si lo cierras, empiezas de nuevo."},
+  "result": {"en": "You chose the best answer in %1 of %2 questions.", "es": "Elegiste la mejor respuesta en %1 de %2 preguntas."}
+ },
+ "steps": [
+  {"say": {"en": "Rosa owns a small sewing workshop. Three people work there.", "es": "Rosa es la dueña de un pequeño taller de costura. Allí trabajan tres personas."}},
+  {"say": {"en": "A school orders 20 bags. The bags are ready after 6 working days. The school needed them after 3 days.", "es": "Una escuela pide 20 bolsas. Las bolsas están listas a los 6 días de trabajo. La escuela las necesitaba a los 3 días."}},
+  {"say": {"en": "Rosa asks: where did the time go? A working day has 8 hours. So 6 days are 48 hours.", "es": "Rosa pregunta: ¿en qué se fue el tiempo? Un día de trabajo tiene 8 horas. Entonces, 6 días son 48 horas."}},
+  {"say": {"en": "She takes paper and a watch. She follows one order and writes down what happens in every hour.", "es": "Toma papel y un reloj. Sigue un pedido y anota lo que pasa en cada hora."}},
+  {"say": {"en": "Each box is one hour. A dark box is work: 1 is cutting, 2 is sewing, 3 is packing. In a light box the bags wait.", "es": "Cada casilla es una hora. Una casilla oscura es trabajo: 1 es cortar, 2 es coser, 3 es empaquetar. En una casilla clara, las bolsas esperan."}, "hours": [[8, 0], [1, 1], [20, 0], [4, 2], [14, 0], [1, 3]]},
+  {"say": {"en": "Rosa's brother says: work faster! Suppose everybody works twice as fast. How long does the order take then?", "es": "El hermano de Rosa dice: ¡hay que trabajar más rápido! Imagina que todos trabajan el doble de rápido. ¿Cuánto tarda entonces el pedido?"}, "options": [
+   {"best": false, "text": {"en": "About 3 days", "es": "Unos 3 días"}, "why": {"en": "No. Only the work gets shorter: 6 hours become 3. The 42 hours of waiting stay. That is still more than 5 days.", "es": "No. Solo se acorta el trabajo: 6 horas pasan a ser 3. Las 42 horas de espera se quedan. Son todavía más de 5 días."}},
+   {"best": true, "text": {"en": "A little less than 6 days", "es": "Un poco menos de 6 días"}, "why": {"en": "Yes. The work gets 3 hours shorter. The 42 hours of waiting stay.", "es": "Sí. El trabajo se acorta 3 horas. Las 42 horas de espera se quedan."}},
+   {"best": false, "text": {"en": "Exactly 6 days, as before", "es": "Exactamente 6 días, como antes"}, "why": {"en": "Almost. It gets 3 hours shorter. But the 42 hours of waiting stay.", "es": "Casi. Se acorta 3 horas. Pero las 42 horas de espera se quedan."}}]},
+  {"say": {"en": "So nobody touches the bags in 42 of the 48 hours. They lie on a table and wait.", "es": "Así que en 42 de las 48 horas nadie toca las bolsas. Están en una mesa y esperan."}},
+  {"say": {"en": "Rosa wants to know why the bags wait. What should she do first?", "es": "Rosa quiere saber por qué esperan las bolsas. ¿Qué debería hacer primero?"}, "options": [
+   {"best": false, "text": {"en": "Buy a faster sewing machine", "es": "Comprar una máquina de coser más rápida"}, "why": {"en": "Sewing took only 4 hours. A new machine costs money, and the bags wait as long as before.", "es": "Coser llevó solo 4 horas. Una máquina nueva cuesta dinero, y las bolsas esperan lo mismo que antes."}},
+   {"best": false, "text": {"en": "Ask the team in the evening what they remember", "es": "Preguntar al equipo por la tarde qué recuerda"}, "why": {"en": "This helps a little. But a busy hour is easier to remember than an hour of waiting.", "es": "Ayuda un poco. Pero una hora con mucho trabajo se recuerda mejor que una hora de espera."}},
+   {"best": true, "text": {"en": "Follow the next order and ask at every stop: what is it waiting for?", "es": "Seguir el próximo pedido y preguntar en cada parada: ¿a qué espera?"}, "why": {"en": "Yes. She sees the reason with her own eyes. It costs only her time.", "es": "Sí. Ve el motivo con sus propios ojos. Solo le cuesta tiempo."}}]},
+  {"say": {"en": "She finds the reason. The workshop cuts all orders of the week together. Then they all lie beside the sewing machine at once.", "es": "Encuentra el motivo. El taller corta juntos todos los pedidos de la semana. Después, todos esperan a la vez junto a la máquina de coser."}},
+  {"say": {"en": "What should Rosa change first?", "es": "¿Qué debería cambiar Rosa primero?"}, "options": [
+   {"best": true, "text": {"en": "Cut one order and sew it next. Only then cut the following order.", "es": "Cortar un pedido y coserlo enseguida. Solo después, cortar el siguiente."}, "why": {"en": "Yes. The bags no longer wait for the other orders. It has a price: the cutting table must be made ready more often.", "es": "Sí. Las bolsas ya no esperan a los otros pedidos. Tiene un precio: hay que preparar la mesa de corte más veces."}},
+   {"best": false, "text": {"en": "Pay one more person to sew", "es": "Pagar a una persona más para coser"}, "why": {"en": "The pile gets smaller. But Rosa pays one more wage every month, and the orders still come all at once.", "es": "El montón se reduce. Pero Rosa paga un sueldo más cada mes, y los pedidos siguen llegando todos a la vez."}},
+   {"best": false, "text": {"en": "Cut even more orders together", "es": "Cortar aún más pedidos juntos"}, "why": {"en": "No. Cutting gets easier, but the pile beside the sewing machine grows. The bags wait longer.", "es": "No. Cortar es más fácil, pero crece el montón junto a la máquina de coser. Las bolsas esperan más."}}]},
+  {"say": {"en": "Two weeks later Rosa follows one order again. It takes 24 hours. That is 3 days. The work is the same 6 hours.", "es": "Dos semanas después, Rosa sigue otra vez un pedido. Tarda 24 horas. Son 3 días. El trabajo son las mismas 6 horas."}, "hours": [[4, 0], [1, 1], [8, 0], [4, 2], [6, 0], [1, 3]]},
+  {"say": {"en": "The order took 3 days this time. What should Rosa do next?", "es": "Esta vez el pedido tardó 3 días. ¿Qué debería hacer Rosa ahora?"}, "options": [
+   {"best": false, "text": {"en": "Stop here, because it worked", "es": "Parar aquí, porque funcionó"}, "why": {"en": "One good order can be luck. If nobody looks again, old habits come back.", "es": "Un buen pedido puede ser suerte. Si nadie vuelve a mirar, regresan las viejas costumbres."}},
+   {"best": true, "text": {"en": "Follow more orders in the same way and find the longest wait", "es": "Seguir más pedidos de la misma forma y buscar la espera más larga"}, "why": {"en": "Yes. One order can be luck. And 18 hours of waiting are still left.", "es": "Sí. Un solo pedido puede ser suerte. Y todavía quedan 18 horas de espera."}},
+   {"best": false, "text": {"en": "Promise the school 3 days for every order", "es": "Prometer a la escuela 3 días para cada pedido"}, "why": {"en": "Not yet. First see if more orders take 3 days. One order can be luck.", "es": "Todavía no. Primero mira si más pedidos tardan 3 días. Un solo pedido puede ser suerte."}}]},
+  {"say": {"en": "This has a name: value stream mapping. You draw the way of one order. Then you mark the work and the waiting.", "es": "Esto tiene un nombre: mapa del flujo de valor. Dibujas el camino de un pedido. Después marcas el trabajo y la espera."}},
+  {"say": {"en": "Now try it yourself. Take one real order, paper and a watch. Write down when work on it starts and stops. Where does it wait longest?", "es": "Ahora prueba tú. Toma un pedido real, papel y un reloj. Anota cuándo empieza y cuándo para el trabajo en él. ¿Dónde espera más tiempo?"}, "result": true}
+ ]
+}
+</script>
+<script>
+(function () {
+  var KEY = 'unm-phone-lesson', DAY = 8;
+  function find(id) { return document.getElementById(id); }
+  var lesson = JSON.parse(find('lesson').textContent), steps = lesson.steps;
+  var place = {step: 0, answers: {}, language: /^es/i.test(navigator.language || '') ? 'es' : 'en'}, remembers = true, returned = false;
+
+  // After every tap, so that a call or a flat battery costs nothing. What was stored may be from another version of the lesson.
+  function keep() {
+    try { localStorage.setItem(KEY, JSON.stringify(place)); } catch (error) { remembers = false; }
+  }
+  try {
+    var kept = JSON.parse(localStorage.getItem(KEY));
+    if (kept && steps[kept.step] && kept.answers && (kept.language === 'es' || kept.language === 'en')) {
+      place = kept;
+      returned = kept.step > 0;
+    }
+  } catch (error) { remembers = false; }
+  keep();
+
+  function say(text) {
+    var out = text[place.language];
+    for (var i = 1; i < arguments.length; i++) out = out.replace('%' + i, arguments[i]);
+    return out;
+  }
+  function add(parent, tag, text, name) {
+    var made = document.createElement(tag);
+    if (text !== undefined) made.appendChild(document.createTextNode(text));
+    if (name) made.className = name;
+    parent.appendChild(made);
+    return made;
+  }
+  function picture(parent, hours) {
+    var boxes = [], work = 0, table = add(parent, 'table'), row;
+    for (var i = 0; i < hours.length; i++) for (var h = 0; h < hours[i][0]; h++) boxes.push(hours[i][1]);
+    for (i = 0; i < boxes.length; i++) {
+      if (i % DAY === 0) { row = add(table, 'tr'); add(row, 'th', say(lesson.words.day) + ' ' + (i / DAY + 1)); }
+      add(row, 'td', boxes[i] ? String(boxes[i]) : '', boxes[i] ? 'work' : '');
+      if (boxes[i]) work++;
+    }
+    table.setAttribute('role', 'img');
+    table.setAttribute('aria-label', say(lesson.words.picture, boxes.length, boxes.length / DAY, work, boxes.length - work));
+  }
+  function question(parent, step) {
+    var given = place.answers[place.step];
+    function option(index) {
+      var button = add(parent, 'button', say(step.options[index].text), given === index ? 'option chosen' : 'option');
+      button.type = 'button';
+      button.disabled = given !== undefined;
+      button.onclick = function () { place.answers[place.step] = index; keep(); show(); find('next').focus(); };
+    }
+    for (var i = 0; i < step.options.length; i++) option(i);
+    if (step.options[given]) add(parent, 'p', say(step.options[given].why)).id = 'why';
+    return given !== undefined;
+  }
+  function result(parent) {
+    var asked = 0, best = 0;
+    for (var i = 0; i < steps.length; i++) if (steps[i].options) {
+      asked++;
+      if (steps[i].options[place.answers[i]] && steps[i].options[place.answers[i]].best) best++;
+    }
+    add(parent, 'p', say(lesson.words.result, best, asked));
+  }
+  function show() {
+    var page = find('page'), step = steps[place.step], ready = true;
+    while (page.firstChild) page.removeChild(page.firstChild);
+    document.documentElement.lang = place.language;
+    document.title = say(lesson.title);
+    find('title').textContent = say(lesson.title);
+    find('language').textContent = place.language === 'en' ? 'Español' : 'English';
+    find('step').textContent = say(lesson.words.step, place.step + 1, steps.length);
+    add(page, 'p', say(step.say));
+    if (step.hours) picture(page, step.hours);
+    if (step.options) ready = question(page, step);
+    if (step.result) result(page);
+    var last = place.step === steps.length - 1;
+    find('note').textContent = say(lesson.words[!remembers ? 'lost' : returned ? 'returned' : 'kept']);
+    find('label').textContent = say(lesson.label);
+    find('back').textContent = say(lesson.words.back);
+    find('back').disabled = place.step === 0;
+    find('next').textContent = say(lesson.words[ready ? 'next' : 'choose']);
+    find('next').disabled = !ready;
+    find('next').hidden = last;
+    find('again').textContent = say(lesson.words.again);
+    find('again').hidden = place.step === 0;
+  }
+  function go(to) {
+    place.step = to;
+    returned = false;
+    keep();
+    show();
+    window.scrollTo(0, 0);
+    find('step').focus();
+  }
+  find('next').onclick = function () { go(place.step + 1); };
+  find('back').onclick = function () { go(place.step - 1); };
+  find('again').onclick = function () { place.answers = {}; go(0); };
+  find('language').onclick = function () { place.language = place.language === 'en' ? 'es' : 'en'; keep(); show(); };
+  show();
+  // On a website the page then opens without a connection too (game/web/offline.js). A file on the phone needs no such help.
+  if (navigator.serviceWorker && /^http/.test(location.protocol)) navigator.serviceWorker.register('offline.js').then(null, function () {});
+}());
+</script>
+</body>
+</html>

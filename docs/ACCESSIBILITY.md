@@ -42,7 +42,7 @@ Found in play in December 2026 and confirmed in the source. They are tracked in 
 - **Colour-blind or high-contrast mode:** neither exists; the only contrast setting is for the floor grid. Colour is used with pictograms and text on the floor. Theme buttons are checked for contrast; floor colours are not.
 - **Sound:** no review of the captions with deaf or hard-of-hearing players has been done.
 - **Text sizes above 24 px,** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.
-- **Browser edition:** only desktop Chrome is exercised by the automated smoke test. Phones and tablets are not verified.
+- **Browser edition:** only desktop Chrome is exercised by the automated smoke test. Phones and tablets are not verified. One short lesson, `Training/Phone-Lesson.html`, is laid out for a phone and one thumb; it was tried at simulated screens from 320 pixels wide and with text twice as large, not on a real phone.
 - **Windows below 960 × 600:** the visible 640 × 360 and 800 × 600 sizes are not verified.
 
 To report a barrier, open an [issue](https://github.com/02perstack/under-new-management/issues/new/choose) and say what you use and what stopped you.

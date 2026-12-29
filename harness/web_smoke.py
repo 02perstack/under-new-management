@@ -13,12 +13,14 @@ import json
 import shutil
 import tempfile
 import threading
+import time
 
 from .artifacts import files
 from .core import ROOT, now, write_json
 from .release import mark_preview
 
 SUBPATH = '/under-new-management/'  # models the GitHub Pages repository path
+SLOW = {'kbit_s': 400, 'latency_ms': 400}  # the "slow 3G" that Chrome's developer tools offer
 GPU_FLAGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']  # WebGL 2 on a machine with no GPU
 USERFS_JS = """() => new Promise((done, fail) => {
   const open = indexedDB.open('/userfs');
@@ -71,9 +73,13 @@ SHAPES = ((1440, 900), (1920, 950), (1366, 650), (2560, 950), (1024, 700), (960,
 
 
 def serve(web):
-    """Serve `web` under SUBPATH only, so a build that assumes the site root fails. `cut` names a file to break off early."""
+    """Serve `web` under SUBPATH only, so a build that assumes the site root fails. `cut` names a file to break off early;
+    `gone` answers nothing at all, as after a power cut at the provider."""
     class Handler(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args): pass
+
+        def handle(self):
+            if not server.gone: super().handle()
 
         def send_head(self):
             if not self.path.startswith(SUBPATH):
@@ -87,7 +93,7 @@ def serve(web):
             else: super().copyfile(source, outputfile)
 
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=str(web)))
-    server.cut = None
+    server.cut, server.gone = None, False
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
 
@@ -108,8 +114,14 @@ class Player:
             self.page.keyboard.press(name, delay=80)
             self.wait()
 
+    def open(self, url):
+        """Go to the page. A browser that has not agreed to this download is asked first (#1685), a reloaded one is not."""
+        self.page.goto(url)
+        self.page.wait_for_selector('#play:visible', timeout=30000)
+        self.page.click('#play')
+
     def boot(self, reload=False):
-        self.page.reload() if reload else self.page.goto(self.url)
+        self.page.reload() if reload else self.open(self.url)
         self.started()
 
     def started(self):
@@ -189,7 +201,7 @@ def journey(player):
     yield 'import a scenario pack'
 
     # The same browser at another address, as docs/SELF_HOSTING.md gives each client organisation one (#152).
-    page.goto(player.marked)
+    player.open(player.marked)
     player.started()
     player.wait(3000)
     shared = [key for key, text in page.evaluate(USERFS_JS).items() if 'smoke-pack' in text or 'Smoke rush' in text]
@@ -211,7 +223,7 @@ def big_files(page):
 def progress(player):
     held = []
     player.page.route('**/index.pck', lambda route: held.append(route))  # left waiting, so the bar stops part of the way
-    player.page.goto(player.url)
+    player.open(player.url)
     player.page.wait_for_function(PROGRESS_JS, timeout=120000)
     check('preview' not in player.page.inner_text('body').lower(), 'an ordinary build calls itself a preview')
     held[0].abort()
@@ -220,7 +232,7 @@ def progress(player):
 
 def missing_file(name, player):
     player.page.route('**/' + name, lambda route: route.fulfill(status=404, body='missing'))
-    player.page.goto(player.url)
+    player.open(player.url)
     failure_notice(player, 'A game file did not load')
     failure_notice(player, f"Failed loading file '{name}'")
     return f'a missing {name} is explained on the page'
@@ -229,7 +241,7 @@ def missing_file(name, player):
 def lost_connection(player):
     player.server.cut = '/index.wasm'
     try:
-        player.page.goto(player.url)
+        player.open(player.url)
         failure_notice(player, 'A game file did not load')
     finally: player.server.cut = None
     return 'a download that breaks off is explained on the page'
@@ -302,6 +314,7 @@ def preview(player):
     page.add_init_script(MARK_READ_JS)
     page.goto(player.marked)
     failure_notice(player, 'Development preview ' + COMMIT)
+    page.click('#play')
     player.started()
     check('development preview' in page.title(), f'the browser tab does not name the preview: {page.title()}')
     check(page.evaluate('window.gameReadMark === true'), 'the game did not read the preview mark')
@@ -314,6 +327,102 @@ def preview(player):
     return 'the preview is marked on the page and in the game, and no common window shape has black bars'
 
 
+def first_visit(player):
+    """#1685: on a slow line the words and the size come first, a lesson can be read next, and nothing big is asked for."""
+    page, asked = player.page, big_files(player.page)
+    line = page.context.new_cdp_session(page)
+    line.send('Network.enable')
+    line.send('Network.emulateNetworkConditions', {'offline': False, 'latency': SLOW['latency_ms'],
+              'downloadThroughput': SLOW['kbit_s'] * 125, 'uploadThroughput': SLOW['kbit_s'] * 125})
+    began = time.monotonic()
+    page.goto(player.url, wait_until='commit')
+    page.wait_for_function("document.body && /download of up to \\d+ MB/.test(document.body.innerText)", timeout=60000)
+    words = time.monotonic() - began
+    check(page.evaluate("typeof Engine === 'undefined'"), 'the words waited for the engine script')
+    page.wait_for_selector('#play:visible', timeout=60000)
+    button = time.monotonic() - began
+    began = time.monotonic()
+    page.goto(page.evaluate("document.getElementById('lesson').href"), wait_until='commit')  # a new tab would not be slowed down
+    page.wait_for_selector('#next:visible', timeout=60000)
+    reading = time.monotonic() - began
+    player.wait(1000)
+    check(not asked, f'the game was downloaded before the player agreed: {asked}')
+    sizes = {name: (player.web / name).stat().st_size for name in ('index.wasm', 'index.pck')}
+    game = sum(sizes.values()) * 8 / 1000 / SLOW['kbit_s']
+    player.report['slow_connection'] = {**SLOW, 'words_s': round(words, 1), 'play_button_s': round(button, 1), 'lesson_s': round(reading, 1),
+        'game_files_bytes': sizes, 'game_minutes_calculated': round(game / 60, 1)}
+    check(words < 5 and reading < 10, f'too slow at {SLOW}: words after {words:.1f} s, lesson after {reading:.1f} s')
+    return f'on a slow line the words come after {words:.1f} s and the lesson after {reading:.1f} s, before anything big'
+
+
+# The small screens of cheap phones, in CSS pixels, and one with twice the text. No real phone is behind them.
+SMALL = ((320, 480), (360, 640), (412, 732))
+FITS_JS = """() => { const wide = document.documentElement.scrollWidth - innerWidth;
+  const small = [...document.querySelectorAll('button')].filter(b => b.offsetParent && (b.offsetHeight < 48 || b.offsetWidth < 48));
+  return wide > 0 ? `${wide} pixels too wide` : small.length ? `a small button: ${small[0].textContent}` : ''; }"""
+
+
+def read_lesson(player, page, best):
+    """Every page of the phone lesson by touch, with the `best` answer or the first one; returns the pages read."""
+    read = []
+    while True:
+        read.append(page.inner_text('#step') + page.inner_text('#page'))
+        check(not page.evaluate(FITS_JS), f'{page.viewport_size}: {page.evaluate(FITS_JS)} on {read[-1][:40]}')
+        if page.locator('#page button').count():
+            check(page.is_disabled('#next'), 'a question can be passed without an answer')
+            answers = page.evaluate("JSON.parse(document.getElementById('lesson').textContent).steps.map(s => (s.options || []).findIndex(o => o.best))")
+            page.locator('#page button').nth(answers[len(read) - 1] if best else 0).tap()
+            check(page.is_visible('#why'), 'an answer gets no explanation')
+        if not page.is_visible('#next'): return read
+        page.tap('#next')
+
+
+def phone_lesson(player):
+    """#1682: the whole lesson by touch on small screens, and a page that is still there after the tab was closed."""
+    page, address = player.page, player.url.replace('index.html', 'lesson.html')
+    for width, height in SMALL:
+        page.set_viewport_size({'width': width, 'height': height})
+        page.goto(address)
+        read = read_lesson(player, page, best=True)
+        check('4 of 4' in read[-1], f'the best answers are not counted: {read[-1]}')
+        page.tap('#language')
+        check('Página' in page.inner_text('#step') and not page.evaluate(FITS_JS), 'the Spanish page does not fit')
+        page.tap('#language')
+        page.tap('#again')
+    page.screenshot(path=player.out / 'phone-lesson.png')
+    check('0 of 4' not in page.inner_text('#page') and page.inner_text('#step').startswith('Page 1 '), 'the lesson does not start again')
+    for _ in range(5): page.tap('#next')
+    page.locator('#page button').nth(0).tap()
+    page.screenshot(path=player.out / 'phone-lesson-answer.png')
+    here = page.inner_text('#page')
+    page.close()
+    again = player.page = player.context.new_page()
+    again.goto(address)
+    check(again.inner_text('#page') == here and 'where you stopped' in again.inner_text('#note'), 'a closed lesson does not open at its place')
+    again.evaluate("document.body.style.fontSize = '38px'")
+    check(again.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'the lesson does not fit with text twice as large')
+    return f'the phone lesson is read by touch on {len(SMALL)} small screens and opens again at the same page'
+
+
+def without_connection(player):
+    """#1689: after one visit the lesson, the page and the game open again with the line cut."""
+    page, lesson = player.page, player.url.replace('index.html', 'lesson.html')
+    player.boot()
+    page.goto(lesson)
+    for _ in range(3): page.click('#next')
+    here = page.inner_text('#page')
+    player.wait(3000)  # the copy of the game is written behind the page
+    player.server.gone = True
+    try:
+        page.reload()
+        check(page.inner_text('#page') == here, 'the lesson does not open at its place without a connection')
+        page.goto(player.url)
+        player.started()
+        page.screenshot(path=player.out / 'without-connection.png')
+    finally: player.server.gone = False
+    return 'without a connection the lesson opens at the same page, and the game starts again'
+
+
 PHONE = dict(viewport={'width': 844, 'height': 390}, is_mobile=True, has_touch=True)
 PAGES = (  # name, check of one fresh page, browser options; each check returns what it showed
     ('progress', progress, {}),
@@ -324,6 +433,9 @@ PAGES = (  # name, check of one fresh page, browser options; each check returns 
     ('no-wasm-spanish', functools.partial(unsupported, NO_WASM_JS, 'no tiene WebAssembly'), {'locale': 'es-ES'}),
     ('storage-denied', storage_denied, {}),
     ('phone', phone, PHONE),
+    ('first-visit', first_visit, {}),
+    ('phone-lesson', phone_lesson, dict(PHONE, viewport={'width': 360, 'height': 640})),
+    ('without-connection', without_connection, {'service_workers': 'allow'}),
     ('realistic-floor', realistic_floor, {}),
     ('preview', preview, {}),
 )
@@ -357,11 +469,11 @@ def run(web, evidence):
 
             def player(name, **options):
                 for done in browser.contexts: done.close()  # a finished page keeps running the game and slows the next check
-                page = browser.new_context(**{'viewport': {'width': 1440, 'height': 900}, 'accept_downloads': True, **options}).new_page()
+                page = browser.new_context(**{'viewport': {'width': 1440, 'height': 900}, 'accept_downloads': True, 'service_workers': 'block', **options}).new_page()
                 page.on('console', lambda m: log.append(f'{name} console {m.type}: {m.text}'))
                 page.on('pageerror', lambda e: log.append(f'{name} pageerror: {e}'))
                 made = Player(page, url, evidence)
-                made.server, made.marked = servers[0], marked_url
+                made.server, made.marked, made.web, made.report, made.context = servers[0], marked_url, web, report, page.context
                 return made
 
             main = player('journey')

@@ -15,6 +15,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: $GODOT_SPLAS
 #preview { padding: 8px 12px; border: 2px solid #ffb84d; border-radius: 8px; }
 progress { width: 100%; height: 20px; accent-color: #ffb84d; }
 button { font: inherit; min-height: 44px; padding: 4px 20px; }
+#lesson { color: #ffd58a; display: inline-block; padding: 10px; }
 #detail { font-size: 14px; overflow-wrap: anywhere; }
 #warning { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; padding: 12px 16px; background: #8a2d12; color: #fff; text-align: center; }
 [hidden] { display: none !important; }
@@ -33,10 +34,10 @@ $GODOT_HEAD_INCLUDE
     <p id="detail" hidden></p>
     <progress id="progress" aria-labelledby="words" hidden></progress>
     <button id="play" type="button" hidden></button>
+    <p><a id="lesson" href="lesson.html" target="_blank" rel="noopener" hidden></a></p>
     <noscript>The game needs JavaScript. Turn it on for this site and reload the page.</noscript>
   </main>
 </div>
-<script src="$GODOT_URL"></script>
 <script>
 (function () {
   var config = $GODOT_CONFIG;
@@ -45,7 +46,9 @@ $GODOT_HEAD_INCLUDE
     preview: 'Versión preliminar de desarrollo %s. Es un trabajo sin terminar, no una versión publicada: puede tener fallos. Guarda tu propia copia de cada partida con «Exportar partida portátil».',
     title: 'versión preliminar',
     phone: 'Este juego está pensado para un ordenador con teclado y ratón. En un teléfono o una tableta el texto es pequeño y el control táctil no se ha comprobado. Pon la pantalla en horizontal y usa wifi: la descarga ocupa hasta %s MB.',
+    ask: 'El juego es una descarga de hasta %s MB. Si tu conexión es lenta o cara, empieza cuando tengas wifi. Después, este navegador no vuelve a preguntar hasta que cambie el juego.',
     play: 'Descargar y jugar',
+    lesson: 'Una lección corta para leer ahora, también en un teléfono (menos de 20 KB)',
     loading: 'Cargando el juego: %s',
     starting: 'Iniciando el juego. Puede tardar un minuto.',
     file: 'No se ha cargado un archivo del juego. Comprueba la conexión y recarga la página. Si vuelve a ocurrir, la copia del juego en este servidor está incompleta.',
@@ -58,7 +61,9 @@ $GODOT_HEAD_INCLUDE
     preview: 'Development preview %s. This is unfinished work, not a release, so expect faults. Keep your own copy of each save with Export portable save.',
     title: 'development preview',
     phone: 'This game is made for a computer with a keyboard and mouse. On a phone or tablet the text is small and touch control has not been checked. Turn the screen sideways and use Wi-Fi: the download is up to %s MB.',
+    ask: 'The game is a download of up to %s MB. If your connection is slow or costly, start it when you have Wi-Fi. This browser does not ask again until the game changes.',
     play: 'Download and play',
+    lesson: 'A short lesson to read now, also on a phone (less than 20 KB)',
     loading: 'Loading the game: %s',
     starting: 'Starting the game. This can take a minute.',
     file: 'A game file did not load. Check your connection and reload the page. If it happens again, the copy of the game on this server is incomplete.',
@@ -99,6 +104,11 @@ $GODOT_HEAD_INCLUDE
   }
   window.addEventListener('resize', fit);
   fit();
+
+  // #1685: text before art and sound. The lesson is a page of its own, so it is there long before the game is.
+  if (!window.unmCase) show('lesson', words.lesson); // a learning platform (harness/scorm.py) gives one case and nothing beside it
+  // Registered before the game is downloaded, so that a copy of that download opens the game without a connection later.
+  if (navigator.serviceWorker && !window.unmCase) navigator.serviceWorker.register('offline.js').catch(function () {});
 
   var loading = true;
   function fail(text, error) {
@@ -142,26 +152,38 @@ $GODOT_HEAD_INCLUDE
     else find('progress').value = loaded / total;
   }
   function start() {
+    try { localStorage.setItem(AGREED, size); } catch (error) { /* it asks again next time */ }
     find('play').hidden = true;
     find('progress').hidden = false;
     progress(0, size);
     new Engine(config).startGame({onProgress: progress}).then(function () {
       loading = false;
       find('status').remove();
+      // On a first visit these two came before the service worker did. Asked for again, it keeps them as well.
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) [location.href, script.src].forEach(function (file) { fetch(file).catch(function () {}); });
     }, loadFailed);
   }
 
+  var script, AGREED = 'unm-agreed-size'; // a new version is a new download, and asks again
+  function agreed() { try { return localStorage.getItem(AGREED) === String(size); } catch (error) { return false; } }
   var size = Object.values(config.fileSizes || {}).reduce(function (sum, bytes) { return sum + bytes; }, 0);
-  if (typeof Engine === 'undefined') { fail(words.file, 'index.js'); return; }
   if (typeof WebAssembly !== 'object') { fail(words.wasm); return; }
-  var missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
-  if (missing.some(function (name) { return name.indexOf('WebGL2') === 0; })) { fail(words.webgl); return; }
-  if (missing.length) { fail(words.start, missing.join('; ')); return; }
-  if (window.matchMedia('(pointer: coarse)').matches) {
-    show('words', words.phone.replace('%s', megabytes(size)));
+  var phone = window.matchMedia('(pointer: coarse)').matches, ask = phone || !agreed();
+  if (ask) show('words', words[phone ? 'phone' : 'ask'].replace('%s', megabytes(size)));
+  // The engine's own script is long enough to hold up the words on a slow line, so it comes after them.
+  script = document.createElement('script');
+  script.src = '$GODOT_URL';
+  script.onerror = function () { fail(words.file, 'index.js'); };
+  script.onload = function () {
+    var missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
+    if (missing.some(function (name) { return name.indexOf('WebGL2') === 0; })) { fail(words.webgl); return; }
+    if (missing.length) { fail(words.start, missing.join('; ')); return; }
+    if (!ask) { start(); return; }
     show('play', words.play);
     find('play').onclick = start;
-  } else start();
+    find('play').focus();
+  };
+  document.body.appendChild(script);
 }());
 </script>
 </body>
