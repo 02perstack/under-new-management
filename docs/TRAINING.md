@@ -52,6 +52,7 @@ The lessons below are open in the game so that people can try them and comment. 
 - **Hazard lessons.** Short lessons on management decisions, from machine guards and noise to lone work and damaged racking. Each records at least three sources from universities or professional institutes. Open **Learn → Plant hazard lessons**. For a group there are [facilitator guides, a client report and learning platform packages](CLASSROOM.md#hazard-lessons-with-a-group).
 - **Role days.** One day in one job. Open **Learn → Role days** and choose one of [the jobs](ROLE_DAYS.md). Nobody who does these jobs has checked them yet.
 - **Safety management.** Ten activities on the running floor, including an emergency drill, a hazard walk and rebuilding an event from its records. Open **Menu → Safety and quality desk → Safety management**.
+- **Energy walk.** Find machines that run for nothing, leaking air and lost heat on a quiet floor, each with its price for a year (example values). Open **Lens → Energy walk**, or **Menu → Safety and quality desk → Environment against cost**.
 
 ![A lesson on the eight wastes: a worked example, then a table where the learner sorts and ranks what they saw](media/method-lesson.png)
 

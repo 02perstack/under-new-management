@@ -130,6 +130,7 @@
     "draws_tests.gd",
     "economy_balance_tests.gd",
     "eightd_method_tests.gd",
+    "energy_walk_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
     "escape_keys_tests.gd",
@@ -816,6 +817,10 @@
     },
     "eightd_method_tests.gd": {
       "pattern": "PASS: 8D",
+      "count": 1
+    },
+    "energy_walk_tests.gd": {
+      "pattern": "PASS: energy walk \\d+ checks: ACC-6170\\b",
       "count": 1
     },
     "equipment_audio_tests.gd": {

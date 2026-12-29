@@ -32874,5 +32874,24 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6170",
+ "description": "Energy that nobody uses can be found on a quiet floor and is priced for a year (#1755)",
+ "acceptance": "The page Environment against cost shows the energy of every machine and the share that went into rework. An energy walk on the floor shows machines left on, air leaks and heat that escapes, only while no machine works; on a working floor it finds nothing and says why. Each place names what it costs in a year with the hours and watts behind it, and the page adds up what was found. A machine that was found on stays off afterwards and a service ends a leak; no money moves. The walk works with mouse and keyboard in both languages at three window sizes, and old saves load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/energy_walk.gd",
+  "game/ui/energy_hunt.gd",
+  "game/ui/operations_desk.gd",
+  "game/ui/floor_hud.gd"
+ ],
+ "tests": [
+  "tests/energy_walk_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watts, hours and the price of a kilowatt-hour are example values: a person who measures energy in a factory should check them."
 }
 ]
