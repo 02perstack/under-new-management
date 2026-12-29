@@ -185,6 +185,7 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const LatePayers=preload("res://game/sim/late_payers.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
+const Insurance=preload("res://game/sim/insurance.gd")
 const LosingOrder=preload("res://game/sim/losing_order.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const CHANGEOVER_TIME=3
@@ -1980,6 +1981,7 @@ func next_business_shift() -> String:
 	var closing_wages: float=float(shift_finances().get("labor",0.0))
 	begin_shift_finances()
 	WageTax.next_shift(self,closing_wages)
+	Insurance.next_shift(self)
 	business.demand_level=demand_level()
 	var orders: int=demand_orders(business.demand_level)
 	if business.demand_level=="leaving": log_f("Customers are leaving: %d orders this shift, and each one that is late costs you %s.",[orders,dollars(leaving_credit())])
@@ -4604,6 +4606,7 @@ static func systems() -> Array[Dictionary]:
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
 		{name="financing",valid=func(st): return Financing.valid_state(st),advance=func(sim): if sim.s.has(Financing.KEY): Financing.advance(sim)},
+		{name="insurance",valid=func(st): return Insurance.valid_state(st)},
 		{name="large order",valid=func(st): return LosingOrder.valid_state(st)},
 		{name="wage tax",valid=func(st): return WageTax.valid_state(st)},
 		{name="late payer",valid=func(st): return LatePayers.valid_state(st)},

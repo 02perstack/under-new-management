@@ -32934,5 +32934,25 @@
  ],
  "dependencies": [],
  "next_action": "A player must say whether the large order tempts; the rival is a story told with the owner's own costs."
+},
+{
+ "id": "ACC-6133",
+ "description": "The owner chooses which rare losses to insure and compares ten years with and without cover (#1741)",
+ "acceptance": "Four kinds of cover have a premium, an own share and a limit. No rare loss happens until the owner has decided once, to insure or to carry the risk alone; then losses can come in any shift and reach the ledger, less what the insurer pays. The page marks a loss that would end the firm, names what always stays with it, keeps a list of what happened, and shows ten example years with the same losses with and without cover, as a chart and as text. Premiums are in the six-week calendar and saves without insurance load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/insurance.gd",
+  "game/sim/simulation.gd",
+  "game/sim/cash_calendar.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/insurance_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner decides whether rare losses are on from the start; the figures are invented and nobody who works in insurance has checked them."
 }
 ]

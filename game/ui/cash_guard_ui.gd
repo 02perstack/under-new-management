@@ -5,6 +5,7 @@ const Late=preload("res://game/sim/late_payers.gd")
 const Calendar=preload("res://game/sim/cash_calendar.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
 const Losing=preload("res://game/sim/losing_order.gd")
+const Insurance=preload("res://game/sim/insurance.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 
 var back: Callable
@@ -79,7 +80,7 @@ func late_detail(job: Dictionary, lines: Array) -> void:
 
 # ---------------------------------------------------------------- the next six weeks (#1738)
 
-const PAYMENT_NAMES={"wages":"wages","carrying":"machine and room costs","material":"material","new_material":"material for new orders","tax":"wage tax","interest":"interest","bridge":"repaying the emergency funding","invoice":"invoices","order":"orders on the book","new":"new orders"}
+const PAYMENT_NAMES={"wages":"wages","carrying":"machine and room costs","material":"material","new_material":"material for new orders","tax":"wage tax","insurance":"insurance","interest":"interest","bridge":"repaying the emergency funding","invoice":"invoices","order":"orders on the book","new":"new orders"}
 var agreed_only: bool=false
 var moved: String=""  ## the payment the owner looks at arriving later
 var moved_weeks: int=0
@@ -187,3 +188,50 @@ func followed(order: Dictionary, lines: Array) -> void:
 	var paid: int=jobs.reduce(func(sum,job): return sum+(int(job.price) if job.has("paid_at") else 0),0)
 	lines.append("  "+L.f("%d of %d batches delivered · %s received · the work costs %s",[jobs.filter(func(job): return job.status=="Delivered").size(),jobs.size(),L.money(paid),L.money(int(order.cost))]))
 	if order.has("after"): lines.append("  "+L.f("Orders on time: %d the shift before, %d in the shift with the large order.",[int(order.before),int(order.after)]))
+
+# ---------------------------------------------------------------- insurance (#1741)
+
+const KIND_NAMES={"fire":"Fire","claim":"A claim after an accident","machine":"A wrecked machine","theft":"Theft"}
+var decade: int=0  ## which ten years the comparison shows
+
+func show_cover() -> void:
+	begin("INSURANCE","cover")
+	if not Insurance.available(model()):
+		back_links()
+		finish([L.t("Insurance is for a campaign or sandbox business.")])
+		return
+	var book: Dictionary=Insurance.book(model())
+	var covers: Array=book.get("covers",[])
+	var lines: Array=[L.t("The insurer pays what is above your own share, up to a limit. Your share always stays with you. All figures are invented.")]
+	if book.is_empty(): lines.append(L.t("No rare loss happens until you decide. After your first choice they can come in any shift."))
+	for kind in Insurance.KINDS:
+		var terms: Dictionary=Insurance.KINDS[kind]
+		var covered: bool=kind in covers
+		lines.append(L.f("%s · one loss costs %s · %d%% likely in a year · %s",[L.t(KIND_NAMES[kind]),L.money(terms.loss),terms.percent,L.t("covered") if covered else L.t("not covered")]))
+		lines.append("  "+L.f("Cover: %s a shift · you keep %s · the insurer pays at most %s",[L.money(terms.premium),L.money(terms.loss-Insurance.pays(kind)),L.money(terms.limit)]))
+		lines.append("  "+(L.t("One such loss would END THE FIRM: it is more than your cash and open invoices.") if Insurance.ends_firm(model(),kind,covered) else L.t("The firm would survive one such loss.")))
+		var chosen: String=kind
+		link(L.f("End the cover: %s" if covered else "Insure: %s",[L.t(KIND_NAMES[kind])]),func(): act(Insurance.toggle(model(),chosen),show_cover))
+	if book.is_empty(): link(L.t("Carry every risk alone"),func(): act(Insurance.open(model()),show_cover))
+	if not book.get("log",[]).is_empty(): lines.append(L.t("WHAT HAPPENED"))
+	for row in book.get("log",[]).slice(-6): lines.append("  "+L.f("Shift %d · %s · cost %s · the insurer paid %s",[int(row[0]),L.t(KIND_NAMES[row[1]]),L.money(int(row[2])),L.money(int(row[3]))]))
+	compare_years(covers,lines)
+	back_links()
+	finish(lines)
+
+func compare_years(covers: Array, lines: Array) -> void:
+	var tried: Array=covers if not covers.is_empty() else Insurance.KINDS.keys()
+	var years: Dictionary=Insurance.ten_years(1000+decade,tried)
+	var points: Array=[]
+	var sums: Array=[0,0]
+	for year in Insurance.YEARS:
+		sums[0]+=years.without[year]
+		sums[1]+=years.with[year]
+		points.append({"label":str(year+1),"values":sums.duplicate()})
+	main.session_panels.add_chart(PageChart.cash(L.t("What ten years cost, added up"),[L.t("Without cover"),L.t("With cover")],points))
+	lines.append(L.f("TEN EXAMPLE YEARS with %s: the same losses, with and without cover.",[L.t("your covers") if not covers.is_empty() else L.t("every cover")]))
+	lines.append("  "+L.f("Without cover: %s in all, %s in the worst year. With cover: %s in all, %s in the worst year.",[L.money(sums[0]),L.money(years.without.max()),L.money(sums[1]),L.money(years.with.max())]))
+	lines.append("  "+L.f("%d quiet year(s). %s",[years.quiet,", ".join(years.events.map(func(event): return L.f("year %d: %s",[event[0]+1,L.t(KIND_NAMES[event[1]])]))) if not years.events.is_empty() else L.t("Nothing happened.")]))
+	link(L.t("Show ten other years"),func():
+		decade+=1
+		show_cover())

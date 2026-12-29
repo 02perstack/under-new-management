@@ -2019,6 +2019,8 @@ const MESSAGES={
 	"The crane bay is open. Heavy frames leave through it, one lift at a time.":"",
 	"Crane lift takes %dm.":"n",
 	"%s is still in its trial and does not count yet; %d Assembly machine(s).":"on",
+	# Insurance (#1741)
+	"%s. It costs %s; the insurer pays %s.":"too",
 	# The large order below its true cost (#1735)
 	"%s wants %d large batches at once and offers %s.":"ono",
 	"Taken: %s starts next shift.":"o",

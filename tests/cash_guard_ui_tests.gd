@@ -7,7 +7,7 @@ const Late=preload("res://game/sim/late_payers.gd")
 
 const SIZES=[Vector2i(960,600),Vector2i(1440,900),Vector2i(1920,1080)]
 ## [desk link, page title]
-const PAGES=[["Late customers","LATE CUSTOMERS"],["The next six weeks","THE NEXT SIX WEEKS"],["Price and true cost","PRICE AND TRUE COST"]]
+const PAGES=[["Late customers","LATE CUSTOMERS"],["The next six weeks","THE NEXT SIX WEEKS"],["Price and true cost","PRICE AND TRUE COST"],["Insurance","INSURANCE"]]
 
 func run() -> void:
 	L.install()
@@ -21,6 +21,7 @@ func run() -> void:
 	check(game.model.is_campaign(),"a campaign is open")
 	await calendar(game)
 	await prices(game)
+	await cover(game)
 	await late(game)
 	await every_page(game)
 	game.queue_free()
@@ -102,6 +103,20 @@ func prices(game) -> void:
 	await settle()
 	check(await click_link(game,"Take the order of Grand Union Stores") and page(game).contains("WHO TOOK IT: you"),"or taken by mouse: "+page(game))
 	model.s.business.erase("large_order")
+
+func cover(game) -> void:
+	await desk(game)
+	check(await click_link(game,"Insurance") and page(game).contains("No rare loss happens until you decide."),"nothing happens before a decision: "+page(game))
+	check(page(game).contains("Fire · one loss costs $24,000") and page(game).contains("would END THE FIRM") and page(game).contains("would survive"),"a loss that ends the firm is told from one it survives: "+page(game))
+	check(page(game).contains("TEN EXAMPLE YEARS with every cover") and page(game).contains("quiet year(s)"),"ten years stand side by side")
+	check(await keyboard_link(game,"Insure: Fire") and page(game).contains("TEN EXAMPLE YEARS with your covers") and links(game).has("End the cover: Fire"),"cover is chosen by keyboard: "+page(game))
+	var before: String=page(game)
+	check(await click_link(game,"Show ten other years") and page(game)!=before,"ten other years can be looked at")
+	game.model.Insurance.strike(game.model,"fire")
+	game.finance_surface.guard().show_cover()
+	check(page(game).contains("Fire · cost $24,000 · the insurer paid $20,000"),"what happened is listed: "+page(game))
+	set_cash(game.model,20000)
+	game.model.s.business.erase("insurance")
 
 func late(game) -> void:
 	await desk(game)
