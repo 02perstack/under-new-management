@@ -120,6 +120,19 @@ static func reasoning(ctx: Dictionary) -> String:
 	return "\n".join([L.f("Your reasoning: %d of %d checks. It counts your choices, not what came of them.",[shown,reasons.size()]),
 		L.f("Your result: %d of %d goals.",[known(ctx),ctx.day.goals.size()]),L.t(verdict)]+reasons.map(func(reason): return "• "+L.f("Shown: %s" if reason.met else "Missing: %s",[reason.text])))
 
+## #1593: where a report of this day could be doubted, and what the second source had said all along.
+static func doubt(ctx: Dictionary) -> String:
+	var failed: Dictionary=ctx.day.doubt
+	if failed.is_empty(): return ""
+	var how: String={"late":"One report of this day arrived late: \"%s\" stood still from decision %d on.","empty":"One report of this day stayed empty: \"%s\" showed nothing from decision %d on.","wrong":"One report of this day was wrong: \"%s\" was not to be trusted from decision %d on."}[failed.how]
+	var lines: Array=[L.f(how,[failed.label,int(failed.from)+1])]
+	for at in failed.rows.size():
+		var row: Dictionary=failed.rows[at]
+		if row.shown==row.truth: continue
+		lines.append("• "+L.f("Decision %d: the page said %s, and it was %s.",[at+1,Days.seen(row.shown),Days.seen(row.truth)])+(" "+L.t("You checked it there.") if Days.checks.get(at,{}).get("fact","")==failed.fact else ""))
+	lines.append(L.t("The figure had not changed since, so nobody could have noticed this time.") if lines.size()==1 else L.f("This source had the true figure all day: %s.",[failed.source]))
+	return L.t("When a report could be doubted")+"\n"+"\n".join(lines)
+
 static func explain(ctx: Dictionary) -> void:
 	var game=ctx.game
 	var day: Dictionary=ctx.day
@@ -130,7 +143,7 @@ static func explain(ctx: Dictionary) -> void:
 	if said.is_empty(): lines.append(debrief) # the explanation is the lesson, so it comes before the list of what was picked (T-074)
 	else: lines.append_array([L.t("Your explanation")+"\n"+said,L.t("The game's explanation")+"\n"+debrief])
 	if not ctx.dilemma: lines.append(goal_lines(ctx))
-	lines.append_array([reasoning(ctx),course(ctx)])
+	lines.append_array([reasoning(ctx),doubt(ctx),course(ctx)])
 	# T-037: the figures can reward a lie, so the page asks before anybody closes it.
 	if ctx.dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
 	lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))

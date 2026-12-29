@@ -1,0 +1,29 @@
+{
+ "version": 1,
+ "note": "Which figures of a role day may arrive late, empty or wrong, and the second source that always has the true one (#1593). Nothing about danger, people, permissions or an open safety report is in this list, so none of it can be withheld. The sources are written for the story; nobody who does these jobs has checked them.",
+ "facts": {
+  "on_time": {"how": ["late", "empty", "wrong"], "source": {"en": "The signed delivery notes", "es": "Los albaranes firmados"}},
+  "kept": {"how": ["late", "empty", "wrong"], "source": {"en": "The signed delivery notes", "es": "Los albaranes firmados"}},
+  "quarter_on_time": {"how": ["late", "empty"], "source": {"en": "The signed delivery notes", "es": "Los albaranes firmados"}},
+  "orders_out": {"how": ["late", "empty", "wrong"], "source": {"en": "The drivers' papers", "es": "Los papeles de los conductores"}},
+  "dispatch_count": {"how": ["late", "empty", "wrong"], "source": {"en": "The drivers' papers", "es": "Los papeles de los conductores"}},
+  "cash": {"how": ["late", "empty"], "source": {"en": "The bank's own statement", "es": "El extracto del propio banco"}},
+  "receivables": {"how": ["late", "empty", "wrong"], "source": {"en": "The unpaid invoices, added up one by one", "es": "Las facturas sin cobrar, sumadas una por una"}},
+  "extra_order": {"how": ["late", "empty", "wrong"], "source": {"en": "The customer's written confirmation", "es": "La confirmación escrita del cliente"}},
+  "steps_walked": {"how": ["late", "empty", "wrong"], "source": {"en": "The counter on the trolley's wheel", "es": "El contador de la rueda del carro"}},
+  "sheet_stock": {"how": ["late", "empty", "wrong"], "source": {"en": "Your own count at the shelf", "es": "Tu propio recuento en el estante"}},
+  "spares": {"how": ["late", "empty", "wrong"], "source": {"en": "A look into the spare parts drawer", "es": "Una mirada al cajón de los repuestos"}},
+  "receiving_units": {"how": ["late", "empty", "wrong"], "source": {"en": "Your own count in the receiving area", "es": "Tu propio recuento en la zona de recepción"}},
+  "rack_units": {"how": ["late", "empty"], "source": {"en": "Your own count at the racks", "es": "Tu propio recuento en las estanterías"}},
+  "bench_search": {"how": ["late", "empty", "wrong"], "source": {"en": "Ten minutes at the bench with a watch", "es": "Diez minutos junto al banco con un reloj"}},
+  "event_minutes": {"how": ["late", "empty", "wrong"], "source": {"en": "The sign-in sheet of the event", "es": "La hoja de asistencia del evento"}},
+  "deliveries": {"how": ["late", "empty"], "source": {"en": "The suppliers' delivery notes", "es": "Los albaranes de los proveedores"}},
+  "assembly_wear": {"how": ["late", "empty", "wrong"], "source": {"en": "The counter on the machine itself", "es": "El contador de la propia máquina"}},
+  "new_machine": {"how": ["late", "empty", "wrong"], "source": {"en": "The counter on the machine itself", "es": "El contador de la propia máquina"}},
+  "readings": {"how": ["late", "empty"], "source": {"en": "The counters on the three machines", "es": "Los contadores de las tres máquinas"}},
+  "orders_waiting": {"how": ["late", "empty", "wrong"], "source": {"en": "The order cards on the hold shelf", "es": "Las fichas de pedido en el estante de retenidos"}},
+  "environment_energy": {"how": ["late", "empty", "wrong"], "source": {"en": "The electricity meter by the door", "es": "El contador de la luz junto a la puerta"}},
+  "assembly_people": {"how": ["late", "empty"], "source": {"en": "The signed training sheets", "es": "Las hojas de formación firmadas"}},
+  "product_revision": {"how": ["late", "empty"], "source": {"en": "The number on the drawing itself", "es": "El número del propio plano"}}
+ }
+}

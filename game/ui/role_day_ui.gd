@@ -158,19 +158,46 @@ static func show_people(game, jobs: Dictionary, names: Array) -> void:
 	game.session_panels.briefing.add_child(row)
 	game.session_panels.briefing.show()
 
+static var checks: Dictionary={} # decision -> the line a second source gave there (#1593); one for each decision of the visit
+
+## One figure at each decision can be compared with a second source. Every figure that may ever fail has the button, so the
+## button does not say which one does.
+static func offer_check(parent: Control, game, day: Dictionary, at: int) -> Control:
+	var box:=VBoxContainer.new()
+	box.name="SecondSource"
+	parent.add_child(box)
+	var said:=func(line: String): game.session_panels.note(box,line).name="Finding"
+	if checks.has(at): said.call(checks[at].line)
+	else:
+		game.session_panels.note(box,L.t("There is time to check one figure at another source before you decide."))
+		for row in day.sources:
+			var ask:=Button.new()
+			ask.text=L.f("Check: %s",[row.label])
+			ask.custom_minimum_size.y=UiTheme.TARGET
+			ask.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			box.add_child(ask)
+			ask.pressed.connect(func():
+				checks[at]={"fact":row.id,"line":L.f("%s says: %s",[row.source,seen(str(row.value))])}
+				for child in box.get_children(): child.queue_free()
+				said.call(checks[at].line)
+				parent.get_node("Fold").grab_focus()) # the button that had the focus is gone
+	return box
+
 static var unfolded: bool=false # once opened, the figures stay open from decision to decision
 
 ## What a player may look up while deciding stands folded under the choices, so that the page is the story (T-070).
-static func fold(parent: Control, game, body: String, title: String) -> void:
+static func fold(parent: Control, game, body: String, title: String, more: Control=null) -> void:
 	var toggle:=Button.new()
 	toggle.name="Fold"
 	toggle.toggle_mode=true
 	toggle.custom_minimum_size.y=UiTheme.TARGET
 	parent.add_child(toggle)
 	var note: Label=game.session_panels.note(parent,body)
+	if more!=null: parent.move_child(more,-1)
 	var set_open=func(open: bool):
 		unfolded=open
 		note.visible=open
+		if more!=null: more.visible=open
 		toggle.text=("- " if open else "+ ")+title
 	toggle.toggled.connect(set_open)
 	toggle.set_pressed_no_signal(unfolded)
@@ -217,6 +244,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	game.session_panels.other_floor=true
 	game.session_panels.directory=true # the story first and as wide as the page, the choices under it
 	var told=func(title: String, entries: Array) -> String: return "" if entries.is_empty() else L.t(title)+"\n"+bullets(entries.map(func(line): return L.dynamic(str(line),true)))
+	if picks.is_empty(): checks={}
 	var lines: Array=[]
 	var before: int=0 if day.marks.is_empty() else int(day.marks[-1])
 	var latest: String=told.call("What happened",day.log.slice(before))
@@ -244,7 +272,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	game.inspector_history.guard("" if picks.is_empty() else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)
-	if not page.call(below).is_empty(): fold(under,game,page.call(below),L.t("Figures and what happened earlier" if dilemma else "Goals, figures and what happened earlier"))
+	if not page.call(below).is_empty(): fold(under,game,page.call(below),L.t("Figures and what happened earlier" if dilemma else "Goals, figures and what happened earlier"),null if day.sources.is_empty() else offer_check(under,game,day,picks.size()))
 	if not dilemma: game.session_panels.note(under,foot(id))
 	under.show()
 	game.report_text.set_meta("story",true) # read before choosing, so a small window never folds it away

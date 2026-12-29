@@ -32874,5 +32874,25 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
-}
+},
+ {
+  "id": "ACC-6110",
+  "description": "A manager can act when a report is missing (#1593)",
+  "acceptance": "From one decision on, one figure of a role day is late, empty or wrong, and the page does not say so. Training/roles/report-sources.json lists the figures that may fail, none of them about danger, people or permissions, each with a second source that always has the true one. One figure can be checked at each decision, by mouse or keyboard. The explanation lists each decision at which the page and the truth differed. No decision or rule of a day depends on it, so no day was measured again.",
+  "release": "v1",
+  "owner": "Simulation",
+  "status": "implemented",
+  "sources": [
+   "game/sim/role_day.gd",
+   "game/ui/role_day_ui.gd",
+   "game/ui/role_day_end.gd",
+   "Training/roles/report-sources.json",
+   "docs/ROLE_DAYS.md"
+  ],
+  "tests": [
+   "tests/doubtful_report_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "People who do these jobs must say whether the second sources are real ones; the days stay drafts until then."
+ }
 ]

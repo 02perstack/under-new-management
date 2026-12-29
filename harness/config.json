@@ -127,6 +127,7 @@
     "dmaic_method_tests.gd",
     "dock_truck_art_tests.gd",
     "document_exchange_tests.gd",
+    "doubtful_report_tests.gd",
     "draws_tests.gd",
     "economy_balance_tests.gd",
     "eightd_method_tests.gd",
@@ -796,6 +797,10 @@
     },
     "dmaic_method_tests.gd": {
       "pattern": "PASS: DMAIC",
+      "count": 1
+    },
+    "doubtful_report_tests.gd": {
+      "pattern": "PASS: doubtful report \\d+ checks: ACC-6110",
       "count": 1
     },
     "dock_truck_art_tests.gd": {
