@@ -32967,5 +32967,60 @@
   ],
   "dependencies": [],
   "next_action": "Watch players: at which shift do they name the change?"
+ },
+ {
+  "id": "ACC-6111",
+  "description": "A manager can choose between two experts who disagree (#1596)",
+  "acceptance": "In the dilemma \"Two sound readings\" two people explain the same five faulty frames, and every known fact fits both. One of three trials changes a single thing and decides between them. The youngest is right, and the debrief says that this is no rule. Stopping the machine, buying metal, breakdowns and openness come from the game rules.",
+  "release": "v1",
+  "owner": "Training design",
+  "status": "implemented",
+  "sources": [
+   "Training/cases/dilemmas.json",
+   "game/sim/role_day.gd"
+  ],
+  "tests": [
+   "tests/uncertain_case_tests.gd",
+   "tests/dilemma_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "A person who runs a workshop must review the case; it stays a draft until then."
+ },
+ {
+  "id": "ACC-6115",
+  "description": "A manager can refuse the comfortable number (#1608)",
+  "acceptance": "In the dilemma \"The comfortable number\" a report says 96% on time because late orders get a new date the evening before, and nothing on the page looks strange. Each of the four signatures has a human reason. Both answers are followed for four weeks, each played as its Monday; honesty costs money, a contract and trust, and the page says so. Marked as a draft that no accountant or auditor has checked.",
+  "release": "v1",
+  "owner": "Training design",
+  "status": "implemented",
+  "sources": [
+   "Training/cases/dilemmas.json",
+   "game/sim/role_day.gd"
+  ],
+  "tests": [
+   "tests/uncertain_case_tests.gd",
+   "tests/dilemma_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "An accountant or auditor must review the case before anybody teaches with it (#1608 stays open)."
+ },
+ {
+  "id": "ACC-6117",
+  "description": "A quick fix can be followed until its harm returns (#1612)",
+  "acceptance": "The dilemma \"The quick fix comes back\" has three quick fixes, each with a cost one or two days later. The line that tells the later failure names the first cause with its day. The result draws each closed loop as a ring of four boxes and says how an avoided one was cut.",
+  "release": "v1",
+  "owner": "Training design",
+  "status": "implemented",
+  "sources": [
+   "Training/cases/dilemmas.json",
+   "game/sim/role_day.gd",
+   "game/ui/role_day_end.gd"
+  ],
+  "tests": [
+   "tests/uncertain_case_tests.gd",
+   "tests/dilemma_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "A person who leads a shift must review the case; it stays a draft until then."
  }
 ]

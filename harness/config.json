@@ -468,6 +468,7 @@
     "turnaround_plan_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
+    "uncertain_case_tests.gd",
     "utility_interruption_tests.gd",
     "ux_faults_tests.gd",
     "value_stream_tests.gd",
@@ -2041,6 +2042,10 @@
     },
     "ui_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "uncertain_case_tests.gd": {
+      "pattern": "PASS: uncertain case \\d+ checks: ACC-6111 ACC-6115 ACC-6117",
       "count": 1
     },
     "utility_interruption_tests.gd": {

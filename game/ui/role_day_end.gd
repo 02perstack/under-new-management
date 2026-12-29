@@ -133,6 +133,29 @@ static func doubt(ctx: Dictionary) -> String:
 	lines.append(L.t("The figure had not changed since, so nobody could have noticed this time.") if lines.size()==1 else L.f("This source had the true figure all day: %s.",[failed.source]))
 	return L.t("When a report could be doubted")+"\n"+"\n".join(lines)
 
+## #1612: a quick fix that came back, drawn as a ring of four boxes. The arrows are text, so the ring is read aloud in order as well.
+static func draw_loop(game, loop: Dictionary) -> void:
+	var panels=game.session_panels
+	panels.note(panels.briefing,L.t("The loop")+": "+loop.title)
+	if not loop.closed:
+		panels.note(panels.briefing,loop.cut)
+		return
+	var ring:=GridContainer.new()
+	ring.name="Loop"
+	ring.columns=3
+	ring.tooltip_text=" → ".join(loop.steps+[loop.steps[0]])
+	panels.briefing.add_child(ring)
+	for part in ["1. "+loop.steps[0],"→","2. "+loop.steps[1],"↑","","↓","4. "+loop.steps[3],"←","3. "+loop.steps[2]]:
+		if part.length()>1:
+			panels.cell(ring,part,"d9ede6","143831")
+			continue
+		var arrow:=Label.new()
+		arrow.text=part
+		arrow.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		arrow.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		ring.add_child(arrow)
+	panels.briefing.show()
+
 static func explain(ctx: Dictionary) -> void:
 	var game=ctx.game
 	var day: Dictionary=ctx.day
@@ -148,6 +171,7 @@ static func explain(ctx: Dictionary) -> void:
 	if ctx.dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
 	lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))
 	begin(ctx,lines)
+	for loop in day.loops: draw_loop(game,loop)
 	if not waiting.is_empty(): ask_expectation(ctx)
 	var count: int=RoleDay.versions(ctx.role) if ctx.job.is_empty() and not ctx.dilemma else 0
 	if count>0:

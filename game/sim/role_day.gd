@@ -314,6 +314,7 @@ static func measures() -> Dictionary:
 		"kept_share":func(m): return _kept(m)*100/maxi(1,_kept(m)+_missed(m)),
 		"board_target":func(m): return int(Board.target(m,0).get("on_time_percent",0)),
 		"target_met":func(m): return int(_kept(m)*100>=int(Board.target(m,0).get("on_time_percent",101))*(_kept(m)+_missed(m))),
+		"voice_0":func(m): return _crew_score(m,0,"voice"),
 		"voice_1":func(m): return _crew_score(m,1,"voice"),
 		"voice_lowest":func(m): return range(m.s.workers.size()).map(func(i): return _crew_score(m,i,"voice")).min(),
 		"none_broken":func(m): return int(not m.s.stations.any(func(st): return st.get("broken",false))),
@@ -340,6 +341,9 @@ static func measures() -> Dictionary:
 		"assembly_wear":func(m): return int(m.s.stations[1].get("wear",0)),
 		"assembly_failed":func(m): return int(m.s.get("event_history",[]).any(func(e): return str(e.text).begins_with("Assembly failed after"))),
 		"first_look":func(m): return _noted(m,"first look"),
+		"fix_reset":func(m): return _noted(m,"reset"),
+		"fix_borrow":func(m): return _noted(m,"borrow"),
+		"fix_stay":func(m): return _noted(m,"stay"),
 		"layout_evidence":func(m): return int(_noted(m,"first look")==2 or _noted(m,"layout tried")==1),
 		"report_fair":func(m): return _noted(m,"report"),
 		"order_minutes":func(m): return int(m.s.jobs[0].get("inspected_at",m.s.minute))-int(m.s.jobs[0].started),
@@ -1471,7 +1475,10 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	var waiting: Array=role.play_goals.filter(func(g): return g.has("later")).map(func(g): return g.fact)
 	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
 	var doubt: Dictionary={} if fault.is_empty() else fault.merged({"rows":reports,"source":text(_file(REPORTS).facts[fault.fact].source,spanish),"label":text(role.play.get("view",role).get("labels",role.labels).get(fault.fact,fault.fact),spanish)})
-	return {"done":true,"doubt":doubt,"counts":counts,"debrief_now":say(role.play_debrief,role.get("play_also",[]).filter(func(line): return line.fact not in waiting),counts,spanish),
+	# #1612: the ways a quick fix came back. One that was not taken tells how it was avoided.
+	var loops: Array=role.play.get("loops",[]).map(func(l): return {"title":text(l.title,spanish),"closed":l["if"].all(func(line): return _in_range(line,int(counts.get(line.fact,0)))),
+		"steps":l.steps.map(func(step): return text(step,spanish)),"cut":text(l.cut,spanish)})
+	return {"done":true,"doubt":doubt,"loops":loops,"counts":counts,"debrief_now":say(role.play_debrief,role.get("play_also",[]).filter(func(line): return line.fact not in waiting),counts,spanish),
 		"later":say("",role.get("play_also",[]).filter(func(line): return line.fact in waiting),counts,spanish).strip_edges(),
 		"reasons":role.get("play_reasons",[]).map(func(r): return {"text":text(r.text,spanish),"met":sound(r,picks)}),"log":log,"marks":marks,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least),"later":text(g.get("later",""),spanish)}),

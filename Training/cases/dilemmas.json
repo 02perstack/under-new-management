@@ -3624,6 +3624,2460 @@
      }
     }
    ]
+  },
+  "two-sound-readings": {
+   "issue": 1596,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Two sound readings",
+    "es": "Dos lecturas razonables"
+   },
+   "question": {
+    "en": "Two people you trust read the same facts in opposite ways. What would have to happen for one of them to be wrong?",
+    "es": "Dos personas en quienes confías leen los mismos datos de forma opuesta. ¿Qué tendría que pasar para que una de las dos estuviera equivocada?"
+   },
+   "play": {
+    "length": 439,
+    "overnight": true,
+    "measures": [
+     "sent",
+     "kept",
+     "bank",
+     "evidence",
+     "voice_2",
+     "voice_3",
+     "assembly_failed",
+     "sheet_bought"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 1,
+     "wear": {
+      "1": 95
+     },
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 900
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Frames that do not fit",
+      "owner": "Workshop manager"
+     },
+     {
+      "at": 60,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 370,
+      "after": {
+       "en": "The Assembly machine breaks down. Behind the cover the clamp is worn down to the pin: when it is warm, it lets every frame slip a little. It had nothing to do with the metal.",
+       "es": "La máquina de montaje se avería. Detrás de la tapa, la mordaza está gastada hasta el pasador: cuando se calienta, deja que cada marco se mueva un poco. No tenía nada que ver con la chapa."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "truth",
+       "why": {
+        "en": "Which of the two is right. Neither of them can see it yet.",
+        "es": "Cuál de los dos tiene razón. Todavía no lo puede ver ninguno."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 30,
+     "prompt": {
+      "en": "Half past eight. You run the workshop. Five of the last sixteen frames do not fit: the holes are a millimetre off. Ren and Sam have the same list in front of them. All five were made from the new supplier's metal. All five were made after the Assembly machine had run for an hour. Ren has inspected here for eighteen years: \"It is the metal. It is harder and springs back.\" Sam started in spring: \"It is the machine. It drifts when it is warm.\"",
+      "es": "Las ocho y media. Tú diriges el taller. Cinco de los últimos dieciséis marcos no encajan: los agujeros están desviados un milímetro. Ren y Sam tienen la misma lista delante. Los cinco se hicieron con la chapa del proveedor nuevo. Los cinco se hicieron cuando la máquina de montaje llevaba una hora en marcha. Ren lleva dieciocho años inspeccionando aquí: «Es la chapa. Es más dura y recupera la forma». Sam empezó en primavera: «Es la máquina. Se desajusta al calentarse»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask each of them: what would you have to see to change your mind?",
+        "es": "Preguntar a cada uno: ¿qué tendrías que ver para cambiar de opinión?"
+       },
+       "after": {
+        "en": "Ren thinks for a while. \"A bad frame from the old metal.\" Sam is quicker: \"Good frames from a warm machine.\" The two look at each other. Nobody has made either of them yet.",
+        "es": "Ren se lo piensa un rato. «Un marco malo hecho con la chapa vieja». Sam tarda menos: «Marcos buenos con la máquina caliente». Los dos se miran. Nadie ha hecho todavía ni lo uno ni lo otro."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "needs",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "away",
+         "worker": 2,
+         "start": 31,
+         "end": 41
+        },
+        {
+         "do": "away",
+         "worker": 3,
+         "start": 31,
+         "end": 41
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Go with Ren for now: eighteen years count for something",
+        "es": "Darle la razón a Ren por ahora: dieciocho años pesan"
+       },
+       "after": {
+        "en": "Ren nods and goes back to the inspection table. Sam folds the list twice and puts it in a pocket.",
+        "es": "Ren asiente y vuelve a la mesa de inspección. Sam dobla la lista dos veces y se la guarda en el bolsillo."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Send them out to agree, and to come back with one answer",
+        "es": "Mandarlos a ponerse de acuerdo y que vuelvan con una sola respuesta"
+       },
+       "after": {
+        "en": "Ten minutes later they are back. \"It is the metal,\" says Ren. Sam looks at the floor. When you ask whether they both see it that way, Sam says: \"I suppose so.\"",
+        "es": "Diez minutos después están de vuelta. «Es la chapa», dice Ren. Sam mira al suelo. Cuando preguntas si los dos lo ven así, Sam contesta: «Supongo»."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "away",
+         "worker": 2,
+         "start": 31,
+         "end": 41
+        },
+        {
+         "do": "away",
+         "worker": 3,
+         "start": 31,
+         "end": 41
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 75,
+     "prompt": {
+      "en": "A quarter past nine. The sixth frame does not fit either. You can spare twenty minutes at Assembly for one trial, not for two. There are still a few sheets of the old metal. The machine is warm.",
+      "es": "Las nueve y cuarto. El sexto marco tampoco encaja. Puedes ceder veinte minutos en montaje para una prueba, no para dos. Todavía quedan unas chapas de las viejas. La máquina está caliente."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Make four frames from the old metal on the warm machine",
+        "es": "Hacer cuatro marcos con la chapa vieja en la máquina caliente"
+       },
+       "after": {
+        "en": "Before they start, both write down what they expect. Ren: all four fit. Sam: some do not.",
+        "es": "Antes de empezar, los dos escriben lo que esperan. Ren: encajan los cuatro. Sam: alguno no encajará."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "evidence",
+         "value": 1
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 20
+        },
+        {
+         "do": "note",
+         "key": "found",
+         "value": 1,
+         "in": 25,
+         "after": {
+          "en": "Three of the four frames from the old metal do not fit either. Ren measures them twice, and puts the gauge down.",
+          "es": "Tres de los cuatro marcos de chapa vieja tampoco encajan. Ren los mide dos veces y deja el calibre en la mesa."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Make ten more frames from the new metal, to be sure",
+        "es": "Hacer diez marcos más con la chapa nueva, para estar seguros"
+       },
+       "after": {
+        "en": "More frames give more figures. Both watch the machine and nod.",
+        "es": "Con más marcos hay más cifras. Los dos miran la máquina y asienten."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "evidence",
+         "value": 2
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 20
+        },
+        {
+         "do": "note",
+         "key": "found",
+         "value": 2,
+         "in": 25,
+         "after": {
+          "en": "Four of the ten do not fit. \"As I said,\" says Ren. \"As I said,\" says Sam. New metal on a warm machine is what both of them had expected.",
+          "es": "Cuatro de los diez no encajan. «Lo que yo decía», dice Ren. «Lo que yo decía», dice Sam. Chapa nueva en una máquina caliente: es lo que esperaban los dos."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "No trial: ask the crew who is right, and save the twenty minutes",
+        "es": "Sin prueba: preguntar al equipo quién tiene razón y ahorrar los veinte minutos"
+       },
+       "after": {
+        "en": "Jules and Mara side with Ren. They have known him longer. Assembly keeps working.",
+        "es": "Jules y Mara le dan la razón a Ren. Lo conocen desde hace más tiempo. Montaje sigue trabajando."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "evidence",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 112,
+     "prompt": {
+      "en": "Eight minutes to ten. The next frames are waiting. You have to do something with what you know now.",
+      "es": "Las diez menos ocho. Los siguientes marcos están esperando. Tienes que hacer algo con lo que sabes ahora."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Follow Sam: stop the machine and have it opened",
+        "es": "Seguir a Sam: parar la máquina y abrirla"
+       },
+       "after": {
+        "en": "The fitter takes the cover off. Orders wait at Assembly meanwhile.",
+        "es": "El mecánico quita la tapa. Mientras tanto, los pedidos esperan en montaje."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "signed",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "service_idle",
+         "role": "gm",
+         "station": 1,
+         "free": true,
+         "wait": 50,
+         "after": {
+          "en": "The Assembly machine has a new clamp. Frames from either metal fit now.",
+          "es": "La máquina de montaje tiene una mordaza nueva. Ahora encajan los marcos de las dos chapas."
+         },
+         "told": true,
+         "in": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Follow Ren: put the new metal aside and buy from the old supplier, by express",
+        "es": "Seguir a Ren: apartar la chapa nueva y comprar al proveedor de siempre, por exprés"
+       },
+       "after": {
+        "en": "The new metal goes to the wall with a note on it. The express van costs more, and the old metal comes in an hour.",
+        "es": "La chapa nueva va a la pared con una nota. El envío exprés cuesta más, y la chapa de siempre llega en una hora."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "signed",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "supplier_order",
+         "material": 0,
+         "supplier": 1
+        },
+        {
+         "do": "note",
+         "key": "gap",
+         "value": 1,
+         "in": 75,
+         "after": {
+          "en": "The first frames from the old supplier's metal are ready. Two of them do not fit.",
+          "es": "Ya están los primeros marcos con la chapa del proveedor de siempre. Dos no encajan."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Do both, so that nobody has lost",
+        "es": "Hacer las dos cosas, para que nadie salga perdiendo"
+       },
+       "after": {
+        "en": "The machine is opened, and the express van is on its way. When the frames fit in the afternoon, you will not know why.",
+        "es": "Se abre la máquina y el envío exprés está en camino. Cuando los marcos encajen por la tarde, no sabrás por qué."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "signed",
+         "value": 3
+        },
+        {
+         "do": "supplier_order",
+         "material": 0,
+         "supplier": 1
+        },
+        {
+         "do": "service_idle",
+         "role": "gm",
+         "station": 1,
+         "free": true,
+         "wait": 50,
+         "after": {
+          "en": "The Assembly machine has a new clamp. Frames from either metal fit now.",
+          "es": "La máquina de montaje tiene una mordaza nueva. Ahora encajan los marcos de las dos chapas."
+         },
+         "told": true,
+         "in": 1
+        }
+       ]
+      }
+     ],
+     "also": [
+      {
+       "fact": "evidence",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "Three frames from the old metal did not fit. Only one of the two readings had allowed for that.",
+       "es": "Tres marcos de chapa vieja no encajaron. Solo una de las dos lecturas contaba con eso."
+      },
+      {
+       "fact": "evidence",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "You have ten frames more, and both still say the same.",
+       "es": "Tienes diez marcos más, y los dos siguen diciendo lo mismo."
+      },
+      {
+       "fact": "evidence",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "You know whom the crew believes. You do not know more about the frames.",
+       "es": "Sabes a quién cree el equipo. Sobre los marcos no sabes nada más."
+      }
+     ]
+    },
+    {
+     "at": 205,
+     "prompt": {
+      "en": "Almost half past eleven. Ren stands at the window with a frame in his hand. The crew are cleaning up and can hear every word.",
+      "es": "Casi las once y media. Ren está junto a la ventana con un marco en la mano. El equipo está recogiendo y lo oye todo."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Talk to Ren alone first, then have the two of them write the check down together",
+        "es": "Hablar primero a solas con Ren y luego pedirles que escriban juntos la comprobación"
+       },
+       "after": {
+        "en": "\"I was so sure,\" says Ren. Then he sits down beside Sam. The sheet says: change one thing only, and write down beforehand what you expect.",
+        "es": "«Estaba tan seguro», dice Ren. Después se sienta al lado de Sam. La hoja dice: cambia una sola cosa y escribe antes lo que esperas."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Praise Sam in front of everybody: this is how to look at a fault",
+        "es": "Felicitar a Sam delante de todos: así se mira un fallo"
+       },
+       "after": {
+        "en": "Sam turns red and is pleased. Ren puts the frame back on the pile and gets his coat.",
+        "es": "Sam se pone como un tomate y está contento. Ren deja el marco en el montón y va por el abrigo."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_firm",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say nothing about who was right: what counts is that the frames get made",
+        "es": "No decir nada sobre quién tenía razón: lo que cuenta es que salgan los marcos"
+       },
+       "after": {
+        "en": "Nobody asks. Sam waits a moment longer than the others before going home.",
+        "es": "Nadie pregunta. Sam espera un momento más que los demás antes de irse a casa."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the end of the next day. The workshop has delivered {sent} orders in two days, {kept} of them on time. There is ${bank} in the bank. Readiness to speak up: Ren {voice_2}, Sam {voice_3}. Both began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Es el final del día siguiente. El taller ha entregado {sent} pedidos en dos días, {kept} de ellos a tiempo. En el banco hay {bank} $. Disposición a hablar: Ren {voice_2}, Sam {voice_3}. Las dos empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "Ren's reading was a good one. Metal that springs back does put holes in the wrong place, and every bad frame was made from it. It explained everything on the list, and so did Sam's.",
+     "es": "La lectura de Ren era buena. La chapa que recupera la forma sí desplaza los agujeros, y todos los marcos malos se habían hecho con ella. Explicaba toda la lista, y la de Sam también."
+    },
+    {
+     "fact": "evidence",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Your trial could tell them apart, because the two expected different things from it.",
+     "es": "Tu prueba podía distinguirlas, porque cada uno esperaba de ella algo distinto."
+    },
+    {
+     "fact": "evidence",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Your trial could not tell them apart: both expected the same from it. Ten frames more of the same prove nothing.",
+     "es": "Tu prueba no podía distinguirlas: los dos esperaban lo mismo de ella. Diez marcos más de lo mismo no prueban nada."
+    },
+    {
+     "fact": "evidence",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "A show of hands told you whom people trust. Old metal on the warm machine would have told you who was right.",
+     "es": "La votación te dijo en quién confía la gente. La chapa vieja en la máquina caliente te habría dicho quién tenía razón."
+    },
+    {
+     "fact": "assembly_failed",
+     "at_least": 1,
+     "en": "The machine was not opened until it broke down.",
+     "es": "Nadie abrió la máquina hasta que se averió."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "Here the youngest was right. In another workshop it would have been the metal. Neither age nor years decided it.",
+     "es": "Aquí tenía razón la persona más joven. En otro taller habría sido la chapa. No lo decidieron ni la edad ni los años."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. What did you know when you decided, and who had paid for it? And if Sam is wrong next time, will Sam still tell you?",
+     "es": "\n\nAquí no hay puntos. ¿Qué sabías cuando decidiste y quién lo había pagado? Y si la próxima vez Sam se equivoca, ¿te lo seguirá diciendo?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Ask what would change their mind",
+      "es": "Preguntar qué les haría cambiar de opinión"
+     },
+     "gain": {
+      "en": "Each names the trial that could prove them wrong.",
+      "es": "Cada uno nombra la prueba que podría quitarle la razón."
+     },
+     "cost": {
+      "en": "Two people stand still for ten minutes.",
+      "es": "Dos personas paran diez minutos."
+     }
+    },
+    {
+     "choice": {
+      "en": "Change one thing only",
+      "es": "Cambiar una sola cosa"
+     },
+     "gain": {
+      "en": "One result fits one reading and not the other.",
+      "es": "Un resultado encaja con una lectura y no con la otra."
+     },
+     "cost": {
+      "en": "It costs time at the machine that everybody waits for.",
+      "es": "Cuesta tiempo en la máquina que todos esperan."
+     }
+    },
+    {
+     "choice": {
+      "en": "Follow the experienced one",
+      "es": "Seguir a quien tiene experiencia"
+     },
+     "gain": {
+      "en": "It is usually right, and nobody objects.",
+      "es": "Suele acertar, y nadie protesta."
+     },
+     "cost": {
+      "en": "When it is wrong, the one who saw it has stopped talking.",
+      "es": "Cuando falla, quien lo vio ya ha dejado de hablar."
+     }
+    },
+    {
+     "choice": {
+      "en": "Do both",
+      "es": "Hacer las dos cosas"
+     },
+     "gain": {
+      "en": "The frames fit, whoever was right.",
+      "es": "Los marcos encajan, tenga razón quien la tenga."
+     },
+     "cost": {
+      "en": "You pay twice, and next time you know no more than today.",
+      "es": "Pagas dos veces, y la próxima vez no sabes más que hoy."
+     }
+    }
+   ]
+  },
+  "the-comfortable-number": {
+   "issue": 1608,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "The comfortable number",
+    "es": "La cifra cómoda"
+   },
+   "question": {
+    "en": "Four people sign a figure that everybody likes. Each has a reason you can understand. What do you do when you are the last to sign?",
+    "es": "Cuatro personas firman una cifra que gusta a todo el mundo. Cada una tiene un motivo que se entiende. ¿Qué haces si te toca firmar al final?"
+   },
+   "play": {
+    "length": 879,
+    "overnight": true,
+    "measures": [
+     "kept",
+     "kept_share",
+     "sent",
+     "bank",
+     "signed",
+     "voice_0",
+     "voice_2",
+     "voice_3"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 2500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "On-time figure",
+      "owner": "Plant manager"
+     },
+     {
+      "at": 210,
+      "do": "pay",
+      "amount": 1800,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "after": {
+       "en": "Friday. Ms. Ortega holds back the bonus for punctual delivery: $1,800. \"The contract says so. And now I have to open a review.\" The hotel's second building goes to somebody else.",
+       "es": "Viernes. La señora Ortega retiene la prima por puntualidad: 1800 $. «Lo dice el contrato. Y ahora tengo que abrir una revisión». El segundo edificio del hotel se lo lleva otra empresa."
+      }
+     },
+     {
+      "at": 175,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 285,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 176,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 286,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 395,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 395,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       },
+       {
+        "fact": "found",
+        "at_least": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 505,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       },
+       {
+        "fact": "found",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 396,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 396,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       },
+       {
+        "fact": "found",
+        "at_least": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 615,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 615,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       },
+       {
+        "fact": "found",
+        "at_least": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 725,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       },
+       {
+        "fact": "found",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 616,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 616,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       },
+       {
+        "fact": "found",
+        "at_least": 1
+       }
+      ],
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 222,
+      "do": "note",
+      "key": "early",
+      "value": 1,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "after": {
+       "en": "Second week. Her review lasted two hours. It found one thing: her order list reaches you on Friday, a day too late for the metal. From now on it comes on Thursday.",
+       "es": "Segunda semana. Su revisión duró dos horas. Encontró una cosa: su lista de pedidos te llega el viernes, un día tarde para la chapa. A partir de ahora llega el jueves."
+      }
+     },
+     {
+      "at": 445,
+      "do": "note",
+      "key": "later",
+      "value": 1,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       },
+       {
+        "fact": "found",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "after": {
+       "en": "Third week. The page says 96. At Cutting there is no metal again until late in the morning. Nobody writes to Ms. Ortega about her list, because on paper there is no problem.",
+       "es": "Tercera semana. La página dice 96. En corte vuelve a faltar chapa hasta media mañana. Nadie escribe a la señora Ortega por su lista, porque sobre el papel no hay ningún problema."
+      }
+     },
+     {
+      "at": 445,
+      "do": "note",
+      "key": "later",
+      "value": 1,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       },
+       {
+        "fact": "found",
+        "at_least": 1
+       }
+      ],
+      "after": {
+       "en": "Third week. The order list came on Thursday, and the metal is here on time.",
+       "es": "Tercera semana. La lista de pedidos llegó el jueves y la chapa está a tiempo."
+      }
+     },
+     {
+      "at": 662,
+      "do": "pay",
+      "amount": 4200,
+      "if": [
+       {
+        "fact": "signed",
+        "at_least": 2
+       },
+       {
+        "fact": "found",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "after": {
+       "en": "Fourth week. Ms. Ortega's store has counted every pallet that came in and has written down the day. Her figure is 71. She takes back the bonus of three quarters: $4,200.",
+       "es": "Cuarta semana. El almacén de la señora Ortega ha contado cada palé que entró y ha apuntado el día. Su cifra es 71. Reclama la prima de tres trimestres: 4200 $."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "first",
+       "why": {
+        "en": "How many orders kept their first date. The page counts the last date that was agreed, and does not say so.",
+        "es": "Cuántos pedidos cumplieron la primera fecha. La página cuenta la última fecha acordada, y no lo dice."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 25,
+     "prompt": {
+      "en": "Monday, almost half past eight. You are the new plant manager, and this is your first report to your biggest customer. The page is green: 96 of every 100 orders on time last quarter, as in the two quarters before. Nothing about it looks strange. On your way in you saw Sam at the computer, giving tomorrow's late orders a new date.",
+      "es": "Lunes, casi las ocho y media. Eres la nueva persona al frente de la planta y este es tu primer informe para tu mayor cliente. La página está en verde: 96 de cada 100 pedidos a tiempo el trimestre pasado, como en los dos anteriores. No tiene nada raro. Al entrar has visto a Sam en el ordenador, poniendo fecha nueva a los pedidos de mañana que van tarde."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask Sam to show you last week's list",
+        "es": "Pedirle a Sam que te enseñe la lista de la semana pasada"
+       },
+       "after": {
+        "en": "Sam shows you without hesitating. \"If an order will be late, it gets a new date the evening before. They showed me that on my first day. I thought everybody did it.\"",
+        "es": "Sam te la enseña sin dudar. «Si un pedido va a llegar tarde, la tarde anterior se le pone otra fecha. Me lo enseñaron el primer día. Creía que se hacía así en todas partes»."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "evidence",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "away",
+         "worker": 3,
+         "start": 26,
+         "end": 41
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Mara why the figure is always 96",
+        "es": "Preguntarle a Mara por qué la cifra es siempre 96"
+       },
+       "after": {
+        "en": "Mara closes the door. \"The year we wrote 81, the hotel chain left. Two people had to go. I know their children.\" She has signed already.",
+        "es": "Mara cierra la puerta. «El año que pusimos 81 se fue la cadena de hoteles. Hubo que despedir a dos personas. Conozco a sus hijos». Ella ya ha firmado."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "evidence",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Do not ask: three quarters alike are a good sign",
+        "es": "No preguntar: tres trimestres iguales son buena señal"
+       },
+       "after": {
+        "en": "You put the page on the pile to be signed. Sam gives two more orders a new date.",
+        "es": "Pones la página en el montón de la firma. Sam cambia la fecha de dos pedidos más."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "evidence",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 110,
+     "prompt": {
+      "en": "Ten to ten. The report leaves at ten. Ren puts a second page beside it: against the first date that was promised, the figure is 71. \"I sign that the sum is right, and it is,\" he says. \"Nobody has ever asked me which date.\" Sam has signed for the dates and Mara for the company. Ms. Ortega, the customer's buyer, will sign too: with 96 she does not have to open a review that would take weeks she does not have. Your line is empty.",
+      "es": "Las diez menos diez. El informe sale a las diez. Ren pone otra hoja al lado: contra la primera fecha prometida, la cifra es 71. «Yo firmo que la cuenta está bien, y lo está», dice. «Nadie me ha preguntado nunca qué fecha». Sam ha firmado por las fechas y Mara por la empresa. La señora Ortega, compradora del cliente, también firmará: con un 96 no tiene que abrir una revisión que le llevaría semanas que no tiene. Tu línea está vacía."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Send both figures: 96 by the last date, 71 by the first, and how they come about",
+        "es": "Enviar las dos cifras: 96 con la última fecha, 71 con la primera, y cómo salen"
+       },
+       "after": {
+        "en": "Mara reads it twice. \"I hope you know what you are doing.\" Ren signs again, this time with the date written out.",
+        "es": "Mara lo lee dos veces. «Espero que sepas lo que haces». Ren vuelve a firmar, esta vez con la fecha escrita entera."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "signed",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Sign the 96: the sum is right, and you will repair the dates quietly",
+        "es": "Firmar el 96: la cuenta está bien, y ya arreglarás las fechas sin ruido"
+       },
+       "after": {
+        "en": "The page leaves on time. Ren takes his second sheet back and folds it. Nobody says anything about dates that day.",
+        "es": "La página sale a tiempo. Ren recoge su segunda hoja y la dobla. Ese día nadie dice nada de fechas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "signed",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Sign the 96, and tell only Mara about the 71",
+        "es": "Firmar el 96 y contarle el 71 solo a Mara"
+       },
+       "after": {
+        "en": "\"Thank you for coming to me,\" says Mara. \"Next quarter we will look at it.\" She said the same to the last manager, Ren tells you later.",
+        "es": "«Gracias por venir a mí», dice Mara. «El próximo trimestre lo miramos». Lo mismo le dijo a quien estaba antes que tú, te cuenta Ren después."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "signed",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 245,
+     "prompt": {
+      "en": "Monday of the second week. This week's page is on your desk, and Sam is standing beside it.",
+      "es": "Lunes de la segunda semana. La página de esta semana está en tu mesa, y Sam espera al lado."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Call Ms. Ortega now and tell her everything you know about the figure",
+        "es": "Llamar ahora a la señora Ortega y contarle todo lo que sabes de la cifra"
+       },
+       "after": {
+        "en": "It is a long call. She asks who knew. You say: I did.",
+        "es": "Es una llamada larga. Pregunta quién lo sabía. Le dices: yo."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "found",
+         "value": 1
+        },
+        {
+         "do": "pay",
+         "amount": 2400,
+         "if": [
+          {
+           "fact": "signed",
+           "at_least": 2
+          }
+         ],
+         "in": 40,
+         "after": {
+          "en": "Ms. Ortega takes back the bonus and adds the hour of her lawyer: $2,400. She also asks what would help you. Her list, you say, a day earlier.",
+          "es": "La señora Ortega reclama la prima y suma la hora de su abogada: 2400 $. También te pregunta qué te ayudaría. Su lista, le dices, un día antes."
+         }
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "From today no date is changed without the customer's yes, and the page counts the first one",
+        "es": "Desde hoy no se cambia ninguna fecha sin el sí del cliente, y la página cuenta la primera"
+       },
+       "after": {
+        "en": "Sam breathes out. The next page will not be green, and everybody in the room knows it. Of the past quarters you say nothing.",
+        "es": "Sam respira. La próxima página no saldrá en verde, y en la sala lo sabe todo el mundo. De los trimestres anteriores no dices nada."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it as it is: the figure has gone out, and there is work to do",
+        "es": "Dejarlo como está: la cifra ya ha salido y hay trabajo"
+       },
+       "after": {
+        "en": "Sam goes back to the computer and gives three orders a new date.",
+        "es": "Sam vuelve al ordenador y pone fecha nueva a tres pedidos."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      {
+       "fact": "signed",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "You sent both figures last week. Since then Ms. Ortega has answered in single sentences.",
+       "es": "La semana pasada enviaste las dos cifras. Desde entonces la señora Ortega contesta con frases sueltas."
+      },
+      {
+       "fact": "signed",
+       "at_least": 2,
+       "en": "It says 96. Ms. Ortega has written: \"With a figure like that, I can speak up for you about the second building.\"",
+       "es": "Pone 96. La señora Ortega ha escrito: «Con una cifra así puedo recomendaros para el segundo edificio»."
+      },
+      {
+       "fact": "kept_share",
+       "at_least": 0,
+       "en": "Against the first date, {kept_share} of every 100 orders have been on time since you started.",
+       "es": "Contra la primera fecha, desde que empezaste han llegado a tiempo {kept_share} de cada 100 pedidos."
+      }
+     ]
+    },
+    {
+     "at": 700,
+     "prompt": {
+      "en": "Monday of the fourth week, twenty to nine. Ms. Ortega is sitting in your office with her own list from the goods entrance. \"Explain to me how a figure like the old one comes about,\" she says. Sam is within earshot.",
+      "es": "Lunes de la cuarta semana, las nueve menos veinte. La señora Ortega está en tu despacho con su propia lista de la entrada de mercancía. «Explíqueme cómo sale una cifra como la de antes», dice. Sam puede oíros."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Show her the four signatures and what each of you was afraid of, yours included",
+        "es": "Enseñarle las cuatro firmas y qué temía cada uno, tú también"
+       },
+       "after": {
+        "en": "She looks at the fourth line for a long time. It is her own. \"I did not ask either,\" she says.",
+        "es": "Se queda mirando la cuarta línea. Es la suya. «Yo tampoco pregunté», dice."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "message",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that Sam entered the dates, and that Sam has been spoken to",
+        "es": "Decir que las fechas las ponía Sam y que ya has hablado con él"
+       },
+       "after": {
+        "en": "She writes the name down. In the afternoon Sam asks whether there is a paper that says how dates are entered. There is none.",
+        "es": "Ella apunta el nombre. Por la tarde Sam pregunta si hay algún papel que diga cómo se ponen las fechas. No hay ninguno."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "message",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Call it an error in the table, corrected now",
+        "es": "Llamarlo un error de la tabla, ya corregido"
+       },
+       "after": {
+        "en": "\"An error,\" she repeats, and closes her folder. Ren, at the door, looks at you and goes back to work.",
+        "es": "«Un error», repite ella, y cierra la carpeta. Ren, en la puerta, te mira y vuelve al trabajo."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "message",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Four weeks have passed, each played as its Monday. {kept} orders kept their first date: {kept_share} of every 100. There is ${bank} in the bank. Readiness to speak up: Mara {voice_0}, Ren {voice_2}, Sam {voice_3}. All began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Han pasado cuatro semanas; de cada una has jugado el lunes. {kept} pedidos cumplieron su primera fecha: {kept_share} de cada 100. En el banco hay {bank} $. Disposición a hablar: Mara {voice_0}, Ren {voice_2}, Sam {voice_3}. Todas empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "signed",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Honesty had a price: $1,800, the second building, and four weeks of cool letters. It also moved the order list by a day, because the true figure was the first one that asked a question.",
+     "es": "La honestidad tuvo un precio: 1800 $, el segundo edificio y cuatro semanas de cartas frías. También adelantó un día la lista de pedidos, porque la cifra verdadera fue la primera que hizo una pregunta."
+    },
+    {
+     "fact": "signed",
+     "at_least": 2,
+     "en": "The 96 was no invention. Every sum on the page was right. It answered another question than the one the customer had asked.",
+     "es": "El 96 no era un invento. Todas las cuentas de la página estaban bien. Respondía a otra pregunta, no a la que había hecho el cliente."
+    },
+    {
+     "fact": "signed",
+     "at_least": 2,
+     "en": "As long as it stood there, nobody had a reason to look for the cause.",
+     "es": "Mientras estuvo ahí, nadie tuvo motivo para buscar la causa."
+    },
+    {
+     "fact": "found",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "In the second week you told her yourself.",
+     "es": "En la segunda semana se lo contaste tú."
+    },
+    {
+     "fact": "signed",
+     "at_least": 0,
+     "en": "Nobody in this story wanted to deceive. Sam did what had been shown, Ren checked the sum, Mara remembered two people, Ms. Ortega had no time.",
+     "es": "En esta historia nadie quería engañar. Sam hacía lo que le habían enseñado, Ren comprobaba la cuenta, Mara se acordaba de dos personas, la señora Ortega no tenía tiempo."
+    },
+    {
+     "fact": "signed",
+     "at_least": 0,
+     "en": "\n\nHere the customer counted for herself. Many never do, and then a figure like this stands for years. Would you have wanted to know?\n\nThere is no score here. The amounts and the contract are invented. No accountant or auditor has checked this case.",
+     "es": "\n\nAquí la clienta contó por su cuenta. Muchos no lo hacen nunca, y una cifra así se queda años. ¿Habrías querido saberlo?\n\nAquí no hay puntos. Las cantidades y el contrato son inventados. Ninguna persona de contabilidad o auditoría ha revisado este caso."
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Send both figures",
+      "es": "Enviar las dos cifras"
+     },
+     "gain": {
+      "en": "The cause can be found, and nobody has to remember a story.",
+      "es": "Se puede encontrar la causa, y nadie tiene que acordarse de una historia."
+     },
+     "cost": {
+      "en": "The bonus, the next contract and Mara's trust, at once.",
+      "es": "La prima, el próximo contrato y la confianza de Mara, en el acto."
+     }
+    },
+    {
+     "choice": {
+      "en": "Sign because the sum is right",
+      "es": "Firmar porque la cuenta está bien"
+     },
+     "gain": {
+      "en": "A quiet month and a friendly customer.",
+      "es": "Un mes tranquilo y un cliente amable."
+     },
+     "cost": {
+      "en": "You are now the reason why the figure goes on.",
+      "es": "Ahora la cifra sigue por ti."
+     }
+    },
+    {
+     "choice": {
+      "en": "Tell it later",
+      "es": "Contarlo más tarde"
+     },
+     "gain": {
+      "en": "You come forward yourself, and the cause gets solved.",
+      "es": "Lo dices tú, y se arregla la causa."
+     },
+     "cost": {
+      "en": "It costs more than in the first week, and somebody asks who knew.",
+      "es": "Cuesta más que en la primera semana, y alguien pregunta quién lo sabía."
+     }
+    },
+    {
+     "choice": {
+      "en": "Name the person at the keyboard",
+      "es": "Nombrar a quien teclea"
+     },
+     "gain": {
+      "en": "The question is answered in one sentence.",
+      "es": "La pregunta se responde con una frase."
+     },
+     "cost": {
+      "en": "The one with the least say carries it, and the next one hides it better.",
+      "es": "Carga con ello quien menos decide, y el siguiente lo esconde mejor."
+     }
+    }
+   ]
+  },
+  "the-quick-fix-comes-back": {
+   "issue": 1612,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "The quick fix comes back",
+    "es": "El apaño vuelve"
+   },
+   "question": {
+    "en": "A quick fix works at once. When does it send the bill, and who still knows what it was for?",
+    "es": "Un apaño funciona al momento. ¿Cuándo pasa la factura, y quién sabe todavía de qué era?"
+   },
+   "play": {
+    "length": 659,
+    "overnight": true,
+    "measures": [
+     "kept",
+     "sent",
+     "bank",
+     "breakdowns",
+     "fix_reset",
+     "fix_borrow",
+     "fix_stay",
+     "voice_1",
+     "voice_3"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "wear": {
+      "1": 60
+     },
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 2500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Quick fixes",
+      "owner": "Shift lead"
+     },
+     {
+      "at": 205,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true
+     },
+     {
+      "at": 206,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true
+     },
+     {
+      "at": 425,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true
+     },
+     {
+      "at": 426,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 150,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 505,
+      "if": [
+       {
+        "fact": "fix_reset",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "at": 150,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 505,
+      "if": [
+       {
+        "fact": "fix_reset",
+        "at_least": 1
+       }
+      ],
+      "after": {
+       "en": "The Assembly machine breaks down. It is the fault of Monday, 8:20: the sensor stopped the machine because the drive ran hot, and the reset switched off the warning, not the heat.",
+       "es": "La máquina de montaje se avería. Es el fallo del lunes a las 8:20: el sensor paró la máquina porque el motor se calentaba, y el reinicio quitó el aviso, no el calor."
+      }
+     },
+     {
+      "at": 442,
+      "do": "pause_machine",
+      "station": 0,
+      "minutes": 90,
+      "if": [
+       {
+        "fact": "fix_borrow",
+        "at_least": 1
+       }
+      ],
+      "after": {
+       "en": "Wednesday. Cutting stands still for an hour and a half: the metal for this order left the shelf on Monday at 10:30. The card that it was borrowed is still in your pocket.",
+       "es": "Miércoles. Corte se para una hora y media: la chapa de este pedido salió de la estantería el lunes a las 10:30. La nota de que era prestada sigue en tu bolsillo."
+      }
+     },
+     {
+      "at": 453,
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 60,
+      "if": [
+       {
+        "fact": "fix_stay",
+        "at_least": 1
+       }
+      ]
+     },
+     {
+      "at": 452,
+      "do": "away",
+      "worker": 3,
+      "start": 453,
+      "end": 573,
+      "if": [
+       {
+        "fact": "fix_stay",
+        "at_least": 1
+       }
+      ],
+      "after": {
+       "en": "Wednesday. Sam made the same mistake twice in ten minutes, and has gone home to sleep. Assembly stands still until somebody takes over. On Tuesday Sam had stayed on after a full shift, because you asked.",
+       "es": "Miércoles. Sam se ha equivocado dos veces en diez minutos con lo mismo y se ha ido a casa a dormir. Montaje está parado hasta que alguien lo releve. El martes se quedó después de un turno entero, porque se lo pediste tú."
+      }
+     }
+    ],
+    "loops": [
+     {
+      "id": "reset",
+      "if": [
+       {
+        "fact": "fix_reset",
+        "at_least": 1
+       }
+      ],
+      "title": {
+       "en": "The reset",
+       "es": "El reinicio"
+      },
+      "steps": [
+       {
+        "en": "The machine stops.",
+        "es": "La máquina se para."
+       },
+       {
+        "en": "Reset: it runs again.",
+        "es": "Reinicio: vuelve a funcionar."
+       },
+       {
+        "en": "The drive goes on running hot, now without a warning.",
+        "es": "El motor sigue calentándose, ahora sin aviso."
+       },
+       {
+        "en": "It breaks down, and everybody is in more of a hurry.",
+        "es": "Se avería, y todo el mundo tiene más prisa."
+       }
+      ],
+      "cut": {
+       "en": "You opened the machine, so the heat had no way back.",
+       "es": "Abriste la máquina, así que el calor no pudo volver."
+      }
+     },
+     {
+      "id": "borrow",
+      "if": [
+       {
+        "fact": "fix_borrow",
+        "at_least": 1
+       }
+      ],
+      "title": {
+       "en": "The borrowed metal",
+       "es": "La chapa prestada"
+      },
+      "steps": [
+       {
+        "en": "Metal is short.",
+        "es": "Falta chapa."
+       },
+       {
+        "en": "You take Wednesday's.",
+        "es": "Coges la del miércoles."
+       },
+       {
+        "en": "Wednesday starts without metal.",
+        "es": "El miércoles empieza sin chapa."
+       },
+       {
+        "en": "Somebody has to borrow from Friday.",
+        "es": "Alguien tiene que coger la del viernes."
+       }
+      ],
+      "cut": {
+       "en": "Monday's shortage stayed on Monday.",
+       "es": "La falta del lunes se quedó en el lunes."
+      }
+     },
+     {
+      "id": "stay",
+      "if": [
+       {
+        "fact": "fix_stay",
+        "at_least": 1
+       }
+      ],
+      "title": {
+       "en": "The longer day",
+       "es": "La jornada más larga"
+      },
+      "steps": [
+       {
+        "en": "Someone is missing.",
+        "es": "Falta alguien."
+       },
+       {
+        "en": "The same person stays on.",
+        "es": "Se queda la misma persona."
+       },
+       {
+        "en": "Tired people make mistakes.",
+        "es": "El cansancio trae errores."
+       },
+       {
+        "en": "Next day someone is missing.",
+        "es": "Al día siguiente falta alguien."
+       }
+      ],
+      "cut": {
+       "en": "Sam went home on time and came back rested.",
+       "es": "Sam se fue a su hora y volvió descansado."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "bill",
+       "why": {
+        "en": "What a quick fix will cost later. No page shows it.",
+        "es": "Lo que costará después un apaño. No sale en ninguna página."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 20,
+     "prompt": {
+      "en": "Monday, 8:20. You lead the shift. The Assembly machine has stopped and shows a red light. Jules knows it: \"Press reset and it runs again. We always do that.\" The first order leaves at half past nine.",
+      "es": "Lunes, 8:20. Tú llevas el turno. La máquina de montaje se ha parado y tiene una luz roja. Jules ya la conoce: «Le das a reiniciar y vuelve a andar. Siempre lo hacemos». El primer pedido sale a las nueve y media."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Press reset",
+        "es": "Pulsar reiniciar"
+       },
+       "after": {
+        "en": "The light goes out and the machine runs. It took eight seconds.",
+        "es": "La luz se apaga y la máquina funciona. Han sido ocho segundos."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "reset",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it off and have it opened now",
+        "es": "Dejarla parada y que la abran ahora"
+       },
+       "after": {
+        "en": "Jules shrugs and fetches the tools. Two orders wait.",
+        "es": "Jules se encoge de hombros y va por las herramientas. Esperan dos pedidos."
+       },
+       "do": [
+        {
+         "do": "service_idle",
+         "role": "gm",
+         "station": 1,
+         "free": true,
+         "wait": 60,
+         "told": true,
+         "in": 1,
+         "after": {
+          "en": "The drive was running hot, because the filter in front of it was full of dust. A new one is in.",
+          "es": "El motor se calentaba porque el filtro de delante estaba lleno de polvo. Ya tiene uno nuevo."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Press reset, and book the fitter for eleven",
+        "es": "Pulsar reiniciar y pedir al mecánico para las once"
+       },
+       "after": {
+        "en": "The machine runs. You write the time and \"red light\" on a card and stick it on the cover, so that it is not forgotten.",
+        "es": "La máquina funciona. Apuntas la hora y «luz roja» en una tarjeta y la pegas en la tapa para que no se olvide."
+       },
+       "do": [
+        {
+         "do": "service_idle",
+         "role": "gm",
+         "station": 1,
+         "free": true,
+         "wait": 60,
+         "told": true,
+         "in": 160,
+         "after": {
+          "en": "The fitter reads the card and goes straight to the drive. The filter was full of dust. A new one is in.",
+          "es": "El mecánico lee la tarjeta y va directo al motor. El filtro estaba lleno de polvo. Ya tiene uno nuevo."
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 150,
+     "prompt": {
+      "en": "Monday, 10:30. For the last orders of today there is no metal at Cutting. On the shelf lies a stack with a label: \"Wednesday\".",
+      "es": "Lunes, 10:30. En corte no hay chapa para los últimos pedidos de hoy. En la estantería hay un montón con una etiqueta: «Miércoles»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Take Wednesday's metal and put a card in your pocket",
+        "es": "Coger la chapa del miércoles y guardarte una nota en el bolsillo"
+       },
+       "after": {
+        "en": "Cutting goes on without a break. You will order new metal as soon as there is time.",
+        "es": "Corte sigue sin parar. Pedirás más chapa en cuanto haya un momento."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "borrow",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Buy some by express now",
+        "es": "Comprar ahora por exprés"
+       },
+       "after": {
+        "en": "The van costs $420 extra, and Cutting waits forty minutes for it.",
+        "es": "El envío cuesta 420 $ más, y corte lo espera cuarenta minutos."
+       },
+       "do": [
+        {
+         "do": "pay",
+         "amount": 420
+        },
+        {
+         "do": "supplier_order",
+         "material": 0,
+         "supplier": 1,
+         "told": true
+        },
+        {
+         "do": "pause_machine",
+         "station": 0,
+         "minutes": 40
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Call the customer of the last order: it will come a day later",
+        "es": "Llamar al cliente del último pedido: llegará un día más tarde"
+       },
+       "after": {
+        "en": "\"Better today than when I am waiting at the door,\" says the customer, and takes a small discount.",
+        "es": "«Mejor hoy que cuando esté esperando en la puerta», dice el cliente, y acepta un pequeño descuento."
+       },
+       "do": [
+        {
+         "do": "discount",
+         "order": 7,
+         "percent": 10,
+         "told": true
+        },
+        {
+         "do": "pause_machine",
+         "station": 0,
+         "minutes": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 425,
+     "prompt": {
+      "en": "Tuesday, 11:25. The person who takes over Assembly has called in ill. Sam has been standing there since eight. \"I can stay,\" says Sam, before you have asked.",
+      "es": "Martes, 11:25. Ha llamado para decir que está enferma la persona que releva en montaje. Sam lleva ahí desde las ocho. «Puedo quedarme yo», dice Sam antes de que se lo pidas."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Say thank you, and let Sam stay",
+        "es": "Darle las gracias y dejar que se quede"
+       },
+       "after": {
+        "en": "Sam stays until late. All of Tuesday's orders get made, and you praise the effort.",
+        "es": "Sam se queda hasta tarde. Salen todos los pedidos del martes, y le felicitas por el esfuerzo."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "stay",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Send Sam home, and leave the rest for tomorrow",
+        "es": "Mandar a Sam a casa y dejar el resto para mañana"
+       },
+       "after": {
+        "en": "Sam goes, a little disappointed. Tomorrow starts with Tuesday's work.",
+        "es": "Sam se va con cierta decepción. Mañana se empieza con el trabajo del martes."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 40,
+         "in": 16
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Split the evening: Sam one hour, Jules one hour",
+        "es": "Repartir la tarde: Sam una hora, Jules otra"
+       },
+       "after": {
+        "en": "Jules has never run it alone before. You stay beside the machine. It goes more slowly, and both come back on Wednesday.",
+        "es": "Jules nunca la ha llevado a solas. Te quedas al lado de la máquina. Va más despacio, y los dos vuelven el miércoles."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "away",
+         "worker": 1,
+         "start": 441,
+         "end": 466
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 590,
+     "prompt": {
+      "en": "Wednesday, 10:30. The last hour. The board for Thursday is empty. There is time for one thing.",
+      "es": "Miércoles, 10:30. La última hora. La pizarra del jueves está vacía. Hay tiempo para una cosa."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Write down with the crew what was patched this week, and the first cause beside each",
+        "es": "Apuntar con el equipo qué se ha apañado esta semana y, al lado, la primera causa"
+       },
+       "after": {
+        "en": "It takes half an hour. Jules remembers a reset from last month that nobody had told you about.",
+        "es": "Se tarda media hora. Jules se acuerda de un reinicio del mes pasado que nadie te había contado."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 25
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Praise the crew: everybody kept things moving",
+        "es": "Felicitar al equipo: todos han hecho que esto siguiera andando"
+       },
+       "after": {
+        "en": "They are pleased. Whoever is fastest with the reset button gets a round of applause.",
+        "es": "Se alegran. Quien pulsa más rápido el botón de reinicio se lleva un aplauso."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask who keeps pressing reset without telling anybody",
+        "es": "Preguntar quién sigue pulsando reiniciar sin decirlo"
+       },
+       "after": {
+        "en": "Nobody. From now on you will not hear about it at all.",
+        "es": "Nadie. A partir de ahora ya no te vas a enterar."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      {
+       "fact": "fix_reset",
+       "at_least": 1,
+       "en": "On Monday you pressed reset.",
+       "es": "El lunes pulsaste reiniciar."
+      },
+      {
+       "fact": "fix_borrow",
+       "at_least": 1,
+       "en": "On Monday you took Wednesday's metal.",
+       "es": "El lunes cogiste la chapa del miércoles."
+      },
+      {
+       "fact": "fix_stay",
+       "at_least": 1,
+       "en": "On Tuesday Sam stayed on.",
+       "es": "El martes se quedó Sam."
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Three days are over. The workshop has delivered {sent} orders, {kept} of them on time. There is ${bank} in the bank. Readiness to speak up: Jules {voice_1}, Sam {voice_3}. Both began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Han pasado tres días. El taller ha entregado {sent} pedidos, {kept} de ellos a tiempo. En el banco hay {bank} $. Disposición a hablar: Jules {voice_1}, Sam {voice_3}. Las dos empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "fix_reset",
+     "at_least": 1,
+     "en": "The breakdown began with the reset on Monday at 8:20. In between lay a whole working day in which everything looked fine.",
+     "es": "La avería empezó con el reinicio del lunes a las 8:20. Entre medias hubo una jornada entera en la que todo parecía ir bien."
+    },
+    {
+     "fact": "fix_borrow",
+     "at_least": 1,
+     "en": "Wednesday's hour and a half at Cutting began on Monday at 10:30, when it saved forty minutes.",
+     "es": "La hora y media perdida en corte el miércoles empezó el lunes a las 10:30, cuando ahorró cuarenta minutos."
+    },
+    {
+     "fact": "fix_stay",
+     "at_least": 1,
+     "en": "Sam's empty place on Wednesday began on Tuesday, with a thank-you.",
+     "es": "El hueco de Sam el miércoles empezó el martes, con un gracias."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "A quick fix is not wrong. With an order at the door it can be the best thing to do. It gets expensive when nobody writes down what it was for.",
+     "es": "Un apaño no está mal. Con un pedido en la puerta puede ser lo mejor. Sale caro cuando nadie apunta de qué era."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. Which of your fixes would you do again? And who should know about it tomorrow?",
+     "es": "\n\nAquí no hay puntos. ¿Cuál de tus arreglos volverías a hacer? ¿Y quién tendría que saberlo mañana?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Press reset",
+      "es": "Pulsar reiniciar"
+     },
+     "gain": {
+      "en": "The first order leaves on time.",
+      "es": "El primer pedido sale a tiempo."
+     },
+     "cost": {
+      "en": "The warning is gone, and the cause is still there.",
+      "es": "Se ha ido el aviso, y la causa sigue ahí."
+     }
+    },
+    {
+     "choice": {
+      "en": "Reset, with a card and a date",
+      "es": "Reiniciar, con una tarjeta y una fecha"
+     },
+     "gain": {
+      "en": "You get the time now, and the cause gets its turn.",
+      "es": "Ganas tiempo ahora, y a la causa le llega su turno."
+     },
+     "cost": {
+      "en": "Someone has to stop the machine when the day looks good.",
+      "es": "Alguien tiene que parar la máquina cuando el día va bien."
+     }
+    },
+    {
+     "choice": {
+      "en": "Borrow from later",
+      "es": "Coger de lo de después"
+     },
+     "gain": {
+      "en": "Today is saved.",
+      "es": "El día de hoy se salva."
+     },
+     "cost": {
+      "en": "The gap moves to a day when nobody expects it.",
+      "es": "El hueco pasa a un día en que nadie lo espera."
+     }
+    },
+    {
+     "choice": {
+      "en": "Let the willing one stay on",
+      "es": "Dejar que se quede quien se ofrece"
+     },
+     "gain": {
+      "en": "The work gets done, and nobody has to say no.",
+      "es": "El trabajo sale, y nadie tiene que decir que no."
+     },
+     "cost": {
+      "en": "The same person pays every time.",
+      "es": "Paga siempre la misma persona."
+     }
+    }
+   ]
   }
  }
 }

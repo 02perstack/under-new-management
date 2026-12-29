@@ -12119,6 +12119,7 @@ const CLASSROOM={
 	"%s missing on day %d.":"Faltan %s el día %d.",
 	"Your loops, day by day":"Tus circuitos, día a día",
 	"The line today":"La línea hoy",
+	"The loop":"El círculo",
 	"Your map":"Tu mapa",
 	"Waiting: %s days in all":"Espera: %s días en total",
 	"Work: %s %s in all":"Trabajo: %s %s en total",
