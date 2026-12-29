@@ -32874,5 +32874,65 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6060",
+ "description": "Every place that chooses a colour by a condition is listed with what says the same without colour (#1687)",
+ "acceptance": "tests/colour_cues_tests.gd holds the list: for each line of the game that picks a colour by a condition, the shape, pattern or word that says the same, or that the colour only decorates. A new line of that kind fails the suite until it has both. docs/ACCESSIBILITY.md lists the places a player meets.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "tests/colour_cues_tests.gd",
+  "docs/ACCESSIBILITY.md"
+ ],
+ "tests": [
+  "tests/colour_cues_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Players with different kinds of colour vision must look at the listed places."
+},
+{
+ "id": "ACC-6061",
+ "description": "Warnings, charts and routes carry a shape, a pattern or a word beside their colour (#1687)",
+ "acceptance": "On the floor a refused tile, a stopped or full machine and a stopped belt have a cross, a waiting machine a ring, the way out bars, and medium and high risk ! and !!; zones have their letters and a walking route the person's name. Up to four lines on a chart have four different markers and the parts of a bar are numbered in the bar and in its legend. The 3D views write the state of a machine beside its name, and a noted hazard has a tick. The legend of a floor view explains its marks in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/render/floor_painter.gd",
+  "game/ui/page_chart.gd",
+  "game/ui/workshop_3d.gd",
+  "game/ui/floor_3d.gd",
+  "game/ui/hazard_hunt.gd",
+  "game/ui/placement_tool.gd"
+ ],
+ "tests": [
+  "tests/colour_cues_tests.gd",
+  "tests/floor_3d_tests.gd",
+  "tests/workshop_3d_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The marks must be judged by players who see colours differently, on the drawn, the realistic and the 3D floor."
+},
+{
+ "id": "ACC-6062",
+ "description": "No text of the game tells the player to find something by its colour alone (#1687)",
+ "acceptance": "Every text in the translation tables that names a colour is on a short list in the suite, because it names the thing as well or because the colour is its subject. The floor legends, the end-of-shift line, the safety walk and the guide no longer point by colour or by side alone.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd",
+  "game/ui/floor_hud.gd",
+  "game/ui/foreman_guide.gd",
+  "game/ui/safety_tabs/walk.gd"
+ ],
+ "tests": [
+  "tests/colour_cues_tests.gd",
+  "tests/workshop_3d_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The texts of the lessons in Training/ were read once for colour words, without a check that repeats it."
 }
 ]

@@ -330,7 +330,9 @@ func draw_names() -> void:
 		var at: Vector2i=corner(item)+(shift if picked==["stations",index] else Vector2i.ZERO)
 		var words: String=station_name(item)
 		if layer=="machines" and notes.has(index): words+=" · "+notes[index]
-		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if not frames.is_empty() and index in frames[int(minute)].busy else UiTheme.CREAM,true)
+		var busy: bool=not frames.is_empty() and index in frames[int(minute)].busy
+		if busy: words+=" · "+L.t("Working")
+		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if busy else UiTheme.CREAM,true)
 	if picked.size()==2 and picked[0]=="workers" and picked[1]<items(draft,"workers").size():
 		plate(iso(corner(draft.workers[picked[1]])+shift)+Vector2(0,14)*zoom,str(draft.workers[picked[1]].get("name","")))
 	if floor_or_wall(marked): diamond(marked,Color("f4bb61",0.35),Color("c9503c"),4.0)

@@ -84,6 +84,7 @@
     "catalogue_money_tests.gd",
     "changeover_live_tests.gd",
     "cohort_view_tests.gd",
+    "colour_cues_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
     "company_name_tests.gd",
@@ -660,6 +661,10 @@
     },
     "cohort_view_tests.gd": {
       "pattern": "PASS: cohort view aggregates",
+      "count": 1
+    },
+    "colour_cues_tests.gd": {
+      "pattern": "PASS: colour cues \\d+ checks: ACC-6060 ACC-6061 ACC-6062",
       "count": 1
     },
     "commercial_tests.gd": {

@@ -5,12 +5,12 @@
 | | |
 |---|---|
 | Version | build20-dev, a development preview, commit `938e19b6ab` |
-| Date | 28 December 2026 |
+| Date | 28 December 2026. The changes of [#1511](https://github.com/02perstack/under-new-management/issues/1511) of the same day are included |
 | Standard | WCAG 2.2, levels A and AA (proposed, see [below](#which-standard-and-why)) |
 | Edition | The Windows game. The browser edition is the same program, drawn on one canvas. |
 | Who | A self-assessment by an AI tool (Claude Code) for the project. **No disabled person and no accessibility specialist has tested the game.** |
 
-**Result: the game does not conform.** Of 55 rules it supports 7, partly supports 24 and does not support 3. 7 were not tested and 14 do not apply. This is not a certificate and not a claim of conformance.
+**Result: the game does not conform.** Of 55 rules it supports 7, partly supports 25 and does not support 3. 6 were not tested and 14 do not apply. This is not a certificate and not a claim of conformance.
 
 **What will stop people most:** text in the desks stays small, no screen reader has been tried, and the focus is hard to see.
 
@@ -36,16 +36,16 @@
 | 1.2.5 Audio description | AA | Not applicable | No video. | R | – |
 | 1.3.1 Info and relationships | A | Partly supports | Controls have names and roles from the engine. Reports are plain text, so headings and tables in them are not marked as such. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 1.3.2 Meaningful sequence | A | Partly supports | The Tab order goes round each tested dialog in reading order. The order inside long desks was not checked. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
-| 1.3.3 Sensory characteristics | A | **Not tested** | Nobody has read all instructions for words such as "the red one" or "on the right". | – | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
+| 1.3.3 Sensory characteristics | A | Partly supports | No text of the game points by a colour alone; a suite reads them all. Words such as "on the right" and the texts of the lessons were not checked. | A | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
 | 1.3.4 Orientation | AA | Not applicable | A desktop window. Phones and tablets are not claimed. | R | [#545](https://github.com/02perstack/under-new-management/issues/545) |
 | 1.3.5 Identify input purpose | AA | **Does not support** | The learner may type a name, and nothing tells the system that the field is a name. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
-| 1.4.1 Use of colour | A | Partly supports | Floor states have a pictogram and a word. No list of all places exists, so some may use colour alone. | R | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
+| 1.4.1 Use of colour | A | Partly supports | Every place in the game that picks a colour by a state is on a [list](ACCESSIBILITY.md#colour-is-never-alone) and has a shape, a pattern or a word; a suite keeps the list complete. Pictures in the lessons were not checked, and nobody who sees colours differently has looked. | A | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
 | 1.4.2 Audio control | A | Supports | Sound can be switched off in the settings, and the whole core loop was played with it off. | A | – |
-| 1.4.3 Contrast (minimum) | AA | Partly supports | Text on every button of the theme has at least 4.5:1. Text drawn on the floor and in charts was not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 1.4.3 Contrast (minimum) | AA | Partly supports | Text on every button of the theme has at least 4.5:1. The numbers on the parts of a chart have at least 4.5:1 too. Text drawn on the floor was not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 1.4.4 Resize text | AA | **Does not support** | Menu text grows from 16 to 24 points, which is 150%, not 200%. The desks do not grow with it. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 1.4.5 Images of text | AA | Partly supports | Text is drawn as text. Signs in the pictures of the realistic floor were not checked one by one. | R | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
 | 1.4.10 Reflow | AA | Partly supports | Menus and dialogs scroll down in a window of 960 × 600. Tables and the floor need both directions. The narrow width that the rule names was not tried. | A | [#62](https://github.com/02perstack/under-new-management/issues/62) |
-| 1.4.11 Non-text contrast | AA | Partly supports | The focus ring has at least 3:1 on the panels. Icons, charts and floor marks were not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 1.4.11 Non-text contrast | AA | Partly supports | The focus ring has at least 3:1 on the panels. So have the lines of the charts on their paper. Icons and floor marks were not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 1.4.12 Text spacing | AA | Not applicable | Written for pages whose text style a reader can change. The game has no such page. | R | – |
 | 1.4.13 Content on hover or focus | AA | **Not tested** | Hints appear on hover. Nobody has checked that they can be dismissed and stay while pointed at. | – | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 2.1.1 Keyboard | A | Partly supports | The core loop, the catalogue and the crew panels work by keyboard alone. Not every desk was tried, and Space does not always run the shift. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
@@ -101,5 +101,5 @@
 ## Next
 
 - Disabled players try the game with their own equipment ([#1690](https://github.com/02perstack/under-new-management/issues/1690)).
-- Every state gets a shape or a word beside its colour ([#1687](https://github.com/02perstack/under-new-management/issues/1687)).
+- Players who see colours differently look at the shapes and words that now stand beside each colour ([#1687](https://github.com/02perstack/under-new-management/issues/1687)).
 - The report is made again before a new version claims a result. A result holds only for the commit named at the top.

@@ -22,7 +22,36 @@
 | A Back button on every menu except the title | `tests/back_button_tests.gd` |
 | English and Spanish text, numbers and money ([limits](#partly-covered)) | `tests/localization_tests.gd`, `localization_coverage_tests.gd`, `localization_money_tests.gd` |
 | Theme button text at 4.5:1 contrast in every active state. The colour of the focus ring is at least 3:1 against the cream and sand panels; whether people see it in play is not tested | `tests/theme_contrast_tests.gd` |
+| No colour stands alone: each colour that depends on a state has a shape, a pattern or a word, and no text points by colour alone ([the places](#colour-is-never-alone)) | `tests/colour_cues_tests.gd` |
 | Menus, HUD and five panels have no unnamed focusable control | `tests/screen_reader_tests.gd` |
+
+## Colour is never alone
+
+Until December 2026 these places told something by colour only. Each now has a second sign ([#1687](https://github.com/02perstack/under-new-management/issues/1687)).
+
+| Place | Before | Now also |
+|---|---|---|
+| A tile where a machine, a room or a pasted layout does not fit | red | a cross |
+| Placement findings around a machine | green, gold, red | a cross for a problem, bars for the service side, a ring for the rest |
+| Capacity view | red, gold | a cross for stopped or full, a ring for waiting for work |
+| Services view | red | a cross, with the reason beside it; bars on the way out |
+| Quality view | a coloured outline | the word INSPECTION |
+| A belt that stands still | grey | a cross |
+| Safety risk on the floor | yellow, red | `!` for medium, `!!` for high |
+| Zones in the planner views | three tints | the letters S, H and A, explained in the legend |
+| Walking routes | one colour for each person | the person's name on the route |
+| Stripes of a machine that is being installed | another colour | they lean the other way |
+| Lines and points in a chart | four colours | four markers: the fourth line had the same dot as the first |
+| Parts of a bar | colours in the legend | the same number in the bar and in the legend |
+| 3D views | the colour of the lamp | the state in words, beside the name of the machine |
+| The emergency route in the 3D safety walk | "the green strip" | a strip inside a painted outline |
+| A hazard kind that you have noted | another button colour | a tick |
+| The box in hand in the diagram builder | another fill | a thicker outline |
+| A working machine in the site plan's replay | another fill | the word Working |
+
+All other places had a word, sign or shape already. The full list, line by line, is `PLACES` in `tests/colour_cues_tests.gd`. A new line of code that picks a colour by a condition fails that suite until it is in the list with its second sign.
+
+**Not checked:** nobody who sees colours differently has looked at these marks. The pictures and texts of the lessons in `Training/` are not covered by the suite.
 
 ## Known faults
 
@@ -39,7 +68,7 @@ Found in play in December 2026 and confirmed in the source. They are tracked in 
 
 - **Screen reader:** the status line is a polite live region, the keyboard floor cursor names what is under it, and a floor reader lists every machine with its tile and state. Nobody has tried it with a real screen reader, so nothing is claimed ([#231](https://github.com/02perstack/under-new-management/issues/231)).
 - **Physical controller and touch:** not tested.
-- **Colour-blind or high-contrast mode:** neither exists; the only contrast setting is for the floor grid. Colour is used with pictograms and text on the floor. Theme buttons are checked for contrast; floor colours are not.
+- **Colour-blind or high-contrast mode:** neither exists; the only contrast setting is for the floor grid. Colour always has [a second sign](#colour-is-never-alone). Theme buttons and the lines of the charts are checked for contrast; floor colours are not.
 - **Sound:** no review of the captions with deaf or hard-of-hearing players has been done.
 - **Text sizes above 24 px,** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.
 - **Browser edition:** only desktop Chrome is exercised by the automated smoke test. Phones and tablets are not verified.

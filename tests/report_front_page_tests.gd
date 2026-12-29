@@ -99,6 +99,7 @@ func first_shift() -> void:
 	check(Insights.same_run(game.model,game.ghost) and not panels.comparison.get_node("ShiftVerdict").text.contains("Ghost") and panels.report_totals.find_children("*","Label",true,false).all(func(node): return not node.text.contains("Ghost")),"a copy that ran the same shift is not set against it")
 	check(panels.comparison.get_child(0).name=="ShiftVerdict" and panels.comparison.get_child(0).text.begins_with("You kept all %d promises." % total),"the result is the first line")
 	check(game.hud.shift_complete_message().contains("orange button"),"the status line points at the next step")
+	check(game.hud.shift_complete_message().contains("already selected") and root.gui_get_focus_owner()==panels.primary_action,"ACC-6062: nobody needs the colour to find that button: it is selected")
 	game.shell.guide_step=5
 	game.report_panel.hide()
 	game.shell.update_guide()
