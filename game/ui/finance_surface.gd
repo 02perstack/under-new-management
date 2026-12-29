@@ -749,7 +749,7 @@ func show_bets() -> void:
 	if now.funded>0:
 		lines.append("")
 		lines.append(L.t("THE WHOLE SET"))
-		lines.append("  "+L.f("%d ideas funded, %d still open. Spent %s, still needed %s, brought in %s: %s.",[now.funded,now.open,L.money(now.spent),L.money(now.needed),L.money(now.returned),L.signed_money(now.net)]))
+		lines.append("  "+L.f("Ideas funded: %d, still open: %d. Spent %s, still needed %s, brought in %s: %s.",[now.funded,now.open,L.money(now.spent),L.money(now.needed),L.money(now.returned),L.signed_money(now.net)]))
 		if now.saved>0: lines.append("  "+L.f("Closing in time kept %s free.",[L.money(now.saved)]))
 		if now.final: lines.append("  "+bets_verdict(now))
 	if now.date>0 and not SmallBets.over(model()): lines.append(L.t("An idea without a decision waits. Waiting costs nothing but a date."))

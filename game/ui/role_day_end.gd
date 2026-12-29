@@ -143,8 +143,8 @@ static func comparison(ctx: Dictionary) -> String:
 		var said: String
 		if not speed: said=L.f("The first four orders left %d minutes earlier.",[saved]) if saved>0 else L.t("The first four orders left no earlier.")
 		elif cost<=0: said=L.t("nothing extra paid, and nothing saved")
-		elif saved<=0: said=L.f("$%d more, and not one minute saved",[cost])
-		else: said=L.f("$%d more for %d minutes: $%d for an hour",[cost,saved,roundi(cost*60.0/saved)])
+		elif saved<=0: said=L.f("%s more, and not one minute saved",[L.money(cost)])
+		else: said=L.f("%s more for %d minutes: %s for an hour",[L.money(cost),saved,L.money(roundi(cost*60.0/saved))])
 		lines.append("• "+(L.f("On this day: %s" if index==0 else "The same spending on an ordinary day, with metal on the shelf and dry roads: %s",[said]) if speed else said))
 	if speed: lines.append(L.t("An hour is worth its price only when what waits at the end of it is worth more than the money."))
 	return "\n".join(lines)
