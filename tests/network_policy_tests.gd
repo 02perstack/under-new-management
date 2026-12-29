@@ -62,6 +62,10 @@ func codes_folder(path: String) -> String:
 
 ## The setting reaches the pages, and the message names it.
 func pages() -> void:
+	# A host replaces the game before _ready has placed its parts; they must go with it, or the closing game reports leaks as errors.
+	var orphans: int=int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	load("res://main.tscn").instantiate().free()
+	check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==orphans,"a game that never opened leaves nothing behind")
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
