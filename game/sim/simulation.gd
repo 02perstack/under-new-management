@@ -4609,6 +4609,7 @@ static func systems() -> Array[Dictionary]:
 		{name="safety authority",valid=func(st): return preload("res://game/sim/safety_authority.gd").valid_state(st)},
 		{name="safety ergonomics",valid=func(st): return preload("res://game/sim/safety_ergonomics.gd").valid_state(st)},
 		{name="safety drills",valid=func(st): return preload("res://game/sim/safety_drills.gd").valid_state(st)},
+		{name="scrap trail",valid=func(st): return preload("res://game/sim/scrap_trail.gd").valid_state(st)},
 		{name="safety recovery",valid=func(st): return preload("res://game/sim/safety_recovery.gd").valid_state(st)},
 		{name="safety psychosocial",valid=func(st): return preload("res://game/sim/safety_psychosocial.gd").valid_state(st)},
 		{name="safety walk",valid=func(st): return SafetyWalk.valid_state(st)},

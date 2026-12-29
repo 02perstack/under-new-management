@@ -404,6 +404,7 @@
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
     "scorm_tests.gd",
+    "scrap_trail_tests.gd",
     "screen_reader_tests.gd",
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
@@ -1821,6 +1822,10 @@
     },
     "scorm_tests.gd": {
       "pattern": "PASS: scorm \\d+ checks: ACC-1600 ",
+      "count": 1
+    },
+    "scrap_trail_tests.gd": {
+      "pattern": "PASS: scrap trail \\d+ checks: ACC-6171\\b",
       "count": 1
     },
     "screen_reader_tests.gd": {

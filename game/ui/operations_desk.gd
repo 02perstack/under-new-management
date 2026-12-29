@@ -95,6 +95,11 @@ var crisis:
 	get:
 		if crisis_page==null: crisis_page=load("res://game/ui/public_crisis_page.gd").new(main)
 		return crisis_page
+var scrap_page=null           ## #1758: where scrap comes from and what else it could be
+var scrap:
+	get:
+		if scrap_page==null: scrap_page=load("res://game/ui/scrap_page.gd").new(main)
+		return scrap_page
 var last_result: Array=[]      ## comparison lines shown once on the page that ran them
 
 func s() -> Dictionary:
@@ -222,6 +227,7 @@ func open_desk() -> void:
 	link(L.t("Performance trend"),show_performance)
 	link(L.t("Sites"),show_sites)
 	link(L.t("Environment against cost"),show_environment)
+	link(L.t("Scrap and its second life"),func(): scrap.open())
 	link(L.t("Order amplification"),show_bullwhip)
 	var here: Array=[]
 	if not NameAfter.active(model()).is_empty(): here.append(["Problems to solve on this floor",show_name_after_cases])
@@ -255,6 +261,7 @@ func show_environment() -> void:
 	link(L.t("Energy walk on the floor"),func():
 		main.report_panel.hide() # first: an open page hides the walk's bar
 		if not main.hud.energy.walking(): main.hud.energy.start())
+	link(L.t("Scrap and its second life"),func(): scrap.open())
 	if main.ghost!=null and main.ghost!=main.model:
 		link(L.t("Compare with the Ghost plan"),func():
 			last_result=environment_comparison(main.ghost)

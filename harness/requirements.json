@@ -32893,5 +32893,24 @@
  ],
  "dependencies": [],
  "next_action": "Watts, hours and the price of a kilowatt-hour are example values: a person who measures energy in a factory should check them."
+},
+{
+ "id": "ACC-6171",
+ "description": "Scrap is followed back to its cause, and ideas for a second use show what they bring and what they cost (#1758)",
+ "acceptance": "A page beside Environment against cost lists every cause of scrap from the ledger, dearest first, with what would stop it; the causes add up to the scrap on record. For offcuts, packaging and returned products it shows ideas to use again, sell and repair on the amount that is really there, or on a marked example. Each idea says what it brings, the trip, the minutes and wage, and whether it pays, pays from a certain amount or never pays in one round. One round of an idea moves its money, takes the person from the work and cannot use the same kilogram twice; the result is kept, losses too.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/scrap_trail.gd",
+  "game/ui/scrap_page.gd",
+  "game/ui/operations_desk.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/scrap_trail_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Shares, trips and minutes are example values: a person who runs a recycling or repair point should check them."
 }
 ]

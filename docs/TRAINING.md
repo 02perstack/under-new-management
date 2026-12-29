@@ -53,6 +53,7 @@ The lessons below are open in the game so that people can try them and comment. 
 - **Role days.** One day in one job. Open **Learn → Role days** and choose one of [the jobs](ROLE_DAYS.md). Nobody who does these jobs has checked them yet.
 - **Safety management.** Ten activities on the running floor, including an emergency drill, a hazard walk and rebuilding an event from its records. Open **Menu → Safety and quality desk → Safety management**.
 - **Energy walk.** Find machines that run for nothing, leaking air and lost heat on a quiet floor, each with its price for a year (example values). Open **Lens → Energy walk**, or **Menu → Safety and quality desk → Environment against cost**.
+- **Scrap and its second life.** See what caused your scrap, and try one idea for offcuts, packaging or returned products, with what it brings and costs (example values). Open **Menu → Safety and quality desk → Scrap and its second life**.
 
 ![A lesson on the eight wastes: a worked example, then a table where the learner sorts and ranks what they saw](media/method-lesson.png)
 
