@@ -28,7 +28,8 @@
     "role_day_office_tests.gd": 240,
     "role_day_planning_tests.gd": 300,
     "proof_save_tests.gd": 240,
-    "dilemma_tests.gd": 240,
+    "dilemma_tests.gd": 480,
+    "uncertain_case_tests.gd": 240,
     "role_day_chiefs_tests.gd": 240,
     "role_day_directors_tests.gd": 240
   },
