@@ -2019,6 +2019,16 @@ const MESSAGES={
 	"The crane bay is open. Heavy frames leave through it, one lift at a time.":"",
 	"Crane lift takes %dm.":"n",
 	"%s is still in its trial and does not count yet; %d Assembly machine(s).":"on",
+	# Late customers (#1732)
+	"%s has not paid order %02d. %s was due now.":"ono",
+	"%s has not kept the date it promised for order %02d.":"on",
+	"%s has paid order %02d, %d minutes late.":"onn",
+	"Customer paid %s, one part of the invoice.":"o",
+	"%s answers: %s":"ot",
+	"You work for %s again.":"o",
+	"Give %s time to answer first.":"o",
+	"%s knows the date and the amount.":"o",
+	"You stopped new work for %s until it pays.":"o",
 }
 
 static var compiled: Array=[]

@@ -32874,5 +32874,26 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6130",
+ "description": "Some customers pay late, each for a reason of its own, and the owner chooses the tone, the moment and the terms (#1732)",
+ "acceptance": "From the third shift of a campaign some customers do not pay on the due minute because they are careless, in trouble or testing the owner; the owner hears only what they say. A note before the date, a friendly reminder, a firm letter, a visit, three instalments and a stop on new work change when the money comes and what the customer thinks of the firm, which moves its next price. The page shows the missing money, the forecast and the goodwill, by mouse and by keyboard, in English and Spanish. The books agree every minute, the instalments are in the forecast, a returned order gives its instalments back, and saves without late customers load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/late_payers.gd",
+  "game/sim/simulation.gd",
+  "game/sim/cash_outlook.gd",
+  "game/sim/cash_timing.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/late_payers_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A player must say whether the replies give the reason away too early or too late; the numbers are authored."
 }
 ]

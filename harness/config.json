@@ -78,6 +78,7 @@
     "case_builder_tests.gd",
     "case_calibration_tests.gd",
     "case_pairs_tests.gd",
+    "cash_guard_ui_tests.gd",
     "cash_slip_tests.gd",
     "casual_progress_tests.gd",
     "catalogue_access_tests.gd",
@@ -200,6 +201,7 @@
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
     "language_switch_tests.gd",
+    "late_payers_tests.gd",
     "lateness_cost_tests.gd",
     "layout_challenge_tests.gd",
     "layout_preflight_residual_tests.gd",
@@ -636,6 +638,10 @@
     },
     "case_pairs_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "cash_guard_ui_tests.gd": {
+      "pattern": "PASS: cash guard pages \\d+ checks",
       "count": 1
     },
     "cash_slip_tests.gd": {
@@ -1076,6 +1082,10 @@
     },
     "lateness_cost_tests.gd": {
       "pattern": "PASS: lateness cost",
+      "count": 1
+    },
+    "late_payers_tests.gd": {
+      "pattern": "PASS: late payers \\d+ checks",
       "count": 1
     },
     "layout_preflight_residual_tests.gd": {
