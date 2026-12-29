@@ -14,44 +14,44 @@
 		"date": ""
 	},
 	"floor_task": {
-		"en": "Open \"Menu\", then \"Inventory ledger\". \"Set reorder rule\" lets you enter your own reorder point and order quantity for each item. The shift report then shows how long the item was out of stock and how much cash sat on the shelf. If your floor keeps no ledger, the same page offers a practice site that does.",
-		"es": "Abre «Menú», luego «Libro de inventario». Con «Fijar la regla de pedido» introduces tu propio punto de pedido y tu cantidad para cada artículo. El informe del turno muestra después cuánto tiempo faltó el artículo y cuánto dinero estuvo parado en el estante. Si tu planta no lleva libro, la misma página ofrece una planta de práctica que sí lo lleva."
+		"en": "Open \"Menu\", then \"Inventory ledger\". With \"Set reorder rule\" you enter your own reorder point and order quantity for each item. The shift report then shows how long the item was missing and how much cash sat on the shelf. Some floors keep no ledger. Then the same page offers a practice site that has one.",
+		"es": "Abre «Menú», luego «Libro de inventario». Con «Fijar la regla de pedido» pones tu propio punto de pedido y tu cantidad para cada artículo. El informe del turno muestra después cuánto tiempo faltó el artículo y cuánto dinero estuvo parado en el estante. Algunas plantas no llevan libro. Entonces la misma página ofrece una planta de práctica que sí lo lleva."
 	},
 	"prior_knowledge": {
-		"en": "Mean and standard deviation (STAT). Units: per day, per year. Why stock costs money to hold.",
-		"es": "Media y desviación estándar (STAT). Unidades: por día, por año. Por qué mantener existencias cuesta dinero."
+		"en": "Mean and standard deviation (STAT). Units per day and per year. Why it costs money to keep stock.",
+		"es": "Media y desviación estándar (STAT). Unidades por día y por año. Por qué cuesta dinero guardar existencias."
 	},
 	"outcomes": [
 		{
 			"id": "eoq",
 			"bloom": "apply",
 			"text": {
-				"en": "Work out the economic order quantity and the yearly ordering-plus-holding cost for a given order size.",
-				"es": "Calcular la cantidad económica de pedido y el costo anual de pedir y mantener para un tamaño de pedido dado."
+				"en": "Work out the cheapest order size (EOQ). Work out what ordering and holding cost a year for a given size.",
+				"es": "Calcular el tamaño de pedido más barato (EOQ). Calcular cuánto cuesta al año pedir y mantener con un tamaño dado."
 			}
 		},
 		{
 			"id": "buffer",
 			"bloom": "analyse",
 			"text": {
-				"en": "Set safety stock and reorder point from demand, its variation, lead time and a service level, and see stock-outs against stock held.",
-				"es": "Fijar existencia de seguridad y punto de reorden desde la demanda, su variación, el plazo de entrega y un nivel de servicio, y ver faltantes frente a existencias."
+				"en": "Set the safety stock and the reorder point. You need the demand, how much it varies, the lead time and a service level. Then compare how often you run out with how much you hold.",
+				"es": "Fijar la existencia de seguridad y el punto de reorden. Necesitas la demanda, cuánto varía, el plazo de entrega y un nivel de servicio. Después compara cuántas veces falta con cuánto guardas."
 			}
 		},
 		{
 			"id": "judge",
 			"bloom": "evaluate",
 			"text": {
-				"en": "Judge a policy when lead time also varies: say what the buffer buys and what it cannot.",
-				"es": "Juzgar una política cuando el plazo de entrega también varía: decir qué compra el colchón y qué no puede."
+				"en": "Judge a rule when the supplier is sometimes late. Say what the buffer can do and what it cannot.",
+				"es": "Juzgar una regla cuando el proveedor a veces se retrasa. Decir qué puede hacer el colchón y qué no."
 			}
 		},
 		{
 			"id": "plan",
 			"bloom": "create",
 			"text": {
-				"en": "Write a buffer policy for several parts that meets a cash limit, a stock-out limit and a safety rule, with a reason for each part.",
-				"es": "Redactar una política de colchón para varias piezas que cumpla un límite de dinero, un límite de faltantes y una regla de seguridad, con un motivo para cada pieza."
+				"en": "Write the buffers for several parts. They meet a limit on cash, a limit on running out and a safety rule. Each part has a reason.",
+				"es": "Escribir los colchones de varias piezas. Cumplen un límite de dinero, un límite de faltantes y una regla de seguridad. Cada pieza tiene un motivo."
 			}
 		}
 	],
@@ -92,24 +92,24 @@
 	"scope": {
 		"covers": [
 			{
-				"en": "EOQ, total ordering plus holding cost, safety stock for a cycle service level, reorder point, demand and lead-time variation.",
-				"es": "EOQ, costo total de pedir más mantener, existencia de seguridad para un nivel de servicio por ciclo, punto de reorden, variación de demanda y de plazo."
+				"en": "The cheapest order size (EOQ), and what ordering and holding cost together. Safety stock for a cycle service level, and the reorder point. Demand and lead time that vary.",
+				"es": "El tamaño de pedido más barato (EOQ) y lo que cuesta pedir y mantener juntos. La existencia de seguridad para un nivel de servicio por ciclo y el punto de reorden. Demanda y plazo que varían."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Quantity discounts, finite production rates, periodic review, fill-rate service levels, perishables, correlated demand.",
-				"es": "Descuentos por cantidad, tasas de producción finitas, revisión periódica, nivel de servicio por surtido, perecederos, demanda correlacionada."
+				"en": "Lower prices for large orders, goods that arrive bit by bit, and stock checked only once a week. The share of units supplied (fill rate), goods that go bad, and items whose demand moves together.",
+				"es": "Precios más bajos por pedidos grandes, mercancía que llega poco a poco y existencias que se miran una vez por semana. La parte de unidades servidas (tasa de surtido), productos que caducan y artículos cuya demanda se mueve junta."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "Constant yearly demand for EOQ; normal demand per day for safety stock; lost sales, not back-orders, in the replay. The replay is a teaching sketch, not the warehouse ledger.",
-				"es": "Demanda anual constante para el EOQ; demanda diaria normal para el stock de seguridad; ventas perdidas, no pedidos pendientes, en la repetición. La repetición es un esquema didáctico, no el libro de almacén."
+				"en": "For the EOQ, demand is the same all year. For the safety stock, daily demand is assumed to follow the normal curve. In the replay, a sale you cannot serve is lost and does not wait. The replay is a simple teaching model, not the ledger of the warehouse.",
+				"es": "Para el EOQ, la demanda es igual todo el año. Para la existencia de seguridad, se supone que la demanda diaria sigue la curva normal. En la repetición, una venta que no puedes servir se pierde y no espera. La repetición es un modelo sencillo para aprender, no el libro del almacén."
 			},
 			{
-				"en": "The 95 percent is a cycle service level, the chance of getting through one cycle without running out. It is not the share of units supplied. Reorder points are shown with decimals; a real trigger is the next whole unit up.",
-				"es": "El 95 % es un nivel de servicio por ciclo, la probabilidad de superar un ciclo sin quedarse sin existencias. No es la parte de unidades servidas. Los puntos de reorden se muestran con decimales; el disparador real es la unidad entera siguiente."
+				"en": "The 95 percent is the chance to get through one cycle without running out. It is not the share of units supplied. Reorder points are shown with decimals. In real life you use the next whole unit up.",
+				"es": "El 95 por ciento es la probabilidad de pasar un ciclo sin quedarse sin nada. No es la parte de unidades servidas. Los puntos de reorden se muestran con decimales. En la vida real se usa la siguiente unidad entera."
 			}
 		]
 	},
@@ -123,8 +123,8 @@
 				"es": "Cuánto pedir cada vez"
 			},
 			"brief": {
-				"en": "A seal kit sells 12,000 a year. Each order costs $50 to place. Holding one kit for a year costs $2. Work out the EOQ, the yearly ordering-plus-holding cost at that size, and the same cost if you order 500 at a time.",
-				"es": "Un kit de sellos vende 12,000 al año. Cada pedido cuesta $50. Mantener un kit un año cuesta $2. Calcula el EOQ, el costo anual de pedir más mantener a ese tamaño y el mismo costo si pides de 500 en 500."
+				"en": "A seal kit sells 12,000 a year. Each order costs $50 to place. To hold one kit for a year costs $2. Work out the EOQ. Work out what ordering and holding cost a year at that size. Then do it for orders of 500 at a time.",
+				"es": "Un kit de sellos vende 12,000 al año. Cada pedido cuesta $50. Mantener un kit un año cuesta $2. Calcula el EOQ. Calcula cuánto cuesta al año pedir y mantener con ese tamaño. Después hazlo con pedidos de 500 en 500."
 			},
 			"sheet": [
 				{
@@ -199,8 +199,8 @@
 							"value": 1700
 						},
 						"why": {
-							"en": "24 orders x $50 = 1,200, plus 250 average stock x $2 = 500: total 1,700, about $151 a year more than the EOQ.",
-							"es": "24 pedidos x $50 = 1,200, más 250 de existencia media x $2 = 500: total 1,700, unos $151 más al año que el EOQ."
+							"en": "24 orders x $50 = 1,200. Then 250 average stock x $2 = 500. In all 1,700, about $151 a year more than the EOQ.",
+							"es": "24 pedidos x $50 = 1,200. Luego 250 de existencia media x $2 = 500. En total 1,700, unos $151 al año más que con el EOQ."
 						},
 						"tolerance": 2,
 						"errors": [
@@ -388,8 +388,8 @@
 							"value": 229.4
 						},
 						"why": {
-							"en": "Demand during the lead time (40 x 5 = 200) plus safety stock 29.4 = 229.4. In whole units, order when stock falls to 230: round a planning figure up, not down.",
-							"es": "Demanda durante el plazo (40 x 5 = 200) más existencia de seguridad 29.4 = 229.4. En unidades enteras, pide al bajar a 230: redondea hacia arriba, no hacia abajo."
+							"en": "Demand during the lead time (40 x 5 = 200) plus safety stock 29.4 = 229.4. Order when the stock falls to 230 whole units. Round a planning figure up, not down.",
+							"es": "Demanda durante el plazo (40 x 5 = 200) más la existencia de seguridad 29.4 = 229.4. Pide cuando queden 230 unidades enteras. Una cifra de planificación se redondea hacia arriba, no hacia abajo."
 						},
 						"tolerance": 0.5,
 						"errors": [
@@ -416,8 +416,8 @@
 				"es": "Un caso publicado: cuánto servicio comprar"
 			},
 			"brief": {
-				"en": "From an MIT lecture. Forecast demand is 13,000 units a year, the lead time 2 weeks and the forecast error (root mean square) 1,316 units a year. An order costs $50, a unit costs $250 and holding costs 10% a year. Work out the order size, then safety stock and reorder point for a 95% cycle service level, and the safety stock for 99%. Use 52 weeks a year.",
-				"es": "De una clase del MIT. La demanda prevista es de 13,000 unidades al año, el plazo de 2 semanas y el error del pronóstico (raíz cuadrática media) de 1,316 unidades al año. Un pedido cuesta $50, una unidad $250 y mantener cuesta 10 % al año. Calcula el tamaño de pedido, luego la existencia de seguridad y el punto de reorden para un nivel por ciclo de 95 %, y la existencia de seguridad para 99 %. Usa 52 semanas por año."
+				"en": "From a lecture at MIT. Forecast demand is 13,000 units a year and the lead time is 2 weeks. The forecast error is 1,316 units a year (root mean square, a kind of average). An order costs $50, a unit costs $250, and holding costs 10% a year. Work out the order size. Then work out the safety stock and the reorder point for a 95% cycle service level. Last, the safety stock for 99%. Use 52 weeks a year.",
+				"es": "De una clase del MIT. La demanda prevista es de 13,000 unidades al año y el plazo es de 2 semanas. El error del pronóstico es de 1,316 unidades al año (raíz cuadrática media, un tipo de promedio). Un pedido cuesta $50, una unidad $250, y mantener cuesta 10 % al año. Calcula el tamaño de pedido. Después calcula la existencia de seguridad y el punto de reorden para un nivel por ciclo de 95 %. Por último, la existencia de seguridad para 99 %. Usa 52 semanas por año."
 			},
 			"sheet": [
 				{
@@ -442,8 +442,8 @@
 				"forecast_rmse_year": 1316
 			},
 			"imperfect": {
-				"en": "The forecast error is one past year's figure, and demand is assumed normal and independent from week to week. The lecture prints the order size and the 95% and 99% safety stocks; this module computes the reorder point and the middle steps.",
-				"es": "El error del pronóstico es la cifra de un año pasado, y se supone demanda normal e independiente de una semana a otra. La clase imprime el tamaño de pedido y las existencias de seguridad para 95 % y 99 %; este módulo calcula el punto de reorden y los pasos intermedios."
+				"en": "The forecast error is the figure of one past year. Demand is assumed to follow the normal curve, and one week does not affect the next. The lecture prints the order size and the safety stocks for 95% and 99%. This lesson works out the reorder point and the steps between.",
+				"es": "El error del pronóstico es la cifra de un año pasado. Se supone que la demanda sigue la curva normal y que una semana no afecta a la siguiente. La clase imprime el tamaño de pedido y las existencias de seguridad para 95 % y 99 %. Esta lección calcula el punto de reorden y los pasos intermedios."
 			},
 			"task": {
 				"type": "calculation",
@@ -547,8 +547,8 @@
 				"es": "Cuando el proveedor también se retrasa"
 			},
 			"brief": {
-				"en": "Same bearing, new supplier. Lead time averages 5 days with a standard deviation of 2 days. Demand is still 40 a day with sd 8. Service level 95%. Work out the standard deviation of demand over the lead time, safety stock and reorder point. Then compare the replay at three reorder points.",
-				"es": "El mismo rodamiento, proveedor nuevo. El plazo promedia 5 días con desviación de 2 días. La demanda sigue en 40 al día con sd 8. Nivel de servicio 95%. Calcula la desviación de la demanda durante el plazo, la existencia de seguridad y el punto de reorden. Luego compara la repetición con tres puntos de reorden."
+				"en": "The same bearing, a new supplier. The lead time is 5 days on average, with a standard deviation of 2 days. Demand is still 40 a day with sd 8. The service level is 95%. Work out the standard deviation of demand over the lead time. Then the safety stock and the reorder point. Compare the replay at three reorder points.",
+				"es": "El mismo rodamiento, un proveedor nuevo. El plazo es de 5 días de media, con una desviación estándar de 2 días. La demanda sigue en 40 al día con sd 8. El nivel de servicio es 95 %. Calcula la desviación estándar de la demanda durante el plazo. Después la existencia de seguridad y el punto de reorden. Compara la repetición con tres puntos de reorden."
 			},
 			"sheet": [
 				{
@@ -684,8 +684,8 @@
 				}
 			},
 			"imperfect": {
-				"en": "Only 6 deliveries have been timed. A late truck also delays the plant's maintenance jobs that need the part, a safety matter.",
-				"es": "Solo se han medido 6 entregas. Un camión tardío retrasa además los trabajos de mantenimiento que necesitan la pieza, un tema de seguridad."
+				"en": "Only 6 deliveries have been timed. A late truck also delays repairs that need the part, and that is a matter of safety.",
+				"es": "Solo se han medido 6 entregas. Un camión que llega tarde también retrasa reparaciones que necesitan la pieza, y eso afecta a la seguridad."
 			},
 			"task": {
 				"type": "calculation",
@@ -700,8 +700,8 @@
 							"value": 81.98
 						},
 						"why": {
-							"en": "sqrt(5 x 8^2 + 40^2 x 2^2) = sqrt(320 + 6,400) = 82.0. Lead-time variation dominates.",
-							"es": "raíz(5 x 8^2 + 40^2 x 2^2) = raíz(320 + 6,400) = 82.0. La variación del plazo domina."
+							"en": "sqrt(5 x 8^2 + 40^2 x 2^2) = sqrt(320 + 6,400) = 82.0. Nearly all of it comes from the late deliveries.",
+							"es": "raíz(5 x 8^2 + 40^2 x 2^2) = raíz(320 + 6,400) = 82.0. Casi todo viene de las entregas tardías."
 						},
 						"tolerance": 0.3
 					},
@@ -758,8 +758,8 @@
 				"es": "Redacta la política de colchón"
 			},
 			"brief": {
-				"en": "Choose a cycle service level for each of three parts and give your reason. The buffers together may cost at most $1,450 a year to hold, you accept at most 1.6 cycles a year with a stock-out across the three parts, and the site requires 99% for the safety part.",
-				"es": "Elige un nivel de servicio por ciclo para cada una de tres piezas y da tu motivo. Mantener los colchones puede costar como máximo $1,450 al año en total, se aceptan como máximo 1.6 ciclos con faltante al año entre las tres piezas, y la planta exige 99 % para la pieza de seguridad."
+				"en": "Choose a cycle service level for each of three parts and give your reason. To hold the buffers may cost at most $1,450 a year in all. Over the three parts, at most 1.6 cycles a year may run out. The site asks for 99% for the safety part.",
+				"es": "Elige un nivel de servicio por ciclo para cada una de tres piezas y da tu motivo. Mantener los colchones puede costar como máximo $1,450 al año en total. Entre las tres piezas, pueden faltar como máximo en 1.6 ciclos al año. La planta pide 99 % para la pieza de seguridad."
 			},
 			"data": {
 				"holding_budget": 1450,
@@ -880,8 +880,8 @@
 			"es": "Caso nuevo: película de embalaje"
 		},
 		"brief": {
-			"en": "Film is used at 5,000 rolls a year. An order costs $30. A roll costs $12 and holding costs 25% of its cost a year. Weekly demand varies with a standard deviation of 20 rolls, the supplier always takes 2 weeks, and the wanted cycle service level is 95% (z = 1.645). Use 52 weeks. Work out the yearly holding cost per roll, the EOQ, the orders a year and the reorder point.",
-			"es": "La película se usa a 5,000 rollos al año. Un pedido cuesta $30. Un rollo cuesta $12 y mantenerlo cuesta 25 % de su costo al año. La demanda semanal varía con una desviación de 20 rollos, el proveedor siempre tarda 2 semanas y se busca un nivel por ciclo de 95 % (z = 1.645). Usa 52 semanas. Calcula el costo anual de mantener por rollo, el EOQ, los pedidos al año y el punto de reorden."
+			"en": "Film is used at 5,000 rolls a year. An order costs $30. A roll costs $12, and to hold it costs 25% of that a year. Weekly demand has a standard deviation of 20 rolls. The supplier always takes 2 weeks. The cycle service level is 95% (z = 1.645). Use 52 weeks. Work out the yearly holding cost per roll and the EOQ. Then the orders a year and the reorder point.",
+			"es": "La película se usa a 5,000 rollos al año. Un pedido cuesta $30. Un rollo cuesta $12, y mantenerlo cuesta 25 % de eso al año. La demanda semanal tiene una desviación estándar de 20 rollos. El proveedor siempre tarda 2 semanas. El nivel por ciclo es de 95 % (z = 1.645). Usa 52 semanas. Calcula el costo anual de mantener por rollo y el EOQ. Después los pedidos al año y el punto de reorden."
 		},
 		"sheet": [
 			{
@@ -1219,8 +1219,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "The safety part is at 99% and the budget and stock-out limits are met.",
-							"es": "La pieza de seguridad está en 99 % y se cumplen el presupuesto y el límite de faltantes."
+							"en": "The safety part is at 99%. The limits on cost and on running out are met.",
+							"es": "La pieza de seguridad está al 99 %. Se cumplen los límites de costo y de faltantes."
 						},
 						"when": {
 							"all": [
@@ -1318,8 +1318,8 @@
 				"es": "El EOQ es la raíz de demanda por costo de pedido entre costo de mantener"
 			},
 			"explain": {
-				"en": "The formula has a 2: EOQ = sqrt(2DS/H). It comes from setting yearly ordering cost equal to yearly holding cost.",
-				"es": "La fórmula lleva un 2: EOQ = raíz(2DS/H). Sale de igualar el costo anual de pedir y el de mantener."
+				"en": "The formula has a 2: EOQ = sqrt(2DS/H). At that size, a year of ordering costs as much as a year of holding.",
+				"es": "La fórmula lleva un 2: EOQ = raíz(2DS/H). Con ese tamaño, un año de pedir cuesta lo mismo que un año de mantener."
 			},
 			"exposed_by": [
 				"s1"
@@ -1340,8 +1340,8 @@
 				"es": "El mejor tamaño es el de menos pedidos (o menos stock)"
 			},
 			"explain": {
-				"en": "Ordering cost falls and holding cost rises as the order grows. The EOQ balances them, and the total curve is flat near it.",
-				"es": "El costo de pedir baja y el de mantener sube al crecer el pedido. El EOQ los equilibra y la curva total es plana cerca de él."
+				"en": "With larger orders, ordering costs less and holding costs more. The EOQ is the point between. Near it the total hardly changes.",
+				"es": "Con pedidos más grandes, pedir cuesta menos y mantener cuesta más. El EOQ es el punto medio. Cerca de él el total casi no cambia."
 			},
 			"exposed_by": [
 				"s1"
@@ -1362,8 +1362,8 @@
 				"es": "La existencia de seguridad es z por la desviación diaria"
 			},
 			"explain": {
-				"en": "The protection must cover the whole lead time, and variation adds over days like a square root: sd x sqrt(L).",
-				"es": "La protección debe cubrir todo el plazo y la variación se suma como raíz: sd x raíz(L)."
+				"en": "The buffer must last for the whole lead time. Variation does not simply add up over the days. It grows with the square root: sd x sqrt(L).",
+				"es": "El colchón debe alcanzar para todo el plazo. La variación no se suma sin más día a día. Crece con la raíz: sd x raíz(L)."
 			},
 			"exposed_by": [
 				"s2",
@@ -1409,8 +1409,8 @@
 				"es": "Solo varía la demanda"
 			},
 			"explain": {
-				"en": "A supplier who is sometimes late adds variation that can be larger than demand's own, and needs a much bigger buffer.",
-				"es": "Un proveedor que a veces se retrasa añade una variación que puede superar la de la demanda y exige un colchón mucho mayor."
+				"en": "A supplier who is sometimes late adds variation of his own. It can be larger than that of the demand, and it needs a much bigger buffer.",
+				"es": "Un proveedor que a veces se retrasa añade su propia variación. Puede ser mayor que la de la demanda y pide un colchón mucho mayor."
 			},
 			"exposed_by": [
 				"s3"
@@ -1552,16 +1552,16 @@
 	},
 	"disagreements": [
 		{
-			"en": "Which variation goes into the buffer. Caplice uses the error of the forecast (root mean square error) over the lead time; King starts from the standard deviation of demand. With a good forecast of a trending or seasonal item the two can differ a lot. This module uses the standard deviation of demand, except in the published case, which follows Caplice.",
-			"es": "Qué variación entra en el colchón. Caplice usa el error del pronóstico (raíz del error cuadrático medio) en el plazo; King parte de la desviación estándar de la demanda. Con un buen pronóstico de un artículo con tendencia o temporada pueden diferir mucho. Este módulo usa la desviación de la demanda, salvo en el caso publicado, que sigue a Caplice."
+			"en": "What goes into the buffer. Caplice uses the error of the forecast over the lead time. King starts from the standard deviation of demand. With a good forecast of an item that grows or changes with the season, the two can differ a lot. This lesson uses the standard deviation of demand. Only the published case follows Caplice.",
+			"es": "Qué entra en el colchón. Caplice usa el error del pronóstico durante el plazo. King parte de la desviación estándar de la demanda. Con un buen pronóstico de un artículo que crece o cambia con la temporada, los dos pueden diferir mucho. Esta lección usa la desviación estándar de la demanda. Solo el caso publicado sigue a Caplice."
 		},
 		{
-			"en": "Which service level to target. All three separate the chance of getting through a cycle (cycle service level) from the share of units supplied (fill rate). Chopra and others report that many firms aim at fill rates that imply cycle service levels of only 50 to 70 percent, well below the 90 to 98 percent that King calls typical.",
-			"es": "Qué nivel de servicio fijar. Los tres distinguen la probabilidad de superar un ciclo (nivel de servicio por ciclo) de la parte de unidades servidas (tasa de surtido). Chopra y otros señalan que muchas empresas buscan tasas de surtido que implican niveles por ciclo de solo 50 a 70 %, muy por debajo del 90 a 98 % que King considera habitual."
+			"en": "Which service level to aim for. All three sources keep two things apart. One is the chance to get through a cycle (cycle service level). The other is the share of units supplied (fill rate). Chopra and others report that many firms aim at a fill rate. It often means a cycle service level of only 50 to 70 percent. King calls 90 to 98 percent typical.",
+			"es": "Qué nivel de servicio buscar. Las tres fuentes separan dos cosas. Una es la probabilidad de pasar un ciclo (nivel de servicio por ciclo). La otra es la parte de unidades servidas (tasa de surtido). Chopra y otros cuentan que muchas empresas buscan una tasa de surtido. A menudo equivale a un nivel por ciclo de solo 50 a 70 %. King llama habitual a 90 a 98 %."
 		},
 		{
-			"en": "Whether the usual formula for a late supplier can be trusted. King gives it for independent, normally distributed demand and lead time. Chopra and others show that for cycle service levels between 50 percent and a threshold, the normal approximation can even point the wrong way: less lead-time variation then needs more stock.",
-			"es": "Si se puede confiar en la fórmula habitual para un proveedor que se retrasa. King la da para demanda y plazo independientes y normales. Chopra y otros muestran que, para niveles por ciclo entre 50 % y cierto umbral, la aproximación normal puede señalar al revés: menos variación del plazo exige entonces más existencias."
+			"en": "Whether the usual formula for a late supplier can be trusted. King gives it for demand and lead time that follow the normal curve and do not affect each other. Chopra and others show a limit. For some cycle service levels above 50 percent, the formula can even point the wrong way. Then a steadier lead time needs more stock, not less.",
+			"es": "Si se puede confiar en la fórmula habitual para un proveedor que se retrasa. King la da para una demanda y un plazo que siguen la curva normal y no se afectan entre sí. Chopra y otros muestran un límite. Con algunos niveles por ciclo de más de 50 %, la fórmula puede incluso señalar al revés. Entonces un plazo más estable pide más existencias, no menos."
 		}
 	],
 	"registers": {
@@ -1645,12 +1645,104 @@
 							"s99"
 						],
 						"why": {
-							"en": "The site rule requires 99% for this part: without the seal the retort cannot run safely, and pressure to improvise is highest then.",
-							"es": "La regla de la planta exige 99 % para esta pieza: sin la junta el autoclave no puede funcionar con seguridad, y es cuando más presión hay para improvisar."
+							"en": "The site asks for 99% for this part. Without the seal the retort cannot run safely, and people are then most tempted to make do.",
+							"es": "La planta pide 99 % para esta pieza. Sin la junta el autoclave no puede funcionar con seguridad, y es cuando más tienta improvisar."
 						}
 					}
 				}
 			}
 		}
-	}
+	},
+	"words": [
+		{
+			"word": {
+				"en": "EOQ",
+				"es": "EOQ"
+			},
+			"means": {
+				"en": "economic order quantity: the order size with the lowest cost of ordering and holding together.",
+				"es": "cantidad económica de pedido: el tamaño con el menor costo de pedir y mantener juntos."
+			}
+		},
+		{
+			"word": {
+				"en": "Reorder point",
+				"es": "Punto de reorden"
+			},
+			"means": {
+				"en": "the stock at which you place the next order.",
+				"es": "las existencias con las que haces el siguiente pedido."
+			}
+		},
+		{
+			"word": {
+				"en": "Safety stock",
+				"es": "Existencia de seguridad"
+			},
+			"means": {
+				"en": "extra stock for days when more is sold or the truck is late. Also called a buffer.",
+				"es": "existencias extra para días en que se vende más o el camión tarda. También se llama colchón."
+			}
+		},
+		{
+			"word": {
+				"en": "Lead time",
+				"es": "Plazo"
+			},
+			"means": {
+				"en": "the days between the order and the delivery.",
+				"es": "los días entre el pedido y la entrega."
+			}
+		},
+		{
+			"word": {
+				"en": "Service level",
+				"es": "Nivel de servicio"
+			},
+			"means": {
+				"en": "the chance to get from one delivery to the next without running out.",
+				"es": "la probabilidad de llegar de una entrega a la siguiente sin que falte."
+			}
+		},
+		{
+			"word": {
+				"en": "Standard deviation",
+				"es": "Desviación estándar"
+			},
+			"means": {
+				"en": "how far the days usually lie from the average. Short: sd.",
+				"es": "cuánto se alejan normalmente los días de la media. Abreviado: sd."
+			}
+		},
+		{
+			"word": {
+				"en": "Demand",
+				"es": "Demanda"
+			},
+			"means": {
+				"en": "how much is used or sold.",
+				"es": "cuánto se usa o se vende."
+			}
+		},
+		{
+			"word": {
+				"en": "Retort",
+				"es": "Autoclave"
+			},
+			"means": {
+				"en": "a large closed pot that cooks food under pressure.",
+				"es": "una olla grande cerrada que cocina alimentos a presión."
+			}
+		},
+		{
+			"word": {
+				"en": "Holding cost",
+				"es": "Costo de mantener"
+			},
+			"means": {
+				"en": "what it costs to keep a thing in stock, such as space and money tied up.",
+				"es": "lo que cuesta guardar algo, como el espacio y el dinero parado."
+			}
+		}
+	]
 }

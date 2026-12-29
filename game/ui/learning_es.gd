@@ -296,6 +296,7 @@ const TEXT={
 	"You can go on from this decision later.":"Puedes seguir más tarde desde esta decisión.",
 	"Go on where you stopped":"Sigue donde lo dejaste",
 	"Go on with decision %d of %d":"Sigue con la decisión %d de %d",
+	"Hard words here. Choose one to see what it means.":"Palabras difíciles aquí. Elige una para ver qué significa.",
 	"You are back where you stopped, with your answers.":"Has vuelto a donde lo dejaste, con tus respuestas.",
 	"Your place in this lesson could not be saved. Check free disk space.":"No se ha podido guardar por dónde vas en esta lección. Comprueba si queda espacio en el disco.",
 	"Leave this dilemma?":"¿Salir de este dilema?",

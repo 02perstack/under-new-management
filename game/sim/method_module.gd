@@ -1060,6 +1060,20 @@ static func spanish_gaps(node, path: String="") -> Array:
 		for i in node.size(): gaps.append_array(spanish_gaps(node[i],path+"/"+str(i)))
 	return gaps
 
+## #1686: the words of the lesson (`words`) that this case uses, each as [word, what it means]. A word of five letters or more is
+## found by its first five, so that "isolate" also stands for "isolated"; a shorter one only as itself or with an s.
+static func words(m: Dictionary, scenario_id: String, lang: String="en") -> Array:
+	var shown: String=" "+RegEx.create_from_string("[\\s.,:;()'\"/?!¿¡%-]+").sub(_all_text([scenario(m,scenario_id),register_spec(m,scenario_id)],lang)," ",true).to_lower()+" "
+	return m.get("words",[]).filter(func(w):
+		var word: String=Text.pick(w.word,lang).to_lower()
+		if word.contains(" "): return shown.contains(word)
+		return shown.contains(" "+word.left(5)) if word.length()>4 else shown.contains(" "+word+" ") or shown.contains(" "+word+"s ")
+	).map(func(w): return [Text.pick(w.word,lang),Text.pick(w.means,lang)])
+
+static func _all_text(node, lang: String) -> String:
+	if node is Dictionary: return Text.pick(node,lang) if node.has("en") else " ".join(node.values().map(func(v): return _all_text(v,lang)))
+	return " ".join(node.map(func(v): return _all_text(v,lang))) if node is Array else ""
+
 ## The scenarios that would show their data as bare names and numbers, with no units: they hold `data` but no `sheet` or `tables`.
 static func without_sheet(m: Dictionary) -> Array:
 	return (m.scenarios+[m.follow_up_case]).filter(func(s): return not s.get("data",{}).is_empty() and s.get("sheet",s.get("tables",[])).is_empty()).map(func(s): return str(s.id))
@@ -1108,6 +1122,8 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 	out.append("\n## %s" % t.call({"en":"Scope","es":"Alcance"}))
 	for key in ["covers","not_covered","simplifications"]:
 		for line in m.scope.get(key,[]): out.append("- %s: %s" % [key.replace("_"," "),t.call(line)])
+	if m.has("words"): out.append("\n## %s" % t.call({"en":"Words","es":"Palabras"}))
+	for w in m.get("words",[]): out.append("- %s: %s" % [t.call(w.word),t.call(w.means)])
 	var inst: Dictionary=m.instructor
 	out.append("\n## %s (%d min)" % [t.call({"en":"Session plan","es":"Plan de sesión"}),int(inst.session_minutes)])
 	for step in inst.plan: out.append("- %d min: %s" % [int(step.minutes),t.call(step.activity)])

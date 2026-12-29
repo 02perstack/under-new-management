@@ -20,6 +20,7 @@ const PageChart=preload("res://game/ui/page_chart.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
+const Glossary=preload("res://game/ui/glossary.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
 const TARGET=44
 const QUESTION=760 # widest question before it wraps beside its answer box
@@ -261,6 +262,16 @@ static func render(ctx: Dictionary) -> void:
 	elif not s.has("tables") and not s.get("data",{}).is_empty(): label("\n".join(data_lines(s.data)),card)
 	if s.get("data",{}).has("readings"): card.add_child(PageChart.readings(L.t("The readings in time order"),s.data.readings))
 	label("%s: %s" % [L.t("What is imperfect"),Text.pick(s.imperfect,lang())],card)
+	var words: Array=Module.words(m,str(s.id),lang())
+	if not words.is_empty():
+		label(L.t("Hard words here. Choose one to see what it means."),card)
+		var row:=HFlowContainer.new()
+		row.name="HardWords"
+		card.add_child(row)
+		var meaning: Label=label("",card)
+		meaning.name="WordMeaning"
+		Glossary.show_words(row,meaning,words)
+		for b in row.get_children(): b.theme_type_variation="ChipButton"
 	if s.has("trial"): show_trial(ctx,s.trial)
 	var feedback:=VBoxContainer.new()
 	feedback.name="Feedback"

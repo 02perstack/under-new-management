@@ -14,40 +14,40 @@
 		"date": ""
 	},
 	"prior_knowledge": {
-		"en": "Percentages. What a hazard and a control are. No safety background needed.",
-		"es": "Porcentajes. Qué es un peligro y un control. No se necesita formación previa en seguridad."
+		"en": "Percentages. What a hazard is and what a control is. You need no safety background.",
+		"es": "Porcentajes. Qué es un peligro y qué es un control. No necesitas saber nada de seguridad."
 	},
 	"outcomes": [
 		{
 			"id": "calc",
 			"bloom": "apply",
 			"text": {
-				"en": "Work out the exposure left when one or two controls are applied, and the cost per index point avoided.",
-				"es": "Calcular la exposición que queda con uno o dos controles y el coste por punto de índice evitado."
+				"en": "Work out how much danger is left with one or two controls in place, and what each point avoided costs.",
+				"es": "Calcular cuánto peligro queda con uno o dos controles y cuánto cuesta cada punto evitado."
 			}
 		},
 		{
 			"id": "rank",
 			"bloom": "analyse",
 			"text": {
-				"en": "Place proposed controls on the hierarchy and rank them from most to least protective.",
-				"es": "Situar los controles propuestos en la jerarquía y ordenarlos del más al menos protector."
+				"en": "Put each control on its level and rank them, the one that protects most first.",
+				"es": "Poner cada control en su nivel y ordenarlos, primero el que más protege."
 			}
 		},
 		{
 			"id": "evaluate",
 			"bloom": "evaluate",
 			"text": {
-				"en": "Judge a cheap, person-dependent control against a costly design control over time.",
-				"es": "Juzgar un control barato que depende de personas frente a uno de diseño costoso a lo largo del tiempo."
+				"en": "Compare a cheap control that depends on people with a dear one that is built in, over time.",
+				"es": "Comparar, a lo largo del tiempo, un control barato que depende de las personas con uno caro que va incorporado."
 			}
 		},
 		{
 			"id": "create",
 			"bloom": "create",
 			"text": {
-				"en": "Propose and justify a full set of controls for a bay, stating why higher levels are or are not practicable.",
-				"es": "Proponer y justificar un conjunto completo de controles para un puesto, explicando por qué los niveles superiores son o no viables."
+				"en": "Choose the controls for a work area, and say why a higher level can or cannot be used.",
+				"es": "Elegir todos los controles de una zona de trabajo y decir por qué se puede o no usar un nivel más alto."
 			}
 		}
 	],
@@ -111,51 +111,51 @@
 	],
 	"disagreements": [
 		{
-			"en": "Where the ladder starts. NIOSH, Texas and Rensselaer give five levels with elimination and substitution above engineering. OSHA 3071 and Carnegie Mellon's job hazard analysis guide start at engineering controls and call them most effective or first choice; Carnegie Mellon counts a less hazardous product as engineering. This module uses the five levels and accepts that another course may group them differently.",
-			"es": "Dónde empieza la escalera. NIOSH, Texas y Rensselaer dan cinco niveles, con eliminar y sustituir por encima de la ingeniería. OSHA 3071 y la guía de análisis de riesgos del trabajo de Carnegie Mellon empiezan en los controles de ingeniería y los llaman los más eficaces o la primera opción; Carnegie Mellon cuenta un producto menos peligroso como ingeniería. Este módulo usa los cinco niveles y admite que otro curso los agrupe de otra forma."
+			"en": "Where the ladder starts. NIOSH, Texas and Rensselaer give five levels. To eliminate and to substitute stand above engineering. OSHA 3071 and Carnegie Mellon's job hazard analysis guide start at engineering controls. They call them the most effective or the first choice. Carnegie Mellon counts a less hazardous product as engineering. This lesson uses the five levels. Another course may group them differently.",
+			"es": "Dónde empieza la escalera. NIOSH, Texas y Rensselaer dan cinco niveles. Eliminar y sustituir están por encima de la ingeniería. OSHA 3071 y la guía de Carnegie Mellon para analizar los riesgos de una tarea empiezan en la ingeniería. La llaman la más eficaz o la primera opción. Carnegie Mellon cuenta un producto menos peligroso como ingeniería. Esta lección usa los cinco niveles. Otro curso puede agruparlos de otra forma."
 		},
 		{
-			"en": "Law in Great Britain lists nine principles of prevention, not five levels: replacing the dangerous comes after combating risk at source and adapting work to the person, and collective protection goes ahead of individual protection.",
-			"es": "La ley de Gran Bretaña enumera nueve principios de prevención, no cinco niveles: sustituir lo peligroso va después de combatir el riesgo en el origen y de adaptar el trabajo a la persona, y la protección colectiva va antes que la individual."
+			"en": "The law in Great Britain lists nine principles, not five levels. Two of them come before replacing what is dangerous. Fight the risk where it starts, and fit the work to the person. Protecting everybody goes before protecting one person.",
+			"es": "La ley de Gran Bretaña da nueve principios, no cinco niveles. Dos van antes de sustituir lo peligroso. Combate el riesgo donde nace y adapta el trabajo a la persona. Proteger a todos va antes que proteger a uno."
 		},
 		{
-			"en": "When protective equipment is acceptable. Rensselaer: only when the other steps cannot fully control the hazard. NIOSH and Texas also provide it while higher controls are still being developed.",
-			"es": "Cuándo vale el equipo de protección. Rensselaer: solo cuando los demás pasos no controlan del todo el peligro. NIOSH y Texas también lo proporcionan mientras se desarrollan controles superiores."
+			"en": "When protective equipment is good enough. Rensselaer: only when the other steps cannot fully control the hazard. NIOSH and Texas also hand it out while better controls are still being built.",
+			"es": "Cuándo basta el equipo de protección. Rensselaer: solo si los otros pasos no controlan del todo el peligro. NIOSH y Texas también lo dan mientras se preparan controles mejores."
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "Five levels from eliminate to PPE; residual exposure when controls combine; cost per point avoided over time; ranking controls.",
-				"es": "Cinco niveles de eliminar a EPI; exposición residual al combinar controles; coste por punto evitado en el tiempo; ordenar controles."
+				"en": "Five levels, from eliminate to protective equipment. The danger left when controls work together. The cost of each point avoided over time. Ranking controls.",
+				"es": "Cinco niveles, de eliminar al equipo de protección. El peligro que queda cuando los controles se suman. El coste de cada punto evitado con el tiempo. Ordenar controles."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Hazard identification and risk rating (see the risk matrix module), legal duties, and how to engineer a specific control.",
-				"es": "Identificación de peligros y valoración del riesgo (ver el módulo de matriz de riesgo), obligaciones legales y cómo diseñar un control concreto."
+				"en": "Finding hazards and rating risks (the lesson on the risk matrix does that). What the law asks. How to build a control.",
+				"es": "Encontrar peligros y valorar riesgos (lo hace la lección de la matriz de riesgos). Lo que pide la ley. Cómo se construye un control."
 			},
 			{
-				"en": "Not reviewed by a qualified person. No legal basis is stated here: country-specific law is not in scope. Regional packs and the jurisdiction profiles in the safety report book carry it later.",
-				"es": "No revisado por una persona cualificada. Aquí no se indica base legal: la ley de cada país queda fuera de alcance. Los paquetes regionales y los perfiles de jurisdicción del libro de informes de seguridad la aportarán más adelante."
+				"en": "Not reviewed by a qualified person. No legal basis is stated here: the law of your country is not in scope. It belongs to the regional packs and the country profiles in the safety report book.",
+				"es": "Sin revisar por una persona cualificada. Aquí no se indica ninguna base legal: la ley de tu país queda fuera. Va en los paquetes regionales y en los perfiles de país del libro de informes de seguridad."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "The game's exposure index is a simulated number for comparing options, not a measurement. Reductions are fixed per control; real ones vary and decay.",
-				"es": "El índice de exposición del juego es un número simulado para comparar opciones, no una medición. Las reducciones son fijas; las reales varían y se degradan."
+				"en": "The game's exposure index is a made-up number for comparing choices, not a measurement. Here each control always works equally well. Real ones differ and wear off.",
+				"es": "El índice de exposición del juego es un número inventado para comparar opciones, no una medición. Aquí cada control funciona siempre igual. Los reales varían y se desgastan."
 			},
 			{
-				"en": "The method stops working when controls interact (a guard that creates a new hazard) or when the exposure rate is unknown.",
-				"es": "El método deja de servir cuando los controles interactúan (una protección que crea otro peligro) o se desconoce la tasa de exposición."
+				"en": "The method stops working when one control spoils another, such as a guard that makes a new hazard. It also stops when nobody knows the exposure rate.",
+				"es": "El método deja de servir cuando un control estropea otro, como una protección que crea un peligro nuevo. Tampoco sirve si nadie conoce la tasa de exposición."
 			},
 			{
-				"en": "The published case (OSHA 3071, grinding iron castings) has no calculation. The exposure figures elsewhere are the game's own simulated index, not from a source. The plan task uses invented costs.",
-				"es": "El caso publicado (OSHA 3071, amolado de piezas fundidas) no tiene cálculo. Las cifras de exposición del resto son el índice simulado del juego, no de una fuente. La tarea del plan usa costes inventados."
+				"en": "The published case (OSHA 3071, grinding iron castings) has no sums. The exposure figures in the other cases are the game's own and come from no source. The costs in the plan are made up.",
+				"es": "El caso publicado (OSHA 3071, amolar piezas de hierro) no tiene cálculos. Las cifras de exposición de los otros casos son del juego y no vienen de ninguna fuente. Los costes del plan son inventados."
 			},
 			{
-				"en": "Multiplying what each control leaves behind is checked against a printed example: two filters that each stop 85% stop 97.75% together (University of Waterloo). It holds only when each control works on what the first left and neither spoils the other. The cost per point avoided is this module's own measure; no source prints one.",
-				"es": "Multiplicar lo que deja cada control se comprueba con un ejemplo publicado: dos filtros que retienen el 85% cada uno retienen juntos el 97,75% (University of Waterloo). Solo vale si cada control actúa sobre lo que dejó el primero y ninguno estropea al otro. El coste por punto evitado es una medida propia de este módulo; ninguna fuente la publica."
+				"en": "You multiply what each control leaves behind. A printed example checks this: two filters that each stop 85% stop 97.75% together (University of Waterloo). It is only true when the second works on what the first left, and neither spoils the other. The cost of a point avoided is this lesson's own measure. No source prints one.",
+				"es": "Se multiplica lo que deja cada control. Un ejemplo publicado lo comprueba: dos filtros que paran el 85% cada uno paran juntos el 97,75% (University of Waterloo). Solo es cierto si el segundo actúa sobre lo que dejó el primero y ninguno estropea al otro. El coste de un punto evitado es una medida propia de esta lección. Ninguna fuente la publica."
 			}
 		]
 	},
@@ -336,17 +336,17 @@
 				"es": "Un caso publicado: amolar piezas"
 			},
 			"brief": {
-				"en": "OSHA's booklet analyses one job: a worker lifts a 15-pound casting from a box beside the machine, carries it to the wheel and grinds 20 to 30 an hour. Give each control it lists a level in the hierarchy.",
-				"es": "El folleto de OSHA analiza una tarea: se saca de una caja junto a la máquina una pieza de 15 libras, se lleva a la muela y se amuelan de 20 a 30 por hora. Asigna a cada control que propone un nivel de la jerarquía."
+				"en": "OSHA's booklet looks at one job. A worker lifts a 15-pound casting from a box beside the machine and carries it to the wheel. The worker grinds 20 to 30 an hour. Give each control in the booklet its level.",
+				"es": "El folleto de OSHA mira una tarea. Una persona saca de una caja junto a la máquina una pieza de 15 libras y la lleva a la muela. Amuela de 20 a 30 por hora. Da su nivel a cada control del folleto."
 			},
 			"sheet": [
 				{
-					"en": "Job steps printed by OSHA: reach into the box and carry the casting to the wheel; push it against the wheel; place it in the box on the left.",
-					"es": "Pasos que imprime OSHA: coger la pieza de la caja y llevarla a la muela; apretarla contra la muela; dejarla en la caja de la izquierda."
+					"en": "The steps OSHA prints. First: reach into the box and carry the casting to the wheel. Second: push it against the wheel. Third: put it in the box on the left.",
+					"es": "Los pasos que da OSHA. Primero: coger la pieza de la caja y llevarla a la muela. Segundo: apretarla contra la muela. Tercero: dejarla en la caja de la izquierda."
 				},
 				{
-					"en": "Hazards printed for step 1: a dropped casting on the foot; sharp burrs that cut; a back strain from reaching, twisting and lifting from the floor.",
-					"es": "Peligros que imprime para el paso 1: una pieza caída sobre el pie; rebabas que cortan; una lesión lumbar por estirarse, girar y levantar desde el suelo."
+					"en": "Hazards printed for step 1. A casting falls on the foot. Sharp edges cut the hand. Reaching, twisting and lifting from the floor hurt the back.",
+					"es": "Peligros que da para el paso 1. Una pieza cae sobre el pie. Los bordes afilados cortan la mano. Estirarse, girar y levantar desde el suelo daña la espalda."
 				}
 			],
 			"data": {},
@@ -450,8 +450,8 @@
 						},
 						"tolerance": 0.01,
 						"why": {
-							"en": "$2,200 / 4,320 = $0.51 a point. Over twenty shifts it would be about a quarter of that: a design control gets cheaper per point the longer it runs.",
-							"es": "$2.200 / 4.320 = $0,51 por punto. En veinte turnos sería cerca de una cuarta parte: un control de diseño sale más barato por punto cuanto más dura."
+							"en": "$2,200 / 4,320 = $0.51 a point. Over twenty shifts it would be about a quarter of that. A control that is built in costs less per point the longer it runs.",
+							"es": "$2.200 / 4.320 = $0,51 por punto. En veinte turnos sería cerca de una cuarta parte. Un control incorporado cuesta menos por punto cuanto más tiempo dura."
 						}
 					}
 				]
@@ -476,8 +476,8 @@
 				"es": "Ordena seis controles para el puesto de amolado"
 			},
 			"brief": {
-				"en": "Dust and noise at the grinding bay. For each of six proposed controls, enter its level in the hierarchy (1 Eliminate to 5 PPE), write why in the note, then rank them from most to least protective.",
-				"es": "Polvo y ruido en el puesto de amolado. Para cada uno de seis controles propuestos, indica su nivel en la jerarquía (1 Eliminar a 5 EPI), escribe por qué en la nota y ordénalos del más al menos protector."
+				"en": "There is dust and noise at the grinding bay. Six controls are proposed. Enter the level of each, from 1 (Eliminate) to 5 (PPE), and write why in the note. Then rank them, the one that protects most first.",
+				"es": "Hay polvo y ruido en el puesto de amolado. Se proponen seis controles. Pon el nivel de cada uno, de 1 (Eliminar) a 5 (EPI), y escribe por qué en la nota. Después ordénalos, primero el que más protege."
 			},
 			"data": {},
 			"imperfect": {
@@ -498,8 +498,8 @@
 				"es": "Escribe el plan de controles"
 			},
 			"brief": {
-				"en": "Choose one main control for each of four hazards, say who checks it and why that level. You have $8,000. The packers, the forklift drivers and the finance lead all read this plan: cost, output and injury all depend on it.",
-				"es": "Elige un control principal para cada uno de cuatro peligros, di quién lo comprueba y por qué ese nivel. Tienes $8.000. Lo leen el personal de embalaje, los carretilleros y finanzas: de él dependen coste, producción y lesiones."
+				"en": "Choose one main control for each of four hazards. Say who checks it and why you chose that level. You have $8,000. The packers, the forklift drivers and the finance lead all read this plan. Cost, output and injuries depend on it.",
+				"es": "Elige un control principal para cada uno de cuatro peligros. Di quién lo comprueba y por qué ese nivel. Tienes $8.000. Leen el plan el personal de embalaje, los carretilleros y finanzas. De él dependen el coste, la producción y las lesiones."
 			},
 			"sheet": [
 				{
@@ -576,8 +576,8 @@
 							"es": "El plan cuesta $8.000 o menos"
 						},
 						"why": {
-							"en": "The money is not there; a plan that cannot be bought protects nobody. The same level for every hazard costs more than looking at each one: sometimes removing the hazard is cheaper than guarding it.",
-							"es": "No hay dinero para eso; un plan que no se puede comprar no protege a nadie. El mismo nivel para todos los peligros cuesta más que mirar cada uno: a veces quitar el peligro sale más barato que protegerlo."
+							"en": "The money is not there, and a plan that nobody can buy protects nobody. The same level for every hazard costs more than looking at each one. Sometimes it is cheaper to remove a hazard than to guard it.",
+							"es": "No hay dinero, y un plan que nadie puede comprar no protege a nadie. El mismo nivel para todos los peligros cuesta más que mirar cada uno. A veces sale más barato quitar un peligro que protegerlo."
 						},
 						"column": "control",
 						"amounts": {
@@ -856,8 +856,8 @@
 							2
 						],
 						"why": {
-							"en": "Replacing the process with a less hazardous one is substitution: level 2.",
-							"es": "Cambiar el proceso por uno menos peligroso es sustitución: nivel 2."
+							"en": "Changing to a less dangerous process is substitution: level 2.",
+							"es": "Cambiar a un proceso menos peligroso es sustituir: nivel 2."
 						}
 					},
 					"extraction.level": {
@@ -865,8 +865,8 @@
 							3
 						],
 						"why": {
-							"en": "Equipment that captures dust at source is an engineering control: level 3.",
-							"es": "Un equipo que capta el polvo en origen es un control de ingeniería: nivel 3."
+							"en": "Equipment that catches dust where it starts is an engineering control: level 3.",
+							"es": "Un equipo que recoge el polvo donde nace es un control de ingeniería: nivel 3."
 						}
 					},
 					"enclosure.level": {
@@ -1233,8 +1233,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Residual and exposure right for one control.",
-							"es": "Residual y exposición correctos con un control."
+							"en": "The danger left and the exposure are right for one control.",
+							"es": "El peligro que queda y la exposición están bien para un control."
 						},
 						"when": {
 							"all": [
@@ -1375,8 +1375,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Sees that a person-dependent check leaves far more exposure than a design control.",
-							"es": "Ve que una revisión que depende de una persona deja mucha más exposición."
+							"en": "Sees that a check which depends on people leaves far more danger than a control that is built in.",
+							"es": "Ve que una comprobación que depende de personas deja mucho más peligro que un control incorporado."
 						},
 						"when": {
 							"all": [
@@ -1394,8 +1394,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Also compares cost per point avoided for the design controls.",
-							"es": "También compara el coste por punto evitado."
+							"en": "Also compares what a point avoided costs for the built-in controls.",
+							"es": "También compara cuánto cuesta un punto evitado con los controles incorporados."
 						},
 						"when": {
 							"all": [
@@ -1533,8 +1533,8 @@
 				"es": "Una revisión o procedimiento vale tanto como una protección"
 			},
 			"explain": {
-				"en": "A design control works without anyone remembering. An administrative one only works while people follow it, under time pressure, every time. It removes less.",
-				"es": "Un control de diseño funciona sin que nadie lo recuerde. Uno administrativo solo funciona mientras se cumple, bajo presión, siempre. Quita menos."
+				"en": "A built-in control works without anyone remembering. A rule only works while people follow it every time, also in a hurry. It takes away less danger.",
+				"es": "Un control incorporado funciona sin que nadie se acuerde. Una norma solo sirve si la gente la sigue siempre, también con prisa. Quita menos peligro."
 			},
 			"exposed_by": [
 				"s1"
@@ -1578,8 +1578,8 @@
 				"es": "El equipo de protección es lo primero que hay que hacer"
 			},
 			"explain": {
-				"en": "PPE is the last level. It leaves the hazard in place and protects only the wearer while it is worn correctly. Start at the top of the hierarchy and say why each higher level is not practicable.",
-				"es": "El EPI es el último nivel. Deja el peligro y protege solo a quien lo lleva bien puesto. Empieza por lo más alto de la jerarquía y explica por qué cada nivel superior no es viable."
+				"en": "PPE is the last level. It leaves the hazard in place. It protects only the wearer, and only while it is worn well. Start at the top, and say why each higher level cannot be used.",
+				"es": "El EPI es el último nivel. Deja el peligro donde está. Solo protege a quien lo lleva, y solo mientras lo lleva bien. Empieza por arriba y di por qué no se puede usar cada nivel más alto."
 			},
 			"exposed_by": [
 				"s3"
@@ -1600,8 +1600,8 @@
 				"es": "Un peligro mortal se gestiona con normas y chalecos"
 			},
 			"explain": {
-				"en": "Where a control that removes or separates is available, rules and protective equipment alone are not an acceptable plan for a hazard that can kill.",
-				"es": "Si hay un control que elimina o separa, las normas y el equipo de protección no bastan para un peligro que puede matar."
+				"en": "Some hazards can kill. Rules and protective equipment alone are not enough when another control can remove the hazard or keep people away.",
+				"es": "Algunos peligros pueden matar. Si un control puede quitar ese peligro o separar a las personas de él, las normas y el equipo de protección no bastan."
 			},
 			"exposed_by": [
 				"s4"
@@ -1639,8 +1639,8 @@
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Scenario 2: residual exposure and cost per point.",
-					"es": "Escenario 2: exposición residual y coste por punto."
+					"en": "Scenario 2: the danger left and the cost of a point.",
+					"es": "Caso 2: el peligro que queda y el coste de un punto."
 				}
 			},
 			{
@@ -1711,5 +1711,87 @@
 				"es": "Gestión de seguridad y salud en el trabajo; control de riesgos; gestión de operaciones"
 			}
 		]
-	}
+	},
+	"words": [
+		{
+			"word": {
+				"en": "Hazard",
+				"es": "Peligro"
+			},
+			"means": {
+				"en": "anything that can hurt somebody, such as a moving blade or a wet floor.",
+				"es": "todo lo que puede hacer daño, como una cuchilla en marcha o un suelo mojado."
+			}
+		},
+		{
+			"word": {
+				"en": "Exposure",
+				"es": "Exposición"
+			},
+			"means": {
+				"en": "how often and how long people are near the hazard.",
+				"es": "cuántas veces y cuánto tiempo están las personas cerca del peligro."
+			}
+		},
+		{
+			"word": {
+				"en": "Interlock",
+				"es": "Enclavamiento"
+			},
+			"means": {
+				"en": "a switch in the guard that stops the machine when the guard is open.",
+				"es": "un interruptor en la protección que para la máquina cuando está abierta."
+			}
+		},
+		{
+			"word": {
+				"en": "Engineering",
+				"es": "Ingeniería"
+			},
+			"means": {
+				"en": "a control built into the place or the machine, such as a guard or a barrier.",
+				"es": "un control incorporado en el lugar o en la máquina, como una protección o una barrera."
+			}
+		},
+		{
+			"word": {
+				"en": "Administrative",
+				"es": "Administrativo"
+			},
+			"means": {
+				"en": "a rule, a rota or a sign: it works only while people follow it.",
+				"es": "una norma, una rotación o una señal: solo sirve si la gente la sigue."
+			}
+		},
+		{
+			"word": {
+				"en": "PPE",
+				"es": "EPI"
+			},
+			"means": {
+				"en": "personal protective equipment, such as gloves, boots or ear defenders.",
+				"es": "equipo de protección individual, como guantes, botas o protectores de oído."
+			}
+		},
+		{
+			"word": {
+				"en": "Casting",
+				"es": "Pieza"
+			},
+			"means": {
+				"en": "a part made by pouring liquid metal into a mould.",
+				"es": "aquí, una pieza hecha al echar metal líquido en un molde."
+			}
+		},
+		{
+			"word": {
+				"en": "OSHA",
+				"es": "OSHA"
+			},
+			"means": {
+				"en": "the office for safety at work of the United States government.",
+				"es": "la oficina de seguridad en el trabajo del gobierno de Estados Unidos."
+			}
+		}
+	]
 }

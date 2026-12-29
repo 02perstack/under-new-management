@@ -32940,5 +32940,45 @@
   ],
   "dependencies": [],
   "next_action": "Repeat the measurement at the public address on a real slow line."
+ },
+ {
+  "id": "ACC-6053",
+  "description": "Ten lessons in plain language, with their hard words explained in place (#1686)",
+  "acceptance": "docs/METHOD_MODULES.md sets a reading level for lesson text in English and Spanish. test_reading.py holds ten lessons to it: SA1, SA24, SA3, SA7, LE2, FI4, SU1, LE16, HP12 and CM5. Each case shows the hard words it uses as buttons with their meaning, by mouse and keyboard, and no abbreviation in a case is left unexplained (plain_words_tests.gd). Training/Playtest-feedback.md has a sheet for words that stop a reader.",
+  "release": "v1",
+  "owner": "Training provider",
+  "status": "implemented",
+  "sources": [
+   "harness/reading.py",
+   "game/sim/method_module.gd",
+   "game/ui/module_player.gd",
+   "game/ui/glossary.gd",
+   "docs/METHOD_MODULES.md",
+   "Training/Playtest-feedback.md"
+  ],
+  "tests": [
+   "harness/tests/test_reading.py",
+   "tests/plain_words_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "People who are new to the subject read the ten lessons and mark every word that stops them. A subject expert checks that the new wording kept the meaning."
+ },
+ {
+  "id": "ACC-6054",
+  "description": "What local people need to write a regional version of one conversation (#1692)",
+  "acceptance": "One conversation is chosen: Dana's three wrong labels in PE3. Training/Local-Version.md asks people who live in a region, in English and Spanish, how the talk goes there, and gives a rule for explaining the difference without a stereotype. No regional version exists and the sheet says so; the test keeps the sheet and the case together.",
+  "release": "v1",
+  "owner": "Training provider",
+  "status": "implemented",
+  "sources": [
+   "Training/Local-Version.md",
+   "Training/modules/pe3-feedback-on-a-mistake.json",
+   "docs/METHOD_MODULES.md"
+  ],
+  "tests": [
+   "harness/tests/test_reading.py"
+  ],
+  "dependencies": [],
+  "next_action": "Two or three people who live in one region write the second version; a named person who knows the subject checks it. The issue stays open until then."
  }
 ]

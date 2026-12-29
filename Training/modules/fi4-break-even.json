@@ -14,40 +14,40 @@
 		"date": ""
 	},
 	"prior_knowledge": {
-		"en": "Fixed and variable costs. Percentages. Profit = revenue minus cost.",
-		"es": "Costos fijos y variables. Porcentajes. Utilidad = ingresos menos costos."
+		"en": "Fixed and variable costs. Percentages. Profit is what comes in minus what it costs.",
+		"es": "Costos fijos y variables. Porcentajes. La ganancia es lo que entra menos lo que cuesta."
 	},
 	"outcomes": [
 		{
 			"id": "calc",
 			"bloom": "apply",
 			"text": {
-				"en": "Work out contribution per unit, contribution ratio and break-even units and revenue.",
-				"es": "Calcular la contribución por unidad, la razón de contribución y el punto de equilibrio en unidades e ingresos."
+				"en": "Work out what each unit earns, its share of the price, and how much you must sell to break even.",
+				"es": "Calcular lo que gana cada unidad, qué parte del precio es y cuánto hay que vender para llegar al punto de equilibrio."
 			}
 		},
 		{
 			"id": "target",
 			"bloom": "analyse",
 			"text": {
-				"en": "Find the volume for a target profit and the margin of safety against a forecast.",
-				"es": "Hallar el volumen para una utilidad objetivo y el margen de seguridad frente a un pronóstico."
+				"en": "Find how much to sell for the profit you want, and how far sales can fall before you lose money.",
+				"es": "Hallar cuánto vender para la ganancia que quieres y cuánto pueden bajar las ventas antes de perder dinero."
 			}
 		},
 		{
 			"id": "choice",
 			"bloom": "evaluate",
 			"text": {
-				"en": "Judge two cost structures: find the volume where the better choice flips and defend the choice for an uncertain forecast.",
-				"es": "Juzgar dos estructuras de costos: hallar el volumen en que cambia la mejor opción y defender la elección con un pronóstico incierto."
+				"en": "Compare two ways to run a line. Find the volume where the better choice changes, and defend your choice when the forecast is not sure.",
+				"es": "Comparar dos formas de llevar una línea. Hallar el volumen en que cambia la mejor opción y defender tu elección con un pronóstico inseguro."
 			}
 		},
 		{
 			"id": "plan",
 			"bloom": "create",
 			"text": {
-				"en": "Write a line plan for several products that stays within the fixed costs the firm can carry and earns enough at the low forecast, with a reason for each.",
-				"es": "Redactar un plan de líneas para varios productos que quepa en los costos fijos que la empresa puede asumir y gane lo suficiente con el pronóstico bajo, con un motivo para cada uno."
+				"en": "Write a plan for the lines of three products. The firm can carry its fixed costs, and it earns enough at the low forecast. Each choice has a reason.",
+				"es": "Escribir un plan de líneas para tres productos. La empresa puede asumir sus costos fijos y gana lo suficiente con el pronóstico bajo. Cada elección tiene un motivo."
 			}
 		}
 	],
@@ -88,20 +88,20 @@
 	"scope": {
 		"covers": [
 			{
-				"en": "One product, linear costs, break-even, target profit, margin of safety, comparing two cost structures.",
-				"es": "Un producto, costos lineales, equilibrio, utilidad objetivo, margen de seguridad, comparación de dos estructuras de costos."
+				"en": "One product whose costs rise evenly. Break-even, the profit you want, the margin of safety, and two lines with different costs.",
+				"es": "Un producto cuyos costos suben de forma pareja. Punto de equilibrio, la ganancia que quieres, el margen de seguridad y dos líneas con costos distintos."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Multi-product sales mix, step-fixed costs, tax, the time value of money (see FI5), capacity limits.",
-				"es": "Mezcla de varios productos, costos fijos escalonados, impuestos, valor del dinero en el tiempo (ver FI5), límites de capacidad."
+				"en": "Several products sold together, and fixed costs that jump. Tax, and the value of money over time (see FI5). Limits on what a line can make.",
+				"es": "Varios productos vendidos juntos y costos fijos que saltan. Impuestos y el valor del dinero en el tiempo (mira FI5). El límite de lo que hace una línea."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "Price and variable cost per unit are constant and fixed costs do not change with volume. The game's own costing is richer than this; the lesson uses round numbers.",
-				"es": "El precio y el costo variable por unidad son constantes y los costos fijos no cambian con el volumen. El costeo del juego es más rico; la lección usa números redondos."
+				"en": "Price and variable cost per unit stay the same, and fixed costs do not change with volume. The game itself counts costs in more detail. The lesson uses round numbers.",
+				"es": "El precio y el costo variable por unidad no cambian, y los costos fijos no dependen del volumen. El juego cuenta los costos con más detalle. La lección usa números redondos."
 			}
 		]
 	},
@@ -115,8 +115,8 @@
 				"es": "Un producto, un punto de equilibrio"
 			},
 			"brief": {
-				"en": "A bracket sells for $25. Materials and direct labour are $15 a unit. Fixed costs are $20,000 a month. Work out contribution per unit, the contribution ratio (% of price) and break-even in units and in revenue.",
-				"es": "Un soporte se vende a $25. Materiales y mano de obra directa cuestan $15 por unidad. Los costos fijos son $20,000 al mes. Calcula la contribución por unidad, la razón de contribución (% del precio) y el equilibrio en unidades y en ingresos."
+				"en": "A bracket sells for $25. Material and labour cost $15 a unit. Fixed costs are $20,000 a month. Work out the contribution per unit and the contribution ratio (% of price). Then work out break-even in units and in dollars of sales.",
+				"es": "Un soporte se vende a $25. El material y la mano de obra cuestan $15 por unidad. Los costos fijos son $20,000 al mes. Calcula la contribución por unidad y la razón de contribución (% del precio). Después calcula el punto de equilibrio en unidades y en dólares de venta."
 			},
 			"sheet": [
 				{
@@ -134,8 +134,8 @@
 				"fixed_cost": 20000
 			},
 			"imperfect": {
-				"en": "The $15 comes from last quarter's average. Machine power is booked as fixed here although part of it varies.",
-				"es": "Los $15 vienen del promedio del trimestre pasado. La energía de las máquinas se registra como fija aunque parte varía."
+				"en": "The $15 is the average of last quarter. Power for the machines is counted as fixed here, although part of it varies.",
+				"es": "Los $15 son la media del último trimestre. La energía de las máquinas se cuenta aquí como fija, aunque una parte varía."
 			},
 			"task": {
 				"type": "calculation",
@@ -289,8 +289,8 @@
 				"forecast_units": 2600
 			},
 			"imperfect": {
-				"en": "The 2,600 forecast is a sales estimate with about 15% either way, so the margin of safety is a range, not a point.",
-				"es": "El pronóstico de 2,600 es una estimación con unos 15% de error, así que el margen de seguridad es un rango, no un punto."
+				"en": "The 2,600 is an estimate by the sales team. It can be 15% too high or too low. So the margin of safety is a range, not one number.",
+				"es": "Los 2,600 son una estimación del equipo de ventas. Pueden ser un 15% de más o de menos. Así que el margen de seguridad es un rango, no un número."
 			},
 			"task": {
 				"type": "calculation",
@@ -359,8 +359,8 @@
 				"es": "Un ejemplo publicado: el bebedero"
 			},
 			"brief": {
-				"en": "A textbook case. A birdbath sells for $100 and has variable costs of $20; fixed costs are $18,000 a month. Work out the contribution per unit, break-even in units and dollars, and the units needed for $16,000 profit before tax.",
-				"es": "Un caso de libro. Un bebedero para pájaros se vende a $100 y tiene costos variables de $20; los costos fijos son $18,000 al mes. Calcula la contribución por unidad, el punto de equilibrio en unidades y en dinero, y las unidades para ganar $16,000 antes de impuestos."
+				"en": "A case from a textbook. A birdbath sells for $100 and has variable costs of $20. Fixed costs are $18,000 a month. Work out the contribution per unit, and break-even in units and dollars. Then find the units for a profit of $16,000 before tax.",
+				"es": "Un caso de un libro de texto. Una pila para pájaros se vende a $100 y tiene costos variables de $20. Los costos fijos son $18,000 al mes. Calcula la contribución por unidad y el punto de equilibrio en unidades y en dólares. Después halla las unidades para ganar $16,000 antes de impuestos."
 			},
 			"sheet": [
 				{
@@ -379,8 +379,8 @@
 				"target_profit": 16000
 			},
 			"imperfect": {
-				"en": "The textbook figures divide evenly; real ones rarely do, and then the unit count rounds up.",
-				"es": "Las cifras del libro dan divisiones exactas; las reales casi nunca, y entonces las unidades se redondean hacia arriba."
+				"en": "The figures in the textbook divide evenly. Real ones rarely do, and then you round the units up.",
+				"es": "Las cifras del libro dan divisiones exactas. Las reales casi nunca, y entonces las unidades se redondean hacia arriba."
 			},
 			"task": {
 				"type": "calculation",
@@ -549,8 +549,8 @@
 				]
 			},
 			"imperfect": {
-				"en": "Demand could be 2,600 or 3,500 (the sales team will not commit). The extra $18,000 is cash paid whether or not the volume comes; the jobs saved are people the plant must redeploy.",
-				"es": "La demanda podría ser 2,600 o 3,500 (ventas no se compromete). Los $18,000 extra se pagan haya o no volumen; los puestos liberados son personas que la planta debe reubicar."
+				"en": "Demand could be 2,600 or 3,500, and the sales team will not commit. The extra $18,000 is cash you pay whether the volume comes or not. The two jobs saved are people who need other work in the plant.",
+				"es": "La demanda puede ser de 2,600 o de 3,500, y ventas no se compromete. Los $18,000 extra se pagan venga o no el volumen. Los dos puestos ahorrados son personas que necesitan otro trabajo en la planta."
 			},
 			"task": {
 				"type": "calculation",
@@ -623,8 +623,8 @@
 				"es": "Redacta el plan de líneas"
 			},
 			"brief": {
-				"en": "Choose line A or B for three products and say why, including what happens to the people whose work moves. Monthly fixed costs may total at most $96,000, and the three products together must earn at least $30,000 a month even at the low forecast.",
-				"es": "Elige la línea A o B para tres productos y di por qué, incluido qué pasa con las personas cuyo trabajo cambia. Los costos fijos mensuales pueden sumar como máximo $96,000, y los tres productos juntos deben ganar al menos $30,000 al mes incluso con el pronóstico bajo."
+				"en": "Choose line A or B for three products and say why. Say also what happens to the people whose work moves. Fixed costs may be at most $96,000 a month in all. Even at the low forecast, the three products together must earn at least $30,000 a month.",
+				"es": "Elige la línea A o B para tres productos y di por qué. Di también qué pasa con las personas cuyo trabajo cambia. Los costos fijos pueden sumar como máximo $96,000 al mes. Incluso con el pronóstico bajo, los tres productos juntos deben ganar al menos $30,000 al mes."
 			},
 			"data": {
 				"fixed_limit": 96000,
@@ -641,8 +641,8 @@
 				}
 			],
 			"imperfect": {
-				"en": "The forecasts are sales estimates, and the plan assumes the two people can in fact be redeployed.",
-				"es": "Los pronósticos son estimaciones de ventas, y el plan supone que de verdad se puede reubicar a las dos personas."
+				"en": "The forecasts are estimates by the sales team. The plan assumes that there is other work for the two people.",
+				"es": "Los pronósticos son estimaciones de ventas. El plan supone que hay otro trabajo para las dos personas."
 			},
 			"task": {
 				"type": "register",
@@ -672,8 +672,8 @@
 							"es": "Los costos fijos no pasan de $96,000 al mes"
 						},
 						"why": {
-							"en": "Fixed costs are owed in a bad month too; more than this and payroll is at risk.",
-							"es": "Los costos fijos se deben también en un mal mes; más que esto pone en riesgo la nómina."
+							"en": "You owe fixed costs in a bad month too. With more than this, the money for wages is at risk.",
+							"es": "Los costos fijos se deben también en un mes malo. Con más de esto peligra el dinero de los salarios."
 						}
 					},
 					{
@@ -714,8 +714,8 @@
 							"es": "Cada fila tiene un motivo escrito"
 						},
 						"why": {
-							"en": "A line change moves people and money; the reason must be on record.",
-							"es": "Cambiar de línea mueve personas y dinero; el motivo debe quedar escrito."
+							"en": "A change of line moves people and money, so the reason must be written down.",
+							"es": "Un cambio de línea mueve personas y dinero, así que el motivo debe quedar escrito."
 						}
 					}
 				]
@@ -750,8 +750,8 @@
 			"fixed_cost": 30000
 		},
 		"imperfect": {
-			"en": "A service, not a factory: 'variable' cost is judged from rosters.",
-			"es": "Un servicio, no una fábrica: el costo 'variable' se estima desde los turnos."
+			"en": "A service, not a factory. Somebody decides from the work plans which cost is 'variable'.",
+			"es": "Un servicio, no una fábrica. Qué costo es 'variable' se decide mirando los turnos de trabajo."
 		},
 		"task": {
 			"type": "calculation",
@@ -1144,8 +1144,8 @@
 				"es": "La razón de contribución es parte del costo"
 			},
 			"explain": {
-				"en": "It is contribution divided by price, so it says how many cents of each sales dollar are left after variable cost.",
-				"es": "Es la contribución entre el precio: dice cuántos centavos de cada dólar vendido quedan tras el costo variable."
+				"en": "It is contribution divided by price. It says how many cents of each sales dollar are left after the variable cost.",
+				"es": "Es la contribución dividida entre el precio. Dice cuántos centavos de cada dólar vendido quedan después del costo variable."
 			},
 			"exposed_by": [
 				"s1",
@@ -1190,8 +1190,8 @@
 				"es": "El margen de seguridad se mide desde el equilibrio"
 			},
 			"explain": {
-				"en": "It is the drop in sales you can absorb: (forecast - break-even) / forecast.",
-				"es": "Es la caída de ventas que puedes absorber: (pronóstico - equilibrio) / pronóstico."
+				"en": "It is how far sales can fall before you lose money: (forecast - break-even) / forecast.",
+				"es": "Es cuánto pueden bajar las ventas antes de perder dinero: (pronóstico - equilibrio) / pronóstico."
 			},
 			"exposed_by": [
 				"s2"
@@ -1212,8 +1212,8 @@
 				"es": "Elegir la línea con mayor contribución por unidad"
 			},
 			"explain": {
-				"en": "The line with the higher contribution wins only above the flip volume. Below it the extra fixed cost is not earned back.",
-				"es": "La línea con mayor contribución gana solo sobre el volumen de cambio. Debajo, el costo fijo extra no se recupera."
+				"en": "The line with the higher contribution wins only above the volume where the choice changes. Below it, you do not earn back the extra fixed cost.",
+				"es": "La línea con mayor contribución solo gana por encima del volumen en que cambia la elección. Por debajo no se recupera el costo fijo extra."
 			},
 			"exposed_by": [
 				"s3"
@@ -1326,12 +1326,12 @@
 	},
 	"disagreements": [
 		{
-			"en": "Whether splitting costs by sales volume is enough. OpenStax and ACCA treat each cost as fixed or variable with volume inside a relevant range. The MIT class shows costs driven by other things, such as set-ups for each kiln batch, so a cost that looks fixed can jump.",
-			"es": "Si basta con separar los costos según el volumen de ventas. OpenStax y ACCA tratan cada costo como fijo o variable con el volumen dentro de un intervalo relevante. La clase del MIT muestra costos que dependen de otras cosas, como las preparaciones de cada lote de horno, así que un costo que parece fijo puede saltar."
+			"en": "Whether it is enough to split costs by sales volume. OpenStax and ACCA call each cost fixed or variable, as long as the volume stays within a certain range. The MIT class shows costs that depend on other things, such as getting a kiln ready for each batch. So a cost that looks fixed can jump.",
+			"es": "Si basta con separar los costos según el volumen de ventas. OpenStax y ACCA llaman a cada costo fijo o variable, mientras el volumen se quede dentro de cierto rango. La clase del MIT muestra costos que dependen de otras cosas, como preparar un horno para cada lote. Así que un costo que parece fijo puede saltar."
 		},
 		{
-			"en": "What the analysis can decide. ACCA and OpenStax work from total fixed and variable costs. The MIT class also separates avoidable, opportunity and sunk costs.",
-			"es": "Qué puede decidir el análisis. ACCA y OpenStax parten de los costos fijos y variables totales. La clase del MIT separa además costos evitables, de oportunidad y hundidos."
+			"en": "What the method can decide. ACCA and OpenStax work with total fixed and variable costs. The MIT class also separates three others: costs you can avoid, money you give up, and money already spent.",
+			"es": "Qué puede decidir el método. ACCA y OpenStax trabajan con el total de costos fijos y variables. La clase del MIT separa otros tres: costos que puedes evitar, dinero al que renuncias y dinero ya gastado."
 		}
 	],
 	"registers": {
@@ -1408,12 +1408,84 @@
 							"a"
 						],
 						"why": {
-							"en": "At the low forecast of 2,210 line B loses $2,640 on the bracket, and even the high forecast of 2,990 is below the 3,000 where B catches up.",
-							"es": "Con el pronóstico bajo de 2,210 la línea B pierde $2,640 en el soporte, y ni el alto de 2,990 llega a las 3,000 en que B alcanza a A."
+							"en": "At the low forecast of 2,210, line B loses $2,640 on the bracket. Even the high forecast of 2,990 is below 3,000, where B catches up.",
+							"es": "Con el pronóstico bajo de 2,210, la línea B pierde $2,640 en el soporte. Ni el alto de 2,990 llega a las 3,000 en que B alcanza a A."
 						}
 					}
 				}
 			}
 		}
-	}
+	},
+	"words": [
+		{
+			"word": {
+				"en": "Fixed cost",
+				"es": "Costos fijos"
+			},
+			"means": {
+				"en": "money you pay every month, however much you make, such as rent.",
+				"es": "dinero que pagas cada mes, hagas mucho o poco, como el alquiler."
+			}
+		},
+		{
+			"word": {
+				"en": "Variable cost",
+				"es": "Costo variable"
+			},
+			"means": {
+				"en": "money you pay for each unit, such as material.",
+				"es": "dinero que pagas por cada unidad, como el material."
+			}
+		},
+		{
+			"word": {
+				"en": "Contribution",
+				"es": "Contribución"
+			},
+			"means": {
+				"en": "the price minus the variable cost: what one unit leaves for the fixed costs.",
+				"es": "el precio menos el costo variable: lo que deja una unidad para los costos fijos."
+			}
+		},
+		{
+			"word": {
+				"en": "Break-even",
+				"es": "Punto de equilibrio"
+			},
+			"means": {
+				"en": "the point where you neither earn nor lose money.",
+				"es": "el punto en que ni ganas ni pierdes dinero."
+			}
+		},
+		{
+			"word": {
+				"en": "Margin of safety",
+				"es": "Margen de seguridad"
+			},
+			"means": {
+				"en": "how far sales can fall before you lose money.",
+				"es": "cuánto pueden bajar las ventas antes de perder dinero."
+			}
+		},
+		{
+			"word": {
+				"en": "Forecast",
+				"es": "Pronóstico"
+			},
+			"means": {
+				"en": "what you expect to sell.",
+				"es": "lo que esperas vender."
+			}
+		},
+		{
+			"word": {
+				"en": "Bracket",
+				"es": "Soporte"
+			},
+			"means": {
+				"en": "a bent metal part that holds something up.",
+				"es": "una pieza de metal doblada que sujeta algo."
+			}
+		}
+	]
 }

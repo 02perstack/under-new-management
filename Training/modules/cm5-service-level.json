@@ -22,8 +22,8 @@
       "id": "measure",
       "bloom": "apply",
       "text": {
-        "en": "Measure a service level against a response and a resolution target, counting open cases past the target as misses.",
-        "es": "Medir un nivel de servicio frente a una meta de respuesta y de resolución, contando como incumplimientos los casos abiertos más allá de la meta."
+        "en": "Measure how many cases get an answer in time, and how many are solved in time. Cases that are still open too late count as misses.",
+        "es": "Medir cuántos casos reciben respuesta a tiempo y cuántos se resuelven a tiempo. Los casos que siguen abiertos demasiado tarde cuentan como incumplimientos."
       }
     },
     {
@@ -38,16 +38,16 @@
       "id": "choose",
       "bloom": "evaluate",
       "text": {
-        "en": "Judge which service level and which figure to promise a customer, given the cost and the data.",
-        "es": "Juzgar qué nivel de servicio y qué cifra prometer a un cliente, dados el costo y los datos."
+        "en": "Decide what share to promise a customer, and which figure to show, with the cost and the data you have.",
+        "es": "Decidir qué parte prometer a un cliente y qué cifra mostrar, con el costo y los datos que tienes."
       }
     },
     {
       "id": "plan",
       "bloom": "create",
       "text": {
-        "en": "Write a set of service promises that fits a staffing budget and a limit on missed cases, with a reason for each.",
-        "es": "Redactar un conjunto de compromisos de servicio que quepa en un presupuesto de personal y en un límite de casos incumplidos, con un motivo para cada uno."
+        "en": "Write service promises that fit the money for staff and a limit on missed cases. Give a reason for each.",
+        "es": "Escribir compromisos de servicio que quepan en el dinero para personal y en un límite de casos incumplidos. Dar un motivo para cada uno."
       }
     }
   ],
@@ -88,28 +88,28 @@
   "scope": {
     "covers": [
       {
-        "en": "Response and resolution service levels as percentages of cases in a defined cohort; open cases past the target counted as misses; staff needed to lift a service level and the cost per point gained; choosing which figure to promise.",
-        "es": "Niveles de servicio de respuesta y de resolución como porcentajes de casos en una cohorte definida; casos abiertos más allá de la meta contados como incumplimientos; personal necesario para subir un nivel de servicio y costo por punto ganado; elegir qué cifra prometer."
+        "en": "The share of cases answered in time and solved in time, out of a fixed group. Open cases that are too late count as misses. How many people a higher share needs, and what each point costs. Choosing which figure to promise.",
+        "es": "La parte de casos respondidos a tiempo y resueltos a tiempo, dentro de un grupo fijo. Los casos abiertos demasiado tarde cuentan como incumplimientos. Cuántas personas hacen falta para subir esa parte y cuánto cuesta cada punto. Elegir qué cifra prometer."
       }
     ],
     "not_covered": [
       {
-        "en": "Service credits and legal penalties, queueing models for staffing, customer satisfaction scores (see NPS, CM8), and drafting contract terms (see CM4).",
-        "es": "Créditos por servicio y penalizaciones legales, modelos de colas para dotar personal, puntajes de satisfacción del cliente (ver NPS, CM8) y redacción de cláusulas contractuales (ver CM4)."
+        "en": "Money back for bad service, and what the law says. The mathematics of queues. How happy customers are (see NPS, CM8). How to write a contract (see CM4).",
+        "es": "Devolver dinero por mal servicio y lo que dice la ley. Las matemáticas de las colas. Lo contentos que están los clientes (ver NPS, CM8). Cómo escribir un contrato (ver CM4)."
       }
     ],
     "simplifications": [
       {
-        "en": "Each extra agent clears the same number of extra cases. Real staffing is lumpy and skills differ. The targets are given, not negotiated.",
-        "es": "Cada agente extra atiende el mismo número de casos extra. El personal real no es divisible y las habilidades difieren. Las metas se dan, no se negocian."
+        "en": "Each extra agent clears the same number of extra cases. In real life people differ in skill, and you cannot hire half a person. The targets are given. Nobody bargains over them.",
+        "es": "Cada agente extra atiende el mismo número de casos extra. En la vida real las personas tienen habilidades distintas y no se contrata media persona. Las metas están dadas. Nadie las negocia."
       },
       {
-        "en": "The published case is a warehouse stock item; the other cases are a support desk. Both buy a higher share with more buffer (stock or people), but the stock formulas do not apply to a desk queue.",
-        "es": "El caso publicado es un artículo de almacén; los demás son una mesa de atención. Ambos compran una parte mayor con más colchón (existencias o personas), pero las fórmulas de almacén no sirven para una cola de atención."
+        "en": "The published case is about goods in a warehouse. The other cases are about a support desk. Both pay for a higher share with a bigger buffer, of stock or of people. The formulas for stock do not work for a queue at a desk.",
+        "es": "El caso publicado trata de artículos de almacén. Los demás tratan de una mesa de atención. Ambos pagan una parte mayor con un colchón más grande, de existencias o de personas. Las fórmulas de almacén no sirven para la cola de una mesa."
       },
       {
-        "en": "The share met is the ordinary on-time sum: met on time, divided by all that were due. The agents needed and the cost per point are plain division on invented figures; no published worked example of those two steps was found.",
-        "es": "La parte cumplida es la cuenta habitual de puntualidad: lo cumplido a tiempo entre todo lo que vencía. Los agentes necesarios y el costo por punto son divisiones simples con cifras inventadas; no se encontró un ejemplo publicado de esos dos pasos."
+        "en": "The share met is a simple sum: cases met on time, divided by all that were due. The agents needed and the cost per point are plain divisions with made-up figures. We found no published example of those two steps.",
+        "es": "La parte cumplida es una cuenta sencilla: lo cumplido a tiempo entre todo lo que vencía. Los agentes necesarios y el costo por punto son divisiones simples con cifras inventadas. No encontramos un ejemplo publicado de esos dos pasos."
       }
     ]
   },
@@ -123,8 +123,8 @@
         "es": "Medir respuesta y resolución frente a metas"
       },
       "brief": {
-        "en": "A support desk logged 20 cases this week. Target 1: first response within 2 hours; 18 cases met it. Target 2: resolution within 24 hours; 15 cases met it. Two cases were still open past 24 hours; they stay in the cohort and count as misses. Work out the response service level (%), the resolution service level (%) and the number of cases that missed the resolution target.",
-        "es": "Una mesa de soporte registró 20 casos esta semana. Meta 1: primera respuesta en 2 horas; 18 casos la cumplieron. Meta 2: resolución en 24 horas; 15 casos la cumplieron. Dos casos seguían abiertos después de 24 horas; siguen en la cohorte y cuentan como incumplimientos. Calcula el nivel de servicio de respuesta (%), el nivel de servicio de resolución (%) y el número de casos que no cumplieron la meta de resolución."
+        "en": "A support desk logged 20 cases this week. Target 1 is a first response within 2 hours: 18 cases met it. Target 2 is resolution within 24 hours: 15 cases met it. Two cases were still open after 24 hours. They stay in the group and count as misses. Work out the service level (%) for response and for resolution. Then give the number of cases that missed the resolution target.",
+        "es": "Una mesa de soporte registró 20 casos esta semana. La meta 1 es la primera respuesta en 2 horas: 18 casos la cumplieron. La meta 2 es la resolución en 24 horas: 15 casos la cumplieron. Dos casos seguían abiertos después de 24 horas. Siguen en el grupo y cuentan como incumplimientos. Calcula el nivel de servicio (%) de respuesta y de resolución. Después da el número de casos que no cumplieron la meta de resolución."
       },
       "sheet": [
         {
@@ -136,8 +136,8 @@
           "es": "Resolución en 24 h cumplida por 15; 2 siguen abiertos después de 24 h"
         },
         {
-          "en": "Cohort: all 20 cases logged this week",
-          "es": "Cohorte: los 20 casos registrados esta semana"
+          "en": "The group: all 20 cases logged this week",
+          "es": "El grupo: los 20 casos registrados esta semana"
         }
       ],
       "data": {
@@ -188,8 +188,8 @@
                 "tolerance": 0.05,
                 "misconception": "closed_cases_only",
                 "why": {
-                  "en": "83.3% divides by the 18 closed cases only. The two open cases past the target are misses in the cohort, not left out.",
-                  "es": "83,3% divide solo entre los 18 casos cerrados. Los dos casos abiertos más allá de la meta son incumplimientos en la cohorte, no se excluyen."
+                  "en": "83.3% divides by the 18 closed cases only. The two open cases are too late. They are misses and stay in the group.",
+                  "es": "83,3% divide solo entre los 18 casos cerrados. Los dos casos abiertos llegan tarde. Son incumplimientos y siguen en el grupo."
                 }
               }
             ]
@@ -221,8 +221,8 @@
         "es": "Cuánto cuesta un nivel de servicio más alto"
       },
       "brief": {
-        "en": "The desk handles 200 cases a month and meets the 2-hour response target on 180 of them (90%). The customer now asks for 95%. One extra agent costs $3,000 a month and clears 25 more cases a month inside the target. Work out the cases that must be met at 95%, the agents needed (whole people, rounded up), the extra monthly cost and the cost per point of service level gained.",
-        "es": "La mesa atiende 200 casos al mes y cumple la meta de respuesta de 2 horas en 180 (90%). El cliente ahora pide 95%. Un agente extra cuesta $3,000 al mes y atiende 25 casos más al mes dentro de la meta. Calcula los casos que deben cumplirse al 95%, los agentes necesarios (personas enteras, redondeando hacia arriba), el costo mensual extra y el costo por punto de nivel de servicio ganado."
+        "en": "The desk handles 200 cases a month. It meets the 2-hour response target on 180 of them (90%). The customer now asks for 95%. One extra agent costs $3,000 a month and clears 25 more cases a month in time. Work out the cases that must be met at 95%. Work out the agents needed: whole people, rounded up. Then give the extra cost a month, and the cost for each point gained.",
+        "es": "La mesa atiende 200 casos al mes. Cumple la meta de respuesta de 2 horas en 180 (90%). El cliente ahora pide 95%. Un agente extra cuesta $3,000 al mes y atiende a tiempo 25 casos más al mes. Calcula los casos que deben cumplirse al 95%. Calcula los agentes necesarios: personas enteras, redondeando hacia arriba. Después da el costo extra al mes y el costo de cada punto ganado."
       },
       "sheet": [
         {
@@ -332,8 +332,8 @@
         "es": "Un caso publicado: el precio de más servicio"
       },
       "brief": {
-        "en": "A stock item from an MIT lecture. Safety stock needed: 330 units for a 90% cycle service level, 423 for 95% and 601 for 99%. A unit costs $250 and holding it for a year costs 10% of that. Work out the yearly holding cost of the buffer at 95%, the extra yearly cost of going from 95% to 99%, and that extra cost per point of service.",
-        "es": "Un artículo de almacén de una clase del MIT. Existencia de seguridad necesaria: 330 unidades para un nivel por ciclo de 90 %, 423 para 95 % y 601 para 99 %. Una unidad cuesta $250 y mantenerla un año cuesta 10 % de eso. Calcula el costo anual de mantener el colchón al 95 %, el costo anual adicional de pasar de 95 % a 99 % y ese adicional por punto de servicio."
+        "en": "Goods from a lecture at MIT. A cycle service level of 90% needs a safety stock of 330 units. 95% needs 423, and 99% needs 601. A unit costs $250, and holding it for a year costs 10% of that. Work out what the buffer at 95% costs a year. How much more a year does 99% cost? How much is that for each point?",
+        "es": "Un artículo de una clase del MIT. Un nivel de servicio por ciclo de 90 % necesita una existencia de seguridad de 330 unidades. Para 95 % hacen falta 423, y para 99 %, 601. Una unidad cuesta $250 y mantenerla un año cuesta 10 % de eso. Calcula cuánto cuesta al año el colchón al 95 %. ¿Cuánto más al año cuesta el 99 %? ¿Cuánto es eso por cada punto?"
       },
       "sheet": [
         {
@@ -353,8 +353,8 @@
         "holding_rate": 0.1
       },
       "imperfect": {
-        "en": "The safety stock figures rest on a normal forecast error from one year of data.",
-        "es": "Las existencias de seguridad suponen un error de pronóstico normal con datos de un año."
+        "en": "The safety stock figures come from one year of data. They assume that the error of the forecast follows the normal curve.",
+        "es": "Las cifras de existencia de seguridad vienen de un año de datos. Suponen que el error del pronóstico sigue la curva normal."
       },
       "task": {
         "type": "calculation",
@@ -427,8 +427,8 @@
         "es": "Qué cifra prometer al cliente"
       },
       "brief": {
-        "en": "The contract asks for 'resolution within 24 hours for 80% of cases'. From scenario 1, the desk resolved 75% of all cases in time, or 83% if only the 18 closed cases are counted. The desk must choose what to report and what to promise. Pick the best option and explain it.",
-        "es": "El contrato pide 'resolución en 24 horas para 80% de los casos'. Del escenario 1, la mesa resolvió a tiempo 75% de todos los casos, o 83% si solo se cuentan los 18 casos cerrados. La mesa debe elegir qué reportar y qué prometer. Elige la mejor opción y explícala."
+        "en": "The contract asks for 'resolution within 24 hours for 80% of cases'. In scenario 1 the desk solved 75% of all cases in time. It is 83% if you count only the 18 closed cases. The desk must choose what to report and what to promise. Pick the best option and explain it.",
+        "es": "El contrato pide 'resolución en 24 horas para el 80% de los casos'. En el caso 1, la mesa resolvió a tiempo el 75% de todos los casos. Es el 83% si cuentas solo los 18 casos cerrados. La mesa debe elegir qué informar y qué prometer. Elige la mejor opción y explícala."
       },
       "sheet": [
         {
@@ -441,8 +441,8 @@
         }
       ],
       "imperfect": {
-        "en": "The 83% leaves out the 2 open cases past 24 hours, so it is a count of closed cases only, not of all requests.",
-        "es": "El 83% deja fuera los 2 casos abiertos después de 24 horas, así que es un conteo solo de casos cerrados, no de todas las solicitudes."
+        "en": "The 83% leaves out the 2 cases that are still open after 24 hours. It counts closed cases only, not all requests.",
+        "es": "El 83% deja fuera los 2 casos que siguen abiertos después de 24 horas. Cuenta solo los casos cerrados, no todas las solicitudes."
       },
       "task": {
         "type": "decision",
@@ -467,8 +467,8 @@
             },
             "level": 2,
             "why": {
-              "en": "It counts every case the customer raised, shows the real gap and lets the desk price the change before promising it.",
-              "es": "Cuenta cada caso que levantó el cliente, muestra la brecha real y permite fijar el precio del cambio antes de prometerlo."
+              "en": "It counts every case the customer raised and shows the real gap. The desk learns the price of the change before it makes a promise.",
+              "es": "Cuenta cada caso que abrió el cliente y muestra la brecha real. La mesa conoce el precio del cambio antes de prometer nada."
             }
           },
           {
@@ -507,8 +507,8 @@
         "es": "Redacta los compromisos de servicio"
       },
       "brief": {
-        "en": "Choose what share of cases each queue promises to handle in time, and say why. Extra staff may cost at most $12,000 a month, you accept at most 75 missed cases a month across the three queues, and safety fault reports must be promised at 95%.",
-        "es": "Elige qué parte de casos a tiempo promete cada cola y di por qué. El personal adicional puede costar como máximo $12,000 al mes, se aceptan como máximo 75 casos incumplidos al mes entre las tres colas, y los avisos de seguridad deben prometerse al 95 %."
+        "en": "Choose what share of cases each queue promises to handle in time, and say why. Extra staff may cost at most $12,000 a month. Over the three queues, at most 75 cases a month may be missed. Safety fault reports must be promised at 95%.",
+        "es": "Elige qué parte de casos a tiempo promete cada cola y di por qué. El personal extra puede costar como máximo $12,000 al mes. Entre las tres colas pueden incumplirse como máximo 75 casos al mes. Los avisos de seguridad deben prometerse al 95 %."
       },
       "data": {
         "staff_budget": 12000,
@@ -856,8 +856,8 @@
               "es": "Seguro"
             },
             "descriptor": {
-              "en": "Reported the cohort figure and costed the step before promising it.",
-              "es": "Reportó la cifra de la cohorte y costeó el paso antes de prometerlo."
+              "en": "Reported the figure for the whole group, and worked out what the step costs before promising it.",
+              "es": "Informó la cifra de todo el grupo y calculó cuánto cuesta el paso antes de prometerlo."
             },
             "when": {
               "all": [
@@ -976,8 +976,8 @@
         "es": "Los casos abiertos no cuentan"
       },
       "explain": {
-        "en": "Dividing by closed cases only makes the service look better. Cases still open past the target are misses in the cohort.",
-        "es": "Dividir solo entre los casos cerrados hace ver mejor el servicio. Los casos abiertos más allá de la meta son incumplimientos en la cohorte."
+        "en": "When you divide by closed cases only, the service looks better than it is. A case that is still open too late is a miss.",
+        "es": "Si divides solo entre los casos cerrados, el servicio parece mejor de lo que es. Un caso que sigue abierto demasiado tarde es un incumplimiento."
       },
       "exposed_by": [
         "s1",
@@ -1025,8 +1025,8 @@
         "es": "Cada punto de nivel de servicio cuesta lo mismo"
       },
       "explain": {
-        "en": "The buffer grows faster than the service level near 100 percent, so the last points are the dearest.",
-        "es": "El colchón crece más deprisa que el nivel de servicio cerca del 100 %, así que los últimos puntos son los más caros."
+        "en": "Near 100 percent, the buffer grows faster than the service level. So the last points cost the most.",
+        "es": "Cerca del 100 por ciento, el colchón crece más rápido que el nivel de servicio. Así que los últimos puntos son los más caros."
       },
       "exposed_by": [
         "s4"
@@ -1131,12 +1131,12 @@
   },
   "disagreements": [
     {
-      "en": "Whether the share of units supplied is higher or lower than the chance of getting through a cycle. Caplice says the fill rate is usually much higher for the same safety stock. King says that holds when demand and lead time are stable, and reverses when they vary a lot.",
-      "es": "Si la parte de unidades servidas es mayor o menor que la probabilidad de superar un ciclo. Caplice dice que la tasa de surtido suele ser mucho mayor con la misma existencia de seguridad. King dice que eso vale con demanda y plazo estables, y se invierte cuando varían mucho."
+      "en": "Two shares that are easy to mix up. One is the share of units supplied, the other the chance to get through a cycle. Caplice says the first is usually much higher for the same safety stock. King says that this holds while demand and lead time are steady. When they vary a lot, it turns round.",
+      "es": "Dos partes fáciles de confundir. Una es la parte de unidades servidas; la otra, la probabilidad de pasar un ciclo. Caplice dice que la primera suele ser mucho mayor con la misma existencia de seguridad. King dice que eso vale mientras la demanda y el plazo son estables. Cuando varían mucho, se da la vuelta."
     },
     {
-      "en": "What target is normal. King calls 90 to 98 percent typical for cycle service. Chopra and others argue that many firms really run at 50 to 70 percent, because that already gives a high fill rate.",
-      "es": "Qué objetivo es normal. King considera habitual un 90 a 98 % por ciclo. Chopra y otros sostienen que muchas empresas trabajan en realidad entre 50 y 70 %, porque eso ya da una tasa de surtido alta."
+      "en": "What target is normal. King calls 90 to 98 percent typical for getting through a cycle. Chopra and others say that many firms really run at 50 to 70 percent. That already supplies a high share of the units.",
+      "es": "Qué meta es normal. King llama habitual a 90 a 98 por ciento para pasar un ciclo. Chopra y otros dicen que muchas empresas trabajan en realidad con 50 a 70 por ciento. Eso ya sirve una parte alta de las unidades."
     }
   ],
   "registers": {
@@ -1227,5 +1227,77 @@
         }
       }
     }
-  }
+  },
+  "words": [
+    {
+      "word": {
+        "en": "Service level",
+        "es": "Nivel de servicio"
+      },
+      "means": {
+        "en": "the share of cases that you handle in the time you promised.",
+        "es": "la parte de casos que atiendes en el tiempo prometido."
+      }
+    },
+    {
+      "word": {
+        "en": "Response",
+        "es": "Respuesta"
+      },
+      "means": {
+        "en": "the first answer to the customer. The case need not be solved yet.",
+        "es": "la primera contestación al cliente. El caso aún puede estar sin resolver."
+      }
+    },
+    {
+      "word": {
+        "en": "Resolution",
+        "es": "Resolución"
+      },
+      "means": {
+        "en": "the case is solved and closed.",
+        "es": "el caso está resuelto y cerrado."
+      }
+    },
+    {
+      "word": {
+        "en": "Queue",
+        "es": "Cola"
+      },
+      "means": {
+        "en": "a group of cases that wait for the same people.",
+        "es": "un grupo de casos que esperan a las mismas personas."
+      }
+    },
+    {
+      "word": {
+        "en": "Agent",
+        "es": "Agente"
+      },
+      "means": {
+        "en": "somebody who answers customers.",
+        "es": "alguien que atiende a los clientes."
+      }
+    },
+    {
+      "word": {
+        "en": "Safety stock",
+        "es": "Existencia de seguridad"
+      },
+      "means": {
+        "en": "extra stock for days when more is sold or the truck is late. Also called a buffer.",
+        "es": "existencias extra para días en que se vende más o el camión tarda. También se llama colchón."
+      }
+    },
+    {
+      "word": {
+        "en": "Cycle service level",
+        "es": "Nivel de servicio por ciclo"
+      },
+      "means": {
+        "en": "the chance to get from one delivery to the next without running out.",
+        "es": "la probabilidad de llegar de una entrega a la siguiente sin que falte."
+      }
+    }
+  ]
 }

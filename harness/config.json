@@ -286,6 +286,7 @@
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "picking_strategy_tests.gd",
+    "plain_words_tests.gd",
     "plan_cash_modules_tests.gd",
     "planned_failure_tests.gd",
     "planner_catalogue_tests.gd",
@@ -2137,6 +2138,10 @@
     },
     "lesson_place_tests.gd": {
       "pattern": "PASS: lesson place \\d+ checks: a lesson cut off by a killed game opens at the same decision",
+      "count": 1
+    },
+    "plain_words_tests.gd": {
+      "pattern": "PASS: plain words \\d+ checks: a hard word is explained in the case that uses it",
       "count": 1
     },
     "lesson_record_tests.gd": {

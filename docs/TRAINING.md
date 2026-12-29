@@ -84,7 +84,7 @@ There are no accounts, no analytics and no project server. If you host the brows
 
 ## Language
 
-English and Spanish. The Spanish has not yet been verified by a native speaker.
+English and Spanish. The Spanish has not yet been verified by a native speaker. Ten method modules keep to a [level for plain language](METHOD_MODULES.md#plain-language) and explain their hard words in the case. The conversations follow one way of talking at work; [people from a region can write their own version](../Training/Local-Version.md).
 
 ## What is planned
 

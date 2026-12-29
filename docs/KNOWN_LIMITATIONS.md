@@ -7,6 +7,7 @@
 - Large sites run slowly in the browser.
 - No subject expert has reviewed the lessons, and no classroom trial is recorded.
 - The Spanish has not been checked by a native speaker.
+- Ten method modules are held to a [plain-language level](METHOD_MODULES.md#plain-language); the others are not. No newcomer to the subject has read them yet, and no expert has checked the new wording.
 - Only keyboard and mouse on one Windows 11 computer have been exercised, in Windows, Chrome and Edge.
 - Only a [development preview for browsers](https://02perstack.github.io/under-new-management/) is public. It is not a release, and there is no download.
 
@@ -14,7 +15,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1699 rows, 1660 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1701 rows, 1662 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.

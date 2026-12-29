@@ -18,15 +18,15 @@
 		"es": "Termina un turno. Abre «Menú», luego «Mesa de seguridad y calidad» y luego «Tendencia de desempeño». La primera línea es el OEE de tus propias máquinas. Cambia una sola cosa, juega otro turno y compara las dos cifras."
 	},
 	"prior_knowledge": {
-		"en": "Percentages and ratios. Basic machine downtime vocabulary (MTBF, changeover).",
-		"es": "Porcentajes y razones. Vocabulario básico de paros de máquina (MTBF, cambio de formato)."
+		"en": "Percentages and ratios. What a breakdown and a changeover are.",
+		"es": "Porcentajes y proporciones. Qué es una avería y qué es un cambio de producto."
 	},
 	"outcomes": [
 		{
 			"id": "compute",
 			"bloom": "apply",
 			"text": {
-				"en": "Compute availability, performance, quality and OEE from machine minutes and units.",
+				"en": "Work out availability, performance, quality and OEE from machine minutes and units.",
 				"es": "Calcular disponibilidad, rendimiento, calidad y OEE a partir de minutos y unidades de máquina."
 			}
 		},
@@ -42,16 +42,16 @@
 			"id": "target",
 			"bloom": "evaluate",
 			"text": {
-				"en": "Judge whether an OEE target makes sense given demand and what extra output costs.",
-				"es": "Juzgar si una meta de OEE tiene sentido dada la demanda y lo que cuesta producir de más."
+				"en": "Judge whether a target for OEE makes sense. Look at what customers want and what extra output costs.",
+				"es": "Juzgar si una meta de OEE tiene sentido. Mirar qué piden los clientes y cuánto cuesta producir de más."
 			}
 		},
 		{
 			"id": "plan",
 			"bloom": "create",
 			"text": {
-				"en": "Design an improvement plan that meets demand within a budget, and justify it.",
-				"es": "Diseñar un plan de mejora que cubra la demanda dentro de un presupuesto, y justificarlo."
+				"en": "Write a plan that makes what customers need within a budget, and say why.",
+				"es": "Escribir un plan que produzca lo que piden los clientes dentro de un presupuesto, y decir por qué."
 			}
 		}
 	],
@@ -116,20 +116,20 @@
 	"scope": {
 		"covers": [
 			{
-				"en": "OEE = availability x performance x quality; planned stops taken out first; six big losses (breakdowns, setup, small stops, reduced speed, start-up rejects, production rejects); OEE needed for a given demand.",
-				"es": "OEE = disponibilidad x rendimiento x calidad; paradas planificadas restadas primero; seis grandes pérdidas (averías, preparación, paros menores, velocidad reducida, rechazos de arranque, rechazos de producción); OEE necesario para una demanda."
+				"en": "OEE = availability x performance x quality. Planned stops come out first. Six big losses: breakdowns, setup, small stops, reduced speed, start-up rejects and production rejects. The OEE you need for what customers want.",
+				"es": "OEE = disponibilidad x rendimiento x calidad. Las paradas planificadas se restan primero. Seis grandes pérdidas: averías, preparación, paros menores, velocidad reducida, rechazos de arranque y rechazos de producción. El OEE que hace falta para lo que piden los clientes."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "TEEP, bottleneck theory in depth, loss tree analysis methods, and how to collect machine data with sensors.",
-				"es": "TEEP, teoría de restricciones en profundidad, métodos de análisis de árboles de pérdidas y cómo reunir datos con sensores."
+				"en": "OEE against the whole calendar (TEEP), and more about bottlenecks. How to split a loss into its causes. Machine data from sensors.",
+				"es": "El OEE sobre todo el calendario (TEEP) y más sobre cuellos de botella. Cómo separar una pérdida en causas. Los datos de sensores."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "The ideal cycle is a given. Sources differ on where start-up rejects belong and on the world-class 85% figure; this module treats 85% as a rule of thumb. Idle time with no work is not a performance loss, as in the game's own oee().",
-				"es": "El ciclo ideal es un dato. Las fuentes difieren en dónde van los rechazos de arranque y en la cifra de 85%; este módulo trata el 85% como regla práctica. El tiempo ocioso sin trabajo no es pérdida de rendimiento, como en el oee() del juego."
+				"en": "The ideal cycle is given. Sources do not agree on where start-up rejects belong, or on 85% as world class. This lesson takes 85% as a rough guide. When there is no work, idle time is not a loss of performance. The game's own OEE does the same.",
+				"es": "El ciclo ideal está dado. Las fuentes no coinciden en dónde van los rechazos de arranque ni en el 85% como clase mundial. Esta lección toma el 85% como guía aproximada. Si no hay trabajo, el tiempo parado no es pérdida de rendimiento. El OEE del juego hace lo mismo."
 			}
 		]
 	},
@@ -143,8 +143,8 @@
 				"es": "Calcular el OEE de una máquina"
 			},
 			"brief": {
-				"en": "A machine's shift is 480 min. Planned stops: lunch 30, two breaks 20, start-up meeting 10, clean-down 20 (80 min). It broke down for 30 min and a changeover took 20 min. The ideal cycle is 1 min a unit. It made 280 units and 14 were rejected. Work out planned production time, availability, performance, quality and OEE (all in %).",
-				"es": "El turno de una máquina es de 480 min. Paradas planificadas: almuerzo 30, dos descansos 20, reunión de arranque 10, limpieza 20 (80 min). Tuvo una avería de 30 min y un cambio de formato de 20 min. El ciclo ideal es 1 min por unidad. Hizo 280 unidades y se rechazaron 14. Calcula el tiempo planificado de producción, la disponibilidad, el rendimiento, la calidad y el OEE (todo en %)."
+				"en": "A machine has a shift of 480 min. Planned stops take 80 min: lunch 30, two breaks 20, start-up meeting 10, cleaning 20. It broke down for 30 min, and a changeover took 20 min. The ideal cycle is 1 min a unit. It made 280 units, and 14 were rejected. Work out the planned production time. Then work out availability, performance, quality and OEE (all in %).",
+				"es": "Una máquina tiene un turno de 480 min. Las paradas planificadas ocupan 80 min: almuerzo 30, dos descansos 20, reunión de arranque 10, limpieza 20. Se averió 30 min y un cambio de producto tardó 20 min. El ciclo ideal es de 1 min por unidad. Hizo 280 unidades y 14 se rechazaron. Calcula el tiempo de producción planificado. Después calcula disponibilidad, rendimiento, calidad y OEE (todo en %)."
 			},
 			"sheet": [
 				{
@@ -300,8 +300,8 @@
 				"es": "Cuál de las seis pérdidas atacar"
 			},
 			"brief": {
-				"en": "Another machine, 400 min of planned production time, ideal 1 min a unit. Losses in minutes: 1 breakdowns 20; 2 setup and adjustments 30; 3 small stops 36; 4 reduced speed 24; 5 start-up rejects 8; 6 production rejects 12. Work out availability, performance, quality and OEE (%), then enter the number (1 to 6) of the single loss with the most lost minutes.",
-				"es": "Otra máquina, 400 min de producción planificada, ideal 1 min por unidad. Pérdidas en minutos: 1 averías 20; 2 preparación y ajustes 30; 3 paros menores 36; 4 velocidad reducida 24; 5 rechazos de arranque 8; 6 rechazos de producción 12. Calcula disponibilidad, rendimiento, calidad y OEE (%), luego indica el número (1 a 6) de la pérdida individual con más minutos perdidos."
+				"en": "Another machine. It has 400 min of planned production time and an ideal cycle of 1 min a unit. Work out availability, performance, quality and OEE (%). Then look at the six losses. Enter the number (1 to 6) of the one that costs the most minutes.",
+				"es": "Otra máquina. Tiene 400 min de producción planificada y un ciclo ideal de 1 min por unidad. Calcula disponibilidad, rendimiento, calidad y OEE (%). Después mira las seis pérdidas. Escribe el número (1 a 6) de la que cuesta más minutos."
 			},
 			"sheet": [
 				{
@@ -349,8 +349,8 @@
 				]
 			},
 			"imperfect": {
-				"en": "Small stops under 5 minutes are not logged by hand: the 36 min come from a counter on the controller and may be an estimate. Maintenance and production may count the same stop differently.",
-				"es": "Los paros menores de 5 minutos no se anotan a mano: los 36 min vienen de un contador del control y pueden ser una estimación. Mantenimiento y producción pueden contar el mismo paro de forma distinta."
+				"en": "Nobody writes down small stops under 5 minutes. The 36 min come from a counter in the machine and may be an estimate. Maintenance and production may count the same stop in different ways.",
+				"es": "Nadie anota los paros menores de 5 minutos. Los 36 min vienen de un contador de la máquina y pueden ser una estimación. Mantenimiento y producción pueden contar el mismo paro de forma distinta."
 			},
 			"task": {
 				"type": "calculation",
@@ -453,8 +453,8 @@
 				"es": "¿Es 85% la meta correcta?"
 			},
 			"brief": {
-				"en": "A machine has 420 min of planned production time, an ideal cycle of 1 min a unit and an OEE of 75%. Customers take 300 units a shift. A manager says: 'World class is 85%: get there.' A unit costs $12 to make. Work out the good units now, the OEE needed just to meet demand (%), the units over demand at 85% and the cash tied up each shift in the unsold units.",
-				"es": "Una máquina tiene 420 min de producción planificada, ciclo ideal de 1 min por unidad y un OEE de 75%. Los clientes toman 300 unidades por turno. Un gerente dice: 'Clase mundial es 85%: lleguen ahí.' Una unidad cuesta $12. Calcula las unidades buenas ahora, el OEE necesario solo para cubrir la demanda (%), las unidades sobre la demanda con 85% y el efectivo inmovilizado por turno en unidades sin vender."
+				"en": "A machine has 420 min of planned production time, an ideal cycle of 1 min a unit and an OEE of 75%. Customers take 300 units a shift. A manager says: 'World class is 85%. Get there.' A unit costs $12 to make. Work out the good units now, and the OEE (%) that is just enough for the customers. Then take 85%. How many units are too many, and how much cash lies in them each shift?",
+				"es": "Una máquina tiene 420 min de producción planificada, un ciclo ideal de 1 min por unidad y un OEE de 75%. Los clientes toman 300 unidades por turno. Un gerente dice: 'Clase mundial es 85%. Lleguen ahí.' Hacer una unidad cuesta $12. Calcula las unidades buenas de ahora y el OEE (%) que basta para los clientes. Después toma el 85%. ¿Cuántas unidades sobran y cuánto efectivo queda en ellas cada turno?"
 			},
 			"data": {
 				"planned_min": 420,
@@ -504,8 +504,8 @@
 								"tolerance": 0.05,
 								"misconception": "oee_85_is_target",
 								"why": {
-									"en": "85% is a benchmark, not your target. The target comes from demand and the machine's role: here 71.4% already covers it.",
-									"es": "85% es una referencia, no tu meta. La meta sale de la demanda y del papel de la máquina: aquí 71,4% ya la cubre."
+									"en": "85% is a figure to compare with, not your target. The target comes from what customers want and what the machine is for. Here 71.4% is enough.",
+									"es": "85% es una cifra para comparar, no tu meta. La meta sale de lo que piden los clientes y de para qué es la máquina. Aquí basta con 71,4%."
 								}
 							}
 						]
@@ -535,8 +535,8 @@
 							"value": 684
 						},
 						"why": {
-							"en": "57 x $12 = $684 a shift in stock nobody ordered. Chasing OEE on a machine that is not the constraint builds inventory, not profit. Better: spend the effort on the machine that is the bottleneck.",
-							"es": "57 x $12 = $684 por turno en existencias que nadie pidió. Perseguir el OEE en una máquina que no es la restricción crea inventario, no ganancia. Mejor: poner el esfuerzo en la máquina cuello de botella."
+							"en": "57 x $12 = $684 a shift in stock nobody ordered. A higher OEE on a machine that does not hold up the line makes stock, not profit. Put the effort into the bottleneck.",
+							"es": "57 x $12 = $684 por turno en existencias que nadie pidió. Un OEE más alto en una máquina que no frena la línea crea existencias, no ganancia. Pon el esfuerzo en el cuello de botella."
 						},
 						"tolerance": 0.5
 					}
@@ -562,8 +562,8 @@
 				"es": "Planifica la mejora"
 			},
 			"brief": {
-				"en": "The machine of scenario 2 is the constraint: 270 good units a shift and customers now take 318. You have $6,000. Choose what to fix and write why. Short output means late orders for the customer and overtime for the crew; money spent on a small loss is not there for a large one.",
-				"es": "La máquina del escenario 2 es la restricción: 270 unidades buenas por turno y los clientes piden ahora 318. Tienes 6.000 $. Elige qué arreglar y escribe el motivo. Producir de menos significa pedidos tarde para el cliente y horas extra para el equipo; el dinero gastado en una pérdida pequeña falta para una grande."
+				"en": "The machine of scenario 2 is the bottleneck. It makes 270 good units a shift, and customers now take 318. You have $6,000. Choose what to fix and write why. Too few units mean late orders for the customer and overtime for the crew. Money spent on a small loss is not there for a large one.",
+				"es": "La máquina del escenario 2 es el cuello de botella. Hace 270 unidades buenas por turno y los clientes piden ahora 318. Tienes 6.000 $. Elige qué arreglar y escribe el motivo. Si faltan unidades, hay pedidos tarde para el cliente y horas extra para el equipo. El dinero gastado en una pérdida pequeña falta para una grande."
 			},
 			"sheet": [
 				{
@@ -581,8 +581,8 @@
 			],
 			"data": {},
 			"imperfect": {
-				"en": "Recovery figures are engineering estimates and are not yet proven on the floor.",
-				"es": "Las cifras de recuperación son estimaciones de ingeniería aún no comprobadas en planta."
+				"en": "The minutes won back are estimates by the engineers. Nobody has proved them on the floor.",
+				"es": "Los minutos ganados son estimaciones de los ingenieros. Nadie los ha comprobado en planta."
 			},
 			"task": {
 				"type": "register",
@@ -624,8 +624,8 @@
 							"es": "El plan recupera al menos 48 minutos."
 						},
 						"why": {
-							"en": "Below 48 minutes the machine still cannot meet demand.",
-							"es": "Con menos de 48 minutos la máquina sigue sin cubrir la demanda."
+							"en": "Below 48 minutes the machine still makes less than customers want.",
+							"es": "Con menos de 48 minutos la máquina sigue haciendo menos de lo que piden los clientes."
 						}
 					},
 					{
@@ -678,8 +678,8 @@
 							"es": "Cada fila tiene un motivo escrito."
 						},
 						"why": {
-							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
-							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+							"en": "Nobody else can check a choice that has no written reason.",
+							"es": "Nadie más puede comprobar una decisión sin motivo escrito."
 						}
 					}
 				]
@@ -1122,8 +1122,8 @@
 				"es": "Almuerzo y reuniones cuentan contra el OEE"
 			},
 			"explain": {
-				"en": "Planned stops are scheduled time that is taken out first. OEE against the whole calendar is a different measure (TEEP).",
-				"es": "Las paradas planificadas se restan primero. El OEE contra todo el calendario es otra medida (TEEP)."
+				"en": "Planned stops are set in the schedule and come out first. OEE against the whole calendar is a different measure (TEEP).",
+				"es": "Las paradas planificadas están en el programa y se restan primero. El OEE sobre todo el calendario es otra medida (TEEP)."
 			},
 			"exposed_by": [
 				"s1"
@@ -1166,8 +1166,8 @@
 				"es": "El OEE de 85% es la meta de toda máquina"
 			},
 			"explain": {
-				"en": "It is a benchmark. A machine that is not the constraint, with demand already met, gains nothing from more output except stock.",
-				"es": "Es una referencia. Una máquina que no es la restricción y cuya demanda ya está cubierta no gana nada con más producción salvo existencias."
+				"en": "It is a figure to compare with. When customers already get enough, more output from a machine that is not the bottleneck only makes stock.",
+				"es": "Es una cifra para comparar. Si los clientes ya reciben lo que piden, producir más en una máquina que no es el cuello de botella solo crea existencias."
 			},
 			"exposed_by": [
 				"s3"
@@ -1299,12 +1299,12 @@
 	},
 	"disagreements": [
 		{
-			"en": "Whether planned stops count. The Uppsala thesis reports that Nakajima's original definition did not consider planned downtime. A Chalmers journal study lists planned stop time among the losses it measured, and a 2024 study from the Hashemite University and Bradford counts planned and unplanned stops together in availability. This module takes planned stops out first, so say which you did before comparing two figures.",
-			"es": "Si cuentan las paradas planificadas. La tesis de Uppsala señala que la definición original de Nakajima no consideraba el tiempo de parada planificado. Un estudio de Chalmers en una revista incluye las paradas planificadas entre las pérdidas medidas, y un estudio de 2024 de la Universidad Hachemita y Bradford cuenta juntas las paradas planificadas y las no planificadas en la disponibilidad. Este módulo las resta primero: di qué hiciste antes de comparar dos cifras."
+			"en": "Whether planned stops count. The Uppsala thesis says that Nakajima, who defined OEE, left planned stops out. A study from Chalmers counts them among the losses. A 2024 study from the Hashemite University and Bradford counts planned and unplanned stops together in availability. This lesson takes planned stops out first. Say which you did before you compare two figures.",
+			"es": "Si cuentan las paradas planificadas. La tesis de Uppsala dice que Nakajima, que definió el OEE, las dejó fuera. Un estudio de Chalmers las cuenta entre las pérdidas. Un estudio de 2024 de la Universidad Hachemita y Bradford cuenta juntas las planificadas y las no planificadas en la disponibilidad. Esta lección las resta primero. Di qué hiciste antes de comparar dos cifras."
 		},
 		{
-			"en": "Which six losses. The Lean Enterprise Institute ends its list with scrap and rework. A review from the University of Zaragoza ends with process defects and reduced yield. The table in the Uppsala thesis ends with start-up discards and manufacturing rejects, so the same minutes can be filed under different names.",
-			"es": "Cuáles son las seis pérdidas. El Lean Enterprise Institute cierra su lista con desecho y retrabajo. Una revisión de la Universidad de Zaragoza termina con defectos de proceso y menor rendimiento. La tabla de la tesis de Uppsala la cierra con descartes de arranque y rechazos de producción, así que los mismos minutos pueden anotarse con nombres distintos."
+			"en": "Which six losses. The list of the Lean Enterprise Institute ends with scrap and rework. A review from the University of Zaragoza ends with process defects and reduced yield. The table in the Uppsala thesis ends with start-up discards and manufacturing rejects. So the same minutes can carry different names.",
+			"es": "Cuáles son las seis pérdidas. La lista del Lean Enterprise Institute termina con desecho y retrabajo. Una revisión de la Universidad de Zaragoza termina con defectos de proceso y menor rendimiento. La tabla de la tesis de Uppsala termina con descartes de arranque y rechazos de producción. Así que los mismos minutos pueden llevar nombres distintos."
 		}
 	],
 	"registers": {
@@ -1393,5 +1393,77 @@
 				}
 			]
 		}
-	}
+	},
+	"words": [
+		{
+			"word": {
+				"en": "OEE",
+				"es": "OEE"
+			},
+			"means": {
+				"en": "overall equipment effectiveness: how much of the planned time a machine makes good units.",
+				"es": "eficacia global del equipo: qué parte del tiempo planificado hace la máquina unidades buenas."
+			}
+		},
+		{
+			"word": {
+				"en": "Availability",
+				"es": "Disponibilidad"
+			},
+			"means": {
+				"en": "the share of the planned time in which the machine runs.",
+				"es": "la parte del tiempo planificado en que la máquina funciona."
+			}
+		},
+		{
+			"word": {
+				"en": "Performance",
+				"es": "Rendimiento"
+			},
+			"means": {
+				"en": "how fast it runs, compared with the ideal speed.",
+				"es": "lo rápido que va, comparado con la velocidad ideal."
+			}
+		},
+		{
+			"word": {
+				"en": "Quality",
+				"es": "Calidad"
+			},
+			"means": {
+				"en": "here, the share of the units that are good.",
+				"es": "aquí, la parte de las unidades que sale bien."
+			}
+		},
+		{
+			"word": {
+				"en": "Ideal cycle",
+				"es": "Ciclo ideal"
+			},
+			"means": {
+				"en": "the time for one unit when nothing goes wrong.",
+				"es": "el tiempo de una unidad cuando nada falla."
+			}
+		},
+		{
+			"word": {
+				"en": "Changeover",
+				"es": "Cambio"
+			},
+			"means": {
+				"en": "getting a machine ready for the next product. Also called setup.",
+				"es": "preparar la máquina para el producto siguiente. También se llama preparación."
+			}
+		},
+		{
+			"word": {
+				"en": "Bottleneck",
+				"es": "Cuello de botella"
+			},
+			"means": {
+				"en": "the slowest step. It decides how much the whole line can make.",
+				"es": "el paso más lento. Decide cuánto puede hacer toda la línea."
+			}
+		}
+	]
 }
