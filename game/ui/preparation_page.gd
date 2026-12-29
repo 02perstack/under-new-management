@@ -35,6 +35,7 @@ func open(note: String="") -> void:
 	var today: Array=summary(model())
 	if not today.is_empty(): lines.append(L.t("THIS SHIFT")+"\n"+"\n".join(today))
 	link(L.t("Imagine that the shift has failed"),show_failure)
+	link(L.t("Hear the plan said back"),show_repeat)
 	link(L.t("Agree a signal to stop"),show_signal)
 	back()
 	finish(lines)
@@ -44,6 +45,8 @@ static func summary(sim) -> Array:
 	var lines: Array=[]
 	var failure: Dictionary=Prep.today(sim,"failures")
 	if not failure.is_empty(): lines.append(failure_line(sim,failure))
+	var said: Dictionary=Prep.today(sim,"repeats")
+	if not said.is_empty(): lines.append(repeat_line(sim,said))
 	var agreed: Dictionary=Prep.today(sim,"signals")
 	if not agreed.is_empty(): lines.append(signal_line(sim,agreed))
 	return lines
@@ -138,6 +141,88 @@ func show_failure(note: String="") -> void:
 	for each in earlier.slice(-5): lines.append(L.f("Shift %d",[int(each.shift)])+" · "+failure_line(model(),each))
 	back()
 	finish(lines)
+
+# ---------------------------------------------------------------- the plan said back (#1723)
+
+var listeners: Array=[] ## the two who say the plan back
+
+const HEARD={"right":"as planned","wrong":"heard differently","open":"not in the plan","mended":"put right"}
+const AGAIN={"first":"Say again which order goes first","limit":"Say again how many orders we work on at once","who":"Settle who runs which step","after":"Show who waits for whose work","stop":"Tell them the stop signal"}
+const ABOUT={"first":"which order goes first","limit":"how many orders we work on at once","who":"who runs which step","after":"who waits for whose work","stop":"when we stop"}
+
+## One point in the words of the person who says it back: what the plan says, or what they made of it.
+static func said_text(sim, row: Dictionary, told: int) -> String:
+	var step: String=L.t(sim.TYPES[int(row.step)])
+	match row.key:
+		"first": return L.f("%s goes first.",[order(told)])
+		"limit": return L.f("We work on %d orders at once, no more.",[told])
+		"who":
+			if told<0: return L.f("Whoever is free runs %s.",[step])
+			return L.f("I run %s.",[step]) if told==int(row.who) else L.f("%s runs %s.",[person(sim,told),step])
+		"after":
+			if told==-2: return L.t("Nobody waits for my work.")
+			return L.t("After me the order goes to the customer.") if told<0 else L.f("After me, %s waits for my work.",[L.t(sim.TYPES[told])])
+	var agreed: Dictionary=Prep.today(sim,"signals")
+	return L.t("I know when we stop.") if agreed.is_empty() else L.f("We stop when this happens: %s.",[signal_text(sim,agreed.kind,int(agreed.value))])
+
+static func repeat_row(sim, row: Dictionary) -> String:
+	var text: String=said_text(sim,row,int(row.value))
+	if row.heard=="wrong": text=said_text(sim,row,int(row.other))+" "+L.f("The plan says: %s",[text])
+	elif row.heard=="open": text=L.t("Nobody told me when we stop.") if row.key=="stop" else L.f("Nobody told me who runs %s.",[L.t(sim.TYPES[int(row.step)])])
+	elif row.heard=="mended" and row.key=="who" and int(row.value)<0: text=said_text(sim,row,sim.preferred_worker(int(row.step)))
+	return "  [%s] %s" % [L.t(HEARD[row.heard]),text]
+
+static func repeat_line(sim, record: Dictionary) -> String:
+	var missed: Array=Prep.gaps(record)
+	var line: String=L.f("%s said the plan back.",[" + ".join(record.people.map(func(at): return person(sim,int(at))))])
+	if record.corrected!="": line+=" "+L.f("You put one point right: %s.",[L.t(ABOUT[record.corrected])])
+	return line+" "+(L.t("No gap is left.") if missed.is_empty() else L.f("Still open: %s.",[", ".join(missed.map(func(key): return L.t(ABOUT[key])))]))
+
+## THE PLAN SAID BACK. preparation_page.gd:show_repeat
+func show_repeat(note: String="") -> void:
+	begin("THE PLAN SAID BACK","repeat")
+	var lines: Array=[L.t("Do not ask whether everybody understood. Let two people say the plan in their own words. Their gaps are the gaps in your plan.")]
+	if not note.is_empty(): lines.append(L.dynamic(note))
+	var record: Dictionary=Prep.today(model(),"repeats")
+	var no: String=Prep.opening_refusal(model())
+	if record.is_empty() and no.is_empty(): repeat_form(lines)
+	elif record.is_empty(): lines.append(L.t(no))
+	else:
+		lines.append(L.f("%d person-minutes away from the floor.",[int(record.minutes)]))
+		for at in record.people:
+			lines.append(person(model(),int(at)))
+			for row in record.said: if int(row.who)==int(at): lines.append(repeat_row(model(),row))
+		var missed: Array=Prep.gaps(record)
+		if record.corrected!="": lines.append(repeat_line(model(),record))
+		elif missed.is_empty(): lines.append(L.t("No gap is left."))
+		elif no.is_empty():
+			lines.append(L.t("There is time to put one point right. It takes a minute for everybody who missed it, and what they have said themselves stays with them."))
+			for each in missed:
+				var key: String=each
+				if key=="stop" and Prep.today(model(),"signals").is_empty(): link(L.t("The plan has no stop signal yet: agree one"),show_signal)
+				else: link(L.t(AGAIN[key]),func(): command(func(): return Prep.correct(model(),key),show_repeat))
+		else: lines.append(repeat_line(model(),record))
+	var earlier: Array=Prep.read(model()).get("repeats",[]).filter(func(each): return int(each.shift)<Prep.shift(model()))
+	if not earlier.is_empty(): lines.append(L.t("EARLIER SHIFTS"))
+	for each in earlier.slice(-5): lines.append(L.f("Shift %d",[int(each.shift)])+" · "+repeat_line(model(),each))
+	back()
+	finish(lines)
+
+func repeat_form(lines: Array) -> void:
+	var here: Array=Prep.speakers(model())
+	if here.size()<2:
+		lines.append(L.t("Two people must be here for this."))
+		return
+	if listeners.size()!=2 or not listeners.all(func(at): return at in here): listeners=here.slice(0,2)
+	lines.append(L.f("%s and %s say it back. The list starts with those who have the least to go on, because a senior's answer would only be repeated. It takes %d minutes each.",[worker_name(listeners[0]),worker_name(listeners[1]),Prep.REPEAT_MINUTES]))
+	if here.size()>2:
+		for place in 2:
+			link(L.f("Somebody else instead of %s",[worker_name(listeners[place])]),func():
+				var next: int=here.find(listeners[place])
+				while here[next] in listeners: next=(next+1)%here.size()
+				listeners[place]=here[next]
+				show_repeat())
+	link(L.t("Let them say the plan"),func(): command(func(): return Prep.repeat_plan(model(),listeners.duplicate()),show_repeat))
 
 # ---------------------------------------------------------------- the signal to stop (#1720)
 

@@ -32911,5 +32911,22 @@
  ],
  "dependencies": [],
  "next_action": "A person who leads a crew must say whether 15 minutes is a fair time to act on a signal."
+},
+{
+ "id": "ACC-6122",
+ "description": "Two people say the plan back, the page shows what each misunderstood, and the manager corrects one point (#1723)",
+ "acceptance": "shift_preparation_tests.gd: two different people who are here say five points of the plan in their own words, which order goes first, how many orders at once, who runs their step, who waits for their work and when to stop; the page shows for each person what was heard differently and what the plan leaves open; one point can be put right, which settles a preference or tells the signal and makes the task clearer; the other gaps stay; it costs three minutes each; a clear task is misheard less often; looking changes nothing; in English and Spanish, also after a save.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shift_preparation.gd",
+  "game/ui/preparation_page.gd"
+ ],
+ "tests": [
+  "tests/shift_preparation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who briefs crews must say whether the five points are the ones that go wrong on a real floor."
 }
 ]

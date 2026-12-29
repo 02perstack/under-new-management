@@ -1546,6 +1546,8 @@ const MESSAGES={
 	"%s - NOT written; known at minute %d, %d minutes after takeover":"tnn",
 	"Huddle %d at minute %d: %d item(s) shared with %d people and time to listen, %d min = %d person-minutes off the floor (%d minutes would have covered it).":"nnnnnnn",
 	"Huddle %d at minute %d: %d item(s) shared with %d people, %d min = %d person-minutes off the floor (%d minutes would have covered it).":"nnnnnnn",
+	"Two people said the plan back: %d gap(s) found.":"n",
+	"One point of the plan was corrected for %d people.":"n",
 	"A stop signal is agreed. %s holds it.":"o",
 	"%s says that the stop signal is here.":"o",
 	"The plan was stopped at the agreed signal. Trust rises by %d for %d people.":"nn",

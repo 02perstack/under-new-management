@@ -67,6 +67,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - What you delegate at the daily meeting is now done: the owners order parts and material, repair and service on their own, up to your limit, and the evening report says what they did.
 - Before a shift starts you can ask the crew to imagine that it has failed. Each person names a reason, you take one precaution, and the evening shows which reason came true.
 - You can agree a signal to stop before the shift gets difficult: a number or an event, held by a colleague. The clock stops when it comes, and the game shows whether you kept your word.
+- Two people can say your plan back in their own words: you see what each understood differently and what the plan leaves open, and you put one point right.
 - The programme path counts leading a team and following up only when the work was really done, not when a button was pressed.
 - Hiring starts with a plain "I need Assembly" button. Every candidate says something about their work, and you meet the person by name and face after the hire.
 - Every fifth shift in a row the evening says that real crews need days off, and where to plan rest.

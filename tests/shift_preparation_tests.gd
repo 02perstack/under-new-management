@@ -36,11 +36,13 @@ func run() -> void:
 	L.select_locale("en")
 	failure_named_first()
 	stop_signal()
+	plan_said_back()
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
 	failure_page()
 	await signal_page()
+	repeat_page()
 	if failures.is_empty(): print("PASS: shift preparation %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -155,6 +157,56 @@ func stop_signal() -> void:
 	Prep.stop_plan(rule)
 	check(not Rules.rule(rule,0).on and Prep.today(rule,"signals").state=="kept","its stop switches the rule off")
 
+# ---------------------------------------------------------------- #1723
+
+func row(record: Dictionary, who: int, key: String) -> Dictionary:
+	for each in record.said: if int(each.who)==who and each.key==key: return each
+	return {}
+
+func plan_said_back() -> void:
+	var model=fixture()
+	var before: String=JSON.stringify(model.s)
+	var pair: Array=Prep.speakers(model).slice(0,2)
+	for bad in [[0],[0,0],[0,17],[0,1,2]]: Prep.repeat_plan(model,bad)
+	Prep.correct(model,"who")
+	check(JSON.stringify(model.s)==before,"two different people who are here, and nothing is corrected before they speak")
+	Prep.repeat_plan(model,pair)
+	var record: Dictionary=Prep.today(model,"repeats")
+	check(record.people==pair and pair.all(func(at): return record.said.filter(func(each): return each.who==at).size()==Prep.POINTS.size()),"each says every point of the plan: %s" % record)
+	check(pair.all(func(at): return row(record,at,"who").heard=="open" and row(record,at,"stop").heard=="open"),"what the plan leaves open is a gap in the plan, not in the person")
+	check(int(row(record,pair[0],"limit").value)==int(model.s.cap),"the plan is what the floor will do")
+	check(pair.all(func(at): return not model.within_worker_calendar(model.s.workers[at]) and model.within_worker_calendar(model.s.workers[at],Prep.REPEAT_MINUTES)),"it costs each of them three minutes")
+	check(Prep.correct(model,"stop").contains("no stop signal yet"),"a signal that does not exist cannot be told")
+	var plain=model.copy_model()
+	check(Prep.correct(model,"who").contains("Corrected"),"one point is put right")
+	var step: int=int(row(record,pair[0],"who").step)
+	check(row(record,pair[0],"who").heard=="mended" and model.preferred_worker(step)>=0 and int(Talk.state_for(model,pair[0]).clarity)>int(Talk.state_for(plain,pair[0]).clarity),"the plan is settled and the task is clearer")
+	before=JSON.stringify(model.s)
+	Prep.correct(model,"limit")
+	Prep.correct(model,"stop")
+	Prep.repeat_plan(model,pair)
+	check(JSON.stringify(model.s)==before and "stop" in Prep.gaps(record),"one point only; the other gaps stay")
+	check(model.validate_state() and saved(model).validate_state(),"the record is valid, also in a save: "+saved(model).state_problem())
+	# Who has a clear task hears the plan as it is more often: over many shifts, not by a promise.
+	var wrong=func(clarity: int) -> int:
+		var count: int=0
+		for shift in range(1,41):
+			var each=fixture()
+			each.s.business.shift=shift
+			for at in pair: Talk.trust_map(each)[str(at)]=Talk.state_for(each,at).merged({"clarity":clarity},true)
+			Prep.repeat_plan(each,pair)
+			count+=Prep.today(each,"repeats").said.filter(func(said): return said.heard=="wrong").size()
+		return count
+	check(wrong.call(0)>2*wrong.call(60) and wrong.call(60)>0,"a clear task is misheard less often: %d against %d" % [wrong.call(0),wrong.call(60)])
+	# A stop signal told to these two is the point they missed.
+	var agreed=fixture()
+	Prep.set_signal(agreed,"floor","late",2,pair[0],false)
+	Prep.repeat_plan(agreed,pair)
+	var second: Dictionary=Prep.today(agreed,"repeats")
+	check(row(second,pair[0],"stop").heard=="right" and row(second,pair[1],"stop").heard=="open","the holder knows the signal, the other does not")
+	Prep.correct(agreed,"stop")
+	check(pair[1] in Prep.today(agreed,"signals").told,"now both have heard it")
+
 # ---------------------------------------------------------------- the pages
 
 func links() -> Array:
@@ -229,4 +281,21 @@ func signal_page() -> void:
 	L.select_locale("es")
 	game.preparation_page.show_signal()
 	check(page().contains("Cumpliste tu palabra.") and page().contains("Lo oyeron"),"the page is in Spanish: "+page())
+	L.select_locale("en")
+
+func repeat_page() -> void:
+	var model=fixture()
+	install(model)
+	game.preparation_page.open()
+	press("Hear the plan said back")
+	press("Somebody else instead of")
+	press("Let them say the plan")
+	check(page().contains("[not in the plan] Nobody told me who runs") and offered("The plan has no stop signal yet: agree one"),"the gaps stand beside the plan: "+page())
+	press("Settle who runs which step")
+	check(page().contains("[put right] I run") and page().contains("You put one point right: who runs which step.") and not offered("Say again"),"one point is put right: "+page())
+	press("Back to before the shift")
+	check(page().contains("said the plan back."),"the overview keeps it: "+page())
+	L.select_locale("es")
+	game.preparation_page.show_repeat()
+	check(page().contains("[corregido] Yo hago") and page().contains("Corregiste un punto"),"the page is in Spanish: "+page())
 	L.select_locale("en")

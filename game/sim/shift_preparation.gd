@@ -2,10 +2,12 @@ extends RefCounted
 ## Epic #1516: what a manager can do before the work of a shift starts. Stored in the optional state.preparation:
 ##   failures (#1717): the crew supposes that the shift has failed and names the reasons; the manager takes one precaution
 ##   signals  (#1720): the number or event that ends the plan, who holds it, and whether the manager then stopped
+##   repeats  (#1723): two people say the plan back, and one point is corrected
 ## Talks take people off the floor for real minutes; every precaution and every spare plan is an existing command of the
 ## game. Nothing here predicts: a reason is judged by what the orders, machines and people did. Fictional balance numbers.
 
 const Units=preload("res://game/sim/units.gd")
+const Draws=preload("res://game/sim/draws.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
@@ -343,6 +345,110 @@ static func settle_signal(model, record: Dictionary, state: String) -> void:
 	if state=="kept": model.log_event("The plan was stopped at the agreed signal. Trust rises by %d for %d people." % [change,record.told.size()])
 	elif state=="broken": model.log_event("The plan ran on after the agreed signal. Trust falls by %d for %d people." % [-change,record.told.size()])
 
+# ---------------------------------------------------------------- the plan said back (#1723)
+
+const REPEAT_MINUTES=3
+const POINTS=["first","limit","who","after","stop"]
+const HEARD=["right","wrong","open","mended"]
+
+## The people with the least clarity and time here speak first, so that nobody repeats what a senior has said.
+static func speakers(model) -> Array:
+	var rows: Array=crew(model).filter(func(at): return own_step(model,at)>=0)
+	rows.sort_custom(func(a,b): return [standing(model,a),a]<[standing(model,b),b])
+	return rows
+
+## Read without Talk.state_for, which writes an empty record: looking at the page must change nothing.
+static func clarity(model, at: int) -> int:
+	return int(model.s.get(Talk.KEY,{}).get("trust",{}).get(str(at),{}).get("clarity",0))
+
+static func standing(model, at: int) -> int:
+	return clarity(model,at)+(0 if model.s.workers[at].has("onboarding") else 20)+mini(60,int(model.s.workers[at].worked)/20)
+
+static func own_step(model, at: int) -> int:
+	for step in model.workplace_stages(): if step in model.s.workers[at].skills: return step
+	return -1
+
+## What the plan says about each point: {key, open, value, other}. `open` marks a point that the plan does not settle;
+## `value` is what the floor will really do and `other` what somebody who misheard it says instead. -1 is nobody or none.
+static func plan_points(model, at: int) -> Array:
+	var points: Array=[]
+	var by_due: Array=open_jobs(model)
+	by_due.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
+	var by_price: Array=by_due.duplicate()
+	by_price.sort_custom(func(a,b): return a.price>b.price if a.price!=b.price else a.id<b.id)
+	if by_due.size()>1:
+		var due_first: bool=model.s.policy==model.POLICIES[0]
+		var truth: int=int((by_due if due_first else by_price)[0].id)
+		var other: int=int((by_price if due_first else by_due)[0].id)
+		points.append({"key":"first","open":false,"value":truth,"other":other if other!=truth else int(by_due[1].id)})
+	points.append({"key":"limit","open":false,"value":int(model.s.cap),"other":int(model.s.cap)+2})
+	var step: int=own_step(model,at)
+	var chosen: int=model.preferred_worker(step)
+	points.append({"key":"who","open":chosen<0,"value":chosen,"other":at if chosen!=at else -1})
+	var steps: Array=model.workplace_stages()
+	var next: int=steps[steps.find(step)+1] if steps.find(step)<steps.size()-1 else -1
+	points.append({"key":"after","open":false,"value":next,"other":-2})
+	var signal_record: Dictionary=today(model,"signals")
+	points.append({"key":"stop","open":signal_record.is_empty() or at not in signal_record.told.map(func(each): return int(each)),"value":0,"other":0})
+	return points
+
+## Percent chance that a settled point was heard differently: less for somebody with a clear task, more for a new colleague.
+static func mishears(model, at: int) -> int:
+	return clampi(60-clarity(model,at),10,60)+(20 if model.s.workers[at].has("onboarding") else 0)
+
+static func repeat_plan(model, people: Array) -> String:
+	var no: String=opening_refusal(model)
+	if not no.is_empty(): return no
+	if not today(model,"repeats").is_empty(): return "Two people have said the plan back for this shift."
+	if people.size()!=2 or people[0]==people[1] or not people.all(func(at): return at in speakers(model)): return "Choose two different people who are here."
+	var said: Array=[]
+	var run_seed: int=int(model.ShiftProblems.record(model).get("seed",0))
+	for at in people:
+		for point in plan_points(model,at):
+			var wrong: bool=not point.open and Draws.chance(mishears(model,at)/100.0,run_seed,"plan_repeat","%s:%s" % [model.s.workers[at].name,point.key],shift(model))
+			# "Nobody" is no hearsay to correct, and the stop signal is told or not told.
+			said.append({"who":at,"key":point.key,"heard":"open" if point.open else ("wrong" if wrong and point.key!="stop" else "right"),"step":own_step(model,at),"value":int(point.value),"other":int(point.other)})
+	leave_floor(model,people,REPEAT_MINUTES)
+	add(model,"repeats",{"shift":shift(model),"minute":int(model.s.minute),"minutes":REPEAT_MINUTES*people.size(),"people":people.duplicate(),"said":said,"corrected":""})
+	var gaps: int=said.filter(func(row): return row.heard!="right").size()
+	model.log_event("Two people said the plan back: %d gap(s) found." % gaps)
+	return "Two people have said the plan back. Correct one point." if gaps>0 else "Two people have said the plan back without a gap."
+
+## The points somebody did not say back as planned, in the order of the plan.
+static func gaps(record: Dictionary) -> Array:
+	return POINTS.filter(func(key): return record.get("said",[]).any(func(row): return row.key==key and row.heard in ["wrong","open"]))
+
+## One point is told again to those who missed it. A point the plan left open is settled by that: the people named run
+## their step, and they hear the stop signal. What people have said back stays with them longer (huddle.gd).
+static func correct(model, key: String) -> String:
+	var no: String=opening_refusal(model)
+	if not no.is_empty(): return no
+	var record: Dictionary=today(model,"repeats")
+	if record.is_empty(): return "Let two people say the plan back first."
+	if record.corrected!="": return "You have corrected your one point for this shift."
+	if key not in gaps(record): return "Nobody missed this point."
+	var missed: Array=record.said.filter(func(row): return row.key==key and row.heard!="right")
+	if key=="stop":
+		var agreed: Dictionary=today(model,"signals")
+		if agreed.is_empty(): return "The plan has no stop signal yet. Agree one first, then tell them."
+		for row in missed: if int(row.who) not in agreed.told: agreed.told.append(int(row.who))
+	elif key=="who" and missed.any(func(row): return row.heard=="open"):
+		var wanted: Array=model.s.get("crew_plan",model.empty_crew_plan()).duplicate()
+		for row in missed: if int(wanted[int(row.step)])<0: wanted[int(row.step)]=int(row.who)
+		model.set_crew_plan(wanted.map(func(at): return int(at)))
+	for row in missed:
+		row.heard="mended"
+		var talk: Dictionary=Talk.state_for(model,int(row.who))
+		talk.clarity=clampi(int(talk.clarity)+Huddle.CLARITY_PER_ITEM,0,100)
+		talk.effect=Huddle.EFFECT_PERCENT
+		talk.batches=Huddle.SAID_BACK_BATCHES
+		Talk.trust_map(model)[str(int(row.who))]=talk
+	leave_floor(model,missed.map(func(row): return int(row.who)),1)
+	record.minutes=int(record.minutes)+missed.size()
+	record.corrected=key
+	model.log_event("One point of the plan was corrected for %d people." % missed.size())
+	return "Corrected. The other gaps stay as they are."
+
 # ---------------------------------------------------------------- every minute, and the save
 
 static func advance(model) -> void:
@@ -354,13 +460,14 @@ static func advance(model) -> void:
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var kept=state[KEY]
-	if not kept is Dictionary or not state.has("business") or not kept.keys().all(func(key): return key in ["failures","signals"]): return false
+	if not kept is Dictionary or not state.has("business") or not kept.keys().all(func(key): return key in ["failures","signals","repeats"]): return false
 	var crew_size: int=state.workers.size()
 	for list in kept:
 		if not kept[list] is Array or kept[list].size()>MAX_RECORDS: return false
 		for record in kept[list]:
 			if not record is Dictionary or not Units.whole(record.get("shift"),1,int(state.business.shift)) or not Units.whole(record.get("minute"),0,int(state.minute)): return false
-	return kept.get("failures",[]).all(func(record): return valid_failure(record,state,crew_size)) and kept.get("signals",[]).all(func(record): return valid_signal(record,crew_size))
+	return kept.get("failures",[]).all(func(record): return valid_failure(record,state,crew_size)) and kept.get("signals",[]).all(func(record): return valid_signal(record,crew_size)) \
+		and kept.get("repeats",[]).all(func(record): return valid_repeat(record,state,crew_size))
 
 static func valid_failure(record: Dictionary, state: Dictionary, crew_size: int) -> bool:
 	if not record.get("reasons") is Array or record.reasons.is_empty() or record.reasons.size()>REASONS.size() or not record.get("judged") is bool: return false
@@ -374,3 +481,9 @@ static func valid_signal(record: Dictionary, crew_size: int) -> bool:
 	if not SIGNALS.has(record.get("kind")) or not Units.whole(record.get("value"),0,1000000) or not record.get("plan") is String or record.plan not in ["floor","rule:0","rule:1","rule:2"]: return false
 	if not Units.whole(record.get("holder"),0,crew_size-1) or not record.get("told") is Array or record.told.size()>crew_size or not record.told.all(func(at): return Units.whole(at,0,crew_size-1)): return false
 	return record.get("mark") is String and record.mark.length()<200 and Units.whole(record.get("reached"),-1,1000000000) and Units.whole(record.get("stopped"),-1,1000000000) and record.get("state") in VERDICTS
+
+static func valid_repeat(record: Dictionary, state: Dictionary, crew_size: int) -> bool:
+	if not record.get("people") is Array or record.people.size()!=2 or not record.people.all(func(at): return Units.whole(at,0,crew_size-1)) or not Units.whole(record.get("minutes"),0,100): return false
+	if not record.get("corrected") is String or (record.corrected!="" and record.corrected not in POINTS) or not record.get("said") is Array or record.said.size()>2*POINTS.size(): return false
+	return record.said.all(func(row): return row is Dictionary and Units.whole(row.get("who"),0,crew_size-1) and row.get("key") in POINTS and row.get("heard") in HEARD and Units.whole(row.get("step"),0,100) \
+		and Units.whole(row.get("value"),-1,state.jobs.size()-1 if row.key=="first" else 100) and Units.whole(row.get("other"),-2,maxi(state.jobs.size(),100)))
