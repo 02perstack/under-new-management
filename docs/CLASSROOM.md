@@ -150,6 +150,22 @@ An advert changes nothing for the customers. Ask the class which advert was only
 - **The market remembers:** everybody sees how many agreements each firm kept and broke. For each broken one a firm puts down $5,000 with its next agreement. The money comes back if it keeps that one and goes to the partner if it does not. Computer rivals keep their word, never buy machines together, and refuse a firm that broke an agreement.
 - There is no agreement about prices or about who serves whom. The page says why. That remark is general and no lawyer has reviewed it.
 
+**Bring in a new rule (#1745)**
+
+You choose one of three rules and the round in which it starts: guards on every machine or a carbon figure for every order (both for trade accounts), or proof of where the steel comes from (for urgent orders). It needs at least two rounds of warning.
+
+| Two rounds before | One round before | From its first round |
+|---|---|---|
+| Every firm reads a short item in the news. It does not say that a rule is coming | The rule is published, with its date | Every order of those customers has to meet it |
+| Getting equipped costs $8,000 | $14,000, or papers can be arranged | $24,000, or papers |
+
+- **Three ways to comply:** equip the factory, which also makes those customers prefer the firm by 15%; pay $45 for papers with every order; or stop serving those customers. A firm that does nothing pays $120 with every order it delivers to them.
+- **The comparison:** from the first round of the rule, you see when each firm started, what it paid and what it has earned since the first signs. Teams see it when the market has ended.
+- The computer rivals differ: Quality leader reads the signs, Steady follower waits for the notice, and Price cutter is surprised.
+- The single-player market does the same in every year: signs in the second quarter, the notice in the third and the rule in the fourth. From the second year on the signs sometimes come to nothing.
+
+The rules and all amounts are invented for the game. They say nothing about a real law, and nobody with knowledge of the law has reviewed them.
+
 ### What is exposed
 
 The host is off unless you start it, and stops when you close it. The [comparison of ways to encrypt it](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic) says why it still uses plain HTTP.

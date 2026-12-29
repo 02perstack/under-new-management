@@ -10,6 +10,7 @@ const Units=preload("res://game/sim/units.gd")
 const Rivals=preload("res://game/sim/market_rivals.gd")
 const Routine=preload("res://game/sim/economy_balance.gd")
 const Deals=preload("res://game/sim/market_deals.gd")
+const Rule=preload("res://game/sim/market_rule.gd")
 const LIST_PRICE=900
 const ORDERS_PER_FIRM=6
 ## Share rule: a firm with no inspections or no eligible orders yet counts as this rate.
@@ -25,7 +26,7 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 ## `percent` and wants delivery `sooner` minutes before a normal due time.
 const MARKETS=[{"name":"Trade accounts","weight":3,"percent":100,"sooner":0},{"name":"Urgent buyers","weight":2,"percent":120,"sooner":20}]
 ## Shared outside events (#131). A new RULES number means two results are not comparable.
-const RULES=4 # 2: a late order pays Model.MARKET_LATE_PERCENT of its price. 3: due times a shop can meet unaided. 4: late firms lose customers
+const RULES=5 # 2: a late order pays Model.MARKET_LATE_PERCENT of its price. 3: due times a shop can meet unaided. 4: late firms lose customers. 5: a market year brings a new rule
 ## A shift's orders fall due one at a time from FIRST_DUE. Campaign orders come 20 minutes apart, which a player meets
 ## by stepping in; nobody can in a market, where the starting shop finishes one about every 30 minutes.
 const FIRST_DUE=86
@@ -52,7 +53,8 @@ var report: Dictionary={}
 var class_seed: int=0
 ## G-175: the year played in quarters, kept by market_season.gd, and what its event does to every firm this quarter:
 ## {demand_percent, weights, late, late_minutes, cut {policy: money}}. A class market has no season; agreements between its
-## firms put {partners, sent, fees} in `outside` for a round (market_deals.gd).
+## firms put {partners, sent, fees} in `outside` for a round
+## (market_deals.gd). A new rule in force puts its number in `outside.rule` (market_rule.gd).
 var season: Dictionary={}
 var outside: Dictionary={}
 
@@ -100,7 +102,7 @@ func advance(minutes: int) -> Array[String]:
 	var won: Array=firms.map(func(_firm): return [])
 	var markets: Array=[]
 	for m in range(MARKETS.size()):
-		var shares: Array[int]=share(by_market[m],range(firms.size()).map(func(i): return pull[i] if m in firms[i].markets else 0.0))
+		var shares: Array[int]=share(by_market[m],range(firms.size()).map(func(i): return pull[i]*Rule.pull(self,i,m) if m in firms[i].markets else 0.0))
 		var taken: int=0
 		var lost: Array[int]=[]
 		for i in range(firms.size()):
@@ -117,7 +119,9 @@ func advance(minutes: int) -> Array[String]:
 		book(firms[index],won[index])
 	var stopped: Array[String]=[]
 	for firm in firms:
+		var since: int=firm.model.s.minute
 		stopped.append(run(firm,minutes))
+		Rule.charge(self,firm,since)
 	var rows: Array=[]
 	var allocated: int=0
 	for index in range(firms.size()):

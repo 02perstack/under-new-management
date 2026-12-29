@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 const Season=preload("res://game/sim/market_season.gd")
 const Market=preload("res://game/sim/market.gd")
 const Round=preload("res://game/sim/market_round.gd")
+const Rule=preload("res://game/sim/market_rule.gd")
 const Rivals=preload("res://game/sim/market_rivals.gd")
 const Session=preload("res://game/sim/market_session.gd")
 const Figures=preload("res://game/ui/market_panel.gd")
@@ -111,6 +112,47 @@ func lessons() -> void:
 	market.season.history[0].firms[0]=firm.call(95,90,950.0,0.9,80000.0,50000.0)
 	check(Season.lesson(market).about=="orders" and Season.lesson(market).best==0,"Else the firm that won the most.")
 
+## #1745: the year's new rule. Quarters are cut to their last shift; the figures of a whole one are in docs/CLASSROOM.md.
+func rules() -> void:
+	var market=Figures.opening()
+	check(Season.rule_view(market).is_empty() and market.season.rule.starts==4,"The first quarter is calm.")
+	for firm in market.firms: set_cash(firm.model,80000.0)
+	market.season.rule_from=market.firms.map(func(firm): return Season.Standings.profit(firm.model))
+	var quick=func(pick: int, ready: String="") -> void:
+		check(Season.begin(market,pick,0,ready).is_empty(),"quarter %d begins" % (Season.quarter(market)+1))
+		market.season.left=1
+		shift(market)
+	quick.call(0)
+	check(Season.rule_view(market).phase=="sign","The second quarter has the signs.")
+	check(not Season.begin(market,1,0,"paper").is_empty() and not Season.running(market),"Papers cannot be bought for a rumour.")
+	quick.call(1)
+	check(market.firms[2].rule.when=="sign" and not market.firms[3].has("rule"),"Quality leader reads the signs.")
+	check(Season.rule_view(market).phase=="notice","The third has the notice.")
+	quick.call(0,"equip")
+	check(market.firms[0].rule.spent==Rule.EQUIP.notice and market.season.history.back().firms[0].profit<-5000.0 and market.firms[3].rule.when=="notice","You and Steady follower prepare after the notice.")
+	check(market.season.history.back().rule.is_empty(),"Nothing to compare before the rule holds.")
+	check(Season.begin(market,0).is_empty() and market.outside.rule==market.season.rule.id,"In the fourth it holds.")
+	market.season.left=1
+	shift(market)
+	var table: Array=market.season.history.back().rule
+	check(table.map(func(row): return row.when)==["notice","","sign","notice"] and table[1].charged==Rule.PENALTY*table[1].orders and table[0].charged==0,"Who was ready and what it cost: "+str(table))
+	check(Season.rule_view(market).is_empty() and market.season.rule.starts==8 and not market.firms[0].has("rule"),"The next year has a rule of its own.")
+	# Cash for one of the two only: nothing is begun and nothing is spent.
+	market=Figures.opening()
+	market.season={"done":5,"rule":{"id":0,"starts":8,"dropped":false},"rule_from":[0.0,0.0,0.0,0.0]}
+	set_cash(market.firms[0].model,Rule.EQUIP.sign+100.0)
+	var was: String=var_to_str([market.season,market.firms[0].model.s.cash])
+	var costly: Array=range(3).filter(func(i): return int(Season.answers(market)[i].fee)>0 or Season.buys(Season.answers(market)[i]))
+	check(not costly.is_empty(),"This quarter has an answer that costs money.")
+	for pick in costly: check(not Season.begin(market,pick,0,"equip").is_empty() and var_to_str([market.season,market.firms[0].model.s.cash])==was,"Too little cash for both changes nothing.")
+	# A year that began before the game had rules has none until the next one.
+	market=at("rush")
+	market.season={"done":2,"history":[],"year_cash":[0.0,0.0,0.0,0.0]}
+	check(Season.rule_view(market).is_empty() and Season.begin(market,2).is_empty() and not market.season.has("rule"),"An old save plays its year to the end without a rule.")
+	# Some signs come to nothing.
+	var dropped: Array=range(40).filter(func(year): return Rule.yearly(3,year,4).dropped)
+	check(dropped.size() in range(5,20) and not 0 in dropped and Rule.phase({"id":0,"starts":4,"dropped":true},2)=="sign" and Rule.phase({"id":0,"starts":4,"dropped":true},3)=="dropped","Not every sign becomes a rule: %d of 40." % dropped.size())
+
 func settle() -> void:
 	for frame in 3: await process_frame
 
@@ -182,6 +224,16 @@ func screen() -> void:
 	button("Show the answer").pressed.emit()
 	await settle()
 	check(answer.visible and options().has(root.gui_get_focus_owner()),"The answer shows and the keyboard goes on to the event.")
+	# The rule card (#1745) in the second quarter: news, and one way to get ready that a press chooses and takes back.
+	set_cash(market.firms[0].model,50000.0)
+	Year.open(shell)
+	await settle()
+	var ready_button: Button=button(L.t(Season.rule_view(market).equip))
+	ready_button.grab_focus()
+	await press(KEY_ENTER)
+	check(ready_button.text.begins_with("Chosen for this quarter") and Year.ready_pick(shell)=="equip","The keyboard chooses to get ready.")
+	await press(KEY_ENTER)
+	check(Year.ready_pick(shell).is_empty(),"Pressed again it is taken back.")
 	button("Market settings").pressed.emit()
 	await settle()
 	check(shell.screen=="market_settings" and not shell.menu_box.find_children("*","LineEdit",true,false).is_empty(),"The class number has its own page (G-170).")
@@ -202,6 +254,19 @@ func screen() -> void:
 				Year.open(shell)
 				await settle()
 				check(shell.menu_box.size.x<=shell.menu_scroll.size.x and root.get_visible_rect().encloses(shell.shell_panel.get_global_rect()),"%s fits in %s at %d: %s in %s." % [event,locale,size,shell.menu_box.size,shell.menu_scroll.size])
+	# Every state of the rule card, with the comparison, in both languages.
+	market.season.done=7
+	market.season.history=[{"quarter":6,"event":"rush","answer":"keep","firms":market.season.history.back().firms,"rule":[{"firm":1,"way":"equip","when":"notice","spent":14000,"charged":0,"orders":180,"profit":412345.0},{"firm":2,"way":"","when":"","spent":0,"charged":21600,"orders":180,"profit":212345.0},{"firm":3,"way":"paper","when":"force","spent":0,"charged":8100,"orders":180,"profit":-2345.0},{"firm":4,"way":"left","when":"","spent":0,"charged":0,"orders":0,"profit":312345.0}]}]
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		for id in 3:
+			for starts in [10,9,8]:
+				market.season.rule={"id":id,"starts":starts,"dropped":id==2}
+				Year.open(shell)
+				await settle()
+				var card: Control=shell.menu_box.get_node("Rule")
+				check(shell.menu_box.size.x<=shell.menu_scroll.size.x,"The rule card fits (%s, %d, %d)." % [locale,id,starts])
+				if locale=="es": check(not card.find_children("*","Label",true,false).any(func(line): return line.text.contains(" the ")),"No English on the Spanish card.")
 	check(shell.heading.text=="Mercado" and button("Jugar el trimestre")!=null,"The page is in Spanish.")
 	L.select_locale("en")
 	game.queue_free()
@@ -211,6 +276,7 @@ func run() -> void:
 	answers()
 	ends()
 	lessons()
+	rules()
 	await screen()
 	if failures.is_empty(): print("PASS: ACC-5845 ACC-5846 market year %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

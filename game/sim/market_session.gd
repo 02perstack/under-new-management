@@ -14,12 +14,13 @@ const Units=preload("res://game/sim/units.gd")
 const Guess=preload("res://game/sim/market_guess.gd")
 const Board=preload("res://game/sim/market_board.gd")
 const Deals=preload("res://game/sim/market_deals.gd")
+const Rule=preload("res://game/sim/market_rule.gd")
 const VERSION=1
 const MAX_FIRMS=30
 const MAX_ID=40
 const KEPT_RECEIPTS=100
 ## shortcut: a fixed split of the decisions; change it when a course asks for other roles.
-const ROLES={"sales":["price","markets","advert"],"operations":["fixture","upgrade"],"purchasing":["supplier"]}
+const ROLES={"sales":["price","markets","advert"],"operations":["fixture","upgrade","ready"],"purchasing":["supplier"]}
 
 var folder: String
 var market: Market
@@ -74,7 +75,7 @@ static func open(path: String, team_count: int=2, rival_count: int=0, class_seed
 	session.host_code=new_code(8)
 	for firm in range(team_count):
 		for role in ROLES: session.codes[new_code(5)]=[firm,role]
-		session.drafts.append({"price":Market.LIST_PRICE,"markets":range(Market.MARKETS.size()),"fixture":false,"upgrade":-1,"supplier":0,"advert":0})
+		session.drafts.append({"price":Market.LIST_PRICE,"markets":range(Market.MARKETS.size()),"fixture":false,"upgrade":-1,"supplier":0,"advert":0,"ready":""})
 		session.revisions.append(0)
 		session.receipts.append({})
 		session.notes.append("")
@@ -93,6 +94,7 @@ func handle(request) -> Dictionary:
 			"view": return host_view()
 			"run": return start_round(request.get("round"))
 			"facts": return change(func(): return Guess.choose_facts(self,request.get("facts")))
+			"rule": return change(func(): return bring_rule(request))
 			"board": return change(func(): return Board.open(self))
 			"end": return change(func(): return Guess.end(self))
 		return refuse("The instructor code can look and run rounds.")
@@ -113,6 +115,19 @@ func handle(request) -> Dictionary:
 
 static func refuse(reason: String) -> Dictionary:
 	return {"ok":false,"reason":reason}
+
+## The instructor brings a new rule into the market (#1745), early enough for one round of signs and one of notice.
+func bring_rule(request: Dictionary) -> String:
+	if course.has("ended"): return "This market has ended."
+	if course.has("rule"): return "This market has its new rule already."
+	if not Units.whole(request.get("id"),0,Rule.RULES.size()-1) or not Units.whole(request.get("starts"),rounds+3,rounds+100): return "A rule starts two rounds after the next one at the earliest."
+	course.rule={"id":int(request.id),"starts":int(request.starts),"dropped":false}
+	return ""
+
+## Which firm prepared how, for the instructor and, once the market has ended, for everybody.
+func rule_table() -> Array:
+	if not course.has("rule_from") or Rule.phase(course.rule,rounds)!="force": return []
+	return Rule.compare(market,course.rule,range(market.firms.size()).map(func(i): return Standings.profit(market.firms[i].model)-course.rule_from[i]))
 
 ## A seat on the board of one firm (#1742): it looks, asks and votes.
 func seat_request(code: String, request: Dictionary) -> Dictionary:
@@ -161,9 +176,10 @@ func decide(firm: int, role: String, request: Dictionary) -> Dictionary:
 			"fixture": valid=value is bool
 			"upgrade": valid=Units.whole(value,-1,model.s.stations.size()-1)
 			"supplier": valid=Units.whole(value,0,Model.SUPPLIERS.size()-1)
+			"ready": valid=value is String and (value.is_empty() or Rule.problem(market.firms[firm],course.get("rule",{}),value,rounds+1).is_empty())
 			"advert": valid=Units.whole(value,0,Guess.ADVERTS.size()-1)
 		if not valid: return refuse("That value is not allowed.")
-		draft[field]=value if value is bool else (value.map(func(m): return int(m)) if value is Array else int(value))
+		draft[field]=value if value is bool or value is String else (value.map(func(m): return int(m)) if value is Array else int(value))
 	var problem: String=Market.preview(model,decision_of(draft,true))
 	if not problem.is_empty(): return refuse(problem)
 	var before: Array=[drafts[firm],revisions[firm],receipts[firm].duplicate()]
@@ -194,9 +210,22 @@ func start_round(number) -> Dictionary:
 	course.adverts={}
 	for firm in range(teams): course.adverts[firm]=int(drafts[firm].get("advert",0))
 	market.outside={}
+	begin_rule()
 	Deals.begin(self)
 	table_step=-1
 	return {"ok":true}
+
+## The new rule at the start of a round: who gets ready, and whether it is in force.
+func begin_rule() -> void:
+	var rule: Dictionary=course.get("rule",{})
+	var phase: String=Rule.phase(rule,rounds+1)
+	if phase.is_empty(): return
+	if not course.has("rule_from"): course.rule_from=running.profit
+	for firm in range(teams):
+		var way: String=drafts[firm].get("ready","")
+		if not way.is_empty(): running.unready=running.get("unready",{}).merged({firm:Rule.choose(market.firms[firm],rule,way,rounds+1)})
+	Rule.rivals(market,rule,rounds+1)
+	if phase=="force": market.outside.rule=rule.id
 
 ## Runs one shift of the open round, if any. The market is saved when the whole round is done, so a host
 ## stopped halfway reopens at the last finished round and the instructor runs this one again.
@@ -208,7 +237,7 @@ func step() -> void:
 		for lot in range(mini(Rivals.lots_needed(market.firms[firm].model),Market.MAX_ENTRIES)):
 			decision.material_orders.append({"material":0,"supplier":drafts[firm].supplier})
 		var refusal: String=market.submit(firm,market.step,decision)
-		if first: notes[firm]=refusal
+		if first: notes[firm]=refusal if not refusal.is_empty() else str(running.get("unready",{}).get(firm,""))
 		if not refusal.is_empty():
 			if first: running.unpaid.append(firm)
 			# The price and markets still apply; what the firm cannot pay for is left out.
@@ -231,6 +260,7 @@ func step() -> void:
 	for draft in drafts:
 		draft.fixture=false
 		draft.upgrade=-1
+		draft.ready=""
 	save_market()
 	save_desk()
 
@@ -247,7 +277,7 @@ func public_table() -> Array:
 	return table
 
 func shared_view() -> Dictionary:
-	return {"ok":true,"round":rounds+1,"shifts":shifts,"running":not running.is_empty(),"played":running.get("played",0),"table":public_table(),"facts":Guess.facts(self),"ended":course.has("ended"),"aims":Guess.AIMS,"adverts":Guess.ADVERTS,"kinds":Deals.KINDS,"records":Deals.records(self),"supplier_names":Model.SUPPLIERS.map(func(s): return s.name),"adviser":Board.ADVISER,"market_names":Market.MARKETS.map(func(m): return m.name),"reveal":Guess.reveal(self)}
+	return {"ok":true,"round":rounds+1,"shifts":shifts,"running":not running.is_empty(),"played":running.get("played",0),"table":public_table(),"facts":Guess.facts(self),"ended":course.has("ended"),"aims":Guess.AIMS,"adverts":Guess.ADVERTS,"kinds":Deals.KINDS,"rule_table":rule_table() if course.has("ended") else [],"records":Deals.records(self),"supplier_names":Model.SUPPLIERS.map(func(s): return s.name),"adviser":Board.ADVISER,"market_names":Market.MARKETS.map(func(m): return m.name),"reveal":Guess.reveal(self)}
 
 func team_view(firm: int, role: String) -> Dictionary:
 	var model=market.firms[firm].model
@@ -255,13 +285,13 @@ func team_view(firm: int, role: String) -> Dictionary:
 	for i in range(model.s.stations.size()):
 		var station: Dictionary=model.s.stations[i]
 		if model.station_level(station)<3: upgrades.append({"station":i,"name":model.station_name(station),"cost":model.equipment_upgrade_cost(station)})
-	return shared_view().merged({"table":Guess.seen_by(self,public_table(),firm),"study":Guess.team_view(self,firm),"board":Board.view(self,firm),"deals":Deals.view(self,firm)},true).merged({"firm":firm+1,"role":role,"fields":ROLES[role],"revision":revisions[firm],"draft":drafts[firm],"note":notes[firm],
+	return shared_view().merged({"table":Guess.seen_by(self,public_table(),firm),"study":Guess.team_view(self,firm),"board":Board.view(self,firm),"deals":Deals.view(self,firm),"rule":Rule.view(course.get("rule",{}),market.firms[firm],rounds+1)},true).merged({"firm":firm+1,"role":role,"fields":ROLES[role],"revision":revisions[firm],"draft":drafts[firm],"note":notes[firm],
 		"stock":model.s.supply.stock[0],"open":model.open_orders(),"upgrades":upgrades,
 		"markets":Market.MARKETS.map(func(m): return m.name),"suppliers":Model.SUPPLIERS.map(func(s): return s.name),"fixture_cost":Model.FIXTURE_COST})
 
 func host_view() -> Dictionary:
 	var rows: Array=codes.keys().map(func(code): return {"firm":codes[code][0]+1,"role":codes[code][1],"code":code})
-	return shared_view().merged({"host":true,"codes":rows,"revisions":revisions,"save_problem":save_problem,"guessed":Guess.guessed(self),"deals":Deals.view(self),"meeting":course.has("board"),"seats":course.get("seats",{}).keys().map(func(code): return {"firm":course.seats[code][0]+1,"seat":course.seats[code][1]+1,"code":code}),"minutes":course.get("minutes",[]),"all_facts":Guess.FACTS,"street":["price"]+Guess.STREET})
+	return shared_view().merged({"host":true,"codes":rows,"revisions":revisions,"save_problem":save_problem,"guessed":Guess.guessed(self),"deals":Deals.view(self),"rule_table":rule_table(),"rule_plan":course.get("rule",{}),"rules":Rule.RULES.map(func(one): return one.name),"meeting":course.has("board"),"seats":course.get("seats",{}).keys().map(func(code): return {"firm":course.seats[code][0]+1,"seat":course.seats[code][1]+1,"code":code}),"minutes":course.get("minutes",[]),"all_facts":Guess.FACTS,"street":["price"]+Guess.STREET},true)
 
 func save_market() -> bool:
 	return write("market.save",{"version":VERSION,"teams":teams,"shifts":shifts,"rounds":rounds,"last":last,"step":market.step,
@@ -354,6 +384,7 @@ func restore() -> String:
 		for draft in drafts:
 			draft.fixture=false
 			draft.upgrade=-1
+			draft.ready=""
 	return ""
 
 func load_market(saved) -> bool:

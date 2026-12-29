@@ -7,6 +7,7 @@ const Figures=preload("res://game/ui/market_panel.gd")
 const Season=preload("res://game/sim/market_season.gd")
 const Market=preload("res://game/sim/market.gd")
 const Round=preload("res://game/sim/market_round.gd")
+const Rule=preload("res://game/sim/market_rule.gd")
 const Standings=preload("res://game/sim/market_standings.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
@@ -52,6 +53,7 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 	shell.menu_box.add_child(halves)
 	var group=ButtonGroup.new()
 	halves.add_child(event_card(shell,market,group,busy))
+	rule_card(shell,market)
 	if busy:
 		var stop: Button=shell.add_action(L.t("Stop the round after this shift"),func(): shell.set_meta("market_stop",true),false,shell.page_bar)
 		stop.pressed.connect(func(): stop.disabled=true)
@@ -60,7 +62,7 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 	else:
 		shell.add_action(L.t("Play the quarter"),func():
 			var chosen=group.get_pressed_button()
-			var refusal: String="Choose one of the three answers first." if chosen==null else Season.begin(market,int(chosen.get_meta("answer")))
+			var refusal: String="Choose one of the three answers first." if chosen==null else Season.begin(market,int(chosen.get_meta("answer")),STUDENT,ready_pick(shell))
 			if refusal.is_empty():
 				play(shell,market)
 				return
@@ -181,6 +183,67 @@ static func event_card(shell, market, group: ButtonGroup, busy: bool) -> Control
 		lines.add_child(indent)
 		say(indent,why)
 	return parts[0]
+
+## #1745: the year's new rule. First only news, then the notice, then the rule, and beside it who was ready. Getting
+## ready goes with the quarter: one press chooses it, another takes it back.
+static func rule_card(shell, market) -> void:
+	var seen: Dictionary=Season.rule_view(market)
+	var history: Array=market.season.get("history",[])
+	var table: Array=[] if history.is_empty() else history.back().get("rule",[])
+	if seen.is_empty() and table.is_empty(): return
+	var parts: Array=card("Rule")
+	var lines: VBoxContainer=parts[1]
+	parts[0].set_meta("ready","")
+	shell.menu_box.add_child(parts[0])
+	if not table.is_empty():
+		say(lines,L.t("Who was ready"),true)
+		for row in table: say(lines,ready_text(row))
+	if seen.is_empty(): return
+	say(lines,L.t("In the news") if seen.name.is_empty() else L.f("New rule: %s",L.t(seen.name)),true)
+	say(lines,L.t(seen.text))
+	var who: String=L.t(Market.MARKETS[seen.market].name)
+	match seen.phase:
+		"dropped":
+			say(lines,L.t("The rule was dropped. A firm that got ready early has paid for nothing this time."))
+			return
+		"sign": say(lines,L.f("Nobody knows yet whether a rule will come. Getting ready costs %s now, and %s once a rule is published.",[Figures.money(seen.cost),Figures.money(seen.later)]))
+		"notice": say(lines,L.f("It holds from the next quarter. Then a firm that is not ready pays %s for every order for %s.",[Figures.money(seen.penalty),who]))
+		"force": say(lines,L.f("It holds now. A firm that is not ready pays %s for every order for %s.",[Figures.money(seen.penalty),who]))
+	if seen.phase!="sign": say(lines,L.t("Buyers of these orders prefer a firm that has its own equipment for the rule. You can also stop serving them, among all figures and your own decisions."))
+	if not seen.way.is_empty(): say(lines,L.t("Your firm is ready for the rule.") if seen.way=="equip" else L.t("Your firm buys papers for every order."),true)
+	if Season.running(market): return
+	var offers: Array=[]
+	if seen.way!="equip": offers.append(["equip",L.f("%s: %s",[L.t(seen.equip),Figures.money(seen.cost)])])
+	if seen.way.is_empty() and seen.phase!="sign": offers.append(["paper",L.f("%s: %s for every order",[L.t(seen.paper),Figures.money(seen.each)])])
+	var buttons: Array=[]
+	for offer in offers:
+		var button=Button.new()
+		button.text=offer[1]
+		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		var refusal: String=Rule.problem(market.firms[STUDENT],Season.rule(market),offer[0],Season.quarter(market)+1)
+		button.disabled=not refusal.is_empty()
+		buttons.append(button)
+		lines.add_child(button)
+		if button.disabled: say(lines,L.dynamic(refusal))
+		button.pressed.connect(func():
+			parts[0].set_meta("ready","" if parts[0].get_meta("ready")==offer[0] else offer[0])
+			for i in offers.size(): buttons[i].text=L.f("Chosen for this quarter: %s",offers[i][1]) if parts[0].get_meta("ready")==offers[i][0] else offers[i][1]
+			shell.update_menu_layout())
+
+static func ready_pick(shell) -> String:
+	var found=shell.menu_box.get_node_or_null("Rule")
+	return "" if found==null else found.get_meta("ready")
+
+static func ready_text(row: Dictionary) -> String:
+	var name: String=L.t(Figures.NAMES[row.firm-1])
+	if row.way=="left": return L.f("%s stopped serving these customers and earned %s this year.",[name,Figures.money(row.profit)])
+	var values: Array=[name,Figures.money(row.spent),Figures.money(row.charged),Figures.money(row.profit)]
+	match row.when:
+		"sign": return L.f("%s got ready at the first signs: %s to get ready, %s in papers and penalties, %s earned this year.",values)
+		"notice": return L.f("%s got ready after the notice: %s to get ready, %s in papers and penalties, %s earned this year.",values)
+		"force": return L.f("%s got ready when the rule already held: %s to get ready, %s in papers and penalties, %s earned this year.",values)
+	return L.f("%s never got ready: %s to get ready, %s in papers and penalties, %s earned this year.",values)
 
 ## [what the answer does, what it is likely to bring]
 static func answer_text(market, choices: Dictionary) -> Array:

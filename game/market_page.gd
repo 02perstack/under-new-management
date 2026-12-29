@@ -8,6 +8,7 @@ const L=preload("res://game/ui/localization.gd")
 const Guess=preload("res://game/sim/market_guess.gd")
 const Board=preload("res://game/sim/market_board.gd")
 const Deals=preload("res://game/sim/market_deals.gd")
+const Rule=preload("res://game/sim/market_rule.gd")
 const TEXT=["Class market","Join code","Join","Send changes","Run the next round","Round %s, %s shifts","The round is running: shift %s of %s.",
 	"You are in firm %s as %s.","Sales","Operations","Purchasing","Price per order","Customer markets","Fit a fixture at Assembly (%s)",
 	"Machine upgrade","No machine upgrade","Supplier","Sheet stock: %s · open orders: %s","Sent.","No reply from the host. Press Send again.",
@@ -25,9 +26,13 @@ const TEXT=["Class market","Join code","Join","Send changes","Run the next round
 	"Agreements between firms","Two firms can share a cost or a customer. Rivals who agree on prices, or on who serves whom, cheat their customers, so no such agreement is on this list.","Promise: %s","Offer an agreement","Agreement","To firm","What your firm promises, in your own words","Send the offer",
 	"Agreements kept","Agreements broken","Deposit asked for the next one","The market remembers. A firm that broke an agreement must put down a deposit for the next one, and no computer rival agrees with it.",
 	"%s: firm %s and firm %s","waiting for an answer","starts with the next round","running","kept","refused","broken by firm %s","Rounds left: %s","Firm %s wrote: %s","Accept and promise this","Refuse","Take the offer back","Leave from the next round, without telling them","Stay after all","Your firm leaves with the next round. The partner sees it when that round is over.",
-	"Orders sent to the partner: %s","Paid by the partner, or back from the supplier: %s","Deposit of firm %s: %s"]
+	"Orders sent to the partner: %s","Paid by the partner, or back from the supplier: %s","Deposit of firm %s: %s",
+	"In the news","New rule: %s","Nobody knows yet whether a rule will come. Getting ready costs %s now, and %s once a rule is published.","It holds from round %s. Then a firm that is not ready pays %s for every order for %s.","It holds now. A firm that is not ready pays %s for every order for %s.",
+	"Buyers of these orders prefer a firm that has its own equipment for the rule. A firm can also stop serving them: sales chooses the customers.","Your firm is ready for the rule.","Your firm buys papers for every order.","Get ready for the rule","Do nothing about it","%s: %s","%s: %s for every order",
+	"Bring a new rule into the market","Teams see signs two rounds before it holds, and the notice one round before.","Rule","Holds from round","Bring this rule","The first signs come in round %s. From round %s this rule holds: %s.",
+	"Who was ready","First step","Paid to get ready","Papers and penalties","Orders under the rule","Profit since the first signs","at the first signs","after the notice","when it already held","never","stopped serving these customers"]
 
-static func words() -> Array: return TEXT+Guess.words()+Board.words()+Deals.words()
+static func words() -> Array: return TEXT+Guess.words()+Board.words()+Deals.words()+Rule.words()
 
 static func html() -> String:
 	var texts: Dictionary={}
@@ -49,9 +54,11 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:.2
 <div id="table"></div>
 <section id="reveal" hidden></section>
 <section id="board" hidden></section>
+<section id="news" hidden></section>
 <section id="deals" hidden></section>
 <section id="guess" hidden></section>
 <section id="aim" hidden></section>
+<section id="rule" hidden></section>
 <section id="facts" hidden></section>
 <div id="codes"></div>
 <script>
@@ -114,6 +121,12 @@ function drawForm() {
     [-1, ...view.upgrades.map(u => u.station)], draft.upgrade));
   field(form, "advert", w("Advert"), options(view.adverts.map(a => w(a)), view.adverts.map((_, i) => i), draft.advert ?? 0));
   field(form, "supplier", w("Supplier"), options(view.suppliers, view.suppliers.map((_, i) => i), draft.supplier));
+  const rule = view.rule;
+  if (rule.phase && rule.phase !== "dropped" && rule.way !== "equip") {
+    const ways = [["", w("Do nothing about it")], ["equip", w("%s: %s", w(rule.equip), money(rule.cost))]];
+    if (rule.phase !== "sign" && !rule.way) ways.push(["paper", w("%s: %s for every order", w(rule.paper), money(rule.each))]);
+    field(form, "ready", w("Get ready for the rule"), options(ways.map(x => x[1]), ways.map(x => x[0]), draft.ready ?? ""));
+  }
   form.append(el("button", w("Send changes")));
 }
 // A part of the page is built again only when what it shows has changed, so typing is not lost; the keyboard stays where it was.
@@ -162,7 +175,7 @@ function aimForm(action, title, about, choose, why, send, rows) {
 }
 const value = v => typeof v !== "object" ? v : "money" in v ? money(v.money) : percent(v.percent);
 const question = q => q.own ?? w(q.text, ...q.values.map(value));
-const planText = p => w("Price %s · customers: %s · supplier: %s · new fixture: %s · machine upgrade: %s", money(p.price), p.markets.map(m => view.market_names[m]).join(", ") || "–", view.supplier_names[p.supplier], w(p.fixture ? "Yes" : "No"), p.machine || w("none"));
+const planText = p => w("Price %s · customers: %s · supplier: %s · new fixture: %s · machine upgrade: %s", money(p.price), p.markets.map(m => view.market_names[m]).join(", ") || "–", view.supplier_names[p.supplier], w(p.fixture ? "Yes" : "No"), p.machine || w("none")) + (p.ready ? " · " + w("Get ready for the rule") : "");
 function minutes(rows) {
   const out = rows.length ? [el("h3", w("Minutes of the meetings"))] : [];
   for (const m of [...rows].reverse()) {
@@ -242,6 +255,30 @@ function drawDeals(data) {
   form.addEventListener("submit", e => { e.preventDefault(); tell({ action: "offer", kind: Number(kind.value), to: Number(to.value), text: text.lastChild.value }, text.lastChild); });
   return [...out, el("h3", w("Offer an agreement")), kinds, form];
 }
+function drawNews(rule) {
+  const who = view.market_names[rule.market], out = [el("h2", rule.name ? w("New rule: %s", w(rule.name)) : w("In the news")), el("p", w(rule.text))];
+  if (rule.phase === "sign") out.push(el("p", w("Nobody knows yet whether a rule will come. Getting ready costs %s now, and %s once a rule is published.", money(rule.cost), money(rule.later))));
+  else out.push(el("p", rule.phase === "notice" ? w("It holds from round %s. Then a firm that is not ready pays %s for every order for %s.", rule.starts, money(rule.penalty), who) : w("It holds now. A firm that is not ready pays %s for every order for %s.", money(rule.penalty), who)),
+    el("p", w("Buyers of these orders prefer a firm that has its own equipment for the rule. A firm can also stop serving them: sales chooses the customers.")));
+  if (rule.way) out.push(el("p", w(rule.way === "equip" ? "Your firm is ready for the rule." : "Your firm buys papers for every order.")));
+  return out;
+}
+const WHEN = { sign: "at the first signs", notice: "after the notice", force: "when it already held", "": "never" };
+function drawRule(data) {
+  const out = [];
+  if (data.plan && !data.plan.name) {
+    const form = el("form"), pick = options(data.rules.map(r => w(r)), data.rules.map((_, i) => i), 0), from = el("input"), send = el("button", w("Bring this rule"));
+    from.type = "number"; from.min = from.value = view.round + 2; from.name = "starts"; pick.name = "id"; send.name = "send";
+    for (const [label, input] of [["Rule", pick], ["Holds from round", from]]) { const wrap = el("label", w(label) + " "); wrap.append(input); form.append(wrap); }
+    form.append(send);
+    form.addEventListener("submit", e => { e.preventDefault(); tell({ action: "rule", id: Number(pick.value), starts: Number(from.value) }); });
+    out.push(el("h2", w("Bring a new rule into the market")), el("p", w("Teams see signs two rounds before it holds, and the notice one round before.")), form);
+  }
+  if (data.plan?.name) out.push(el("p", w("The first signs come in round %s. From round %s this rule holds: %s.", data.plan.starts - 2, data.plan.starts, w(data.plan.name))));
+  if (data.table.length) out.push(el("h3", w("Who was ready")), grid(["Firm", "First step", "Paid to get ready", "Papers and penalties", "Orders under the rule", "Profit since the first signs"].map(h => w(h)),
+    data.table.map(r => [r.firm, w(r.way === "left" ? "stopped serving these customers" : WHEN[r.when]), money(r.spent), money(r.charged), r.orders, money(r.profit)])));
+  return out;
+}
 function drawFacts(data) {
   const box = el("fieldset");
   box.append(el("legend", w("What teams can see of each other's firms. Every team always sees its own.")));
@@ -280,6 +317,8 @@ function draw() {
   part("facts", view.host && !view.ended ? { all: view.all_facts, open: view.facts, street: view.street, running: view.running } : null, drawFacts);
   const team = !view.host && !view.seat;
   part("board", view.host ? (view.minutes.length ? { minutes: view.minutes } : null) : { board: view.board }, d => view.host ? minutes(d.minutes) : drawBoard(d));
+  part("news", team && !view.ended && view.rule.phase ? view.rule : null, drawNews);
+  part("rule", (view.host && !view.ended) || view.rule_table.length ? { round: view.round, table: view.rule_table, plan: view.host && !view.ended ? { ...view.rule_plan, name: view.rules[view.rule_plan.id] } : null, rules: view.rules } : null, drawRule);
   part("deals", !view.seat && (!view.host || view.deals.length) && !view.ended ? { deals: view.deals, records: view.records } : null, drawDeals);
   part("guess", team && !view.ended ? { round: view.round, rows: view.study.guesses } : null, d => aimForm("guess", w("Study a rival"), w("What is firm %s trying to do? Write a guess before each round.", view.study.rival),
     w("Its aim, as you see it"), w("What do you see that makes you think so, and what has it decided not to do?"), w("Send the guess"), d.rows));
@@ -301,7 +340,7 @@ function draw() {
   if (view.seat) { $("note").textContent = w("You sit on the board of firm %s, seat %s.", view.firm, view.seat); return; }
   $("note").textContent = w("You are in firm %s as %s.", view.firm, cap(view.role)) + " " + w("Sheet stock: %s · open orders: %s", view.stock, view.open) + " " + view.note;
   // Redraw only when the team's decision or the round moved, so typing is not overwritten.
-  const now = view.round + ":" + view.revision;
+  const now = view.round + ":" + view.revision + ":" + view.rule.phase;
   if (now !== shown) { shown = now; drawForm(); }
 }
 async function look() {
@@ -323,8 +362,10 @@ $("team").addEventListener("submit", async e => {
   e.preventDefault();
   const form = $("team"), changes = {};
   for (const name of view.fields) {
+    if (!form.querySelector('[name="' + name + '"]')) continue;
     if (name === "markets") changes.markets = [...form.querySelectorAll('[name="markets"]:checked')].map(b => Number(b.value));
     else if (name === "fixture") changes.fixture = form.elements.fixture.checked;
+    else if (name === "ready") changes.ready = form.elements.ready.value;
     else changes[name] = Number(form.elements[name].value);
   }
   // The same change sent again keeps its id, so a lost reply cannot apply it twice.

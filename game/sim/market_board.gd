@@ -12,7 +12,7 @@ const MAX_ANSWER=300
 ## What a firm pays an outside adviser when it holds on to a plan that its board refused, so that a vote also costs a
 ## firm whose plan was to do nothing.
 const ADVISER=3000
-const PLAN=["price","markets","supplier","fixture","upgrade"]
+const PLAN=["price","markets","supplier","fixture","upgrade","ready"]
 const QUESTIONS={
 	"late":"Only %s of your orders were on time. What will you do differently?",
 	"loss":"You lost %s in one round. How long can the firm pay for that?",
@@ -30,7 +30,7 @@ static func words() -> Array: return QUESTIONS.values()+RESULTS.values()
 static func plan(session, firm: int) -> Dictionary:
 	var draft: Dictionary=session.drafts[firm]
 	var made: Dictionary={}
-	for field in PLAN: made[field]=draft[field]
+	for field in PLAN: made[field]=draft.get(field,"")
 	var model=session.market.firms[firm].model
 	made.machine="" if draft.upgrade<0 else model.station_name(model.s.stations[draft.upgrade])
 	return made.duplicate(true)
@@ -58,7 +58,7 @@ static func questions(session, firm: int) -> Array:
 	if "price" in public and price<mean*0.95: add.call("cheap",[{"money":price},{"money":mean}])
 	if "price" in public and price>mean*1.05: add.call("dear",[{"money":price},{"money":mean}])
 	var played: Dictionary=session.course.get("played",{}).get(firm,{})
-	if not played.is_empty() and played.keys().all(func(field): return played[field]==session.drafts[firm][field]) and not session.drafts[firm].fixture and session.drafts[firm].upgrade<0: add.call("safe")
+	if not played.is_empty() and played.keys().all(func(field): return played[field]==session.drafts[firm][field]) and not session.drafts[firm].fixture and session.drafts[firm].upgrade<0 and session.drafts[firm].get("ready","").is_empty(): add.call("safe")
 	add.call("cash",[{"money":mine.cash}])
 	return found
 
@@ -129,7 +129,7 @@ static func close(session) -> void:
 		if not room.refused.is_empty(): result="overruled" if room.refused==now else "changed"
 		if result=="overruled":
 			session.drafts[firm].merge(session.course.get("played",{}).get(firm,{}),true)
-			session.drafts[firm].merge({"fixture":false,"upgrade":-1},true)
+			session.drafts[firm].merge({"fixture":false,"upgrade":-1,"ready":""},true)
 			session.market.firms[firm].model.spend(ADVISER,"upkeep")
 		if not session.course.has("minutes"): session.course.minutes=[]
 		session.course.minutes.append(tally(room).merged({"round":session.rounds+1,"firm":firm+1,"asked":room.asked,"answer":room.answer,

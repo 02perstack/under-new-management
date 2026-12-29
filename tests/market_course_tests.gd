@@ -1,11 +1,12 @@
 extends "res://tests/test_case.gd"
 
 ## Epic #1520: what a class market does beside its decisions. Studying a rival (#1736), the board of a firm (#1742)
-## and agreements between firms (#1739).
+## agreements between firms (#1739) and a new rule in the middle of the market (#1745).
 const Session=preload("res://game/sim/market_session.gd")
 const Host=preload("res://game/market_host.gd")
 const Page=preload("res://game/market_page.gd")
 const Guess=preload("res://game/sim/market_guess.gd")
+const Rule=preload("res://game/sim/market_rule.gd")
 const L=preload("res://game/ui/localization.gd")
 const ROUND=1
 
@@ -16,6 +17,7 @@ func run() -> void:
 	study()
 	board()
 	deals()
+	rule()
 	older()
 	words()
 	if failures.is_empty(): print("PASS: market course %d checks" % checks)
@@ -204,6 +206,45 @@ func deals() -> void:
 	play(market)
 	check(deal_of(market,2).state=="broken" and deal_of(market,2).broke==[1] and deal_of(market,2).money==[0,0],"A firm that promised to buy and did not has broken the agreement, and nobody gets money back: "+str(deal_of(market,2)))
 	check(market.market.outside.is_empty() and market.market.firms.all(func(firm): return firm.model.Ledger.valid_state(firm.model.s)),"The books still balance.")
+
+func rule() -> void:
+	var market=open("rule",3,1)
+	var host: String=market.host_code
+	var before: String=book(market)
+	for bad in [{},{"id":0,"starts":2},{"id":3,"starts":3},{"id":0,"starts":3.5}]: check(not ask(market,host,"rule",bad).ok,"A rule without a fair notice is refused: "+str(bad))
+	check(not ask(market,code_of(market,0),"rule",{"id":1,"starts":3}).ok and look(market,code_of(market,0)).rule.is_empty() and not decide(market,0,"operations",{"ready":"equip"}).ok and book(market)==before,"A team sees nothing and can prepare for nothing yet.")
+	check(ask(market,host,"rule",{"id":1,"starts":3}).ok and not ask(market,host,"rule",{"id":2,"starts":5}).ok,"The instructor brings one rule.")
+	for firm in 3: set_cash(market.market.firms[firm].model,60000.0)
+	# The signs: a story, no name and no certainty.
+	var seen: Dictionary=look(market,code_of(market,0)).rule
+	check(seen.phase=="sign" and seen.name.is_empty() and seen.text==Rule.RULES[1].sign and seen.cost<seen.later,"Two rounds before, there are only signs, and getting ready is cheap.")
+	check(not decide(market,0,"operations",{"ready":"paper"}).ok and not decide(market,0,"operations",{"ready":"magic"}).ok and not decide(market,0,"sales",{"ready":"equip"}).ok,"Papers for an unpublished rule, other words and other roles are refused.")
+	check(decide(market,0,"operations",{"ready":"equip"}).ok,"One firm watches the signs.")
+	play(market)
+	check(market.market.firms[0].rule.spent==Rule.EQUIP.sign and market.drafts[0].ready=="" and not decide(market,0,"operations",{"ready":"equip"}).ok,"It is ready, once.")
+	seen=look(market,code_of(market,1)).rule
+	check(seen.phase=="notice" and seen.name==Rule.RULES[1].name and seen.cost==Rule.EQUIP.notice and seen.starts==3 and seen.way.is_empty(),"One round before, the rule is published with its date.")
+	check(decide(market,1,"operations",{"ready":"paper"}).ok,"Another firm buys papers.")
+	play(market)
+	market=Session.open(folder.path_join("rule"))
+	check(market.market.firms[0].rule.way=="equip" and look(market,code_of(market,2)).rule.phase=="force" and look(market,host).rule_table.is_empty(),"After a restart the rule is there, and who prepared.")
+	var spent: float=paid(market,2)
+	ask(market,host,"run",{"round":3})
+	check([0,1,2].map(func(firm): return Rule.pull(market.market,firm,Rule.RULES[1].market))==[Rule.READY_PULL,1.0,1.0] and Rule.pull(market.market,0,1)==1.0,"Buyers under the rule prefer the firm that is equipped for it.")
+	while not market.running.is_empty(): market.step()
+	var rows: Array=look(market,host).rule_table
+	check(rows.map(func(row): return [row.way,row.when])==[["equip","sign"],["paper","notice"],["",""],["",""]],"Prepared and surprised firms stand side by side: "+str(rows))
+	check(rows[0].charged==0 and rows[1].charged==Rule.PAPER*rows[1].orders and rows[2].charged==Rule.PENALTY*rows[2].orders and rows[3].charged==Rule.PENALTY*rows[3].orders and rows[2].orders>0,"Papers and penalties follow the orders.")
+	check(paid(market,2)-spent>=rows[2].charged and look(market,code_of(market,0)).rule_table.is_empty(),"The penalty is paid, and rivals do not read each other's books.")
+	# Every delivered order is charged once: the orders of the covered market, and no others.
+	check(rows[2].orders==market.market.firms[2].model.s.jobs.filter(func(job): return job.get("market",-1)==0 and job.status=="Delivered" and job.finished>2*Session.Model.SHIFT_LENGTH).size(),"Only orders delivered under the rule count.")
+	check(decide(market,1,"operations",{"ready":"equip"}).ok and not decide(market,1,"operations",{"ready":"paper"}).ok,"Papers can be replaced by equipment.")
+	check(decide(market,2,"sales",{"markets":[1]}).ok,"A firm can stop serving the customers under the rule.")
+	play(market)
+	rows=look(market,host).rule_table
+	check(rows[2].way=="left" and rows[1].way=="equip" and rows[1].spent==Rule.EQUIP.force and rows[1].when=="notice","Each way is told apart.")
+	ask(market,host,"end")
+	check(look(market,code_of(market,0)).rule_table==look(market,host).rule_table,"At the end everybody can compare.")
 
 ## A session saved before the course book existed: no such keys in either file.
 func older() -> void:

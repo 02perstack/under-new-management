@@ -32931,5 +32931,27 @@
   ],
   "dependencies": [],
   "next_action": "Not tried with a class. The remark that rivals may not agree on prices is general and was not reviewed by a lawyer."
+ },
+ {
+  "id": "ACC-6143",
+  "description": "A new rule arrives in the middle of a market, with early signs, more than one way to comply, and a comparison of prepared and surprised firms (#1745)",
+  "acceptance": "market_course_tests.gd rule() and market_year_tests.gd rules(): the instructor picks one of three invented rules and its first round; teams first see only a sign, then the notice with its date, then the rule in force; a firm equips itself for a price that rises with every phase, pays for papers on every order, or stops serving those customers, and pays a penalty on every order if it did nothing; a table shows what each firm did, when, what it cost and its result since the first signs; the single-player year brings a rule too, which sometimes comes to nothing; the books balance, a restart keeps it all and a market saved before opens without a rule.",
+  "release": "v1",
+  "owner": "Market",
+  "status": "implemented",
+  "sources": [
+   "game/sim/market_rule.gd",
+   "game/sim/market.gd",
+   "game/sim/market_season.gd",
+   "game/sim/market_session.gd",
+   "game/market_page.gd",
+   "game/ui/market_year.gd"
+  ],
+  "tests": [
+   "tests/market_course_tests.gd",
+   "tests/market_year_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Not tried with a class. The rules and amounts are invented and were not reviewed by anybody with knowledge of the law."
  }
 ]
