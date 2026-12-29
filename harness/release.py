@@ -297,7 +297,7 @@ def run(cmd, env=None, log=None, cwd=ROOT):
     if log is not None:
         Path(log).parent.mkdir(parents=True, exist_ok=True)
         Path(log).write_text(f'$ {" ".join(map(str, cmd))}\n{r.stdout}\n{r.stderr}\nexit {r.returncode}\n', encoding='utf-8')
-    if r.returncode: raise RuntimeError(f'Command failed ({r.returncode}): {" ".join(map(str, cmd))}')
+    if r.returncode: raise RuntimeError(f'Command failed ({r.returncode}): {" ".join(map(str, cmd))}\n{(r.stdout + r.stderr)[-3000:]}')
     return r
 
 

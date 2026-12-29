@@ -225,6 +225,8 @@ jobs:
             ${{ runner.temp }}/outputs/*.txt
             ${{ runner.temp }}/outputs/*.md
             ${{ runner.temp }}/build/*.log
+            harness/evidence/artifact-build*/*.log
+            harness/evidence/artifact-build*/report.json
             ${{ runner.temp }}/smoke/report.json
             ${{ runner.temp }}/smoke/browser.log
             ${{ runner.temp }}/smoke/*.png

@@ -390,6 +390,12 @@ const GAME_MENU_TIPS={19:"Type an action's name to see its cost and why it is un
 	17:"Read the shift report: on-time orders, cash and what to learn."}
 var production_button: Button
 
+## A host takes over before _ready adds these parts to the scene, so nothing else would free them.
+func _notification(what: int) -> void:
+	if what!=NOTIFICATION_PREDELETE: return
+	for part in [workshop_guide,workshop_art,workshop_audio,equipment_audio,shell]:
+		if is_instance_valid(part) and part.get_parent()==null: part.free()
+
 func _ready() -> void:
 	var launch_args=OS.get_cmdline_user_args()
 	# Standalone SceneTree probes can skip the shared suite base. Check before UI or autosaves.
