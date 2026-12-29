@@ -32910,5 +32910,21 @@
  ],
  "dependencies": [],
  "next_action": "A person who does each job must confirm which decisions are its own; the days stay drafts until then."
+},
+{
+ "id": "ACC-6024",
+ "description": "Low-stock play is measured over 72 campaigns, compared with its stated cause and published; no number needed correcting (#1598)",
+ "acceptance": "Four ways of buying metal are played over eight shifts from three sites with six runs of daily problems. Keeping almost nothing wins as often as keeping plenty and ends with no less money; only running dry without ordering again costs time, late orders and the contract. The figures, what the game leaves out and the limits of the measurement are in the published note.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Simulation"
+ ],
+ "tests": [
+  "tests/shift_preparation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "game/sim/economy_balance.gd,harness/probes/low_stock.gd"
 }
 ]

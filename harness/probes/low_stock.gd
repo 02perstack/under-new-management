@@ -1,0 +1,19 @@
+extends SceneTree
+## #1598: the same careful campaign played with four ways of buying material. One JSON line for each run.
+## godot --headless --script res://harness/probes/low_stock.gd -- ORIGIN FIRST_SEED LAST_SEED
+const Balance=preload("res://game/sim/economy_balance.gd")
+## Units ordered up to at the opening, then all through the shift.
+const RULES={"plenty":[24,0],"normal":[16,0],"low, topped up":[8,8],"none kept":[0,1]}
+const SHIFTS=8
+
+func _init() -> void:
+	var args: Array=Array(OS.get_cmdline_user_args()).map(func(a): return int(a))
+	for run_seed in range(args[1],args[2]+1):
+		for rule in RULES:
+			var run: Dictionary=Balance.run_campaign(args[0],1,"sensible",false,Callable(),Callable(),SHIFTS,run_seed,RULES[rule])
+			var total: Dictionary={}
+			for key in ["on_time","delivered","invoiced","materials","labor","upkeep","carrying"]:
+				total[key]=run.chapters.reduce(func(sum,chapter): return sum+chapter[key],0)
+			print("STOCK "+JSON.stringify({"rule":rule,"origin":args[0],"seed":run_seed,"shifts":run.shifts,"valid":not run.invalid,"goal":run.goal,"start":run.start_cash,"end":run.end_cash,
+				"low":run.min_cash,"dry":run.dry_minutes,"left":run.stock_units}.merged(total)))
+	quit()

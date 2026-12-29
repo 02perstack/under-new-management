@@ -414,6 +414,7 @@
     "shift_glance_tests.gd",
     "shift_goals_tests.gd",
     "shift_plan_tests.gd",
+    "shift_preparation_tests.gd",
     "shift_problems_tests.gd",
     "shift_rituals_tests.gd",
     "shift_summary_tests.gd",
@@ -1861,6 +1862,10 @@
     },
     "shift_plan_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "shift_preparation_tests.gd": {
+      "pattern": "PASS: shift preparation \\d+ checks",
       "count": 1
     },
     "shift_rituals_tests.gd": {
