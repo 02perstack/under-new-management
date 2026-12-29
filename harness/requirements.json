@@ -32874,5 +32874,25 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6102",
+ "description": "An instructor chairs a weekly review with one owner for each line (#1590)",
+ "acceptance": "On one page, whole on the screen at 1440x900, 960x600 and 1920x1080, each measure of the shop has one named owner. The owner calls the line green or red before the figure shows, writes the help that is needed and leaves with one agreed action; without them the review does not close. Every action comes back in the next review with a yes or no, stays the action when it is not done, and cannot lose its owner. Red before the chair asks is credited by name, and a lesson for another team is counted together with whether it was used. The record is kept in the saved game.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/sim/weekly_review.gd",
+  "game/ui/weekly_review_ui.gd",
+  "game/ui/people_surface.gd",
+  "game/ui/live_exercise_page.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/weekly_review_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must chair one with real learners: do they say red before anybody asks?"
 }
 ]

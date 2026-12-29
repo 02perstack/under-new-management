@@ -83,6 +83,22 @@ The report shows each learner's first answer, and for each lesson the answer tha
 
 It supports site training. It does not replace training on the site's own hazards and procedures, and it does not certify anyone. No qualified person has reviewed the lessons.
 
+## A demanding live exercise
+
+For instructors with people in the room. Every tool is on **Train others → Run a live exercise**. No instructor has tried them with a real group yet.
+
+### Chair a weekly review (#1590)
+
+**Weekly review** is on the same page and on the People desk. It is about the shop that is on the floor now.
+
+1. Give each measure one owner by name. Leave a measure empty to keep it out.
+2. Open the review and ask: who has a red line? Whoever says red now, before you ask, gets the credit on the page.
+3. Press **The chair asks for the lines** and go round. The owner says green or red first, and then the figure shows. The owner names the help that is needed and one action.
+4. If you like, send one lesson to another team. The next review asks whether they used it.
+5. Close the review. It closes only when every owner has an action.
+
+Play on. The next review brings every action back and asks whether it is done. The record is part of the saved game, so save the game to go on next week. It contains the names you typed.
+
 ## A class market on your own computer (#132)
 
 Each team runs a firm and competes for the same customers. Students join from a browser and install nothing.

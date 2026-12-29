@@ -468,6 +468,7 @@
     "value_stream_tests.gd",
     "vehicles_tests.gd",
     "warehouse_tests.gd",
+    "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
@@ -2036,6 +2037,10 @@
     },
     "warehouse_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "weekly_review_tests.gd": {
+      "pattern": "PASS: a weekly review has one owner per measure",
       "count": 1
     },
     "worker_profile_tests.gd": {
