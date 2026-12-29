@@ -32952,5 +32952,26 @@
   "ACC-6152"
  ],
  "next_action": "The owner decides on dated stages that the player starts on the running floor; the plan for that part of #1746 is written."
+},
+{
+ "id": "ACC-6154",
+ "description": "A layout designer prints a tested plan on one sheet that also says what the model leaves out (#1752)",
+ "acceptance": "One A4 landscape page with the designer's sentence, the plan from above with the way of the parts, the figures, the hardest places, the crew's fears, open questions and the limits of the model; names stand on it only when the designer types them; typed text is escaped and cut to length; the page loads nothing from anywhere and is in the chosen language.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/planner_sheet.gd",
+  "game/planner/layout_sheet_dialog.gd",
+  "docs/trial/printed-sheet.md"
+ ],
+ "tests": [
+  "tests/layout_studies_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6151",
+  "ACC-6152"
+ ],
+ "next_action": "Try the sheet with a person who never saw the game, with docs/trial/printed-sheet.md; nobody has done it yet."
 }
 ]

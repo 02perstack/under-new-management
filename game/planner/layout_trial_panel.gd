@@ -6,6 +6,7 @@ const Challenges=preload("res://game/sim/layout_challenges.gd")
 const BadDaysDialog=preload("res://game/planner/layout_bad_days_dialog.gd")
 const WalkDialog=preload("res://game/planner/layout_walk_dialog.gd")
 const VoicesDialog=preload("res://game/planner/layout_voices_dialog.gd")
+const SheetDialog=preload("res://game/planner/layout_sheet_dialog.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -171,6 +172,7 @@ func show_studies() -> void:
 	study(studies,"Walk","Walk one shift",WalkDialog)
 	study(studies,"BadDays","Ten bad days",BadDaysDialog)
 	study(studies,"Voices","What the crew says",VoicesDialog)
+	study(studies,"Sheet","Print one sheet",SheetDialog)
 
 func study(row: Control, key: String, caption: String, window: Script) -> void:
 	var button: Button=editor.tool_button(row,"Open"+key,caption)

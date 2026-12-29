@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## ACC-6150 to ACC-6154: what a layout designer can ask of a tested plan before it is built.
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const BadDays=preload("res://game/sim/layout_bad_days.gd")
+const Sheet=preload("res://game/sim/planner_sheet.gd")
 const Change=preload("res://game/sim/layout_change.gd")
 const Voices=preload("res://game/sim/layout_voices.gd")
 const Strain=preload("res://game/sim/layout_strain.gd")
@@ -306,6 +307,61 @@ func voices_window() -> void:
 	await wait()
 	await fits("Voices")
 
+func sheet() -> void:
+	var tested: Dictionary=test(plan())
+	check(Sheet.first_sentence(tested).begins_with("All 4 orders leave on time"),"The first sentence says how the shift ended: %s" % Sheet.first_sentence(tested))
+	check(Sheet.first_sentence({"on_time":1,"orders":4}).contains("not ready"),"And says plainly when it went wrong.")
+	var page: String=Sheet.html(tested,"Parts go <straight> through","Ana & Luis")
+	check(page.contains("<h1>Parts go &lt;straight&gt; through</h1>") and page.contains("Ana &amp; Luis"),"What the designer types is text and never code.")
+	check(page.contains("size:A4 landscape") and page.count("<svg")==1 and page.count("</svg>")==1,"One A4 page with one drawing.")
+	check(not page.contains("<script") and not page.contains("http"),"The page loads nothing from anywhere.")
+	for limit in Sheet.limits(Scenario.parse(tested.plan).model): check(page.contains(Sheet.said(limit)),"The sheet says: "+limit)
+	check(page.contains("not a safety check") and page.contains("no expert has reviewed it"),"Nobody can take it for an approval.")
+	check(page.contains("%d of %d" % [tested.on_time,tested.orders]) and page.contains(">%d<" % tested.steps),"The figures are those of the test.")
+	for station in tested.stations: check(page.contains(">"+Sheet.said(LayoutTest.shown_name(station.name))+"</text>"),"%s is named in the drawing." % station.name)
+	var doors: Dictionary=plan()
+	doors.site.dispatch=doors.site.receiving
+	var shared: String=Sheet.html(test(doors),"x")
+	check(shared.count(">Entry · Exit</text>")==1 and shared.count(">Exit</text>")==0,"One door for both gets one name.")
+	doors.site.dispatch=[11.0,9.0]
+	check(Sheet.html(test(doors),"x").count(">Exit</text>")==1,"Two doors get two names.")
+	check(page.contains("Nobody has tried yet"),"Without bad days that is an open question.")
+	check(Sheet.carried(tested).size()>0 and page.count("marker-mid")==Sheet.carried(tested).size(),"The way of the parts is drawn, one arrow for each step taken.")
+	check(not Sheet.html(tested,"x").contains("Made with the help of"),"Without names nobody is named.")
+	check(Sheet.html(tested,"x".repeat(500),"y".repeat(500)).count("x".repeat(Sheet.MAX_SENTENCE+1))==0 and not Sheet.html(tested,"x","y".repeat(500)).contains("y".repeat(Sheet.MAX_NAMES+1)),"Long words are cut, so the page stays one page.")
+	var bad: Array=[BadDays.run_day("people",tested)]
+	var warned: String=Sheet.html(tested,"x","",bad)
+	check(warned.contains("What do we do on this day") and not warned.contains("Nobody has tried yet"),"The day that breaks the plan becomes the question.")
+	var sized: Dictionary=plan()
+	sized.site.tile_cm=80.0
+	check(" ".join(Sheet.limits(Scenario.parse(JSON.stringify(sized)).model)).contains("80 cm"),"A known tile size is on the sheet.")
+	L.select_locale("es")
+	var spanish: String=Sheet.html(tested,Sheet.first_sentence(tested),"",bad)
+	check(spanish.contains('lang="es"') and spanish.contains("Preguntas abiertas") and spanish.contains("ningún experto"),"The sheet speaks Spanish.")
+	for english in ["Open questions","The hardest places","Orders on time","Orange lines","One shift was played","Steps walked","Entry<"]: check(not spanish.contains(english),"No English on the Spanish sheet: "+english)
+	L.select_locale("en")
+
+func sheet_window() -> void:
+	var window: Window=await study("Sheet")
+	check(window!=null and window.sentence.text==Sheet.first_sentence(window.result) and window.names.text.is_empty(),"The sentence is suggested and nobody is named by default.")
+	window.sentence.text="Our floor for the spring"
+	check(window.page().contains("<h1>Our floor for the spring</h1>"),"The own sentence is on the sheet.")
+	window.sentence.text="  "
+	check(window.page().contains("<h1>"+Sheet.said(Sheet.first_sentence(window.result))+"</h1>"),"An empty sentence falls back to the result.")
+	var before: int=window.get_child_count()
+	window.find_child("SaveSheet",true,false).pressed.emit()
+	await wait()
+	var exchange: Node=window.get_children().filter(func(child): return child.has_method("open_desktop")).front() if window.get_child_count()>before else null
+	check(exchange!=null and exchange.find_children("*","FileDialog",true,false).size()==1,"Saving asks where the page should go.")
+	if exchange!=null:
+		exchange.result.call({"saved":true})
+		check(window.said.text.contains("print it"),"And says what to do with the file.")
+		exchange.queue_free()
+	await wait()
+	window.confirmed.emit()
+	await wait()
+	await fits("Sheet")
+
 ## With Spanish chosen no English is left in the windows.
 func in_spanish() -> void:
 	L.select_locale("es")
@@ -326,12 +382,14 @@ func run() -> void:
 	strain()
 	change_and_price()
 	voices()
+	sheet()
 	in_spanish()
 	await open_designer()
 	await bad_days_window()
 	await walk_window()
 	await voices_window()
+	await sheet_window()
 	game.queue_free()
 	await wait()
-	if failures.is_empty(): print("PASS: layout studies %d checks: ACC-6150 ACC-6151 ACC-6152 ACC-6153" % checks)
+	if failures.is_empty(): print("PASS: layout studies %d checks: ACC-6150 ACC-6151 ACC-6152 ACC-6153 ACC-6154" % checks)
 	quit(0 if failures.is_empty() else 1)
