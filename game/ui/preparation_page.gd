@@ -35,6 +35,7 @@ func open(note: String="") -> void:
 	var today: Array=summary(model())
 	if not today.is_empty(): lines.append(L.t("THIS SHIFT")+"\n"+"\n".join(today))
 	link(L.t("Imagine that the shift has failed"),show_failure)
+	link(L.t("Agree a signal to stop"),show_signal)
 	back()
 	finish(lines)
 
@@ -43,6 +44,8 @@ static func summary(sim) -> Array:
 	var lines: Array=[]
 	var failure: Dictionary=Prep.today(sim,"failures")
 	if not failure.is_empty(): lines.append(failure_line(sim,failure))
+	var agreed: Dictionary=Prep.today(sim,"signals")
+	if not agreed.is_empty(): lines.append(signal_line(sim,agreed))
 	return lines
 
 # ---------------------------------------------------------------- the failure imagined first (#1717)
@@ -135,3 +138,96 @@ func show_failure(note: String="") -> void:
 	for each in earlier.slice(-5): lines.append(L.f("Shift %d",[int(each.shift)])+" · "+failure_line(model(),each))
 	back()
 	finish(lines)
+
+# ---------------------------------------------------------------- the signal to stop (#1720)
+
+var plan: String="floor"
+var kind: String="late"
+var value: int=2
+var holder: int=-1
+var everybody: bool=false
+
+static func plan_text(sim, id: String) -> String:
+	if id=="floor": return L.f("the way we run the floor (WIP limit %d, dispatch by %s, crew plan)",[int(sim.s.cap),L.t(sim.s.policy)])
+	return L.f("the operating rule for %s",[L.t(sim.MATERIALS[int(id.get_slice(":",1))])])
+
+static func signal_text(sim, id: String, number: int) -> String:
+	match id:
+		"late": return L.f("%d order(s) of this shift are late",[number])
+		"cash": return L.f("cash falls below %s",[L.money(number)])
+		"behind": return L.f("fewer than %d order(s) are delivered by %s",[number,sim.clock_at(sim.shift_start()+Prep.TURNING_POINT)])
+		"rework": return L.f("%d order(s) come back from the last check",[number])
+		"broken": return L.t("a machine breaks down")
+	return L.t("a machine is stopped for safety")
+
+static func signal_line(sim, record: Dictionary) -> String:
+	var lines: Array=[L.f("Stop signal, held by %s: %s.",[person(sim,int(record.holder)),signal_text(sim,record.kind,int(record.value))])]
+	var gap: int=int(record.stopped)-int(record.reached)
+	match record.state:
+		"open": lines.append(L.t("It has not come yet.") if int(record.reached)<0 else L.f("It came at %s, and the plan still runs.",[sim.clock_at(int(record.reached))]))
+		"unused": lines.append(L.t("It never came. You did not have to stop."))
+		"short": lines.append(L.f("It came at %s, and the shift ended before you had to choose.",[sim.clock_at(int(record.reached))]))
+		"kept": lines.append(L.f("It came at %s and you stopped %d minutes later. You kept your word.",[sim.clock_at(int(record.reached)),gap]))
+		"late": lines.append(L.f("It came at %s. You stopped, but only %d minutes later.",[sim.clock_at(int(record.reached)),gap]))
+		"broken": lines.append(L.f("It came at %s and you went on. %d people heard you promise otherwise.",[sim.clock_at(int(record.reached)),record.told.size()]))
+	return " ".join(lines)
+
+## THE SIGNAL TO STOP. preparation_page.gd:show_signal
+func show_signal(note: String="") -> void:
+	begin("THE SIGNAL TO STOP","signal")
+	var lines: Array=[L.t("Decide now what will end the plan. Later there will always be a reason to go on.")]
+	if not note.is_empty(): lines.append(L.dynamic(note))
+	var record: Dictionary=Prep.today(model(),"signals")
+	if not record.is_empty(): signal_agreed(record,lines)
+	elif not model().s.has("business") or model().shift_ended(): lines.append(L.t("Agree a stop signal in an open shift."))
+	else: signal_form(lines)
+	var earlier: Array=Prep.read(model()).get("signals",[]).filter(func(each): return int(each.shift)<Prep.shift(model()))
+	if not earlier.is_empty(): lines.append(L.t("EARLIER SHIFTS"))
+	for each in earlier.slice(-5): lines.append(L.f("Shift %d",[int(each.shift)])+" · "+signal_line(model(),each))
+	back()
+	finish(lines)
+
+func signal_agreed(record: Dictionary, lines: Array) -> void:
+	if record.state!="open" or int(record.reached)<0:
+		lines.append(signal_line(model(),record))
+		lines.append(L.f("It ends %s. Heard by: %s.",[plan_text(model(),record.plan),names(record.told)]))
+		if record.state=="open": lines.append(L.t("You will be reminded when it comes. You cannot move it before the shift ends."))
+		elif int(record.stopped)>=0 and record.plan=="floor" and model().s.get("release_paused",false): lines.append(L.t("No new order goes to the floor. When you have a new plan, let orders in again under Business."))
+		return
+	lines.append(L.f("%s: \"This is the signal we agreed: %s.\"",[worker_name(int(record.holder)),signal_text(model(),record.kind,int(record.value))]))
+	lines.append(L.t("Would you start this plan today, if it did not run yet? What it has cost so far is spent either way, so it is not shown here."))
+	lines.append(L.f("You keep your word if you stop before %s: hold back new orders, or change the plan itself.",[model().clock_at(int(record.reached)+Prep.GRACE_MINUTES)]) if record.plan=="floor" else L.f("You keep your word if you switch the rule off before %s.",[model().clock_at(int(record.reached)+Prep.GRACE_MINUTES)]))
+	link(L.t("Stop the plan now"),func(): command(func(): return Prep.stop_plan(model()),show_signal))
+	link(L.t("Go on all the same"),func(): main.report_panel.hide())
+
+func signal_form(lines: Array) -> void:
+	var running: Array=Prep.plans(model())
+	if running.is_empty():
+		lines.append(L.t("No plan is running: new orders are held back and no operating rule is on."))
+		return
+	if plan not in running: plan=running[0]
+	if value not in Prep.SIGNALS[kind]: value=Prep.SIGNALS[kind][0]
+	var here: Array=Prep.crew(model())
+	if holder not in here: holder=here[0] if not here.is_empty() else -1
+	lines.append(L.f("This ends %s.",[plan_text(model(),plan)]))
+	lines.append(L.f("The signal: %s.",[signal_text(model(),kind,value)]))
+	lines.append(L.f("%s holds it and says so when it comes. You cannot move it before the shift ends.",[worker_name(holder)]))
+	lines.append(L.t("The whole crew hears it. A kept word is worth more then, and a broken one costs more.") if everybody else L.t("Nobody else hears it."))
+	if running.size()>1: link(L.t("Another plan"),func():
+		plan=running[(running.find(plan)+1)%running.size()]
+		show_signal())
+	link(L.t("Another signal"),func():
+		var all: Array=Prep.SIGNALS.keys()
+		kind=all[(all.find(kind)+1)%all.size()]
+		show_signal())
+	if Prep.SIGNALS[kind].size()>1: link(L.t("Another number"),func():
+		var numbers: Array=Prep.SIGNALS[kind]
+		value=numbers[(numbers.find(value)+1)%numbers.size()]
+		show_signal())
+	link(L.t("Another holder"),func():
+		holder=here[(here.find(holder)+1)%here.size()]
+		show_signal())
+	link(L.t("Tell only the holder") if everybody else L.t("Tell the whole crew"),func():
+		everybody=not everybody
+		show_signal())
+	link(L.t("Agree this signal"),func(): command(func(): return Prep.set_signal(model(),plan,kind,value,holder,everybody),show_signal))

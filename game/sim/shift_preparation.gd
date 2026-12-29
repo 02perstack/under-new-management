@@ -1,12 +1,15 @@
 extends RefCounted
 ## Epic #1516: what a manager can do before the work of a shift starts. Stored in the optional state.preparation:
 ##   failures (#1717): the crew supposes that the shift has failed and names the reasons; the manager takes one precaution
+##   signals  (#1720): the number or event that ends the plan, who holds it, and whether the manager then stopped
 ## Talks take people off the floor for real minutes; every precaution and every spare plan is an existing command of the
 ## game. Nothing here predicts: a reason is judged by what the orders, machines and people did. Fictional balance numbers.
 
 const Units=preload("res://game/sim/units.gd")
+const Talk=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
+const Rules=preload("res://game/sim/operating_rules.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const KEY="preparation"
 const MAX_RECORDS=30
@@ -248,23 +251,116 @@ static func judge(model, record: Dictionary) -> void:
 	var count: int=record.reasons.filter(func(reason): return reason.happened).size()
 	model.log_event("%d of the %d reasons the crew named came true." % [count,record.reasons.size()])
 
+# ---------------------------------------------------------------- the signal to stop (#1720)
+
+## Each signal and the numbers it can have; an event has none.
+const SIGNALS={"late":[1,2,3,4],"cash":[0,1000,2000,5000],"behind":[1,2,3,4,5,6],"rework":[1,2,3],"broken":[0],"safety":[0]}
+## The turning point: after half of the shift there is no time left for another plan.
+const TURNING_POINT=110
+## How long after the signal a stop still counts as keeping the word.
+const GRACE_MINUTES=15
+const KEPT_TRUST=3
+const BROKEN_TRUST=-6
+const VERDICTS=["open","unused","short","kept","late","broken"]
+
+## The plans a signal can end: how the floor is run now, and every operating rule that is on.
+static func plans(model) -> Array:
+	var found: Array=[] if model.s.get("release_paused",false) else ["floor"]
+	if model.s.has("supply"):
+		for kind in model.MATERIALS.size(): if Rules.rule(model,kind).get("on",false): found.append("rule:%d" % kind)
+	return found
+
+static func set_signal(model, plan: String, kind: String, value: int, holder: int, everybody: bool) -> String:
+	if not model.s.has("business") or model.shift_ended(): return "Agree a stop signal in an open shift."
+	if not today(model,"signals").is_empty(): return "The signal for this shift is agreed. It cannot be moved now: that is what it is for."
+	if plan not in plans(model): return "Choose a plan that is running."
+	if not SIGNALS.has(kind) or value not in SIGNALS[kind]: return "Choose one of the signals."
+	if holder not in crew(model): return "Choose a colleague who is here to hold the signal."
+	var record: Dictionary={"shift":shift(model),"minute":int(model.s.minute),"plan":plan,"kind":kind,"value":value,"holder":holder,
+		"told":crew(model) if everybody else [holder],"mark":settings(model),"reached":-1,"stopped":-1,"state":"open"}
+	if signal_reached(model,record): return "This has happened already. Choose a signal that still lies ahead."
+	add(model,"signals",record)
+	model.log_event("A stop signal is agreed. %s holds it." % model.s.workers[holder].name)
+	return "The stop signal is agreed. You will be reminded when it comes."
+
+## The choices that make up the way the floor is run. As text, so that a saved game compares equal.
+static func settings(model) -> String:
+	return "%d|%s|%s|%s" % [int(model.s.cap),model.s.policy,",".join(model.s.get("crew_plan",model.empty_crew_plan()).map(func(at): return str(int(at)))),model.s.get("release_rule","Standard")]
+
+static func signal_reached(model, record: Dictionary) -> bool:
+	var value: int=int(record.value)
+	match record.kind:
+		"late": return late_orders(model)>=value
+		"cash": return float(model.s.cash)<value
+		"behind": return int(model.s.minute)-model.shift_start()>=TURNING_POINT and int(model.s.completed)<value
+		"rework": return int(model.s.business.get("defects",0))>=value
+		"broken": return model.s.stations.any(func(station): return station.get("broken",false))
+		"safety": return model.s.stations.any(func(station): return station.get("holds",{}).has("report") or station.get("stop_work",false) or not model.active_safety_hold(station).is_empty())
+	return false
+
+## Orders promised for this shift that are late.
+static func late_orders(model) -> int:
+	return model.s.jobs.filter(func(job): return not job.has("component_for") and job.status!="Scheduled" and int(job.due)>=model.shift_start() and int(job.due)<=int(model.s.minute) and overdue(model,job)).size()
+
+static func plan_stopped(model, record: Dictionary) -> bool:
+	if record.plan=="floor": return model.s.get("release_paused",false) or settings(model)!=record.mark
+	return not Rules.rule(model,int(record.plan.get_slice(":",1))).get("on",false)
+
+## The stop itself: no new order goes to the floor, or the rule is switched off.
+static func stop_plan(model) -> String:
+	var record: Dictionary=today(model,"signals")
+	if record.is_empty() or model.shift_ended() or plan_stopped(model,record): return "There is no plan left to stop."
+	var result: String=model.toggle_release_pause() if record.plan=="floor" else Rules.switch_off(model,int(record.plan.get_slice(":",1)))
+	watch_signal(model,record)
+	return result if not result.is_empty() else "The rule is switched off."
+
+## True in the minute in which the signal comes, for the reminder.
+static func signal_now(model) -> bool:
+	var record: Dictionary=today(model,"signals")
+	return not record.is_empty() and int(record.reached)==int(model.s.minute) and int(record.stopped)<0
+
+static func watch_signal(model, record: Dictionary) -> void:
+	if record.state!="open": return
+	var now: int=int(model.s.minute)
+	if int(record.reached)<0 and int(record.shift)==shift(model) and signal_reached(model,record):
+		record.reached=now
+		model.log_event("%s says that the stop signal is here." % model.s.workers[int(record.holder)].name)
+	if int(record.reached)>=0 and int(record.stopped)<0 and int(record.shift)==shift(model) and plan_stopped(model,record): record.stopped=now
+	var over: bool=model.shift_ended() or int(record.shift)<shift(model)
+	if int(record.stopped)>=0: settle_signal(model,record,"kept" if int(record.stopped)-int(record.reached)<=GRACE_MINUTES else "late")
+	elif over and int(record.reached)<0: record.state="unused"
+	elif over: settle_signal(model,record,"broken" if now-int(record.reached)>GRACE_MINUTES else "short")
+
+## Whoever heard the promise remembers how it ended.
+static func settle_signal(model, record: Dictionary, state: String) -> void:
+	record.state=state
+	var change: int={"kept":KEPT_TRUST,"broken":BROKEN_TRUST}.get(state,0)
+	if change!=0:
+		for at in record.told:
+			var trust: Dictionary=Talk.state_for(model,int(at))
+			trust.trust=clampi(int(trust.trust)+change,0,100)
+			Talk.trust_map(model)[str(int(at))]=trust
+	if state=="kept": model.log_event("The plan was stopped at the agreed signal. Trust rises by %d for %d people." % [change,record.told.size()])
+	elif state=="broken": model.log_event("The plan ran on after the agreed signal. Trust falls by %d for %d people." % [-change,record.told.size()])
+
 # ---------------------------------------------------------------- every minute, and the save
 
 static func advance(model) -> void:
 	var kept: Dictionary=read(model)
 	for record in kept.get("failures",[]).slice(-1):
 		if not record.judged and (model.shift_ended() or int(record.shift)<shift(model)): judge(model,record)
+	for record in kept.get("signals",[]).slice(-1): watch_signal(model,record)
 
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var kept=state[KEY]
-	if not kept is Dictionary or not state.has("business") or not kept.keys().all(func(key): return key in ["failures"]): return false
+	if not kept is Dictionary or not state.has("business") or not kept.keys().all(func(key): return key in ["failures","signals"]): return false
 	var crew_size: int=state.workers.size()
 	for list in kept:
 		if not kept[list] is Array or kept[list].size()>MAX_RECORDS: return false
 		for record in kept[list]:
 			if not record is Dictionary or not Units.whole(record.get("shift"),1,int(state.business.shift)) or not Units.whole(record.get("minute"),0,int(state.minute)): return false
-	return kept.get("failures",[]).all(func(record): return valid_failure(record,state,crew_size))
+	return kept.get("failures",[]).all(func(record): return valid_failure(record,state,crew_size)) and kept.get("signals",[]).all(func(record): return valid_signal(record,crew_size))
 
 static func valid_failure(record: Dictionary, state: Dictionary, crew_size: int) -> bool:
 	if not record.get("reasons") is Array or record.reasons.is_empty() or record.reasons.size()>REASONS.size() or not record.get("judged") is bool: return false
@@ -273,3 +369,8 @@ static func valid_failure(record: Dictionary, state: Dictionary, crew_size: int)
 	return record.reasons.all(func(reason): return reason is Dictionary and reason.get("kind") in REASONS and reason.get("sure") in SURE and Units.whole(reason.get("who"),0,crew_size-1) \
 		and Units.whole(reason.get("ref"),0,{"away":crew_size-1,"material":2,"late":state.jobs.size()-1,"rework":state.jobs.size()-1}.get(reason.kind,100000)) and Units.whole(reason.get("step"),-1,100) \
 		and Units.whole(reason.get("a"),-1000000,1000000) and Units.whole(reason.get("b"),0,1000000000) and Units.whole(reason.get("base"),0,1000000000) and (not record.judged or reason.get("happened") is bool))
+
+static func valid_signal(record: Dictionary, crew_size: int) -> bool:
+	if not SIGNALS.has(record.get("kind")) or not Units.whole(record.get("value"),0,1000000) or not record.get("plan") is String or record.plan not in ["floor","rule:0","rule:1","rule:2"]: return false
+	if not Units.whole(record.get("holder"),0,crew_size-1) or not record.get("told") is Array or record.told.size()>crew_size or not record.told.all(func(at): return Units.whole(at,0,crew_size-1)): return false
+	return record.get("mark") is String and record.mark.length()<200 and Units.whole(record.get("reached"),-1,1000000000) and Units.whole(record.get("stopped"),-1,1000000000) and record.get("state") in VERDICTS

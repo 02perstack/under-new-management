@@ -5,6 +5,8 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Prep=preload("res://game/sim/shift_preparation.gd")
 const Save=preload("res://game/sim/save_validation.gd")
+const Talk=preload("res://game/sim/difficult_conversation.gd")
+const Rules=preload("res://game/sim/operating_rules.gd")
 const L=preload("res://game/ui/localization.gd")
 
 var game
@@ -19,10 +21,11 @@ func play(model, minutes: int=1000) -> void:
 		if model.shift_ended(): return
 		model.tick()
 
-## The state as a save holds it: every number becomes a float.
+## The state as a save holds it and the game loads it.
 func saved(model) -> Model:
 	var copy=Model.new()
-	copy.s=JSON.parse_string(JSON.stringify(model.s))
+	copy.s=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.problem(copy.s).is_empty(),"the save is accepted: "+Save.problem(copy.s))
 	return copy
 
 func reason(record: Dictionary, kind: String) -> int:
@@ -32,10 +35,12 @@ func run() -> void:
 	L.install()
 	L.select_locale("en")
 	failure_named_first()
+	stop_signal()
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
 	failure_page()
+	await signal_page()
 	if failures.is_empty(): print("PASS: shift preparation %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -95,6 +100,61 @@ func failure_named_first() -> void:
 		bad.s[Prep.KEY]=broken
 		check(not bad.validate_state(),"a damaged record is refused: %s" % [broken.keys()])
 
+# ---------------------------------------------------------------- #1720
+
+func trust(model, at: int) -> int: return int(Talk.state_for(model,at).trust)
+
+## A floor that is sure to deliver too little by noon: Cutting is broken and nobody repairs it.
+func stuck() -> Model:
+	var model=fixture()
+	model.s.stations[0].broken=true
+	check(Prep.set_signal(model,"floor","behind",3,2,true).contains("is agreed"),"a signal is agreed")
+	play(model,Prep.TURNING_POINT-1)
+	return model
+
+func stop_signal() -> void:
+	var model=fixture()
+	var before: String=JSON.stringify(model.s)
+	for bad in [["floor","late",9,0],["rule:0","late",1,0],["floor","mood",1,0],["floor","late",1,17]]: Prep.set_signal(model,bad[0],bad[1],bad[2],bad[3],false)
+	model.s.stations[1].broken=true
+	Prep.set_signal(model,"floor","broken",0,0,false)
+	model.s.stations[1].erase("broken")
+	check(JSON.stringify(model.s)==before,"an unknown plan, number, signal or holder, and a signal that has come already, are refused")
+	model=stuck()
+	var record: Dictionary=Prep.today(model,"signals")
+	check(int(record.reached)<0 and not Prep.signal_now(model),"it has not come yet")
+	before=JSON.stringify(model.s)
+	Prep.set_signal(model,"floor","late",4,0,true)
+	check(JSON.stringify(model.s)==before,"an agreed signal cannot be moved")
+	model.tick()
+	check(int(record.reached)==Prep.TURNING_POINT and Prep.signal_now(model),"it comes at the turning point: %s" % record)
+	var stubborn=model.copy_model()
+	var slow=model.copy_model()
+	var trusted: int=trust(model,0)
+	Prep.stop_plan(model)
+	check(model.release_paused() and record.state=="kept" and trust(model,0)==trusted+Prep.KEPT_TRUST,"stopping holds the orders back and keeps the word: %s" % record)
+	play(stubborn)
+	check(Prep.today(stubborn,"signals").state=="broken" and trust(stubborn,0)==trusted+Prep.BROKEN_TRUST,"going on is recorded, and the crew remembers")
+	play(slow,Prep.GRACE_MINUTES+5)
+	slow.set_wip_cap(2)
+	slow.tick()
+	check(Prep.today(slow,"signals").state=="late" and trust(slow,0)==trusted,"another plan after twenty minutes is a stop, but a late one")
+	for each in [model,stubborn,slow]: check(each.validate_state() and saved(each).validate_state(),"the record is valid, also in a save: "+saved(each).state_problem())
+	var held=saved(stuck())
+	held.tick()
+	check(int(Prep.today(held,"signals").stopped)<0,"a loaded game does not take the same plan for a new one")
+	var quiet=fixture()
+	Prep.set_signal(quiet,"floor","cash",0,0,false)
+	play(quiet)
+	check(Prep.today(quiet,"signals").state=="unused","a signal that never came asks nothing")
+	var rule=fixture()
+	Rules.set_rule(rule,0,4,500)
+	check(Prep.plans(rule)==["floor","rule:0"],"an operating rule is a plan too")
+	Prep.set_signal(rule,"rule:0","behind",6,1,false)
+	play(rule,Prep.TURNING_POINT)
+	Prep.stop_plan(rule)
+	check(not Rules.rule(rule,0).on and Prep.today(rule,"signals").state=="kept","its stop switches the rule off")
+
 # ---------------------------------------------------------------- the pages
 
 func links() -> Array:
@@ -140,4 +200,33 @@ func failure_page() -> void:
 	L.select_locale("es")
 	game.preparation_page.show_failure()
 	check(page().contains("no ocurrió") and offered("Volver a la preparación del turno"),"the page is in Spanish: "+page())
+	L.select_locale("en")
+
+func signal_page() -> void:
+	var model=fixture()
+	model.s.stations[0].broken=true
+	install(model)
+	game.preparation_page.open()
+	press("Agree a signal to stop")
+	press("Another signal")
+	press("Another signal")
+	check(page().contains("fewer than 1 order(s) are delivered by 09:50"),"the turning point stands as a time on the clock: "+page())
+	press("Another holder")
+	press("Tell the whole crew")
+	press("Agree this signal")
+	check(page().contains("You will be reminded") and not offered("Another"),"the agreed signal is closed: "+page())
+	game.report_panel.hide()
+	play(model,Prep.TURNING_POINT-1)
+	game.running=true
+	for frame in 200:
+		if not game.running: break
+		game._process(0.1)
+	await process_frame
+	check(not game.running and int(model.s.minute)==Prep.TURNING_POINT and game.report_panel.visible and page().contains("This is the signal we agreed"),"the clock stops in that minute and the holder says so: %d %s" % [int(model.s.minute),page()])
+	check(not page().contains("$"),"what the plan has cost is not part of the question")
+	press("Stop the plan now")
+	check(page().contains("You kept your word.") and model.release_paused(),"the answer stands on the page: "+page())
+	L.select_locale("es")
+	game.preparation_page.show_signal()
+	check(page().contains("Cumpliste tu palabra.") and page().contains("Lo oyeron"),"the page is in Spanish: "+page())
 	L.select_locale("en")

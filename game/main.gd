@@ -450,6 +450,10 @@ func _ready() -> void:
 		running=false
 		cancel_tool()
 	shift_plan.setup(func(): return model,pause_for_plan,refresh,set_status)
+	shift_plan.add_button("Agree a signal to stop",false,"signal")
+	shift_plan.custom_action.connect(func(_action):
+		shift_plan.hide()
+		preparation_page.show_signal())
 	optional_toolbar.append(button_at("Shift plan",Rect2(706,32,112,42),shift_plan.open_plan))
 	floor_tools=MenuButton.new()
 	floor_tools.text="Manage"
@@ -1859,6 +1863,7 @@ func pause_reason(before: Dictionary) -> String:
 	if model.is_campaign() and float(before.cash)>=0 and now.cash<0 and out_of_money_shift!=int(model.s.business.shift):
 		out_of_money_shift=int(model.s.business.shift) # once a shift: small payments can carry the balance over zero and back
 		return L.t("Paused: you have no money left. Look for payments due today, buy nothing, and finish above zero: a shift that ends below zero needs a loan, and on Hard it ends the business.")
+	if Model.ShiftPreparation.signal_now(model): return L.t("Paused: the stop signal that you agreed is here.") # #1720
 	if now.gone>int(before.gone): return L.t("Paused: somebody has left the company.")
 	if model.is_campaign() and int(model.s.minute)%5==0 and starved_shift!=int(model.s.business.shift):
 		var lacking: String=starved_of()
@@ -2607,6 +2612,7 @@ func _process(delta) -> void:
 				Farewell.show(self,model,int(model.s.minute))
 				if broke and model.is_campaign(): point_at_repair(true,true)
 				if first: ask_about_breakdowns()
+				if Model.ShiftPreparation.signal_now(model): preparation_page.show_signal()
 				break
 			offer_the_end()
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
