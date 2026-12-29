@@ -2,6 +2,7 @@
 	"id": "wa11-mobile-plant-and-people",
 	"kind": "method_module",
 	"method_id": "WA11",
+	"place": "generic",
 	"tier": "B",
 	"wave": 2,
 	"title": {

@@ -2,6 +2,7 @@
 	"id": "sa24-machine-guarding",
 	"kind": "method_module",
 	"method_id": "SA24",
+	"place": "generic",
 	"tier": "B",
 	"wave": 3,
 	"title": {

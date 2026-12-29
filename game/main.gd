@@ -2872,7 +2872,9 @@ func start_workplace_case(source: String) -> String:
 ## Opens one hazard lesson by its id, for a learning package. Returns "" or why it could not.
 func open_hazard_lesson(id: String) -> String:
 	var hazards=load("res://game/ui/plant_hazard_ui.gd")
-	if hazards.find_case(id,hazards.player_cases()).is_empty(): return "This version of the game does not have that lesson."
+	if hazards.find_case(id,hazards.player_cases()).is_empty():
+		if hazards.Reviews.only and hazards.cases().any(func(entry): return str(entry.id)==id): return "This device opens only reviewed hazard lessons, and no qualified person has signed this one."
+		return "This version of the game does not have that lesson."
 	if shell.is_open(): shell.enter_session()
 	hazards.show_case(self,id)
 	return ""

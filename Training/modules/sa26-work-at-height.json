@@ -2,6 +2,7 @@
 	"id": "sa26-work-at-height",
 	"kind": "method_module",
 	"method_id": "SA26",
+	"place": "generic",
 	"tier": "B",
 	"wave": 3,
 	"title": {

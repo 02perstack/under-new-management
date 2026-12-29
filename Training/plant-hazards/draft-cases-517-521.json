@@ -16,6 +16,7 @@
   {
    "id": "fire-evacuation-lead",
    "issue": 517,
+   "place": "generic",
    "title": "Leading an evacuation with visitors on site",
    "station": 0,
    "sim_hazard": null,
@@ -221,6 +222,7 @@
   {
    "id": "chemical-spill-contain",
    "issue": 518,
+   "place": "generic",
    "title": "A container fails by the doorway",
    "station": 0,
    "sim_hazard": "Spill",
@@ -412,6 +414,7 @@
   {
    "id": "severe-weather-plan",
    "issue": 519,
+   "place": "generic",
    "title": "A storm warning and a full delivery day",
    "station": 0,
    "sim_hazard": "Severe weather",
@@ -605,6 +608,7 @@
   {
    "id": "contractor-onboarding",
    "issue": 520,
+   "place": "generic",
    "title": "A contractor arrives with little notice",
    "station": 0,
    "sim_hazard": "Stored energy",
@@ -793,6 +797,7 @@
   {
    "id": "review-skipped-layout",
    "issue": 521,
+   "place": "generic",
    "title": "A layout moved over the weekend",
    "station": 0,
    "sim_hazard": "Vehicle crossing",

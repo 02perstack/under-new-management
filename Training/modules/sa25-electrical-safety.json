@@ -2,6 +2,7 @@
 	"id": "sa25-electrical-safety",
 	"kind": "method_module",
 	"method_id": "SA25",
+	"place": "generic",
 	"tier": "B",
 	"wave": 3,
 	"title": {

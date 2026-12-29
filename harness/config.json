@@ -175,6 +175,7 @@
     "handling_tests.gd",
     "handover_tests.gd",
     "hazard_results_tests.gd",
+    "hazard_review_tests.gd",
     "heijunka_tests.gd",
     "hire_between_shifts_tests.gd",
     "hiring_page_tests.gd",
@@ -977,6 +978,10 @@
     },
     "handover_tests.gd": {
       "pattern": "PASS: handover \\d+ checks: ACC-361 ",
+      "count": 1
+    },
+    "hazard_review_tests.gd": {
+      "pattern": "PASS: hazard review \\d+ checks: unsigned lessons stay closed on request",
       "count": 1
     },
     "heijunka_tests.gd": {

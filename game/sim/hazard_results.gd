@@ -7,6 +7,7 @@ const L=preload("res://game/ui/localization.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
 const Module=preload("res://game/sim/method_module.gd")
+const Reviews=preload("res://game/sim/review_register.gd")
 const Observations=preload("res://game/sim/period_observations.gd")
 const Report=preload("res://game/sim/experiment_report.gd")
 
@@ -16,6 +17,10 @@ const LIMITS="This report supports site training. It does not replace training o
 static func text(entry: Dictionary, key: String):
 	if L.spanish() and entry.get("es",{}) is Dictionary and entry.get("es",{}).has(key): return entry.es[key]
 	return entry.get(key,"")
+
+## Who reviewed the version of the lesson that this learner reads, or that nobody has.
+static func status(entry: Dictionary) -> String:
+	return Reviews.status("hazard/"+str(entry.get("id","")),entry,L.t(Module.label_for(entry).en))
 
 ## What a response is called beside its result. One that protects people today, until the lasting answer is in place, is not
 ## simply wrong ("today" in the lesson file).
@@ -96,7 +101,7 @@ static func report(records: Array, cases: Array, client: String="", brand: Dicti
 	var title: String=L.t("Hazard training report")+("" if client.is_empty() else " · "+client)
 	var intro: Array=[L.t(LIMITS)]
 	for entry in cases: # each review status once, for the lessons that were answered
-		var status: String=L.t(Module.label_for(entry).en)
+		var status: String=status(entry)
 		if found.any(func(row): return row.lesson==str(entry.id)) and not intro.has(status): intro.append(status)
 	if found.is_empty(): intro.append(L.t("No hazard lesson answers are recorded yet."))
 	else:
@@ -137,7 +142,7 @@ static func csv(records: Array, cases: Array, client: String="") -> String:
 
 ## The facilitator guide of one lesson, as markdown in the chosen language. It contains the answers.
 static func guide(entry: Dictionary) -> String:
-	var out: Array=["# "+str(text(entry,"title")),"**%s**" % L.t(Module.label_for(entry).en),L.t("Facilitator guide. It contains the answers, so do not hand it to learners.")]
+	var out: Array=["# "+str(text(entry,"title")),"**%s**" % status(entry),Reviews.place_line("hazard/"+str(entry.id),entry),L.t("Facilitator guide. It contains the answers, so do not hand it to learners.")]
 	var section:=func(title: String, lines: Array) -> void: out.append("\n## %s\n%s" % [L.t(title),"\n".join(lines)])
 	var bullets:=func(lines: Array) -> Array: return lines.map(func(line): return "- "+str(line))
 	section.call("Before the session",bullets.call(["Find the site's own procedure and rule for this hazard. They come before anything in this lesson.",

@@ -32914,5 +32914,47 @@
  ],
  "dependencies": [],
  "next_action": "The owner names reviewers and adds the first record after a real review."
+},
+{
+ "id": "ACC-5902",
+ "description": "A group can keep hazard lessons closed until a named person has signed them (#1533)",
+ "acceptance": "One setting, off by default and kept with the others, opens only signed hazard lessons. The list says how many are held back and why, and a signed lesson names its reviewer; an unsigned one opens neither from the list nor from a learning package.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/ui/plant_hazard_ui.gd",
+  "game/ui/shell.gd",
+  "game/main.gd",
+  "docs/REVIEW_POLICY.md"
+ ],
+ "tests": [
+  "tests/hazard_review_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A qualified person signs the first lessons (#1411)."
+},
+{
+ "id": "ACC-5903",
+ "description": "A lesson on law is written and signed for one named place or for none (#1541)",
+ "acceptance": "Every hazard lesson, and every method lesson that cites a law, names one profile of safety_basis.gd or is general; an unknown place is refused. Each place has its own signature, which ends when the lesson or the law behind the place changes. The learner says where he or she works; without a version for that place the general one opens with a plain warning in English and Spanish, never the version of another country.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/safety_basis.gd",
+  "game/sim/review_register.gd",
+  "game/sim/method_module.gd",
+  "game/ui/module_player.gd",
+  "game/ui/plant_hazard_ui.gd",
+  "harness/reviews.py",
+  "docs/REVIEW_POLICY.md"
+ ],
+ "tests": [
+  "tests/hazard_review_tests.gd",
+  "harness/tests/test_reviews.py"
+ ],
+ "dependencies": [],
+ "next_action": "Lawyers or safety people for each place sign, and name what differs there (#1411)."
 }
 ]

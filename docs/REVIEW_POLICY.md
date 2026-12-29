@@ -49,6 +49,19 @@ This policy changes *when* expert review happens, not whether the label is hones
 
 A review holds for the text that was read. When anything in the lesson changes, the label comes back by itself, and `python -m harness review status` lists the review as lapsed. The newest record counts. `python -m harness trace` refuses a record without a name, a job and a real date, and a lesson that calls itself reviewed without such a record.
 
+### A lesson that rests on law
+
+Law differs from place to place, so every hazard lesson, and every method lesson that cites a law, has a `place`: `generic`, or one profile of `game/sim/safety_basis.gd`. A place the game does not know is refused by `SafetyBasis.valid()` and by the check of a method lesson.
+
+- **A signature is for one place.** The reviewer chooses the place on the page. Each place has a state of its own: a lesson can be signed in New South Wales and a draft in the United States.
+- **A signature ends** when the lesson changes, or when the law behind the place changes (raise `version` of the profile).
+- **Another version for one place** goes into `places` of the lesson: only the fields that differ, for example `"places": {"nsw": {"situation": {...}}}`. The command then makes one page for each version.
+- **Without a version for the learner's place** the game shows the general one and says so. It never shows the law of another country in its place. The learner says where he or she works under Settings.
+
+### Only reviewed lessons
+
+A group that may only see signed hazard lessons sets "Hazard lessons: only reviewed ones" under Settings. Lessons without a signature are then closed, and the list says how many and why. No hazard lesson is signed today, so this setting closes all of them.
+
 An AI tool may make pages, list corrections and find errors. It never writes a verdict and never adds a record on its own.
 
 ## What does not change

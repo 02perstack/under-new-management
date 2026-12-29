@@ -18,8 +18,8 @@ from .core import ROOT, read_json
 REGISTER = 'game/data/reviews.json'
 FORMAT = 'under-new-management-review'
 VERDICTS = {'approved': 'Fit to teach as it stands', 'corrections': 'Fit only after the corrections', 'rejected': 'Not fit to teach'}
-FIELDS = ('subject', 'verdict', 'reviewer', 'job', 'date', 'digest')  # of every record; a hazard lesson adds place and place_version
-NOT_READ = ('review', 'basis', 'challenges', 'run')  # what a reviewer does not judge, so it does not end a review
+FIELDS = ('subject', 'verdict', 'reviewer', 'job', 'date', 'digest')  # of every record; a lesson with a place adds place and place_version
+NOT_READ = ('review', 'basis', 'challenges', 'run', 'places')  # what a reviewer does not judge, so it does not end a review; `places` holds other versions
 UNCHECKED = {'role_day': 'not checked by a person who does the job', 'hazard': 'not reviewed by a qualified person'}
 MAX_BYTES = 2_000_000
 
@@ -67,6 +67,11 @@ def digest(entry):
     return hashlib.sha256('\n'.join(parts).encode()).hexdigest()[:16]
 
 
+def version(entry, place):
+    """The lesson as one place has it (version_for in game/sim/safety_basis.gd): a review is of that version alone."""
+    return entry | entry.get('places', {}).get(place, {})
+
+
 def lines(kind, entry):
     """Every text of a lesson as (path in the data, English, Spanish or '', when it is shown). A path never depends on another text."""
     def walk(value, path, spanish=None):
@@ -84,7 +89,7 @@ def lines(kind, entry):
         elif isinstance(value, str):
             if isinstance(spanish, str): yield path, value, spanish, ''
             elif re.search(r'(^sources\..*\.(claim|cite)|^research\.(?!sources).*\.text)$', path): yield path, value, '', ''  # a note for reviewers, in English
-    parts = [key for key in (ROLE_PARTS if kind == 'role_day' else entry) if key in entry and key != 'es' and INSTEAD.get(key) not in entry]
+    parts = [key for key in (ROLE_PARTS if kind == 'role_day' else entry) if key in entry and key not in ('es', 'places') and INSTEAD.get(key) not in entry]
     if kind == 'role_day' and 'view' in entry.get('play', {}): parts = [key for key in parts if key not in ('labels', 'hidden')]
     for key in parts: yield from walk(entry[key], key, entry['es'].get(key) if isinstance(entry.get('es'), dict) else None)
 
@@ -116,8 +121,9 @@ def heading(path):
     return ' · '.join(out)
 
 
-def page(subject, entry, root=ROOT):
-    """One self-contained page: no game, no network, no account."""
+def page(subject, entry, root=ROOT, place=''):
+    """One self-contained page: no game, no network, no account. With `place`, the version of that place."""
+    entry = version(entry, place)
     kind, key = subject.split('/', 1)
     title = entry['title']['en'] if isinstance(entry['title'], dict) else entry['title']
     wins = slurp(root/'harness/role-day-sets.json').get(key, {}).get('wins', []) if kind == 'role_day' else []
@@ -138,17 +144,18 @@ def page(subject, entry, root=ROOT):
         data.append({'id': path, 'en': en, 'es': es})
     links = [(source.get('title') or source.get('cite') or '', source.get('url', '')) for source in entry.get('sources', entry.get('research', {}).get('sources', []))]
     meta = {'format': FORMAT, 'version': 1, 'subject': subject, 'digest': digest(entry), 'lines': data}
-    if kind == 'hazard': meta['basis_version'] = entry['basis']['version']
+    if 'basis' in entry: meta['basis_version'] = entry['basis']['version']
     fill = {'TITLE': html.escape(title), 'SUBJECT': html.escape(subject), 'COUNT': str(len(data)), 'LINES': '\n'.join(shown),
             'SOURCES': '\n'.join(f'<li>{html.escape(name)}: <a href="{html.escape(url)}">{html.escape(url)}</a></li>' for name, url in links if url.startswith('https://')) or '<li>No source is recorded.</li>',
-            'PLACE': '' if kind != 'hazard' else '<label>The place whose law you judge it for<select id="place">' + ''.join(f'<option value="{value}">{text}</option>' for value, text in [('', 'Choose')]+list(PLACES.items())) + '</select></label>',
+            'PLACE': '' if 'place' not in entry else '<label>The place whose law you judge it for<select id="place">' + ''.join(f'<option value="{value}"{" selected" if value == place else ""}>{text}</option>' for value, text in [('', 'Choose')]+list(PLACES.items())) + '</select></label>',
             'VERDICTS': ''.join(f'<option value="{value}">{text}</option>' for value, text in VERDICTS.items()),
             'DATA': json.dumps(meta, ensure_ascii=False).replace('<', '\\u003c')}
     return re.sub(r'@(\w+)@', lambda found: fill[found[1]], TEMPLATE)
 
 
-# As PROFILES in game/sim/safety_basis.gd: the only places a hazard lesson can be signed for. tests/review_register_tests.gd compares them.
-PLACES = {'generic': 'No country: the general exercise', 'nsw': 'New South Wales, Australia', 'osha_federal': 'United States, federal OSHA, general industry'}
+# As PROFILES in game/sim/safety_basis.gd: the only places a lesson can be signed for. tests/review_register_tests.gd compares them.
+PLACES = {'generic': 'No country: the general exercise', 'nsw': 'New South Wales, Australia', 'osha_federal': 'United States, federal OSHA, general industry',
+          'us_federal': 'United States, other federal law'}
 
 TEMPLATE = '''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Review: @TITLE@</title>
@@ -213,8 +220,8 @@ def record_problems(record, known, today=None):
         day = datetime.date.fromisoformat(str(record.get('date')))
         if day > (today or datetime.date.today()) + datetime.timedelta(1): bad.append(f'{name}: the date lies in the future')  # a day ahead is possible elsewhere
     except ValueError: bad.append(f'{name}: the date is not a day such as 2027-01-31')
-    if name.startswith('hazard/') and (record.get('place') not in PLACES or not isinstance(record.get('place_version'), int)):
-        bad.append(f'{name}: a hazard lesson is signed for one place, with the version of its profile')
+    if 'place' in known.get(name, {}) and (record.get('place') not in PLACES or not isinstance(record.get('place_version'), int)):
+        bad.append(f'{name}: a lesson that rests on law is signed for one place, with the version of its profile')
     return bad
 
 
@@ -223,7 +230,8 @@ def signed(register, subject, entry):
     newest = {}
     for record in register.get('reviews', []):
         if record.get('subject') == subject: newest[record.get('place', '')] = record
-    return {place: record for place, record in newest.items() if record.get('verdict') == 'approved' and record.get('digest') == digest(entry)}
+    return {place: record for place, record in newest.items() if record.get('verdict') == 'approved' and record.get('digest') == digest(version(entry, place))
+            and (not place or record.get('place_version') == place_version(place))}
 
 
 def problems(root=ROOT):
@@ -246,7 +254,7 @@ def changes(returned, root=ROOT):
     if not isinstance(returned, dict) or returned.get('format') != FORMAT or not isinstance(returned.get('lines'), list): raise ValueError('This is not a file that a review page saved.')
     subject, known = str(returned.get('subject')), subjects(root)
     if subject not in known: raise ValueError(f'No such lesson: {one_line(subject)}')
-    entry = known[subject]
+    entry = version(known[subject], str(returned.get('place', '')))
     now = {path: (en, es) for path, en, es, _ in lines(subject.split('/')[0], entry)}
     out, count = [], 0
     for line in returned['lines']:
@@ -259,7 +267,7 @@ def changes(returned, root=ROOT):
         if path in now: out += [f'  now, English: {one_line(now[path][0])}'] + ([f'  now, Spanish: {one_line(now[path][1])}'] if now[path][1] else [])
         out.append(f"  proposed:     {one_line(line['correction'])}")
     record = {field: one_line(returned.get(field, '')) for field in FIELDS} | {'said': one_line(returned.get('said', ''))}
-    if subject.startswith('hazard/'):
+    if 'place' in entry:
         record |= {'place': str(returned.get('place', '')), 'place_version': place_version(str(returned.get('place', '')), root), 'version': returned.get('basis_version')}
     why = record_problems(record, known)
     head = [f'{count} proposed change{"" if count == 1 else "s"} to {subject}. Nothing has been changed.']
@@ -284,11 +292,13 @@ def run(args, root=ROOT):
         unknown = [want for want in args.subject if not any(name == want or name.startswith(want+'/') for name in known)]
         if unknown or not wanted: raise ValueError(f"No lesson {', '.join(unknown)}. A subject looks like role_day/estimator, hazard/hot-work or module/fi4-break-even; role_day alone means all of them.")
         folder = Path(args.out); folder.mkdir(parents=True, exist_ok=True)
-        for name in wanted: (folder/(name.replace('/', '-')+'.html')).write_text(page(name, known[name], root), encoding='utf-8', newline='\n')
-        rows = ''.join(f'<li><a href="{name.replace("/", "-")}.html">{html.escape(name)}</a></li>' for name in wanted)
+        pages = [(name, place) for name in wanted for place in ['', *known[name].get('places', {})]]
+        file_name = lambda name, place: '-'.join([*name.split('/')]+[place]*bool(place))+'.html'
+        for name, place in pages: (folder/file_name(name, place)).write_text(page(name, known[name], root, place), encoding='utf-8', newline='\n')
+        rows = ''.join(f'<li><a href="{file_name(name, place)}">{html.escape(name)}{" for "+PLACES[place] if place else ""}</a></li>' for name, place in pages)
         (folder/'index.html').write_text('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Lessons to review</title><h1>Lessons to review</h1>'
                                          f'<p>Drafts. Not reviewed by a qualified person. Open one, write your corrections and save the file.</p><ul>{rows}</ul></html>\n', encoding='utf-8', newline='\n')
-        print(f'{len(wanted)} pages in {folder}. Send one to a reviewer, or open index.html.')
+        print(f'{len(pages)} pages in {folder}. Send one to a reviewer, or open index.html.')
     elif args.action == 'changes':
         path = Path(args.file)
         if path.stat().st_size > MAX_BYTES: raise ValueError('The file is too large for a returned page.')
@@ -303,5 +313,5 @@ def run(args, root=ROOT):
                 for record in found.values(): print(f"  {name}: {record['reviewer']}, {record['date']}" + (f", {record['place']}" if 'place' in record else ''))
         for record in register['reviews']:
             entry = known.get(record.get('subject'))
-            if entry and record.get('digest') != digest(entry): print(f"  Lapsed, the lesson has changed: {record['subject']} ({record['reviewer']}, {record['date']})")
+            if entry and record.get('digest') != digest(version(entry, record.get('place', ''))): print(f"  Lapsed, the lesson has changed: {record['subject']} ({record['reviewer']}, {record['date']})")
     return 0

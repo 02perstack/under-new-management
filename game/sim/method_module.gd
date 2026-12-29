@@ -8,6 +8,7 @@ extends RefCounted
 const Text=preload("res://game/sim/module_text.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Reviews=preload("res://game/sim/review_register.gd")
+const LegalBasis=preload("res://game/sim/safety_basis.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
@@ -57,10 +58,15 @@ static func register_spec(module: Dictionary, scenario_id: String) -> Dictionary
 	var task: Dictionary=scenario(module,scenario_id).get("task",{})
 	return module.get("registers",{}).get(str(task.get("register","")),{})
 
+## #1488: the approval in the review register, {} while there is none. A lesson on law is signed for a place.
+static func _signed(module: Dictionary) -> Dictionary:
+	var subject: String="module/"+str(module.get("id",""))
+	return Reviews.signed(subject,module,Reviews.place_for(subject,module) if module.has("place") else "")
+
 static func is_reviewed(module: Dictionary) -> bool:
 	var r: Dictionary=module.get("review",{})
 	if str(r.get("state",""))=="reviewed" and str(r.get("reviewer","")).strip_edges()!="" and str(r.get("date","")).strip_edges()!="": return true
-	return not Reviews.signed("module/"+str(module.get("id","")),module).is_empty() # #1488
+	return not _signed(module).is_empty()
 
 ## docs/REVIEW_POLICY.md tier 2, rule 1: three different sources from a university or professional institute, each with a
 ## link, a jurisdiction and the date it was checked. Law and regulator sources do not count, nor a source still to be confirmed.
@@ -98,7 +104,7 @@ static func plain_title(m: Dictionary, lang: String="en") -> String:
 	return RegEx.create_from_string(" \\(([A-Z]{2,3}\\d+)?\\)").sub(plain,"",true)
 
 static func review_label(module: Dictionary, lang: String="en") -> String:
-	var record: Dictionary=Reviews.signed("module/"+str(module.get("id","")),module)
+	var record: Dictionary=_signed(module)
 	if record.is_empty(): record=module.get("review",{})
 	if is_reviewed(module): return "%s: %s, %s" % [Text.pick({"en":"Reviewed by","es":"Revisado por"},lang),record.reviewer,record.date]
 	return Text.pick(label_for(module),lang)
@@ -957,6 +963,8 @@ static func module_issue(m: Dictionary) -> String:
 	if kind=="method_module" and not str(m.get("method_id","")).is_valid_identifier(): return "%s: method_id (for example MA12) missing" % id
 	var review: Dictionary=m.get("review",{})
 	if not str(review.get("state","")) in ["draft","reviewed"]: return "%s: review.state must be draft or reviewed" % id
+	if m.has("place") and not LegalBasis.place_problem(m).is_empty(): return "%s: %s" % [id,LegalBasis.place_problem(m)]
+	if not m.has("place") and m.get("sources",[]) is Array and m.get("sources",[]).any(func(source): return source is Dictionary and str(source.get("type",""))=="law"): return "%s: a lesson that rests on law names its place, or generic" % id
 	if str(review.state)=="reviewed" and not is_reviewed(m): return "%s: a module is labelled reviewed only with a named reviewer and a date" % id
 	if str(review.state)=="draft" and (str(review.get("reviewer","")).strip_edges()!="" or str(review.get("date","")).strip_edges()!=""): return "%s: a draft names no reviewer or date" % id
 	if m.get("outcomes",[]).is_empty(): return "%s: needs learning outcomes" % id

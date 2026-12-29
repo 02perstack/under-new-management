@@ -4,6 +4,7 @@ import json
 import re
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from harness import reviews
 from harness.core import ROOT, read_json
@@ -104,6 +105,30 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual({}, reviews.signed({'reviews': [self.record(), self.record(verdict='rejected')]}, 'role_day/estimator', entry))
         entry['moments'][0]['options'][0]['after']['en'] += ' More.'
         self.assertEqual({}, reviews.signed({'reviews': [self.record()]}, 'role_day/estimator', entry))
+
+    def test_a_lesson_on_law_is_signed_for_one_place_and_each_place_stands_alone(self):
+        self.assertIn('signed for one place', ' '.join(reviews.record_problems(self.record('module/us9-overtime-pay'), self.known)))
+        entry = copy.deepcopy(self.known['hazard/hot-work']) | {'places': {'nsw': {'situation': {'en': 'Made-up text for one place.', 'es': 'Texto inventado para un lugar.'}}}}
+        known = {'hazard/hot-work': entry}
+        signed = lambda place, version: self.record('hazard/hot-work', place=place, place_version=1, digest=reviews.digest(reviews.version(entry, version)))
+        held = lambda *records: list(reviews.signed({'reviews': list(records)}, 'hazard/hot-work', entry))
+        self.assertEqual(['nsw'], held(signed('nsw', 'nsw'), signed('osha_federal', '') | {'verdict': 'rejected'}))
+        self.assertEqual([], held(signed('nsw', '')), 'the general text is not the version of a place')
+        self.assertEqual([], held(signed('nsw', 'nsw') | {'place_version': 0}), 'the law behind the place changed')
+        page = reviews.page('hazard/hot-work', entry, place='nsw')
+        self.assertIn('Made-up text for one place.', page)
+        self.assertIn('<option value="nsw" selected>', page)
+        self.assertNotIn('Made-up text for one place.', reviews.page('hazard/hot-work', entry))
+        meant = [{'id': path, 'en': en, 'es': es, 'correction': 'Better' if path == 'situation' else ''} for path, en, es, _ in reviews.lines('hazard', reviews.version(entry, 'nsw'))]
+        with unittest.mock.patch.object(reviews, 'subjects', lambda root: known):
+            said = reviews.changes({'format': reviews.FORMAT, 'subject': 'hazard/hot-work', 'place': 'nsw', 'lines': meant})
+        self.assertIn('Made-up text for one place.', said, 'a returned page is compared with the version of its place')
+        self.assertNotIn('STALE', said)
+
+    def test_the_places_are_the_ones_of_the_game(self):
+        source = (ROOT/'game/sim/safety_basis.gd').read_text(encoding='utf-8')
+        self.assertEqual(sorted(reviews.PLACES), sorted(re.findall(r'^\t"(\w+)":\{"title"', source, re.M)))
+        for subject, entry in self.known.items(): self.assertIn(entry.get('place', 'generic'), reviews.PLACES, subject)
 
     def test_trace_refuses_a_lesson_that_calls_itself_reviewed(self):
         with tempfile.TemporaryDirectory() as folder:

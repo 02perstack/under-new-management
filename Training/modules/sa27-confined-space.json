@@ -2,6 +2,7 @@
 	"id": "sa27-confined-space",
 	"kind": "method_module",
 	"method_id": "SA27",
+	"place": "generic",
 	"tier": "B",
 	"wave": 1,
 	"title": {
