@@ -32894,5 +32894,41 @@
   ],
   "dependencies": [],
   "next_action": "People who do these jobs must say whether the second sources are real ones; the days stay drafts until then."
+ },
+ {
+  "id": "ACC-6116",
+  "description": "A manager can notice that standards are slipping (#1611)",
+  "acceptance": "A campaign shift may open with one more small lapse from a standard. None does harm by itself or shows in a figure; seven together stop a machine, about thirty shifts after the first. A routine check takes one person ten minutes, once a shift, finds the oldest lapse and is rewarded with openness. The failure, the event log and the page name the shift in which the drift began. No lapse is about safety. Supported games, casual games and role days are spared.",
+  "release": "v1",
+  "owner": "Simulation",
+  "status": "implemented",
+  "sources": [
+   "game/sim/standards_drift.gd",
+   "game/ui/go_and_see.gd",
+   "docs/PLAYER_GUIDE.md"
+  ],
+  "tests": [
+   "tests/standards_drift_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Watch players: does the page of the check give the drift away too early?"
+ },
+ {
+  "id": "ACC-6112",
+  "description": "A manager learns on the floor what the report leaves out (#1597)",
+  "acceptance": "A visit to one of five places takes its minutes from the running shift and shows facts that no page shows: lapses from a standard, work past the instruction, people who have stopped speaking up, and trouble of the next shift. An announced visit finds the place tidied; an unannounced one costs a little trust. The handover can be seen only in the first and last half hour. The evening page lists what was there and stayed unseen.",
+  "release": "v1",
+  "owner": "Simulation",
+  "status": "implemented",
+  "sources": [
+   "game/sim/floor_visits.gd",
+   "game/ui/go_and_see.gd",
+   "docs/PLAYER_GUIDE.md"
+  ],
+  "tests": [
+   "tests/floor_visits_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Watch players: are the minutes of a walk worth it?"
  }
 ]

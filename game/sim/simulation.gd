@@ -8,6 +8,8 @@ const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const ShiftProblems=preload("res://game/sim/shift_problems.gd")
+const StandardsDrift=preload("res://game/sim/standards_drift.gd")
+const FloorVisits=preload("res://game/sim/floor_visits.gd")
 const WaitCauses=preload("res://game/sim/wait_causes.gd")
 const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
 const ScenarioTimeline=preload("res://game/sim/scenario_timeline.gd")
@@ -1986,6 +1988,7 @@ func next_business_shift() -> String:
 	if not authored: promise_behind_open_work(first,carried)
 	if is_sandbox(): allow_time(first)
 	if not authored and not unattended_night: travel_overnight()
+	StandardsDrift.open_shift(self)
 	ShiftProblems.open_shift(self) # a late supplier is late after the night, so it comes before the unloading
 	receive_overnight()
 	release_booked_bid()
@@ -4531,6 +4534,8 @@ static func systems() -> Array[Dictionary]:
 		{name="scenario timeline",valid=func(st): return ScenarioTimeline.valid_state(st,SHIFT_LENGTH)},
 		{name="chapter",valid=func(st): return Chapters.valid_state(st)},
 		{name="shift problem",valid=func(st): return ShiftProblems.valid_state(st),advance=func(sim): ShiftProblems.advance(sim)},
+		{name="standards",valid=func(st): return StandardsDrift.valid_state(st)},
+		{name="floor visits",valid=func(st): return FloorVisits.valid_state(st),advance=func(sim): if sim.s.has(FloorVisits.KEY): FloorVisits.advance(sim)},
 		{name="wait record",valid=func(st): return WaitCauses.valid_state(st),advance=func(sim): WaitCauses.advance(sim)},
 		{name="warehouse",valid=func(st): return Warehouse.valid_state(st,MAX_SITE_SIZE,SHIFT_LENGTH)},
 		{name="shipping",valid=func(st): return Shipping.valid_state(st,SHIFT_LENGTH)},

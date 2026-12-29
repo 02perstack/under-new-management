@@ -1880,6 +1880,7 @@ func show_report() -> void:
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
+	if main.session_ended() and main.model.is_campaign(): report_navigation_link(L.t("What the desk never saw"),show_report,func(): main.operations_desk.go_and_see.open_evening())
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
 		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model),CampaignProgressUI.crisis_line(main.model),CampaignProgressUI.finale_line(main.model)]).strip_edges())

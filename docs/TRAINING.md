@@ -52,6 +52,7 @@ The lessons below are open in the game so that people can try them and comment. 
 - **Hazard lessons.** Short lessons on management decisions, from machine guards and noise to lone work and damaged racking. Each records at least three sources from universities or professional institutes. Open **Learn → Plant hazard lessons**. For a group there are [facilitator guides, a client report and learning platform packages](CLASSROOM.md#hazard-lessons-with-a-group).
 - **Role days.** One day in one job. Open **Learn → Role days** and choose one of [the jobs](ROLE_DAYS.md). Nobody who does these jobs has checked them yet.
 - **Safety management.** Ten activities on the running floor, including an emergency drill, a hazard walk and rebuilding an event from its records. Open **Menu → Safety and quality desk → Safety management**.
+- **Deciding on imperfect information.** Parts of the campaign that no report shows, for a talk about what a manager can know. **Menu → Safety and quality desk → Go and see** sends the player to a place while the clock runs; **Routine check of the standards** looks for small lapses that add up over about thirty shifts. The evening page **What the desk never saw** lists what stayed unseen. Rates, minutes and prices are game assumptions, and no manager has checked them. The Supported difficulty leaves out the lapses.
 
 ![A lesson on the eight wastes: a worked example, then a table where the learner sorts and ranks what they saw](media/method-lesson.png)
 

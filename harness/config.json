@@ -158,6 +158,7 @@
     "floor_pictogram_tests.gd",
     "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
+    "floor_visits_tests.gd",
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
     "frame_cost_tests.gd",
@@ -433,6 +434,7 @@
     "speed_tests.gd",
     "standard_cost_tests.gd",
     "standard_work_tests.gd",
+    "standards_drift_tests.gd",
     "state_invariant_tests.gd",
     "statement_drilldown_tests.gd",
     "statements_tests.gd",
@@ -917,6 +919,10 @@
     },
     "floor_sprite_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "floor_visits_tests.gd": {
+      "pattern": "PASS: floor visits \\d+ checks: ACC-6112",
       "count": 1
     },
     "flow_metrics_tests.gd": {
@@ -1925,6 +1931,10 @@
     },
     "standard_work_tests.gd": {
       "pattern": "PASS: standard work",
+      "count": 1
+    },
+    "standards_drift_tests.gd": {
+      "pattern": "PASS: standards drift \\d+ checks: ACC-6116",
       "count": 1
     },
     "state_invariant_tests.gd": {
