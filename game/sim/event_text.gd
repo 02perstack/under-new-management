@@ -8,6 +8,7 @@ const TEMPLATES=[
 	"The announced service of %s has begun. The machine is back at %s.",
 	"%s failed as the shift opened. No single cause: %d small lapses had added up since shift %d.",
 	"%s checked the standards: everything is done as agreed.",
+	"A customer asked how many of %s you could make in a week.",
 	"%s checked the standards and found a small lapse from shift %d. It is put right, before it cost anything.",
 	"Dismantled %s. Haulage of a broken machine: $%d.",
 	"%s is worn: it works slower now and can break down after about %d more minutes of work. A service costs $%d.",

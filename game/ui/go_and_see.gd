@@ -4,6 +4,7 @@ extends "res://game/ui/desk_page.gd"
 
 const Visits=preload("res://game/sim/floor_visits.gd")
 const Standards=preload("res://game/sim/standards_drift.gd")
+const SlowChange=preload("res://game/sim/slow_change.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const PLACES={"machines":"The machines","store":"The store","dock":"The loading dock","handover":"The shift handover","crew":"The crew"}
 
@@ -97,6 +98,30 @@ func open_standards() -> void:
 		lines.append(L.f("No single one of the %d lapses would have done it.",[int(failure.count)]))
 	ways_back()
 	finish(lines)
+
+const CHANGES={"product":"Customers are moving from one product to another","hurry":"Customers want their orders sooner","suppliers":"Our suppliers are getting slower","nothing":"Nothing is changing, it only looks like it"}
+
+## #1604: the player says what may be changing. The answer is noted and not judged; the coming orders do that.
+func open_change() -> void:
+	begin("WHAT IS CHANGING?","change")
+	var named: Dictionary=SlowChange.book(model()).get("named",{})
+	var lines: Array=[L.t("Something may be changing slowly, or nothing at all. Nobody will tell you. The signs are in the reports you read every day: order names, the shift report, the event log.")]
+	if not named.is_empty(): lines.append(L.f("In shift %d you said: %s.",[int(named.shift),L.t(CHANGES[named.answer])]))
+	for answer in CHANGES: link(L.t(CHANGES[answer]),func(): act(SlowChange.say(model(),answer),open_change))
+	ways_back()
+	finish(lines)
+
+## The trail of the slow change, for the ending of the campaign: every shift, every sign, and what the player said when.
+static func trail(model) -> String:
+	var rows: Array=SlowChange.book(model).get("rows",[])
+	if rows.is_empty() or int(rows.back().shift)<SlowChange.BEGINS: return ""
+	var lines: Array=[L.t("THE SLOW CHANGE"),L.f("Little by little your customers moved to another product. It began in shift %d, and nobody announced it.",[SlowChange.BEGINS])]
+	for row in rows: lines.append("• "+L.f("Shift %d: %d of %d orders were for %s.",[int(row.shift),int(row.count),int(row.of),L.job(row.name)])+(" "+L.t("A customer asked about it.") if row.asked else ""))
+	var named: Dictionary=SlowChange.book(model).get("named",{})
+	if named.is_empty(): lines.append(L.t("You never said what you thought was changing. The first signs were there all the same."))
+	elif named.answer==SlowChange.RIGHT: lines.append(L.f("You named it in shift %d, %d shifts after it began. From then on the wanted product sold for %d%% more.",[int(named.shift),int(named.shift)-SlowChange.BEGINS,SlowChange.BETTER_PERCENT]))
+	else: lines.append(L.f("In shift %d you said: %s. The orders said something else.",[int(named.shift),L.t(CHANGES[named.answer])]))
+	return "\n".join(lines)
 
 ## The evening page: what was there all the same.
 func open_evening() -> void:

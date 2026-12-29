@@ -219,6 +219,7 @@ func open_desk() -> void:
 	if model().is_campaign():
 		link(L.t("Go and see"),func(): go_and_see.open())
 		link(L.t("Routine check of the standards"),func(): go_and_see.open_standards())
+		link(L.t("What is changing?"),func(): go_and_see.open_change())
 	link(L.t("Check a claim on the floor"),func(): check_claim())
 	heading("Machines and power")
 	# G-191: without a technician the page can only say that it is closed. Machines are repaired from their own card.

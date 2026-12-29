@@ -32948,5 +32948,24 @@
   ],
   "dependencies": [],
   "next_action": "Watch players: do they set the filter by sender or by the mark?"
+ },
+ {
+  "id": "ACC-6114",
+  "description": "A manager can catch a faint sign that the business is changing (#1604)",
+  "acceptance": "From the fourth campaign shift on, customers move little by little from one standard product to another. Only ordinary reports show it: order names, one line of the shift report and now and then a question in the event log. The player may name the change; the answer is not judged, and a right one pays from the next shift on. The ending lists every shift, every sign and what the player said when. Nobody loses anything by missing it.",
+  "release": "v1",
+  "owner": "Simulation",
+  "status": "implemented",
+  "sources": [
+   "game/sim/slow_change.gd",
+   "game/ui/go_and_see.gd",
+   "game/ui/campaign_progress_ui.gd",
+   "docs/PLAYER_GUIDE.md"
+  ],
+  "tests": [
+   "tests/slow_change_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Watch players: at which shift do they name the change?"
  }
 ]

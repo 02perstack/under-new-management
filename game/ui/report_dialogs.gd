@@ -1830,6 +1830,8 @@ func show_report() -> void:
 				lines.append("Receiving · %d checked in · %d at dock · %d waiting outside" % [
 					receiving.receipts.size(),int(not receiving.dock.is_empty()),queued.size()])
 				report_link("Inspect receiving activity",show_receiving)
+		var sold: Array=Model.SlowChange.report_counts(main.model) # #1604: the ordinary line that carries the weak sign, without a word about it
+		if not sold.is_empty(): lines.append(L.f("Orders this shift: %s",[", ".join(sold.map(func(row): return "%d × %s" % [row[1],L.job(row[0])]))]))
 		var history: Array=main.model.s.business.get("history",[])
 		if not history.is_empty():
 			var last: Dictionary=history[0]
