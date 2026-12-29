@@ -18,6 +18,10 @@ const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const GhostPlanCompare=preload("res://game/ui/ghost_plan_compare.gd")
 
 var main
+var expect_break: CheckBox
+var teaches: LineEdit
+var earlier_pick: OptionButton
+var earlier: Array[Dictionary]=[] ## #1831: the trials of this visit, newest last, that a later one can build on
 
 
 func _init(host) -> void:
@@ -52,6 +56,17 @@ func make_experiment_panel() -> void:
 	main.experiment_hypothesis.placeholder_text="Prediction: what will the change improve?"
 	main.experiment_hypothesis.max_length=160
 	content.add_child(main.experiment_hypothesis)
+	expect_break=CheckBox.new()
+	expect_break.text="I expect this trial to break (a planned failure)"
+	content.add_child(expect_break)
+	teaches=LineEdit.new()
+	teaches.placeholder_text="What should the break teach?"
+	teaches.max_length=160
+	teaches.hide()
+	content.add_child(teaches)
+	expect_break.toggled.connect(func(on: bool): teaches.visible=on)
+	earlier_pick=OptionButton.new()
+	content.add_child(earlier_pick)
 	main.experiment_minutes=SpinBox.new()
 	main.experiment_minutes.min_value=1
 	main.experiment_minutes.max_value=220
@@ -197,6 +212,7 @@ func open_trial_setups(write: bool) -> void:
 			return
 		file.set_value(title,"hypothesis",main.experiment_hypothesis.text)
 		file.set_value(title,"follow_up",main.experiment_followup.text)
+		file.set_value(title,"teaches",teaches.text if expect_break.button_pressed else "")
 		file.set_value(title,"minutes",int(main.experiment_minutes.value))
 		for key in main.experiment_limits:
 			file.set_value(title,key,int(main.experiment_limits[key].value))
@@ -216,6 +232,8 @@ func open_trial_setups(write: bool) -> void:
 		main.experiment_name.text=title
 		main.experiment_hypothesis.text=str(file.get_value(title,"hypothesis",""))
 		main.experiment_followup.text=str(file.get_value(title,"follow_up",""))
+		teaches.text=str(file.get_value(title,"teaches",""))
+		expect_break.button_pressed=not teaches.text.is_empty()
 		main.experiment_minutes.value=float(file.get_value(title,"minutes",60))
 		for key in main.experiment_limits:
 			main.experiment_limits[key].value=float(file.get_value(title,key,0))
@@ -235,7 +253,11 @@ func open_experiment() -> void:
 	main.experiment_minutes.max_value=mini(remaining,Model.SHIFT_LENGTH)
 	main.report_panel.hide()
 	# #231: these fields have no caption a screen reader ties to them, so each gets a name in the shown language.
-	for field in [main.experiment_name,main.experiment_hypothesis,main.experiment_followup]: field.accessibility_name=L.t(field.placeholder_text)
+	earlier_pick.clear()
+	earlier_pick.add_item(L.t("Builds on no earlier trial"))
+	for trial in earlier: earlier_pick.add_item(L.f("Builds on: %s, minute %d",[trial.title,trial.start]))
+	earlier_pick.visible=not earlier.is_empty()
+	for field in [main.experiment_name,main.experiment_hypothesis,main.experiment_followup,teaches]: field.accessibility_name=L.t(field.placeholder_text)
 	main.experiment_minutes.accessibility_name=L.t("Minutes per run")
 	main.experiment_minutes.suffix="min"
 	for key in main.experiment_limits:
@@ -323,15 +345,25 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 		return
 	var follow_up=main.experiment_followup.text.strip_edges()
 	var hypothesis=main.experiment_hypothesis.text
+	var planned: Dictionary={}
+	if not replay.has("cases"):
+		if expect_break.button_pressed:
+			var refusal: String=Experiment.planned_refusal(source_plan,teaches.text)
+			if not refusal.is_empty():
+				main.refuse(refusal)
+				return
+			planned.teaches=teaches.text
+		if earlier_pick.selected>0: planned.builds_on=earlier[earlier_pick.selected-1]
 	if replay.has("cases"):
 		cases=replay.cases
 		minutes=replay.trial.minutes
 		title=str(replay.trial.get("title",title))
 		hypothesis=str(replay.trial.get("hypothesis",""))
 		follow_up=str(replay.trial.get("follow_up",""))
+		planned=replay.trial
 	var plan=source_plan.copy_model()
 	var baseline=source_baseline.copy_model()
-	var result=Experiment.begin_run(plan,baseline,title,hypothesis,minutes,cases)
+	var result=Experiment.begin_run(plan,baseline,title,hypothesis,minutes,cases,planned)
 	main.experiment_running=true
 	var dialog=AcceptDialog.new()
 	dialog.title="Running paired trials"
@@ -365,6 +397,8 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 	main.experiment_plan=plan
 	main.experiment_baseline=baseline
 	main.experiment_result=Experiment.finish_run(result)
+	earlier.append({"title":title.left(60),"start":int(result.start)})
+	if earlier.size()>20: earlier.pop_front()
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("GHOST TRIAL REPORT")
 	main.experiment_result["follow_up"]=follow_up
@@ -392,6 +426,7 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 	if not main.experiment_result.preference_changes.is_empty():
 		lines.append("Preference changes · compare on-time deliveries first, then closing cash")
 		lines.append_array(main.experiment_result.preference_changes)
+	lines.append_array(Experiment.verdict(main.experiment_result,L.f,L.t,L.signed_money))
 	var report=ExperimentReport.capture(plan,baseline,main.experiment_result)
 	if ExperimentReport.archive(report).is_empty():
 		lines.append("Could not archive the report. Use Export readable comparison to retry.")

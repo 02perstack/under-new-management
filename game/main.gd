@@ -1981,6 +1981,7 @@ func reset_shift(friday: bool) -> void:
 	people_panel.hide()
 	experiment_panel.hide()
 	experiment_result={}
+	experiment_ui.earlier.clear()
 	model=Model.new()
 	ghost=null
 	ghost_taken_at=0
@@ -2416,6 +2417,7 @@ func restore_save_data(data: Dictionary) -> void:
 	floor_camera.fit_site_camera()
 	experiment_panel.hide()
 	experiment_result={}
+	experiment_ui.earlier.clear()
 	report_panel.hide()
 	business_panel.hide()
 	inventory_panel.hide()

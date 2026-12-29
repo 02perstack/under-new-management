@@ -1,5 +1,6 @@
 extends RefCounted
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
 
 # Every pair sees the same extra delay on each outstanding purchase order.
 const SUPPLIER_DELAYS = [0, 8, 16, 24, 32]
@@ -18,22 +19,22 @@ static func origins() -> Dictionary:
 static func is_stale(record: Dictionary) -> bool:
 	return str(record.get("engine_version",""))!=ENGINE_VERSION
 
+const STRESS_NAMES={"supplier_delay":"Supplier delay","staffing_minutes":"Staffing delay","outage_minutes":"Assembly delay","rush_orders":"Rush orders"}
 const STRESS_LIMITS = {"supplier_delay":220,"staffing_minutes":220,"outage_minutes":220,"rush_orders":12}
 
-static func run(current, baseline, title: String, hypothesis: String, minutes: int, staffing: bool=false, demand: bool=false, equipment: bool=false, supplier: bool=true) -> Dictionary:
+static func run(current, baseline, title: String, hypothesis: String, minutes: int, staffing: bool=false, demand: bool=false, equipment: bool=false, supplier: bool=true, planned: Dictionary={}) -> Dictionary:
 	var cases: Array[Dictionary]=[]
 	for index in SUPPLIER_DELAYS.size():
 		var delay: int=SUPPLIER_DELAYS[index]
 		cases.append({"supplier_delay":delay if supplier else 0,"staffing_minutes":delay if staffing else 0,"rush_orders":index if demand else 0,"outage_minutes":delay if equipment else 0})
-	return run_cases(current,baseline,title,hypothesis,minutes,cases)
+	return run_cases(current,baseline,title,hypothesis,minutes,cases,planned)
 
-static func run_configured(current, baseline, title: String, hypothesis: String, minutes: int, limits: Dictionary) -> Dictionary:
-	return run_cases(current,baseline,title,hypothesis,minutes,configured_cases(limits))
+static func run_configured(current, baseline, title: String, hypothesis: String, minutes: int, limits: Dictionary, planned: Dictionary={}) -> Dictionary:
+	return run_cases(current,baseline,title,hypothesis,minutes,configured_cases(limits),planned)
 
 static func configured_cases(limits: Dictionary) -> Array[Dictionary]:
 	var control={"case_name":"Control","supplier_delay":0,"staffing_minutes":0,"outage_minutes":0,"rush_orders":0}
 	var cases: Array[Dictionary]=[control]
-	var names={"supplier_delay":"Supplier delay","staffing_minutes":"Staffing delay","outage_minutes":"Assembly delay","rush_orders":"Rush orders"}
 	var combined: Dictionary=control.duplicate()
 	combined.case_name="Combined"
 	for key in STRESS_LIMITS:
@@ -41,14 +42,14 @@ static func configured_cases(limits: Dictionary) -> Array[Dictionary]:
 		if severity==0: continue
 		var one_factor: Dictionary=control.duplicate()
 		one_factor[key]=severity
-		one_factor.case_name=names[key]
+		one_factor.case_name=STRESS_NAMES[key]
 		cases.append(one_factor)
 		combined[key]=severity
 	if cases.size()>2: cases.append(combined)
 	return cases
 
-static func run_cases(current, baseline, title: String, hypothesis: String, minutes: int, cases: Array[Dictionary]) -> Dictionary:
-	var result=begin_run(current,baseline,title,hypothesis,minutes,cases)
+static func run_cases(current, baseline, title: String, hypothesis: String, minutes: int, cases: Array[Dictionary], planned: Dictionary={}) -> Dictionary:
+	var result=begin_run(current,baseline,title,hypothesis,minutes,cases,planned)
 	for case in cases:
 		var pair=prepare_pair(current,baseline,case)
 		for step in range(minutes):
@@ -57,15 +58,36 @@ static func run_cases(current, baseline, title: String, hypothesis: String, minu
 		append_trial(result,case,pair)
 	return finish_run(result)
 
-static func begin_run(current, baseline, title: String, hypothesis: String, minutes: int, cases: Array[Dictionary]) -> Dictionary:
-	return {"title":title,"hypothesis":hypothesis,"start":current.s.minute,"minutes":minutes,
+## `planned` (#1829): {"teaches": the question that an expected break should answer, "builds_on": an earlier trial}, each left out when
+## there is none, so a record without them is an ordinary trial.
+static func begin_run(current, baseline, title: String, hypothesis: String, minutes: int, cases: Array[Dictionary], planned: Dictionary={}) -> Dictionary:
+	return statement(planned).merged({"title":title,"hypothesis":hypothesis,"start":current.s.minute,"minutes":minutes,
 		"engine_version":ENGINE_VERSION,"origins":origins(),
 		"staffing_stress":cases.any(func(case): return case.staffing_minutes>0),
 		"demand_stress":cases.any(func(case): return case.rush_orders>0),
 		"equipment_stress":cases.any(func(case): return case.outage_minutes>0),
 		"supplier_stress":cases.any(func(case): return case.supplier_delay>0),
 		"changes":compare_inputs(current,baseline),"trials":[],"baseline_start":baseline.s.minute,
-		"starting_plan":metrics(current),"starting_baseline":metrics(baseline)}
+		"starting_plan":metrics(current),"starting_baseline":metrics(baseline)})
+
+## What a record says about a planned failure and the trial it builds on; anything that does not have that shape is dropped,
+## because a record can come from a file.
+static func statement(record: Dictionary) -> Dictionary:
+	var said: Dictionary={}
+	var teaches=record.get("teaches")
+	if teaches is String and not teaches.strip_edges().is_empty(): said.teaches=teaches.strip_edges().left(160)
+	var earlier=record.get("builds_on")
+	if earlier is Dictionary and earlier.get("title") is String and not earlier.title.is_empty() and (earlier.get("start") is int or earlier.get("start") is float):
+		said.builds_on={"title":earlier.title.left(60),"start":int(earlier.start)}
+	return said
+
+## Why a trial that is expected to break may not start, "" when it may. It runs on copies, so orders and money are safe; a danger
+## or a worn-out crew on the real floor comes first.
+static func planned_refusal(model, teaches: String) -> String:
+	if teaches.strip_edges().is_empty(): return "Write what the break should teach."
+	if Safety.reports(model.s).any(func(report): return not report.has("restart")): return "A safety report is still open. Close it before you plan a break."
+	if model.s.workers.any(func(worker): return int(worker.get("wellbeing",{}).get("fatigue",0))>=700): return "Somebody in the crew is worn out. Let them rest before you plan a break."
+	return ""
 
 static func prepare_pair(current, baseline, case: Dictionary) -> Dictionary:
 	var planned=current.copy_model()
@@ -102,7 +124,48 @@ static func finish_run(result: Dictionary) -> Dictionary:
 	if not comparable.is_empty(): result.minutes=comparable.map(func(trial): return trial.plan_minutes).max()
 	result.sensitivity=summarize(comparable)
 	result.preference_changes=preference_changes(comparable)
+	result.merge(limits_found(comparable),true)
 	return result
+
+## #1831: `breaks` lists the stresses under which the plan delivered fewer orders on time than it does without stress, `held` those it stood.
+## Empty when the first case is not free of stress, because then there is nothing to compare with.
+static func limits_found(trials: Array) -> Dictionary:
+	var found: Dictionary={"breaks":[],"held":[]}
+	if trials.is_empty() or not stress_of(trials[0]).is_empty(): return found
+	var control: Dictionary=trials[0].plan
+	for trial in trials.slice(1):
+		if stress_of(trial).is_empty(): continue
+		var row: Dictionary={"stress":stress_of(trial),"fewer":int(control.on_time)-int(trial.plan.on_time),"cash":roundi(float(trial.plan.cash)-float(control.cash))}
+		found["breaks" if row.fewer>0 else "held"].append(row)
+	return found
+
+static func stress_of(trial: Dictionary) -> Dictionary:
+	var stress: Dictionary={}
+	for key in STRESS_LIMITS: if int(trial.get(key,0))>0: stress[key]=int(trial[key])
+	return stress
+
+## #1834: a planned failure is judged by its question and its cost, an unplanned one by its cause; never by one another's measure.
+## `f` fills a sentence, `t` translates a word and `money` writes an amount, so the screen and the exported report tell the same.
+static func verdict(record: Dictionary, f: Callable, t: Callable, money: Callable) -> Array[String]:
+	var lines: Array[String]=[]
+	if record.has("builds_on"): lines.append(f.call("Builds on the trial “%s” from minute %d.",[record.builds_on.title,int(record.builds_on.start)]))
+	var named=func(row): return " + ".join(row.stress.keys().map(func(key): return "%s %d%s" % [t.call(STRESS_NAMES[key]),int(row.stress[key]),"" if key=="rush_orders" else " min"]))
+	var broken: Array=record.get("breaks",[])
+	if not record.has("teaches"):
+		for row in broken: lines.append(f.call("Unplanned break. Cause: %s. Orders on time: %d fewer than without it.",[named.call(row),int(row.fewer)]))
+		return lines
+	lines.append(f.call("Question of this planned failure: %s",[record.teaches]))
+	if broken.is_empty():
+		var held: Array=record.get("held",[])
+		lines.append(f.call("The plan did not break, so the question is still open. It stood: %s.",["; ".join(held.map(named))]) if not held.is_empty() else t.call("No stress was tried, so the question is still open."))
+		return lines
+	lines.append(t.call("Good work: the question is answered, and this is the limit."))
+	for row in broken: lines.append(f.call("The plan breaks at: %s. Orders on time: %d fewer than without it.",[named.call(row),int(row.fewer)]))
+	lines.append(t.call("Cost of finding out: no order and no money, because the trial ran on a copy of the floor."))
+	var dearest: int=int(broken.map(func(row): return int(row.cash)).min())
+	if dearest<0: lines.append(f.call("The same break on the real floor would have changed closing cash by %s.",[money.call(dearest)]))
+	lines.append(f.call("Ruled out from now on: a promise that needs this plan to stand %s or more.",["; ".join(broken.map(named))]))
+	return lines
 
 static func preference_changes(trials: Array) -> Array[String]:
 	if trials.size()<2: return []

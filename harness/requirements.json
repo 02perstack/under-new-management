@@ -32856,5 +32856,23 @@
   ],
   "dependencies": [],
   "next_action": "A person who does each job must check its bold route, and a second person should mark the options; the days stay drafts until then."
- }
+ },
+{
+ "id": "ACC-6021",
+ "description": "A trial that is expected to break is judged by its question and its cost, and an unplanned break by its cause (#1582)",
+ "acceptance": "Beside the prediction the trial form asks for the question that an expected break should answer; it does not start without one, with a safety report open or with somebody worn out. The finished record names the stress at which the plan broke, the stresses it stood and the promises that are ruled out, and it can point to an earlier trial; both survive export and import, and records without them are accepted. The same break is reported as good work with a plan and by its cause without one, on the screen and in the exported report.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/experiment.gd",
+  "game/sim/experiment_report.gd",
+  "game/ui/experiment_ui.gd"
+ ],
+ "tests": [
+  "tests/planned_failure_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+}
 ]

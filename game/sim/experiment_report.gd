@@ -6,7 +6,7 @@ const Observations=preload("res://game/sim/period_observations.gd")
 
 static func capture(plan, baseline, experiment: Dictionary) -> Dictionary:
 	var study=experiment.duplicate(true)
-	return {
+	return Experiment.statement(study).merged({
 		"title":study.get("title","Under New Management: A Matter of Process Ghost comparison"),
 		"minute":study.get("start",plan.s.minute),
 		"hypothesis":study.get("hypothesis",""),
@@ -29,8 +29,10 @@ static func capture(plan, baseline, experiment: Dictionary) -> Dictionary:
 		"scaled_tile_cm":plan.s.get("site",{}).get("tile_cm",0),
 		"authored_routes":authored_routes(plan),
 		"evidence":Experiment.input_ledger(plan,baseline,int(study.get("minutes",0))),
-		"authored_events":authored_replay(plan,baseline)
-	}
+		"authored_events":authored_replay(plan,baseline),
+		"breaks":study.get("breaks",[]),
+		"held":study.get("held",[])
+	})
 
 static func authored_routes(plan) -> Array[Dictionary]:
 	var routes: Array[Dictionary]=[]
@@ -88,6 +90,11 @@ static func html(report: Dictionary) -> String:
 			parts.append("<p>Preference changes across tested cases, ranking on-time deliveries first and closing cash second.</p><ul>")
 			for line in changes: parts.append("<li>"+escape(line)+"</li>")
 			parts.append("</ul>")
+		parts.append("</section>")
+	var told: Array=Experiment.verdict(report,func(sentence,values): return sentence % values,func(word): return word,func(amount): return "$%+d" % amount)
+	if not told.is_empty():
+		parts.append("<section><h2>"+("Planned failure" if report.has("teaches") else "What broke" if not report.get("breaks",[]).is_empty() else "Earlier trial")+"</h2>")
+		for line in told: parts.append("<p>"+escape(line)+"</p>")
 		parts.append("</section>")
 	parts.append(order_evidence(report))
 	var workplace: Dictionary=report.get("workplace_inputs",{})
