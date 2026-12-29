@@ -32916,5 +32916,24 @@
  ],
  "dependencies": [],
  "next_action": "Somebody who leads groups must try the rehearsal and correct the moments and the advice."
+},
+{
+ "id": "ACC-6162",
+ "description": "A trainer can adapt a running session to the time that is left without losing its core (#1759)",
+ "acceptance": "Each of the five steps is marked as core or as one that may be shortened, with what must always be left of it; the main point and the safety part of a session are listed first and never cut. Time plan in the session bar takes the minutes that are really left, ticks cuts outside the core first when time is short and additions when time is left, all in minutes, and the clock and the remaining steps follow. When the cuts are not enough every step gives up the same share, so the discussion still happens. The result file says by how many minutes the time was changed. docs/INTRO_SESSION.md marks the core of the 75-minute session with cuts and additions.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/sim/workshop_session.gd",
+  "game/ui/workshop_session_ui.gd",
+  "docs/INTRO_SESSION.md"
+ ],
+ "tests": [
+  "tests/session_time_plan_tests.gd",
+  "tests/workshop_session_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer must say whether the cuts and their minutes are right in a real session."
 }
 ]
