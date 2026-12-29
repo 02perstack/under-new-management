@@ -1834,7 +1834,7 @@ func open_problem_report() -> void:
 	var preview=TextEdit.new()
 	preview.name="Preview"
 	preview.text=Exchange.report_preview(text)
-	preview.editable=false
+	Exchange.read_only(preview)
 	preview.custom_minimum_size=Vector2(640,340)
 	body.add_child(preview)
 	dialog.confirmed.connect(func():

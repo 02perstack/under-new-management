@@ -1,0 +1,25 @@
+note,code,group,before_version,before_score,before_date,minutes_played,after_version,after_score,after_date,follow_up_case,follow_up_score,follow_up_date,cost_estimate_before,cost_estimate_after,left_early,reason_left
+INVENTED,P01,play,A,2,2027-03-01,213,B,5,2027-03-22,The wrong bottleneck,35,2027-05-03,,,no,
+INVENTED,P02,wait,B,5,2027-03-01,,A,7,2027-03-22,The wrong bottleneck,57,2027-05-03,,,no,
+INVENTED,P03,play,B,4,2027-03-01,29,,,,,,,,,yes,INVENTED: no time
+INVENTED,P04,play,A,5,2027-03-01,84,B,8,2027-03-22,The wrong bottleneck,68,2027-05-03,,,no,
+INVENTED,P05,play,A,5,2027-03-01,130,B,8,2027-03-22,The wrong bottleneck,73,2027-05-03,,,no,
+INVENTED,P06,wait,A,4,2027-03-01,,B,4,2027-03-22,,,,,,no,
+INVENTED,P07,wait,A,3,2027-03-01,,B,3,2027-03-22,The wrong bottleneck,37,2027-05-03,,,no,
+INVENTED,P08,wait,A,3,2027-03-01,,B,3,2027-03-22,The wrong bottleneck,74,2027-05-03,,,no,
+INVENTED,P09,wait,A,4,2027-03-01,,B,6,2027-03-22,The wrong bottleneck,46,2027-05-03,,,no,
+INVENTED,P10,play,B,5,2027-03-01,157,A,8,2027-03-22,The wrong bottleneck,52,2027-05-03,,,no,
+INVENTED,P11,wait,A,1,2027-03-01,,,,,,,,,,yes,INVENTED: found it boring
+INVENTED,P12,wait,B,3,2027-03-01,,A,5,2027-03-22,The wrong bottleneck,60,2027-05-03,,,no,
+INVENTED,P13,play,A,3,2027-03-01,162,B,5,2027-03-22,The wrong bottleneck,63,2027-05-03,,,no,
+INVENTED,P14,play,A,1,2027-03-01,127,B,2,2027-03-22,,,,,,no,
+INVENTED,P15,wait,A,4,2027-03-01,,B,6,2027-03-22,The wrong bottleneck,52,2027-05-03,,,no,
+INVENTED,P16,wait,B,3,2027-03-01,,A,5,2027-03-22,The wrong bottleneck,62,2027-05-03,,,no,
+INVENTED,P17,wait,A,2,2027-03-01,,B,5,2027-03-22,The wrong bottleneck,39,2027-05-03,,,no,
+INVENTED,P18,play,A,2,2027-03-01,193,B,4,2027-03-22,The wrong bottleneck,46,2027-05-03,,,no,
+INVENTED,P19,play,B,4,2027-03-01,45,,,,,,,,,yes,INVENTED: changed shift
+INVENTED,P20,play,B,5,2027-03-01,226,A,6,2027-03-22,The wrong bottleneck,69,2027-05-03,,,no,
+INVENTED,P21,wait,A,5,2027-03-01,,B,7,2027-03-22,The wrong bottleneck,38,2027-05-03,,,no,
+INVENTED,P22,play,B,1,2027-03-01,95,A,2,2027-03-22,The wrong bottleneck,51,2027-05-03,,,no,
+INVENTED,P23,play,A,1,2027-03-01,119,B,2,2027-03-22,The wrong bottleneck,37,2027-05-03,,,no,
+INVENTED,P24,wait,B,4,2027-03-01,,A,4,2027-03-22,The wrong bottleneck,80,2027-05-03,,,no,

@@ -19,7 +19,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Saves, autosave and backup | `user://save_*`, `user://autosave`, first-shift saves |
 | Settings (language, text size, floor text, reduced motion, key bindings), your best result in each role day, and the choices and date of your last try of a day whose result arrives later | `user://shell_settings.cfg`, `user://view_settings.cfg` |
 | Progress, stars, challenge rankings | `user://campaign_progress.cfg`, `casual_progress.cfg`, `scenario_stars.cfg`, `seeded-challenge-rankings-v1.json` |
-| Learner record: a random id, the display name you type, attempts, scores and reflections, each lesson you finish with its date and result (a role day also says whether it was practice or assessed), and each answer you give in a hazard lesson | `user://learner_record.json` |
+| Learner record: a random id, the display name you type, your answers about your first language and your years in the job if you choose to give them, attempts, scores and reflections, each lesson you finish with its date and result (a role day also says whether it was practice or assessed), and each answer you give in a hazard lesson | `user://learner_record.json` |
 | Practice journal: the notes you write beside a lesson or case, your own explanation, how sure you were and what you expected after a role day or dilemma, the day you last practised each lesson scenario, and which parts your first try was right on that day and the practice day before it. No save, report, export, problem report or learning platform result contains it | `user://practice_journal.json` |
 | Instructor cohort: learner records you drop in | `user://cohort/` |
 | Team results you import to compare a class | `user://class_results` |
@@ -41,9 +41,31 @@ The learner record is a private local file. It keeps a random id and the name yo
 - **Exports and downloads:** reports, CSV, HTML, portable saves and learner records are written to files you choose. A portable save holds the factory, orders, money, crew and any names you typed. Share them with care.
 - **Problem report:** saved to a file and never sent (the game says "Nothing was sent"). It holds the build version, whether the save loads, the full save and the last 200 log lines with your home folder name removed. Read it before you send it to anyone.
 - **SCORM package:** when a case runs inside a learning platform, the page sends the platform three things: score, pass or fail, and completion (`cmi.core.score.*`, `cmi.core.lesson_status`; `harness/scorm_bridge.js`). The platform decides what else it records about the learner. The game sends no name.
+- **Study file:** only when you press **Take part in a study (optional)** on your learner record, and only after you have read everything in it. You choose where the file goes, and nothing is sent. [What it holds](#the-study-file) is listed below. You can use the whole game without it.
 - **Class market:** only if an instructor starts the host. Students open a page in a browser on the instructor's network. Team decisions go to the host over plain HTTP, so anyone on that network could read the join codes. No student names are collected or stored. The session folder holds the join codes, so treat it like a password list. See [CLASSROOM.md](CLASSROOM.md).
 - **Playing together:** only after you press Start on its page. The other players open a page in a browser on your network and see the factory, the names of its made-up crew and which player did what, by number. No names of players are asked for or stored. Plain HTTP, so anyone on that network could read the codes. See [PLAY_TOGETHER.md](PLAY_TOGETHER.md).
 - **Class save host:** only if a training provider starts it. A learner uploads a portable save with a learner code; it is kept in the host's folder until the provider deletes it. Codes only, no names. Plain HTTP unless the provider puts HTTPS in front. See [SELF_HOSTING.md](SELF_HOSTING.md).
+
+## The study file
+
+A study may ask volunteers for this file. It holds the shortest list that answers the questions of a study, and each measure is a count that the game works out from your learner record when you open the page.
+
+| In the file | The question it answers |
+|---|---|
+| Version of the game | Which version do the answers belong to? |
+| Days on which you finished something | Do people come back? |
+| Whole weeks between the first and the last of those days | For how long do they keep playing? |
+| Shifts and cases finished | What do people use? |
+| Lessons finished | What do people use? |
+| Hazard lessons answered | What do people use? |
+
+Left out, because each could point to a person: your name, the random id, dates, your answers about yourself, scores, and everything you typed.
+
+The person who runs the study keeps the files outside this repository and deletes them within 12 months of receiving them, or sooner if the study ends. The file carries no code, so a file that was handed over without one cannot be found again to delete it: ask for a participant code if you may want to withdraw ([trial consent note](trial/consent.md)).
+
+## Results by group
+
+A trainer who has learners' exported records can see mean scores by first language or by years in the job, if the learners answered those questions. The game never shows a group of fewer than 10 learners, and it hides a second group when the first could be worked out from the total. The trainer still holds the records themselves and can read the answers in them.
 
 ## Gaps
 

@@ -63,6 +63,8 @@ More material:
 
 - [Industry workshops](../Training/Industry-Workshops.md): food packaging, plastics moulding and high-assurance assembly.
 - [Transfer session](../Training/Transfer-Session.md): checks whether learners can use the same reasoning on a new case.
+- [Trial kit](trial/README.md): a plan, a practical test and the sheets for a small fair trial. [Published trial reports](trial/reports/README.md): none yet.
+- [The game beside other ways to learn](COMPARISON.md), with the case for using something else.
 
 For facilitator tools such as scoring and teaching notes, turn on **Settings → Trainer controls**. Turn it off on learners' machines while they play.
 

@@ -10,6 +10,7 @@ const MARKS_FILE="res://game/data/pass_marks.json"
 const GhostVariants=preload("res://game/sim/ghost_variants.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
 
 ## One attempt per learner, case and rubric version, chosen by `policy` among that learner's assessed attempts.
 static func cohort(records: Array, policy: String="latest") -> Dictionary:
@@ -67,6 +68,86 @@ static func by_period(view: Dictionary) -> Dictionary:
 	var out:={}
 	for k in acc: out[k]={"n":acc[k].n,"mean":acc[k].sum/acc[k].n}
 	return out
+
+## #1790: who came back for a follow-up, beside the scores. Everybody with an attempt was invited; a learner whose record never
+## arrived is unknown here. A missing follow-up is counted as missing and never as zero. `after` and `before` are means over the
+## learners with an assessed follow-up; `before_missing` is the first mean of those without one, because the people who stay away may differ.
+static func follow_up(records: Array) -> Dictionary:
+	var learners:={}
+	for r in records:
+		if not r is Dictionary or not r.get("attempts") is Array: continue
+		for a in r.attempts: if LearnerRecord.is_run(a): learners.get_or_add(str(r.get("learner_id","")),{})[str(a.get("attempt_id",""))]=a
+	var out:={"invited":learners.size(),"returned":0,"stopped":0,"missing":0,"assessed":0,"before":null,"after":null,"before_missing":null}
+	var sums:={"before":[],"after":[],"before_missing":[]}
+	for tries in learners.values():
+		var later: Array=tries.values().filter(func(a): return a.get("follow_up")!=null)
+		var done: Array=later.filter(func(a): return a.get("status")=="completed")
+		out["missing" if later.is_empty() else "stopped" if done.is_empty() else "returned"]+=1
+		var before=_newest_score(tries.values().filter(func(a): return a.get("follow_up")==null))
+		var after=_newest_score(done)
+		if after==null:
+			if before!=null: sums.before_missing.append(before)
+			continue
+		out.assessed+=1
+		sums.after.append(after)
+		if before!=null: sums.before.append(before)
+	for key in sums: if not sums[key].is_empty(): out[key]=mean(sums[key])
+	return out
+
+static func _newest_score(attempts: Array):
+	var scored: Array=attempts.filter(func(a): return a.get("process_score")!=null)
+	scored.sort_custom(func(x,y): return str(x.get("finished",""))<str(y.get("finished","")))
+	return null if scored.is_empty() else float(scored[-1].process_score)
+
+static func mean(values: Array) -> float:
+	return values.reduce(func(sum,value): return sum+value,0.0)/values.size()
+
+## #1785: a group of fewer people is never shown. 39 of the 50 US states and Washington DC used 10 for school results in 2010
+## (NCES 2011-603, SLDS Technical Brief 3, https://nces.ed.gov/pubs2011/2011603.pdf), which also describes hiding a second group.
+const MIN_GROUP=10
+## Two-sided 95% values of Student's t: [degrees of freedom, value]. The row at or below the real number is used, so a range is never too narrow.
+const T95=[[9,2.262],[10,2.228],[12,2.179],[15,2.131],[20,2.086],[30,2.042],[60,2.000],[120,1.980]]
+
+## #1540: assessed scores by a group the learners named themselves; `question` is a key of a record's `about`. Each learner counts
+## once, with the mean of their assessed cases. Learners in a small group, or without an answer, are together `rest`, without a name or
+## a mean. When `rest` itself is small it could be worked out from the total, so the smallest shown group joins it.
+static func groups(records: Array, question: String, policy: String="latest") -> Dictionary:
+	var scores:={}
+	for row in cohort(records,policy).get("rows",[]): if row.score!=null: scores.get_or_add(row.learner_id,[]).append(row.score)
+	var said:={}
+	for r in records: if r is Dictionary and r.get("about") is Dictionary: said[str(r.get("learner_id",""))]=str(r.about.get(question,"")).strip_edges()
+	var named:={}
+	var rest: Array=[]
+	for id in scores:
+		var answer: String=said.get(id,"")
+		if answer.is_empty(): rest.append(mean(scores[id]))
+		else: named.get_or_add(answer.to_lower(),{"name":answer,"values":[]}).values.append(mean(scores[id]))
+	var shown: Array=[]
+	for group in named.values():
+		if group.values.size()<MIN_GROUP: rest.append_array(group.values)
+		else: shown.append(group)
+	shown.sort_custom(func(x,y): return x.name<y.name if x.values.size()==y.values.size() else x.values.size()>y.values.size())
+	while not rest.is_empty() and rest.size()<MIN_GROUP and not shown.is_empty(): rest.append_array(shown.pop_back().values)
+	return {"learners":scores.size(),"rest":rest.size(),"shown":shown.map(func(group): return summary(group.name,group.values)),
+		"differences":shown.slice(1).map(func(group): return difference(shown[0].name,shown[0].values,group.name,group.values))}
+
+static func summary(name: String, values: Array) -> Dictionary:
+	var middle: float=mean(values)
+	var margin: float=t95(values.size()-1)*sqrt(spread(values)/values.size())
+	return {"name":name,"n":values.size(),"mean":middle,"low":maxf(0.0,middle-margin),"high":minf(100.0,middle+margin)}
+
+## #1789: Welch's comparison of two means, with the smaller group's degrees of freedom. `clear` is true when the range leaves out zero.
+static func difference(a_name: String, a: Array, b_name: String, b: Array) -> Dictionary:
+	var gap: float=mean(a)-mean(b)
+	var margin: float=t95(mini(a.size(),b.size())-1)*sqrt(spread(a)/a.size()+spread(b)/b.size())
+	return {"a":a_name,"b":b_name,"gap":gap,"low":gap-margin,"high":gap+margin,"clear":absf(gap)>margin+0.000001}
+
+static func spread(values: Array) -> float:
+	var middle: float=mean(values)
+	return values.reduce(func(sum,value): return sum+pow(value-middle,2.0),0.0)/(values.size()-1)
+
+static func t95(freedom: int) -> float:
+	return T95.filter(func(row): return row[0]<=freedom)[-1][1]
 
 static func load_rule() -> Dictionary:
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(RULE_FILE))

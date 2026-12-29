@@ -13,6 +13,11 @@ const STATUSES=["completed","abandoned"]
 ## marks an attempt as transfer; finishing shifts never does, and a transfer score is evidence, not proof of learning.
 const EVIDENCE=["practice","transfer"]
 const HAZARD_TEXT_MAX=400
+## #1787: an attempt some weeks after a session may say on which day it was done and what it checks. Only a person adds this.
+const PURPOSE_MAX=200
+## #1783: what a learner may tell about themselves, each with the decision that depends on it (docs/trial/README.md). All of it is optional.
+const LANGUAGE_MAX=40
+const YEARS=["Less than 1 year","1 to 5 years","More than 5 years"]
 ## Every finished lesson is one attempt with `lesson`: {kind, id, title, result}. The result is what the lesson itself said.
 const LESSON_KINDS={"case":"Case file","module":"Method module","role_day":"Role day","dilemma":"Dilemma"}
 ## An attempt at a whole game names its mode; the pages give it a readable name.
@@ -56,6 +61,13 @@ func save_record() -> bool:
 	file.close()
 	if write_error!=OK: return false
 	return DirAccess.rename_absolute(tmp,path)==OK
+
+## An empty answer is taken out again.
+func set_about(language: String, years: String) -> void:
+	var about: Dictionary={"first_language":language.strip_edges().left(LANGUAGE_MAX),"years_in_job":years if years in YEARS else ""}
+	for key in about.keys(): if about[key].is_empty(): about.erase(key)
+	if about.is_empty(): data.erase("about")
+	else: data.about=about
 
 func set_display_name(name: String) -> void:
 	data.display_name=name.strip_edges().left(NAME_MAX)
@@ -146,6 +158,8 @@ static func validate(d: Dictionary) -> String:
 	if not d.get("learner_id","") is String or d.get("learner_id","").is_empty(): return "missing learner_id"
 	if not d.get("display_name",null) is String or d.get("display_name","").length()>NAME_MAX: return "bad display_name"
 	if not d.get("attempts",null) is Array: return "attempts must be a list"
+	var about=d.get("about",{})
+	if not about is Dictionary or not about.get("first_language","") is String or about.get("first_language","").length()>LANGUAGE_MAX or not about.get("years_in_job",YEARS[0]) in YEARS: return "bad answers about the learner"
 	var seen:={}
 	for a in d.attempts:
 		if not a is Dictionary: return "attempt is not an object"
@@ -167,6 +181,9 @@ static func _attempt_problem(a: Dictionary) -> String:
 	if not (h is int or h is float) or h<0 or h!=floorf(h): return "bad hints_used" # JSON numbers load as floats
 	if not a.get("reflection","") is String or a.get("reflection","").length()>REFLECTION_MAX: return "bad reflection"
 	if not a.get("achievements",[]) is Array: return "achievements must be a list"
+	if a.get("follow_up")!=null: # null, or no such key, is an ordinary attempt
+		var later=a.follow_up
+		if not later is Dictionary or not is_day(later.get("date")) or not later.get("purpose") is String or later.purpose.strip_edges().is_empty() or later.purpose.length()>PURPOSE_MAX: return "A follow-up needs a day (YYYY-MM-DD) and a purpose."
 	if a.has("hazard"): # an answer to a hazard lesson (hazard_results.gd)
 		var answer=a.hazard
 		if not answer is Dictionary or not answer.get("defensible") is bool or not answer.get("cost_named",true) is bool: return "bad hazard answer"
@@ -186,6 +203,14 @@ static func _attempt_problem(a: Dictionary) -> String:
 	if not c is Dictionary or not c.get("verified",null) is bool: return "bad competency"
 	if c.verified and c.get("verified_by",null)==null: return "verified competency needs a human reviewer"
 	return ""
+
+## A real day written as YYYY-MM-DD. The ranges are checked first, because the engine logs an error for month 13.
+static func is_day(value) -> bool:
+	if not value is String or RegEx.create_from_string("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$").search(value)==null: return false
+	var parts: PackedStringArray=value.split("-")
+	var year: int=int(parts[0])
+	var leap: bool=year%4==0 and (year%100!=0 or year%400==0)
+	return int(parts[2])<=[31,29 if leap else 28,31,30,31,30,31,31,30,31,30,31][int(parts[1])-1]
 
 ## JSON.parse_string logs an engine error on corrupt input; a corrupt record is expected data, so parse quietly.
 static func quiet_parse(text: String):
@@ -242,13 +267,14 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	var practised: Array=cases.keys().filter(func(case): return not concepts(case).is_empty()).map(func(case): return "%s: %s" % [L.dynamic(case),"; ".join(concepts(case).map(func(goal): return L.dynamic(goal)))])
 	var notice: String="This is a completion record. It is not proof of accreditation or competence."
 	var transfer: Array=transfer_lines(record)
+	var later: Array=follow_up_lines(record)
 	var lines: Array=[title,notice,summary]
 	if hidden>0: lines.append("%d earlier attempts are not listed." % hidden)
 	for row in rows: lines.append("%s (version %s), completed %s: game result %s, assessed score %s" % row)
 	if not other.is_empty(): lines.append_array(["Lessons finished"]+other)
 	if not practised.is_empty(): lines.append_array(["Concepts practised"]+practised)
 	if not lessons.is_empty(): lines.append_array(["Hazard lessons answered"]+lessons)
-	lines.append_array(transfer)
+	lines.append_array(transfer+later)
 	var body: Array=["<p><strong>%s</strong></p><p>%s</p>" % [said(notice),said(summary)]]
 	if hidden>0: body.append("<p>%s</p>" % said("%d earlier attempts are not listed." % hidden))
 	body.append(table(heads,rows.map(func(row): return row.map(func(cell): return L.dynamic(cell)))))
@@ -256,7 +282,14 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	if not practised.is_empty(): body.append("<h2>%s</h2><ul>" % said("Concepts practised")+"".join(practised.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
 	if not lessons.is_empty(): body.append("<h2>%s</h2><ul>" % said("Hazard lessons answered")+"".join(lessons.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
 	body.append("<h2>%s</h2>" % Report.escape(transfer[0])+"".join(transfer.slice(1).map(func(line): return "<p>"+Report.escape(line)+"</p>")))
+	if not later.is_empty(): body.append("<h2>%s</h2>" % Report.escape(later[0])+"".join(later.slice(1).map(func(line): return "<p>"+Report.escape(line)+"</p>")))
 	return {"text":"\n".join(lines),"html":printable(L.dynamic(title),body)}
+
+## #1787: the attempts some weeks after a session, with their day and purpose; [] when there are none.
+static func follow_up_lines(record: Dictionary) -> Array:
+	var marked: Array=record.attempts.filter(func(a): return a.get("follow_up")!=null)
+	return [] if marked.is_empty() else [L.t("Follow-up attempts")]+marked.map(func(a): return L.f("%s, %s: %s. Purpose: %s",[a.follow_up.date,L.dynamic(a.scenario),
+		L.t("stopped before the end") if a.status!="completed" else L.t("not assessed") if a.get("process_score")==null else L.f("assessed score %d/100",int(a.process_score)),a.follow_up.purpose]))
 
 ## #33: transfer evidence apart from practice. Every attempt a person marked as transfer is listed, an interrupted one
 ## too, with the hints the game recorded; nothing is inferred from completed practice.

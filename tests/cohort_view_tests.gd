@@ -58,7 +58,70 @@ func team_results() -> void:
 	assert(Cohort.team_result('{"format_version":1,"record_type":"trial"}').error.contains("trial"))
 	assert(Cohort.team_result('{"format_version":1,"record_type":"shift_snapshot","current":{},"baseline":{}}').has("error"))
 
+## #1790: half of the class came back. Nobody missing is a zero, and the first scores of those who stayed away are shown apart.
+func follow_up() -> void:
+	var later=func(id: String, score, status: String="completed") -> Dictionary: return att(id,"Repair depot",score,"2027-01-20T09:00:00",status).merged({"follow_up":{"date":"2027-01-20","purpose":"find the limit"}})
+	var records: Array=[]
+	for i in 6: records.append(rec("r%d" % i,[att("a%d" % i,"The Rush Order",40.0+10.0*i)]))
+	for i in 3: records[i].attempts.append(later.call("f%d" % i,80.0))
+	records[3].attempts.append(later.call("f3",null,"abandoned"))
+	var seen: Dictionary=Cohort.follow_up(records)
+	assert([seen.invited,seen.returned,seen.stopped,seen.missing,seen.assessed]==[6,3,1,2,3],str(seen))
+	assert(seen.after==80.0 and seen.before==50.0 and seen.before_missing==80.0,"a missing follow-up is not a zero: "+str(seen))
+	assert(Cohort.follow_up(records+[records[0].duplicate(true)])==seen,"a file read twice changes nothing")
+	records[4].attempts.append(later.call("f4",null))
+	seen=Cohort.follow_up(records)
+	assert([seen.returned,seen.missing,seen.assessed]==[4,1,3] and seen.after==80.0,"came back, not assessed")
+	seen=Cohort.follow_up([rec("x",[]),rec("y",[att("y1","The Rush Order",50.0)])])
+	assert(seen.invited==1 and seen.after==null and seen.missing==1,"an empty record was not invited")
+
+## `sizes` is {answer: number of learners}; the scores go up and down around `middle`.
+func class_of(sizes: Dictionary, middle: Dictionary={}) -> Array:
+	var records: Array=[]
+	for answer in sizes:
+		for i in sizes[answer]:
+			var one: Dictionary=rec("%s%d" % [answer,i],[att("%s%d" % [answer,i],"The Rush Order",middle.get(answer,50.0)+(4.0 if i%2==0 else -4.0))])
+			if answer!="": one.about={"first_language":answer if i%2==0 else answer.to_upper()+" "}
+			records.append(one)
+	return records
+
+## #1785: small groups are hidden, and nothing that is shown lets anybody work one out.
+func groups() -> void:
+	var names=func(found: Dictionary) -> Array: return found.shown.map(func(row): return row.name.to_lower())
+	var found: Dictionary=Cohort.groups(class_of({"english":14,"spanish":12,"polish":10}),"first_language")
+	assert(names.call(found)==["english","spanish","polish"] and found.rest==0 and found.learners==36,"the same answer in other letters is one group: "+str(found))
+	# one group of 3 would be the total minus the others, so the smallest shown group is hidden with it
+	found=Cohort.groups(class_of({"english":14,"spanish":12,"basque":3}),"first_language")
+	assert(names.call(found)==["english"] and found.rest==15,str(found))
+	assert(not JSON.stringify(found).to_lower().contains("basque") and found.differences.is_empty(),"a hidden group is not even named")
+	# two people who gave no answer could be worked out in the same way
+	found=Cohort.groups(class_of({"english":14,"spanish":12,"":2}),"first_language")
+	assert(names.call(found)==["english"] and found.rest==14,str(found))
+	# several small groups that are large together hide each other
+	found=Cohort.groups(class_of({"english":14,"spanish":12,"basque":6,"polish":5}),"first_language")
+	assert(names.call(found)==["english","spanish"] and found.rest==11,str(found))
+	assert(Cohort.groups(class_of({"english":9}),"first_language").shown.is_empty() and Cohort.groups(class_of({"english":10}),"first_language").shown.size()==1,"ten is the smallest group")
+	for size in range(1,14): # whatever the sizes, the hidden people are none or at least ten, unless nothing is shown
+		for other in range(0,14):
+			found=Cohort.groups(class_of({"english":12,"spanish":size,"":other}),"first_language")
+			assert(found.shown.is_empty() or found.rest==0 or found.rest>=Cohort.MIN_GROUP,"%d and %d: %s" % [size,other,found])
+	assert(Cohort.groups([],"first_language").learners==0 and Cohort.groups([rec("u",[att("u1","The fit check",null)])],"first_language").learners==0,"unassessed is not a zero")
+
+## #1789: equal groups, clearly different ones, and the figures checked by hand.
+func differences() -> void:
+	var gap: Dictionary=Cohort.groups(class_of({"english":12,"spanish":12}),"first_language").differences[0]
+	assert(gap.gap==0.0 and not gap.clear and gap.low<0.0 and gap.high>0.0,str(gap))
+	gap=Cohort.groups(class_of({"english":12,"spanish":10},{"english":70.0}),"first_language").differences[0]
+	# every spread is 16*n/(n-1): sqrt(16/11+16/9)=1.7979, t at 9 degrees of freedom 2.262, so 20 plus or minus 4.067
+	assert(gap.clear and is_equal_approx(gap.gap,20.0) and absf(gap.high-24.067)<0.001 and absf(gap.low-15.933)<0.001,str(gap))
+	gap=Cohort.groups(class_of({"english":12,"spanish":10},{"english":53.0}),"first_language").differences[0]
+	assert(not gap.clear and gap.low<0.0,"a small gap in a small class is not clear: "+str(gap))
+	assert(Cohort.t95(9)==2.262 and Cohort.t95(11)==2.228 and Cohort.t95(5000)==1.980,"between two rows the wider one is used")
+
 func run() -> void:
+	follow_up()
+	groups()
+	differences()
 	team_results()
 	# fixture: 62.5 (5/8), 87.5 (7/8), unassessed -> mean 75, coverage 2 of 3
 	var a=rec("a",[att("a1","The Rush Order",62.5)])

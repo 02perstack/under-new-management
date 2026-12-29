@@ -140,6 +140,7 @@
     "fabrication_tests.gd",
     "factory_edit_tests.gd",
     "failure_costs_tests.gd",
+    "fair_trial_tests.gd",
     "finance_module_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
@@ -841,6 +842,10 @@
     },
     "factory_edit_tests.gd": {
       "pattern": "PASS: removal preview",
+      "count": 1
+    },
+    "fair_trial_tests.gd": {
+      "pattern": "PASS: fair trial \\d+ checks",
       "count": 1
     },
     "finance_module_tests.gd": {
