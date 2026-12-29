@@ -32719,7 +32719,7 @@
       "tests/save_host_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The owner chooses whether to keep plain HTTP with a warning (#1805)."
+    "next_action": "None. The owner decided on 28 December 2026 to keep plain HTTP with the warning (#1805)."
   },
   {
     "id": "ACC-5992",

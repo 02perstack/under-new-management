@@ -68,7 +68,7 @@ Severity is for the documented use: a class on a local network the instructor tr
 
 ## Ways to protect the traffic
 
-For finding 5 (#1802), compared on 28 December 2026. The question for each way: what must a teacher do, and what does a browser accept? A page opened by number, such as `http://192.168.1.20:8910`, is the normal case.
+For finding 5 (#1802), compared on 28 December 2026 by an AI tool. The question for each way: what must a teacher do, and what does a browser accept? A page opened by number, such as `http://192.168.1.20:8910`, is the normal case.
 
 | Way | What the teacher does | What the browser does | Protects against a listener? |
 |---|---|---|---|
@@ -82,7 +82,7 @@ For finding 5 (#1802), compared on 28 December 2026. The question for each way: 
 
 Public certificate authorities do not issue certificates for names such as `localhost`, and one key shipped with the game would be known to everybody who downloads it ([Let's Encrypt](https://letsencrypt.org/docs/certificates-for-localhost/), page of 31 July 2025, read on 28 December 2026).
 
-**Proposal for the owner, not decided (#1805):** keep A with its warning, recommend G for a class, and point organisations with an IT department to E. Build E for the market and the shared factory only when a provider asks. Until the owner decides, finding 5 stays an accepted risk.
+**Owner decision, 28 December 2026 (#1805):** shared play stays on plain HTTP, with the warning before each session (A). The reason: every way that a browser accepts needs certificates that a teacher cannot manage. Finding 5 stays an accepted risk. We recommend G for a class, and E to organisations with an IT department. E for the market and the shared factory is not planned; a provider who needs it can ask.
 
 ## What a human still has to check
 
