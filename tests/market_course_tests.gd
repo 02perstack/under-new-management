@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
 
-## Epic #1520: what a class market does beside its decisions. Studying a rival (#1736) and the board of a firm (#1742).
+## Epic #1520: what a class market does beside its decisions. Studying a rival (#1736), the board of a firm (#1742)
+## and agreements between firms (#1739).
 const Session=preload("res://game/sim/market_session.gd")
 const Host=preload("res://game/market_host.gd")
 const Page=preload("res://game/market_page.gd")
@@ -14,6 +15,7 @@ func run() -> void:
 	L.install()
 	study()
 	board()
+	deals()
 	older()
 	words()
 	if failures.is_empty(): print("PASS: market course %d checks" % checks)
@@ -139,6 +141,69 @@ func board() -> void:
 	check(market.drafts[0].price==990 and is_equal_approx(spent.call(0),was) and market.course.minutes[2].result=="changed","A plan changed after the refusal is played as it is.")
 	while not market.running.is_empty(): market.step()
 	check(ask(market,host,"end").ok and not ask(market,host,"board").ok,"No board meets after the end.")
+
+func deal_of(session, firm: int) -> Dictionary: return look(session,code_of(session,firm)).deals.back()
+
+func steel(session, firm: int) -> int: return session.market.firms[firm].model.material_quote(0,0)
+
+func paid(session, firm: int) -> float: return float(session.market.firms[firm].model.s.finance.expenses)
+
+func deals() -> void:
+	var market=open("deals",3,1)
+	var codes: Array=range(3).map(func(firm): return code_of(market,firm))
+	var before: String=book(market)
+	for bad in [{"kind":0,"to":1,"text":"with myself"},{"kind":3,"to":2,"text":"x"},{"kind":0,"to":5,"text":"x"},{"kind":0,"to":2},{"kind":0,"to":2,"text":" "}]:
+		check(not ask(market,codes[0],"offer",bad).ok,"A wrong offer is refused: "+str(bad))
+	check(not ask(market,codes[0],"reply",{"id":1,"yes":true,"text":"x"}).ok and not ask(market,codes[0],"leave",{"id":1,"leave":true}).ok and book(market)==before,"There is nothing to answer or to leave yet.")
+	# Shared cost: steel. Both write a promise.
+	check(ask(market,codes[0],"offer",{"kind":0,"to":2,"text":"We order every Monday."}).ok and not ask(market,codes[0],"offer",{"kind":0,"to":3,"text":"And you?"}).ok,"One agreement of a kind at a time.")
+	check(not ask(market,codes[0],"reply",{"id":1,"yes":true,"text":"I accept my own offer"}).ok and not ask(market,codes[2],"reply",{"id":1,"yes":true,"text":"Not mine"}).ok and not ask(market,codes[1],"reply",{"id":1,"yes":true}).ok,"Only the other firm answers, and it promises something too.")
+	check(ask(market,codes[1],"reply",{"id":1,"yes":true,"text":"We stay with Standard."}).ok and deal_of(market,1).texts==["We order every Monday.","We stay with Standard."],"Both promises are recorded.")
+	check(look(market,codes[2]).deals.is_empty(),"A third firm does not see the agreement.")
+	var list_price: int=steel(market,2)
+	ask(market,market.host_code,"run",{"round":1})
+	check(steel(market,0)*10==list_price*9 and steel(market,1)==steel(market,0) and steel(market,2)==list_price,"Both pay 10% less for steel, and nobody else does.")
+	while not market.running.is_empty(): market.step()
+	check(steel(market,0)==list_price and deal_of(market,0).left==1 and deal_of(market,0).state=="running","It holds for a second round, agreed anew each time.")
+	# Broken without a word.
+	check(ask(market,codes[1],"leave",{"id":1,"leave":true}).ok and deal_of(market,1).leaving==[2] and deal_of(market,0).leaving==[] and look(market,market.host_code).deals[0].leaving==[2],"Who leaves is told to the instructor, not to the partner.")
+	market=Session.open(folder.path_join("deals"))
+	ask(market,market.host_code,"run",{"round":2})
+	check(steel(market,1)==list_price and steel(market,0)*10==list_price*11,"The firm that stays pays more for that round.")
+	while not market.running.is_empty(): market.step()
+	check(deal_of(market,0).state=="broken" and deal_of(market,0).broke==[2] and look(market,codes[2]).records[1]=={"firm":2,"kept":0,"broken":1,"deposit":5000},"Afterwards everybody can see who broke an agreement.")
+	# The market remembers: other terms for the next offers.
+	ask(market,codes[1],"offer",{"kind":1,"to":4,"text":"We pay."})
+	check(deal_of(market,1).state=="refused","No computer rival agrees with a firm that broke its word.")
+	ask(market,codes[0],"offer",{"kind":1,"to":4,"text":"We pay."})
+	check(deal_of(market,0).state=="agreed","It agrees with one that did not.")
+	ask(market,codes[1],"offer",{"kind":0,"to":3,"text":"This time we stay."})
+	ask(market,codes[2],"reply",{"id":4,"yes":true,"text":"We will see."})
+	# Shared customers: firm 1 is late with everything, so customers leave it.
+	for job in market.market.firms[0].model.s.jobs: job.due=1
+	var was: Array=[paid(market,0),paid(market,1),paid(market,3)]
+	ask(market,market.host_code,"run",{"round":3})
+	check(is_equal_approx(paid(market,1)-was[1],5000.0),"The firm that broke an agreement puts down its deposit.")
+	while not market.running.is_empty(): market.step()
+	var shared: Dictionary=deal_of(market,0)
+	check(shared.sent[0]>0 and shared.money[0]>0 and shared.money[1]==-shared.money[0] and market.last.firms[3].orders>=shared.sent[0],"The customers it loses go to the partner, who pays for them: "+str(shared))
+	check(market.last.firms.reduce(func(sum,row): return sum+row.orders,0)<=market.last.demand,"No order is counted twice.")
+	check(ask(market,codes[0],"offer",{"kind":2,"to":3,"text":"A press each."}).ok and ask(market,codes[2],"reply",{"id":5,"yes":true,"text":"Agreed."}).ok,"The third kind: machines.")
+	decide(market,0,"operations",{"upgrade":0})
+	decide(market,2,"operations",{"upgrade":0})
+	var cost: int=market.market.firms[2].model.equipment_upgrade_cost(market.market.firms[2].model.s.stations[0])
+	set_cash(market.market.firms[0].model,60000.0)
+	set_cash(market.market.firms[2].model,60000.0)
+	play(market)
+	check(deal_of(market,2).state=="kept" and deal_of(market,2).money==[roundi(cost*0.15),roundi(cost*0.15)],"Both bought, and each gets part of its price back: "+str(deal_of(market,2)))
+	var kept: Dictionary=look(market,market.host_code).deals[3]
+	check(kept.state=="kept" and kept.deposit==[5000,0] and look(market,codes[0]).records[1]=={"firm":2,"kept":1,"broken":1,"deposit":5000},"The agreement is kept, and the record shows that as well.")
+	check(ask(market,codes[0],"offer",{"kind":2,"to":3,"text":"Once more."}).ok and ask(market,codes[2],"reply",{"id":6,"yes":true,"text":"Yes."}).ok,"Offered again.")
+	# The first machine that is free now.
+	check(look(market,codes[2]).upgrades.any(func(row): return decide(market,2,"operations",{"upgrade":row.station}).ok),"Firm 3 buys its machine.")
+	play(market)
+	check(deal_of(market,2).state=="broken" and deal_of(market,2).broke==[1] and deal_of(market,2).money==[0,0],"A firm that promised to buy and did not has broken the agreement, and nobody gets money back: "+str(deal_of(market,2)))
+	check(market.market.outside.is_empty() and market.market.firms.all(func(firm): return firm.model.Ledger.valid_state(firm.model.s)),"The books still balance.")
 
 ## A session saved before the course book existed: no such keys in either file.
 func older() -> void:

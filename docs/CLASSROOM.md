@@ -137,6 +137,19 @@ An advert changes nothing for the customers. Ask the class which advert was only
 4. When you run the next round, the votes count. If more seats refuse than agree, the team must have changed its plan. If it did not, the firm plays its last plan again, buys nothing and pays $3,000 for an adviser. So a board can also refuse a plan for being too safe.
 5. The **minutes** keep the questions, the answer, the votes and the plan before and after.
 
+**Agree with another firm (#1739)**
+
+| Agreement | Holds | What it brings | Each side promises |
+|---|---|---|---|
+| Buy steel together | 2 rounds | Steel from Standard costs both 10% less | To buy all sheet stock from Standard |
+| Pass on the customers we lose | 2 rounds | Customers who give up on a late firm go to the partner, not to nobody | To pay 10% of the price for every order the partner sends |
+| Buy machine upgrades together | 1 round | Both get 15% of the price back | To buy an upgrade in the next round |
+
+- One firm offers and writes what it promises in its own words. The other accepts and writes its promise, or refuses.
+- **Breaking it:** a firm can leave from the next round on. Its partner is not told and finds out when the round is over. Buying steel from Express, or not buying the machine, also breaks the promise. The partner of a firm that leaves the steel agreement pays 10% more for that round.
+- **The market remembers:** everybody sees how many agreements each firm kept and broke. For each broken one a firm puts down $5,000 with its next agreement. The money comes back if it keeps that one and goes to the partner if it does not. Computer rivals keep their word, never buy machines together, and refuse a firm that broke an agreement.
+- There is no agreement about prices or about who serves whom. The page says why. That remark is general and no lawyer has reviewed it.
+
 ### What is exposed
 
 The host is off unless you start it, and stops when you close it. The [comparison of ways to encrypt it](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic) says why it still uses plain HTTP.

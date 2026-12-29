@@ -32911,5 +32911,25 @@
   ],
   "dependencies": [],
   "next_action": "Not tried with a class."
+ },
+ {
+  "id": "ACC-6142",
+  "description": "Two firms in the class market can share a cost or a customer, promise something in writing, and break it; the market remembers (#1739)",
+  "acceptance": "market_course_tests.gd deals(): three kinds of agreement (steel bought together, customers passed on, machine upgrades bought together); one firm offers and the other accepts, each with a written promise that both can read and a third firm cannot; the price of steel, the fee for the orders passed on and the money back on machines follow the agreement; a firm leaves without its partner knowing, or breaks it by buying elsewhere or not buying; afterwards every firm's kept and broken agreements are public, no computer rival agrees with a firm that broke one, and that firm puts down a deposit for the next; the books balance and a restart keeps it all.",
+  "release": "v1",
+  "owner": "Market",
+  "status": "implemented",
+  "sources": [
+   "game/sim/market_deals.gd",
+   "game/sim/market.gd",
+   "game/sim/market_session.gd",
+   "game/market_page.gd"
+  ],
+  "tests": [
+   "tests/market_course_tests.gd",
+   "tests/market_demand_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Not tried with a class. The remark that rivals may not agree on prices is general and was not reviewed by a lawyer."
  }
 ]

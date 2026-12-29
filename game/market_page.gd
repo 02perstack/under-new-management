@@ -7,6 +7,7 @@ extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const Guess=preload("res://game/sim/market_guess.gd")
 const Board=preload("res://game/sim/market_board.gd")
+const Deals=preload("res://game/sim/market_deals.gd")
 const TEXT=["Class market","Join code","Join","Send changes","Run the next round","Round %s, %s shifts","The round is running: shift %s of %s.",
 	"You are in firm %s as %s.","Sales","Operations","Purchasing","Price per order","Customer markets","Fit a fixture at Assembly (%s)",
 	"Machine upgrade","No machine upgrade","Supplier","Sheet stock: %s · open orders: %s","Sent.","No reply from the host. Press Send again.",
@@ -20,9 +21,13 @@ const TEXT=["Class market","Join code","Join","Send changes","Run the next round
 	"Open a meeting of every board","The boards are meeting. The next round closes the meetings.","Board seat %s","You sit on the board of firm %s, seat %s.","The board of your firm","The board of firm %s","The board is not meeting now.",
 	"The plan now: %s","Price %s · customers: %s · supplier: %s · new fixture: %s · machine upgrade: %s","Yes","No","Ask one question","Ask this","Or write your own short question","Ask your own question",
 	"The board asks:","Your answer, and why you keep the plan or change it","Send the answer","The team answers: %s","The team has not answered yet.","Votes for the plan: %s · against: %s","Agree with the plan","Refuse the plan","You agreed.","You refused.",
-	"The board refuses this plan. Change it before the round, or the firm plays its last plan again and pays %s for an adviser.","Minutes of the meetings","Round %s, firm %s: %s","The plan before the meeting: %s","The plan that was played: %s","No board has met yet."]
+	"The board refuses this plan. Change it before the round, or the firm plays its last plan again and pays %s for an adviser.","Minutes of the meetings","Round %s, firm %s: %s","The plan before the meeting: %s","The plan that was played: %s","No board has met yet.",
+	"Agreements between firms","Two firms can share a cost or a customer. Rivals who agree on prices, or on who serves whom, cheat their customers, so no such agreement is on this list.","Promise: %s","Offer an agreement","Agreement","To firm","What your firm promises, in your own words","Send the offer",
+	"Agreements kept","Agreements broken","Deposit asked for the next one","The market remembers. A firm that broke an agreement must put down a deposit for the next one, and no computer rival agrees with it.",
+	"%s: firm %s and firm %s","waiting for an answer","starts with the next round","running","kept","refused","broken by firm %s","Rounds left: %s","Firm %s wrote: %s","Accept and promise this","Refuse","Take the offer back","Leave from the next round, without telling them","Stay after all","Your firm leaves with the next round. The partner sees it when that round is over.",
+	"Orders sent to the partner: %s","Paid by the partner, or back from the supplier: %s","Deposit of firm %s: %s"]
 
-static func words() -> Array: return TEXT+Guess.words()+Board.words()
+static func words() -> Array: return TEXT+Guess.words()+Board.words()+Deals.words()
 
 static func html() -> String:
 	var texts: Dictionary={}
@@ -44,6 +49,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:.2
 <div id="table"></div>
 <section id="reveal" hidden></section>
 <section id="board" hidden></section>
+<section id="deals" hidden></section>
 <section id="guess" hidden></section>
 <section id="aim" hidden></section>
 <section id="facts" hidden></section>
@@ -198,6 +204,44 @@ function drawBoard(data) {
   if (room.votes.no > room.votes.yes) out.push(el("p", w("The board refuses this plan. Change it before the round, or the firm plays its last plan again and pays %s for an adviser.", money(view.adviser))));
   return [...out, ...minutes(data.board.minutes)];
 }
+function drawDeals(data) {
+  const out = [el("h2", w("Agreements between firms")), el("p", w("Two firms can share a cost or a customer. Rivals who agree on prices, or on who serves whom, cheat their customers, so no such agreement is on this list.")),
+    el("p", w("The market remembers. A firm that broke an agreement must put down a deposit for the next one, and no computer rival agrees with it.")),
+    grid(["Firm", "Agreements kept", "Agreements broken", "Deposit asked for the next one"].map(h => w(h)), data.records.map(r => [r.firm, r.kept, r.broken, money(r.deposit)]))];
+  const states = { offered: "waiting for an answer", agreed: "starts with the next round", running: "running", kept: "kept", refused: "refused", broken: "broken by firm %s" };
+  for (const d of [...data.deals].reverse()) {
+    const kind = view.kinds[d.kind], list = el("ul"), open = ["agreed", "running"].includes(d.state);
+    out.push(el("h3", w("%s: firm %s and firm %s", w(kind.name), ...d.firms) + " · " + w(states[d.state], d.broke.join(", "))));
+    list.append(el("li", w("Promise: %s", w(kind.promise))));
+    d.texts.forEach((t, i) => { if (t) list.append(el("li", w("Firm %s wrote: %s", d.firms[i], t))); });
+    if (open) list.append(el("li", w("Rounds left: %s", d.left)));
+    d.deposit.forEach((n, i) => { if (n) list.append(el("li", w("Deposit of firm %s: %s", d.firms[i], money(n)))); });
+    const side = d.firms.indexOf(view.firm);
+    if (side >= 0 && d.kind === 1 && d.state !== "offered") list.append(el("li", w("Orders sent to the partner: %s", d.sent[side])));
+    if (side >= 0 && d.money[side]) list.append(el("li", w("Paid by the partner, or back from the supplier: %s", money(d.money[side]))));
+    out.push(list);
+    if (side < 0) continue;
+    if (d.state === "offered" && side === 1) {
+      const text = area("promise" + d.id, w("What your firm promises, in your own words"));
+      out.push(text, button("accept" + d.id, w("Accept and promise this"), () => tell({ action: "reply", id: d.id, yes: true, text: text.lastChild.value })), " ", button("refuse" + d.id, w("Refuse"), () => tell({ action: "reply", id: d.id, yes: false })));
+    }
+    if (d.state === "offered" && side === 0) out.push(button("back" + d.id, w("Take the offer back"), () => tell({ action: "leave", id: d.id, leave: true })));
+    if (open) {
+      const going = d.leaving.includes(view.firm);
+      if (going) out.push(el("p", w("Your firm leaves with the next round. The partner sees it when that round is over.")));
+      out.push(button("leave" + d.id, w(going ? "Stay after all" : "Leave from the next round, without telling them"), () => tell({ action: "leave", id: d.id, leave: !going })));
+    }
+  }
+  if (view.host) return out;
+  const kinds = el("ul"), form = el("form"), others = data.records.map(r => r.firm).filter(f => f !== view.firm);
+  for (const k of view.kinds) kinds.append(el("li", w(k.name) + ". " + w(k.effect) + " " + w("Promise: %s", w(k.promise))));
+  const kind = options(view.kinds.map(k => w(k.name)), view.kinds.map((_, i) => i), 0), to = options(others, others, others[0]), text = area("offer", w("What your firm promises, in your own words")), send = el("button", w("Send the offer"));
+  kind.name = "kind"; to.name = "to"; text.lastChild.required = true; send.name = "send";
+  for (const [label, input] of [["Agreement", kind], ["To firm", to]]) { const wrap = el("label", w(label) + " "); wrap.append(input); form.append(wrap); }
+  form.append(text, send);
+  form.addEventListener("submit", e => { e.preventDefault(); tell({ action: "offer", kind: Number(kind.value), to: Number(to.value), text: text.lastChild.value }, text.lastChild); });
+  return [...out, el("h3", w("Offer an agreement")), kinds, form];
+}
 function drawFacts(data) {
   const box = el("fieldset");
   box.append(el("legend", w("What teams can see of each other's firms. Every team always sees its own.")));
@@ -236,6 +280,7 @@ function draw() {
   part("facts", view.host && !view.ended ? { all: view.all_facts, open: view.facts, street: view.street, running: view.running } : null, drawFacts);
   const team = !view.host && !view.seat;
   part("board", view.host ? (view.minutes.length ? { minutes: view.minutes } : null) : { board: view.board }, d => view.host ? minutes(d.minutes) : drawBoard(d));
+  part("deals", !view.seat && (!view.host || view.deals.length) && !view.ended ? { deals: view.deals, records: view.records } : null, drawDeals);
   part("guess", team && !view.ended ? { round: view.round, rows: view.study.guesses } : null, d => aimForm("guess", w("Study a rival"), w("What is firm %s trying to do? Write a guess before each round.", view.study.rival),
     w("Its aim, as you see it"), w("What do you see that makes you think so, and what has it decided not to do?"), w("Send the guess"), d.rows));
   part("aim", team && !view.ended ? { round: view.round, rows: view.study.aims } : null, d => aimForm("aim", w("Your own aim"), w("What is your firm trying to do? The other firms read this when the market has ended."),

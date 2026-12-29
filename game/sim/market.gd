@@ -9,6 +9,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const Units=preload("res://game/sim/units.gd")
 const Rivals=preload("res://game/sim/market_rivals.gd")
 const Routine=preload("res://game/sim/economy_balance.gd")
+const Deals=preload("res://game/sim/market_deals.gd")
 const LIST_PRICE=900
 const ORDERS_PER_FIRM=6
 ## Share rule: a firm with no inspections or no eligible orders yet counts as this rate.
@@ -50,7 +51,8 @@ var report: Dictionary={}
 ## One seed for the class sets demand swings and late suppliers. 0: none.
 var class_seed: int=0
 ## G-175: the year played in quarters, kept by market_season.gd, and what its event does to every firm this quarter:
-## {demand_percent, weights, late, late_minutes, cut {policy: money}}. Both empty in a class market.
+## {demand_percent, weights, late, late_minutes, cut {policy: money}}. A class market has no season; agreements between its
+## firms put {partners, sent, fees} in `outside` for a round (market_deals.gd).
 var season: Dictionary={}
 var outside: Dictionary={}
 
@@ -100,8 +102,12 @@ func advance(minutes: int) -> Array[String]:
 	for m in range(MARKETS.size()):
 		var shares: Array[int]=share(by_market[m],range(firms.size()).map(func(i): return pull[i] if m in firms[i].markets else 0.0))
 		var taken: int=0
+		var lost: Array[int]=[]
 		for i in range(firms.size()):
-			shares[i]=roundi(shares[i]*minf(1.0,1.0-EXPECTED_RATE+recent_rate(firms[i].model)))
+			lost.append(shares[i]-roundi(shares[i]*stays(firms[i].model)))
+			shares[i]-=lost[i]
+		Deals.pass_on(self,m,shares,lost)
+		for i in range(firms.size()):
 			won[i].append(shares[i])
 			taken+=shares[i]
 		markets.append({"demand":by_market[m],"unmet":by_market[m]-taken})
@@ -166,6 +172,9 @@ static func on_time_counts(model, since: int=0) -> Array[int]:
 	return [met,eligible]
 
 static func recent_rate(model) -> float: return on_time_rate(model,int(model.s.minute)-MEMORY)
+
+## The part of its new orders that a firm keeps: below EXPECTED_RATE some customers give up on it.
+static func stays(model) -> float: return minf(1.0,1.0-EXPECTED_RATE+recent_rate(model))
 
 static func on_time_rate(model, since: int=0) -> float:
 	var counts: Array[int]=on_time_counts(model,since)

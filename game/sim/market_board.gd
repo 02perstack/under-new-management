@@ -40,26 +40,26 @@ static func plan(session, firm: int) -> Dictionary:
 static func questions(session, firm: int) -> Array:
 	var rows: Array=session.last.firms
 	var mine: Dictionary=rows[firm]
-	var open: Array=Guess.facts(session)
+	var public: Array=Guess.facts(session)
 	var found: Array=[]
-	var ask=func(id: String, values: Array=[]) -> void: found.append({"text":QUESTIONS[id],"values":values})
+	var add=func(id: String, values: Array=[]) -> void: found.append({"text":QUESTIONS[id],"values":values})
 	var mean: float=0.0
 	for i in rows.size(): if i!=firm: mean+=float(session.market.firms[i].price)/(rows.size()-1)
 	var price: int=session.market.firms[firm].price
 	var past: Array=session.history.map(func(entry): return float(entry.firms[firm].profit))
-	if mine.on_time!=null and mine.on_time<session.Market.EXPECTED_RATE: ask.call("late",[{"percent":mine.on_time}])
-	if not past.is_empty() and past.back()<0: ask.call("loss",[{"money":-past.back()}])
-	if mine.orders>mine.sales*1.1: ask.call("promises",[mine.orders,mine.sales])
-	if past.size()>1 and past[-1]>=0 and past[-1]<past[-2]*0.9: ask.call("fall",[{"money":past[-1]},{"money":past[-2]}])
-	if "profit" in open and not past.is_empty():
+	if mine.on_time!=null and mine.on_time<session.Market.EXPECTED_RATE: add.call("late",[{"percent":mine.on_time}])
+	if not past.is_empty() and past.back()<0: add.call("loss",[{"money":-past.back()}])
+	if mine.orders>mine.sales*1.1: add.call("promises",[mine.orders,mine.sales])
+	if past.size()>1 and past[-1]>=0 and past[-1]<past[-2]*0.9: add.call("fall",[{"money":past[-1]},{"money":past[-2]}])
+	if "profit" in public and not past.is_empty():
 		var profits: Array=session.history.back().firms.map(func(row): return float(row.profit))
 		var best: int=profits.find(profits.max())
-		if best!=firm: ask.call("best",[best+1,{"money":profits[best]},{"money":past.back()}])
-	if "price" in open and price<mean*0.95: ask.call("cheap",[{"money":price},{"money":mean}])
-	if "price" in open and price>mean*1.05: ask.call("dear",[{"money":price},{"money":mean}])
+		if best!=firm: add.call("best",[best+1,{"money":profits[best]},{"money":past.back()}])
+	if "price" in public and price<mean*0.95: add.call("cheap",[{"money":price},{"money":mean}])
+	if "price" in public and price>mean*1.05: add.call("dear",[{"money":price},{"money":mean}])
 	var played: Dictionary=session.course.get("played",{}).get(firm,{})
-	if not played.is_empty() and played.keys().all(func(field): return played[field]==session.drafts[firm][field]) and not session.drafts[firm].fixture and session.drafts[firm].upgrade<0: ask.call("safe")
-	ask.call("cash",[{"money":mine.cash}])
+	if not played.is_empty() and played.keys().all(func(field): return played[field]==session.drafts[firm][field]) and not session.drafts[firm].fixture and session.drafts[firm].upgrade<0: add.call("safe")
+	add.call("cash",[{"money":mine.cash}])
 	return found
 
 ## The instructor opens the meeting of every team's board. The seats keep their codes for the whole market.
