@@ -83,6 +83,17 @@ class RoleDayTests(unittest.TestCase):
         for key in ('production_operator', 'maintenance_manager', 'quality_manager'):
             with self.subTest(key): self.assertGreaterEqual(len(record[key]['wins']), 2)
 
+    def test_three_days_can_be_won_with_a_prepared_bold_plan(self):
+        """#1830: the picks that make each route, as moment: option. All of them are marked bold."""
+        record, marks = read_json(ROOT/RECORD), read_json(ROOT/KINDS)
+        for key, check, bold in (('estimator', {0: 2}, {1: 0}), ('project_manager', {0: 1}, {1: 0}),
+                                 ('chief_financial_officer', {1: 1}, {0: 1, 2: 3, 3: 0})):
+            with self.subTest(key):
+                self.assertEqual({'B'}, {marks[key][moment][option] for moment, option in bold.items()})
+                routes = [win for win in record[key]['wins'] if all(win[m] == str(o) for m, o in bold.items())]
+                self.assertTrue(routes)
+                self.assertTrue(all(win[m] == str(o) for win in routes for m, o in check.items()), 'the bold plan wins without its check')
+
     def test_a_version_nobody_can_win_or_that_was_not_measured_is_a_fault(self):
         """#1815: every published version is measured and stays within the share a day may have."""
         day = role(4, 3) | {'play': {'vary': []}}

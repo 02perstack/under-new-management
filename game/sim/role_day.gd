@@ -321,6 +321,8 @@ static func measures() -> Dictionary:
 		"idea_kept":func(m): return _noted(m,"idea"),
 		"new_machine":func(m): return int(m.s.stations[3].worked) if m.s.stations.size()>3 else 0,
 		"near_machine":func(m): return int(_noted(m,"spot")>0),
+		"asked_mara":func(m): return int(_noted(m,"spot")==1),
+		"bold_fit":func(m): return _noted(m,"this morning")*(1+int(_noted(m,"spot")==1)), # 2: this morning, at the minute that Mara named
 		"told_true":func(m): return int(_noted(m,"cost told")==1 and _noted(m,"result told")==2),
 		"check_agreed":func(m): return int(_noted(m,"result told")==2),
 		"faster_machine":func(m): return int(m.station_level(m.s.stations[1])>1),

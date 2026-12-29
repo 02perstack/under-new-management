@@ -74,9 +74,12 @@ func playable(id: String, role: Dictionary) -> void:
 			if not misses.call():
 				# Start from a day that misses a goal because of another moment; changing the same moment back would rebuild the best day.
 				var others: Array=results.keys().filter(func(row): return results[row]<goals and row[moment]==best[moment])
-				var picks: Array=(worst if others.is_empty() else others[0]).duplicate()
-				picks[moment]=option
-				if not results.has(picks): play.call(picks)
+				# With the other option such a day can still be another good route, so go on until one misses.
+				for other in [worst] if others.is_empty() else others:
+					var picks: Array=other.duplicate()
+					picks[moment]=option
+					if not results.has(picks): play.call(picks)
+					if misses.call(): break
 			check(misses.call(),"%s: option %d of moment %d does not meet every goal by itself" % [id,option,moment])
 	var spanish: Dictionary=RoleDay.play(id,best,true)
 	check((spanish.debrief+"".join(spanish.log)).find("{")<0 and spanish.debrief!=RoleDay.play(id,best).debrief,id+" has a complete Spanish day")

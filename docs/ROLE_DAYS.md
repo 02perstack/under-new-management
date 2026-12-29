@@ -49,14 +49,22 @@ Copy a pilot entry. Fill `research` (every claim names a listed source), `sees` 
 
 **Does boldness pay? (#1827)** `harness/option-kinds.json` marks every option of every day: **bold** commits money, a promise or an action before the result is certain; **cautious** waits, checks, asks first or keeps something back; **ordinary** is neither; a **shortcut** cuts a corner on safety, the truth or somebody's rights and never counts as bold. `python -m harness role-day --kinds` compares the marks with the winning sets on record. 1.0 is what an even choice would give.
 
-| Kind, 28 December 2026 | Options | In the best course | In winning sets, against chance |
-|---|---|---|---|
-| Bold | 138 | 35 | 0.78 |
-| Cautious | 167 | 69 | 1.16 |
-| Ordinary | 235 | 101 | 1.33 |
-| Shortcut | 75 | 0 | 0.04 |
+| Kind, 28 December 2026 | Options | In the best course | In winning sets, against chance | The same before #1830 |
+|---|---|---|---|---|
+| Bold | 139 | 35 | 0.79 | 0.78 |
+| Cautious | 167 | 69 | 1.16 | 1.16 |
+| Ordinary | 235 | 101 | 1.32 | 1.33 |
+| Shortcut | 75 | 0 | 0.04 | 0.04 |
 
-So bold options win less often than chance, and the best course of 18 of the 42 days holds nothing bold. The marks are the judgement of an AI tool, made before it looked at the results. Somebody else would mark some options differently, so read the table as a direction, not as a measurement to two decimals. A new or changed day needs its marks in that file.
+So bold options win less often than chance, and the best course of 18 of the 42 days holds nothing bold. Three new routes in 42 days hardly move that figure. The marks are the judgement of an AI tool, made before it looked at the results; only the option added for #1830 was marked afterwards. Somebody else would mark some options differently, so read the table as a direction, not as a measurement to two decimals. A new or changed day needs its marks in that file.
+
+**A bold plan that was prepared (#1830).** Three days hold a daring route that wins after the right check and fails without it. Nobody is put in danger on any of them, and the explanation names the check.
+
+| Day | The daring route | The check | Without it |
+|---|---|---|---|
+| Estimator | Promise the batch for minute 92 and ask $1,628 | Jules tries the lid the day before | The batch is late, also when the lid is tried on the day itself |
+| Project manager | Fit the new machine the same morning | Ten minutes on the floor with Mara, who names the minute | The first day's orders are late |
+| Chief financial officer | Buy the bench at once and promise all eight orders | More upkeep before a machine fails, and the lender's yes | A machine breaks down and six orders leave on time, or the account falls below the reserve |
 
 **Versions of a day (#1547).** `play.vary` lists the facts of a day that may change: `{"id": "wear_assembly", "at": ["setup", "wear", "1"], "from": 105, "to": 150, "step": 5}`. `at` is a place under `setup` or an event of `play`; at a list of numbers, such as `dues`, all of them move together and the written value is 0. `RoleDay.play(id, picks, spanish, carried, version)` draws the values from the version number alone, never from the clock, so the same number is always the same day; 0 is the day as written, and a day without the block has no versions. Texts show a fact as `{wear_assembly}`. `problems()` refuses limits that would make the story false: the written value must be possible, no text may name its number, an event stays between the same two decisions, and a machine whose service is due stays so. The run above also plays every set on each of the 12 versions, and a version that nobody can win, or that more than 25% of the sets win, is a FAULT.
 

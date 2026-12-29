@@ -32833,5 +32833,28 @@
     ],
     "dependencies": [],
     "next_action": "The owner confirms the standard (#1800); disabled players test it (#1690, #1804)."
-  }
+  },
+ {
+  "id": "ACC-6020",
+  "description": "Three role days can be won with a bold plan that was prepared, and the count of bold and cautious winning choices is published (#1576)",
+  "acceptance": "python -m harness role-day --kinds counts bold, cautious and ordinary options in the winning sets from harness/option-kinds.json, and docs/ROLE_DAYS.md gives the method and the counts before and after; harness/role-day-sets.json holds a winning set with the bold route of the estimator, the project manager and the chief financial officer; the suites of the three days show that each route fails without its check and that the explanation names the check.",
+  "release": "v1",
+  "owner": "Simulation",
+  "status": "implemented",
+  "sources": [
+   "Training/roles/role-days.json",
+   "harness/option-kinds.json",
+   "harness/role_days.py",
+   "harness/role-day-sets.json",
+   "docs/ROLE_DAYS.md"
+  ],
+  "tests": [
+   "harness/tests/test_role_days.py",
+   "tests/role_day_customers_tests.gd",
+   "tests/role_day_planning_tests.gd",
+   "tests/role_day_chiefs_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "A person who does each job must check its bold route, and a second person should mark the options; the days stay drafts until then."
+ }
 ]

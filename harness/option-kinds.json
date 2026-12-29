@@ -8,7 +8,7 @@
  "quality_manager": ["CBC", "OCC", "SCC", "OCS"],
  "finance_controller": ["CBB", "BCO", "CSO", "CBO", "BOB"],
  "operations_director": ["BOC", "BCO", "SOC", "OBO", "BCO"],
- "chief_financial_officer": ["OBC", "OCB", "BOO", "BOC", "BCB"],
+ "chief_financial_officer": ["OBC", "OCB", "BOOB", "BOC", "BCB"],
  "board_director": ["OCC", "OOO", "OOO", "BCO", "BOC"],
  "new_starter": ["SCO", "SCB", "SCC", "CBS", "SOO"],
  "worker_safety_representative": ["CBS", "SBO", "SCS", "OOO", "SCO"],

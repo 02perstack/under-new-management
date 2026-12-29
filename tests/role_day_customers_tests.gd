@@ -36,4 +36,9 @@ func run() -> void:
 	check(blind.quoted_minutes==tried.quoted_minutes and blind.took_minutes-tried.took_minutes==blind.refit_minutes and tried.refit_minutes==0,"estimator: the same estimate, and %d minutes of second fitting only for the lid nobody tried" % blind.refit_minutes)
 	check(tried.regular_on_time>blind.regular_on_time and tried.extra_on_time==1 and blind.extra_on_time==0,"estimator: the second fitting costs the date, and %d regular orders on time instead of %d" % [blind.regular_on_time,tried.regular_on_time])
 	check([1,2].map(func(next): return RoleDay.play("estimator",[0,1,1,0,next]).counts.next_right)==[1,0] and [1,2].map(func(next): return RoleDay.play("estimator",[1,1,1,0,next]).counts.next_right)==[1,0],"estimator: while nobody knows the setting, the second fitting belongs in the next estimate")
+	# #1830: the bold date holds after yesterday's trial of the lid, and neither without one nor with one on the day itself.
+	var early=func(picks: Array): return RoleDay.play("estimator",picks)
+	check(early.call([2,0,2,0,1]).goals.all(func(goal): return goal.met),"estimator: minute 92 for more money wins when the lid was tried first")
+	check([[0,0,2,0,1],[1,0,2,0,1],[0,0,2,1,1],[1,0,2,1,1]].all(func(picks): return early.call(picks).counts.extra_on_time==0),"estimator: minute 92 is missed without that trial, also when the lid is tried on the day itself")
+	check(early.call([2,0,2,0,1]).debrief.contains("the check that a bold date needs"),"estimator: the explanation names the check")
 	finish("customers")
