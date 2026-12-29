@@ -356,6 +356,7 @@
     "role_day_floor_tests.gd",
     "role_day_management_tests.gd",
     "role_day_office_tests.gd",
+    "role_day_own_tests.gd",
     "role_day_pack_tests.gd",
     "role_day_planning_tests.gd",
     "role_day_screen_tests.gd",
@@ -1636,6 +1637,10 @@
     },
     "role_day_end_tests.gd": {
       "pattern": "PASS: role day end \\d+ checks",
+      "count": 1
+    },
+    "role_day_own_tests.gd": {
+      "pattern": "PASS: role day own \\d+ checks",
       "count": 1
     },
     "role_day_pack_tests.gd": {

@@ -32874,5 +32874,26 @@
  ],
  "dependencies": [],
  "next_action": "A teacher must say whether the wording rewards the question and not the breaking."
+},
+{
+ "id": "ACC-6090",
+ "description": "A learner can write an answer of their own at a decision of a role day (#1549)",
+ "acceptance": "role_day_own_tests.gd: the fourth decision of the supply chain manager shows an empty line and no answers; after writing, the words stand beside at least three example answers, which say that an AI tool wrote them and that nobody marks the words; the words are in the private journal and neither in the learner record nor in the save, and the learner can copy them; writing can be left out; the line is reached by keyboard at three window sizes, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/ui/role_day_own.gd",
+  "game/ui/role_day_ui.gd",
+  "game/ui/role_day_end.gd",
+  "game/sim/role_day.gd",
+  "Training/roles/role-days.json",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/role_day_own_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "People who do this job must replace the example answers with their own."
 }
 ]

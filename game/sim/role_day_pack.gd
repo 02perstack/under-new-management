@@ -28,6 +28,7 @@ static func parse(text: String) -> Dictionary:
 	for pair in [["question","play_question"],["debrief","play_debrief"],["goals","play_goals"],["tradeoffs","play_tradeoffs"]]: if not day.has(pair[0]) and day.has(pair[1]): day[pair[0]]=day[pair[1]]
 	day.review={"status":RoleDay.UNCHECKED} # a file cannot claim a check, as no built-in day can
 	for left_out in ["vary","examples"]: if day.has("play_"+left_out) or day.get("play") is Dictionary and day.play.has(left_out): return {"error":"An assessed day has no versions and no examples."}
+	day.erase("play_own") # an assessed day asks for picks only
 	var bad: String=shape(day)
 	if bad.is_empty(): bad=", ".join(RoleDay.problems(file.id,day).slice(0,1))
 	if not bad.is_empty(): return {"error":"The day breaks a rule: %s","detail":bad}
