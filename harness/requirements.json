@@ -32893,5 +32893,23 @@
   ],
   "dependencies": [],
   "next_action": "Not tried with a class. The market has no hiring, so machines bought stand for it."
+ },
+ {
+  "id": "ACC-6141",
+  "description": "Other students play the board of a firm in the class market: they ask, the team answers, and their vote binds (#1742)",
+  "acceptance": "market_course_tests.gd board(): the instructor opens a meeting between two rounds and every team's board has three seats with codes of their own; the questions come from the firm's own last results and name another firm's figure only when it is public; a seat asks up to three questions, also its own, and votes once the team has answered, one changeable vote a seat; a plan that is refused and not changed is replaced by the last plan and costs an adviser, a changed one is played and costs nothing; the minutes keep questions, answer, votes, both plans and the result, for the instructor of every firm and for a team of its own; wrong requests change nothing.",
+  "release": "v1",
+  "owner": "Market",
+  "status": "implemented",
+  "sources": [
+   "game/sim/market_board.gd",
+   "game/sim/market_session.gd",
+   "game/market_page.gd"
+  ],
+  "tests": [
+   "tests/market_course_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Not tried with a class."
  }
 ]

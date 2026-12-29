@@ -6,6 +6,7 @@ extends RefCounted
 
 const L=preload("res://game/ui/localization.gd")
 const Guess=preload("res://game/sim/market_guess.gd")
+const Board=preload("res://game/sim/market_board.gd")
 const TEXT=["Class market","Join code","Join","Send changes","Run the next round","Round %s, %s shifts","The round is running: shift %s of %s.",
 	"You are in firm %s as %s.","Sales","Operations","Purchasing","Price per order","Customer markets","Fit a fixture at Assembly (%s)",
 	"Machine upgrade","No machine upgrade","Supplier","Sheet stock: %s · open orders: %s","Sent.","No reply from the host. Press Send again.",
@@ -15,9 +16,13 @@ const TEXT=["Class market","Join code","Join","Send changes","Run the next round
 	"The instructor has hidden some facts about the other firms.","Study a rival","What is firm %s trying to do? Write a guess before each round.","Its aim, as you see it","What do you see that makes you think so, and what has it decided not to do?","Send the guess",
 	"Round %s: %s. %s","Your own aim","What is your firm trying to do? The other firms read this when the market has ended.","Our aim","What does that mean for your choices?","Save the aim",
 	"Do not write names of people: the other teams can read this text later.","Guesses in for this round: %s","none","End the market and show the aims","No round can be played after this. End the market?","The market has ended","What each firm was trying to do, and what its rival made of it.",
-	"Firm %s","Firm %s, run by the computer","No aim was written.","Price in each round: %s","Firm %s guessed in round %s: %s. %s","Right.","Not its aim.","Nobody guessed about this firm."]
+	"Firm %s","Firm %s, run by the computer","No aim was written.","Price in each round: %s","Firm %s guessed in round %s: %s. %s","Right.","Not its aim.","Nobody guessed about this firm.",
+	"Open a meeting of every board","The boards are meeting. The next round closes the meetings.","Board seat %s","You sit on the board of firm %s, seat %s.","The board of your firm","The board of firm %s","The board is not meeting now.",
+	"The plan now: %s","Price %s · customers: %s · supplier: %s · new fixture: %s · machine upgrade: %s","Yes","No","Ask one question","Ask this","Or write your own short question","Ask your own question",
+	"The board asks:","Your answer, and why you keep the plan or change it","Send the answer","The team answers: %s","The team has not answered yet.","Votes for the plan: %s · against: %s","Agree with the plan","Refuse the plan","You agreed.","You refused.",
+	"The board refuses this plan. Change it before the round, or the firm plays its last plan again and pays %s for an adviser.","Minutes of the meetings","Round %s, firm %s: %s","The plan before the meeting: %s","The plan that was played: %s","No board has met yet."]
 
-static func words() -> Array: return TEXT+Guess.words()
+static func words() -> Array: return TEXT+Guess.words()+Board.words()
 
 static func html() -> String:
 	var texts: Dictionary={}
@@ -35,9 +40,10 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:.2
 <p id="status" role="status" aria-live="polite"></p>
 <p id="round"></p><p id="note"></p>
 <form id="team" hidden></form>
-<button id="run" hidden></button> <button id="end" hidden></button>
+<button id="run" hidden></button> <button id="meet" hidden></button> <button id="end" hidden></button>
 <div id="table"></div>
 <section id="reveal" hidden></section>
+<section id="board" hidden></section>
 <section id="guess" hidden></section>
 <section id="aim" hidden></section>
 <section id="facts" hidden></section>
@@ -54,6 +60,8 @@ $("title").textContent = w("Class market");
 $("codeLabel").textContent = w("Join code");
 $("joinButton").textContent = w("Join");
 $("run").textContent = w("Run the next round");
+$("meet").textContent = w("Open a meeting of every board");
+$("meet").addEventListener("click", () => tell({ action: "board" }));
 $("end").textContent = w("End the market and show the aims");
 $("end").addEventListener("click", () => { if (confirm(w("No round can be played after this. End the market?"))) tell({ action: "end" }); });
 
@@ -109,21 +117,24 @@ function part(id, data, build) {
   box.hidden = !data;
   if (!data || built[id] === key) return;
   built[id] = key;
+  const typed = [...box.querySelectorAll("textarea")].filter(t => t.value !== t.defaultValue).map(t => [t.name, t.defaultValue, t.value]);
   const at = box.contains(document.activeElement) ? document.activeElement.name : "";
   box.replaceChildren(...build(data));
+  for (const [name, was, text] of typed) { const t = box.querySelector('textarea[name="' + name + '"]'); if (t && t.defaultValue === was) t.value = text; }
   if (at) (box.querySelector('[name="' + at + '"]:enabled') || box.querySelector("input,select,textarea,button"))?.focus();
 }
 function button(name, label, press) { const b = el("button", label); b.type = "button"; b.name = name; b.addEventListener("click", press); return b; }
 function area(name, label, value) {
   const wrap = el("label", label), box = el("textarea");
-  box.name = name; box.rows = 2; box.maxLength = 200; box.value = value || "";
+  box.name = name; box.rows = 2; box.maxLength = 200; box.defaultValue = value || "";
   wrap.append(box);
   return wrap;
 }
-async function tell(body) {
+async function tell(body, box) {
   try {
     const answer = await call({ code, ...body });
     $("status").textContent = answer.ok ? w("Sent.") : answer.reason;
+    if (answer.ok && box) box.value = "";
     if (answer.ok) look();
   } catch (e) { $("status").textContent = w("No reply from the host. Press Send again."); }
 }
@@ -142,6 +153,50 @@ function aimForm(action, title, about, choose, why, send, rows) {
   const list = el("ul");
   for (const r of rows) list.append(el("li", w("Round %s: %s. %s", r.round, w(view.aims[r.aim]), r.text)));
   return [el("h2", title), form, list];
+}
+const value = v => typeof v !== "object" ? v : "money" in v ? money(v.money) : percent(v.percent);
+const question = q => q.own ?? w(q.text, ...q.values.map(value));
+const planText = p => w("Price %s · customers: %s · supplier: %s · new fixture: %s · machine upgrade: %s", money(p.price), p.markets.map(m => view.market_names[m]).join(", ") || "–", view.supplier_names[p.supplier], w(p.fixture ? "Yes" : "No"), p.machine || w("none"));
+function minutes(rows) {
+  const out = rows.length ? [el("h3", w("Minutes of the meetings"))] : [];
+  for (const m of [...rows].reverse()) {
+    const list = el("ul");
+    for (const q of m.asked) list.append(el("li", question(q)));
+    if (m.answer) list.append(el("li", w("The team answers: %s", m.answer)));
+    list.append(el("li", w("Votes for the plan: %s · against: %s", m.yes, m.no)), el("li", w("The plan before the meeting: %s", planText(m.before))), el("li", w("The plan that was played: %s", planText(m.after))));
+    out.push(el("p", w("Round %s, firm %s: %s", m.round, m.firm, w(m.said, money(view.adviser)))), list);
+  }
+  return out;
+}
+function drawBoard(data) {
+  const out = [el("h2", view.seat ? w("The board of firm %s", view.firm) : w("The board of your firm"))], room = data.board.room;
+  if (!room) return [...out, el("p", w("The board is not meeting now.")), ...minutes(data.board.minutes)];
+  if (view.seat) {
+    out.push(el("p", w("The plan now: %s", planText(room.plan))));
+    if (room.asked.length < 3) {
+      const left = room.questions.map((q, i) => [question(q), i]).filter(q => !room.asked.map(question).includes(q[0]));
+      const pick = options(left.map(q => q[0]), left.map(q => q[1]), -1), label = el("label", w("Ask one question") + " "), own = area("own", w("Or write your own short question"));
+      pick.name = "pick"; pick.style.maxWidth = "100%"; label.append(pick);
+      if (left.length) out.push(label, button("ask", w("Ask this"), () => tell({ action: "ask", question: Number(pick.value) })));
+      out.push(own, button("askOwn", w("Ask your own question"), () => tell({ action: "ask", text: own.lastChild.value }, own.lastChild)));
+    }
+  }
+  if (room.asked.length) {
+    const list = el("ul");
+    for (const q of room.asked) list.append(el("li", question(q)));
+    out.push(el("p", w("The board asks:")), list);
+    if (view.seat) out.push(el("p", room.answer ? w("The team answers: %s", room.answer) : w("The team has not answered yet.")));
+    else {
+      const box = area("answer", w("Your answer, and why you keep the plan or change it"), room.answer);
+      box.lastChild.maxLength = 300;
+      out.push(box, button("reply", w("Send the answer"), () => tell({ action: "answer", text: box.lastChild.value })));
+    }
+  }
+  if (view.seat && room.answer) out.push(button("yes", w("Agree with the plan"), () => tell({ action: "vote", yes: true })), " ", button("no", w("Refuse the plan"), () => tell({ action: "vote", yes: false })));
+  if (typeof room.vote === "boolean") out.push(el("p", w(room.vote ? "You agreed." : "You refused.")));
+  out.push(el("p", w("Votes for the plan: %s · against: %s", room.votes.yes, room.votes.no)));
+  if (room.votes.no > room.votes.yes) out.push(el("p", w("The board refuses this plan. Change it before the round, or the firm plays its last plan again and pays %s for an adviser.", money(view.adviser))));
+  return [...out, ...minutes(data.board.minutes)];
 }
 function drawFacts(data) {
   const box = el("fieldset");
@@ -179,21 +234,26 @@ function draw() {
   if (!view.host && !view.ended && facts.some(f => !view.facts.includes(f))) $("table").append(el("p", w("The instructor has hidden some facts about the other firms.")));
   part("reveal", view.ended ? view.reveal : null, drawReveal);
   part("facts", view.host && !view.ended ? { all: view.all_facts, open: view.facts, street: view.street, running: view.running } : null, drawFacts);
-  part("guess", !view.host && !view.ended ? { round: view.round, rows: view.study.guesses } : null, d => aimForm("guess", w("Study a rival"), w("What is firm %s trying to do? Write a guess before each round.", view.study.rival),
+  const team = !view.host && !view.seat;
+  part("board", view.host ? (view.minutes.length ? { minutes: view.minutes } : null) : { board: view.board }, d => view.host ? minutes(d.minutes) : drawBoard(d));
+  part("guess", team && !view.ended ? { round: view.round, rows: view.study.guesses } : null, d => aimForm("guess", w("Study a rival"), w("What is firm %s trying to do? Write a guess before each round.", view.study.rival),
     w("Its aim, as you see it"), w("What do you see that makes you think so, and what has it decided not to do?"), w("Send the guess"), d.rows));
-  part("aim", !view.host && !view.ended ? { round: view.round, rows: view.study.aims } : null, d => aimForm("aim", w("Your own aim"), w("What is your firm trying to do? The other firms read this when the market has ended."),
+  part("aim", team && !view.ended ? { round: view.round, rows: view.study.aims } : null, d => aimForm("aim", w("Your own aim"), w("What is your firm trying to do? The other firms read this when the market has ended."),
     w("Our aim"), w("What does that mean for your choices?"), w("Save the aim"), d.rows));
+  $("meet").hidden = !view.host || view.ended || view.round < 2 || view.meeting;
+  $("meet").disabled = view.running;
   $("end").hidden = !view.host || view.ended || view.round < 2;
   $("end").disabled = view.running;
   $("run").hidden = !view.host || view.ended;
   $("run").disabled = view.running;
-  $("team").hidden = !!view.host || view.ended;
+  $("team").hidden = !team || view.ended;
   if (!view.host) $("codes").replaceChildren();
   if (view.host) {
-    $("note").textContent = view.save_problem || w("Changes sent by firm: %s", view.revisions.map((n, i) => (i + 1) + ": " + n).join(", ")) + (view.ended ? "" : " " + w("Guesses in for this round: %s", view.guessed.join(", ") || w("none")));
-    $("codes").replaceChildren(el("h2", w("Join codes")), grid([w("Firm"), w("Role"), w("Join code")], view.codes.map(c => [c.firm, cap(c.role), c.code])));
+    $("note").textContent = view.save_problem || w("Changes sent by firm: %s", view.revisions.map((n, i) => (i + 1) + ": " + n).join(", ")) + (view.ended ? "" : " " + w("Guesses in for this round: %s", view.guessed.join(", ") || w("none"))) + (view.meeting ? " " + w("The boards are meeting. The next round closes the meetings.") : "");
+    $("codes").replaceChildren(el("h2", w("Join codes")), grid([w("Firm"), w("Role"), w("Join code")], [...view.codes.map(c => [c.firm, cap(c.role), c.code]), ...view.seats.map(c => [c.firm, w("Board seat %s", c.seat), c.code])]));
     return;
   }
+  if (view.seat) { $("note").textContent = w("You sit on the board of firm %s, seat %s.", view.firm, view.seat); return; }
   $("note").textContent = w("You are in firm %s as %s.", view.firm, cap(view.role)) + " " + w("Sheet stock: %s · open orders: %s", view.stock, view.open) + " " + view.note;
   // Redraw only when the team's decision or the round moved, so typing is not overwritten.
   const now = view.round + ":" + view.revision;

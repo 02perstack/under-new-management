@@ -129,6 +129,14 @@ All of this is on the same web page and optional. A class that ignores it plays 
 
 An advert changes nothing for the customers. Ask the class which advert was only talk.
 
+**Face a board (#1742)**
+
+1. Press **Open a meeting of every board** between two rounds. Three seat codes for each team's firm appear in your list. Give them to other students.
+2. The page offers the board short questions from the firm's own last results, such as *You won 20 orders and delivered 9. Why sell what you cannot make?* A seat picks one or writes its own, three in all.
+3. The team answers and says why it keeps its plan or changes it. Only then can the seats vote.
+4. When you run the next round, the votes count. If more seats refuse than agree, the team must have changed its plan. If it did not, the firm plays its last plan again, buys nothing and pays $3,000 for an adviser. So a board can also refuse a plan for being too safe.
+5. The **minutes** keep the questions, the answer, the votes and the plan before and after.
+
 ### What is exposed
 
 The host is off unless you start it, and stops when you close it. The [comparison of ways to encrypt it](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic) says why it still uses plain HTTP.

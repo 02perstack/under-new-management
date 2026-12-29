@@ -12,6 +12,7 @@ const Standings=preload("res://game/sim/market_standings.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Units=preload("res://game/sim/units.gd")
 const Guess=preload("res://game/sim/market_guess.gd")
+const Board=preload("res://game/sim/market_board.gd")
 const VERSION=1
 const MAX_FIRMS=30
 const MAX_ID=40
@@ -91,8 +92,10 @@ func handle(request) -> Dictionary:
 			"view": return host_view()
 			"run": return start_round(request.get("round"))
 			"facts": return change(func(): return Guess.choose_facts(self,request.get("facts")))
+			"board": return change(func(): return Board.open(self))
 			"end": return change(func(): return Guess.end(self))
 		return refuse("The instructor code can look and run rounds.")
+	if course.get("seats",{}).has(code): return seat_request(code,request)
 	if not codes.has(code): return refuse("This join code is not in this session.")
 	var firm: int=codes[code][0]
 	var role: String=codes[code][1]
@@ -101,10 +104,21 @@ func handle(request) -> Dictionary:
 		"decide": return decide(firm,role,request)
 		"aim": return change(func(): return Guess.write(self,"aims",firm,request))
 		"guess": return change(func(): return Guess.write(self,"guesses",firm,request))
+		"answer": return change(func(): return Board.answer(self,firm,request))
 	return refuse("A team code can look and send decisions.")
 
 static func refuse(reason: String) -> Dictionary:
 	return {"ok":false,"reason":reason}
+
+## A seat on the board of one firm (#1742): it looks, asks and votes.
+func seat_request(code: String, request: Dictionary) -> Dictionary:
+	var firm: int=course.seats[code][0]
+	var seat: int=course.seats[code][1]
+	match request.action:
+		"view": return shared_view().merged({"table":Guess.seen_by(self,public_table(),firm),"firm":firm+1,"seat":seat+1,"board":Board.view(self,firm,seat)},true)
+		"ask": return change(func(): return Board.ask(self,firm,request))
+		"vote": return change(func(): return Board.vote(self,firm,seat,request))
+	return refuse("A board code can look, ask and vote.")
 
 ## An entry in the course book, between rounds. `entry` returns why it is refused, or "". A refusal and a failed save
 ## change nothing.
@@ -172,6 +186,7 @@ func start_round(number) -> Dictionary:
 	if not running.is_empty() or not Units.whole(number,rounds+1,rounds+1): return refuse("That round is already running or closed.")
 	if course.has("ended"): return refuse("This market has ended.")
 	running={"before":Round.totals(market),"orders":market.firms.map(func(_firm): return 0),"asked":0,"played":0,"profit":market.firms.map(func(firm): return Standings.profit(firm.model))}
+	Board.close(self)
 	course.adverts={}
 	for firm in range(teams): course.adverts[firm]=int(drafts[firm].get("advert",0))
 	table_step=-1
@@ -203,6 +218,7 @@ func step() -> void:
 	rounds+=1
 	history.append({"round":rounds,"firms":range(market.firms.size()).map(func(i): return last.firms[i].merged({"price":market.firms[i].price,"profit":Standings.profit(market.firms[i].model)-running.profit[i]}))})
 	running={}
+	Board.remember(self)
 	for draft in drafts:
 		draft.fixture=false
 		draft.upgrade=-1
@@ -222,7 +238,7 @@ func public_table() -> Array:
 	return table
 
 func shared_view() -> Dictionary:
-	return {"ok":true,"round":rounds+1,"shifts":shifts,"running":not running.is_empty(),"played":running.get("played",0),"table":public_table(),"facts":Guess.facts(self),"ended":course.has("ended"),"aims":Guess.AIMS,"adverts":Guess.ADVERTS,"market_names":Market.MARKETS.map(func(m): return m.name),"reveal":Guess.reveal(self)}
+	return {"ok":true,"round":rounds+1,"shifts":shifts,"running":not running.is_empty(),"played":running.get("played",0),"table":public_table(),"facts":Guess.facts(self),"ended":course.has("ended"),"aims":Guess.AIMS,"adverts":Guess.ADVERTS,"supplier_names":Model.SUPPLIERS.map(func(s): return s.name),"adviser":Board.ADVISER,"market_names":Market.MARKETS.map(func(m): return m.name),"reveal":Guess.reveal(self)}
 
 func team_view(firm: int, role: String) -> Dictionary:
 	var model=market.firms[firm].model
@@ -230,13 +246,13 @@ func team_view(firm: int, role: String) -> Dictionary:
 	for i in range(model.s.stations.size()):
 		var station: Dictionary=model.s.stations[i]
 		if model.station_level(station)<3: upgrades.append({"station":i,"name":model.station_name(station),"cost":model.equipment_upgrade_cost(station)})
-	return shared_view().merged({"table":Guess.seen_by(self,public_table(),firm),"study":Guess.team_view(self,firm)},true).merged({"firm":firm+1,"role":role,"fields":ROLES[role],"revision":revisions[firm],"draft":drafts[firm],"note":notes[firm],
+	return shared_view().merged({"table":Guess.seen_by(self,public_table(),firm),"study":Guess.team_view(self,firm),"board":Board.view(self,firm)},true).merged({"firm":firm+1,"role":role,"fields":ROLES[role],"revision":revisions[firm],"draft":drafts[firm],"note":notes[firm],
 		"stock":model.s.supply.stock[0],"open":model.open_orders(),"upgrades":upgrades,
 		"markets":Market.MARKETS.map(func(m): return m.name),"suppliers":Model.SUPPLIERS.map(func(s): return s.name),"fixture_cost":Model.FIXTURE_COST})
 
 func host_view() -> Dictionary:
 	var rows: Array=codes.keys().map(func(code): return {"firm":codes[code][0]+1,"role":codes[code][1],"code":code})
-	return shared_view().merged({"host":true,"codes":rows,"revisions":revisions,"save_problem":save_problem,"guessed":Guess.guessed(self),"all_facts":Guess.FACTS,"street":["price"]+Guess.STREET})
+	return shared_view().merged({"host":true,"codes":rows,"revisions":revisions,"save_problem":save_problem,"guessed":Guess.guessed(self),"meeting":course.has("board"),"seats":course.get("seats",{}).keys().map(func(code): return {"firm":course.seats[code][0]+1,"seat":course.seats[code][1]+1,"code":code}),"minutes":course.get("minutes",[]),"all_facts":Guess.FACTS,"street":["price"]+Guess.STREET})
 
 func save_market() -> bool:
 	return write("market.save",{"version":VERSION,"teams":teams,"shifts":shifts,"rounds":rounds,"last":last,"step":market.step,
