@@ -15,6 +15,7 @@ static func open(parent: Node, current: Callable, refuse: Callable, done: Callab
 	dialog.ok_button_text="Close"
 	parent.add_child(dialog)
 	var scroll=ScrollContainer.new()
+	scroll.follow_focus=true
 	scroll.custom_minimum_size=Vector2(620,420)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED # long captions wrap instead
 	dialog.add_child(scroll)

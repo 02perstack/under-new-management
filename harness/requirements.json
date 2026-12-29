@@ -32934,5 +32934,42 @@
  ],
  "dependencies": [],
  "next_action": "The texts of the lessons in Training/ were read once for colour words, without a check that repeats it."
+},
+{
+ "id": "ACC-6063",
+ "description": "Moving the focus starts nothing, and the control that has it can be seen and is called by its own words (#1511)",
+ "acceptance": "On the title, the Play, settings, display and pause menus, the top bar, Build and the report, business, materials, crew and experiment panels, at 1440 x 900 and 960 x 600, every control the keyboard reaches keeps the focus, changes neither the factory nor the screen, and has a part that is on screen and not under something else. Every scroll area follows the focus. A button with a text of its own has that text in its accessible name, in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_editor.gd",
+  "game/ui/pipeline_page.gd",
+  "game/ui/session_panels.gd",
+  "game/ui/module_player.gd",
+  "docs/ACCESSIBILITY_REPORT.md"
+ ],
+ "tests": [
+  "tests/focus_rules_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Dialogs of their own, the site planner and the lessons are covered by the scroll rule only."
+},
+{
+ "id": "ACC-6064",
+ "description": "A room can be drawn with single clicks, without dragging (#1511)",
+ "acceptance": "With a room type in hand, a click adds one tile, a click with the other button takes it away, Build makes a room of the clicked tiles, and the hint names clicking beside dragging in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/placement_tool.gd",
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "tests/focus_rules_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Players who cannot drag must try it; drawing a large room tile by tile is slow."
 }
 ]

@@ -902,7 +902,6 @@ func setup(game) -> void:
 	inventory_scroll=wrap_panel_content(host.inventory_panel)
 	crew_scroll=wrap_panel_content(host.people_panel)
 	for scroller in [host.report_scroll,host.business_scroll,inventory_scroll,crew_scroll]:
-		scroller.follow_focus=true
 		scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 		scroller.custom_minimum_size=Vector2.ZERO
 	for panel in panels():
@@ -1356,6 +1355,7 @@ func reset_report_scroll() -> void:
 func wrap_panel_content(panel: PanelContainer) -> ScrollContainer:
 	var content: VBoxContainer=panel.get_child(0)
 	var scroller=ScrollContainer.new()
+	scroller.follow_focus=true
 	panel.add_child(scroller)
 	content.reparent(scroller)
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL

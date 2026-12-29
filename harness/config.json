@@ -160,6 +160,7 @@
     "floor_sprite_tests.gd",
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
+    "focus_rules_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
@@ -921,6 +922,10 @@
     },
     "flow_metrics_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "focus_rules_tests.gd": {
+      "pattern": "PASS: focus rules \\d+ checks, \\d+ controls: ACC-6063 ACC-6064",
       "count": 1
     },
     "frame_cost_tests.gd": {

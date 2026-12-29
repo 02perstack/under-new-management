@@ -10,7 +10,7 @@
 | Edition | The Windows game. The browser edition is the same program, drawn on one canvas. |
 | Who | A self-assessment by an AI tool (Claude Code) for the project. **No disabled person and no accessibility specialist has tested the game.** |
 
-**Result: the game does not conform.** Of 55 rules it supports 7, partly supports 25 and does not support 3. 6 were not tested and 14 do not apply. This is not a certificate and not a claim of conformance.
+**Result: the game does not conform.** Of 55 rules it supports 7, partly supports 28 and does not support 3. 3 were not tested and 14 do not apply. This is not a certificate and not a claim of conformance.
 
 **What will stop people most:** text in the desks stays small, no screen reader has been tried, and the focus is hard to see.
 
@@ -61,16 +61,16 @@
 | 2.4.5 Multiple ways | AA | Not applicable | Written for sets of pages. | W | – |
 | 2.4.6 Headings and labels | AA | Partly supports | Panels and controls have labels. No person has judged whether they are clear. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 2.4.7 Focus visible | AA | Partly supports | There is a ring with enough contrast. In play it was hard to see. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
-| 2.4.11 Focus not obscured | AA | **Not tested** | Nobody has checked that a panel never covers the focused control. | – | [#62](https://github.com/02perstack/under-new-management/issues/62) |
+| 2.4.11 Focus not obscured | AA | Partly supports | In the menus, the top bar, Build and five panels, a part of the focused control is always on screen with nothing over it, in two window sizes. Every scroll area follows the focus. Dialogs and the site planner were not checked. | A | [#62](https://github.com/02perstack/under-new-management/issues/62) |
 | 2.5.1 Pointer gestures | A | Supports | Everything with the pointer works with one finger or button; no gesture with a path is needed. | R | – |
 | 2.5.2 Pointer cancellation | A | Partly supports | Buttons act when released. Placing something on the floor was not checked. | R | [#42](https://github.com/02perstack/under-new-management/issues/42) |
-| 2.5.3 Label in name | A | **Not tested** | The shown text and the spoken name of each control were not compared. | – | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| 2.5.3 Label in name | A | Partly supports | On the same screens the name of a button holds the text on it, in English and Spanish. Dialogs, desks and lessons were not compared. | A | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 2.5.4 Motion actuation | A | Not applicable | Nothing works by moving a device. | R | – |
-| 2.5.7 Dragging movements | AA | Partly supports | A machine can be moved with its Move button. Drawing a room was tried only by dragging. | R | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 2.5.7 Dragging movements | AA | Partly supports | A machine can be moved with its Move button, and a room can be drawn tile by tile with clicks. Not every tool of the site planner was checked. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 2.5.8 Target size | AA | Partly supports | Buttons of the theme are 44 points high, more than the 24 that the rule asks for. Marks on the floor get smaller with the view. | R | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 3.1.1 Language of page | A | Partly supports | English or Spanish is a setting. Whether a screen reader is told which one was not tried. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 3.1.2 Language of parts | AA | **Does not support** | Foreign words, such as Japanese method names, are not marked as another language. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
-| 3.2.1 On focus | A | **Not tested** | Nobody has checked that moving the focus never starts something. | – | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 3.2.1 On focus | A | Partly supports | On the menus, the top bar, Build and five panels, moving the focus changes neither the factory nor the screen. In the catalogue it shows the card and its page. Dialogs and lessons were not checked. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 3.2.2 On input | A | **Not tested** | Nobody has checked every field and choice. | – | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 3.2.3 Consistent navigation | AA | Not applicable | Written for sets of pages. | W | – |
 | 3.2.4 Consistent identification | AA | Not applicable | Written for sets of pages. | W | – |
