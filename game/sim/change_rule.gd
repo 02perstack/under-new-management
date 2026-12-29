@@ -2,7 +2,6 @@ extends RefCounted
 ## #1706: one small factory in which a curious person changes one number. Every rule is a number of the scenario file, so the
 ## changed factory passes the same checks as any other case and nothing in the game itself changes.
 const Scenario=preload("res://game/sim/scenario_io.gd")
-const WaitCauses=preload("res://game/sim/wait_causes.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="changed_rule"
 const MINUTES=220
@@ -19,7 +18,6 @@ const RULES={
 	"distance":{"name":"Steps between cutting and assembly","usual":6,"values":[1,2,4,6,8]},
 	"stop":{"name":"Minutes the assembly bench stands still","usual":0,"values":[0,20,40,80,120,180]},
 }
-const WAITS={"stopped":"stands still","people":"waits for a person","empty":"has no order"}
 
 ## The factory with one rule changed, or as it comes when `id` is "".
 static func factory(id: String="", value: int=0) -> Dictionary:

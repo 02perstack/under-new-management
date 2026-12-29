@@ -73,11 +73,12 @@ func screens() -> void:
 	await process_frame
 	game.shell.menu_box.get_children().filter(func(node): return node is Button and node.text.begins_with(L.t("Change one rule")))[0].pressed.emit()
 	await process_frame
+	check(game.report_back.text=="Back to Create" and L.t(game.report_back.text)==("Volver a Crear" if L.spanish() else "Back to Create"),"Back names the door, and the screen translates it: "+game.report_back.text)
 	check(links().size()==10 and links()[0].text==L.t("Orders on the floor at the same time")+"\n"+L.f("It is %d now.",[4]),"the page lists the ten rules with their numbers")
 	press("Minutes to assemble one order")
 	await process_frame
 	check(game.report_text.text.contains(L.t("No rule is changed. This is the factory as it comes.")),"it opens unchanged")
-	var pick: OptionButton=game.report_links.find_child("RuleValue",true,false)
+	var pick: OptionButton=game.session_panels.briefing.find_child("RuleValue",true,false)
 	var at: int=range(pick.item_count).filter(func(index): return pick.get_item_metadata(index)==60)[0]
 	pick.select(at)
 	pick.item_selected.emit(at)

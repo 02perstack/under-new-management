@@ -48,12 +48,7 @@ static func reaction(before: Dictionary, after: Dictionary) -> String:
 static func show_rule(game, id: String, value: int, focus: bool=false) -> void:
 	var before: Dictionary=Rule.run()
 	var after: Dictionary=Rule.run(id,value) if changed(id,value) else before
-	begin(game,"\n\n".join([mark(id,value),reaction(before,after) if changed(id,value) else L.t("Choose another number and watch what happens.")]))
-	var rows: Array=[]
-	for row in [["on_time","Orders on time"],["delivered","Orders delivered"],["cash","Money at the end"],["steps","Steps the people walked"],["last","Minute of the last delivery"]]:
-		rows.append({"name":L.t(row[1]),"values":[before[row[0]],after[row[0]]],"shown":[before[row[0]],after[row[0]]].map(func(figure): return L.money(figure) if row[0]=="cash" else str(figure))})
-	if changed(id,value): game.session_panels.add_chart(PageChart.compare(L.t("The factory before and after"),[L.t("Before"),L.t("After")],rows,-1))
-	ProjectPanel.add_label(game.report_links,L.t(Rule.RULES[id].name))
+	begin(game,mark(id,value)+"\n"+(reaction(before,after) if changed(id,value) else L.t("Choose another number and watch what happens."))+"\n\n"+L.t("Everything else in the shift stays the same, so every difference comes from this one number."))
 	var pick:=OptionButton.new()
 	pick.name="RuleValue"
 	pick.accessibility_name=L.t(Rule.RULES[id].name)
@@ -61,8 +56,17 @@ static func show_rule(game, id: String, value: int, focus: bool=false) -> void:
 		pick.add_item(str(each)+(" · "+L.t("as it was") if not changed(id,each) else ""))
 		pick.set_item_metadata(pick.item_count-1,each)
 		if each==value: pick.select(pick.item_count-1)
-	game.report_links.add_child(pick)
 	pick.item_selected.connect(func(index): show_rule(game,id,int(pick.get_item_metadata(index)),true))
+	var choice:=HFlowContainer.new() # above the figures, so that a small window shows the number and what it does together
+	game.session_panels.briefing.add_child(choice)
+	ProjectPanel.add_label(choice,L.t(Rule.RULES[id].name))
+	choice.get_child(0).autowrap_mode=TextServer.AUTOWRAP_OFF
+	choice.add_child(pick)
+	game.session_panels.briefing.show()
+	var rows: Array=[]
+	for row in [["on_time","Orders on time"],["delivered","Orders delivered"],["cash","Money at the end"],["steps","Steps the people walked"],["last","Minute of the last delivery"]]:
+		rows.append({"name":L.t(row[1]),"values":[before[row[0]],after[row[0]]],"shown":[before[row[0]],after[row[0]]].map(func(figure): return L.money(figure) if row[0]=="cash" else str(figure))})
+	if changed(id,value): game.session_panels.add_chart(PageChart.compare(L.t("The factory before and after"),[L.t("Before"),L.t("After")],rows,-1))
 	for index in MACHINES.size():
 		game.report_link(L.f("Look inside: %s",[L.t(MACHINES[index])]),func(): game.inspector_history.step(game,"ONE RULE",func(): show_rule(game,id,value),func(): show_machine(game,id,value,index)))
 	game.report_link(L.t("Play this factory yourself"),func(): game.confirm_session_change("Play this factory?",func(): play(game,id,value)))
