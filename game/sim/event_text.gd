@@ -1555,6 +1555,8 @@ const MESSAGES={
 	"%s - NOT written; known at minute %d, %d minutes after takeover":"tnn",
 	"Huddle %d at minute %d: %d item(s) shared with %d people and time to listen, %d min = %d person-minutes off the floor (%d minutes would have covered it).":"nnnnnnn",
 	"Huddle %d at minute %d: %d item(s) shared with %d people, %d min = %d person-minutes off the floor (%d minutes would have covered it).":"nnnnnnn",
+	"%d people promised their work for the next %d shifts.":"nn",
+	"The week is over: %d of %d promises were kept.":"nn",
 	"A second plan is ready. It costs %s a shift, needed or not.":"o",
 	"The second plan has ended. Its weak point has no other way again.":"",
 	"There was no cash left to keep the second plan ready.":"",

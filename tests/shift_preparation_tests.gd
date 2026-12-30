@@ -4,6 +4,8 @@ extends "res://tests/test_case.gd"
 
 const Model=preload("res://game/sim/simulation.gd")
 const Prep=preload("res://game/sim/shift_preparation.gd")
+const Week=preload("res://game/sim/week_promises.gd")
+const Balance=preload("res://game/sim/economy_balance.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
 const Rules=preload("res://game/sim/operating_rules.gd")
@@ -38,6 +40,7 @@ func run() -> void:
 	stop_signal()
 	plan_said_back()
 	second_plan()
+	week_promised()
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
@@ -45,6 +48,8 @@ func run() -> void:
 	await signal_page()
 	repeat_page()
 	spare_page()
+	week_page()
+	await three_sizes()
 	if failures.is_empty(): print("PASS: shift preparation %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -405,3 +410,128 @@ func spare_page() -> void:
 	game.preparation_page.show_spare()
 	press("End the second plan")
 	check(not Prep.spare(model).on,"it can be ended")
+
+# ---------------------------------------------------------------- #1729
+
+## Plays to the evening like a careful manager and opens the next shift.
+func work(model, shifts: int, buy: bool=true) -> void:
+	for step in shifts:
+		if buy: Balance.order_to_target(model,int(model.s.business.sector),18)
+		while not model.shift_ended():
+			if buy: Balance.maintain(model)
+			model.tick()
+		if step<shifts-1: next_shift(model)
+
+func week_promised() -> void:
+	var model=fixture()
+	model.s.stations[1].wear=model.SERVICE_INTERVAL
+	model.Wellbeing.ensure(model)
+	model.s.workers[0].wellbeing.fatigue=700
+	var before: String=JSON.stringify(model.s)
+	var people: Array=Week.asked(model)
+	var numbers: Array=people.map(func(at): return Week.offer(model,at))
+	check(JSON.stringify(model.s)==before and people.size()>=3 and numbers.min()>0,"each person offers a number of their own, and asking changes nothing: %s" % [numbers])
+	check(Week.obstacles(model,0).any(func(each): return each.kind=="tired"),"a tired person says so: %s" % [Week.obstacles(model,0)])
+	var user: int=people.filter(func(at): return Week.obstacles(model,at).any(func(each): return each.kind=="worn"))[0]
+	var low: int=Week.offer(model,user)
+	var cash: int=model.s.cash
+	Week.remove(model,user,"worn")
+	check(int(model.s.stations[1].get("service_left",0))>0 or model.s.stations[1].has("planned_service"),"the worn machine is really serviced")
+	check(model.s.cash<cash or model.s.stations[1].has("planned_service"),"at its real price")
+	check(Week.offer(model,user)>low and not Week.obstacles(model,user).any(func(each): return each.kind=="worn"),"without the obstacle the same person promises more: %d, then %d" % [low,Week.offer(model,user)])
+	low=Week.offer(model,0)
+	Week.remove(model,0,"tired")
+	check(int(model.s.workers[0].get("break_until",0))>int(model.s.minute) and Week.offer(model,0)>low,"a break before the week helps a tired person")
+	before=JSON.stringify(model.s)
+	check(Week.remove(model,0,"tired").contains("does not stand") and Week.remove(model,99,"worn").contains("who is here") and JSON.stringify(model.s)==before,"what is not in the way cannot be removed, and nobody unknown asked")
+	numbers=people.map(func(at): return Week.offer(model,at))
+	Week.start(model)
+	var week: Dictionary=Week.running(model)
+	check(week.promises.map(func(each): return each.promised)==numbers,"the week starts with exactly the numbers the people gave")
+	check(people.all(func(at): return not model.within_worker_calendar(model.s.workers[at])),"the talk takes everybody off the floor")
+	before=JSON.stringify(model.s)
+	check(Week.start(model).contains("is running") and Week.remove(model,0,"alone").contains("has started") and JSON.stringify(model.s)==before,"one week at a time, and no obstacle is cleared in the middle of it")
+	work(model,3)
+	model=saved(model)
+	next_shift(model)
+	check(not Week.running(model).is_empty(),"after three shifts the week still runs")
+	work(model,2)
+	week=Week.weeks(model).back()
+	check(week.closed and Prep.shift(model)==5 and week.promises.all(func(each): return each.state==("kept" if each.done>=each.promised else "broken") and (each.reason=="")==(each.state=="kept")),"after five shifts every promise is counted, and every broken one has a reason: %s" % [week])
+	check(week.promises.any(func(each): return int(each.done)>0) and Week.kept(week)>0,"finished steps are counted and some promises are kept")
+	model=saved(model)
+	next_shift(model)
+	for each in Week.weeks(model).back().promises:
+		var at: int=int(each.who)
+		check(Week.offer(model,at)<=maxi(1,int(each.done)),"the next number of %s starts from what they really did" % model.s.workers[at].name)
+	# No material and one person on leave: the reason follows the trouble.
+	model=fixture()
+	Week.start(model)
+	for job in model.s.jobs: job.status="Backlog"
+	for kind in model.s.supply.stock.size(): model.s.supply.stock[kind]=0
+	for each in Week.running(model).promises: each.promised=5000
+	model.s.workers[1].personal_leave=[[int(model.s.minute),int(model.s.minute)+100000]]
+	var last: Dictionary=Week.running(model)
+	for minute in 60: model.tick()
+	check(Week.trouble(model,1)=="away" and Week.trouble(model,0)=="material","absence is told apart from missing material: %s, %s" % [Week.trouble(model,1),Week.trouble(model,0)])
+	last.promises[0].lost={"machine":40,"away":10}
+	last.promises[1].lost={"away":200,"machine":40}
+	last.promises[2].lost={"material":29}
+	last.promises[2].done=0
+	Week.close(model,last)
+	check(last.promises.slice(0,3).map(func(each): return each.reason)==["machine","away","pace"],"the largest trouble is the reason, and less than half an hour of trouble is none: %s" % [last.promises])
+	check(Week.reasons(model).all(func(row): return row[1]>=1) and Week.reasons(model).size()>=3,"the reasons are counted: %s" % [Week.reasons(model)])
+	model.s.stations[1].broken=true
+	var free: int=people.filter(func(at): return int(model.s.stations[1].kind) in model.s.workers[at].skills)[0]
+	check(Week.obstacles(model,free).any(func(each): return each.kind=="broken" and each.how in ["spare","repair",""]),"a broken machine stands in the way")
+	var wrong: Dictionary=model.s.duplicate(true)
+	wrong.week_promises.weeks[0].promises[0].reason="weather"
+	check(not Week.valid_state(wrong) and Week.valid_state(model.s),"a save with an unknown reason is refused")
+	wrong=model.s.duplicate(true)
+	wrong.week_promises.weeks[0].promises[0].who=99
+	check(not Week.valid_state(wrong),"a save with an unknown person is refused")
+
+func week_page() -> void:
+	var model=fixture()
+	model.s.stations[1].wear=model.SERVICE_INTERVAL
+	install(model)
+	game.preparation_page.open()
+	press("Plan the week with the people")
+	check(page().contains("I can finish") and page().contains("In the way: a worn machine") and offered("service the"),"each person's number and obstacle stand on the page: "+page())
+	press("service the")
+	check(not page().contains("a worn machine"),"the removed obstacle is gone from the page")
+	press("Accept the promises")
+	check(page().contains("The week runs from shift 1 to shift 5") and page().contains(" promised steps") and not offered("Accept the promises"),"the running week shows done and promised")
+	work(game.model,5)
+	Balance.order_to_target(game.ghost,0,18)
+	while not game.ghost.shift_ended(): game.ghost.tick()
+	game.preparation_page.open()
+	check(page().contains("The week from shift 1") and page().contains("promises kept"),"the last evening shows the count: "+page())
+	game.preparation_page.show_week()
+	check(page().contains("WEEKS COUNTED"),"and the week page keeps it")
+	L.select_locale("es")
+	game.preparation_page.show_week()
+	var english: Array=["promise","week","steps","kept","broken"].filter(func(word): return page().to_lower().contains(word))
+	check(english.is_empty() and page().contains("promesas"),"the page speaks Spanish: %s · %s" % [english,page()])
+	L.select_locale("en")
+
+## Every page fits the three supported windows, takes the keyboard focus and can be left with Back or Close.
+func three_sizes() -> void:
+	install(fixture())
+	var pages: Array=[game.preparation_page.open,game.preparation_page.show_failure,game.preparation_page.show_repeat,game.preparation_page.show_spare,game.preparation_page.show_signal,game.preparation_page.show_week]
+	for size in [Vector2i(1440,900),Vector2i(960,600),Vector2i(1920,1080)]:
+		root.size=size
+		for frame in 3: await process_frame
+		for show in pages:
+			show.call()
+			for frame in 4: await process_frame
+			var view: Rect2=game.get_viewport().get_visible_rect()
+			var name: String="%s at %s" % [game.preparation_page.page,size]
+			check(view.encloses(game.report_scroll.get_global_rect()),"%s stays inside the window: %s in %s" % [name,game.report_scroll.get_global_rect(),view])
+			check(links().all(func(button): return button.get_global_rect().position.x>=view.position.x and button.get_global_rect().end.x<=view.end.x),"%s: no link is cut off at the side" % name)
+			check(links().any(func(button): return button.has_focus()),"%s: the keyboard starts on a link" % name)
+			check(offered("Close") and (game.preparation_page.page=="preparation" or offered("Back to before the shift")),"%s: Back and Close are there" % name)
+			var last: Button=links().back()
+			last.grab_focus()
+			for frame in 2: await process_frame
+			check(view.intersects(last.get_global_rect()) and game.report_scroll.get_global_rect().grow(2).encloses(last.get_global_rect()),"%s: focus scrolls the last link into view" % name)

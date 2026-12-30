@@ -81,6 +81,7 @@ const Teaching=preload("res://game/sim/teaching.gd")
 const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const ShiftPreparation=preload("res://game/sim/shift_preparation.gd")
+const WeekPromises=preload("res://game/sim/week_promises.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
 const SafetyErgonomics=preload("res://game/sim/safety_ergonomics.gd")
@@ -4122,6 +4123,7 @@ func advance_crew() -> Dictionary:
 				var finished_station: Dictionary=s.stations[w.station]
 				if w.has("development_goals"): Crew.record_development_operation(self,w,job,finished_station.kind)
 				Wellbeing.record_operation(self,index,job)
+				if s.has(WeekPromises.KEY): WeekPromises.finished(self,index)
 				finished_station.busy=-1
 				var capacity: int=finished_station.get("output_buffer",0)
 				if capacity>0 and station_output_count(w.station)>=capacity:
@@ -4598,6 +4600,7 @@ static func systems() -> Array[Dictionary]:
 		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="shift preparation",valid=func(st): return ShiftPreparation.valid_state(st),advance=func(sim): if sim.s.has(ShiftPreparation.KEY): ShiftPreparation.advance(sim)},
+		{name="week promises",valid=func(st): return WeekPromises.valid_state(st),advance=func(sim): if sim.s.has(WeekPromises.KEY): WeekPromises.advance(sim)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="utility interruption",valid=func(st): return UtilityInterruption.valid_state(st)},
 		{name="equipment",valid=func(st): return Equipment.valid_state(st),advance=func(sim): if sim.s.has(Equipment.KEY): Equipment.advance(sim)},

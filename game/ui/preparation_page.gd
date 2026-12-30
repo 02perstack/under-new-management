@@ -3,6 +3,7 @@ extends "res://game/ui/desk_page.gd"
 ## Opened from the morning page, the shift huddle and the People desk; the evening report repeats what came of it.
 
 const Prep=preload("res://game/sim/shift_preparation.gd")
+const Week=preload("res://game/sim/week_promises.gd")
 
 func desk_title() -> String: return "PEOPLE DESK"
 
@@ -38,6 +39,7 @@ func open(note: String="") -> void:
 	link(L.t("Prepare a second plan"),show_spare)
 	link(L.t("Hear the plan said back"),show_repeat)
 	link(L.t("Agree a signal to stop"),show_signal)
+	link(L.t("Plan the week with the people"),show_week)
 	back()
 	finish(lines)
 
@@ -52,6 +54,8 @@ static func summary(sim) -> Array:
 	if not agreed.is_empty(): lines.append(signal_line(sim,agreed))
 	var days: Array=Prep.spare(sim).get("days",[])
 	if not days.is_empty() and int(days.back().shift)==Prep.shift(sim): lines.append(spare_line(sim,Prep.spare(sim)))
+	var ended: Array=Week.weeks(sim).filter(func(week): return week.closed and int(week.from)+Week.SHIFTS-1==Prep.shift(sim))
+	if not ended.is_empty(): lines.append(week_line(sim,ended.back()))
 	return lines
 
 # ---------------------------------------------------------------- the failure imagined first (#1717)
@@ -393,5 +397,65 @@ func show_spare(note: String="") -> void:
 		lines.append(L.f("Needed: shift %s.",[shifts_text(needed)]) if not needed.is_empty() else L.t("Not needed so far."))
 		if not idle.is_empty(): lines.append(L.f("Not needed: shift %s. That cost %s.",[shifts_text(idle),L.money(idle.reduce(func(sum,day): return sum+int(day.cost),0))]))
 		lines.append(L.f("Paid for being ready: %s in %d shift(s).",[L.money(days.reduce(func(sum,day): return sum+int(day.cost),0)),days.size()]))
+	back()
+	finish(lines)
+
+# ---------------------------------------------------------------- the week planned with the people (#1729)
+
+const OBSTACLES={"broken":"a broken machine","worn":"a worn machine","tired":"tiredness","alone":"nobody else can do the step"}
+const LOST={"machine":"the machine stood still","away":"away from work","material":"material was missing","work":"no work arrived","pace":"the number was too high"}
+
+static func week_line(sim, week: Dictionary) -> String:
+	var line: String=L.f("The week from shift %d: %d of %d promises kept.",[int(week.from),Week.kept(week),week.promises.size()])
+	for each in week.promises: if each.state=="broken": line+=" "+L.f("%s %d of %d: %s.",[person(sim,int(each.who)),int(each.done),int(each.promised),L.t(LOST[each.reason])])
+	return line
+
+static func obstacle_text(sim, each: Dictionary) -> String:
+	match each.kind:
+		"broken","worn": return L.t(OBSTACLES[each.kind])+" ("+L.dynamic(sim.station_name(sim.s.stations[int(each.ref)]))+")"
+		"alone": return L.t(OBSTACLES.alone)+" ("+L.t(sim.TYPES[int(each.ref)])+")"
+	return L.t(OBSTACLES[each.kind])
+
+static func removal_text(sim, at: int, each: Dictionary) -> String:
+	match each.how:
+		"service": return L.f("For %s: service the %s · $%d",[person(sim,at),L.dynamic(sim.station_name(sim.s.stations[int(each.ref)])),int(each.cost)])
+		"repair": return L.f("For %s: repair the %s",[person(sim,at),L.dynamic(sim.station_name(sim.s.stations[int(each.ref)]))])
+		"spare": return L.f("For %s: order the repair part · $%d",[person(sim,at),int(each.cost)])
+		"break": return L.f("For %s: a paid break now",[person(sim,at)])
+	return L.f("For %s: train a second person for %s · $%d",[person(sim,at),L.t(sim.TYPES[int(each.ref)]),int(each.cost)])
+
+func show_week(note: String="") -> void:
+	begin("THE WEEK WITH THE PEOPLE","week")
+	var lines: Array=[L.f("A week here is %d shifts. Each person promises what they can really finish. You cannot raise a number, only remove what stands in the way.",[Week.SHIFTS])]
+	if not note.is_empty(): lines.append(L.dynamic(note))
+	var week: Dictionary=Week.running(model())
+	if not week.is_empty():
+		lines.append(L.f("The week runs from shift %d to shift %d.",[int(week.from),int(week.from)+Week.SHIFTS-1]))
+		for each in week.promises:
+			lines.append(L.f("%s: %d of %d promised steps",[person(model(),int(each.who)),int(each.done),int(each.promised)]))
+			if not each.open.is_empty(): lines.append("   "+L.f("Started with: %s.",[", ".join(each.open.map(func(kind): return L.t(OBSTACLES[kind])))]))
+	else:
+		var no: String=Prep.opening_refusal(model())
+		if not no.is_empty(): lines.append(L.t(no))
+		else:
+			var offered: Dictionary={}
+			for at in Week.asked(model()):
+				var open: Array=Week.obstacles(model(),at)
+				lines.append(L.f("%s: \"I can finish %d steps.\"",[person(model(),at),Week.offer(model(),at)]))
+				if not open.is_empty(): lines.append("   "+L.f("In the way: %s.",[", ".join(open.map(func(each): return obstacle_text(model(),each)))]))
+				for each in open:
+					var text: String=removal_text(model(),at,each)
+					var same: String="%s %d" % [each.how,int(each.ref)]
+					if each.how=="" or offered.has(same): continue
+					offered[same]=true
+					link(text,func(): command(func(): return Week.remove(model(),at,each.kind),show_week))
+			lines.append(L.f("The talk takes each person %d minutes away from the floor.",[Week.TALK_MINUTES]))
+			link(L.t("Accept the promises and start the week"),func(): command(func(): return Week.start(model()),show_week))
+	var ended: Array=Week.weeks(model()).filter(func(each): return each.closed)
+	if not ended.is_empty():
+		lines.append(L.t("WEEKS COUNTED"))
+		for each in ended.slice(-4): lines.append(week_line(model(),each))
+		var why: Array=Week.reasons(model())
+		if not why.is_empty(): lines.append(L.f("Why promises were broken: %s.",[", ".join(why.map(func(row): return L.t(LOST[row[0]])+" ×"+str(row[1])))]))
 	back()
 	finish(lines)
