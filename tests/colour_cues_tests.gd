@@ -83,7 +83,7 @@ const PLACES={
 	"ui/hud_panels.gd":{"\"AccentButton\" if short.get(":"the first line of the page says what to do","\"AccentButton\" if kind in short.get(":"the line of the material says how many are short","\"AccentButton\" if stopped or":"the line of the spare parts says how many there are"},
 	"ui/inventory_surface.gd":{"HIGHLIGHT_CORAL if mark.highlight":"the word FULL"},
 	"ui/lesson_list.gd":{"UiTheme.LEAF if kind==\"passed\"":"a tick in the ring"},
-	"ui/market_year.gd":{"if i==STUDENT else Color.WHITE":"the name Your firm on the card"},
+	"ui/market_year.gd":{"if i==Season.seat(market) else Color.WHITE":"the name Your firm on the card"},
 	"ui/module_player.gd":{"UiTheme.LEAF_TINT if done":"one word for the result on the card"},
 	"ui/page_chart.gd":{"Color.WHITE if tall else UiTheme.INK":LOOK,"UiTheme.INK if not here.is_empty() else INKS[3]":"the names of the trips that stop there"},
 	"ui/placement_tool.gd":{"if main.placement_error.is_empty() else Color(\"f28b82\")":"a cross on every tile that is refused, and the reason in words"},

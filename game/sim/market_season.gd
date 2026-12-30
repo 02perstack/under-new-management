@@ -27,6 +27,9 @@ const STEEL_PERCENT=150
 const CONTRACT_FEE=40000
 const RESERVE_LOTS=6
 
+## The firm the player runs: the first, or in a replay (#1748) the one that is taken over.
+static func seat(market) -> int: return int(market.season.get("seat",0))
+
 static func quarter(market) -> int: return int(market.season.get("done",0))
 
 static func running(market) -> bool: return int(market.season.get("left",0))>0
@@ -48,7 +51,7 @@ static func rule(market) -> Dictionary:
 	return market.season.get("rule",{})
 
 ## What the firm at `index` sees of it, and at the end of a quarter in which it held how every firm fared this year.
-static func rule_view(market, index: int=0) -> Dictionary:
+static func rule_view(market, index: int=seat(market)) -> Dictionary:
 	return Rule.view(rule(market),market.firms[index],quarter(market)+1)
 
 static func rule_table(market) -> Array:
@@ -67,7 +70,7 @@ static func weakest(model) -> int:
 static func rank(model, station: Dictionary) -> int: return model.station_level(station)*2+int(station.kind!=Model.ASSEMBLY)
 
 ## Three answers, each {id, price, quality_spend, capacity_change, markets, supplier, reserve, fee} or with `off`: why not now.
-static func answers(market, index: int=0) -> Array:
+static func answers(market, index: int=seat(market)) -> Array:
 	var firm: Dictionary=market.firms[index]
 	var model=firm.model
 	var make=func(id: String, change: Dictionary={}) -> Dictionary:
@@ -91,14 +94,14 @@ static func buys(choices: Dictionary) -> bool:
 	return int(choices.quality_spend)>0 or not choices.capacity_change.is_empty()
 
 ## Why this answer cannot be taken now, or "". A firm without cash can still take every answer that buys nothing.
-static func problem(market, choices: Dictionary, index: int=0) -> String:
+static func problem(market, choices: Dictionary, index: int=seat(market)) -> String:
 	if choices.has("off"): return choices.off
 	if int(choices.fee)>float(market.firms[index].model.s.cash): return "Insufficient cash for this contract. Choose another answer."
 	return Round.problem(market,index,choices) if buys(choices) else ""
 
 ## Opens the next quarter with one of its answers and, if the firm wants, one way to get ready for the new rule.
 ## Returns why it could not, with nothing changed.
-static func begin(market, pick: int, index: int=0, ready: String="") -> String:
+static func begin(market, pick: int, index: int=seat(market), ready: String="") -> String:
 	if running(market): return "This quarter is still running."
 	var choices: Dictionary=answers(market,index)[pick]
 	var refusal: String=problem(market,choices,index)
@@ -125,24 +128,28 @@ static func begin(market, pick: int, index: int=0, ready: String="") -> String:
 	if Rule.phase(rule(market),now+1)=="force": market.outside.rule=season.rule.id
 	season.merge({"answer":pick,"choices":choices,"left":Round.QUARTER_SHIFTS,"before":Round.totals(market),"asked":0,"markets":market.firms[index].markets.duplicate(),
 		"profit":profits,"orders":market.firms.map(func(_firm): return 0)},true)
-	if choices.id=="sign":
-		season.contract_until=now+QUARTERS
-		var model=market.firms[index].model
-		Ledger.move(model,choices.fee,"materials","cash","supply_contract","market:%d" % now)
-		model.s.finance.expenses+=choices.fee
-	terms(market,index)
+	if choices.id=="sign": sign_contract(market,index)
+	terms(market)
 	return ""
+
+## Today's steel price for four quarters. A save from before #1748 has only `contract_until`, for the first firm.
+static func sign_contract(market, index: int) -> void:
+	if not market.season.has("contracts"): market.season.contracts={}
+	market.season.contracts[index]=quarter(market)+QUARTERS
+	var model=market.firms[index].model
+	Ledger.move(model,CONTRACT_FEE,"materials","cash","supply_contract","market:%d" % quarter(market))
+	model.s.finance.expenses+=CONTRACT_FEE
 
 ## Purchases happen in the quarter's first shift only, also when the quarter was stopped and goes on later.
 static func fresh(market) -> bool: return int(market.season.left)==Round.QUARTER_SHIFTS and buys(market.season.choices)
 
 ## What Standard asks each firm for steel this quarter.
-static func terms(market, index: int=0) -> void:
+static func terms(market) -> void:
 	var now: int=quarter(market)
 	for i in range(market.firms.size()):
 		var model=market.firms[i].model
 		var agreed: Dictionary=model.s.supply.get("agreements",{})
-		var signed: bool=i==index and now<int(market.season.get("contract_until",0))
+		var signed: bool=now<int(market.season.get("contracts",{}).get(i,market.season.get("contract_until",0) if i==0 else 0))
 		if not signed and now<int(market.season.get("steel_until",0)):
 			agreed[Model.SUPPLIERS[0].name]={"percent":STEEL_PERCENT,"lead":Model.SUPPLIERS[0].lead,"min_lots":0,"from":int(model.s.minute),"period":0,"lots":0}
 		else: agreed.erase(Model.SUPPLIERS[0].name)
@@ -150,7 +157,7 @@ static func terms(market, index: int=0) -> void:
 		else: model.s.supply.agreements=agreed
 
 ## After every shift of the market, whoever ran it. The last shift of the quarter closes it.
-static func count(market, index: int=0) -> void:
+static func count(market, index: int=seat(market)) -> void:
 	if not running(market): return
 	var season: Dictionary=market.season
 	season.asked+=Round.count(market,season.orders)
@@ -165,10 +172,10 @@ static func count(market, index: int=0) -> void:
 	season.done=quarter(market)+1
 	for key in ["event","answer","choices","left","before","profit","orders","asked","markets"]: season.erase(key)
 	market.outside={}
-	terms(market,index)
+	terms(market)
 
 ## The one thing worth asking about the last quarter, from its own figures: {about, ...}. {} before the first quarter ends.
-static func lesson(market, index: int=0) -> Dictionary:
+static func lesson(market, index: int=seat(market)) -> Dictionary:
 	var history: Array=market.season.get("history",[])
 	if history.is_empty(): return {}
 	var firms: Array=history.back().firms

@@ -30,7 +30,9 @@ const TEXT=["Class market","Join code","Join","Send changes","Run the next round
 	"In the news","New rule: %s","Nobody knows yet whether a rule will come. Getting ready costs %s now, and %s once a rule is published.","It holds from round %s. Then a firm that is not ready pays %s for every order for %s.","It holds now. A firm that is not ready pays %s for every order for %s.",
 	"Buyers of these orders prefer a firm that has its own equipment for the rule. A firm can also stop serving them: sales chooses the customers.","Your firm is ready for the rule.","Your firm buys papers for every order.","Get ready for the rule","Do nothing about it","%s: %s","%s: %s for every order",
 	"Bring a new rule into the market","Teams see signs two rounds before it holds, and the notice one round before.","Rule","Holds from round","Bring this rule","The first signs come in round %s. From round %s this rule holds: %s.",
-	"Who was ready","First step","Paid to get ready","Papers and penalties","Orders under the rule","Profit since the first signs","at the first signs","after the notice","when it already held","never","stopped serving these customers"]
+	"Who was ready","First step","Paid to get ready","Papers and penalties","Orders under the rule","Profit since the first signs","at the first signs","after the notice","when it already held","never","stopped serving these customers",
+	"Play a bad year again","Firm %s earned the least. Another team can take it over at the start of its worst round.","Team that takes over","Open the replay","Firm %s plays firm %s again from round %s.","You now run firm %s from round %s on. The other firms do what they did the first time.","Run the next round of the replay",
+	"The first time","This time","Round %s","Both histories met the same events and the same rivals. What differs comes from the decisions, and from what the rivals made of them.","not played yet"]
 
 static func words() -> Array: return TEXT+Guess.words()+Board.words()+Deals.words()+Rule.words()
 
@@ -52,6 +54,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:.2
 <form id="team" hidden></form>
 <button id="run" hidden></button> <button id="meet" hidden></button> <button id="end" hidden></button>
 <div id="table"></div>
+<section id="replay" hidden></section>
 <section id="reveal" hidden></section>
 <section id="board" hidden></section>
 <section id="news" hidden></section>
@@ -279,6 +282,23 @@ function drawRule(data) {
     data.table.map(r => [r.firm, w(r.way === "left" ? "stopped serving these customers" : WHEN[r.when]), money(r.spent), money(r.charged), r.orders, money(r.profit)])));
   return out;
 }
+function drawReplay(data) {
+  const out = [el("h2", w("Play a bad year again"))], r = data.replay;
+  if (r.firm) {
+    out.push(el("p", view.replay_team ? w("You now run firm %s from round %s on. The other firms do what they did the first time.", r.firm, r.from) : w("Firm %s plays firm %s again from round %s.", r.by, r.firm, r.from)));
+    const rows = [];
+    for (const c of r.compare) for (const [name, f] of [["The first time", c.first], ["This time", c.second]])
+      rows.push([w("Round %s", c.round), w(name), ...(f ? [money(f.price), f.orders, f.sales, percent(f.on_time), money(f.profit), money(f.cash)] : [w("not played yet"), "", "", "", "", ""])]);
+    out.push(grid(["Round %s", "", "Price", "Orders won", "Delivered", "On time", "Profit", "Cash"].map(h => h ? w(h, "") : ""), rows), el("p", w("Both histories met the same events and the same rivals. What differs comes from the decisions, and from what the rivals made of them.")));
+  }
+  if (view.host && (!r.firm || r.done)) {
+    const teams = Array.from({ length: view.teams }, (_, i) => i + 1).filter(t => t !== view.weakest), pick = options(teams, teams, teams[0]), label = el("label", w("Team that takes over") + " ");
+    pick.name = "team"; label.append(pick);
+    out.push(el("p", w("Firm %s earned the least. Another team can take it over at the start of its worst round.", view.weakest)));
+    if (teams.length) out.push(label, button("open", w("Open the replay"), () => tell({ action: "replay", team: Number(pick.value) })));
+  }
+  return out;
+}
 function drawFacts(data) {
   const box = el("fieldset");
   box.append(el("legend", w("What teams can see of each other's firms. Every team always sees its own.")));
@@ -313,13 +333,16 @@ function draw() {
   const facts = Object.keys(FACTS).filter(f => view.host || view.ended || view.facts.includes(f) || !["advert", "customers", "machines"].includes(f));
   $("table").replaceChildren(grid([w("Rank"), w("Firm"), ...facts.map(factName)], view.table.map(r => [r.rank || "–", r.firm, ...facts.map(f => FACTS[f][1](r[f]))])));
   if (!view.host && !view.ended && facts.some(f => !view.facts.includes(f))) $("table").append(el("p", w("The instructor has hidden some facts about the other firms.")));
+  view.replay_team = !!(view.replay?.firm && !view.host && !view.ended);
+  const again = view.replay?.firm && !view.replay.done;
+  part("replay", view.replay?.firm || (view.host && view.ended) ? { replay: view.replay } : null, drawReplay);
   part("reveal", view.ended ? view.reveal : null, drawReveal);
   part("facts", view.host && !view.ended ? { all: view.all_facts, open: view.facts, street: view.street, running: view.running } : null, drawFacts);
-  const team = !view.host && !view.seat;
-  part("board", view.host ? (view.minutes.length ? { minutes: view.minutes } : null) : { board: view.board }, d => view.host ? minutes(d.minutes) : drawBoard(d));
-  part("news", team && !view.ended && view.rule.phase ? view.rule : null, drawNews);
+  const team = !view.host && !view.seat && !view.replay_team;
+  part("board", view.replay_team ? null : view.host ? (view.minutes.length ? { minutes: view.minutes } : null) : { board: view.board }, d => view.host ? minutes(d.minutes) : drawBoard(d));
+  part("news", !view.host && !view.seat && !view.ended && view.rule.phase ? view.rule : null, drawNews);
   part("rule", (view.host && !view.ended) || view.rule_table.length ? { round: view.round, table: view.rule_table, plan: view.host && !view.ended ? { ...view.rule_plan, name: view.rules[view.rule_plan.id] } : null, rules: view.rules } : null, drawRule);
-  part("deals", !view.seat && (!view.host || view.deals.length) && !view.ended ? { deals: view.deals, records: view.records } : null, drawDeals);
+  part("deals", !view.seat && !view.replay_team && (!view.host || view.deals.length) && !view.ended ? { deals: view.deals, records: view.records } : null, drawDeals);
   part("guess", team && !view.ended ? { round: view.round, rows: view.study.guesses } : null, d => aimForm("guess", w("Study a rival"), w("What is firm %s trying to do? Write a guess before each round.", view.study.rival),
     w("Its aim, as you see it"), w("What do you see that makes you think so, and what has it decided not to do?"), w("Send the guess"), d.rows));
   part("aim", team && !view.ended ? { round: view.round, rows: view.study.aims } : null, d => aimForm("aim", w("Your own aim"), w("What is your firm trying to do? The other firms read this when the market has ended."),
@@ -328,9 +351,10 @@ function draw() {
   $("meet").disabled = view.running;
   $("end").hidden = !view.host || view.ended || view.round < 2;
   $("end").disabled = view.running;
-  $("run").hidden = !view.host || view.ended;
-  $("run").disabled = view.running;
-  $("team").hidden = !team || view.ended;
+  $("run").hidden = !view.host || (view.ended && !again);
+  $("run").textContent = w(again ? "Run the next round of the replay" : "Run the next round");
+  $("run").disabled = view.running || (again && view.replay.running);
+  $("team").hidden = !!view.host || !!view.seat || view.ended;
   if (!view.host) $("codes").replaceChildren();
   if (view.host) {
     $("note").textContent = view.save_problem || w("Changes sent by firm: %s", view.revisions.map((n, i) => (i + 1) + ": " + n).join(", ")) + (view.ended ? "" : " " + w("Guesses in for this round: %s", view.guessed.join(", ") || w("none"))) + (view.meeting ? " " + w("The boards are meeting. The next round closes the meetings.") : "");
@@ -340,7 +364,7 @@ function draw() {
   if (view.seat) { $("note").textContent = w("You sit on the board of firm %s, seat %s.", view.firm, view.seat); return; }
   $("note").textContent = w("You are in firm %s as %s.", view.firm, cap(view.role)) + " " + w("Sheet stock: %s · open orders: %s", view.stock, view.open) + " " + view.note;
   // Redraw only when the team's decision or the round moved, so typing is not overwritten.
-  const now = view.round + ":" + view.revision + ":" + view.rule.phase;
+  const now = view.replay_team + ":" + view.round + ":" + view.revision + ":" + view.rule.phase;
   if (now !== shown) { shown = now; drawForm(); }
 }
 async function look() {
@@ -354,7 +378,7 @@ async function look() {
 }
 $("join").addEventListener("submit", e => { e.preventDefault(); code = $("code").value.trim(); shown = ""; $("status").textContent = ""; look(); });
 $("run").addEventListener("click", async () => {
-  const answer = await call({ code, action: "run", round: view.round });
+  const answer = await call({ code, action: "run", round: view.ended ? view.replay.round : view.round });
   $("status").textContent = answer.ok ? "" : answer.reason;
   look();
 });

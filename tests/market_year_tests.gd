@@ -153,6 +153,64 @@ func rules() -> void:
 	var dropped: Array=range(40).filter(func(year): return Rule.yearly(3,year,4).dropped)
 	check(dropped.size() in range(5,20) and not 0 in dropped and Rule.phase({"id":0,"starts":4,"dropped":true},2)=="sign" and Rule.phase({"id":0,"starts":4,"dropped":true},3)=="dropped","Not every sign becomes a rule: %d of 40." % dropped.size())
 
+## #1748: the weakest firm's worst quarter again. Quarters are cut to two shifts so that the test is short.
+func replay() -> void:
+	for meta in ["market","market_store"]: shell.remove_meta(meta)
+	Figures.folder="user://market_replay_tests_%d" % Time.get_ticks_usec()
+	Year.open(shell,"",true)
+	await settle()
+	var market=shell.get_meta("market")
+	for quarter in 4:
+		# A machine that is still running cannot be upgraded, so take the first answer that the firm can give now.
+		options().filter(func(option): return not option.disabled)[0].button_pressed=true
+		await quick(market)
+	check(Season.quarter(market)==4 and market.season.kept==[0,1,2,3] and range(4).all(func(at): return FileAccess.file_exists(Figures.folder.path_join("quarter-%d.save" % at))),"The market is kept at the start of every quarter.")
+	# Price cutter did worst, and worst of all in the last quarter: written here so that the test does not hang on luck.
+	for at in 4: market.season.history[at].firms[1].profit=-100000.0-at
+	Year.open(shell)
+	await settle()
+	var before: String=var_to_str([market.season,market.step])
+	var disk: PackedByteArray=FileAccess.get_file_as_bytes(Figures.folder.path_join("market.save"))
+	button("Take over Price cutter").pressed.emit()
+	await settle()
+	var again=shell.get_meta("market")
+	check(again!=market and Season.seat(again)==1 and Season.quarter(again)==3 and again.firms[1].policy.is_empty() and says("you run Price cutter from quarter 4"),"You take the firm over at the start of its worst quarter.")
+	var cards: Array=shell.menu_box.find_children("*","Label",true,false).map(func(line): return line.text)
+	check("You, as Price cutter" in cards and "Your old firm" in cards and not "Your firm" in cards,"The cards name the firm you run now: "+str(cards.slice(0,16)))
+	check(button("All figures")==null and button("Market settings")==null and options().size()==3,"The same event with three answers, and nothing else.")
+	var shown: Array=options().map(func(option): return [option.text,option.disabled])
+	var meant=func(firm: int) -> Array: return Season.answers(again,firm).map(func(answer): return [Year.answer_text(again,answer)[0],not Season.problem(again,answer,firm).is_empty()])
+	check(shown==meant.call(1) and shown!=meant.call(0),"The answers are those of the firm you took over, not of your own: "+str(shown))
+	options().filter(func(option): return not option.disabled)[0].button_pressed=true
+	await quick(again)
+	check(again.firms[0].decisions[again.step-1]==market.firms[0].decisions[again.step-1],"Your old firm does what you did then.")
+	var told: Array=shell.menu_box.get_node("Result").find_children("*","Label",true,false).map(func(line): return line.text)
+	check(told.any(func(line): return line.begins_with("The first time: -$100,003")) and told.any(func(line): return line.begins_with("With you: ")),"Both histories are compared: "+str(told))
+	check(button("Play the quarter")==null and options().is_empty(),"The replay ends with the year.")
+	L.select_locale("es")
+	Year.open(shell)
+	await settle()
+	check(shell.menu_box.size.x<=shell.menu_scroll.size.x and button("Terminar la repetición")!=null,"It fits in Spanish too.")
+	L.select_locale("en")
+	Year.open(shell)
+	await settle()
+	button("End the replay").grab_focus()
+	await press(KEY_ENTER)
+	check(shell.get_meta("market")==market and var_to_str([market.season,market.step])==before and FileAccess.get_file_as_bytes(Figures.folder.path_join("market.save"))==disk,"Your own market is as you left it, in memory and on disk.")
+
+## A quarter of two shifts: the first, a stop, and the last.
+func quick(market) -> void:
+	button("Play the quarter").pressed.emit()
+	shell.set_meta("market_stop",true)
+	while shell.has_meta("market_busy"): await process_frame
+	await settle()
+	market.season.left=1
+	button("Play the rest").pressed.emit()
+	while shell.has_meta("market_busy"): await process_frame
+	await settle()
+
+func says(text: String) -> bool: return shell.message.text.contains(text)
+
 func settle() -> void:
 	for frame in 3: await process_frame
 
@@ -269,6 +327,8 @@ func screen() -> void:
 				if locale=="es": check(not card.find_children("*","Label",true,false).any(func(line): return line.text.contains(" the ")),"No English on the Spanish card.")
 	check(shell.heading.text=="Mercado" and button("Jugar el trimestre")!=null,"The page is in Spanish.")
 	L.select_locale("en")
+	shell.settings.set_value("accessibility","menu_text_size",16)
+	await replay()
 	game.queue_free()
 
 func run() -> void:

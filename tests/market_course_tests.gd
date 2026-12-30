@@ -1,7 +1,8 @@
 extends "res://tests/test_case.gd"
 
 ## Epic #1520: what a class market does beside its decisions. Studying a rival (#1736), the board of a firm (#1742)
-## agreements between firms (#1739) and a new rule in the middle of the market (#1745).
+## agreements between firms (#1739) a new rule in the middle
+## of the market (#1745) and the worst round of the weakest firm played again (#1748).
 const Session=preload("res://game/sim/market_session.gd")
 const Host=preload("res://game/market_host.gd")
 const Page=preload("res://game/market_page.gd")
@@ -18,6 +19,7 @@ func run() -> void:
 	board()
 	deals()
 	rule()
+	replay()
 	older()
 	words()
 	if failures.is_empty(): print("PASS: market course %d checks" % checks)
@@ -246,6 +248,56 @@ func rule() -> void:
 	ask(market,host,"end")
 	check(look(market,code_of(market,0)).rule_table==look(market,host).rule_table,"At the end everybody can compare.")
 
+func replay() -> void:
+	var market=open("replay",3,1)
+	var host: String=market.host_code
+	var codes: Array=range(3).map(func(firm): return code_of(market,firm))
+	ask(market,host,"rule",{"id":0,"starts":3})
+	for firm in 3: set_cash(market.market.firms[firm].model,60000.0)
+	decide(market,0,"sales",{"price":820})
+	decide(market,2,"operations",{"ready":"equip"})
+	play(market)
+	decide(market,0,"operations",{"fixture":true})
+	decide(market,2,"sales",{"price":1000})
+	play(market)
+	play(market)
+	check([0,1,2].all(func(at): return FileAccess.file_exists(folder.path_join("replay/round-%d.save" % at))),"Every firm is kept at the start of every round.")
+	check(not ask(market,host,"replay",{"team":1}).ok,"The market has to end first.")
+	ask(market,host,"end")
+	# Which firm was worst must not depend on luck here: firm 2 lost money, most of it in round 2.
+	for at in 3: market.history[at].firms[1].profit=[-10.0,-90000.0,-20.0][at]
+	market.save_market()
+	var ended: String=var_to_str([market.history,market.market.report,market.market.firms.map(func(firm): return firm.model.s)])
+	for bad in [{},{"team":2},{"team":4},{"team":0}]: check(not ask(market,host,"replay",bad).ok,"The replay goes to another team: "+str(bad))
+	check(not ask(market,codes[0],"replay",{"team":1}).ok and market.replay==null,"A team cannot open it.")
+	check(ask(market,host,"replay",{"team":1}).ok and not ask(market,host,"replay",{"team":3}).ok,"The instructor hands the weakest firm to one other team.")
+	var seen: Dictionary=look(market,codes[0])
+	check(seen.firm==2 and seen.round==2 and seen.replay.from==2 and seen.replay.to==3 and seen.draft.price==900 and not seen.ended,"That team now runs the weakest firm at the start of its worst round.")
+	check(look(market,codes[1]).ended and look(market,codes[1]).firm==2 and look(market,codes[1]).replay.by==1,"The others watch; their own market stays ended.")
+	check(not ask(market,codes[0],"guess",{"aim":0,"text":"x"}).ok and not ask(market,codes[1],"decide",{"id":"z","round":2,"revision":0,"changes":{"price":1}}).ok,"Only the new team decides, and it only decides.")
+	# The others do what they did: with the same decisions for firm 2 the round is the same again.
+	var twin=Session.open(folder.path_join("replay"))
+	check(twin.replaying() and look(twin,codes[0]).round==2,"The replay is still open after a restart of the host.")
+	var send=func(session,changes: Dictionary) -> bool:
+		return ask(session,codes[0],"decide",{"id":str(session.replay.revisions[1])+str(session.replay.rounds),"round":session.replay.rounds+1,"revision":session.replay.revisions[1],"changes":changes}).ok
+	for at in [2,3]:
+		check(ask(twin,host,"run",{"round":at}).ok,"The instructor runs round %d again." % at)
+		while not twin.replay.running.is_empty(): twin.step()
+	check(var_to_str(twin.replay.market.firms.map(func(firm): return [firm.model.s,firm.price,firm.get("rule",{})]))==var_to_str(market.market.firms.map(func(firm): return [firm.model.s,firm.price,firm.get("rule",{})])),"Played with the same decisions, the replay ends exactly where the first history did.")
+	check(look(twin,host).replay.done and look(twin,codes[0]).ended,"Then the replay is over and the team is back with its own market.")
+	# Another decision, another history.
+	market=Session.open(folder.path_join("replay"))
+	check(not ask(market,host,"run",{"round":4}).ok and market.course.replay.number==1,"The finished replay is kept.")
+	check(ask(market,host,"replay",{"team":3}).ok and market.course.replay.number==2,"Another team can try as well.")
+	codes[0]=codes[2]
+	check(send.call(market,{"price":1100}),"It asks a higher price.")
+	for at in [2,3]:
+		ask(market,host,"run",{"round":at})
+		while not market.replay.running.is_empty(): market.step()
+	var rows: Array=look(market,host).replay.compare
+	check(rows.map(func(row): return row.round)==[2,3] and rows[0].first.profit==-90000.0 and rows[0].second.price==1100 and rows[1].second!=null and rows[0].second.orders!=rows[0].first.orders,"Both histories stand side by side, round by round: "+str(rows[0]))
+	check(var_to_str([market.history,market.market.report,market.market.firms.map(func(firm): return firm.model.s)])==ended,"The first history is not touched.")
+
 ## A session saved before the course book existed: no such keys in either file.
 func older() -> void:
 	var session=open("older")
@@ -258,6 +310,8 @@ func older() -> void:
 	var again=Session.open(folder.path_join("older"))
 	check(not again is String and again.rounds==1 and look(again,code_of(again,0)).table.size()==3,"A class saved before #1520 opens as it was.")
 	play(again)
+	ask(again,again.host_code,"end")
+	check(ask(again,again.host_code,"replay",{"team":2}).ok==(again.Replay.worst(again.history,[0]).firm!=1),"Its new rounds can be played again.")
 	check(again.history.size()==1 and look(again,code_of(again,0)).table.all(func(row): return row.orders!=null),"It plays on.")
 
 ## The page has no other source of words, so each one needs Spanish; and typed text never becomes markup.
