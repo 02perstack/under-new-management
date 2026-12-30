@@ -83,6 +83,9 @@ func real_shift() -> void:
 	var first: int=int(model.s.business.chapters.current.first_order)
 	check(model.s.jobs[first].name!=Change.wanted(model) and model.s.jobs[first+1].name!=Change.wanted(model),"the chapter's own orders keep their names")
 	check(model.validate_state(),"the whole state is valid")
+	var said: Array=Change.report_counts(model)
+	model.s.jobs.append(model.new_order(model.s.jobs.size(),0).merged({"name":"Grand Union Stores batch"},true))
+	check(Change.report_counts(model)==said and not said.is_empty(),"an order that joins the book later, such as a large one (#1735), is not in the ordinary line: "+str(said))
 
 func press(text: String) -> void:
 	for node in game.report_links.get_children():
