@@ -88,7 +88,7 @@ func filter() -> void:
 	check(rest.kept.any(func(each): return each.kind=="lapse"),"the filter has kept away the one that mattered")
 	check(Messages.read(model,rest.kept[0])=="Choose a message you have not read.","what was kept away cannot be read during the shift")
 	var lines: String="\n".join(Page.evening_lines(model))
-	check(lines.contains("Your filter kept away %d messages." % rest.kept.size()) and lines.contains("somebody should look at how we do things here") and lines.contains(Standards.LAPSES[3][1]),"the evening shows what was kept away, and what it meant: "+lines)
+	check(lines.contains("Messages your filter kept away: %d." % rest.kept.size()) and lines.contains("somebody should look at how we do things here") and lines.contains(Standards.LAPSES[3][1]),"the evening shows what was kept away, and what it meant: "+lines)
 	model.s.business.shift=3
 	Messages.open_shift(model)
 	check(Messages.level(model,"crew")=="marked" and Messages.book(model).items.is_empty(),"the filter stays for the next shift, the messages do not")

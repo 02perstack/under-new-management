@@ -80,6 +80,7 @@ func pages(m: Dictionary) -> void:
 			L.select_locale(language)
 			dialog.queue_free()
 			await process_frame
+			preload("res://game/sim/lesson_place.gd").drop("module/"+ID) # a lesson opens where it stopped (#1689); this one starts again
 			dialog=Player.open(game,ID)
 			dialog.find_child("scenario_s2",true,false).pressed.emit()
 			for frame in 4: await process_frame
@@ -97,6 +98,7 @@ func pages(m: Dictionary) -> void:
 	L.select_locale("en")
 	dialog.queue_free()
 	await process_frame
+	preload("res://game/sim/lesson_place.gd").drop("module/"+ID)
 	dialog=Player.open(game,ID)
 	dialog.find_child("scenario_s2",true,false).pressed.emit()
 	for frame in 3: await process_frame

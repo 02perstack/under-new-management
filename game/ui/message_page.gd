@@ -23,8 +23,8 @@ func open() -> void:
 		lines.append(L.f("You have time to read %d messages this shift. Left: %d.",[Messages.READS,Messages.READS-int(held.reads)]))
 		lines.append(L.t("Alerts are not messages: stoppages and safety stops always reach you."))
 		var items: Array=Messages.inbox(model())
-		heading("Read")
 		if items.is_empty(): lines.append(L.t("Nothing has come in this shift."))
+		else: heading("Read")
 		for item in items:
 			if not item.read: link(from(item),func(): act(Messages.read(model(),item),open)).set_meta("message",item.kind)
 			else:
@@ -53,7 +53,7 @@ static func evening_lines(model) -> Array:
 		if rest[part].is_empty(): continue
 		var worth: Array=rest[part].filter(func(item): return Messages.KINDS[item.kind][2])
 		lines.append("")
-		lines.append(L.f("Your filter kept away %d messages. %d of them mattered." if part=="kept" else "You left %d messages unread. %d of them mattered.",[rest[part].size(),worth.size()]))
+		lines.append(L.f("Messages your filter kept away: %d. Of these, %d mattered." if part=="kept" else "Messages you left unread: %d. Of these, %d mattered.",[rest[part].size(),worth.size()]))
 		for item in worth: lines.append("  • "+L.t(SENDER_NAMES[Messages.KINDS[item.kind][0]])+": "+said(item)+(" "+L.f("They meant this: %s",[L.t(Standards.LAPSES[int(item.about)][1])]) if item.kind=="lapse" else ""))
 		for item in rest[part]: if item not in worth: lines.append("  – "+L.t(SENDER_NAMES[Messages.KINDS[item.kind][0]])+": "+said(item))
 	return lines

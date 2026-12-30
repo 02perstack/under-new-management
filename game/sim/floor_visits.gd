@@ -21,7 +21,7 @@ const SEEN={
 	"quiet":"%s starts a sentence and stops when you look up.",
 	"stop":"The person at %s listens to the machine for a while: \"It will not run through tomorrow.\"",
 	"away":"%s has something to tell you about tomorrow, and has not dared to ask.",
-	"late":"The driver of %s says that tomorrow's load has not been packed yet.",
+	"late":"The driver of the supplier %s says that tomorrow's load has not been packed yet.",
 	"rush":"A driver of %s asks what your fastest delivery would be. They will need something soon.",
 }
 
