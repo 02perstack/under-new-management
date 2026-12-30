@@ -7,6 +7,7 @@
 - Large sites run slowly in the browser.
 - No subject expert has reviewed the lessons, and no classroom trial is recorded.
 - The Spanish has not been checked by a native speaker.
+- Ten method modules are held to a [plain-language level](METHOD_MODULES.md#plain-language); the others are not. No newcomer to the subject has read them yet, and no expert has checked the new wording.
 - Only keyboard and mouse on one Windows 11 computer have been exercised, in Windows, Chrome and Edge.
 - Only a [development preview for browsers](https://02perstack.github.io/under-new-management/) is public. It is not a release, and there is no download.
 
@@ -14,7 +15,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1707 rows, 1668 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1712 rows, 1673 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -27,6 +28,8 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 - The browser's title menu has no **Quit**.
 - The realistic floor pictures (**Settings → Window and performance → Floor pictures**) are a download of their own in the browser version, about 90 MB, because they would make the first download about three times as large. The browser fetches them when you first choose **Realistic** and keeps them with your saves; clearing the site's data removes them, and a new version of the pictures is downloaded again.
 - If the browser blocks storage, the page says so and saves are lost when it closes.
+- The game itself is a large first download: 84 MB of files, about 44 MB on a server that compresses them, or 15 minutes at 400 kbit/s. The page says so and asks first. After one visit it opens again without a connection if the browser had room for a copy.
+- One short lesson, on waiting time in a sewing workshop, is made for a small touch screen and needs no game: `lesson.html` beside the browser game, or `Training/Phone-Lesson.html` in the package. It is a draft. **No real phone has been tried** and nobody who runs a small workshop has checked it ([#1682](https://github.com/02perstack/under-new-management/issues/1682)).
 - **Tested at the public address** on 25 December 2026, by a script on one Windows 11 computer, in Chrome 159 and Edge 159: the first shift, save, reload, **Continue**, export and import, and one case file, method module and the role day list. One role day was opened in Chrome. The smoke test of every change uses Chrome only, at a local address.
 - **Not tested:** Firefox, Safari, phones, tablets, touch and sound.
 - In a window that is squarer than 16:10, such as half a screen, bands stay free above and below the game.
@@ -39,6 +42,7 @@ These pass their tests, but a player can use only part of them ([#1041](https://
 - **Safety management:** all ten tabs, including emergency drills ([#448](https://github.com/02perstack/under-new-management/issues/448)) and the safety walk ([#533](https://github.com/02perstack/under-new-management/issues/533)), open from **Menu → Safety and quality desk → Safety management**. No person is recorded as having played the six newest. The content is a draft that no qualified person has reviewed.
 - **Assessed role days:** the game opens them from a file that a trainer keeps, and holds none itself. The file is plain text and not locked, so a learner who has it can read the answers. The learner record is a file on the learner's own device and is not proof of who played.
 - **Versions of a role day:** two of the 42 days have numbered versions, one shows reasoning apart from the result, and one has a result that arrives on another day. The range over 12 versions describes this game, not the odds in a real workplace. Results that arrive on another day follow the clock of the device.
+- **Going on after a power cut:** case files, lessons, role days and dilemmas open at the last decision ([#1689](https://github.com/02perstack/under-new-management/issues/1689)). A shift on the floor, the Guided First Shift included, goes back to its last save; the game saves by itself about every hour of the shift. Tested by killing the game, not by cutting the power of a real computer.
 - **Learner record:** finished case files, method modules, role days and dilemmas are listed with their date and result. The answers given in them are not kept there. Lessons finished before this was added are not there.
 - **Trial kit:** the [plan, test and sheets](trial/README.md) are drafts. No trial has been run, and nobody has checked that the two versions of the test are equally hard.
 - **Results by group and follow-ups:** they describe one class from the records it handed over. They need at least 10 learners in a group, say nothing about causes, and do not know about learners whose record is missing.

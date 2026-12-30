@@ -12,7 +12,7 @@ This page describes what the code on `main` does. It is not legal advice, and no
 
 ## What the game stores locally
 
-On Windows these live in Godot's user data folder (`user://`). In the browser they live in that web address's browser storage.
+On Windows these live in Godot's user data folder (`user://`). In the browser they live in that web address's browser storage. The page around the game also keeps there the download size you agreed to, a copy of the game files so that the game opens without a connection, and for the phone lesson your page, your answers and the language. Nothing of this is sent anywhere, and clearing the site's data removes it.
 
 | What | File or place |
 |---|---|
@@ -21,6 +21,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Progress, stars, challenge rankings | `user://campaign_progress.cfg`, `casual_progress.cfg`, `scenario_stars.cfg`, `seeded-challenge-rankings-v1.json` |
 | Learner record: a random id, the display name you type, your answers about your first language and your years in the job if you choose to give them, attempts, scores and reflections, each lesson you finish with its date and result (a role day also says whether it was practice or assessed), and each answer you give in a hazard lesson | `user://learner_record.json` |
 | Practice journal: the notes you write beside a lesson or case, your own explanation, how sure you were and what you expected after a role day or dilemma, the day you last practised each lesson scenario, and which parts your first try was right on that day and the practice day before it. No save, report, export, problem report or learning platform result contains it | `user://practice_journal.json` |
+| Where you stopped in your last eight unfinished lessons, cases, role days and dilemmas, with the answers you gave in them. Finishing one removes it | `user://lesson_place.save` and its backup |
 | Instructor cohort: learner records you drop in | `user://cohort/` |
 | Team results you import to compare a class | `user://class_results` |
 | Results of timed workshops | `user://workshop-result-*` |

@@ -494,6 +494,10 @@ func open_door(id: String) -> void:
 	show_page("door_"+id,L.t(id),L.t(DOORS.filter(func(door): return door[0]==id)[0][2]))
 	match id:
 		"Learn":
+			var stopped: Dictionary=MethodCasesUi.stopped(game)
+			if not stopped.is_empty():
+				add_mode("Go on where you stopped",stopped.title,func(): open_learning(stopped.open))
+				menu_box.get_child(-1).name="GoOn"
 			add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
 			var hazards=load("res://game/ui/plant_hazard_ui.gd")
 			var lessons: Array=hazards.player_cases()

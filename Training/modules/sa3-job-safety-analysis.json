@@ -38,16 +38,16 @@
 			"id": "controls",
 			"bloom": "evaluate",
 			"text": {
-				"en": "Choose the highest practicable control level for each step.",
-				"es": "Elegir el nivel de control más alto viable para cada paso."
+				"en": "Choose the highest level of control that can really be used for each step.",
+				"es": "Elegir para cada paso el nivel de control más alto que de verdad se pueda usar."
 			}
 		},
 		{
 			"id": "create",
 			"bloom": "create",
 			"text": {
-				"en": "Write a complete job analysis for a job from an operator's account.",
-				"es": "Escribir un análisis completo de un trabajo a partir del relato de un operario."
+				"en": "Write a full analysis of a job from what an operator tells you.",
+				"es": "Escribir el análisis completo de un trabajo a partir de lo que cuenta un operario."
 			}
 		}
 	],
@@ -87,29 +87,29 @@
 	],
 	"disagreements": [
 		{
-			"en": "Which controls come first. Boston University and OSHA 3071 list engineering, then administrative, then protective equipment; Carnegie Mellon puts engineering first and counts a less hazardous product in it. None of the three starts from a separate elimination level, which the hierarchy module (SA1) does.",
-			"es": "Qué controles van primero. La Universidad de Boston y OSHA 3071 enumeran ingeniería, luego controles administrativos y luego equipo de protección; Carnegie Mellon antepone la ingeniería e incluye en ella un producto menos peligroso. Ninguna parte de un nivel de eliminación separado, como hace el módulo de jerarquía (SA1)."
+			"en": "Which controls come first. Boston University and OSHA 3071 list engineering, then rules, then protective equipment. Carnegie Mellon puts engineering first and counts a less hazardous product in it. The lesson on the hierarchy of controls (SA1) starts one level higher, with eliminate. None of the three does.",
+			"es": "Qué controles van primero. La Universidad de Boston y OSHA 3071 ponen ingeniería, después normas y después equipo de protección. Carnegie Mellon pone primero la ingeniería y cuenta en ella un producto menos peligroso. La lección de la jerarquía de controles (SA1) empieza un nivel más arriba, en eliminar. Ninguna de las tres lo hace."
 		},
 		{
-			"en": "Who does the analysis. Boston University names a safety representative or the worker doing the task. Carnegie Mellon asks for supervisors, safety staff and the people doing the work together, and OSHA says to involve employees in every phase.",
-			"es": "Quién hace el análisis. La Universidad de Boston nombra a un representante de seguridad o a quien hace la tarea. Carnegie Mellon pide supervisores, personal de seguridad y quienes hacen el trabajo juntos, y OSHA dice que se implique a los trabajadores en todas las fases."
+			"en": "Who does the analysis. Boston University names a safety representative or the worker who does the task. Carnegie Mellon wants supervisors, safety staff and the people who do the work to do it together. OSHA says that employees take part in every phase.",
+			"es": "Quién hace el análisis. La Universidad de Boston nombra a un representante de seguridad o a quien hace la tarea. Carnegie Mellon quiere que lo hagan juntos supervisores, personal de seguridad y quienes hacen el trabajo. OSHA dice que los trabajadores participan en todas las fases."
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "Breaking a job into steps; naming the hazard at each step; choosing a control level; finding steps the procedure leaves out.",
-				"es": "Dividir un trabajo en pasos; nombrar el peligro de cada paso; elegir un nivel de control; hallar pasos que el procedimiento omite."
+				"en": "Breaking a job into steps. Naming the hazard at each step. Choosing a level of control. Finding steps that the written procedure leaves out.",
+				"es": "Dividir un trabajo en pasos. Nombrar el peligro de cada paso. Elegir un nivel de control. Encontrar pasos que faltan en el procedimiento escrito."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Risk rating of each step (see the risk matrix module), permit systems, contractor work and legal format of a safe work method statement.",
-				"es": "Valoración del riesgo de cada paso (ver el módulo de matriz de riesgo), sistemas de permisos, trabajo de contratistas y formato legal de un método de trabajo seguro."
+				"en": "Rating the risk of each step (the lesson on the risk matrix does that). Permits, work by contractors, and the form that your law may ask for.",
+				"es": "Valorar el riesgo de cada paso (lo hace la lección de la matriz de riesgos). Los permisos, el trabajo de contratistas y el documento que pueda pedir tu ley."
 			},
 			{
-				"en": "Not reviewed by a qualified person. No legal basis is stated here: country-specific law is not in scope. Regional packs and the jurisdiction profiles in the safety report book carry it later.",
-				"es": "No revisado por una persona cualificada. Aquí no se indica base legal: la ley de cada país queda fuera de alcance. Los paquetes regionales y los perfiles de jurisdicción del libro de informes de seguridad la aportarán más adelante."
+				"en": "Not reviewed by a qualified person. No legal basis is stated here: the law of your country is not in scope. It belongs to the regional packs and the country profiles in the safety report book.",
+				"es": "Sin revisar por una persona cualificada. Aquí no se indica ninguna base legal: la ley de tu país queda fuera. Va en los paquetes regionales y en los perfiles de país del libro de informes de seguridad."
 			}
 		],
 		"simplifications": [
@@ -122,8 +122,8 @@
 				"es": "Los pasos vienen dados, no se escriben. El jugador aún no añade ni divide pasos. El método deja de servir en trabajos que cambian cada vez."
 			},
 			{
-				"en": "Job safety analysis has no calculation, so the worked case is OSHA's published example (grinding iron castings). This is a training record, not a work procedure or a permit, and whether your law asks for a specific document is not covered.",
-				"es": "El análisis de seguridad del trabajo no tiene cálculo, así que el caso resuelto es el ejemplo publicado de OSHA (amolar piezas de hierro). Es un registro de formación, no un procedimiento ni un permiso, y no se cubre si tu ley exige un documento concreto."
+				"en": "There are no sums in this method. The worked case is OSHA's published example, grinding iron castings. What you write here is practice, not a work procedure or a permit. Your law may ask for a document of its own. This lesson does not cover that.",
+				"es": "Este método no tiene cálculos. El caso resuelto es el ejemplo publicado de OSHA, amolar piezas de hierro. Lo que escribes aquí es práctica, no un procedimiento de trabajo ni un permiso. Tu ley puede pedir un documento propio. Esta lección no lo trata."
 			}
 		]
 	},
@@ -137,8 +137,8 @@
 				"es": "Cambiar la matriz"
 			},
 			"brief": {
-				"en": "Break the die change into its steps. For each step choose the main hazard, then the level of control you would use (1 Eliminate to 4 Administrative) and say what it is. One step is the one that injures people if it is missed.",
-				"es": "Divide el cambio de matriz en sus pasos. En cada paso elige el peligro principal y el nivel de control (1 Eliminar a 4 Administrativo) y di cuál es. Un paso es el que lesiona si se omite."
+				"en": "Break the die change into its steps. For each step choose the main hazard. Then choose the level of control, from 1 (Eliminate) to 4 (Administrative), and say what it is. One step injures people when somebody misses it. Which one?",
+				"es": "Divide el cambio de matriz en sus pasos. En cada paso elige el peligro principal. Después elige el nivel de control, de 1 (Eliminar) a 4 (Administrativo), y di cuál es. Hay un paso que lesiona a la gente si alguien se lo salta. ¿Cuál?"
 			},
 			"data": {},
 			"imperfect": {
@@ -165,13 +165,13 @@
 				"es": "Un caso publicado: amolar piezas"
 			},
 			"brief": {
-				"en": "OSHA's booklet analyses grinding iron castings. Step 1: reach into the box, lift a 15-pound casting and carry it to the wheel, 20 to 30 an hour. For each hazard choose its type and the strongest level of control you would use, and name the control.",
+				"en": "OSHA's booklet looks at grinding iron castings. Step 1: reach into the box, lift a 15-pound casting and carry it to the wheel, 20 to 30 an hour. Choose the type of each hazard and the strongest level of control you would use. Name the control.",
 				"es": "El folleto de OSHA analiza el amolado de piezas de hierro. Paso 1: coger de la caja una pieza de 15 libras y llevarla a la muela, de 20 a 30 por hora. Para cada peligro elige su tipo y el nivel de control más fuerte que usarías, y nombra el control."
 			},
 			"sheet": [
 				{
-					"en": "Step 2: push the casting against the wheel to grind off the burr. Step 3: place it in the box on the left.",
-					"es": "Paso 2: apretar la pieza contra la muela para quitar la rebaba. Paso 3: dejarla en la caja de la izquierda."
+					"en": "Step 2: push the casting against the wheel to grind off the sharp edge. Step 3: put it in the box on the left.",
+					"es": "Paso 2: apretar la pieza contra la muela para quitar el borde afilado. Paso 3: dejarla en la caja de la izquierda."
 				},
 				{
 					"en": "Levels on this screen: 1 eliminate, 2 substitute, 3 engineering, 4 administrative, 5 protective equipment.",
@@ -192,8 +192,8 @@
 						"es": "Un control de ingeniería (3) sirve en todos los pasos, y apuntar tan alto es el hábito que se aprende. Los pasos se distinguen por su peligro, no por esta columna."
 					},
 					"hazard": {
-						"en": "The three hazards belong to one step of the published case, lifting a casting by hand, so lifting is right for all three.",
-						"es": "Los tres peligros son de un mismo paso del caso publicado, levantar una pieza a mano, así que el levantamiento vale para los tres."
+						"en": "The three hazards belong to one step of the published case: lifting a casting by hand. So lifting is right for all three.",
+						"es": "Los tres peligros son de un mismo paso del caso publicado: levantar una pieza a mano. Por eso el levantamiento vale para los tres."
 					}
 				}
 			}
@@ -235,8 +235,8 @@
 				"es": "Escribe tu propio análisis"
 			},
 			"brief": {
-				"en": "A temporary contractor will move boxed parts from receiving to a rack. The aisle layout changed last week. Write each step in your own words, choose its main control and say who verifies it and what stops the work. The fitters, the drivers and the planner depend on it.",
-				"es": "Un contratista temporal moverá piezas embaladas desde recepción hasta un estante. El pasillo cambió la semana pasada. Escribe cada paso con tus palabras, elige su control principal y di quién lo verifica y qué detiene el trabajo. De ello dependen mecánicos, carretilleros y planificación."
+				"en": "A contractor on a short job will move boxed parts from receiving to a rack. The aisle layout changed last week. Write each step in your own words and choose its main control. Say who checks it and what stops the work. The fitters, the drivers and the planner depend on it.",
+				"es": "Un contratista temporal moverá piezas embaladas desde recepción hasta un estante. El pasillo cambió la semana pasada. Escribe cada paso con tus palabras y elige su control principal. Di quién lo comprueba y qué detiene el trabajo. De ello dependen los mecánicos, los carretilleros y planificación."
 			},
 			"sheet": [
 				{
@@ -390,12 +390,12 @@
 						"id": "check",
 						"kind": "filled",
 						"text": {
-							"en": "Each control has a verifier and a stop condition",
-							"es": "Cada control tiene quien lo verifica y cuándo parar"
+							"en": "Each control has somebody who checks it, and a reason to stop",
+							"es": "Cada control tiene a alguien que lo comprueba y un motivo para parar"
 						},
 						"why": {
-							"en": "Without a named check and a stop condition, the form is only paper.",
-							"es": "Sin comprobación y condición de parada, el formulario es solo papel."
+							"en": "Without a named person who checks it and a reason to stop, the form is only paper.",
+							"es": "Sin una persona que lo compruebe y un motivo para parar, el documento es solo papel."
 						},
 						"column": "check",
 						"min_length": 30
@@ -668,8 +668,8 @@
 							"guarding"
 						],
 						"why": {
-							"en": "Hands are near the point of operation while clamping.",
-							"es": "Las manos están cerca del punto de operación al fijar."
+							"en": "Hands are near the closing point of the press while clamping.",
+							"es": "Las manos están cerca del punto de cierre de la prensa al sujetar."
 						}
 					},
 					"clamp.level": {
@@ -1392,8 +1392,8 @@
 							3
 						],
 						"why": {
-							"en": "Raising the castings to waist height changes the workplace; training not to twist only adds to it.",
-							"es": "Subir las piezas a la altura de la cintura cambia el puesto; enseñar a no girar solo lo complementa."
+							"en": "Raising the castings to waist height changes the workplace. Training people not to twist only adds to it.",
+							"es": "Subir las piezas a la altura de la cintura cambia el puesto. Enseñar a no girar solo lo completa."
 						}
 					}
 				}
@@ -1504,8 +1504,8 @@
 					"id": "check",
 					"kind": "text",
 					"label": {
-						"en": "Who verifies it, and what stops the work",
-						"es": "Quién lo verifica y qué detiene el trabajo"
+						"en": "Who checks it, and what stops the work",
+						"es": "Quién lo comprueba y qué detiene el trabajo"
 					}
 				}
 			],
@@ -1632,8 +1632,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Finds the step that injures when missed.",
-							"es": "Encuentra el paso que lesiona si se omite."
+							"en": "Finds the step that injures people when somebody misses it.",
+							"es": "Encuentra el paso que lesiona si alguien se lo salta."
 						},
 						"when": {
 							"all": [
@@ -1774,8 +1774,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Your own analysis removes or separates the fatal meeting.",
-							"es": "Tu análisis elimina o separa el encuentro mortal."
+							"en": "Your own analysis keeps people and forklifts from meeting.",
+							"es": "Tu propio análisis evita que se encuentren personas y carretillas."
 						},
 						"when": {
 							"all": [
@@ -1797,8 +1797,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Also: every step rests on the changed aisle and every control fits its part, with your own steps, a verifier and a stop condition.",
-							"es": "Además: cada paso se basa en el pasillo cambiado y cada control encaja en su parte, con tus pasos, quien verifica y cuándo parar."
+							"en": "Also: every step rests on the changed aisle, and every control fits its part. The steps are your own. Each has somebody who checks it and a reason to stop.",
+							"es": "Además: cada paso se basa en el pasillo cambiado y cada control encaja en su parte. Los pasos son tuyos. Cada uno tiene a alguien que lo comprueba y un motivo para parar."
 						},
 						"when": {
 							"all": [
@@ -1903,8 +1903,8 @@
 				"es": "El procedimiento escrito es el trabajo"
 			},
 			"explain": {
-				"en": "A JSA written at a desk copies the procedure. Watch the job, and ask the people who do it. The step that injures is often the one nobody wrote down.",
-				"es": "Un análisis hecho en la mesa copia el procedimiento. Observa el trabajo y pregunta a quien lo hace. El paso que lesiona suele ser el que nadie escribió."
+				"en": "An analysis written at a desk copies the procedure. Watch the job, and ask the people who do it. The step that injures is often the one nobody wrote down.",
+				"es": "Un análisis escrito en un despacho copia el procedimiento. Mira el trabajo y pregunta a quienes lo hacen. El paso que lesiona suele ser el que nadie anotó."
 			},
 			"exposed_by": [
 				"s2"
@@ -1925,8 +1925,8 @@
 				"es": "El control de cada paso es EPI y cuidado"
 			},
 			"explain": {
-				"en": "Writing 'wear gloves' or 'be careful' is not a control analysis. Go down the hierarchy from eliminate and say why each higher level does not fit.",
-				"es": "Escribir 'usar guantes' o 'tener cuidado' no es un análisis de controles. Baja por la jerarquía desde eliminar y explica por qué cada nivel superior no encaja."
+				"en": "'Wear gloves' or 'be careful' does not finish the job. Go down the levels from eliminate, and say why each higher level does not fit.",
+				"es": "'Ponte guantes' o 'ten cuidado' no basta. Baja por los niveles desde eliminar y di por qué no encaja cada nivel más alto."
 			},
 			"exposed_by": [
 				"s1",
@@ -1953,8 +1953,8 @@
 				"es": "Un análisis firmado sigue valiendo si cambia la tarea"
 			},
 			"explain": {
-				"en": "Review the analysis when the job, equipment, layout or people change, and after incidents and near misses.",
-				"es": "Revisa el análisis cuando cambien la tarea, el equipo, la disposición o las personas, y tras incidentes y casi accidentes."
+				"en": "Look at the analysis again when the job, the equipment, the layout or the people change. Do it also after an accident or a near miss.",
+				"es": "Vuelve a mirar el análisis cuando cambian el trabajo, el equipo, la distribución o las personas. Hazlo también después de un accidente o de un casi accidente."
 			},
 			"exposed_by": [
 				"s4"
@@ -2071,5 +2071,117 @@
 				"es": "Gestión de seguridad y salud en el trabajo; diseño del trabajo"
 			}
 		]
-	}
+	},
+	"words": [
+		{
+			"word": {
+				"en": "Die",
+				"es": "Matriz"
+			},
+			"means": {
+				"en": "the shaped tool that cuts or bends the part in a press.",
+				"es": "la herramienta con forma que corta o dobla la pieza en una prensa."
+			}
+		},
+		{
+			"word": {
+				"en": "Casting",
+				"es": "Pieza"
+			},
+			"means": {
+				"en": "a part made by pouring liquid metal into a mould.",
+				"es": "aquí, una pieza hecha al echar metal líquido en un molde."
+			}
+		},
+		{
+			"word": {
+				"en": "Stored energy",
+				"es": "Energía almacenada"
+			},
+			"means": {
+				"en": "force that stays in a machine after it is switched off, such as pressure or a raised weight.",
+				"es": "fuerza que queda en una máquina apagada, como presión o un peso en alto."
+			}
+		},
+		{
+			"word": {
+				"en": "Hot work",
+				"es": "Trabajo en caliente"
+			},
+			"means": {
+				"en": "work with flames or sparks, such as welding.",
+				"es": "trabajo con llamas o chispas, como soldar."
+			}
+		},
+		{
+			"word": {
+				"en": "Solvent",
+				"es": "Disolvente"
+			},
+			"means": {
+				"en": "a liquid that dissolves grease or paint. Its vapour can burn.",
+				"es": "un líquido que disuelve grasa o pintura. Su vapor puede arder."
+			}
+		},
+		{
+			"word": {
+				"en": "Hazard",
+				"es": "Peligro"
+			},
+			"means": {
+				"en": "anything that can hurt somebody.",
+				"es": "todo lo que puede hacer daño."
+			}
+		},
+		{
+			"word": {
+				"en": "Engineering",
+				"es": "Ingeniería"
+			},
+			"means": {
+				"en": "a control built into the place or the machine, such as a guard or a hoist.",
+				"es": "un control incorporado en el lugar o en la máquina, como una protección o un polipasto."
+			}
+		},
+		{
+			"word": {
+				"en": "Administrative",
+				"es": "Administrativo"
+			},
+			"means": {
+				"en": "a rule, a rota or a sign: it works only while people follow it.",
+				"es": "una norma, una rotación o una señal: solo sirve si la gente la sigue."
+			}
+		},
+		{
+			"word": {
+				"en": "PPE",
+				"es": "EPI"
+			},
+			"means": {
+				"en": "personal protective equipment, such as gloves, boots or a vest.",
+				"es": "equipo de protección individual, como guantes, botas o un chaleco."
+			}
+		},
+		{
+			"word": {
+				"en": "Contractor",
+				"es": "Contratista"
+			},
+			"means": {
+				"en": "somebody from another firm who does a job here.",
+				"es": "alguien de otra empresa que hace un trabajo aquí."
+			}
+		},
+		{
+			"word": {
+				"en": "OSHA",
+				"es": "OSHA"
+			},
+			"means": {
+				"en": "the office for safety at work of the United States government.",
+				"es": "la oficina de seguridad en el trabajo del gobierno de Estados Unidos."
+			}
+		}
+	]
 }

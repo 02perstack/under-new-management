@@ -33081,5 +33081,111 @@
   "ACC-6152"
  ],
  "next_action": "Try the sheet with a person who never saw the game, with docs/trial/printed-sheet.md; nobody has done it yet."
+},
+{
+ "id": "ACC-6050",
+ "description": "A lesson that is cut off opens again at the same decision (#1689)",
+ "acceptance": "lesson_place_tests.gd kills a second copy of the game in the middle of a case file, a lesson, a role day, a dilemma and a day of a career. After a new start the Learn page begins with Go on where you stopped, and each of the five opens at the next decision with every earlier answer. A file cut in the middle of a write costs one decision; a lesson that has changed since starts from its beginning; the check before a lesson keeps nothing.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/lesson_place.gd",
+  "game/sim/method_cases.gd",
+  "game/sim/method_modules.gd",
+  "game/ui/method_cases_ui.gd",
+  "game/ui/module_player.gd",
+  "game/ui/role_day_ui.gd",
+  "game/ui/career_ui.gd",
+  "game/ui/shell.gd",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/lesson_place_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person pulls the plug of a real computer in the middle of a lesson; the test kills the program, which does not try the disk."
+},
+{
+ "id": "ACC-6051",
+ "description": "One short lesson for a small touch screen, without the game (#1682)",
+ "acceptance": "Training/Phone-Lesson.html is one file under 20 KB with a lesson on waiting time in an invented sewing workshop, in English and Spanish. web_smoke.py reads all of it by simulated touch at 320, 360 and 412 pixels wide without sideways scrolling and with no button under 48 pixels, closes it in the middle of a question and finds the same page and answer. test_phone_lesson.py checks the texts, the numbers, the answers and the draft label. The browser game links to it.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "Training/Phone-Lesson.html",
+  "harness/real_pack.py",
+  "game/web/page.html",
+  "docs/TRAINING.md"
+ ],
+ "tests": [
+  "harness/tests/test_phone_lesson.py",
+  "harness/web_smoke.py"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who runs a small workshop reads the lesson, and three cheap phones open it. The issue stays open until then."
+},
+{
+ "id": "ACC-6052",
+ "description": "A first visit on a slow connection: the size first, a lesson to read, and the game again without a connection (#1685, #1689)",
+ "acceptance": "web_smoke.py holds the line to 400 kbit/s: the words with the size and the link to a lesson come before the engine script, and nothing of the game is asked for before Download and play is pressed. After one visit, with the server gone, the lesson opens at its page and the game starts. The measures are in docs/PERFORMANCE.md.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/web/page.html",
+  "game/web/offline.js",
+  "harness/real_pack.py",
+  "harness/release.py",
+  "docs/DEPLOY.md",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "harness/web_smoke.py",
+  "harness/tests/test_phone_lesson.py"
+ ],
+ "dependencies": [],
+ "next_action": "Repeat the measurement at the public address on a real slow line."
+},
+{
+ "id": "ACC-6053",
+ "description": "Ten lessons in plain language, with their hard words explained in place (#1686)",
+ "acceptance": "docs/METHOD_MODULES.md sets a reading level for lesson text in English and Spanish. test_reading.py holds ten lessons to it: SA1, SA24, SA3, SA7, LE2, FI4, SU1, LE16, HP12 and CM5. Each case shows the hard words it uses as buttons with their meaning, by mouse and keyboard, and no abbreviation in a case is left unexplained (plain_words_tests.gd). Training/Playtest-feedback.md has a sheet for words that stop a reader.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "harness/reading.py",
+  "game/sim/method_module.gd",
+  "game/ui/module_player.gd",
+  "game/ui/glossary.gd",
+  "docs/METHOD_MODULES.md",
+  "Training/Playtest-feedback.md"
+ ],
+ "tests": [
+  "harness/tests/test_reading.py",
+  "tests/plain_words_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "People who are new to the subject read the ten lessons and mark every word that stops them. A subject expert checks that the new wording kept the meaning."
+},
+{
+ "id": "ACC-6054",
+ "description": "What local people need to write a regional version of one conversation (#1692)",
+ "acceptance": "One conversation is chosen: Dana's three wrong labels in PE3. Training/Local-Version.md asks people who live in a region, in English and Spanish, how the talk goes there, and gives a rule for explaining the difference without a stereotype. No regional version exists and the sheet says so; the test keeps the sheet and the case together.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "Training/Local-Version.md",
+  "Training/modules/pe3-feedback-on-a-mistake.json",
+  "docs/METHOD_MODULES.md"
+ ],
+ "tests": [
+  "harness/tests/test_reading.py"
+ ],
+ "dependencies": [],
+ "next_action": "Two or three people who live in one region write the second version; a named person who knows the subject checks it. The issue stays open until then."
 }
 ]

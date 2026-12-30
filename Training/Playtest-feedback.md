@@ -8,4 +8,16 @@ Record the build version, operating system and browser if applicable, screen res
 4. Try one campaign or workshop decision. What made it interesting? Did you start another run? If so, what did you change?
 5. Report visual, control or readability issues. Include the screen, action, expected result, and actual result.
 
+## Words that stopped you
+For people who are new to the subject. Open one lesson under **Learn → Method modules**. Read it at your own speed. Nobody is testing you: we are testing the words. Do not write your name.
+
+Write down every word or sentence that you had to read twice, that you did not know, or that you guessed.
+
+| Lesson and case | The word or sentence | What you think it means | Did the button with the word help? |
+|---|---|---|---|
+| | | | |
+
+At the end: which sentence was the hardest? In which language did you read, and is it your first?
+
+## Problems
 For crashes, missing work or blocked progress, note the steps to reproduce and whether retrying changes the result. Use fictional workplace examples or approved test data.

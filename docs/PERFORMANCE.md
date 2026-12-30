@@ -48,6 +48,19 @@ A Market year (260 shifts, four firms) at commit `e7935fc` took just under 7 min
 
 The 50-worker figures are lower than the benchmark's 36 below: this is the whole game with its panels, not only the floor. Load time depends mostly on your connection.
 
+## A first visit on a slow connection, 2026-12-29
+Measured by `harness/web_smoke.py` in Chrome on one laptop, from a local server, with the line held to 400 kbit/s and 400 ms by Chrome's own setting. One run. No real slow line and no real phone was used.
+
+| From opening the page | Time |
+|---|---|
+| The words, with the size of the game | 0.7 s |
+| The phone lesson, ready to read, from its link | 0.6 s |
+| The **Download and play** button | 7.8 s |
+| The game: 84 MB of files as they are | 28 minutes, calculated |
+| The game: 44 MB, compressed by the server | 15 minutes, calculated |
+
+Nothing of the game is asked for before the player presses the button. The CI run writes the same measures to `slow_connection` in its report and fails when the words take 5 s or the lesson 10 s.
+
 ## The three kinds of floor, 2026-12-27
 The whole game from source (debug build) in a window on one laptop (Intel Iris Xe), 50 workers and 22 stations, paused, with the floor drawn again every frame. One or two runs of 60 frames each: good for comparing the floors with each other, not a promise for another computer.
 

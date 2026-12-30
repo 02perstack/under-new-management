@@ -52,6 +52,10 @@ static func attempt(model, module: Dictionary, scenario_id: String, response: Di
 	model.s[KEY]=all
 	return result
 
+## Attempts kept outside the save (lesson_place.gd) come back into it when this factory has none of its own.
+static func resume(model, id: String, kept) -> void:
+	if book(model,id).attempts.is_empty() and kept is Dictionary and not kept.get("attempts",[]).is_empty() and valid_state({KEY:{id:kept}}): model.s.get_or_add(KEY,{})[id]=kept
+
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var all=state[KEY]

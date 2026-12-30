@@ -50,6 +50,7 @@ The lessons below are open in the game so that people can try them and comment. 
 
 - **Method modules.** Lessons in which the learner does the work: scores machines, holds a talk with a worker, builds a register, sets a reorder point or works out a net present value. The game marks the entries, explains common mistakes and ends with an unfamiliar case. Topics are mainly maintenance, safety, human performance, lean, inventory, quality and finance. Open **Learn → Method modules**.
 - **Hazard lessons.** Short lessons on management decisions, from machine guards and noise to lone work and damaged racking. Each records at least three sources from universities or professional institutes. Open **Learn → Plant hazard lessons**. For a group there are [facilitator guides, a client report and learning platform packages](CLASSROOM.md#hazard-lessons-with-a-group).
+- **A lesson for a phone.** Six days for six hours of work: where the time of an order goes in a small sewing workshop. It needs one thumb and no game, and it opens again at the same page. Open `lesson.html` beside the browser game, or send the file `Training/Phone-Lesson.html`. No real phone has been tried, and nobody who runs a small workshop has checked it.
 - **Role days.** One day in one job. Open **Learn → Role days** and choose one of [the jobs](ROLE_DAYS.md). Nobody who does these jobs has checked them yet.
 - **Safety management.** Ten activities on the running floor, including an emergency drill, a hazard walk and rebuilding an event from its records. Open **Menu → Safety and quality desk → Safety management**.
 
@@ -83,7 +84,7 @@ There are no accounts, no analytics and no project server. If you host the brows
 
 ## Language
 
-English and Spanish. The Spanish has not yet been verified by a native speaker.
+English and Spanish. The Spanish has not yet been verified by a native speaker. Ten method modules keep to a [level for plain language](METHOD_MODULES.md#plain-language) and explain their hard words in the case. The conversations follow one way of talking at work; [people from a region can write their own version](../Training/Local-Version.md).
 
 ## What is planned
 

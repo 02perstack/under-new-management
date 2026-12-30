@@ -1,12 +1,19 @@
-"""Zip the realistic floor pictures for the browser version, which fetches them only when somebody chooses them.
+"""Put beside the browser game what it does not hold itself: the phone lesson, the script that opens both without a connection, and
+a zip of the realistic floor pictures, which is fetched only when somebody chooses them.
 
 usage: python -m harness.real_pack SITE_FOLDER   (after Godot has imported the project)
 The game looks for the name made here: game/render/real_download.gd.
 """
-import hashlib, re, sys, zipfile
+import hashlib, re, shutil, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+BESIDE = {'lesson.html': 'Training/Phone-Lesson.html', 'offline.js': 'game/web/offline.js'}
+
+
+def pack_all(site, root=ROOT):
+    for name, source in BESIDE.items(): shutil.copyfile(Path(root) / source, Path(site) / name)
+    return pack(site, root)
 
 
 def pack(site, root=ROOT):
@@ -22,4 +29,4 @@ def pack(site, root=ROOT):
     return target
 
 
-if __name__ == '__main__': print(pack(sys.argv[1]))
+if __name__ == '__main__': print(pack_all(sys.argv[1]))

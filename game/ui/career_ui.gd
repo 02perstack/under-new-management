@@ -83,6 +83,11 @@ static func add_steps(game, career: Dictionary, lines: Array) -> void:
 			store(game,Career.begin())
 			show_career(game),L.t("The jobs of this career are forgotten.")))
 
+## #1689: where the player stopped in the day of the job they have now.
+static func place(game, id: String) -> Dictionary:
+	var career: Dictionary=read(game)
+	return Days.place("career/"+id,id,Career.setup(career,id)) if career.get("now","")==id else {}
+
 static func open_job(game) -> void:
 	game.inspector_history.step(game,"CAREER",func(): show_career(game),func(): show_job(game))
 
@@ -100,13 +105,16 @@ static func show_job(game) -> void:
 	lines.append(L.t("Your goals for the day")+"\n"+Days.bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))))
 	lines.append(L.t("No person who does this job has checked this day."))
 	game.report_text.text="\n\n".join(lines)
-	var start: Button=game.report_link(L.t("Start the day"),func(): Days.show_day(game,id,[],Callable(),"",{
+	var stopped: Dictionary=place(game,id)
+	var job: Dictionary={
 		"setup":Career.setup(career,id),"back":func(): show_career(game),
 		"done":func(picks: Array, day: Dictionary):
 			var now: Dictionary=read(game)
 			if now.get("now","")!=id: return
 			Career.finish(now,picks,day)
-			store(game,now)}))
+			store(game,now)}
+	var start: Button=game.report_link(L.t("Start the day"),func(): Days.show_day(game,id,[],Callable(),"",job))
+	if not stopped.is_empty(): start=Days.go_on_link(game,stopped,role,func(): Days.show_day(game,id,stopped.picks,Callable(),"",job))
 	game.open_detail_report()
 	game.session_panels.pin_report_action(start)
 	Days.show_people(game,role.cast,role.cast.keys())

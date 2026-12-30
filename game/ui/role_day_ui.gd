@@ -10,6 +10,7 @@ const Portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait
 const DayPack=preload("res://game/sim/role_day_pack.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
+const Place=preload("res://game/sim/lesson_place.gd")
 const SECTION="role_days" # the best result of each role, kept with the player's settings
 
 ## The five areas of the business, each with its jobs from the first rung up. Every playable role belongs to exactly one.
@@ -102,6 +103,13 @@ static func way_out(game, caption: String, to: Callable) -> void:
 static func bullets(lines: Array) -> String:
 	return "\n".join(lines.map(func(line): return "• "+str(line)))
 
+## #1689: the decisions of a day that was stopped, {} when there are none. A career lays `setup` over its days.
+static func place(key: String, id: String, setup: Dictionary={}) -> Dictionary:
+	return Place.at(key,[RoleDay.entry_for(id),setup])
+
+static func go_on_link(game, kept: Dictionary, role: Dictionary, show: Callable) -> Button:
+	return game.report_link(L.f("Go on with decision %d of %d",[kept.picks.size()+1,role.moments.size()]),show)
+
 ## The first page of a day (T-071): the question, what the day is judged by, and who does what in this company.
 static func show_start(game, id: String) -> void:
 	var spanish: bool=L.spanish()
@@ -121,6 +129,8 @@ static func show_start(game, id: String) -> void:
 	if not kept.is_empty() and not after().arrived(kept): game.report_text.text+="\n\n"+L.t("One result of your last try is still to come. Look again on another day.")
 	game.report_text.set_meta("story",true)
 	var start: Button=game.report_link(L.t("Start the day"),func(): show_day(game,id,[]))
+	var stopped: Dictionary=place("role_day/"+id,id)
+	if not stopped.is_empty(): start=go_on_link(game,stopped,role,func(): show_day(game,id,stopped.picks,Callable(),"",{},int(stopped.version)))
 	if after().arrived(kept): game.report_link(L.t("How your last try ended"),func(): after().show_arrival(game,id))
 	var count: int=RoleDay.versions(role) # none for an assessed day
 	if count>0: # #1813: the day as written comes first for everybody; a version is a choice, by a number that can be told to others
@@ -209,6 +219,11 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}),version)
 	if job.is_empty(): way_out(game,L.t(home if dilemma else "All role days"),back if dilemma else func(): show_list(game))
 	else: way_out(game,L.t("Your career"),job.back)
+	var key: String=("dilemma/" if dilemma else "role_day/" if job.is_empty() else "career/")+id
+	if day.done: Place.drop(key)
+	elif not picks.is_empty():
+		var unsaved: String=Place.keep(key,[role,job.get("setup",{})],{"picks":picks,"version":version})
+		if not unsaved.is_empty(): game.set_status(L.t(unsaved))
 	if day.done:
 		after().open({"game":game,"id":id,"picks":picks,"back":back,"home":home,"job":job,"version":version,"day":day,"role":role,"dilemma":dilemma})
 		return

@@ -29,7 +29,7 @@ No special server headers are needed.
 
 ## System requirements (as far as known)
 - **Windows:** Windows 11 was used for development. Other versions are untested.
-- **Web:** a desktop browser with WebAssembly and WebGL 2. Chrome is the only browser tested, and only automatically. Edge is intended to work. Phones and other browsers are untested.
+- **Web:** a desktop browser with WebAssembly and WebGL 2. Chrome is the only browser tested, and only automatically. Edge is intended to work. Phones and other browsers are untested; one [short lesson for phones](../Training/Phone-Lesson.html) needs only a browser.
 - **Screen:** the window opens at 1440×900.
 - **Memory, processor and graphics:** the minimum has **not** been measured. Large sites run slowly in the browser ([known limitations](KNOWN_LIMITATIONS.md)).
 

@@ -22,8 +22,8 @@
 			"id": "evidence",
 			"bloom": "analyse",
 			"text": {
-				"en": "Tell what each piece of evidence says about a bypassed guard, and what a bypass test says about a new one.",
-				"es": "Distinguir qué dice cada indicio sobre una protección anulada, y qué dice una prueba de anulación sobre una nueva."
+				"en": "Tell what each clue says about a guard that people get round. Tell what a test says about a new guard.",
+				"es": "Decir qué muestra cada indicio sobre una protección que la gente esquiva. Decir qué muestra una prueba sobre una protección nueva."
 			}
 		},
 		{
@@ -38,8 +38,8 @@
 			"id": "restart",
 			"bloom": "evaluate",
 			"text": {
-				"en": "Decide what evidence and whose authority a restart needs.",
-				"es": "Decidir qué prueba y qué autoridad exige un rearranque."
+				"en": "Decide what proof a restart needs, and who may allow it.",
+				"es": "Decidir qué prueba hace falta para rearrancar y quién puede permitirlo."
 			}
 		},
 		{
@@ -111,19 +111,19 @@
 	],
 	"disagreements": [
 		{
-			"en": "Which safeguard comes first. On the date checked, the NSW code restates an order: a fixed barrier where no access is needed, then an interlocked barrier, then a guard removable only with a tool, then presence sensing. 29 CFR 1910.212 names barrier guards, two-hand tripping devices and electronic devices as acceptable methods without that order.",
-			"es": "Qué protección va primero. En la fecha consultada, el código de Nueva Gales del Sur recoge un orden: barrera fija si no hace falta acceso, después barrera con enclavamiento, después protección que solo se quita con herramienta y después detección de presencia. 29 CFR 1910.212 cita protecciones de barrera, mandos a dos manos y dispositivos electrónicos como métodos aceptables, sin ese orden."
+			"en": "Which safeguard comes first. On the date checked, the NSW code gives an order. First a fixed barrier, where nobody needs to reach in. Then a barrier with an interlock. Then a guard that comes off only with a tool. Then a device that senses a person. 29 CFR 1910.212 accepts barrier guards, controls for two hands and electronic devices, and gives no order.",
+			"es": "Qué protección va primero. En la fecha consultada, el código de Nueva Gales del Sur da un orden. Primero una barrera fija, donde nadie tiene que meter la mano. Después una barrera con enclavamiento. Después una protección que solo se quita con herramienta. Después un dispositivo que detecta a la persona. 29 CFR 1910.212 acepta barreras, mandos a dos manos y dispositivos electrónicos, y no da ningún orden."
 		},
 		{
-			"en": "Whether a safeguard may ever be defeated. Arizona says guards may not be removed or bypassed for operation, yet also allows it with written approval: from the machine owner and safety office for workers, or from the owner with an alternative safeguarding plan for contractors. Maryland only asks that training say when and by whom safeguards may be removed. This module accepts no plan that runs with the guard defeated.",
-			"es": "Si alguna vez puede anularse una protección. Arizona dice que las protecciones no se quitan ni se anulan para trabajar, pero también lo permite con aprobación por escrito: del responsable de la máquina y la oficina de seguridad para los trabajadores, o del responsable con un plan de protección alternativo para los contratistas. Maryland solo pide que la formación diga cuándo y quién puede quitarlas. Este módulo no acepta ningún plan que funcione con la protección anulada."
+			"en": "Whether a guard may ever be switched off or taken away. Arizona says no guard may be removed or bypassed for normal work. It also allows it with written approval. For workers, the machine owner and the safety office must agree. For contractors, the owner must agree and there must be another plan to protect people. Maryland only asks that training say when guards may be removed, and by whom. This lesson accepts no plan that runs without the guard.",
+			"es": "Si alguna vez se puede anular o quitar una protección. Arizona dice que no se quita ni se anula para el trabajo normal. También lo permite con aprobación por escrito. Para los trabajadores, deben aceptarlo el responsable de la máquina y la oficina de seguridad. Para los contratistas, debe aceptarlo el responsable y debe haber otro plan que proteja a las personas. Maryland solo pide que la formación diga cuándo se pueden quitar y quién puede hacerlo. Esta lección no acepta ningún plan que funcione sin la protección."
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "Reading the evidence that a guard is being bypassed; checking a light curtain's distance on a mechanical press against its measured stopping time; choosing a safeguard and a restart condition; reading a bypass test of four guard designs.",
-				"es": "Leer los indicios de que se está anulando una protección; comprobar la distancia de una cortina de luz en una prensa mecánica con su tiempo de parada medido; elegir una protección y una condición de rearranque; leer una prueba de anulación de cuatro diseños de protección."
+				"en": "Seeing the signs that people get round a guard. Checking how far a light curtain must stand from a mechanical press. Choosing a guard and what a restart needs. Reading a test of four guards.",
+				"es": "Ver las señales de que la gente esquiva una protección. Comprobar a qué distancia de una prensa mecánica debe estar una cortina de luz. Elegir una protección y lo que hace falta para rearrancar. Leer una prueba de cuatro protecciones."
 			}
 		],
 		"not_covered": [
@@ -132,22 +132,22 @@
 				"es": "No revisado por una persona cualificada. No es asesoramiento legal ni una titulación."
 			},
 			{
-				"en": "It is not a work procedure: no instructions for fitting, adjusting or testing guards or interlocks. Performance levels of control systems (functional safety) and design standards are not covered.",
-				"es": "No es un procedimiento de trabajo: no hay instrucciones para montar, ajustar ni probar protecciones o enclavamientos. No se tratan los niveles de prestaciones de los sistemas de mando (seguridad funcional) ni las normas de diseño."
+				"en": "It is not a work procedure. It does not say how to fit, adjust or test a guard or an interlock. It does not cover how reliable a control system must be, or design standards.",
+				"es": "No es un procedimiento de trabajo. No dice cómo montar, ajustar o probar una protección o un enclavamiento. No trata lo fiable que debe ser un sistema de mando ni las normas de diseño."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "The distance formula is the federal OSHA one for mechanical power presses. It leaves out response times and the sensing field's smallest detectable object, which the OSHA page says other standards add. It does not apply to every machine.",
-				"es": "La fórmula de distancia es la de OSHA federal para prensas mecánicas. No incluye tiempos de respuesta ni el objeto mínimo detectable por la cortina, que según la página de OSHA otras normas añaden. No sirve para cualquier máquina."
+				"en": "The distance formula is the one of the United States safety office (OSHA) for mechanical power presses. It leaves out how long the curtain itself takes to react, and how small a thing it can see. The OSHA page says that other standards add both. The formula is not for every machine.",
+				"es": "La fórmula de la distancia es la de la oficina de seguridad de Estados Unidos (OSHA) para prensas mecánicas. No cuenta lo que tarda en reaccionar la cortina ni lo pequeño que puede ser lo que detecta. La página de OSHA dice que otras normas añaden las dos cosas. La fórmula no vale para todas las máquinas."
 			},
 			{
-				"en": "The NSW code read here cites clause numbers from before the 2025 Regulation was made. Check the current Regulation before relying on a number. Stop hours in the plan are made up for the exercise.",
-				"es": "El código de Nueva Gales del Sur leído cita números de cláusula anteriores al Reglamento de 2025. Comprueba el Reglamento vigente antes de fiarte de un número. Las horas de parada del plan son inventadas para el ejercicio."
+				"en": "The NSW code read here gives clause numbers from before the 2025 Regulation. Check the current Regulation before you rely on a number. The hours stopped in the plan are made up.",
+				"es": "El código de Nueva Gales del Sur leído aquí da números de cláusula de antes del reglamento de 2025. Mira el reglamento actual antes de fiarte de un número. Las horas de parada del plan son inventadas."
 			},
 			{
-				"en": "The bypass test record is made up for practice. It shows how to read a result, not how to run a test or defeat a guard.",
-				"es": "El registro de la prueba de anulación es inventado para practicar. Enseña a leer un resultado, no a hacer la prueba ni a anular una protección."
+				"en": "The test record is made up for practice. It shows how to read a result. It does not show how to run a test or beat a guard.",
+				"es": "El registro de la prueba es inventado para practicar. Enseña a leer un resultado. No enseña a hacer una prueba ni a burlar una protección."
 			}
 		]
 	},
@@ -183,8 +183,8 @@
 				"es": "¿Está la cortina de luz a suficiente distancia?"
 			},
 			"brief": {
-				"en": "The press is a mechanical power press with a light curtain 14 inches from the blade. Work out the minimum distance it needs with the stopping time recorded at installation and with the one measured this week, then how far short it is.",
-				"es": "La prensa es mecánica y tiene una cortina de luz a 14 pulgadas de la cuchilla. Calcula la distancia mínima con el tiempo de parada anotado al instalarla y con el medido esta semana, y cuánto le falta."
+				"en": "The press is a mechanical power press. Its light curtain stands 14 inches from the blade. Work out the distance it needs with the stopping time written down when it was fitted. Then do it with the one measured this week. How far short is it?",
+				"es": "La prensa es mecánica. Su cortina de luz está a 14 pulgadas de la cuchilla. Calcula la distancia que necesita con el tiempo de parada anotado al montarla. Después, con el medido esta semana. ¿Cuánto le falta?"
 			},
 			"sheet": [
 				{
@@ -298,13 +298,13 @@
 					{
 						"id": "evidence",
 						"label": {
-							"en": "Keep it stopped until stop time and distance are measured and restart is authorised",
-							"es": "Mantenerla parada hasta medir el tiempo de parada y la distancia y autorizar el rearranque"
+							"en": "Keep it stopped until stop time and distance are measured and the restart is allowed",
+							"es": "Mantenerla parada hasta medir el tiempo de parada y la distancia y tener permiso para rearrancar"
 						},
 						"level": 2,
 						"why": {
-							"en": "The evidence is recorded and the person with authority decides. A competent person records the stopping time and the curtain distance, and the person responsible for the machine authorises the restart.",
-							"es": "La prueba queda anotada y decide quien tiene autoridad. Una persona competente anota el tiempo de parada y la distancia, y el responsable de la máquina autoriza el rearranque."
+							"en": "The proof is written down, and the right person decides. A competent person records the stopping time and the distance of the curtain. The person responsible for the machine allows the restart.",
+							"es": "La prueba queda escrita y decide quien debe. Una persona competente anota el tiempo de parada y la distancia de la cortina. El responsable de la máquina permite el rearranque."
 						}
 					},
 					{
@@ -387,17 +387,17 @@
 				"es": "Escribe el plan de protección"
 			},
 			"brief": {
-				"en": "Write the plan for the cutting press: how it is fed, what guards it, who restarts it and on what evidence, what happens to the old reports and to the rush order. Give your reason for each.",
-				"es": "Escribe el plan para la prensa cortadora: cómo se alimenta, qué la protege, quién la rearranca y con qué prueba, qué pasa con los avisos antiguos y con el pedido urgente. Da el motivo de cada cosa."
+				"en": "Write the plan for the cutting press. How is it fed, and what guards it? Who restarts it, and on what proof? What happens to the old reports and to the rush order? Give your reason for each.",
+				"es": "Escribe el plan para la prensa cortadora. ¿Cómo se alimenta y qué la protege? ¿Quién la rearranca y con qué prueba? ¿Qué pasa con los avisos antiguos y con el pedido urgente? Da el motivo de cada cosa."
 			},
 			"sheet": [
 				{
-					"en": "The customer can absorb 20 hours of stoppage on this machine.",
-					"es": "El cliente puede absorber 20 horas de parada de esta máquina."
+					"en": "The customer can wait 20 hours for this machine.",
+					"es": "El cliente puede esperar 20 horas por esta máquina."
 				},
 				{
-					"en": "The blade is reached during feeding, so access is needed in normal operation.",
-					"es": "La cuchilla se alcanza al alimentar, así que hace falta acceso en el trabajo normal."
+					"en": "People reach the blade while they feed the press, so they need to get in during normal work.",
+					"es": "La gente llega a la cuchilla al alimentar la prensa, así que hace falta acceso en el trabajo normal."
 				}
 			],
 			"data": {},
@@ -417,8 +417,8 @@
 							"es": "Nadie puede alcanzar la cuchilla con la máquina en marcha"
 						},
 						"why": {
-							"en": "A sign, a briefing or a loose guard leaves the hand and the blade together, and so does running the order first. The feed has to change and a guard has to be there.",
-							"es": "Un aviso, una charla o una protección floja dejan juntas la mano y la cuchilla, igual que producir antes el pedido. Hay que cambiar la alimentación y poner protección."
+							"en": "A sign, a talk or a loose guard leaves the hand and the blade together. So does running the order first. The feed has to change, and a guard has to be there.",
+							"es": "Un aviso, una charla o una protección floja dejan juntas la mano y la cuchilla. Producir antes el pedido, también. Hay que cambiar la alimentación y poner una protección."
 						},
 						"column": "do",
 						"amounts": {
@@ -675,8 +675,8 @@
 							"es": "La máquina está parada 20 horas como máximo"
 						},
 						"why": {
-							"en": "The customer can absorb 20 hours. More than that loses the order.",
-							"es": "El cliente puede absorber 20 horas. Más que eso pierde el pedido."
+							"en": "The customer can wait 20 hours. More than that loses the order.",
+							"es": "El cliente puede esperar 20 horas. Con más se pierde el pedido."
 						},
 						"column": "do",
 						"amounts": {
@@ -1432,8 +1432,8 @@
 							"again"
 						],
 						"why": {
-							"en": "The New South Wales code asks for guarding that is as hard to bypass as is reasonably practicable. This one was easy.",
-							"es": "El código de Nueva Gales del Sur pide una protección tan difícil de anular como sea razonablemente posible. Esta fue fácil."
+							"en": "The New South Wales code asks for guards that are as hard to get round as they can reasonably be. This one was easy.",
+							"es": "El código de Nueva Gales del Sur pide protecciones tan difíciles de burlar como sea razonable. Esta era fácil."
 						},
 						"errors": {
 							"fit": {
@@ -1785,8 +1785,8 @@
 				"es": "Una protección anulada es solo culpa del operador"
 			},
 			"explain": {
-				"en": "A workaround is evidence about the design of the work. Haghighi and colleagues group reasons for bypassing across ergonomics, productivity, the machine, behaviour and workplace climate.",
-				"es": "Un atajo es un indicio sobre el diseño del trabajo. Haghighi y sus colegas agrupan los motivos para anular protecciones en ergonomía, productividad, máquina, conducta y clima de trabajo."
+				"en": "When people work round a guard, that says something about the design of the work. Haghighi and colleagues sort the reasons into groups: comfort, output, the machine, behaviour and the mood at work.",
+				"es": "Cuando la gente esquiva una protección, eso dice algo del diseño del trabajo. Haghighi y sus colegas ordenan los motivos en grupos: comodidad, producción, la máquina, la conducta y el ambiente de trabajo."
 			},
 			"exposed_by": [
 				"s1",
@@ -1969,5 +1969,77 @@
 				"es": "Gestión de seguridad y salud en el trabajo; dirección de operaciones"
 			}
 		]
-	}
+	},
+	"words": [
+		{
+			"word": {
+				"en": "Light curtain",
+				"es": "Cortina de luz"
+			},
+			"means": {
+				"en": "a row of light beams in front of the machine. When a hand breaks a beam, the machine stops.",
+				"es": "una fila de rayos de luz delante de la máquina. Si una mano corta un rayo, la máquina se para."
+			}
+		},
+		{
+			"word": {
+				"en": "Interlock",
+				"es": "Enclavamiento"
+			},
+			"means": {
+				"en": "a switch in the guard that stops the machine when the guard is open.",
+				"es": "un interruptor en la protección que para la máquina cuando está abierta."
+			}
+		},
+		{
+			"word": {
+				"en": "Bypass",
+				"es": "Anular"
+			},
+			"means": {
+				"en": "to get round a guard, or to make it useless.",
+				"es": "esquivar una protección o dejarla sin efecto."
+			}
+		},
+		{
+			"word": {
+				"en": "Stopping time",
+				"es": "Tiempo de parada"
+			},
+			"means": {
+				"en": "how long the blade still moves after the stop signal.",
+				"es": "lo que la cuchilla se sigue moviendo después de la orden de parar."
+			}
+		},
+		{
+			"word": {
+				"en": "Die",
+				"es": "Matriz"
+			},
+			"means": {
+				"en": "the shaped tool that cuts or bends the part in a press.",
+				"es": "la herramienta con forma que corta o dobla la pieza en una prensa."
+			}
+		},
+		{
+			"word": {
+				"en": "Near miss",
+				"es": "Casi accidente"
+			},
+			"means": {
+				"en": "something that nearly hurt somebody.",
+				"es": "algo que casi hizo daño a alguien."
+			}
+		},
+		{
+			"word": {
+				"en": "OSHA",
+				"es": "OSHA"
+			},
+			"means": {
+				"en": "the office for safety at work of the United States government.",
+				"es": "la oficina de seguridad en el trabajo del gobierno de Estados Unidos."
+			}
+		}
+	]
 }

@@ -27,16 +27,20 @@ static func terms_in(text: String) -> Array:
 
 ## Fills `row` with one button per term found in `text` and wires `definition` to show the focused or hovered one.
 static func fill(row: Container, definition: Label, text: String) -> void:
+	show_words(row,definition,terms_in(text).map(func(entry): return [L.t(entry.term),L.t(entry.definition)]))
+
+## One button per [word, what it means], both already in the player's language.
+static func show_words(row: Container, definition: Label, words: Array) -> void:
 	for child in row.get_children():
 		row.remove_child(child)
 		child.queue_free()
 	definition.text=""
-	for entry in terms_in(text):
+	for one in words:
 		var button:=Button.new()
-		button.text=L.t(entry.term)
-		button.tooltip_text=L.t(entry.definition)
-		button.accessibility_name=L.f("Definition of %s",[L.t(entry.term)])
-		var show:=func(): definition.text="%s: %s" % [L.t(entry.term),L.t(entry.definition)]
+		button.text=one[0]
+		button.tooltip_text=one[1]
+		button.accessibility_name=L.f("Definition of %s",[one[0]])
+		var show:=func(): definition.text="%s: %s" % one
 		button.mouse_entered.connect(show)
 		button.focus_entered.connect(show)
 		button.pressed.connect(show)
