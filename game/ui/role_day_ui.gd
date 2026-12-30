@@ -12,6 +12,7 @@ const DayPack=preload("res://game/sim/role_day_pack.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
+const Own=preload("res://game/ui/role_day_own.gd")
 const SECTION="role_days" # the best result of each role, kept with the player's settings
 
 ## The five areas of the business, each with its jobs from the first rung up. Every playable role belongs to exactly one.
@@ -222,6 +223,8 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	var dilemma: bool=back.is_valid()
 	var role: Dictionary=RoleDay.entry_for(id)
 	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}),version)
+	var show_again: Callable=func(): show_day(game,id,picks,back,home,job,version)
+	Own.enter(id,picks)
 	if job.is_empty(): way_out(game,L.t(home if dilemma else "All role days"),back if dilemma else func(): show_list(game))
 	else: way_out(game,L.t("Your career"),job.back)
 	var key: String=("dilemma/" if dilemma else "role_day/" if job.is_empty() else "career/")+id
@@ -230,7 +233,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 		var unsaved: String=Place.keep(key,[role,job.get("setup",{})],{"picks":picks,"version":version})
 		if not unsaved.is_empty(): game.set_status(L.t(unsaved))
 	if day.done:
-		after().open({"game":game,"id":id,"picks":picks,"back":back,"home":home,"job":job,"version":version,"day":day,"role":role,"dilemma":dilemma})
+		after().open({"game":game,"id":id,"picks":picks,"back":back,"home":home,"job":job,"version":version,"day":day,"role":role,"dilemma":dilemma,"own":Own.visit.said})
 		return
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILE" if dilemma else "ROLE DAYS")
@@ -248,17 +251,24 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	if picks.is_empty(): lines.append(RoleDay.text(role.get("play_question",role.question),spanish))
 	lines.append(latest)
 	lines.append(day.prompt)
-	var page_words: String=latest+day.prompt+"".join(day.options)
+	var waits: bool=Own.waits(role,picks.size()) # #1549: the learner's own words come before the answers
+	if not waits: lines.append(Own.beside(role,picks.size()))
+	var page_words: String=latest+day.prompt+("" if waits else "".join(day.options))
 	named=role.get("cast",{}).keys().filter(func(person): return page_words.contains(person))
 	if not dilemma and goals_known(id): below.append(L.t("Your goals for the day")+"\n"+bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))))
 	below.append("  |  ".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))])))
 	below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
 	below.append(told.call("Earlier",day.log.slice(0,before)))
-	for index in day.options.size():
+	var choose: Callable=func(choice: int):
+		show_day(game,id,picks+[choice],back,home,job,version)
+		if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{}),version)
+	if waits: Own.ask(game,id,role,picks.size(),show_again)
+	for index in 0 if waits else day.options.size():
 		var choice: int=index
-		game.report_link(day.options[index],func():
-			show_day(game,id,picks+[choice],back,home,job,version)
-			if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{}),version))
+		if not role.moments[picks.size()].options[index].has("join"): game.report_link(day.options[index],func(): choose.call(choice))
+	if not waits:
+		Own.offer_join(game,id,role.moments[picks.size()],day.prompt,choose,show_again)
+		Own.offer_copy(game,picks.size())
 	var page=func(parts: Array) -> String: return "\n\n".join(parts.filter(func(part): return not part.is_empty()))
 	game.report_text.text=page.call(lines)
 	game.inspector_history.guard("" if picks.is_empty() else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022

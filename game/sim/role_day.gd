@@ -641,7 +641,7 @@ static func problems(id: String, role: Dictionary) -> Array:
 	for goal in role.goals: if not _both(goal.get("text")): bad.append(id+" goal lacks a Spanish string")
 	for key in role.labels: if not _both(role.labels[key]): bad.append(id+" label lacks Spanish: "+key)
 	for hidden in role.hidden: if not _both(hidden.get("why")): bad.append(id+" hidden reason lacks Spanish")
-	bad.append_array(_vary_problems(id,role)+_later_problems(id,role)+_reason_problems(id,role))
+	bad.append_array(_vary_problems(id,role)+_later_problems(id,role)+_reason_problems(id,role)+_own_problems(id,role)+_join_problems(id,role))
 	var known: Array=role.get("play",{}).get("vary",[]).map(func(fact): return str(fact.get("id","")))+["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed","fixed_properly","low_cash"]+role.get("play",{}).get("measures",[])
 	for key in role.get("play",{}).get("measures",[]): if not measures().has(key): bad.append("%s uses unknown measure %s" % [id,key])
 	var also: Array=role.get("play_also",[]).duplicate()
@@ -731,6 +731,34 @@ static func _reason_problems(id: String, role: Dictionary) -> Array:
 		if at<0 or at>=moments.size() or reason.get("options",[]).is_empty() or reason.options.size()>=moments[at].options.size() or reason.options.any(func(option): return int(option)<0 or int(option)>=moments[at].options.size()): bad.append(id+" reason names no real choice")
 	for example in role.get("play_examples",[]):
 		if not _both(example.get("text")) or not _both(example.get("title")) or int(example.get("version",-1)) not in range(versions(role)+1) or example.get("picks",[]).size()!=moments.size(): bad.append(id+" example is incomplete")
+	return bad
+
+## #1549: a line for the learner's own answer stands at a real decision; the answers beside it are several.
+static func _own_problems(id: String, role: Dictionary) -> Array:
+	var bad: Array=[]
+	for line in role.get("play_own",[]):
+		if not _both(line.get("ask")) or int(line.get("moment",-1)) not in range(role.get("moments",[]).size()): bad.append(id+" own answer lacks a language or a decision")
+		if line.has("answers") and (line.answers.size()<3 or line.answers.any(func(answer): return not _both(answer.get("who")) or not _both(answer.get("text")))): bad.append(id+" own answer needs three examples in both languages")
+	return bad
+
+## #1552: where answers can be joined, each has its price, every pair is either one more option or has a reason against it, and the
+## joined option does everything that its two parts do.
+static func _join_problems(id: String, role: Dictionary) -> Array:
+	var bad: Array=[]
+	for moment in role.get("moments",[]):
+		var plain: Array=moment.options.filter(func(option): return not option.has("join"))
+		if plain.size()==moment.options.size() and not moment.has("apart"): continue
+		if plain!=moment.options.slice(0,plain.size()): bad.append(id+" lists a joined answer before the answers it joins")
+		if plain.any(func(option): return not option.has("price") or int(option.price.dollars)<0 or int(option.price.minutes)<0): bad.append(id+" joins an answer without a price")
+		for first in plain.size():
+			for second in range(first+1,plain.size()):
+				var pair: Array=[first,second]
+				var pairs=func(value) -> bool: return value.map(func(part): return int(part))==pair
+				var both: Array=moment.options.filter(func(option): return pairs.call(option.get("join",[])))
+				var never: Array=moment.get("apart",[]).filter(func(row): return pairs.call(row.options))
+				if both.size()+never.size()!=1: bad.append("%s answers %s are neither joined nor explained" % [id,pair])
+				if not never.is_empty() and not _both(never[0].get("why")): bad.append("%s does not say in both languages why %s cannot go together" % [id,pair])
+				if not both.is_empty() and not (plain[first]["do"]+plain[second]["do"]).all(func(part): return both[0]["do"].any(func(each): return each["do"]==part["do"] and each.get("action")==part.get("action") and each.get("target")==part.get("target"))): bad.append("%s answer %s leaves out a part" % [id,pair])
 	return bad
 
 static func _both(entry) -> bool:

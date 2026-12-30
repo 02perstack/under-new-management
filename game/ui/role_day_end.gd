@@ -85,7 +85,8 @@ static func course(ctx: Dictionary) -> String:
 	var told: Array=["" if day.marks[0]==0 else "\n".join(day.log.slice(0,day.marks[0]).map(func(line): return "• "+L.dynamic(line,true)))]
 	for index in ctx.picks.size():
 		var news: Array=day.log.slice(day.marks[index],day.marks[index+1] if index+1<ctx.picks.size() else day.log.size())
-		told.append("\n".join([str(index+1)+". "+RoleDay.text(ctx.role.moments[index].options[ctx.picks[index]].text,L.spanish())]+news.map(func(line): return "   → "+L.dynamic(line,true))))
+		var own: String=str(ctx.get("own",{}).get(index,""))
+		told.append("\n".join([str(index+1)+". "+RoleDay.text(ctx.role.moments[index].options[ctx.picks[index]].text,L.spanish())]+([] if own.is_empty() else ["   "+L.f("In your own words: %s",[own])])+news.map(func(line): return "   → "+L.dynamic(line,true))))
 	return "\n".join([L.t("Your choices, and what followed")]+told.filter(func(part): return not part.is_empty()))
 
 ## #1561: what happened, without why.
@@ -214,7 +215,7 @@ static func range_sentence(won: int, total: int, sure: int=-1) -> String:
 static func show_example(ctx: Dictionary, example: Dictionary) -> void:
 	var spanish: bool=L.spanish()
 	var picks: Array=example.picks.map(func(pick): return int(pick))
-	var shown: Dictionary=ctx.merged({"picks":picks,"version":int(example.version),"day":RoleDay.play(ctx.id,picks,spanish,{},int(example.version))},true)
+	var shown: Dictionary=ctx.merged({"picks":picks,"own":{},"version":int(example.version),"day":RoleDay.play(ctx.id,picks,spanish,{},int(example.version))},true)
 	begin(shown,[RoleDay.text(example.title,spanish),RoleDay.text(example.text,spanish),reasoning(shown),goal_lines(shown),course(shown)])
 	for other in ctx.role.play_examples: if other!=example: ctx.game.report_link(RoleDay.text(other.title,spanish),func(): show_example(ctx,other))
 	ctx.game.report_link(L.t("Back to your own day"),func(): explain(ctx))

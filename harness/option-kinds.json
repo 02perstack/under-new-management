@@ -2,7 +2,7 @@
  "about": "The kind of every option of every role day: B bold, C cautious, O ordinary, S shortcut with safety, the truth or somebody's rights. One string per decision, one letter per option. A judgement made by an AI tool on 28 December 2026 before it looked at which choices win; nobody has checked it (#1827, docs/ROLE_DAYS.md).",
  "production_operator": ["OSSO", "OSS", "OS"],
  "team_leader": ["BOC", "OOS", "CSC", "OCO", "BCS"],
- "plant_manager": ["BOC", "BOC", "COO", "COB"],
+ "plant_manager": ["BOCBC", "BOC", "COO", "COB"],
  "warehouse_manager": ["COB", "BCO", "SOC", "OCS", "SOB"],
  "maintenance_manager": ["OCB", "OOOB", "CSC", "COO"],
  "quality_manager": ["CBC", "OCC", "SCC", "OCS"],

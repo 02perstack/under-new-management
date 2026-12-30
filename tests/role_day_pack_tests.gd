@@ -71,6 +71,13 @@ func refusals() -> void:
 		if not value.day.has(key): continue
 		value.day[key]=wrong
 		opened(value) # any part may be of the wrong kind: a script error here fails the run
+	for wrong in [null,7,"x",[7],{"a":7}]: # #1552: a file cannot join answers; what it says about that is left out
+		var value: Dictionary=file(DAY)
+		value.day.moments[0].apart=wrong
+		first.call(value).join=wrong
+		var found: Dictionary=opened(value)
+		check(found.has("id") and not RoleDay.entry_for(found.id).moments[0].has("apart") and not RoleDay.entry_for(found.id).moments[0].options[0].has("join"),"joined answers of a file are plain answers: %s" % [found])
+	RoleDay.assessed.clear()
 	for key in file(DAY).day.play: for wrong in [null,"x",[7],{"a":7}]:
 		var value: Dictionary=file(DAY)
 		value.day.play[key]=wrong
