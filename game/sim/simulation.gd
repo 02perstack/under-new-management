@@ -2595,12 +2595,16 @@ func set_station_output_buffer(index: int, capacity: int) -> String:
 	s.stations[index].output_buffer=capacity
 	return station_buffer_summary(index)
 
+func fail_station(index: int, order: int=-1) -> void:
+	var station: Dictionary=s.stations[index]
+	station.broken=true
+	log_event("%s failed after completing its batch. Repair requires a spare." % TYPES[station.kind],
+		{"order":order,"resource":station_name(station),"cell":station.cell.duplicate()})
+
 func finish_station_batch(index: int, job: Dictionary, operator_name: String="") -> void:
 	var station: Dictionary=s.stations[index]
 	if s.has("supply") and (Maintenance.fails(self,index) if s.has(Maintenance.KEY) else station.get("wear",0)>=FAILURE_WEAR):
-		station.broken=true
-		log_event("%s failed after completing its batch. Repair requires a spare." % TYPES[station.kind],
-			{"order":int(job.id),"resource":station_name(station),"cell":station.cell.duplicate()})
+		fail_station(index,int(job.id))
 	advance_operation(job)
 	job.erase("automated_this_step")
 	job.status="Waiting"
