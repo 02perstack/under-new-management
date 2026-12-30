@@ -391,6 +391,7 @@ func fishbone(game) -> void:
 			root.size=window
 			L.select_locale(locale)
 			for i in 4: await process_frame
+			preload("res://game/sim/lesson_place.gd").drop("module/qu9-pareto-fishbone-scatter") # a lesson opens where it stopped (#1689); each round here starts again
 			var d=Player.open(game,"qu9-pareto-fishbone-scatter")
 			d.find_child("scenario_s3",true,false).pressed.emit()
 			for i in 6: await process_frame

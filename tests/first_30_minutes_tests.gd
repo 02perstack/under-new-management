@@ -226,7 +226,8 @@ func machine_card(game) -> void:
 	var grid: GridContainer=game.hud.machine_actions
 	var shown: Array=grid.get_children().filter(func(button): return button.visible)
 	check(shown.size()>=6 and shown.all(func(button): return not button.text.is_empty()),"every action on the machine card has a word: "+str(shown.map(func(button): return button.text)))
-	check(grid.get_index()<=3,"the actions sit above the lines that wrap, under the name, the state and the hint (%d)" % grid.get_index())
+	var above: Array=grid.get_parent().get_children().slice(0,grid.get_index()).filter(func(node): return node.visible) # each walk on the floor keeps a hidden block there
+	check(above.size()==1,"the actions sit directly under the name and the state, above the lines that wrap (%d)" % above.size())
 	check(Vector2(ProjectSettings.get_setting("display/mouse_cursor/tooltip_position_offset")).y>=42.0 and float(ProjectSettings.get_setting("gui/timers/tooltip_delay_sec"))>=0.8,"tooltips open below the button, after a pause")
 	game.begin_move()
 	game.floor_callouts.update()

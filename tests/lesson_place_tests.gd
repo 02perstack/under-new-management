@@ -76,7 +76,8 @@ func cut_off() -> void:
 	while not FileAccess.file_exists(READY) and Time.get_ticks_msec()<until and OS.is_process_running(pid): OS.delay_msec(100)
 	check(FileAccess.file_exists(READY) and OS.is_process_running(pid),"the second copy is in the middle of its lessons")
 	OS.kill(pid)
-	while OS.is_process_running(pid): OS.delay_msec(50)
+	if OS.get_name()=="Windows": # elsewhere OS.kill has already waited, and asking about the process again is an error
+		while OS.is_process_running(pid): OS.delay_msec(50)
 
 func after_the_cut() -> void:
 	var game=await new_game()
