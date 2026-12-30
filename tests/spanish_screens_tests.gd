@@ -239,6 +239,7 @@ func walk() -> void:
 	await pages(game.shell,"shell")
 	await play(90,true)
 	await pages(game.finance_surface,"finance")
+	await pages(game.finance_surface.guard(),"cash guard")
 	await pages(game.production_surface,"production")
 	game.help_panel.show()
 	await process_frame

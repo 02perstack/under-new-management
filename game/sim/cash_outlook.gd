@@ -1,5 +1,6 @@
 extends RefCounted
 const Ledger=preload("res://game/sim/ledger.gd")
+const LatePayers=preload("res://game/sim/late_payers.gd")
 
 static func project(model) -> Dictionary:
 	if not model.s.has("finance"): return {}
@@ -19,8 +20,9 @@ static func project(model) -> Dictionary:
 	var invoice_dates: Dictionary={}
 	for order in state.jobs:
 		if order.status!="Delivered" or not order.has("payment_due") or order.has("paid_at") or order.has("returned_at"): continue
-		var due: int=maxi(start+1,order.payment_due)
-		invoice_dates[due]=int(invoice_dates.get(due,0))+int(order.price)
+		for receipt in LatePayers.receipts(order,start):
+			var due: int=maxi(start+1,receipt[0])
+			invoice_dates[due]=int(invoice_dates.get(due,0))+int(receipt[1])
 	for order in state.jobs:
 		for shipment in order.get("shipments",[]):
 			if shipment.has("paid_at"): continue
@@ -153,12 +155,12 @@ static func forecast(model) -> Dictionary:
 	return result
 
 ## ACC-1545 (AUD-09): unpaid invoices by minutes since invoicing; the buckets add up to the receivable.
-## Customers in this game pay on the due minute, so age shows cash tied up, not lateness.
+## Age shows cash tied up, not lateness: late customers have a page of their own (#1732).
 static func ageing(model) -> Array:
 	var rows: Array=[{"label":"under 60m","amount":0,"count":0},{"label":"60–219m","amount":0,"count":0},{"label":"a shift or more","amount":0,"count":0}]
 	var unpaid: Array=[]
 	for job in model.s.jobs:
-		if job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at"): unpaid.append([int(job.finished),int(job.price)])
+		if job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at"): unpaid.append([int(job.finished),LatePayers.owed(job)])
 		for shipment in job.get("shipments",[]):
 			if not shipment.has("paid_at"): unpaid.append([int(shipment.invoiced_at),int(shipment.amount)])
 	for invoice in unpaid:

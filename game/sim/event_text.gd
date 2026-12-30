@@ -2035,6 +2035,30 @@ const MESSAGES={
 	"The crane bay is open. Heavy frames leave through it, one lift at a time.":"",
 	"Crane lift takes %dm.":"n",
 	"%s is still in its trial and does not count yet; %d Assembly machine(s).":"on",
+	# Insurance (#1741)
+	"%s. It costs %s; the insurer pays %s.":"too",
+	# The large order below its true cost (#1735)
+	"%s wants %d large batches at once and offers %s.":"ono",
+	"Taken: %s starts next shift.":"o",
+	"Refused. %s takes the order of %s.":"oo",
+	"The large order of %s is on the book: %d batches, due at the end of this shift.":"on",
+	"%s works for %s now. It looks busy, and pays %s for material before any money comes.":"ooo",
+	"%s has no room for its regular customers this shift: the large order fills its machines.":"o",
+	"%s was paid %s. The work cost it %s: it lost %s.":"oooo",
+	# The wage tax (#1738)
+	"Wage tax is on. The first payment is due in shift %d.":"n",
+	"The wage tax is now due in shift %d and costs %s more.":"no",
+	"Paid %s of wage tax. The next payment is due in shift %d.":"on",
+	# Late customers (#1732)
+	"%s has not paid order %02d. %s was due now.":"ono",
+	"%s has not kept the date it promised for order %02d.":"on",
+	"%s has paid order %02d, %d minutes late.":"onn",
+	"Customer paid %s, one part of the invoice.":"o",
+	"%s answers: %s":"ot",
+	"You work for %s again.":"o",
+	"Give %s time to answer first.":"o",
+	"%s knows the date and the amount.":"o",
+	"You stopped new work for %s until it pays.":"o",
 }
 
 static var compiled: Array=[]

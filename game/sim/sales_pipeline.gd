@@ -78,7 +78,9 @@ static func search(model) -> String:
 	book.search=int(book.search)+SEARCH_MINUTES
 	book.searches=int(book.searches)+1
 	if not Draws.chance(FIND_CHANCE,int(book.seed),"pipeline search","search",int(book.searches)): return "No new enquiry found this time."
-	return "Found a new enquiry from %s." % add(book,int(model.s.business.get("market_plan",{}).get("aim",-1))).name
+	var found: Dictionary=add(book,int(model.s.business.get("market_plan",{}).get("aim",-1)))
+	found.price=roundi(int(found.price)*(100+model.Wellbeing.GOODWILL_PERCENT*model.LatePayers.goodwill(model,found.name))/100.0)
+	return "Found a new enquiry from %s." % found.name
 
 static func accept(model, id: int) -> String:
 	var book: Dictionary=open(model)

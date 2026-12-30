@@ -526,6 +526,8 @@ static func valid(state: Dictionary) -> bool:
 	return true
 
 const PRICE_FLOOR_PERCENT=-15
+## Price change for each point of goodwill won or lost over late payments (late_payers.gd).
+const GOODWILL_PERCENT=2
 ## Customer memory (PX-058): kept, renegotiated and missed promises change later quotes.
 static func customer_standing(model, customer: String) -> Dictionary:
 	var record: Dictionary=model.s.get("business",{}).get("customer_delivery",{}).get(customer,{})
@@ -538,7 +540,7 @@ static func customer_standing(model, customer: String) -> Dictionary:
 	var label: String="New customer"
 	if delivered>0 or revised>0:
 		# Renegotiation costs 2% per revision (at most two); the combined cut never exceeds 15%.
-		price_percent=maxi(PRICE_FLOOR_PERCENT,mini(2,on_time)*2-mini(3,late)*5-mini(2,revised)*2)
+		price_percent=maxi(PRICE_FLOOR_PERCENT,mini(2,on_time)*2-mini(3,late)*5-mini(2,revised)*2+GOODWILL_PERCENT*int(model.s.business.get("goodwill",{}).get(customer,0)))
 		due_change=-10*mini(2,late)
 		if late>=2 and late>on_time: label="At risk · will only book relaxed terms"
 		elif late>0: label="Wary after %d late deliver%s" % [late,"y" if late==1 else "ies"]

@@ -9,6 +9,10 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The workshop scenario library shows shared cases with their setting, length, licence and maintainer, and says when nobody has checked them. **Share a case** checks a case of your own and saves it to a file. The rules are a draft, so the library takes no cases from outside yet.
 - For contributors: one short page takes you through a first change, and the longer rules have a page of their own. A red check says what to do, and one command runs one test suite.
 - **Create, Change one rule:** change one number of a small factory, such as the minutes to assemble an order, and see the same shift before and after. You can look inside a machine and play the changed factory. A result under a changed rule always says so and is not kept in the learner record.
+- A calendar on the finance desk shows money in and out for six weeks and names the first bad day. See what happens if one payment comes later, and switch on a wage tax if you want one (its rate is invented).
+- The finance desk sets the true cost of every offer beside its price. Now and then a store wants a very large order at a price below that cost: take it, or refuse it and follow the rival who took it.
+- Insurance: choose which rare losses to cover, see which one would end the firm, and compare ten years with and without cover. Nothing happens before your first decision. The figures are invented.
+- Some customers in a campaign now pay late: one forgot, one has no money, one is testing you. On the finance desk you choose a reminder, a visit, instalments or a stop, and see what it does to your cash and to the customer's next price.
 - An administrator can switch off shared play and web links for every user of a computer with one file beside the game. The game says so and still offers everything for one player.
 - Before a class market, a shared factory or a class save host opens, the game explains what others on the network can read. Join codes no longer appear in the log.
 - Every package holds a list of its parts, checksums and a script that finds changed, missing or added files without the internet.

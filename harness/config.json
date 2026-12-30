@@ -31,7 +31,8 @@
     "dilemma_limits_tests.gd": 240,
     "dilemma_tests.gd": 240,
     "role_day_chiefs_tests.gd": 240,
-    "role_day_directors_tests.gd": 240
+    "role_day_directors_tests.gd": 240,
+    "cash_guard_ui_tests.gd": 240
   },
   "godot_suites": [
     "a3_method_tests.gd",
@@ -81,6 +82,8 @@
     "case_calibration_tests.gd",
     "case_library_tests.gd",
     "case_pairs_tests.gd",
+    "cash_calendar_tests.gd",
+    "cash_guard_ui_tests.gd",
     "cash_slip_tests.gd",
     "casual_progress_tests.gd",
     "catalogue_access_tests.gd",
@@ -196,6 +199,7 @@
     "industry_tests.gd",
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
+    "insurance_tests.gd",
     "interface_audio_tests.gd",
     "intro_session_tests.gd",
     "inventory_posting_tests.gd",
@@ -209,6 +213,7 @@
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
     "language_switch_tests.gd",
+    "late_payers_tests.gd",
     "lateness_cost_tests.gd",
     "layout_challenge_tests.gd",
     "layout_preflight_residual_tests.gd",
@@ -233,6 +238,7 @@
     "localization_tests.gd",
     "logic_regression_tests.gd",
     "long_history_tests.gd",
+    "losing_order_tests.gd",
     "low_stock_tests.gd",
     "ma1_template_tests.gd",
     "machine_inspector_tests.gd",
@@ -2339,6 +2345,26 @@
     },
     "signals_and_spares_modules_tests.gd": {
       "pattern": "PASS: signals and spares modules \\d+ checks: ACC-5890 ACC-5891 ACC-5892",
+      "count": 1
+    },
+    "cash_calendar_tests.gd": {
+      "pattern": "PASS: cash calendar \\d+ checks",
+      "count": 1
+    },
+    "cash_guard_ui_tests.gd": {
+      "pattern": "PASS: cash guard pages \\d+ checks",
+      "count": 1
+    },
+    "insurance_tests.gd": {
+      "pattern": "PASS: insurance \\d+ checks",
+      "count": 1
+    },
+    "late_payers_tests.gd": {
+      "pattern": "PASS: late payers \\d+ checks",
+      "count": 1
+    },
+    "losing_order_tests.gd": {
+      "pattern": "PASS: losing order \\d+ checks",
       "count": 1
     }
   }

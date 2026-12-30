@@ -33688,5 +33688,85 @@
  ],
  "dependencies": [],
  "next_action": "The fees are fictional balance numbers; a person must say whether they feel fair in play."
+},
+{
+ "id": "ACC-6130",
+ "description": "Some customers pay late, each for a reason of its own, and the owner chooses the tone, the moment and the terms (#1732)",
+ "acceptance": "From the third shift of a campaign some customers do not pay on the due minute because they are careless, in trouble or testing the owner; the owner hears only what they say. A note before the date, a friendly reminder, a firm letter, a visit, three instalments and a stop on new work change when the money comes and what the customer thinks of the firm, which moves its next price. The page shows the missing money, the forecast and the goodwill, by mouse and by keyboard, in English and Spanish. The books agree every minute, the instalments are in the forecast, a returned order gives its instalments back, and saves without late customers load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/late_payers.gd",
+  "game/sim/simulation.gd",
+  "game/sim/cash_outlook.gd",
+  "game/sim/cash_timing.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/late_payers_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A player must say whether the replies give the reason away too early or too late; the numbers are authored."
+},
+{
+ "id": "ACC-6131",
+ "description": "The owner sees money in and out for six weeks and the first bad day by name (#1738)",
+ "acceptance": "The finance desk shows wages, costs, material, tax, repayments, invoices, orders on the book and new orders for 30 shifts, as a chart and as text for each week. The first day that ends below zero is named, with the missing money as days of wages. One payment can be looked at one to three weeks later, and new orders can be left out. A wage tax can be switched on: a fifth of the wages, paid every ten shifts through the ledger, and each payment can be put off once for a charge. Looking changes nothing, and saves without the tax load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cash_calendar.gd",
+  "game/sim/wage_tax.gd",
+  "game/sim/simulation.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/cash_calendar_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner decides whether the wage tax is on from the start; its rate is invented."
+},
+{
+ "id": "ACC-6132",
+ "description": "The owner sees the true cost beside each price and can refuse a large order that loses money (#1735)",
+ "acceptance": "The finance desk lists every offer with its price, its true cost (material plus its share of a shift's wages, machines and rooms at the busiest step) and what is left over. From shift 4 a large order comes in a campaign: the largest sum on the page, priced below its true cost. Taken, it joins the next shift and the orders on time before and with it are shown; refused, a rival takes it and the page follows the rival for three shifts to its loss. Role days have no such order and older saves load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/losing_order.gd",
+  "game/sim/simulation.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/losing_order_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A player must say whether the large order tempts; the rival is a story told with the owner's own costs."
+},
+{
+ "id": "ACC-6133",
+ "description": "The owner chooses which rare losses to insure and compares ten years with and without cover (#1741)",
+ "acceptance": "Four kinds of cover have a premium, an own share and a limit. No rare loss happens until the owner has decided once, to insure or to carry the risk alone; then losses can come in any shift and reach the ledger, less what the insurer pays. The page marks a loss that would end the firm, names what always stays with it, keeps a list of what happened, and shows ten example years with the same losses with and without cover, as a chart and as text. Premiums are in the six-week calendar and saves without insurance load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/insurance.gd",
+  "game/sim/simulation.gd",
+  "game/sim/cash_calendar.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/insurance_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner decides whether rare losses are on from the start; the figures are invented and nobody who works in insurance has checked them."
 }
 ]

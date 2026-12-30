@@ -50,6 +50,8 @@ const Ledger=preload("res://game/sim/ledger.gd")
 const Financing=preload("res://game/sim/financing.gd")
 const SitesPage=preload("res://game/ui/sites_page.gd")
 var sites_page
+const CashGuard=preload("res://game/ui/cash_guard_ui.gd")
+var cash_guard
 const LIMITS=[1500,500,300,0]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
@@ -79,6 +81,13 @@ func ensure_baseline() -> void:
 	if baseline.is_empty() or int(baseline.shift)!=shift or baseline.model!=model().get_instance_id() or int(baseline.card.minute)>int(model().s.minute):
 		baseline={"shift":shift,"model":model().get_instance_id(),"card":Daily.scorecard(model())}
 
+## The pages of epic #1519, built when the desk first opens.
+func guard():
+	if cash_guard==null:
+		cash_guard=CashGuard.new(main)
+		cash_guard.back=open_desk
+	return cash_guard
+
 # ---------------------------------------------------------------- desk index
 
 ## FINANCE DESK. finance_surface.gd:open_desk
@@ -100,6 +109,7 @@ func open_desk() -> void:
 		if not forecast.shortage.is_empty():
 			lines.append(L.dynamic(forecast.shortage.text))
 			lines.append_array(tied_lines(forecast))
+	if not guard().Late.late_orders(model()).is_empty(): lines.append(guard().late_line())
 	# T-008: the Machine board's own finding; before the clock has run, only the plan can be told.
 	var measured: Dictionary=main.inventory_surface.diagnosis()
 	var limit: Dictionary=Capital.constraint(model())
@@ -111,6 +121,11 @@ func open_desk() -> void:
 	link(L.t("Statements"),show_statements)
 	link(L.t("Budget against actual"),show_budget)
 	link(L.t("Turnaround plan"),show_turnaround)
+	heading("What can go wrong?")
+	link(L.t("The next six weeks"),guard().show_calendar)
+	link(L.t("Late customers"),guard().show_late)
+	link(L.t("Price and true cost"),guard().show_prices)
+	link(L.t("Insurance"),guard().show_cover)
 	heading("What earns?")
 	link(L.t("Quotes and bids"),func(): show_quotes())
 	link(L.t("Activity costing"),show_activity)
@@ -247,7 +262,7 @@ func show_cash() -> void:
 		lines.append(L.f("RECEIVED this shift: %s · receivable %s",[L.money(int(forecast.received)),L.money(int(forecast.receivable))]))
 		for receipt in forecast.scheduled_receipts:
 			lines.append(L.f("  Receipt %s due at minute %d",[L.money(int(receipt.amount)),int(receipt.minute)]))
-		lines.append(L.t("RECEIVABLES BY AGE (customers pay on the due minute)"))
+		lines.append(L.t("RECEIVABLES BY AGE (most customers pay on the due minute)"))
 		for row in CashOutlook.ageing(model()):
 			lines.append(L.f("  %s: %s on %d invoice(s)",[L.t(row.label),L.money(int(row.amount)),int(row.count)]))
 		lines.append(L.t("UPCOMING PAYMENTS"))

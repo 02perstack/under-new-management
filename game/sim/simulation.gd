@@ -185,6 +185,10 @@ const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
 const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
+const LatePayers=preload("res://game/sim/late_payers.gd")
+const WageTax=preload("res://game/sim/wage_tax.gd")
+const Insurance=preload("res://game/sim/insurance.gd")
+const LosingOrder=preload("res://game/sim/losing_order.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const CHANGEOVER_TIME=3
 
@@ -1217,9 +1221,11 @@ func accept_customer_return(id: int) -> String:
 		spend(job.price,"refund")
 		trace_order(job,"Customer return accepted. Refunded %s. Returned goods are written off." % dollars(job.price))
 	else:
-		Ledger.move(self,job.price,"revenue","receivables","return","order:%d" % job.id)
-		s.finance.receivables-=job.price
-		trace_order(job,"Customer return accepted. Cancelled %s receivable. Returned goods are written off." % dollars(job.price))
+		var owed: int=LatePayers.owed(job)
+		if owed<int(job.price): spend(int(job.price)-owed,"refund") # the instalments that had come in
+		Ledger.move(self,owed,"revenue","receivables","return","order:%d" % job.id)
+		s.finance.receivables-=owed
+		trace_order(job,"Customer return accepted. Cancelled %s receivable. Returned goods are written off." % dollars(owed))
 	log_event("Return accepted for order %02d." % (id+1))
 	return "Return accepted. The delivery record and material trace are retained."
 
@@ -1231,12 +1237,13 @@ func advance_logistics() -> void:
 			deliver_order(job)
 		elif job.status=="Ready to dispatch" and SiteMarket.takes(s,job) and not job.has("outbound_handed") and held_material_lots(job).is_empty() and not PublicCrisis.dispatch_waits(s,job) and not CraneBay.waits(s,job) and (next_job.is_empty() or job.due<next_job.due):
 			next_job=job
-		if job.status=="Delivered" and job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at") and job.payment_due<=s.minute:
+		if job.status=="Delivered" and job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at") and job.payment_due<=s.minute and not LatePayers.holds(self,job):
+			var owed: int=LatePayers.owed(job)
 			job.paid_at=s.minute
-			s.finance.receivables-=job.price
-			s.finance.collected+=job.price
-			Ledger.move(self,job.price,"cash","receivables","collect","order:%d" % job.id)
-			trace_order(job,"Customer paid %s." % dollars(job.price))
+			s.finance.receivables-=owed
+			s.finance.collected+=owed
+			Ledger.move(self,owed,"cash","receivables","collect","order:%d" % job.id)
+			trace_order(job,"Customer paid %s." % dollars(owed))
 		for shipment in job.get("shipments",[]):
 			if not shipment.has("paid_at") and int(shipment.payment_due)<=s.minute:
 				shipment.paid_at=s.minute
@@ -1974,7 +1981,10 @@ func next_business_shift() -> String:
 	s.completed_before_shift=int(s.get("completed_before_shift",0))+s.completed
 	for key in ["completed","late","earned","travel","released","training"]:
 		s[key]=0
+	var closing_wages: float=float(shift_finances().get("labor",0.0))
 	begin_shift_finances()
+	WageTax.next_shift(self,closing_wages)
+	Insurance.next_shift(self)
 	business.demand_level=demand_level()
 	var orders: int=demand_orders(business.demand_level)
 	if business.demand_level=="leaving": log_f("Customers are leaving: %d orders this shift, and each one that is late costs you %s.",[orders,dollars(leaving_credit())])
@@ -1993,6 +2003,7 @@ func next_business_shift() -> String:
 	receive_overnight()
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
+	LosingOrder.next_shift(self)
 	MarketPlan.next_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
 	return "New shift started. Open orders, worker assignments and training carry over."
@@ -4133,7 +4144,7 @@ func release_work() -> void:
 	if not PublicCrisis.paper_event(s).is_empty(): available_slots=mini(available_slots,1)
 	var constraint=constraint_release_plan() if available_slots>0 and s.get("release_rule","Standard")=="Constraint" else {}
 	for job in release_queue:
-		if job.status=="Backlog" and available_slots>0 and material_ready(job) and Parts.ready(self,job) and not stock_promised(int(job.id)):
+		if job.status=="Backlog" and available_slots>0 and material_ready(job) and Parts.ready(self,job) and not stock_promised(int(job.id)) and not LatePayers.stopped(self,job):
 			var feeds_constraint: bool=not constraint.is_empty() and constraint.kind in remaining_operations(job)
 			if feeds_constraint and constraint.active>=constraint.limit: continue
 			if feeds_constraint: constraint.active+=1
@@ -4402,6 +4413,7 @@ func reason(job: Dictionary) -> String:
 		return delivery
 	if job.status=="Backlog":
 		if release_paused(): return "New order release is paused."
+		if LatePayers.stopped(self,job): return "You stopped new work for %s until it pays." % job.customer
 		var shortage: String=material_shortage(job) if s.has("supply") else ""
 		if not shortage.is_empty():
 			if s.get("supply",{}).has("warehouse"):
@@ -4600,6 +4612,10 @@ static func systems() -> Array[Dictionary]:
 		{name="small bets",valid=func(st): return SmallBets.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
 		{name="financing",valid=func(st): return Financing.valid_state(st),advance=func(sim): if sim.s.has(Financing.KEY): Financing.advance(sim)},
+		{name="insurance",valid=func(st): return Insurance.valid_state(st)},
+		{name="large order",valid=func(st): return LosingOrder.valid_state(st)},
+		{name="wage tax",valid=func(st): return WageTax.valid_state(st)},
+		{name="late payer",valid=func(st): return LatePayers.valid_state(st)},
 		{name="site stock",valid=func(st): return SiteStock.valid_state(st),advance=func(sim): if sim.s.has(SiteStock.KEY): SiteStock.advance(sim)},
 		{name="organisation",valid=func(st): return Organisation.valid_state(st)},
 		{name="culture",valid=func(st): return Culture.valid_state(st)},
@@ -4684,7 +4700,9 @@ func state_problem() -> String:
 		if j.status=="Delivered": delivered+=1
 		if j.has("payment_due"):
 			if j.has("paid_at"): collected+=j.price
-			elif not j.has("returned_at"): receivables+=j.price
+			else:
+				collected+=LatePayers.part_paid(j)
+				if not j.has("returned_at"): receivables+=LatePayers.owed(j)
 		for shipment in j.get("shipments",[]):
 			if shipment.has("paid_at"): collected+=int(shipment.amount)
 			else: receivables+=int(shipment.amount)
