@@ -36,6 +36,7 @@ func open() -> void:
 		for row in entry.get("firings",[]).slice(-4):
 			lines.append("    "+(L.f("Minute %d: ordered for %s",[int(row.minute),L.money(int(row.cost))]) if row.result=="ordered" \
 				else L.f("Minute %d: escalated, %s",[int(row.minute),L.dynamic(str(row.note))])))
+	link(L.t("Agree a signal to stop"),func(): main.preparation_page.show_signal())
 	if back.is_valid(): link(L.t("Back to delegation"),back)
 	finish(lines)
 

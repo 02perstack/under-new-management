@@ -33616,5 +33616,77 @@
  ],
  "dependencies": [],
  "next_action": "Lawyers or safety people for each place sign, and name what differs there (#1411)."
+},
+{
+ "id": "ACC-6120",
+ "description": "The crew names why a shift could fail before it starts, and the manager takes one precaution (#1717)",
+ "acceptance": "shift_preparation_tests.gd: asking takes the speakers off the floor for four minutes each and is offered only while the shift opens; each reason comes from the state of the machines, people, material and orders and is marked known, guessed or only hoped against; one precaution a shift runs a real command at its real price; in the evening each reason is judged by what happened, so the worn machine that was not serviced comes true and the serviced one does not; the page and the shift report show it in English and Spanish, and a damaged record is refused.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shift_preparation.gd",
+  "game/ui/preparation_page.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/shift_preparation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who leads a crew must say whether the reasons are the ones a crew would give."
+},
+{
+ "id": "ACC-6121",
+ "description": "A manager agrees a signal to stop in advance, is reminded when it comes, and sees whether they kept their word (#1720)",
+ "acceptance": "shift_preparation_tests.gd: one signal a shift for the way the floor is run or for an operating rule, a number or an event, held by a colleague and told to nobody else or to the crew; it cannot be moved once agreed and a signal that has come already is refused; in the minute it comes the clock stops and the page repeats it without the money spent; holding orders back, another plan or the switched-off rule within 15 minutes keeps the word, a later stop is called late, going on is recorded, and the people who heard it trust the manager more or less; in English and Spanish, also after a save.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shift_preparation.gd",
+  "game/ui/preparation_page.gd",
+  "game/main.gd",
+  "game/ui/operating_rules_page.gd"
+ ],
+ "tests": [
+  "tests/shift_preparation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who leads a crew must say whether 15 minutes is a fair time to act on a signal."
+},
+{
+ "id": "ACC-6122",
+ "description": "Two people say the plan back, the page shows what each misunderstood, and the manager corrects one point (#1723)",
+ "acceptance": "shift_preparation_tests.gd: two different people who are here say five points of the plan in their own words, which order goes first, how many orders at once, who runs their step, who waits for their work and when to stop; the page shows for each person what was heard differently and what the plan leaves open; one point can be put right, which settles a preference or tells the signal and makes the task clearer; the other gaps stay; it costs three minutes each; a clear task is misheard less often; looking changes nothing; in English and Spanish, also after a save.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shift_preparation.gd",
+  "game/ui/preparation_page.gd"
+ ],
+ "tests": [
+  "tests/shift_preparation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who briefs crews must say whether the five points are the ones that go wrong on a real floor."
+},
+{
+ "id": "ACC-6123",
+ "description": "A manager finds the weakest point of the shift, pays for a prepared second way, and sees the shifts in which it was not needed (#1726)",
+ "acceptance": "shift_preparation_tests.gd: the page lists the machine, person or material without which the most open orders stop, the weakest first; one second way is kept at its price now and a fee each shift: a repair that starts at the breakdown, a stand-in who comes when the person is missing, or a quick lot when an order waits; the evening and the page show the shifts in which it was needed and not needed with what the unneeded ones cost; it ends on demand or when the cash is gone; in English and Spanish, also after a save.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shift_preparation.gd",
+  "game/sim/people.gd",
+  "game/ui/preparation_page.gd"
+ ],
+ "tests": [
+  "tests/shift_preparation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The fees are fictional balance numbers; a person must say whether they feel fair in play."
 }
 ]

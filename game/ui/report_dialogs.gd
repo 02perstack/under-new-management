@@ -1911,6 +1911,8 @@ func show_report() -> void:
 		order_link=main.report_links.get_child(-1)
 		order_link.set_meta("lead",true)
 	if main.session_ended():
+		var prepared: Array=load("res://game/ui/preparation_page.gd").summary(main.model)
+		if not prepared.is_empty(): head.append(L.t("PREPARED BEFORE THE SHIFT")+"\n"+"\n".join(prepared))
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
 	if main.session_ended():

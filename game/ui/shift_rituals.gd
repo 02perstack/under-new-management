@@ -111,6 +111,7 @@ func show_huddle(note: String="") -> void:
 		main.answer("" if result.ok else str(result.text),result.text)
 		main.refresh()
 		show_huddle(result.text))
+	link(L.t("Before the shift"),func(): main.preparation_page.open())
 	link(L.t("Brief a team with several first languages"),show_briefing)
 	if not model().s.get("business",{}).get("daily_actions",[]).is_empty(): link(L.t("Review owned actions"),main.finance_surface.show_actions)
 	back()
