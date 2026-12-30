@@ -51,7 +51,7 @@ static func html(result: Dictionary, sentence: String, names: String="", rows: A
 static func said(text: String) -> String: return Report.escape(text)
 
 static func legend(worst: Array) -> String:
-	var parts: Array=[L.t("Orange lines: the way people carry parts; a thicker line is used more often."),L.t("Dot: where somebody stands to work.")]
+	var parts: Array=[L.t("Lines between the places: the way people carry parts; a thicker line is used more often."),L.t("Dot: where somebody stands to work.")]
 	if not worst.is_empty(): parts.append(L.t("Numbers in a circle: the hardest places."))
 	parts.append(L.t("Dark squares: walls, columns or no floor."))
 	return " ".join(parts)

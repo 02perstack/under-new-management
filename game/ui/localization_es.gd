@@ -14904,7 +14904,7 @@ const MODELS={
 	"What do you like, and what do you fear?":"¿Qué te gusta y qué temes?",
 	"What this plan does not tell you":"Lo que este plano no te dice",
 	"Made with the help of:":"Hecho con la ayuda de:",
-	"Orange lines: the way people carry parts; a thicker line is used more often.":"Líneas naranjas: el camino por el que se llevan las piezas; la más gruesa se usa más.",
+	"Lines between the places: the way people carry parts; a thicker line is used more often.":"Líneas entre los puestos: el camino por el que se llevan las piezas; la más gruesa se usa más.",
 	"Dot: where somebody stands to work.":"Punto: donde alguien está de pie para trabajar.",
 	"Numbers in a circle: the hardest places.":"Números en un círculo: los lugares más duros.",
 	"Dark squares: walls, columns or no floor.":"Casillas oscuras: muros, columnas o sin suelo.",

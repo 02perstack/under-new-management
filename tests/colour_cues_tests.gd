@@ -24,6 +24,7 @@ const PLACES={
 	"planner/site_plan.gd":{
 		"Color(\"ffd98a\") if entry[4]":"an outline round what is picked up",
 		"if busy else UiTheme.CREAM":"the word Working on the plate",
+		"if remark.fear else":"the plate says likes this or fears this",
 		"if problem.is_empty() else Color(\"c9503c\")":"a plate with the reason, or Fits here",
 	},
 	"render/campaign_map_art.gd":{"if selected else Color(\"755644\")":"an outline round the chosen place","if selected else Color(\"f1e2be\")":"an outline round the chosen place"},
@@ -76,6 +77,8 @@ const PLACES={
 		"var hues=[":"the figure and its caption",
 		"face.border_color=[":"the figure and its caption",
 	},
+	"sim/market_rule.gd":{"PAPER if mine.way==\"paper\"":"no colour: PAPER is a price for papers"},
+	"ui/energy_hunt.gd":{"\"ChipButtonAccent\" if flagged":"a tick before a kind you noted"},
 	"ui/hazard_hunt.gd":{"\"ChipButtonAccent\" if flagged":"a tick before a kind you noted"},
 	"ui/hud_panels.gd":{"\"AccentButton\" if short.get(":"the first line of the page says what to do","\"AccentButton\" if kind in short.get(":"the line of the material says how many are short","\"AccentButton\" if stopped or":"the line of the spare parts says how many there are"},
 	"ui/inventory_surface.gd":{"HIGHLIGHT_CORAL if mark.highlight":"the word FULL"},
@@ -275,7 +278,12 @@ func floor_marks() -> void:
 ## Every English text of the game that names a colour. Each names the thing too, or the colour is the subject itself.
 const COLOUR_TEXTS=["%s is not red-tagged.","Colour of the floor","Red-tag %s before disposing of it.","Red-tagged %s (%d crew minutes).","Sign colour · %s","Sort: red-tag %s","Teal","Top green","Top yellow",
 	"In 3D, the emergency route is the strip of floor inside a painted outline (green).",
-	"Shift complete. The orange button in the report is your next step. It is already selected."]
+	"Shift complete. The orange button in the report is your next step. It is already selected.",
+	# A mug, and a sheet of paper that an office writes about.
+	"\"Who has got the blue mug?\"","\"The cover sheet of the weekly report is light blue from now on.\"",
+	# The weekly review: Green and Red are the words that an owner says. The page paints nothing in them.
+	"The chair asks each owner in turn. Green or red, what helps, one action.","Who has a red line? Say it now, before the chair asks. It earns credit.","The figure is red.","Green","Red",
+	"Said it was red before anybody asked: %s","Every owner says green or red first."]
 
 func instructions() -> void:
 	var colour:=RegEx.create_from_string("(?i)\\b(red|green|blue|orange|yellow|gold|golden|teal|amber|purple|pink|grey|gray|colou?red|colou?rs?|coral)\\b")

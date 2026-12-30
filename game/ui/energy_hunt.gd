@@ -89,10 +89,11 @@ func show_kinds() -> void:
 	var here: Array=notes_at(at).map(func(row): return row.kind)
 	for kind in buttons:
 		var button: Button=buttons[kind]
-		button.text=L.t(KIND_NAMES[kind][0])
-		button.theme_type_variation="ChipButtonAccent" if kind in here else ""
+		var flagged: bool=kind in here
+		button.text=("✓ " if flagged else "")+L.t(KIND_NAMES[kind][0])
+		button.theme_type_variation="ChipButtonAccent" if flagged else ""
 		button.tooltip_text=L.t(Energy.KINDS[kind].why)
-		UiTheme.set_accessible(button,button.text+(" · "+L.t("Noted.") if kind in here else ""),button.tooltip_text)
+		UiTheme.set_accessible(button,L.t(KIND_NAMES[kind][0])+(" · "+L.t("Noted.") if flagged else ""),button.tooltip_text)
 	back_button.text=L.t("Close")
 
 ## What the records know about this machine.

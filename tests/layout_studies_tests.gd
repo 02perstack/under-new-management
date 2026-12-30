@@ -338,7 +338,7 @@ func sheet() -> void:
 	L.select_locale("es")
 	var spanish: String=Sheet.html(tested,Sheet.first_sentence(tested),"",bad)
 	check(spanish.contains('lang="es"') and spanish.contains("Preguntas abiertas") and spanish.contains("ningún experto"),"The sheet speaks Spanish.")
-	for english in ["Open questions","The hardest places","Orders on time","Orange lines","One shift was played","Steps walked","Entry<"]: check(not spanish.contains(english),"No English on the Spanish sheet: "+english)
+	for english in ["Open questions","The hardest places","Orders on time","Lines between the places","One shift was played","Steps walked","Entry<"]: check(not spanish.contains(english),"No English on the Spanish sheet: "+english)
 	L.select_locale("en")
 
 func sheet_window() -> void:
