@@ -1,0 +1,2293 @@
+{
+	"id": "ev12-check-a-green-claim",
+	"kind": "method_module",
+	"method_id": "EV12",
+	"place": "generic",
+	"tier": "C",
+	"wave": 3,
+	"title": {
+		"en": "Check a green claim before a customer does (EV12)",
+		"es": "Comprueba una afirmación verde antes de que lo haga un cliente (EV12)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "None. Bring a package or an advertisement that says something green.",
+		"es": "Ninguno. Trae un envase o un anuncio que diga algo verde."
+	},
+	"outcomes": [
+		{
+			"id": "sort",
+			"bloom": "analyse",
+			"text": {
+				"en": "Sort claims about the environment from true to not true, and name the proof that each one needs.",
+				"es": "Ordena afirmaciones sobre el medio ambiente de cierta a falsa y nombra la prueba que necesita cada una."
+			}
+		},
+		{
+			"id": "scale",
+			"bloom": "apply",
+			"text": {
+				"en": "Set a claim beside the whole: all sales, all sites.",
+				"es": "Pon una afirmación al lado del total: todas las ventas, todas las plantas."
+			}
+		},
+		{
+			"id": "answer",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Answer a customer who checks a false claim: the truth, the worst site, and a sentence that holds.",
+				"es": "Responde a una clienta que comprueba una afirmación falsa: la verdad, la peor planta y una frase que se sostiene."
+			}
+		},
+		{
+			"id": "write",
+			"bloom": "create",
+			"text": {
+				"en": "Write claims from true to not true yourself, and say what each needs before it is printed.",
+				"es": "Escribe tú afirmaciones de cierta a falsa y di qué necesita cada una antes de imprimirse."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Colorado Boulder, Strategic Relations and Communications, 'Sustainability Communication Guidelines', updated 10 September 2024",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.colorado.edu/strategicrelations/resources/sustainability-communication",
+			"jurisdiction": "United States",
+			"checked": "2026-12-28"
+		},
+		{
+			"cite": "Wood, J. (ICAS), 'Greenwashing: Why accountants have a key role in building trust', 22 July 2026, updated 5 August 2026",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://icas.com/news-insights-events/news/sustainability/greenwashing-why-accountants-have-a-key-role-in-building-trust/",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-28"
+		},
+		{
+			"cite": "ICAEW Insights, 'How standards can help squash the greenwash', 18 September 2024",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.icaew.com/insights/viewpoints-on-the-news/2024/sep-2024/how-standards-can-help-squash-the-greenwash",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-28"
+		},
+		{
+			"cite": "Competition and Markets Authority, 'Environmental claims on goods and services' (Green Claims Code), 20 September 2021",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.gov.uk/government/publications/green-claims-code-making-environmental-claims/environmental-claims-on-goods-and-services",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-28"
+		},
+		{
+			"cite": "Federal Trade Commission, Guides for the Use of Environmental Marketing Claims, 16 CFR 260.2 and 260.4, 77 FR 62124, 11 October 2012 (read at Cornell Law School)",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/cfr/text/16/260.4",
+			"jurisdiction": "United States",
+			"checked": "2026-12-28"
+		},
+		{
+			"cite": "Directive (EU) 2024/825 of 28 February 2024, applied from 27 September 2026",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://eur-lex.europa.eu/eli/dir/2024/825/oj/eng",
+			"jurisdiction": "European Union",
+			"checked": "2026-12-28"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How strict. The United States guides (2012) advise against broad claims without a qualification and give examples. The European Union directive, applied from 27 September 2026, forbids some of them outright, among them general claims without recognised proof and claims that a product is neutral because of offsetting. The United Kingdom code (2021) works with six principles. The same sentence can be allowed in one country and forbidden in the next.",
+			"es": "Cómo de estrictas. Las guías de Estados Unidos (2012) desaconsejan afirmaciones amplias sin matizar y dan ejemplos. La directiva de la Unión Europea, aplicable desde el 27 de septiembre de 2026, prohíbe directamente algunas, entre ellas las genéricas sin prueba reconocida y las que dicen que un producto es neutro gracias a compensaciones. El código del Reino Unido (2021) trabaja con seis principios. La misma frase puede estar permitida en un país y prohibida en el de al lado."
+		},
+		{
+			"en": "True, and still misleading. ICAS writes that a sentence can be technically right and mislead because of what is left out. The University of Colorado guide asks its staff to report bad years too. This lesson therefore asks for the worst site.",
+			"es": "Cierta, y aun así engañosa. ICAS escribe que una frase puede ser técnicamente correcta y engañar por lo que calla. La guía de la Universidad de Colorado pide a su personal que cuente también los años malos. Por eso esta lección pregunta por la peor planta."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Judging sentences about a product, naming the proof, setting a claim beside the whole, taking a false sentence back.",
+				"es": "Juzgar frases sobre un producto, nombrar la prueba, poner una afirmación al lado del total y retirar una frase falsa."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Whether a sentence is legal in your country. This is no legal advice: ask your lawyer or your consumer authority before you print.",
+				"es": "Si una frase es legal en tu país. Esto no es asesoramiento jurídico: pregunta a tu abogado o a tu autoridad de consumo antes de imprimir."
+			},
+			{
+				"en": "How to work out the emissions of a product, and which seals are independent.",
+				"es": "Cómo se calculan las emisiones de un producto y qué sellos son independientes."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Every sentence here has one right place. In real life experts can disagree about it. An expert has not yet checked this lesson.",
+				"es": "Aquí cada frase tiene un solo lugar correcto. En la vida real los expertos pueden discrepar. Ningún experto ha comprobado todavía esta lección."
+			},
+			{
+				"en": "Paula is invented and her answers are written by the authors. Trust is a number of this game.",
+				"es": "Paula es inventada y sus respuestas las escribieron los autores. La confianza es un número de este juego."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Six claims on one page",
+				"es": "Seis afirmaciones en una página"
+			},
+			"brief": {
+				"en": "The new catalogue praises a shelf bracket with six sentences. Sort them from true to not true, and say what each one would need as proof.",
+				"es": "El catálogo nuevo alaba un soporte de estante con seis frases. Ordénalas de cierta a falsa y di qué prueba necesitaría cada una."
+			},
+			"sheet": [
+				{
+					"en": "The company, its product and all its figures are invented.",
+					"es": "La empresa, su producto y todas sus cifras son inventados."
+				},
+				{
+					"en": "Washing: the company has two tanks. One has used water instead of solvent since March. Half of the brackets go through it.",
+					"es": "Lavado: la empresa tiene dos baños. Uno usa agua en lugar de disolvente desde marzo. Por él pasa la mitad de los soportes."
+				},
+				{
+					"en": "Solvent this year: 400 kg less at the tank, 600 kg more at the paint shop in the other town.",
+					"es": "Disolvente este año: 400 kg menos en el baño, 600 kg más en el taller de pintura de la otra ciudad."
+				},
+				{
+					"en": "Box: 200 g last year, 170 g now. Steel: 60% recycled, says the certificate for this year.",
+					"es": "Caja: 200 g el año pasado, 170 g ahora. Acero: reciclado en un 60%, según el certificado de este año."
+				},
+				{
+					"en": "The company bought certificates for planting trees abroad.",
+					"es": "La empresa compró certificados para plantar árboles en el extranjero."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You know what the sheet says. You have not seen the tank log or the certificate yourself.",
+				"es": "Sabes lo que dice la hoja. No has visto el registro del baño ni el certificado."
+			},
+			"task": {
+				"type": "register",
+				"register": "claims"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "How much of all that is this?",
+				"es": "¿Cuánto es eso del total?"
+			},
+			"brief": {
+				"en": "A claim looks different beside the whole. Work out how large the solvent-free part really is.",
+				"es": "Una afirmación se ve distinta al lado del total. Calcula qué tamaño tiene de verdad la parte sin disolvente."
+			},
+			"sheet": [
+				{
+					"en": "The company, its product and all its figures are invented.",
+					"es": "La empresa, su producto y todas sus cifras son inventados."
+				},
+				{
+					"en": "The company sells goods for $2,000,000 a year. Brackets are $240,000 of it. Half of the brackets are washed with water.",
+					"es": "La empresa vende por 2.000.000 $ al año. Los soportes son 240.000 $. La mitad de los soportes se lava con agua."
+				},
+				{
+					"en": "Last year the whole company used 8,000 kg of solvent. This year the tank used 400 kg less and the paint shop 600 kg more.",
+					"es": "El año pasado toda la empresa usó 8.000 kg de disolvente. Este año el baño usó 400 kg menos y el taller de pintura 600 kg más."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Sales are not solvent. The share of sales shows how small the part is, not how much harm it did.",
+				"es": "Las ventas no son disolvente. La parte de las ventas muestra lo pequeña que es, no cuánto daño causaba."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "sales",
+						"label": {
+							"en": "Share of all sales that is washed with water (%)",
+							"es": "Parte de todas las ventas que se lava con agua (%)"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "Half of $240,000 is $120,000. Of $2,000,000 that is 6%.",
+							"es": "La mitad de 240.000 $ son 120.000 $. De 2.000.000 $ es el 6%."
+						},
+						"errors": [
+							{
+								"near": 12,
+								"tolerance": 0.05,
+								"misconception": "best_part",
+								"why": {
+									"en": "That is all brackets. Only half of them go through the water tank.",
+									"es": "Eso son todos los soportes. Solo la mitad pasa por el baño de agua."
+								}
+							},
+							{
+								"near": 50,
+								"tolerance": 0.05,
+								"misconception": "best_part",
+								"why": {
+									"en": "Half of the brackets, yes. The question is about everything the company sells.",
+									"es": "La mitad de los soportes, sí. La pregunta es por todo lo que vende la empresa."
+								}
+							}
+						]
+					},
+					{
+						"id": "cut",
+						"label": {
+							"en": "What the tank saves, as a share of all solvent last year (%)",
+							"es": "Lo que ahorra el baño, como parte de todo el disolvente del año pasado (%)"
+						},
+						"expect": {
+							"value": 5
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "400 of 8,000 kg are 5%.",
+							"es": "400 de 8.000 kg son el 5%."
+						},
+						"errors": [
+							{
+								"near": 400,
+								"tolerance": 0.5,
+								"why": {
+									"en": "Those are the kilograms. Divide them by the 8,000 kg of the whole company.",
+									"es": "Esos son los kilogramos. Divídelos entre los 8.000 kg de toda la empresa."
+								}
+							}
+						]
+					},
+					{
+						"id": "net",
+						"label": {
+							"en": "Solvent of the whole company compared with last year (kg, plus means more)",
+							"es": "Disolvente de toda la empresa comparado con el año pasado (kg; más significa que sube)"
+						},
+						"expect": {
+							"value": 200
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "400 kg less and 600 kg more make 200 kg more.",
+							"es": "400 kg menos y 600 kg más hacen 200 kg más."
+						},
+						"errors": [
+							{
+								"near": -400,
+								"tolerance": 0.5,
+								"misconception": "best_part",
+								"why": {
+									"en": "That is only the good site. The paint shop belongs to the company too.",
+									"es": "Eso es solo la planta buena. El taller de pintura también es de la empresa."
+								}
+							},
+							{
+								"near": -200,
+								"tolerance": 0.5,
+								"why": {
+									"en": "Look at the sign: the increase is larger than the saving.",
+									"es": "Mira el signo: el aumento es mayor que el ahorro."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "A customer checks",
+				"es": "Una clienta lo comprueba"
+			},
+			"brief": {
+				"en": "Paula buys brackets and has read the catalogue. She rings before she prints the sentence on her own shelves.",
+				"es": "Paula compra soportes y ha leído el catálogo. Llama antes de poner la frase en sus propios estantes."
+			},
+			"sheet": [
+				{
+					"en": "The company, its product and all its figures are invented.",
+					"es": "La empresa, su producto y todas sus cifras son inventados."
+				},
+				{
+					"en": "Washing: the company has two tanks. One has used water instead of solvent since March. Half of the brackets go through it.",
+					"es": "Lavado: la empresa tiene dos baños. Uno usa agua en lugar de disolvente desde marzo. Por él pasa la mitad de los soportes."
+				},
+				{
+					"en": "Solvent this year: 400 kg less at the tank, 600 kg more at the paint shop in the other town.",
+					"es": "Disolvente este año: 400 kg menos en el baño, 600 kg más en el taller de pintura de la otra ciudad."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Paula asks good questions. Many customers never ask, and simply stop buying.",
+				"es": "Paula hace buenas preguntas. Muchos clientes no preguntan nunca y simplemente dejan de comprar."
+			},
+			"task": {
+				"type": "talk",
+				"who": {
+					"en": "Paula (customer)",
+					"es": "Paula (clienta)"
+				},
+				"start": {
+					"trust": 50,
+					"voice": 50
+				},
+				"recent": 0,
+				"topic": "performance",
+				"department": "logistics",
+				"open": {
+					"en": "Your catalogue says: \"Green brackets, washed without solvent.\" We want to print that on our own shelves. Before I do: is it true?",
+					"es": "En vuestro catálogo pone: «Soportes verdes, lavados sin disolvente». Queremos ponerlo en nuestros estantes. Antes de hacerlo: ¿es cierto?"
+				},
+				"turns": [
+					{
+						"id": "t1",
+						"ask": {
+							"en": "You know that one of two tanks uses water. What do you answer?",
+							"es": "Sabes que uno de los dos baños usa agua. ¿Qué contestas?"
+						},
+						"options": [
+							{
+								"id": "t1_yes",
+								"say": {
+									"en": "Of course. Our catalogue is checked.",
+									"es": "Por supuesto. Nuestro catálogo está revisado."
+								},
+								"why": {
+									"en": "Now it is not a mistake in a catalogue any more. It is you who said it.",
+									"es": "Ahora ya no es un error del catálogo. Lo has dicho tú."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Good. Then you will not mind if I ask two more things.",
+											"es": "Bien. Entonces no te importará que pregunte dos cosas más."
+										}
+									}
+								],
+								"sets": [
+									"false_yes"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "t1_half",
+								"say": {
+									"en": "Not as it stands. Half of the brackets are washed with water, the other half still with solvent.",
+									"es": "Tal como está, no. La mitad de los soportes se lava con agua; la otra mitad, todavía con disolvente."
+								},
+								"why": {
+									"en": "She asked a plain question and got a plain answer, before anything was printed.",
+									"es": "Hizo una pregunta clara y recibió una respuesta clara, antes de imprimir nada."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Half. Good that I asked. So the sentence is wrong.",
+											"es": "La mitad. Menos mal que he preguntado. Entonces la frase es falsa."
+										}
+									}
+								],
+								"sets": [
+									"fact"
+								],
+								"change": {
+									"trust": 8
+								}
+							},
+							{
+								"id": "t1_fog",
+								"say": {
+									"en": "Green is of course a wide term. We see ourselves as being on a journey.",
+									"es": "Verde es, claro, un término amplio. Nos vemos en un camino."
+								},
+								"why": {
+									"en": "She asked about a tank. You answered about a journey.",
+									"es": "Preguntó por un baño. Contestaste con un camino."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "I do not want to print a journey.",
+											"es": "No quiero imprimir un camino."
+										}
+									}
+								],
+								"sets": [
+									"sounds"
+								],
+								"change": {
+									"trust": -6
+								}
+							},
+							{
+								"id": "t1_check",
+								"say": {
+									"en": "I am not sure it is true for all of them. Please do not print it yet. I will count today and ring you.",
+									"es": "No tengo claro que valga para todos. No lo imprimas todavía, por favor. Hoy lo cuento y te llamo."
+								},
+								"why": {
+									"en": "If you do not know, say so, stop the print and give a day. That is an honest answer too.",
+									"es": "Si no lo sabes, dilo, para la impresión y da un plazo. También es una respuesta honesta."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "(in the afternoon) Half of them, you say. Thank you for counting.",
+											"es": "(por la tarde) La mitad, dices. Gracias por contarlos."
+										}
+									}
+								],
+								"sets": [
+									"fact"
+								],
+								"change": {
+									"trust": 6
+								}
+							}
+						]
+					},
+					{
+						"id": "t2",
+						"ask": {
+							"en": "Paula goes on: \"Which of your sites is the worst one for solvent?\"",
+							"es": "Paula sigue: «¿Cuál de vuestras plantas es la peor en disolvente?»"
+						},
+						"options": [
+							{
+								"id": "t2_worst",
+								"say": {
+									"en": "The paint shop. It used 600 kg more than last year, more than the tank saves.",
+									"es": "El taller de pintura. Usó 600 kg más que el año pasado, más de lo que ahorra el baño."
+								},
+								"why": {
+									"en": "The worst site first. After that she can believe the good one.",
+									"es": "Primero la peor planta. Después puede creerse la buena."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Nobody has ever told me that before I found it myself.",
+											"es": "Nadie me había dicho algo así antes de que lo descubriera yo."
+										}
+									}
+								],
+								"sets": [
+									"worst"
+								],
+								"change": {
+									"trust": 10
+								}
+							},
+							{
+								"id": "t2_best",
+								"say": {
+									"en": "Let me rather show you our new water tank. It saves 400 kg a year, and the whole team worked on it for months.",
+									"es": "Mejor te enseño nuestro nuevo baño de agua. Ahorra 400 kg al año, y todo el equipo trabajó en él durante meses."
+								},
+								"why": {
+									"en": "True, and an answer to another question. She notices what you left out.",
+									"es": "Es cierto, y responde a otra pregunta. Ella nota lo que has callado."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "That was not my question.",
+											"es": "No te he preguntado eso."
+										}
+									}
+								],
+								"sets": [
+									"best_part"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "t2_proud",
+								"say": {
+									"en": "We are proud of every one of our sites.",
+									"es": "Estamos orgullosos de todas nuestras plantas."
+								},
+								"why": {
+									"en": "That is a feeling. She asked for a site and a figure.",
+									"es": "Eso es un sentimiento. Preguntó por una planta y una cifra."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "I believe that. And the figure?",
+											"es": "Te creo. ¿Y la cifra?"
+										}
+									}
+								],
+								"sets": [
+									"sounds"
+								],
+								"change": {
+									"trust": -4
+								}
+							}
+						]
+					},
+					{
+						"id": "t3",
+						"ask": {
+							"en": "The sentence is on your website and in 300 printed catalogues. Twelve customers have one. What do you do?",
+							"es": "La frase está en vuestra web y en 300 catálogos impresos. Doce clientes tienen uno. ¿Qué haces?"
+						},
+						"options": [
+							{
+								"id": "t3_spring",
+								"say": {
+									"en": "The next edition comes out in spring. We will correct it there.",
+									"es": "La próxima edición sale en primavera. Lo corregiremos ahí."
+								},
+								"why": {
+									"en": "Until spring you go on saying something that you know to be wrong.",
+									"es": "Hasta la primavera seguirás diciendo algo que sabes que es falso."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "And until then I am to print it?",
+											"es": "¿Y hasta entonces lo imprimo yo?"
+										}
+									}
+								],
+								"sets": [
+									"leave_it"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "t3_star",
+								"say": {
+									"en": "We will add a star to the sentence, with a footnote in the next print run: \"applies to selected brackets, ask us for details\".",
+									"es": "Añadiremos un asterisco a la frase, con una nota al pie en la próxima tirada: «válido para algunos soportes, pregúntanos los detalles»."
+								},
+								"why": {
+									"en": "The large letters still say the wrong thing. The small ones only show that you knew.",
+									"es": "Las letras grandes siguen diciendo lo falso. Las pequeñas solo muestran que lo sabías."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "My customers read the shelf, not the footnote.",
+											"es": "Mi clientela lee el estante, no la nota."
+										}
+									}
+								],
+								"sets": [
+									"leave_it"
+								],
+								"change": {
+									"trust": -5
+								}
+							},
+							{
+								"id": "t3_back",
+								"say": {
+									"en": "The website is corrected today, and today I write to the twelve customers that the sentence was wrong.",
+									"es": "La web se corrige hoy, y hoy escribo a los doce clientes que la frase era falsa."
+								},
+								"why": {
+									"en": "You take it back where people read it, not only where it is easy.",
+									"es": "Lo retiras donde la gente lo lee, no solo donde es fácil."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Twelve letters. That will not be a nice afternoon.",
+											"es": "Doce cartas. No será una tarde agradable."
+										}
+									}
+								],
+								"sets": [
+									"back"
+								],
+								"change": {
+									"trust": 8
+								}
+							},
+							{
+								"id": "t3_ring",
+								"say": {
+									"en": "I ring the twelve customers first, then the website is corrected, both today.",
+									"es": "Primero llamo a los doce clientes y luego se corrige la web, las dos cosas hoy."
+								},
+								"why": {
+									"en": "Both on the same day. Which one comes first does not matter much.",
+									"es": "Las dos cosas el mismo día. Cuál va primero importa poco."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Then I was the first of twelve.",
+											"es": "Entonces he sido la primera de doce."
+										}
+									}
+								],
+								"sets": [
+									"back"
+								],
+								"change": {
+									"trust": 8
+								}
+							}
+						]
+					},
+					{
+						"id": "t4",
+						"ask": {
+							"en": "She would still like to print something. What may she write?",
+							"es": "Aun así le gustaría imprimir algo. ¿Qué puede poner?"
+						},
+						"options": [
+							{
+								"id": "t4_way",
+								"say": {
+									"en": "\"Our brackets: on the way to a greener world.\"",
+									"es": "«Nuestros soportes: camino de un mundo más verde.»"
+								},
+								"why": {
+									"en": "Nobody can check it. It is the old sentence with softer words.",
+									"es": "Nadie puede comprobarla. Es la frase de antes con palabras más suaves."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "That is the same thing again, only longer.",
+											"es": "Es lo mismo otra vez, solo que más largo."
+										}
+									}
+								],
+								"sets": [
+									"sounds"
+								],
+								"change": {
+									"trust": -6
+								}
+							},
+							{
+								"id": "t4_neutral",
+								"say": {
+									"en": "\"Climate-neutral.\" We have bought certificates for trees.",
+									"es": "«Climáticamente neutro.» Hemos comprado certificados de árboles."
+								},
+								"why": {
+									"en": "The certificates are about trees somewhere else. The bracket is made as before. In some countries such a sentence on a product is forbidden.",
+									"es": "Los certificados hablan de árboles en otro lugar. El soporte se hace igual que antes. En algunos países esa frase está prohibida en un producto."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "The trees are not in my shelf.",
+											"es": "Los árboles no están en mi estante."
+										}
+									}
+								],
+								"sets": [
+									"bought"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "t4_exact",
+								"say": {
+									"en": "\"Half of these brackets are washed with water, not solvent. Counted in December.\"",
+									"es": "«La mitad de estos soportes se lava con agua, no con disolvente. Recuento de diciembre.»"
+								},
+								"why": {
+									"en": "What, how much, and when it was counted. It is smaller, and it holds.",
+									"es": "Qué, cuánto y cuándo se contó. Es más pequeña, y se sostiene."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "That fits on the shelf. And I can say it without going red.",
+											"es": "Eso cabe en el estante. Y puedo decirlo sin ponerme colorada."
+										}
+									}
+								],
+								"sets": [
+									"exact"
+								],
+								"change": {
+									"trust": 6
+								}
+							}
+						]
+					},
+					{
+						"id": "t5",
+						"ask": {
+							"en": "\"And if somebody asks me for proof?\"",
+							"es": "«¿Y si alguien me pide una prueba?»"
+						},
+						"options": [
+							{
+								"id": "t5_seal",
+								"say": {
+									"en": "We will put our own green seal on it.",
+									"es": "Le pondremos nuestro propio sello verde."
+								},
+								"why": {
+									"en": "A seal from the seller is the claim once more, in a circle.",
+									"es": "Un sello de quien vende es la misma afirmación, dentro de un círculo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Who checks the seal? You?",
+											"es": "¿Y quién comprueba el sello? ¿Vosotros?"
+										}
+									}
+								],
+								"sets": [
+									"own_seal"
+								],
+								"change": {
+									"trust": -6
+								}
+							},
+							{
+								"id": "t5_log",
+								"say": {
+									"en": "You get the tank log and the count, and you can come and look on any working day.",
+									"es": "Te doy el registro del baño y el recuento, y puedes venir a verlo cualquier día laborable."
+								},
+								"why": {
+									"en": "Proof is something that the other person can check without you.",
+									"es": "Una prueba es algo que la otra persona puede comprobar sin ti."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "I will come in January, without ringing first.",
+											"es": "Iré en enero, sin llamar antes."
+										}
+									}
+								],
+								"sets": [
+									"proof"
+								],
+								"change": {
+									"trust": 6
+								}
+							},
+							{
+								"id": "t5_trust",
+								"say": {
+									"en": "We have worked together for nine years. You can trust us.",
+									"es": "Llevamos nueve años trabajando juntos. Puedes confiar."
+								},
+								"why": {
+									"en": "She does trust you. That is why the first sentence would have hurt her.",
+									"es": "Confía en ti. Por eso la primera frase le habría hecho daño."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "That is why I am asking.",
+											"es": "Por eso pregunto."
+										}
+									}
+								],
+								"sets": [
+									"sounds"
+								],
+								"change": {
+									"trust": -3
+								}
+							}
+						]
+					}
+				],
+				"after": [
+					[
+						{
+							"text": {
+								"en": "A shopper asks Paula at the shelf whether it is really half. She shows him the count. He buys four.",
+								"es": "Un comprador pregunta a Paula junto al estante si de verdad es la mitad. Ella le enseña el recuento. Se lleva cuatro."
+							},
+							"if": {
+								"has": [
+									"exact",
+									"proof",
+									"fact"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "A shopper asks what \"climate-neutral\" means. Paula rings you in front of him. Neither of you has an answer.",
+								"es": "Un comprador pregunta qué significa «climáticamente neutro». Paula te llama delante de él. Nadie tiene respuesta."
+							},
+							"if": {
+								"has": [
+									"bought"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Paula prints nothing. She does not want to explain a sentence that she cannot prove.",
+								"es": "Paula no imprime nada. No quiere explicar una frase que no puede probar."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "Two of the twelve customers write back: thank you for telling us. One asks for a discount.",
+								"es": "Dos de los doce clientes contestan: gracias por avisar. Uno pide un descuento."
+							},
+							"if": {
+								"has": [
+									"back"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "In February a newspaper asks about the catalogue. It has photographed the paint shop.",
+								"es": "En febrero, un periódico pregunta por el catálogo. Ha fotografiado el taller de pintura."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "Paula visits the paint shop as well. In the spring you count again, there too.",
+								"es": "Paula visita también el taller de pintura. En primavera contáis otra vez, allí también."
+							},
+							"if": {
+								"has": [
+									"worst"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Paula hears about the paint shop from a driver. She does not ask you about it. She asks another supplier for a price.",
+								"es": "Paula se entera de lo del taller de pintura por un conductor. No te pregunta. Pide precio a otro proveedor."
+							}
+						}
+					]
+				],
+				"goals": [
+					{
+						"id": "fact",
+						"text": {
+							"en": "Paula hears what is true before anything is printed",
+							"es": "Paula oye lo que es cierto antes de imprimir nada"
+						},
+						"if": {
+							"has": [
+								"fact"
+							]
+						},
+						"why": {
+							"en": "One of two tanks. Say so, or say that you will count.",
+							"es": "Uno de dos baños. Dilo, o di que vas a contarlo."
+						}
+					},
+					{
+						"id": "worst",
+						"text": {
+							"en": "She hears about the worst site from you",
+							"es": "Se entera por ti de cuál es la peor planta"
+						},
+						"if": {
+							"has": [
+								"worst"
+							]
+						},
+						"why": {
+							"en": "Name the paint shop and its 600 kg.",
+							"es": "Nombra el taller de pintura y sus 600 kg."
+						}
+					},
+					{
+						"id": "back",
+						"text": {
+							"en": "The false sentence is taken back everywhere, today",
+							"es": "La frase falsa se retira hoy en todas partes"
+						},
+						"if": {
+							"has": [
+								"back"
+							]
+						},
+						"why": {
+							"en": "The website and the twelve customers, not the next edition.",
+							"es": "La web y los doce clientes, no la próxima edición."
+						}
+					},
+					{
+						"id": "exact",
+						"text": {
+							"en": "The new sentence says what, how much and when",
+							"es": "La frase nueva dice qué, cuánto y cuándo"
+						},
+						"if": {
+							"has": [
+								"exact"
+							]
+						},
+						"why": {
+							"en": "Half of the brackets, washed with water, counted in December.",
+							"es": "La mitad de los soportes, lavados con agua, recuento de diciembre."
+						}
+					},
+					{
+						"id": "proof",
+						"text": {
+							"en": "She can check it without you",
+							"es": "Puede comprobarlo sin ti"
+						},
+						"if": {
+							"has": [
+								"proof"
+							]
+						},
+						"why": {
+							"en": "Give her the log and an open door.",
+							"es": "Dale el registro y la puerta abierta."
+						}
+					}
+				],
+				"slips": [
+					{
+						"id": "sounds",
+						"if": {
+							"has": [
+								"sounds"
+							]
+						}
+					},
+					{
+						"id": "best_part",
+						"if": {
+							"has": [
+								"best_part"
+							]
+						}
+					},
+					{
+						"id": "bought",
+						"if": {
+							"has": [
+								"bought"
+							]
+						}
+					},
+					{
+						"id": "own_seal",
+						"if": {
+							"has": [
+								"own_seal"
+							]
+						}
+					},
+					{
+						"id": "leave_it",
+						"if": {
+							"has": [
+								"leave_it"
+							]
+						}
+					}
+				],
+				"best": [
+					"t1_half",
+					"t2_worst",
+					"t3_back",
+					"t4_exact",
+					"t5_log"
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Write four claims yourself",
+				"es": "Escribe tú cuatro afirmaciones"
+			},
+			"brief": {
+				"en": "Take something that you make, sell or use every day. Write one sentence about it for each step from true to not true, and choose what each sentence needs before anybody may print it.",
+				"es": "Elige algo que fabriques, vendas o uses cada día. Escribe sobre ello una frase para cada escalón, de cierta a falsa, y elige qué necesita cada frase antes de que alguien pueda imprimirla."
+			},
+			"sheet": [
+				{
+					"en": "An example, for a cup: \"This cup weighs 20 g less than the old one\", \"Made with solar power\" (at noon), \"Kind to the planet\", \"Causes no waste\".",
+					"es": "Un ejemplo, para una taza: «Esta taza pesa 20 g menos que la anterior», «Hecha con energía solar» (a mediodía), «Amable con el planeta», «No causa residuos»."
+				},
+				{
+					"en": "The game cannot judge your sentences. Read them to somebody and let them sort the four without seeing the table.",
+					"es": "El juego no puede juzgar tus frases. Léeselas a alguien y que ordene las cuatro sin ver la tabla."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Whether your true sentence is true, only a check at the real thing can show.",
+				"es": "Si tu frase cierta lo es de verdad, solo lo muestra una comprobación en la realidad."
+			},
+			"task": {
+				"type": "register",
+				"register": "own",
+				"criteria": [
+					{
+						"id": "words",
+						"kind": "filled",
+						"column": "words",
+						"min_length": 15,
+						"text": {
+							"en": "Each step has a sentence of your own (15 characters or more).",
+							"es": "Cada escalón tiene una frase tuya (15 caracteres o más)."
+						},
+						"why": {
+							"en": "The false ones teach the most: write what you have really read somewhere.",
+							"es": "Las falsas enseñan más: escribe lo que hayas leído de verdad en algún sitio."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Another product: a can of paint",
+			"es": "Otro producto: un bote de pintura"
+		},
+		"brief": {
+			"en": "A paint maker asks you to look at four sentences on its can before the print. How true is each one, and what should stand there instead?",
+			"es": "Un fabricante de pintura te pide que mires cuatro frases de su bote antes de imprimir. ¿Hasta qué punto es cierta cada una y qué debería poner en su lugar?"
+		},
+		"sheet": [
+			{
+				"en": "The product and its figures are invented.",
+				"es": "El producto y sus cifras son inventados."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "You know only what stands beside each sentence.",
+			"es": "Solo sabes lo que figura junto a cada frase."
+		},
+		"task": {
+			"type": "register",
+			"register": "paint"
+		}
+	},
+	"registers": {
+		"claims": {
+			"id": "claims",
+			"title": {
+				"en": "What the catalogue says",
+				"es": "Lo que dice el catálogo"
+			},
+			"columns": [
+				{
+					"id": "truth",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "How true is it?",
+						"es": "¿Hasta qué punto es cierta?"
+					},
+					"choices": [
+						{
+							"id": "part",
+							"label": {
+								"en": "True only for a part",
+								"es": "Cierta solo para una parte"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not true",
+								"es": "No es cierta"
+							}
+						},
+						{
+							"id": "yes",
+							"label": {
+								"en": "True as it stands",
+								"es": "Cierta tal como está"
+							}
+						},
+						{
+							"id": "vague",
+							"label": {
+								"en": "Too vague to check",
+								"es": "Demasiado vaga para comprobarla"
+							}
+						}
+					]
+				},
+				{
+					"id": "proof",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What it needs as proof",
+						"es": "Qué prueba necesita"
+					},
+					"choices": [
+						{
+							"id": "scale",
+							"label": {
+								"en": "Both boxes on a scale",
+								"es": "Las dos cajas en una báscula"
+							}
+						},
+						{
+							"id": "cert",
+							"label": {
+								"en": "The certificate of the steel supplier, with its date",
+								"es": "El certificado del proveedor de acero, con su fecha"
+							}
+						},
+						{
+							"id": "share",
+							"label": {
+								"en": "How many brackets go through that tank",
+								"es": "Cuántos soportes pasan por ese baño"
+							}
+						},
+						{
+							"id": "sites",
+							"label": {
+								"en": "Figures from every site, the worst first",
+								"es": "Cifras de todas las plantas, la peor primero"
+							}
+						},
+						{
+							"id": "life",
+							"label": {
+								"en": "What one bracket causes, from the steel to the scrap",
+								"es": "Lo que causa un soporte, del acero a la chatarra"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing can prove it: say something exact",
+								"es": "Nada puede probarla: di algo exacto"
+							}
+						},
+						{
+							"id": "seal",
+							"label": {
+								"en": "A seal that we designed ourselves",
+								"es": "Un sello diseñado en casa"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "box",
+					"label": {
+						"en": "\"The box of this bracket weighs 15% less than last year's.\"",
+						"es": "«La caja de este soporte pesa un 15% menos que la del año pasado.»"
+					}
+				},
+				{
+					"id": "steel",
+					"label": {
+						"en": "\"The steel is 60% recycled.\"",
+						"es": "«El acero es reciclado en un 60%.»"
+					}
+				},
+				{
+					"id": "wash",
+					"label": {
+						"en": "\"Our brackets are washed without solvent.\"",
+						"es": "«Nuestros soportes se lavan sin disolvente.»"
+					}
+				},
+				{
+					"id": "all",
+					"label": {
+						"en": "\"We use less solvent every year.\"",
+						"es": "«Cada año usamos menos disolvente.»"
+					}
+				},
+				{
+					"id": "climate",
+					"label": {
+						"en": "\"Climate-neutral bracket.\"",
+						"es": "«Soporte climáticamente neutro.»"
+					}
+				},
+				{
+					"id": "nature",
+					"label": {
+						"en": "\"Good for nature.\"",
+						"es": "«Bueno para la naturaleza.»"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"box.truth": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The sheet gives both weights: 200 g and 170 g. It says what, how much and against what.",
+							"es": "La hoja da los dos pesos: 200 g y 170 g. Dice qué, cuánto y comparado con qué."
+						}
+					},
+					"box.proof": {
+						"accept": [
+							"scale"
+						],
+						"why": {
+							"en": "Anybody can repeat it with two boxes.",
+							"es": "Cualquiera puede repetirlo con dos cajas."
+						},
+						"errors": {
+							"seal": {
+								"en": "A seal of your own proves that you can draw a seal.",
+								"es": "Un sello propio demuestra que sabes dibujar un sello.",
+								"misconception": "own_seal"
+							}
+						}
+					},
+					"steel.truth": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The certificate says so, for the steel of this year.",
+							"es": "Lo dice el certificado, para el acero de este año."
+						}
+					},
+					"steel.proof": {
+						"accept": [
+							"cert"
+						],
+						"why": {
+							"en": "You did not make the steel. You need the word of the people who did, with a date.",
+							"es": "El acero no lo haces tú. Necesitas la palabra de quien lo hace, con fecha."
+						},
+						"errors": {
+							"seal": {
+								"en": "A seal of your own proves that you can draw a seal.",
+								"es": "Un sello propio demuestra que sabes dibujar un sello.",
+								"misconception": "own_seal"
+							}
+						}
+					},
+					"wash.truth": {
+						"accept": [
+							"part"
+						],
+						"why": {
+							"en": "One of two tanks uses water. That is half of the brackets.",
+							"es": "Uno de los dos baños usa agua. Es la mitad de los soportes."
+						},
+						"errors": {
+							"yes": {
+								"en": "It is true at one tank. A customer reads it as every bracket.",
+								"es": "Es cierto en un baño. La clienta lo lee como todos los soportes.",
+								"misconception": "best_part"
+							}
+						}
+					},
+					"wash.proof": {
+						"accept": [
+							"share"
+						],
+						"why": {
+							"en": "The claim is as large as this share, not larger.",
+							"es": "La afirmación es tan grande como esa parte, no más."
+						},
+						"errors": {
+							"seal": {
+								"en": "A seal of your own proves that you can draw a seal.",
+								"es": "Un sello propio demuestra que sabes dibujar un sello.",
+								"misconception": "own_seal"
+							}
+						}
+					},
+					"all.truth": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The paint shop used 600 kg more, the tank saved 400 kg.",
+							"es": "El taller de pintura usó 600 kg más; el baño ahorró 400 kg."
+						},
+						"errors": {
+							"yes": {
+								"en": "It is true at the tank. At the paint shop it is the other way round, and by more.",
+								"es": "Es cierto en el baño. En el taller de pintura es al revés, y por más.",
+								"misconception": "best_part"
+							},
+							"part": {
+								"en": "A part did save. But the sentence says \"we\", and all together use more.",
+								"es": "Una parte sí ahorró. Pero la frase dice «usamos», y en conjunto se usa más."
+							}
+						}
+					},
+					"all.proof": {
+						"accept": [
+							"sites"
+						],
+						"why": {
+							"en": "Ask for the worst site first. A company is all of its sites.",
+							"es": "Pregunta primero por la peor planta. Una empresa son todas sus plantas."
+						},
+						"errors": {
+							"seal": {
+								"en": "A seal of your own proves that you can draw a seal.",
+								"es": "Un sello propio demuestra que sabes dibujar un sello.",
+								"misconception": "own_seal"
+							}
+						}
+					},
+					"climate.truth": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Making the bracket still causes emissions. The certificates pay for trees somewhere else.",
+							"es": "Fabricar el soporte sigue causando emisiones. Los certificados pagan árboles en otro lugar."
+						},
+						"errors": {
+							"yes": {
+								"en": "What you bought is a certificate. The bracket did not change.",
+								"es": "Has comprado un certificado. El soporte no ha cambiado.",
+								"misconception": "bought"
+							}
+						}
+					},
+					"climate.proof": {
+						"accept": [
+							"life"
+						],
+						"why": {
+							"en": "A claim about the bracket needs the figures of the bracket.",
+							"es": "Una afirmación sobre el soporte necesita las cifras del soporte."
+						},
+						"errors": {
+							"seal": {
+								"en": "A seal of your own proves that you can draw a seal.",
+								"es": "Un sello propio demuestra que sabes dibujar un sello.",
+								"misconception": "own_seal"
+							}
+						}
+					},
+					"nature.truth": {
+						"accept": [
+							"vague"
+						],
+						"why": {
+							"en": "Good compared with what, and how? Nobody can check it, so nobody can believe it.",
+							"es": "¿Bueno comparado con qué, y cómo? Nadie puede comprobarlo, así que nadie puede creerlo."
+						},
+						"errors": {
+							"yes": {
+								"en": "It sounds right, and says nothing. What would show that it is wrong?",
+								"es": "Suena bien y no dice nada. ¿Qué demostraría que es falsa?",
+								"misconception": "sounds"
+							}
+						}
+					},
+					"nature.proof": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Take a claim that has a number, and drop this one.",
+							"es": "Elige una afirmación con un número y deja esta."
+						},
+						"errors": {
+							"seal": {
+								"en": "A seal of your own proves that you can draw a seal.",
+								"es": "Un sello propio demuestra que sabes dibujar un sello.",
+								"misconception": "own_seal"
+							}
+						}
+					}
+				}
+			}
+		},
+		"own": {
+			"id": "own",
+			"title": {
+				"en": "Your four claims",
+				"es": "Tus cuatro afirmaciones"
+			},
+			"columns": [
+				{
+					"id": "words",
+					"kind": "text",
+					"width": 330,
+					"max_length": 200,
+					"label": {
+						"en": "My sentence",
+						"es": "Mi frase"
+					}
+				},
+				{
+					"id": "need",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What it needs before it is printed",
+						"es": "Qué necesita antes de imprimirse"
+					},
+					"choices": [
+						{
+							"id": "others",
+							"label": {
+								"en": "A figure with a date that others can check",
+								"es": "Una cifra con fecha que otros puedan comprobar"
+							}
+						},
+						{
+							"id": "part",
+							"label": {
+								"en": "The part for which it is true, in the same sentence",
+								"es": "La parte para la que es cierta, en la misma frase"
+							}
+						},
+						{
+							"id": "swap",
+							"label": {
+								"en": "No proof helps: it needs a new, exact sentence",
+								"es": "Ninguna prueba sirve: hace falta una frase nueva y exacta"
+							}
+						},
+						{
+							"id": "drop",
+							"label": {
+								"en": "Nothing: take it back and say so",
+								"es": "Nada: retírala y dilo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "yes",
+					"label": {
+						"en": "A claim that is true as it stands",
+						"es": "Una afirmación cierta tal como está"
+					}
+				},
+				{
+					"id": "part",
+					"label": {
+						"en": "A claim that is true only for a part",
+						"es": "Una afirmación cierta solo para una parte"
+					}
+				},
+				{
+					"id": "vague",
+					"label": {
+						"en": "A claim that is too vague to check",
+						"es": "Una afirmación demasiado vaga para comprobarla"
+					}
+				},
+				{
+					"id": "no",
+					"label": {
+						"en": "A claim that is not true",
+						"es": "Una afirmación que no es cierta"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"yes.need": {
+						"accept": [
+							"others"
+						],
+						"why": {
+							"en": "Even a true sentence needs a figure and a date, so that others can check it.",
+							"es": "Hasta una frase cierta necesita una cifra y una fecha, para que otros la comprueben."
+						}
+					},
+					"part.need": {
+						"accept": [
+							"part"
+						],
+						"why": {
+							"en": "With its part in the sentence it becomes a true one.",
+							"es": "Con su parte dentro de la frase pasa a ser cierta."
+						}
+					},
+					"vague.need": {
+						"accept": [
+							"swap"
+						],
+						"why": {
+							"en": "No test fits it. Say what you did instead.",
+							"es": "Ninguna prueba le sirve. Di mejor qué has hecho."
+						}
+					},
+					"no.need": {
+						"accept": [
+							"drop"
+						],
+						"why": {
+							"en": "No proof makes it true. Whoever repeated it should know.",
+							"es": "Ninguna prueba la hace cierta. Quien la haya repetido debería saberlo."
+						}
+					}
+				}
+			}
+		},
+		"paint": {
+			"id": "paint",
+			"title": {
+				"en": "Four sentences on a can",
+				"es": "Cuatro frases en un bote"
+			},
+			"columns": [
+				{
+					"id": "truth",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "How true is it?",
+						"es": "¿Hasta qué punto es cierta?"
+					},
+					"choices": [
+						{
+							"id": "part",
+							"label": {
+								"en": "True only for a part",
+								"es": "Cierta solo para una parte"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not true",
+								"es": "No es cierta"
+							}
+						},
+						{
+							"id": "yes",
+							"label": {
+								"en": "True as it stands",
+								"es": "Cierta tal como está"
+							}
+						},
+						{
+							"id": "vague",
+							"label": {
+								"en": "Too vague to check",
+								"es": "Demasiado vaga para comprobarla"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What should stand there",
+						"es": "Qué debería poner"
+					},
+					"choices": [
+						{
+							"id": "keep",
+							"label": {
+								"en": "Keep it, with the two weights beside it",
+								"es": "Se queda, con los dos pesos al lado"
+							}
+						},
+						{
+							"id": "share",
+							"label": {
+								"en": "\"A third of our electricity comes from our roof.\"",
+								"es": "«Un tercio de nuestra electricidad viene de nuestro tejado.»"
+							}
+						},
+						{
+							"id": "name",
+							"label": {
+								"en": "\"Contains no lead. Tested in May, report on request.\"",
+								"es": "«No contiene plomo. Análisis de mayo, informe a petición.»"
+							}
+						},
+						{
+							"id": "gone",
+							"label": {
+								"en": "Take it off the can and tell the shops",
+								"es": "Quitarla del bote y avisar a las tiendas"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "metal",
+					"label": {
+						"en": "\"This can uses 10% less metal than the old one.\" Weighed: 90 g, before 100 g.",
+						"es": "«Este bote usa un 10% menos de metal que el anterior.» Pesado: 90 g; antes, 100 g."
+					}
+				},
+				{
+					"id": "harm",
+					"label": {
+						"en": "\"Free of anything harmful.\" The laboratory has tested for lead and found none. Nothing else was tested.",
+						"es": "«Sin nada dañino.» El laboratorio buscó plomo y no encontró. No se analizó nada más."
+					}
+				},
+				{
+					"id": "sun",
+					"label": {
+						"en": "\"Made with sunlight.\" The roof gives a third of the electricity.",
+						"es": "«Hecho con la luz del sol.» El tejado da un tercio de la electricidad."
+					}
+				},
+				{
+					"id": "trees",
+					"label": {
+						"en": "\"This paint causes no emissions.\" The company pays for trees abroad. Making a can causes 3 kg of CO2.",
+						"es": "«Esta pintura no causa emisiones.» La empresa paga árboles en el extranjero. Hacer un bote causa 3 kg de CO2."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"metal.truth": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "What, how much, against what, and it was weighed.",
+							"es": "Qué, cuánto, comparado con qué, y se ha pesado."
+						}
+					},
+					"metal.say": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "A true claim gets stronger with its figures beside it.",
+							"es": "Una afirmación cierta gana con sus cifras al lado."
+						}
+					},
+					"harm.truth": {
+						"accept": [
+							"vague"
+						],
+						"why": {
+							"en": "Harmful to whom, and in what amount? Nobody can test for \"anything\".",
+							"es": "¿Dañino para quién y en qué cantidad? Nadie puede buscar «nada»."
+						},
+						"errors": {
+							"yes": {
+								"en": "It sounds safe. One substance was tested.",
+								"es": "Suena seguro. Se analizó una sola sustancia.",
+								"misconception": "sounds"
+							}
+						}
+					},
+					"harm.say": {
+						"accept": [
+							"name"
+						],
+						"why": {
+							"en": "Say what was tested. That is less, and it is so.",
+							"es": "Di qué se analizó. Es menos, y es así."
+						}
+					},
+					"sun.truth": {
+						"accept": [
+							"part"
+						],
+						"why": {
+							"en": "True for a third. The other two thirds come from the grid.",
+							"es": "Cierto para un tercio. Los otros dos tercios vienen de la red."
+						},
+						"errors": {
+							"yes": {
+								"en": "On a sunny noon perhaps. Over the year it is a third.",
+								"es": "Un mediodía de sol, quizá. En todo el año es un tercio.",
+								"misconception": "best_part"
+							}
+						}
+					},
+					"sun.say": {
+						"accept": [
+							"share"
+						],
+						"why": {
+							"en": "The third belongs in the sentence, not in a footnote.",
+							"es": "El tercio va en la frase, no en una nota al pie."
+						}
+					},
+					"trees.truth": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It causes 3 kg a can. The trees do not change the can.",
+							"es": "Causa 3 kg por bote. Los árboles no cambian el bote."
+						},
+						"errors": {
+							"yes": {
+								"en": "The trees are paid for. The 3 kg are still there.",
+								"es": "Los árboles están pagados. Los 3 kg siguen ahí.",
+								"misconception": "bought"
+							}
+						}
+					},
+					"trees.say": {
+						"accept": [
+							"gone"
+						],
+						"why": {
+							"en": "What is false goes, and those who repeated it must hear it.",
+							"es": "Lo falso se retira, y quien lo ha repetido tiene que saberlo."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "sort",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takes a sentence for true because a part of it is, or because it sounds good.",
+							"es": "Da por cierta una frase porque una parte lo es o porque suena bien."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Tells the true, the partly true and the false sentence apart.",
+							"es": "Distingue la frase cierta, la cierta en parte y la falsa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.box.truth",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.wash.truth",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.all.truth",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Sorts all six and names the proof for each.",
+							"es": "Ordena las seis y nombra la prueba de cada una."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "scale",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Repeats the good figure of the one good site.",
+							"es": "Repite la buena cifra de la única planta buena."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the share of all sales.",
+							"es": "Encuentra la parte de todas las ventas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.sales",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All three figures are right: the whole company used more.",
+							"es": "Las tres cifras son correctas: la empresa entera usó más."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "answer",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Defends the sentence.",
+							"es": "Defiende la frase."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Says what is true and takes the false sentence back.",
+							"es": "Dice lo que es cierto y retira la frase falsa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.fact",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.back",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All five goals of the talk are met.",
+							"es": "Se cumplen los cinco objetivos de la conversación."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.talk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "write",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Four sentences are missing, or each gets the same proof.",
+							"es": "Faltan frases, o todas reciben la misma prueba."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Four sentences of your own, and the true one gets a figure that others can check.",
+							"es": "Cuatro frases propias, y la cierta recibe una cifra que otros pueden comprobar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.words",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.yes.need",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every sentence gets what it needs, or is taken back.",
+							"es": "Cada frase recibe lo que necesita, o se retira."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.words",
+									"eq": true
+								},
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.metal.truth",
+								"eq": true
+							},
+							{
+								"metric": "ok.harm.truth",
+								"eq": true
+							},
+							{
+								"metric": "ok.sun.truth",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "answer",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.sun.say",
+								"eq": true
+							},
+							{
+								"metric": "ok.trees.say",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "best_part",
+			"title": {
+				"en": "If a part of it is true, the sentence is true",
+				"es": "Si una parte es cierta, la frase es cierta"
+			},
+			"explain": {
+				"en": "The reader takes it for the whole. Put the part into the sentence, and look at the worst site before you speak of \"we\".",
+				"es": "Quien lee lo toma por el todo. Pon la parte en la frase y mira la peor planta antes de decir «nosotros»."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.best_part",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "sounds",
+			"title": {
+				"en": "Friendly words cannot be wrong",
+				"es": "Las palabras amables no pueden ser falsas"
+			},
+			"explain": {
+				"en": "They cannot be right either, because nobody can check them. A sentence that nothing could disprove tells nothing.",
+				"es": "Tampoco pueden ser ciertas, porque nadie puede comprobarlas. Una frase que nada podría refutar no dice nada."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sounds",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "bought",
+			"title": {
+				"en": "We bought certificates, so the product is neutral",
+				"es": "Hemos comprado certificados, así que el producto es neutro"
+			},
+			"explain": {
+				"en": "The product causes what it caused before. Say what you did pay for, and call it that.",
+				"es": "El producto causa lo mismo que antes. Di qué has pagado y llámalo por su nombre."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.bought",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "own_seal",
+			"title": {
+				"en": "A seal is proof",
+				"es": "Un sello es una prueba"
+			},
+			"explain": {
+				"en": "Ask who checks it, against which rules, and who can take it away. If the answer is \"we\", it is a drawing.",
+				"es": "Pregunta quién lo comprueba, con qué reglas y quién puede retirarlo. Si la respuesta es «nosotros», es un dibujo."
+			},
+			"exposed_by": [
+				"s1",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.own_seal",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "leave_it",
+			"title": {
+				"en": "Correct it quietly, later",
+				"es": "Corregirlo sin ruido, más adelante"
+			},
+			"explain": {
+				"en": "Every day it stays, it is said again, and now by somebody who knows better.",
+				"es": "Cada día que sigue ahí se vuelve a decir, y ahora lo dice alguien que sabe que es falso."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.leave_it",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 75,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Everyone reads out one green sentence from a package. The group votes: true, partly, vague, not true.",
+					"es": "Cada persona lee una frase verde de un envase. El grupo vota: cierta, en parte, vaga, falsa."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone, then in pairs. Where did you differ, and which proof would settle it?",
+					"es": "Caso 1 a solas y luego en parejas. ¿En qué no coincidís y qué prueba lo aclararía?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 2. Write the 6% beside the sentence in the catalogue and read both aloud.",
+					"es": "Caso 2. Escribid el 6% junto a la frase del catálogo y leed las dos cosas en voz alta."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "The call with Paula in pairs. Defend the sentence once on purpose and compare what happens afterwards.",
+					"es": "La llamada con Paula, por parejas. Defended la frase una vez a propósito y comparad lo que pasa después."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4: write four sentences and let another pair sort them.",
+					"es": "Caso 4: escribid cuatro frases y que otra pareja las ordene."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Paula asked. How would you hear from the customers who do not ask?",
+				"es": "Paula preguntó. ¿Cómo te enterarías de lo que piensan los clientes que no preguntan?"
+			},
+			{
+				"en": "Which figure of your own company would you least like to be asked for?",
+				"es": "¿Qué cifra de tu empresa te gustaría menos que te pidieran?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Environmental management; marketing and honesty; reporting",
+				"es": "Gestión ambiental; publicidad y honestidad; informes"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Colorado Boulder, Strategic Relations and Communications, 'Sustainability Communication Guidelines', updated 10 September 2024",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Wood, J. (ICAS), 'Greenwashing: Why accountants have a key role in building trust', 22 July 2026, updated 5 August 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "ICAEW Insights, 'How standards can help squash the greenwash', 18 September 2024",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Competition and Markets Authority, 'Environmental claims on goods and services' (Green Claims Code), 20 September 2021",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Federal Trade Commission, Guides for the Use of Environmental Marketing Claims, 16 CFR 260.2 and 260.4, 77 FR 62124, 11 October 2012 (read at Cornell Law School)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Directive (EU) 2024/825 of 28 February 2024, applied from 27 September 2026",
+				"status": "confirmed"
+			}
+		]
+	}
+}

@@ -13,6 +13,7 @@ const Lesson=preload("res://game/sim/hazard_lesson.gd")
 # One name a line, in order, so that two branches that each add a lesson merge cleanly.
 const SOURCED=[
 	"cm5-service-level",
+	"ev12-check-a-green-claim",
 	"ev13-win-support-cleaner-method",
 	"crm1-crew-resource-management",
 	"da1-pareto-analysis",

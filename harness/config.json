@@ -185,6 +185,7 @@
     "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
     "glossary_tests.gd",
+    "green_claim_lesson_tests.gd",
     "guidance_ladder_tests.gd",
     "guided_journey_tests.gd",
     "guided_shift_tests.gd",
@@ -915,6 +916,10 @@
     },
     "factory_edit_tests.gd": {
       "pattern": "PASS: removal preview",
+      "count": 1
+    },
+    "green_claim_lesson_tests.gd": {
+      "pattern": "PASS: green claim lesson \\d+ checks: ACC-6173\\b",
       "count": 1
     },
     "network_policy_tests.gd": {
