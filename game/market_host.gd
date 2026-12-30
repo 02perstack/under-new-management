@@ -233,10 +233,18 @@ func translated(answer: Dictionary) -> Dictionary:
 	for key in ["reason","save_problem"]:
 		if copy.has(key): copy[key]=L.dynamic(copy[key])
 	if copy.has("note"): copy.note=L.dynamic(copy.note)
-	if copy.has("markets"): copy.markets=copy.markets.map(func(name): return L.t(name))
+	for key in ["markets","market_names","supplier_names"]: if copy.has(key): copy[key]=copy[key].map(func(name): return L.t(name))
 	if copy.has("suppliers"): copy.suppliers=copy.suppliers.map(func(name): return L.t(name))
 	for upgrade in copy.get("upgrades",[]): upgrade.name=L.dynamic(upgrade.name)
+	name_machines(copy)
 	return copy
+
+## The machine of a plan, wherever a plan stands in the answer (#1742).
+static func name_machines(value) -> void:
+	if value is Dictionary:
+		if value.get("machine") is String: value.machine=L.dynamic(value.machine)
+		value=value.values()
+	if value is Array: for one in value: name_machines(one)
 
 static func reply(status: int, body: String, type: String="text/plain") -> PackedByteArray:
 	var content: PackedByteArray=body.to_utf8_buffer()

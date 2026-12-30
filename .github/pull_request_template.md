@@ -1,3 +1,4 @@
+<!-- A small change? One sentence is enough: delete everything below it. The checks run by themselves. -->
 ## What and why
 
 

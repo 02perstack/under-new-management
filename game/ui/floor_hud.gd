@@ -16,6 +16,7 @@ const Workshop3D=preload("res://game/ui/workshop_3d.gd")
 const L=preload("res://game/ui/localization.gd")
 const HazardHunt=preload("res://game/ui/hazard_hunt.gd")
 const ClaimHunt=preload("res://game/ui/claim_hunt.gd")
+const EnergyHunt=preload("res://game/ui/energy_hunt.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
@@ -271,7 +272,8 @@ var machine_proxies: Array[Button]=[]
 var card_hint: Label
 var hunt: HazardHunt  ## #533: the safety walk played on the floor
 var claims: ClaimHunt  ## #669: a claim about a waiting order, checked on the floor
-var hunts: Array=[]  ## both walks; at most one is on the floor
+var energy: EnergyHunt  ## #1755: energy that nobody needs, looked for on a quiet floor
+var hunts: Array=[]  ## the three walks; at most one is on the floor
 var ask_button: Button  ## #71
 var drawer_store: Control
 var minimap: MiniMap
@@ -496,6 +498,7 @@ func build_lens_menu() -> void:
 	lens_menu.add_separator("Activities",LENS_TITLES+2)
 	lens_menu.add_item("Safety walk",105)
 	lens_menu.add_item("Check a claim",106)
+	lens_menu.add_item("Energy walk",107)
 	lens_menu.id_pressed.connect(func(id: int):
 		if id==100: host.clearance_button.pressed.emit()
 		elif id==101: host.cycle_walls()
@@ -506,6 +509,7 @@ func build_lens_menu() -> void:
 		elif id==104: host.floor_3d.enter_eyes()
 		elif id==105: hunt.start()
 		elif id==106: claims.toggle()
+		elif id==107: energy.start()
 		else: host.set_floor_view(id)
 		sync())
 
@@ -521,12 +525,16 @@ func open_lens_menu() -> void:
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(100),L.t(host.TOOL_HELP["Clearance"]))
 	lens_menu.set_item_text(lens_menu.get_item_index(105),L.t("Safety walk"))
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(105),L.t("Walk the floor and look for hazards. While you walk, the game hides its hazard marks and evidence. There is no clock on this, and noting something that turns out to be fine costs nothing."))
-	lens_menu.set_item_disabled(lens_menu.get_item_index(105),hunt.walking() or claims.walking())
+	var walking: bool=hunts.any(func(walk): return walk.walking())
+	lens_menu.set_item_disabled(lens_menu.get_item_index(105),walking)
+	lens_menu.set_item_text(lens_menu.get_item_index(107),L.t("Energy walk"))
+	lens_menu.set_item_tooltip(lens_menu.get_item_index(107),L.t("Look for energy that nobody needs: motors left on, air that leaks, heat that goes outside. Go when nothing is being made, or you will hear only the machines."))
+	lens_menu.set_item_disabled(lens_menu.get_item_index(107),walking)
 	# T-017: offered only while somebody has a claim to check, and it says so.
 	var claim_now: bool=claims.walking() or not host.model.ClaimWalk.waiting(host.model).is_empty()
 	lens_menu.set_item_text(lens_menu.get_item_index(106),L.t("Stop checking the claim" if claims.walking() else ("Check a claim" if claim_now else "Check a claim (no order waits for one now)")))
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(106),L.t("Somebody says why an order waits. Walk to the machines, sort what you see from what you are told, then decide whether it is true. There is no clock on this."))
-	lens_menu.set_item_disabled(lens_menu.get_item_index(106),hunt.walking() or not claim_now)
+	lens_menu.set_item_disabled(lens_menu.get_item_index(106),(walking and not claims.walking()) or not claim_now)
 	# G-043: the unreviewed models are a tool for trainers and makers, not a player's view.
 	var drafts: int=lens_menu.get_item_index(102)
 	if drafts>=0: lens_menu.remove_item(drafts)
@@ -935,7 +943,8 @@ func build_inspector() -> void:
 	machine_proxies.append(close)
 	hunt=HazardHunt.new(host)
 	claims=ClaimHunt.new(host)
-	hunts=[hunt,claims]
+	energy=EnergyHunt.new(host)
+	hunts=[hunt,claims,energy]
 	for walk in hunts: walk.build(stack,root)
 
 
@@ -2052,12 +2061,12 @@ func layout_floor_shortcuts() -> void:
 
 ## #1211: names a button the player can press now. The guide disables Restart, and a campaign shift goes on from its report.
 func shift_complete_message() -> String:
-	if host.report_dialogs.onward().get("earned",false): return "Shift complete. The orange button in the report is your next step."
+	if host.report_dialogs.onward().get("earned",false): return "Shift complete. The orange button in the report is your next step. It is already selected."
 	if host.shell.guiding():
 		if host.shell.guide_step>=3: return "Shift complete. The report compares your shift with the Ghost."
 		return "Shift complete. Close the report and press Close tutorial to try another plan from the Menu."
 	if host.model.is_campaign() and not host.report_dialogs.is_rush_workshop() and host.model.campaign_cash_blocker().is_empty():
-		return "Shift complete. The orange button in the report is your next step."
+		return "Shift complete. The orange button in the report is your next step. It is already selected."
 	return "Shift complete. Press Replay this shift in the report to try another plan."
 
 

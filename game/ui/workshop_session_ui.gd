@@ -12,6 +12,8 @@ const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Casual=preload("res://game/ui/casual_mode.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const NODE="WorkshopSession"
+## Case sections that put safety into a session.
+const SAFETY=["hazards","safety_incidents"]
 
 var game
 var pack: Dictionary
@@ -20,9 +22,12 @@ var last_msec: int
 var paused: bool=false
 var expired: bool=false
 var step: int=0
+var shares: Array=[] # milliseconds each step takes; the time plan changes them (#1759)
+var changed_minutes: int=0
 var step_left: int # what is left of this step; time saved by moving on early goes to the next one
 var task: Label
 var next_step: Button
+var time_plan: Button
 var clock: Label
 var panel: PanelContainer
 
@@ -121,6 +126,8 @@ static func start(host, entry: Dictionary) -> String:
 		var error: String=host.start_workplace_case(JSON.stringify(checked.pack.scenario))
 		if not error.is_empty(): return error
 	elif host.shell.is_open(): host.shell.enter_session()
+	host.debrief_board.lines.clear() # what the last group wrote is not for this one
+	host.debrief_board.lines_shown=false
 	var old=host.get_node_or_null(NODE)
 	if old!=null:
 		host.remove_child(old)
@@ -138,6 +145,7 @@ func _ready() -> void:
 	# Runs before the floor, so an expired session stops the clock before a tick is taken.
 	process_priority=-100
 	left_msec=int(pack.minutes)*60000
+	shares=Session.STEPS.map(func(row): return int(pack.minutes)*600*int(row[1]))
 	step_left=share(0)
 	last_msec=Time.get_ticks_msec()
 	panel=PanelContainer.new()
@@ -148,8 +156,11 @@ func _ready() -> void:
 	add_child(panel)
 	var page=VBoxContainer.new()
 	panel.add_child(page)
-	var row=HBoxContainer.new()
+	var row=HFlowContainer.new() # more buttons than a small window has room for in one line
 	page.add_child(row)
+	var widen=func(): page.custom_minimum_size.x=minf(get_viewport().get_visible_rect().size.x-64.0,1500.0)
+	get_viewport().size_changed.connect(widen)
+	widen.call()
 	task=Label.new()
 	task.name="SessionTask"
 	task.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -177,11 +188,113 @@ func _ready() -> void:
 			pause.text="Resume timer" if on else "Pause timer"
 			if on: game.running=false)
 		row.add_child(pause)
+	time_plan=button.call("TimePlanButton","Time plan",open_plan)
 	button.call("EndSession","End session",confirm_end)
 	show_clock()
 
 func share(index: int) -> int:
-	return int(pack.minutes)*600*int(Session.STEPS[index][1])
+	return shares[index]
+
+## #1759: what a trainer never cuts, whatever the time: the main point and the safety part.
+static func core(entry: Dictionary) -> Array:
+	var lines: Array=[L.f("The main point: %s",[L.t(str(entry.objectives[0]))])]
+	var safe: bool=SAFETY.any(func(key): return entry.get("scenario",{}).has(key))
+	if entry.has("module"): safe=LessonList.TOPICS[LessonList.topic(str(ModulePlayer.Module.load_file(ModulePlayer.Module.DIR+entry.module+".json").module.method_id))][0]=="Safety"
+	return lines if not safe else lines+[L.t("The safety part. It is never cut, however late it is.")]
+
+## What every step still takes. Time saved by moving on early is not needed, so it can be filled or given up.
+func needed() -> Array:
+	var need: Array=shares.duplicate()
+	need[step]=clampi(step_left,0,need[step])
+	return need
+
+func adapt(chosen: Array, left: int) -> void:
+	shares=Session.adapted(needed(),step,chosen,left)
+	changed_minutes+=roundi((left-left_msec)/60000.0)
+	left_msec=left
+	step_left=left-shares.slice(step+1).reduce(func(sum,part): return sum+part,0)
+	show_clock()
+
+## The steps to come with their core, and what to cut or add once the trainer sets the minutes that are really left.
+func open_plan() -> void:
+	var dialog=ConfirmationDialog.new()
+	dialog.name="TimePlan"
+	dialog.title="Time plan"
+	dialog.ok_button_text="Use this plan"
+	dialog.theme=panel.theme
+	var page=VBoxContainer.new()
+	dialog.add_child(page)
+	var say=func(parent: Control, node_name: String, text: String) -> Label:
+		var label=Label.new()
+		label.name=node_name
+		label.text=text
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x=600
+		parent.add_child(label)
+		return label
+	say.call(page,"Core",L.t("Keep in every case:")+"\n"+"\n".join(core(pack).map(func(line): return "• "+line)))
+	var row=HBoxContainer.new()
+	page.add_child(row)
+	var caption=Label.new()
+	caption.text="Minutes until you must stop"
+	row.add_child(caption)
+	var minutes=SpinBox.new()
+	minutes.name="Minutes"
+	minutes.min_value=1
+	minutes.max_value=Session.MAX_MINUTES
+	var before: int=ceili(left_msec/60000.0)
+	minutes.value=before
+	minutes.get_line_edit().accessibility_name="Minutes until you must stop"
+	row.add_child(minutes)
+	var verdict: Label=say.call(page,"Verdict","")
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(640,250)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
+	page.add_child(scroll)
+	var list=VBoxContainer.new()
+	list.name="Steps"
+	scroll.add_child(list)
+	var need: Array=needed()
+	var total: int=need.slice(step).reduce(func(sum,part): return sum+part,0)
+	var state: Dictionary={"chosen":[]}
+	var judge=func():
+		var over: int=total+state.chosen.reduce(func(sum,offer): return sum+offer.minutes*60000,0)-int(minutes.value)*60000
+		verdict.text=L.f("The plan is %d min too long. Cut more, or every step gets shorter by the same share.",[roundi(over/60000.0)]) if over>Session.CLOSE else L.f("%d min to spare.",[roundi(-over/60000.0)]) if over<-Session.CLOSE else L.t("The plan fits the time.")
+	var offer_again=func(_value=0.0):
+		for child in list.get_children():
+			list.remove_child(child)
+			child.queue_free()
+		var gap: int=int(minutes.value)*60000-total
+		var found: Array=[] if absi(gap)<=Session.CLOSE else Session.offers(need,step,gap<0)
+		var ticked: Array=Session.suggest(found,gap)
+		state.chosen=ticked.map(func(index): return found[index])
+		for index in range(step,Session.STEPS.size()):
+			say.call(list,"Step_%d" % index,L.f("%s · %d min · %s",[L.t(Session.STEPS[index][0]),roundi(need[index]/60000.0),L.t("Core of the session") if Session.ADAPT[index].core else L.t("May be shortened")])+"\n"+L.f("Always keep: %s",[L.t(Session.ADAPT[index].keep)]))
+			for at in found.size():
+				if found[at].step!=index: continue
+				var offer: Dictionary=found[at]
+				var box=CheckBox.new()
+				box.name="Offer_%d" % index
+				box.text=L.f("%+d min: %s",[offer.minutes,L.t(offer.text)])
+				box.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+				box.custom_minimum_size=Vector2(600,44)
+				box.button_pressed=at in ticked
+				box.toggled.connect(func(on: bool):
+					if on: state.chosen.append(offer)
+					else: state.chosen.erase(offer)
+					judge.call())
+				list.add_child(box)
+		judge.call()
+	minutes.value_changed.connect(offer_again)
+	offer_again.call()
+	say.call(page,"Teams",L.t("Set fewer minutes to see what to cut, or more to see what to add. If teams compare results, use the same plan on every computer."))
+	dialog.confirmed.connect(func():
+		minutes.apply()
+		if not expired: adapt(state.chosen,left_msec if int(minutes.value)==before else int(minutes.value)*60000)
+		dialog.queue_free())
+	Dialogs.present(self,dialog)
+	minutes.get_line_edit().grab_focus()
 
 ## The next of the five steps, when its time comes or when the trainer moves on. The last one shows the debrief board.
 func move_on() -> void:
@@ -198,7 +311,9 @@ func open_lesson() -> void:
 ## Plan beside Ghost for the group to talk about; a lesson has no shift to compare.
 func show_board() -> void:
 	game.running=false
-	if not pack.has("scenario"): return
+	if not pack.has("scenario"): # a lesson: everybody writes one line
+		game.debrief_board.open_class([],game.debrief_board.hide,"lines")
+		return
 	if game.ghost==null: game.set_status(Insights.comparison(game.model,null)) # the group has removed it: say why no board opens
 	else: game.debrief_board.open()
 
@@ -260,9 +375,11 @@ func show_clock() -> void:
 
 func expire() -> void:
 	expired=true
+	time_plan.disabled=true
 	game.running=false
 	game.refresh()
 	var outcome: Dictionary=Session.result(pack,game.model)
+	if changed_minutes!=0: outcome.changed_minutes=changed_minutes # teams with the same code had different times
 	var text: String=JSON.stringify(outcome,"\t")
 	var path: String="user://workshop-result-%s.json" % outcome.code
 	var file=FileAccess.open(path,FileAccess.WRITE)

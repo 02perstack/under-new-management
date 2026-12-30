@@ -2,6 +2,7 @@
 	"id": "us11-workers-comp-two-states",
 	"kind": "method_module",
 	"method_id": "US11",
+	"place": "generic",
 	"tier": "C",
 	"wave": 4,
 	"title": {

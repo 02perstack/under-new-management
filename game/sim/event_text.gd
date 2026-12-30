@@ -6,6 +6,10 @@ extends RefCounted
 
 const TEMPLATES=[
 	"The announced service of %s has begun. The machine is back at %s.",
+	"%s failed as the shift opened. No single cause: %d small lapses had added up since shift %d.",
+	"%s checked the standards: everything is done as agreed.",
+	"A customer asked how many of %s you could make in a week.",
+	"%s checked the standards and found a small lapse from shift %d. It is put right, before it cost anything.",
 	"Dismantled %s. Haulage of a broken machine: $%d.",
 	"%s is worn: it works slower now and can break down after about %d more minutes of work. A service costs $%d.",
 	"Today's known problem: %s stops from minute %d to minute %d.",
@@ -949,6 +953,11 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	"Small bet funded: %s.":"t",
+	"Small bet closed: %s.":"t",
+	"Small bet paid out: %s, $%d.":"tn",
+	# One learner's shift for another, with its note (#1580)
+	"Not in the handover note: %s":"t",
 	# Lines that were half in Spanish or not at all (#1004)
 	"%d of %d":"nn",
 	"No area %s.":"o",
@@ -1546,6 +1555,19 @@ const MESSAGES={
 	"%s - NOT written; known at minute %d, %d minutes after takeover":"tnn",
 	"Huddle %d at minute %d: %d item(s) shared with %d people and time to listen, %d min = %d person-minutes off the floor (%d minutes would have covered it).":"nnnnnnn",
 	"Huddle %d at minute %d: %d item(s) shared with %d people, %d min = %d person-minutes off the floor (%d minutes would have covered it).":"nnnnnnn",
+	"A second plan is ready. It costs %s a shift, needed or not.":"o",
+	"The second plan has ended. Its weak point has no other way again.":"",
+	"There was no cash left to keep the second plan ready.":"",
+	"The second plan is in use from minute %d.":"n",
+	"Two people said the plan back: %d gap(s) found.":"n",
+	"One point of the plan was corrected for %d people.":"n",
+	"A stop signal is agreed. %s holds it.":"o",
+	"%s says that the stop signal is here.":"o",
+	"The plan was stopped at the agreed signal. Trust rises by %d for %d people.":"nn",
+	"The plan ran on after the agreed signal. Trust falls by %d for %d people.":"nn",
+	"The crew named %d reasons why this shift could fail: %d person-minutes.":"nn",
+	"One precaution is taken. %s watches this reason today.":"o",
+	"%d of the %d reasons the crew named came true.":"nn",
 	"%s took over handover %d at minute %d; unwritten facts are found by minute %d unless inspected.":"onnn",
 	"Handover %d amended at minute %d: %s.":"nno",
 	"Inspected: %s.":"o",
@@ -1945,6 +1967,7 @@ const MESSAGES={
 	"Replacement order %02d raised at no charge.":"n",
 	"Replaces order %02d at no charge.":"n",
 	"%s shows the neighbours round for %d minutes.":"on",
+	"%s gives scrap a second life for %d minutes.":"on",
 	"%s is already booked for next shift.":"o",
 	"Following order %02d. Open the order again to stop.":"n",
 	"They have put up with one loud night. Another warning works %d days after the last.":"n",
@@ -2019,6 +2042,30 @@ const MESSAGES={
 	"The crane bay is open. Heavy frames leave through it, one lift at a time.":"",
 	"Crane lift takes %dm.":"n",
 	"%s is still in its trial and does not count yet; %d Assembly machine(s).":"on",
+	# Insurance (#1741)
+	"%s. It costs %s; the insurer pays %s.":"too",
+	# The large order below its true cost (#1735)
+	"%s wants %d large batches at once and offers %s.":"ono",
+	"Taken: %s starts next shift.":"o",
+	"Refused. %s takes the order of %s.":"oo",
+	"The large order of %s is on the book: %d batches, due at the end of this shift.":"on",
+	"%s works for %s now. It looks busy, and pays %s for material before any money comes.":"ooo",
+	"%s has no room for its regular customers this shift: the large order fills its machines.":"o",
+	"%s was paid %s. The work cost it %s: it lost %s.":"oooo",
+	# The wage tax (#1738)
+	"Wage tax is on. The first payment is due in shift %d.":"n",
+	"The wage tax is now due in shift %d and costs %s more.":"no",
+	"Paid %s of wage tax. The next payment is due in shift %d.":"on",
+	# Late customers (#1732)
+	"%s has not paid order %02d. %s was due now.":"ono",
+	"%s has not kept the date it promised for order %02d.":"on",
+	"%s has paid order %02d, %d minutes late.":"onn",
+	"Customer paid %s, one part of the invoice.":"o",
+	"%s answers: %s":"ot",
+	"You work for %s again.":"o",
+	"Give %s time to answer first.":"o",
+	"%s knows the date and the amount.":"o",
+	"You stopped new work for %s until it pays.":"o",
 }
 
 static var compiled: Array=[]

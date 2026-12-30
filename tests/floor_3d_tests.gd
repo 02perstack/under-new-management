@@ -375,6 +375,7 @@ func by_touch() -> void:
 	check(machine>=0 and game.selected_station==machine and game.hud.hunt.kinds.is_visible_in_tree(),"Note hazard offers the kinds at the machine you look at")
 	await tap(middle(game.hud.hunt.buttons.materials))
 	check(game.model.s.safety_walk.notes.size()==1 and game.model.s.safety_walk.notes[0].category=="materials","a tap notes a kind")
+	check(game.hud.hunt.buttons.materials.text.begins_with("✓ ") and not game.hud.hunt.buttons.values().any(func(button): return button!=game.hud.hunt.buttons.materials and button.text.begins_with("✓")),"ACC-6061: the kind you noted has a tick, not only another colour")
 	await tap(middle(game.hud.hunt.back_button))
 	check(floor_3d.eyes and game.active_drawer=="","Close goes back to walking")
 	check(floor_3d.aim.text.ends_with(" · Materials"),"the machine you look at names your note: "+floor_3d.aim.text)

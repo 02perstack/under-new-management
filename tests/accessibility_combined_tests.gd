@@ -34,6 +34,7 @@ func run() -> void:
 		game.shell.update_menu_layout()
 		game.layout_floor_toolbar()
 		await screens(game," at %d × %d" % [large.x,large.y])
+	await desks_grow(game)
 	shell.settings.set_value("accessibility","menu_text_size",Shell.MENU_TEXT_SIZES[0])
 	shell.settings.set_value("accessibility","floor_text",false)
 	shell.apply_settings()
@@ -47,6 +48,35 @@ func run() -> void:
 	else:
 		print("FAIL: %d of %d accessibility combined checks failed." % [failures.size(),checks])
 		quit(1)
+
+## ACC-6065: the desks grow with the menu text. Every text of up to 16 points on the five panels gets larger with the largest
+## setting, and none is cut off, in the smallest and in the standard window. That setting is 150%, less than the 200% of WCAG 1.4.4,
+## and the captions under key figures grow by two points only.
+func desks_grow(game) -> void:
+	for window in [Shell.WINDOW_SIZES[0],Shell.WINDOW_SIZES[2]]: # the standard window last: there the texts are not enlarged already
+		root.size=window
+		game.layout_floor_toolbar()
+		var large: Dictionary=await desk_text(game,Shell.MENU_TEXT_SIZES.back()," at %d × %d" % [window.x,window.y])
+		if window!=Shell.WINDOW_SIZES[2]: continue
+		var small: Dictionary=await desk_text(game,Shell.MENU_TEXT_SIZES[0],"")
+		var both: Array=small.keys().filter(func(key): return small[key][0]<=16 and large.has(key))
+		check(both.size()>50,"ACC-6065: the texts of the desks were found: %d" % both.size())
+		for key in both: check(large[key][0]>=small[key][0]+(2 if small[key][1]=="Caption" else 4),"ACC-6065: %s grows: %d, then %d" % [key,small[key][0],large[key][0]])
+
+func desk_text(game, size: int, screen: String) -> Dictionary:
+	game.shell.settings.set_value("accessibility","menu_text_size",size)
+	game.shell.apply_settings()
+	game.refresh()
+	var out: Dictionary={}
+	for entry in [["report","show_report",game.report_panel],["business","open_business",game.business_panel],["materials","open_inventory",game.inventory_panel],
+			["crew","open_people",game.people_panel],["experiment","open_experiment",game.experiment_panel]]:
+		game.call(entry[1])
+		await settle()
+		for text in entry[2].find_children("*","Control",true,false):
+			if (text is Label or text is Button) and text.is_visible_in_tree() and not text.text.strip_edges().is_empty(): out["%s: %s" % [entry[0],text.text.left(50)]]=[text.get_theme_font_size("font_size"),str(text.name)]
+		if screen!="": unclipped(entry[2],entry[0]+screen)
+		entry[2].hide()
+	return out
 
 ## #1564, WCAG 2.1.2: a TextEdit writes a tab when Tab is pressed, unless it is told not to. A keyboard could never leave it.
 func no_box_keeps_the_tab_key(folder: String) -> void:

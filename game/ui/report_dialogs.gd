@@ -38,6 +38,7 @@ const HazardResults=preload("res://game/sim/hazard_results.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
 const TrialUi=preload("res://game/ui/trial_ui.gd")
+const TrainerTools=preload("res://game/ui/trainer_tools.gd")
 const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
@@ -49,6 +50,7 @@ const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
+const ChangeRuleUi=preload("res://game/ui/change_rule_ui.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
@@ -1131,6 +1133,9 @@ func show_leadership_debrief() -> void:
 
 ## #141: a finished run writes one attempt to the learner record, once per run however often the report is reopened.
 func record_finished_run() -> void:
+	if main.model.s.has("changed_rule"): # #1706: a result under other rules proves nothing
+		recorded_attempt=""
+		return
 	var orders: int=main.model.s.jobs.filter(func(j): return not j.has("component_for")).size()
 	var outcome=RunRubric.score({"outcome":{"on_time":main.model.on_time(),"orders":orders}}).outcome.score
 	# #145: sent on every call, so a report the platform refused goes again when the shift report reopens.
@@ -1354,6 +1359,7 @@ func show_cohort_view() -> void:
 	report_link(L.t("Import a learner record"),import_cohort_record)
 	report_link(L.t("Follow-up some weeks later"),func(): TrialUi.show_follow_up(main,records,show_cohort_view))
 	report_link(L.t("Results by group"),func(): TrialUi.show_groups(main,records,cohort_policy,TrialUi.QUESTIONS[0][0],show_cohort_view))
+	report_link(L.t("Wrong ideas that learners share"),func(): TrainerTools.show_ideas(main,records,show_cohort_view))
 	report_link(L.t("Team results (class comparison)"),show_team_results)
 	report_link(L.t("Hazard training report"),func(): HazardReportUi.show(main,records,show_cohort_view))
 	for row in passed:
@@ -1413,6 +1419,10 @@ func team_results() -> Array:
 		results.append(result)
 	return results
 
+## #1750: the results the trainer imported for the case that is open, at the same minute.
+func teams_of_case() -> Array:
+	return team_results().filter(func(row): return main.model.is_workplace() and row.case==str(main.model.s.workplace.name) and row.horizon==[main.model.shift_start(),int(main.model.s.minute)])
+
 ## "" when stored, else why the file was refused.
 func add_team_result(team: String, text: String) -> String:
 	if team.strip_edges().is_empty(): return "Type a team name."
@@ -1458,6 +1468,7 @@ func show_team_results() -> void:
 		lines.append(L.f("Safety incidents: %d · first-pass quality: %d of %d",[row.safety,row.first_passes,row.first_checks]))
 		lines.append(L.f("Changed from Ghost: %s","; ".join(row.decisions) if not row.decisions.is_empty() else L.t("nothing")))
 	report_link(L.t("Import a team result"),import_team_result)
+	if rows.size()>1: report_link(L.t("Three moments to talk about"),func(): main.debrief_board.open_class(rows,show_team_results))
 	report_link(L.t("Show names only, no ranking") if teams_ranked else L.t("Rank by on-time orders"),func():
 		teams_ranked=not teams_ranked
 		show_team_results())
@@ -1830,6 +1841,8 @@ func show_report() -> void:
 				lines.append("Receiving · %d checked in · %d at dock · %d waiting outside" % [
 					receiving.receipts.size(),int(not receiving.dock.is_empty()),queued.size()])
 				report_link("Inspect receiving activity",show_receiving)
+		var sold: Array=Model.SlowChange.report_counts(main.model) # #1604: the ordinary line that carries the weak sign, without a word about it
+		if not sold.is_empty(): lines.append(L.f("Orders this shift: %s",[", ".join(sold.map(func(row): return "%d × %s" % [row[1],L.job(row[0])]))]))
 		var history: Array=main.model.s.business.get("history",[])
 		if not history.is_empty():
 			var last: Dictionary=history[0]
@@ -1869,6 +1882,7 @@ func show_report() -> void:
 		SessionDebrief.add_link(main)
 	IndustryCampaign.append_report(main,lines)
 	PlayerCampaignUi.append_report(main,lines)
+	if not ChangeRuleUi.note(main.model).is_empty(): lines.insert(1,ChangeRuleUi.note(main.model)+" "+L.t("This shift is not kept in the learner record."))
 	if main.session_ended():
 		var changes: Array[Dictionary]=GhostPromiseReview.changed_promises(main.model,main.ghost)
 		if not changes.is_empty():
@@ -1880,6 +1894,7 @@ func show_report() -> void:
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
+	if main.session_ended() and main.model.is_campaign(): report_navigation_link(L.t("What the desk never saw"),show_report,func(): main.operations_desk.go_and_see.open_evening())
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
 		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model),CampaignProgressUI.crisis_line(main.model),CampaignProgressUI.finale_line(main.model)]).strip_edges())
@@ -1899,6 +1914,8 @@ func show_report() -> void:
 		order_link=main.report_links.get_child(-1)
 		order_link.set_meta("lead",true)
 	if main.session_ended():
+		var prepared: Array=load("res://game/ui/preparation_page.gd").summary(main.model)
+		if not prepared.is_empty(): head.append(L.t("PREPARED BEFORE THE SHIFT")+"\n"+"\n".join(prepared))
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
 	if main.session_ended():

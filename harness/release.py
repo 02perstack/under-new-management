@@ -324,7 +324,7 @@ def execute(p):
     for preset, rel in PRESETS:
         (p.work / rel).parent.mkdir(parents=True, exist_ok=True)
         run(p.export_cmd(preset, rel), env, p.work / (rel.split('/')[0] + '-export.log'), p.root)
-    print('realistic pictures', real_pack.pack(p.work / WEB_DIR, p.root).name)
+    print('realistic pictures', real_pack.pack_all(p.work / WEB_DIR, p.root).name)
     unchanged = source_digest(p.root) == digest
     with open(p.work / 'provenance.json', 'w', encoding='utf-8', newline='') as f:
         json.dump({'source_sha256': digest, 'unchanged': unchanged, 'tag': p.tag, 'commit': commit}, f, indent=1)

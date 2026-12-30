@@ -28,9 +28,12 @@
     "role_day_office_tests.gd": 240,
     "role_day_planning_tests.gd": 300,
     "proof_save_tests.gd": 240,
-    "dilemma_tests.gd": 240,
+    "dilemma_limits_tests.gd": 240,
+    "dilemma_tests.gd": 480,
     "role_day_chiefs_tests.gd": 240,
-    "role_day_directors_tests.gd": 240
+    "role_day_directors_tests.gd": 240,
+    "cash_guard_ui_tests.gd": 240,
+    "uncertain_case_tests.gd": 240
   },
   "godot_suites": [
     "a3_method_tests.gd",
@@ -44,6 +47,7 @@
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
     "back_button_tests.gd",
+    "barrier_report_tests.gd",
     "bid_money_tests.gd",
     "board_pack_tests.gd",
     "bottleneck_changeover_modules_tests.gd",
@@ -77,13 +81,19 @@
     "career_tests.gd",
     "case_builder_tests.gd",
     "case_calibration_tests.gd",
+    "case_library_tests.gd",
     "case_pairs_tests.gd",
+    "cash_calendar_tests.gd",
+    "cash_guard_ui_tests.gd",
     "cash_slip_tests.gd",
     "casual_progress_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
+    "change_rule_tests.gd",
     "changeover_live_tests.gd",
+    "cleaner_method_lesson_tests.gd",
     "cohort_view_tests.gd",
+    "colour_cues_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
     "company_name_tests.gd",
@@ -114,6 +124,7 @@
     "data_and_culture_modules_tests.gd",
     "data_modules_tests.gd",
     "debrief_board_tests.gd",
+    "debrief_talk_tests.gd",
     "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
     "delivery_request_tests.gd",
@@ -121,15 +132,18 @@
     "department_measure_tests.gd",
     "diagram_tests.gd",
     "difficult_conversation_tests.gd",
+    "dilemma_limits_tests.gd",
     "dilemma_tests.gd",
     "dispatch_route_tests.gd",
     "display_units_tests.gd",
     "dmaic_method_tests.gd",
     "dock_truck_art_tests.gd",
     "document_exchange_tests.gd",
+    "doubtful_report_tests.gd",
     "draws_tests.gd",
     "economy_balance_tests.gd",
     "eightd_method_tests.gd",
+    "energy_walk_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
     "escape_keys_tests.gd",
@@ -157,8 +171,10 @@
     "floor_pictogram_tests.gd",
     "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
+    "floor_visits_tests.gd",
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
+    "focus_rules_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
@@ -175,6 +191,7 @@
     "handling_tests.gd",
     "handover_tests.gd",
     "hazard_results_tests.gd",
+    "hazard_review_tests.gd",
     "heijunka_tests.gd",
     "hire_between_shifts_tests.gd",
     "hiring_page_tests.gd",
@@ -187,6 +204,7 @@
     "industry_tests.gd",
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
+    "insurance_tests.gd",
     "interface_audio_tests.gd",
     "intro_session_tests.gd",
     "inventory_posting_tests.gd",
@@ -200,10 +218,12 @@
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
     "language_switch_tests.gd",
+    "late_payers_tests.gd",
     "lateness_cost_tests.gd",
     "layout_challenge_tests.gd",
     "layout_preflight_residual_tests.gd",
     "layout_routes_tests.gd",
+    "layout_studies_tests.gd",
     "layout_test_tests.gd",
     "layout_tests.gd",
     "lazy_plans_tests.gd",
@@ -216,18 +236,22 @@
     "ledger_tests.gd",
     "lesson_3d_tests.gd",
     "lesson_list_tests.gd",
+    "lesson_place_tests.gd",
     "lesson_record_tests.gd",
     "localization_coverage_tests.gd",
     "localization_money_tests.gd",
     "localization_tests.gd",
     "logic_regression_tests.gd",
     "long_history_tests.gd",
+    "losing_order_tests.gd",
+    "low_stock_tests.gd",
     "ma1_template_tests.gd",
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
     "maintenance_modules_tests.gd",
     "maintenance_tests.gd",
     "management_rows_tests.gd",
+    "market_course_tests.gd",
     "market_demand_tests.gd",
     "market_late_pay_tests.gd",
     "market_oracle_tests.gd",
@@ -245,6 +269,7 @@
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
     "menu_gap_tests.gd",
+    "message_desk_tests.gd",
     "message_gap_tests.gd",
     "message_templates_tests.gd",
     "method_cases_tests.gd",
@@ -275,6 +300,7 @@
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
     "pass_marks_tests.gd",
+    "passed_on_tests.gd",
     "people_leaving_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
@@ -285,7 +311,9 @@
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "picking_strategy_tests.gd",
+    "plain_words_tests.gd",
     "plan_cash_modules_tests.gd",
+    "planned_failure_tests.gd",
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
     "planner_spanish_tests.gd",
@@ -342,6 +370,7 @@
     "report_front_page_tests.gd",
     "report_styles_tests.gd",
     "returns_tests.gd",
+    "review_register_tests.gd",
     "revised_eta_tests.gd",
     "revision_editor_tests.gd",
     "revision_reconcile_tests.gd",
@@ -355,6 +384,7 @@
     "role_day_floor_tests.gd",
     "role_day_management_tests.gd",
     "role_day_office_tests.gd",
+    "role_day_own_tests.gd",
     "role_day_pack_tests.gd",
     "role_day_planning_tests.gd",
     "role_day_screen_tests.gd",
@@ -402,17 +432,21 @@
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
     "scorm_tests.gd",
+    "scrap_trail_tests.gd",
     "screen_reader_tests.gd",
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
     "service_agreement_tests.gd",
     "session_panels_tests.gd",
+    "session_time_plan_tests.gd",
+    "shared_ideas_tests.gd",
     "shared_tool_tests.gd",
     "shell_navigation_tests.gd",
     "shift_glance_tests.gd",
     "shift_goals_tests.gd",
     "shift_plan_tests.gd",
+    "shift_preparation_tests.gd",
     "shift_problems_tests.gd",
     "shift_rituals_tests.gd",
     "shift_summary_tests.gd",
@@ -425,12 +459,15 @@
     "site_plan_tests.gd",
     "site_stock_tests.gd",
     "skills_matrix_tests.gd",
+    "slow_change_tests.gd",
+    "small_bets_tests.gd",
     "soundscape_trace_tests.gd",
     "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
     "standard_cost_tests.gd",
     "standard_work_tests.gd",
+    "standards_drift_tests.gd",
     "state_invariant_tests.gd",
     "statement_drilldown_tests.gd",
     "statements_tests.gd",
@@ -456,17 +493,20 @@
     "title_doors_tests.gd",
     "touch_tests.gd",
     "tpm_practice_tests.gd",
+    "trainer_rehearsal_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
     "true_causes_tests.gd",
     "turnaround_plan_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
+    "uncertain_case_tests.gd",
     "utility_interruption_tests.gd",
     "ux_faults_tests.gd",
     "value_stream_tests.gd",
     "vehicles_tests.gd",
     "warehouse_tests.gd",
+    "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
@@ -519,6 +559,10 @@
     },
     "back_button_tests.gd": {
       "pattern": "PASS: every menu page",
+      "count": 1
+    },
+    "barrier_report_tests.gd": {
+      "pattern": "PASS: barrier report \\d+ checks: ACC-6066",
       "count": 1
     },
     "bid_money_tests.gd": {
@@ -633,6 +677,10 @@
       "pattern": "PASS: a calibration run reports known",
       "count": 1
     },
+    "case_library_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "case_pairs_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -653,12 +701,24 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "change_rule_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "changeover_live_tests.gd": {
       "pattern": "PASS: live changeover preparation",
       "count": 1
     },
+    "cleaner_method_lesson_tests.gd": {
+      "pattern": "PASS: cleaner method lesson \\d+ checks: ACC-6172\\b",
+      "count": 1
+    },
     "cohort_view_tests.gd": {
       "pattern": "PASS: cohort view aggregates",
+      "count": 1
+    },
+    "colour_cues_tests.gd": {
+      "pattern": "PASS: colour cues \\d+ checks: ACC-6060 ACC-6061 ACC-6062",
       "count": 1
     },
     "commercial_tests.gd": {
@@ -753,6 +813,10 @@
       "pattern": "PASS: the debrief board shows",
       "count": 1
     },
+    "debrief_talk_tests.gd": {
+      "pattern": "PASS: \\d+ debrief talk checks",
+      "count": 1
+    },
     "decision_moment_ui_tests.gd": {
       "pattern": "PASS: \\d+ decision moment screen checks",
       "count": 1
@@ -779,6 +843,10 @@
     },
     "difficult_conversation_tests.gd": {
       "pattern": "PASS: difficult conversation \\d+ checks: ACC-309 ",
+      "count": 1
+    },
+    "dilemma_limits_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
       "count": 1
     },
     "dilemma_tests.gd": {
@@ -815,6 +883,10 @@
     },
     "eightd_method_tests.gd": {
       "pattern": "PASS: 8D",
+      "count": 1
+    },
+    "energy_walk_tests.gd": {
+      "pattern": "PASS: energy walk \\d+ checks: ACC-6170\\b",
       "count": 1
     },
     "equipment_audio_tests.gd": {
@@ -917,6 +989,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "focus_rules_tests.gd": {
+      "pattern": "PASS: focus rules \\d+ checks, \\d+ controls: ACC-6063 ACC-6064",
+      "count": 1
+    },
     "frame_cost_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -975,6 +1051,10 @@
     },
     "handover_tests.gd": {
       "pattern": "PASS: handover \\d+ checks: ACC-361 ",
+      "count": 1
+    },
+    "hazard_review_tests.gd": {
+      "pattern": "PASS: hazard review \\d+ checks: unsigned lessons stay closed on request",
       "count": 1
     },
     "heijunka_tests.gd": {
@@ -1141,6 +1221,10 @@
       "pattern": "PASS: long history \\d+ checks: ACC-2105 ACC-2106 ACC-2107 ACC-2108 ACC-2109",
       "count": 1
     },
+    "low_stock_tests.gd": {
+      "pattern": "PASS: low stock \\d+ checks",
+      "count": 1
+    },
     "ma1_template_tests.gd": {
       "pattern": "PASS: ma1 template \\d+ checks: ACC-3400 ACC-3401 ACC-3402",
       "count": 1
@@ -1163,6 +1247,10 @@
     },
     "management_rows_tests.gd": {
       "pattern": "PASS: management rows",
+      "count": 1
+    },
+    "market_course_tests.gd": {
+      "pattern": "PASS: market course \\d+ checks",
       "count": 1
     },
     "market_demand_tests.gd": {
@@ -1329,6 +1417,10 @@
       "pattern": "PASS: pass marks are per case and per level",
       "count": 1
     },
+    "passed_on_tests.gd": {
+      "pattern": "PASS: a second learner takes over a real shift",
+      "count": 1
+    },
     "people_surface_tests.gd": {
       "pattern": "PASS: people surface \\d+ checks: ACC-280 .*ACC-281 .*ACC-282 .*ACC-284 .*ACC-285 .*ACC-283 .*ACC-287 .*ACC-286 .*ACC-289 ",
       "count": 1
@@ -1363,6 +1455,10 @@
     },
     "picking_strategy_tests.gd": {
       "pattern": "PASS: picking strategy",
+      "count": 1
+    },
+    "planned_failure_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "planner_catalogue_tests.gd": {
@@ -1585,6 +1681,10 @@
       "pattern": "PASS: missed carrier slot options, separate fulfilment events, proof of delivery, OTIF, payments and returns\\.",
       "count": 1
     },
+    "review_register_tests.gd": {
+      "pattern": "PASS: review register \\d+ checks: a lesson is called reviewed only with a named person",
+      "count": 1
+    },
     "revised_eta_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1631,6 +1731,10 @@
     },
     "role_day_end_tests.gd": {
       "pattern": "PASS: role day end \\d+ checks",
+      "count": 1
+    },
+    "role_day_own_tests.gd": {
+      "pattern": "PASS: role day own \\d+ checks",
       "count": 1
     },
     "role_day_pack_tests.gd": {
@@ -1813,6 +1917,10 @@
       "pattern": "PASS: scorm \\d+ checks: ACC-1600 ",
       "count": 1
     },
+    "scrap_trail_tests.gd": {
+      "pattern": "PASS: scrap trail \\d+ checks: ACC-6171\\b",
+      "count": 1
+    },
     "screen_reader_tests.gd": {
       "pattern": "PASS: screen reader text: \\d+ focusable controls named",
       "count": 1
@@ -1837,6 +1945,14 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "session_time_plan_tests.gd": {
+      "pattern": "PASS: \\d+ time plan checks",
+      "count": 1
+    },
+    "shared_ideas_tests.gd": {
+      "pattern": "PASS: \\d+ shared idea checks",
+      "count": 1
+    },
     "shared_tool_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1855,6 +1971,10 @@
     },
     "shift_plan_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "shift_preparation_tests.gd": {
+      "pattern": "PASS: shift preparation \\d+ checks",
       "count": 1
     },
     "shift_rituals_tests.gd": {
@@ -1891,6 +2011,10 @@
     },
     "skills_matrix_tests.gd": {
       "pattern": "Skills matrix: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "small_bets_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "soundscape_trace_tests.gd": {
@@ -1993,6 +2117,10 @@
       "pattern": "PASS: tpm practice \\d+ checks: ACC-299 ",
       "count": 1
     },
+    "trainer_rehearsal_tests.gd": {
+      "pattern": "PASS: \\d+ rehearsal checks",
+      "count": 1
+    },
     "training_tests.gd": {
       "pattern": "complete; \\d+ on time",
       "count": 7
@@ -2031,6 +2159,10 @@
     },
     "warehouse_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "weekly_review_tests.gd": {
+      "pattern": "PASS: a weekly review has one owner per measure",
       "count": 1
     },
     "worker_profile_tests.gd": {
@@ -2129,6 +2261,14 @@
       "pattern": "PASS: true causes \\d+ checks: the report names the fault that held late orders up",
       "count": 1
     },
+    "lesson_place_tests.gd": {
+      "pattern": "PASS: lesson place \\d+ checks: a lesson cut off by a killed game opens at the same decision",
+      "count": 1
+    },
+    "plain_words_tests.gd": {
+      "pattern": "PASS: plain words \\d+ checks: a hard word is explained in the case that uses it",
+      "count": 1
+    },
     "lesson_record_tests.gd": {
       "pattern": "PASS: lesson record \\d+ checks: finished lessons reach the learner record and the completion record",
       "count": 1
@@ -2209,6 +2349,10 @@
       "pattern": "PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 site designer plan [0-9]+ checks",
       "count": 1
     },
+    "layout_studies_tests.gd": {
+      "pattern": "PASS: layout studies \\d+ checks: ACC-6150 ACC-6151 ACC-6152 ACC-6153 ACC-6154",
+      "count": 1
+    },
     "layout_test_tests.gd": {
       "pattern": "PASS: ACC-5849 ACC-5850 ACC-5851 layout test [0-9]+ checks",
       "count": 1
@@ -2243,6 +2387,50 @@
     },
     "signals_and_spares_modules_tests.gd": {
       "pattern": "PASS: signals and spares modules \\d+ checks: ACC-5890 ACC-5891 ACC-5892",
+      "count": 1
+    },
+    "cash_calendar_tests.gd": {
+      "pattern": "PASS: cash calendar \\d+ checks",
+      "count": 1
+    },
+    "cash_guard_ui_tests.gd": {
+      "pattern": "PASS: cash guard pages \\d+ checks",
+      "count": 1
+    },
+    "insurance_tests.gd": {
+      "pattern": "PASS: insurance \\d+ checks",
+      "count": 1
+    },
+    "late_payers_tests.gd": {
+      "pattern": "PASS: late payers \\d+ checks",
+      "count": 1
+    },
+    "losing_order_tests.gd": {
+      "pattern": "PASS: losing order \\d+ checks",
+      "count": 1
+    },
+    "doubtful_report_tests.gd": {
+      "pattern": "PASS: doubtful report \\d+ checks: ACC-6110",
+      "count": 1
+    },
+    "floor_visits_tests.gd": {
+      "pattern": "PASS: floor visits \\d+ checks: ACC-6112",
+      "count": 1
+    },
+    "message_desk_tests.gd": {
+      "pattern": "PASS: message desk \\d+ checks: ACC-6113",
+      "count": 1
+    },
+    "slow_change_tests.gd": {
+      "pattern": "PASS: slow change \\d+ checks: ACC-6114",
+      "count": 1
+    },
+    "standards_drift_tests.gd": {
+      "pattern": "PASS: standards drift \\d+ checks: ACC-6116",
+      "count": 1
+    },
+    "uncertain_case_tests.gd": {
+      "pattern": "PASS: uncertain case \\d+ checks: ACC-6111 ACC-6115 ACC-6117",
       "count": 1
     }
   }

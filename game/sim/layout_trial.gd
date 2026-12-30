@@ -23,7 +23,10 @@ static func run(plan: String) -> Dictionary:
 	var over: int=film.frames.find_custom(func(frame): return frame.out>=end.s.jobs.size())
 	if over>=0: film.frames=film.frames.slice(0,over+1)
 	var result={"plan":plan,"orders":end.s.jobs.size(),"out":int(film.frames.back().out),"on_time":int(study.on_time),"minutes":film.frames.size()-1,
-		"steps":0,"cost":0,"crew":end.s.workers.size(),"frames":film.frames,"walked":{},"stations":[]}
+		"steps":0,"cost":0,"crew":end.s.workers.size(),"frames":film.frames,"walked":{},"stations":[],
+		"people":end.s.workers.map(func(worker): return str(worker.name)),"worth":0}
+	for job in end.s.jobs:
+		if job.status=="Delivered" and int(job.finished)<=int(job.due): result.worth+=int(job.price)
 	for station in end.s.stations: result.cost+=price(station)
 	for index in range(1,film.frames.size()):
 		for person in result.crew:

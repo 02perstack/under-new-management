@@ -19,6 +19,7 @@ static func show(game) -> void:
 		L.t("The timer in Run a workshop leads the group through these steps. The Rush Order is a good first case."),
 		L.t("The written guide is docs/TRAINING.md in the game's project, with the workshop pack in Training/Workshop.md. No group has tested this plan yet, so note what took longer.")])
 	game.session_panels.pin_report_action(game.report_link(L.t("Run a workshop"),func(): preload("res://game/ui/workshop_session_ui.gd").open(game)))
+	game.report_link(L.t("Rehearse with a pretend class"),func(): preload("res://game/ui/trainer_tools.gd").rehearse(game))
 	game.report_link(L.t("Teaching notes by case"),game.report_dialogs.show_teaching_notes)
 	game.report_link(L.f("Trainer controls: %s",L.t("On" if trainer else "Off"))+"\n"+L.t("Scoring, teaching notes and facilitator guides. Turn them off on the learners' computers."),func():
 		settings.set_value("gameplay","trainer_controls",not trainer)

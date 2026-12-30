@@ -94,7 +94,7 @@ func desks_with_headings(game) -> void:
 	check([8,9,12].all(func(id): return game.desk_missing(id) and menu.get_item_index(id)<0) and menu.get_item_index(10)>=0,"desks this workplace does not have are not in the Menu")
 	var grid: GridContainer=game.report_links
 	var names=func(): return grid.get_children().filter(func(node): return node is Button and node.visible).map(func(node): return node.text)
-	for desk in [[game.finance_surface.open_desk,["Can I pay?","What earns?","What next?"]],[game.people_surface.open_desk,["Who works here","This shift","Who decides"]],
+	for desk in [[game.finance_surface.open_desk,["Can I pay?","What can go wrong?","What earns?","What next?"]],[game.people_surface.open_desk,["Who works here","This shift","Who decides"]],
 			[game.operations_desk.open_desk,["Safety","Quality","Machines and power","The whole business","Another way to look at it"]]]:
 		desk[0].call()
 		for frame in 6: await process_frame

@@ -1,8 +1,10 @@
 extends RefCounted
 
 ## #320: when delivered orders pay. Everything here reads the order records and the double-entry ledger (#167); no date
-## is invented. A slip is an invoiced order or shipment not yet collected; `due` is the minute the model collects it.
+## is invented. A slip is an invoiced order or shipment not yet collected; `due` is the minute it is expected. A late customer that has named
+## no date has no slip (#1732).
 const Ledger=preload("res://game/sim/ledger.gd")
+const LatePayers=preload("res://game/sim/late_payers.gd")
 const WINDOW=60
 
 ## Unpaid invoices, soonest first: {"ref","amount","due","left"} with `left` the minutes until the collect entry posts.
@@ -16,7 +18,7 @@ static func slips(model) -> Array:
 				if not shipment.has("paid_at") and not job.has("returned_at"):
 					out.append({"ref":"order:%d:%s" % [job.id,shipment.id],"order":int(job.id),"amount":int(shipment.amount),"due":int(shipment.payment_due),"left":maxi(0,int(shipment.payment_due)-now)})
 		elif not job.has("paid_at") and not job.has("returned_at"):
-			out.append({"ref":"order:%d" % job.id,"order":int(job.id),"amount":int(job.price),"due":int(job.payment_due),"left":maxi(0,int(job.payment_due)-now)})
+			for receipt in LatePayers.receipts(job,now): out.append({"ref":"order:%d" % job.id,"order":int(job.id),"amount":int(receipt[1]),"due":int(receipt[0]),"left":maxi(0,int(receipt[0])-now)})
 	out.sort_custom(func(a,b): return a.due<b.due or (a.due==b.due and a.ref<b.ref))
 	return out
 

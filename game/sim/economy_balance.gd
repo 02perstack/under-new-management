@@ -108,13 +108,14 @@ const CAREFUL_ANSWERS={"stop":"later","away":"early","late":"fetch","rush":"refu
 ## `decide`, when given, takes one history's extra player actions at each shift opening, and `evening` those after its close,
 ## in place of the careful answers.
 ## `keep_going` plays that many shifts, also past the campaign goal.
-static func run_campaign(origin: int, difficulty: int, policy: String, corner_fallback: bool=false, decide: Callable=Callable(), evening: Callable=Callable(), keep_going: int=0, run_seed: int=0) -> Dictionary:
+## `stock` is how the player buys material (#1598): the units ordered up to at each opening, then the units ordered up to all through the shift.
+static func run_campaign(origin: int, difficulty: int, policy: String, corner_fallback: bool=false, decide: Callable=Callable(), evening: Callable=Callable(), keep_going: int=0, run_seed: int=0, stock: Array=[16,0]) -> Dictionary:
 	var model=Model.new()
 	model.start_business(origin,difficulty,true)
 	if run_seed>0: model.s.business[Model.ShiftProblems.KEY]={"seed":run_seed}
 	var result: Dictionary={"origin":origin,"difficulty":difficulty,"policy":policy,"start_cash":int(model.s.cash),
 		"goal":false,"shifts":0,"chapters":[],"min_cash":int(model.s.cash),"end_cash":0,"bridge":false,"premium_bought":0,"invalid":false,
-		"catalogue_bought":[],"catalogue_spend":0,"catalogue_skipped":0,"catalogue_deferred":[],"hires_deferred":0,"corner_fallback":corner_fallback}
+		"catalogue_bought":[],"catalogue_spend":0,"catalogue_skipped":0,"catalogue_deferred":[],"hires_deferred":0,"corner_fallback":corner_fallback,"dry_minutes":0,"stock_units":0}
 	if origin==0:
 		build(model,0,Vector2i(1,4),0,policy,result); build(model,1,Vector2i(3,4),0,policy,result); build(model,2,Vector2i(5,4),0,policy,result)
 	elif origin==1 and policy!="passive":
@@ -130,7 +131,7 @@ static func run_campaign(origin: int, difficulty: int, policy: String, corner_fa
 	for step in keep_going if keep_going>0 else MAX_SHIFTS:
 		var business: Dictionary=model.s.business
 		var sector: int=business.sector
-		order_to_target(model,sector,16) # today's orders before kits for the next sector: short of cash, the other way round stops the line
+		order_to_target(model,sector,int(stock[0])) # today's orders before kits for the next sector: short of cash, the other way round stops the line
 		if policy!="passive":
 			if sector<2 and business.project==0 and business.trust>=2 and model.s.cash>=Model.EXPANSION_COST+2000:
 				model.fund_expansion()
@@ -165,15 +166,18 @@ static func run_campaign(origin: int, difficulty: int, policy: String, corner_fa
 		result.min_cash=mini(result.min_cash,int(model.s.cash))
 		while not model.shift_ended():
 			maintain(model)
+			if stock[1]>0: order_to_target(model,sector,int(stock[1]))
 			model.tick()
 			result.min_cash=mini(result.min_cash,int(model.s.cash))
+			result.dry_minutes+=int(int(model.s.supply.stock[sector])==0 and material_shortfall(model)[sector]>0)
+		result.stock_units+=int(model.s.supply.stock[sector]) # left on the shelf at the close
 		if not model.validate_state(): result.invalid=true; break
 		result.shifts=business.shift
 		var chapter: Dictionary=Model.Chapters.result(model)
 		var ledger: Dictionary=model.shift_finances()
 		result.chapters.append({"id":chapter.get("id",""),"complete":chapter.get("complete",false),"on_time":model.on_time(),"cash":int(model.s.cash),
 			"demand":str(business.get("demand_level","steady")),"open":model.open_orders(),
-			"invoiced":int(ledger.get("invoiced",0)),"materials":int(ledger.get("materials",0)),"labor":int(ledger.get("labor",0)),"upkeep":int(ledger.get("upkeep",0)),"carrying":int(ledger.get("carrying",0)),
+			"delivered":int(model.s.completed),"invoiced":int(ledger.get("invoiced",0)),"materials":int(ledger.get("materials",0)),"labor":int(ledger.get("labor",0)),"upkeep":int(ledger.get("upkeep",0)),"carrying":int(ledger.get("carrying",0)),
 			"spending":int(ledger.get("spending",0)),"stations":model.s.stations.size(),"workers":model.s.workers.size()})
 		if model.business_goal_met():
 			result.goal=true

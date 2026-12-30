@@ -2,6 +2,7 @@
 	"id": "sa7-energy-isolation",
 	"kind": "method_module",
 	"method_id": "SA7",
+	"place": "generic",
 	"tier": "B",
 	"wave": 2,
 	"title": {
@@ -22,16 +23,16 @@
 			"id": "evidence",
 			"bloom": "apply",
 			"text": {
-				"en": "Tell which claims show that energy is controlled. Find every energy source on a machine.",
-				"es": "Distinguir qué afirmaciones demuestran que la energía está controlada. Encontrar todas las fuentes de energía de una máquina."
+				"en": "Tell which claims show that the energy is under control. Find every energy source on a machine.",
+				"es": "Decir qué afirmaciones muestran que la energía está controlada. Encontrar todas las fuentes de energía de una máquina."
 			}
 		},
 		{
 			"id": "record",
 			"bloom": "analyse",
 			"text": {
-				"en": "Read a published record of how isolation failures happen.",
-				"es": "Leer un registro publicado de cómo fallan los aislamientos."
+				"en": "Read a published record of how locking off goes wrong.",
+				"es": "Leer un registro publicado de cómo falla el bloqueo."
 			}
 		},
 		{
@@ -46,8 +47,8 @@
 			"id": "create",
 			"bloom": "create",
 			"text": {
-				"en": "Plan a stop with an authorised person, held and checked energy and a controlled restart.",
-				"es": "Planificar una parada con persona autorizada, energía retenida y comprobada y rearranque controlado."
+				"en": "Plan a stop. An authorised person does it, the energy is held and checked, and the restart is controlled.",
+				"es": "Planificar una parada. La hace una persona autorizada, la energía se retiene y se comprueba, y el rearranque se controla."
 			}
 		}
 	],
@@ -95,19 +96,19 @@
 	],
 	"disagreements": [
 		{
-			"en": "Whether a tag can ever stand alone. On the date checked, the NSW code says a tag is information only and only a lock isolates. 29 CFR 1910.147 requires a tagout system where a device cannot be locked, and allows tagout elsewhere only if the employer shows it protects as fully. This module accepts no plan that relies on a tag alone.",
-			"es": "Si una etiqueta puede usarse sola. En la fecha consultada, el código de Nueva Gales del Sur dice que la etiqueta solo informa y que solo un candado aísla. 29 CFR 1910.147 exige un sistema de etiquetado cuando el dispositivo no admite candado, y en otro caso solo lo permite si la empresa demuestra que protege igual. Este módulo no acepta ningún plan basado solo en una etiqueta."
+			"en": "Whether a tag can ever stand alone. On the date checked, the NSW code says that a tag only informs, and only a lock isolates. 29 CFR 1910.147 asks for tags where a switch cannot be locked. Elsewhere it allows a tag alone only if the employer shows that it protects as well as a lock. This lesson accepts no plan that rests on a tag alone.",
+			"es": "Si una etiqueta puede usarse sola. En la fecha consultada, el código de Nueva Gales del Sur dice que la etiqueta solo informa y que solo un candado aísla. 29 CFR 1910.147 pide etiquetas donde un interruptor no admite candado. En otro caso, solo permite la etiqueta sola si la empresa demuestra que protege igual que un candado. Esta lección no acepta ningún plan que se base solo en una etiqueta."
 		},
 		{
-			"en": "Who may remove another person's lock. The NSW code allows the person who applied it, or the supervisor after consulting the person who signed the tag, and a management-approved procedure if they are unavailable. 29 CFR 1910.147(e)(3) sets conditions: check they are not at the site, make reasonable efforts to tell them and make sure they know before they return. Purdue adds that emergency removal is only to protect life or property.",
-			"es": "Quién puede quitar el candado de otra persona. El código de Nueva Gales del Sur lo permite a quien lo puso, o al supervisor tras consultar a quien firmó la etiqueta, y con un procedimiento aprobado por la dirección si no está disponible. 29 CFR 1910.147(e)(3) fija condiciones: comprobar que no está en el centro, intentar avisarle y asegurarse de que lo sepa antes de volver. Purdue añade que la retirada de emergencia es solo para proteger vidas o bienes."
+			"en": "Who may take off another person's lock. The NSW code allows the person who put it on. It also allows the supervisor, after a talk with the person who signed the tag. If that person cannot be reached, a procedure approved by management is needed. 29 CFR 1910.147(e)(3) sets three conditions. Check that they are not at the site. Try to tell them. Make sure they know before they return. Purdue adds that emergency removal is only to protect life or property.",
+			"es": "Quién puede quitar el candado de otra persona. El código de Nueva Gales del Sur lo permite a quien lo puso. También al supervisor, después de hablar con quien firmó la etiqueta. Si no se le puede localizar, hace falta un procedimiento aprobado por la dirección. 29 CFR 1910.147(e)(3) pone tres condiciones. Comprobar que no está en el centro. Intentar avisarle. Asegurarse de que lo sepa antes de volver. Purdue añade que quitarlo de urgencia es solo para proteger vidas o bienes."
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "Telling apart a stopped machine and a controlled one; deciding who may do the work; what evidence shows energy is controlled; lock removal and restart decisions.",
-				"es": "Distinguir una máquina parada de una controlada; decidir quién puede hacer el trabajo; qué prueba muestra que la energía está controlada; decisiones sobre retirar candados y rearrancar."
+				"en": "Telling a stopped machine from a safe one. Who may do the work. What shows that the energy is under control. When a lock may come off, and when to restart.",
+				"es": "Distinguir una máquina parada de una segura. Quién puede hacer el trabajo. Qué muestra que la energía está controlada. Cuándo se puede quitar un candado y cuándo rearrancar."
 			}
 		],
 		"not_covered": [
@@ -116,14 +117,14 @@
 				"es": "No revisado por una persona cualificada. No es asesoramiento legal ni una titulación."
 			},
 			{
-				"en": "It is not a work procedure: no step-by-step isolation instructions for any machine. Electrical work, confined spaces and permits are not covered.",
-				"es": "No es un procedimiento de trabajo: no hay instrucciones paso a paso para aislar ninguna máquina. No se tratan los trabajos eléctricos, los espacios confinados ni los permisos."
+				"en": "It is not a work procedure. It gives no steps for locking off any real machine. It does not cover electrical work, confined spaces or permits.",
+				"es": "No es un procedimiento de trabajo. No da los pasos para bloquear ninguna máquina real. No trata el trabajo eléctrico, los espacios confinados ni los permisos."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "The published figures are from fatal incidents in US manufacturing from 1984 to 1997, coded from short accident reports. They are not rates for any workplace today.",
-				"es": "Las cifras publicadas son de accidentes mortales en la industria de EE. UU. de 1984 a 1997, codificados a partir de informes breves. No son tasas de ningún centro actual."
+				"en": "The published figures are about deaths in factories in the United States from 1984 to 1997. They were taken from short accident reports. They do not tell you the risk at any workplace today.",
+				"es": "Las cifras publicadas son de muertes en fábricas de Estados Unidos de 1984 a 1997. Se sacaron de informes breves de accidente. No dicen qué riesgo hay hoy en ningún lugar de trabajo."
 			},
 			{
 				"en": "The NSW code read here was written before the 2025 Regulation was made. Hours in the plan are made up for the exercise.",
@@ -176,12 +177,12 @@
 					"es": "El interruptor principal alimenta el motor de la bomba y nada más."
 				},
 				{
-					"en": "The fitter's note: the ram stopped at the top, the clamp is closed on its spring, and the ejector still hisses.",
-					"es": "Nota del técnico: el pistón quedó arriba, la mordaza está cerrada sobre su muelle y el expulsor aún silba."
+					"en": "The fitter's note: the ram stopped at the top. The clamp is closed on its spring. The ejector still hisses.",
+					"es": "Nota del técnico: el pistón quedó arriba. La mordaza está cerrada sobre su muelle. El expulsor aún silba."
 				},
 				{
-					"en": "OSHA counts electrical, mechanical, hydraulic, pneumatic, chemical, thermal and other energy as sources.",
-					"es": "OSHA cuenta como fuentes la energía eléctrica, mecánica, hidráulica, neumática, química, térmica y otras."
+					"en": "OSHA counts these as sources: electricity, moving parts, oil under pressure, air under pressure, chemicals, heat and others.",
+					"es": "OSHA cuenta estas fuentes: electricidad, piezas que se mueven, aceite a presión, aire a presión, productos químicos, calor y otras."
 				}
 			],
 			"data": {},
@@ -203,13 +204,13 @@
 				"es": "Un registro publicado: qué falló"
 			},
 			"brief": {
-				"en": "Researchers reviewed 592 fatal lockout/tagout incidents in US manufacturing. In 348 no lockout was attempted, in 31 an attempt failed through human error and 7 happened although energy control procedures were being used. Work out each as a percentage of the incidents, to one decimal.",
-				"es": "Unos investigadores revisaron 592 accidentes mortales relacionados con el bloqueo en la industria de EE. UU. En 348 no se intentó bloquear, en 31 el intento falló por error humano y 7 ocurrieron aunque se aplicaban procedimientos de control de energía. Calcula cada uno como porcentaje de los accidentes, con un decimal."
+				"en": "Researchers looked at 592 fatal accidents with energy that was not locked off, in factories in the United States. In 348, nobody tried to lock off. In 31, somebody tried and made a mistake. 7 happened although the procedures were being used. Work out each as a percentage of the 592, to one decimal.",
+				"es": "Unos investigadores miraron 592 accidentes mortales con energía sin bloquear, en fábricas de Estados Unidos. En 348 nadie intentó bloquear. En 31 alguien lo intentó y se equivocó. 7 ocurrieron aunque se usaban los procedimientos. Calcula cada uno como porcentaje de los 592, con un decimal."
 			},
 			"data": {},
 			"imperfect": {
-				"en": "The reports are short summaries, and for many incidents the energy control status was unclear.",
-				"es": "Los informes son resúmenes breves y en muchos accidentes no está claro qué control de energía había."
+				"en": "The reports are short. For many accidents nobody can tell whether the energy was locked off.",
+				"es": "Los informes son breves. En muchos accidentes no se sabe si la energía estaba bloqueada."
 			},
 			"task": {
 				"type": "calculation",
@@ -217,8 +218,8 @@
 					{
 						"id": "none",
 						"label": {
-							"en": "No lockout attempted (%)",
-							"es": "Sin intento de bloqueo (%)"
+							"en": "Nobody tried to lock off (%)",
+							"es": "Nadie intentó bloquear (%)"
 						},
 						"expect": {
 							"stat": "percent",
@@ -229,7 +230,7 @@
 						},
 						"tolerance": 0.1,
 						"why": {
-							"en": "348 of 592 is 58.8%. The paper says at least this share, because other reports were unclear.",
+							"en": "348 of 592 is 58.8%. The paper says it is at least this share, because other reports were unclear.",
 							"es": "348 de 592 es el 58,8 %. El artículo dice que al menos esa parte, porque otros informes no eran claros."
 						},
 						"errors": [
@@ -247,8 +248,8 @@
 					{
 						"id": "error",
 						"label": {
-							"en": "Attempt failed through human error (%)",
-							"es": "Intento fallido por error humano (%)"
+							"en": "Somebody tried and made a mistake (%)",
+							"es": "Alguien lo intentó y se equivocó (%)"
 						},
 						"expect": {
 							"stat": "percent",
@@ -266,7 +267,7 @@
 					{
 						"id": "used",
 						"label": {
-							"en": "Happened although procedures were being used (%)",
+							"en": "Happened although the procedures were being used (%)",
 							"es": "Ocurrió aunque se aplicaban procedimientos (%)"
 						},
 						"expect": {
@@ -278,8 +279,8 @@
 						},
 						"tolerance": 0.1,
 						"why": {
-							"en": "7 of 592 is 1.2%. The authors read this as a sign that procedures properly used do prevent deaths.",
-							"es": "7 de 592 es el 1,2 %. Los autores lo ven como señal de que los procedimientos bien aplicados evitan muertes."
+							"en": "7 of 592 is 1.2%. The authors take this as a sign: procedures that are properly used do prevent deaths.",
+							"es": "7 de 592 es 1,2%. Para los autores es una señal: los procedimientos bien usados sí evitan muertes."
 						}
 					}
 				]
@@ -313,8 +314,8 @@
 						},
 						"level": 2,
 						"why": {
-							"en": "A lock comes off only by a controlled route, and the unfinished repair is checked before energy returns. The procedure: confirm that the fitter has left, try to reach them, make sure that they will be told, and have an authorised person check the press.",
-							"es": "Un candado solo se quita por una vía controlada, y la reparación sin terminar se revisa antes de devolver la energía. El procedimiento: confirmar que el mecánico se ha ido, intentar localizarlo, asegurar que se le informe y que una persona autorizada revise la prensa."
+							"en": "A lock comes off only in a controlled way, and the unfinished repair is checked before the energy returns. First make sure that the fitter has left. Try to reach them, and make sure that they will be told. Then an authorised person checks the press.",
+							"es": "Un candado solo se quita de forma controlada, y la reparación sin terminar se revisa antes de devolver la energía. Primero asegúrate de que el mecánico se ha ido. Intenta localizarlo y asegura que se le informe. Después una persona autorizada revisa la prensa."
 						}
 					},
 					{
@@ -325,8 +326,8 @@
 						},
 						"level": 1,
 						"why": {
-							"en": "Safe, and it costs the night. It leaves the gap in the handover unsolved.",
-							"es": "Es seguro y cuesta la noche. Deja sin resolver el fallo del traspaso."
+							"en": "Safe, and it costs the night. The gap in the handover stays.",
+							"es": "Es seguro y cuesta la noche. El hueco en el relevo sigue ahí."
 						}
 					},
 					{
@@ -353,8 +354,8 @@
 				"es": "Planifica la parada"
 			},
 			"brief": {
-				"en": "The same press has stopped three times this month with the same fault. Write the plan: who does the repair, how energy is held, what shows it, who restarts and what happens about the fault. Say who confirms each.",
-				"es": "La misma prensa se ha parado tres veces este mes por la misma avería. Escribe el plan: quién repara, cómo se retiene la energía, qué lo demuestra, quién rearranca y qué se hace con la avería. Di quién confirma cada cosa."
+				"en": "The same press has stopped three times this month with the same fault. Write the plan. Who does the repair, and how is the energy held? What shows that it is held, and who restarts? What happens about the fault? Say who confirms each.",
+				"es": "La misma prensa se ha parado tres veces este mes por la misma avería. Escribe el plan. ¿Quién repara y cómo se retiene la energía? ¿Qué demuestra que está retenida y quién rearranca? ¿Qué se hace con la avería? Di quién confirma cada cosa."
 			},
 			"sheet": [
 				{
@@ -362,12 +363,12 @@
 					"es": "Tu único mecánico autorizado para esta prensa está de licencia hasta mañana. El ayudante no figura como autorizado."
 				},
 				{
-					"en": "The schedule can absorb 24 hours without the press.",
-					"es": "El programa puede absorber 24 horas sin la prensa."
+					"en": "The schedule can do without the press for 24 hours.",
+					"es": "El programa puede pasar 24 horas sin la prensa."
 				},
 				{
-					"en": "The press holds hydraulic pressure and a raised ram when the power is off.",
-					"es": "La prensa conserva presión hidráulica y un émbolo levantado sin corriente."
+					"en": "With the power off, the press still holds oil under pressure and a raised ram.",
+					"es": "Con la corriente cortada, la prensa aún guarda aceite a presión y un pistón en alto."
 				}
 			],
 			"data": {},
@@ -1033,8 +1034,8 @@
 							"isolation"
 						],
 						"why": {
-							"en": "A personal lock on the isolation point holds the source off under that person's control. It says nothing yet about stored energy.",
-							"es": "Un candado personal en el punto de aislamiento mantiene la fuente cortada bajo el control de esa persona. Aún no dice nada de la energía almacenada."
+							"en": "A personal lock keeps the energy off, and only that person can open it. It says nothing yet about stored energy.",
+							"es": "Un candado personal mantiene cortada la energía, y solo esa persona puede abrirlo. Aún no dice nada de la energía almacenada."
 						}
 					},
 					"ram.shows": {
@@ -1051,8 +1052,8 @@
 							"verified"
 						],
 						"why": {
-							"en": "A check is different from an assumption. It still does not prove every stored energy has gone.",
-							"es": "Comprobar no es suponer. Aun así no demuestra que toda la energía almacenada haya desaparecido."
+							"en": "To check is more than to assume. It still does not prove that all the stored energy has gone.",
+							"es": "Comprobar es más que suponer. Aún no demuestra que se haya ido toda la energía almacenada."
 						}
 					},
 					"radio.shows": {
@@ -1383,8 +1384,8 @@
 						},
 						"errors": {
 							"helper": {
-								"en": "The helper is not named as authorised, and a hand in the press is exposed to pressure and a raised ram.",
-								"es": "El ayudante no figura como autorizado, y una mano en la prensa queda expuesta a la presión y a un pistón elevado.",
+								"en": "The helper is not named as authorised. A hand in the press could meet the pressure and a falling ram.",
+								"es": "El ayudante no figura como autorizado. Una mano en la prensa podría encontrarse con la presión y con un pistón que cae.",
 								"misconception": "informal_fix"
 							}
 						}
@@ -1821,8 +1822,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Works out the share with no lockout attempted.",
-							"es": "Calcula la parte sin intento de bloqueo."
+							"en": "Works out the share where nobody tried to lock off.",
+							"es": "Calcula la parte en la que nadie intentó bloquear."
 						},
 						"when": {
 							"all": [
@@ -2076,12 +2077,12 @@
 		{
 			"id": "procedure_fails",
 			"title": {
-				"en": "Deaths mostly happen despite lockout",
-				"es": "Las muertes ocurren sobre todo a pesar del bloqueo"
+				"en": "Most deaths happen although the machine was locked off",
+				"es": "La mayoría de las muertes ocurre aunque la máquina estaba bloqueada"
 			},
 			"explain": {
-				"en": "In the published record, far more often no lockout was attempted.",
-				"es": "En el registro publicado, muchas más veces no se intentó bloquear."
+				"en": "In the published record it is far more often the other way: nobody tried to lock off.",
+				"es": "En el registro publicado es mucho más a menudo al revés: nadie intentó bloquear."
 			},
 			"exposed_by": [
 				"s2"
@@ -2124,8 +2125,8 @@
 				"es": "Un arreglo informal vale si la línea está parada"
 			},
 			"explain": {
-				"en": "Who does the work and how energy is held both have to be settled first.",
-				"es": "Antes hay que decidir quién trabaja y cómo se retiene la energía."
+				"en": "First settle who does the work and how the energy is held.",
+				"es": "Primero hay que decidir quién hace el trabajo y cómo se retiene la energía."
 			},
 			"exposed_by": [
 				"s4"
@@ -2235,5 +2236,87 @@
 				"es": "Gestión de seguridad y salud en el trabajo; gestión del mantenimiento"
 			}
 		]
-	}
+	},
+	"words": [
+		{
+			"word": {
+				"en": "Lock",
+				"es": "Candado"
+			},
+			"means": {
+				"en": "here, a padlock that keeps a switch or valve closed. Only the person who put it on has the key.",
+				"es": "aquí, cierra un interruptor o una válvula. Solo quien lo puso tiene la llave."
+			}
+		},
+		{
+			"word": {
+				"en": "Tag",
+				"es": "Etiqueta"
+			},
+			"means": {
+				"en": "a card on a switch that says who is working and why. It holds nothing.",
+				"es": "una tarjeta en un interruptor que dice quién trabaja y por qué. No sujeta nada."
+			}
+		},
+		{
+			"word": {
+				"en": "Isolate",
+				"es": "Aislar"
+			},
+			"means": {
+				"en": "to cut a machine off from its energy so that nobody can switch it on.",
+				"es": "cortar la energía de una máquina para que nadie pueda encenderla."
+			}
+		},
+		{
+			"word": {
+				"en": "Stored energy",
+				"es": "Energía almacenada"
+			},
+			"means": {
+				"en": "force that stays in a machine after it is switched off, such as pressure or a raised weight.",
+				"es": "fuerza que queda en una máquina apagada, como presión o un peso en alto."
+			}
+		},
+		{
+			"word": {
+				"en": "Ram",
+				"es": "Pistón"
+			},
+			"means": {
+				"en": "the heavy part of a press that moves down on the work.",
+				"es": "la parte pesada de una prensa que baja sobre la pieza."
+			}
+		},
+		{
+			"word": {
+				"en": "Ejector",
+				"es": "Expulsor"
+			},
+			"means": {
+				"en": "the part that pushes the finished piece out.",
+				"es": "la parte que empuja hacia fuera la pieza terminada."
+			}
+		},
+		{
+			"word": {
+				"en": "Authorised",
+				"es": "Autorizada"
+			},
+			"means": {
+				"en": "named in writing by the site for this job.",
+				"es": "que el centro ha nombrado por escrito para este trabajo."
+			}
+		},
+		{
+			"word": {
+				"en": "OSHA",
+				"es": "OSHA"
+			},
+			"means": {
+				"en": "the office for safety at work of the United States government.",
+				"es": "la oficina de seguridad en el trabajo del gobierno de Estados Unidos."
+			}
+		}
+	]
 }

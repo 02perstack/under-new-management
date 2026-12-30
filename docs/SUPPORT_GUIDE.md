@@ -20,6 +20,9 @@ To send only the save, open **Menu → Save → Export portable save…**.
 
 **Everything attached to a GitHub issue is public.** Look through saves, screenshots and logs before you share them. Remove personal names, client records, confidential layouts and passwords. Never upload your whole user data folder. If the problem only happens with confidential data, describe it without attaching the data.
 
+## Report a barrier
+If you are disabled and the game stops you, or your equipment does not work with it, open **Settings → Something stops me from playing…**. It gives you a text to fill in and copy, with the version and your display settings and nothing of your save, and the address of the [form](https://github.com/02perstack/under-new-management/issues/new?template=access_barrier.yml). The game sends nothing. Every barrier goes on the [public list](ACCESSIBILITY.md#known-barriers) with its state and a way past it.
+
 ## Report a bug
 Include:
 - the build label shown on the title menu;

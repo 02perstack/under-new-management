@@ -75,7 +75,7 @@ var inspected_order: int=-1  ## #325: the order the shared inspector card shows,
 var build_kind = -1
 var moving = false
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
-const FLOOR_LEGENDS=["","The walk each person still has · dashed to pick up, solid while carrying", "Finished batches that wait at each machine, and the room for them · point at one for more", "Held and reworked batches show labelled markers", "Batches that wait to be carried · belts, aisles, carts and racks","Utility points, and which open orders fit each machine · red is a problem, gold is unknown"]
+const FLOOR_LEGENDS=["","The walk each person still has · dashed to pick up, solid while carrying", "Finished batches that wait at each machine, and the room for them · point at one for more · cross: stopped or full · ring: waiting for work", "Held and reworked batches show labelled markers", "Batches that wait to be carried · belts, aisles, carts and racks","Utility points, and which open orders fit each machine · a cross marks a problem, with its reason beside it"]
 var floor_view: int=0
 var overlay_picker: OptionButton
 var overlay_legend: Label
@@ -166,6 +166,7 @@ const ReportDialogs=preload("res://game/ui/report_dialogs.gd")
 const AlertInbox=preload("res://game/ui/alert_inbox.gd")
 const ExperimentUi=preload("res://game/ui/experiment_ui.gd")
 const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
+const ChangeRuleUi=preload("res://game/ui/change_rule_ui.gd")
 const HudPanels=preload("res://game/ui/hud_panels.gd")
 const CasualMode=preload("res://game/ui/casual_mode.gd")
 const FloorCallouts=preload("res://game/ui/floor_callouts.gd")
@@ -334,6 +335,12 @@ var shift_rituals:
 		if shift_rituals_module==null: shift_rituals_module=load("res://game/ui/shift_rituals.gd").new(self)
 		return shift_rituals_module
 var shift_rituals_module=null
+## Epic #1516: the pages before a shift load on first use.
+var preparation_page:
+	get:
+		if preparation_page_module==null: preparation_page_module=load("res://game/ui/preparation_page.gd").new(self)
+		return preparation_page_module
+var preparation_page_module=null
 ## What each later Game menu entry opens, shown as its tooltip (English source text).
 ## G-010: the Menu's entries under three headings, each with the id handle_game_menu() answers to. Find an entry by its id, never by its place.
 const GAME_MENU=[["Game",[["Save",0],["Load",1],["Restart",2],["Advance to next scheduled order",7],["Shift report",17],["Friday Rush",4],["Main menu",100]]],
@@ -444,6 +451,10 @@ func _ready() -> void:
 		running=false
 		cancel_tool()
 	shift_plan.setup(func(): return model,pause_for_plan,refresh,set_status)
+	shift_plan.add_button("Agree a signal to stop",false,"signal")
+	shift_plan.custom_action.connect(func(_action):
+		shift_plan.hide()
+		preparation_page.show_signal())
 	optional_toolbar.append(button_at("Shift plan",Rect2(706,32,112,42),shift_plan.open_plan))
 	floor_tools=MenuButton.new()
 	floor_tools.text="Manage"
@@ -744,6 +755,7 @@ func make_ui() -> void:
 		report_panel.hide()
 		running=false,
 		show_report,jump_to_event,set_status)
+	debrief_board.teams_of=report_dialogs.teams_of_case
 	make_inventory_panel()
 
 ## Overlay picker and the floor tool buttons above the floor.
@@ -1499,7 +1511,7 @@ func refresh() -> void:
 	if model.is_workplace():
 		var customer_orders: int=model.s.jobs.filter(func(job): return not job.has("component_for")).size()
 		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[L.t(model.s.workplace.name),model.s.business.shift,customer_orders])
-		var place: String=PlayerCampaignUi.place(model)
+		var place: String=PlayerCampaignUi.place(model)+ChangeRuleUi.note(model) # a shift has at most one of them
 		if not place.is_empty(): mission.text=place+"\n"+mission.text
 	var rush_case: bool=report_dialogs.is_rush_workshop()
 	var promise: int=Investigation.pinned_promise(self)
@@ -1853,6 +1865,7 @@ func pause_reason(before: Dictionary) -> String:
 	if model.is_campaign() and float(before.cash)>=0 and now.cash<0 and out_of_money_shift!=int(model.s.business.shift):
 		out_of_money_shift=int(model.s.business.shift) # once a shift: small payments can carry the balance over zero and back
 		return L.t("Paused: you have no money left. Look for payments due today, buy nothing, and finish above zero: a shift that ends below zero needs a loan, and on Hard it ends the business.")
+	if Model.ShiftPreparation.signal_now(model): return L.t("Paused: the stop signal that you agreed is here.") # #1720
 	if now.gone>int(before.gone): return L.t("Paused: somebody has left the company.")
 	if model.is_campaign() and int(model.s.minute)%5==0 and starved_shift!=int(model.s.business.shift):
 		var lacking: String=starved_of()
@@ -1987,6 +2000,7 @@ func reset_shift(friday: bool) -> void:
 	people_panel.hide()
 	experiment_panel.hide()
 	experiment_result={}
+	experiment_ui.earlier.clear()
 	model=Model.new()
 	ghost=null
 	ghost_taken_at=0
@@ -2422,6 +2436,7 @@ func restore_save_data(data: Dictionary) -> void:
 	floor_camera.fit_site_camera()
 	experiment_panel.hide()
 	experiment_result={}
+	experiment_ui.earlier.clear()
 	report_panel.hide()
 	business_panel.hide()
 	inventory_panel.hide()
@@ -2599,6 +2614,7 @@ func _process(delta) -> void:
 				Farewell.show(self,model,int(model.s.minute))
 				if broke and model.is_campaign(): point_at_repair(true,true)
 				if first: ask_about_breakdowns()
+				if Model.ShiftPreparation.signal_now(model): preparation_page.show_signal()
 				break
 			offer_the_end()
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
@@ -2870,7 +2886,9 @@ func start_workplace_case(source: String) -> String:
 ## Opens one hazard lesson by its id, for a learning package. Returns "" or why it could not.
 func open_hazard_lesson(id: String) -> String:
 	var hazards=load("res://game/ui/plant_hazard_ui.gd")
-	if hazards.find_case(id,hazards.player_cases()).is_empty(): return "This version of the game does not have that lesson."
+	if hazards.find_case(id,hazards.player_cases()).is_empty():
+		if hazards.Reviews.only and hazards.cases().any(func(entry): return str(entry.id)==id): return "This device opens only reviewed hazard lessons, and no qualified person has signed this one."
+		return "This version of the game does not have that lesson."
 	if shell.is_open(): shell.enter_session()
 	hazards.show_case(self,id)
 	return ""

@@ -902,7 +902,6 @@ func setup(game) -> void:
 	inventory_scroll=wrap_panel_content(host.inventory_panel)
 	crew_scroll=wrap_panel_content(host.people_panel)
 	for scroller in [host.report_scroll,host.business_scroll,inventory_scroll,crew_scroll]:
-		scroller.follow_focus=true
 		scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 		scroller.custom_minimum_size=Vector2.ZERO
 	for panel in panels():
@@ -912,6 +911,7 @@ func setup(game) -> void:
 	for panel in [host.help_panel,host.save_panel,host.product_panel,host.experiment_panel,host.debrief_board]:
 		panel.visibility_changed.connect(loop_focus.bind(panel,true))
 	host.debrief_board.full_button.pressed.connect(loop_focus.bind(host.debrief_board,false))
+	host.debrief_board.turned.connect(loop_focus.bind(host.debrief_board,false))
 	# A guide page replaces its term buttons and enables or disables Previous and Next, so its loop is rebuilt.
 	for turn in host.help_panel.find_child("GuidePages",true,false).get_children():
 		turn.pressed.connect(loop_focus.bind(host.help_panel,false))
@@ -1356,6 +1356,7 @@ func reset_report_scroll() -> void:
 func wrap_panel_content(panel: PanelContainer) -> ScrollContainer:
 	var content: VBoxContainer=panel.get_child(0)
 	var scroller=ScrollContainer.new()
+	scroller.follow_focus=true
 	panel.add_child(scroller)
 	content.reparent(scroller)
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL

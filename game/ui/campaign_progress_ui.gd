@@ -222,6 +222,7 @@ static func show_morning(game) -> void:
 	panels.briefing.show()
 	lines.append(L.t("THIS SHIFT")+"\n"+game.chapter_commitment(Model.Chapters.brief(model))+" "+trust_line(model))
 	game.report_text.text="\n\n".join(lines)
+	game.report_navigation_link("Before the shift",func(): show_morning(game),func(): game.preparation_page.open())
 	game.report_navigation_link("Review campaign progress",func(): show_morning(game),func(): show_board(game))
 	game.open_detail_report()
 
@@ -303,7 +304,8 @@ static func show_ending(game) -> void:
 		L.t("THE DISTRICT")+"\n"+L.f("%s arrived at %s. It was due at %s. Every machine that waited for it can start.",[L.job(drive.name),model.clock_at(drive.finished),model.clock_at(drive.due)]),
 		L.t("YOUR PEOPLE")+"\n"+"\n".join(people),
 		L.t("WHAT YOUR CHOICES DID")+"\n"+"\n".join(Model.Chapters.finale_conditions(model).map(func(condition): return L.dynamic(condition.effect))),
-		L.t("THE SHOP")+"\n"+L.f("On the first morning: %s, %d machines, %d people.",figures.call(opened))+"\n"+L.f("Now, after %d shifts: %s, %d machines, %d people.",[int(business.shift)]+figures.call(model))])
+		L.t("THE SHOP")+"\n"+L.f("On the first morning: %s, %d machines, %d people.",figures.call(opened))+"\n"+L.f("Now, after %d shifts: %s, %d machines, %d people.",[int(business.shift)]+figures.call(model)),
+		preload("res://game/ui/go_and_see.gd").trail(model)]).strip_edges()
 	next_site_link(game)
 	game.report_link("See the shift report",game.show_report)
 	game.report_link("Return to title",game.shell.open_title)

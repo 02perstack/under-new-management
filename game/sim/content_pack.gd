@@ -11,6 +11,7 @@ const STORAGE_PATH="user://content-packs.json"
 const MAX_BYTES=2097152
 const MAX_PACKS=16
 const MAX_SCENARIOS=16
+const MAX_LINE=600
 const FORBIDDEN_KEYS=["script","scripts","resource","resources","scene","extends","autoload","executable","command","url","path","file"]
 
 static func valid_id(value) -> bool:
@@ -30,6 +31,16 @@ static func only_keys(value: Dictionary, allowed: Array) -> bool:
 	for key in value:
 		if not key in allowed: return false
 	return true
+
+## A line, or the same line as {"en","es"}.
+static func valid_text(value) -> bool:
+	if value is Dictionary: return not value.is_empty() and only_keys(value,["en","es"]) and value.values().all(func(line): return line is String and valid_text(line))
+	return value is String and not value.strip_edges().is_empty() and value.length()<=MAX_LINE
+
+## The same field with new words in the language shown; the other language of a text in two languages is kept.
+static func worded(old, words: String, spanish: bool):
+	if old is Dictionary: return old.merged({"es" if spanish else "en":words},true)
+	return words
 
 static func data_only(value, depth: int=0) -> bool:
 	if depth>24: return false
@@ -51,7 +62,7 @@ static func parse(text: String) -> Dictionary:
 	return validate_pack(json.data)
 
 static func validate_pack(value) -> Dictionary:
-	if not value is Dictionary or not only_keys(value,["format","version","id","name","scenarios","campaign"]): return {"error":"This file is not a scenario pack. Choose a file that was saved with Save pack to a file."}
+	if not value is Dictionary or not only_keys(value,["format","version","id","name","scenarios","campaign","about"]): return {"error":"This file is not a scenario pack. Choose a file that was saved with Save pack to a file."}
 	if value.get("format")!=FORMAT or not Units.whole(value.get("version"),1,VERSION): return {"error":"Unsupported content pack format or version."}
 	if value.has("campaign")!=(int(value.version)==2): return {"error":"A version 2 pack holds a campaign, and a version 1 pack does not."}
 	if not valid_id(value.get("id")) or not valid_name(value.get("name")): return {"error":"Pack needs a safe lowercase identifier and a readable name."}
@@ -69,7 +80,22 @@ static func validate_pack(value) -> Dictionary:
 	if value.has("campaign"):
 		var campaign_error: String=PlayerCampaign.problem(value.campaign,ids.keys())
 		if not campaign_error.is_empty(): return {"error":campaign_error}
+	if value.has("about"):
+		var about_error: String=about_problem(value.about)
+		if not about_error.is_empty(): return {"error":about_error}
 	return {"pack":value.duplicate(true)}
+
+## #1703: what a shared case says about itself, or why that is refused. `made_with` names the people who took part (#1716).
+static func about_problem(about) -> String:
+	if not about is Dictionary or not only_keys(about,["setting","minutes","licence","maintainer","made_with","agreed"]) or not data_only(about): return "What the pack says about itself is damaged or holds a web address."
+	if not valid_text(about.get("setting")): return "Say in one or two sentences where the case happens and what it is about."
+	if not Units.whole(about.get("minutes"),5,1200): return "Say how many minutes it takes, from 5 to 1200."
+	if not valid_name(about.get("maintainer")): return "Name who looks after the case, in up to 80 characters."
+	if not about.get("licence") is String or not load("res://game/sim/case_library.gd").LICENCES.has(about.licence): return "Choose one of the licences of the shared library."
+	var people=about.get("made_with",[])
+	if not people is Array or people.size()>12 or not people.all(func(line): return line is String and not line.strip_edges().is_empty() and line.length()<=120): return "The people who took part are up to 12 lines of up to 120 characters."
+	if about.has("agreed") and not about.agreed is bool or not people.is_empty() and not about.get("agreed",false): return "Name people only when each of them has agreed to the words."
+	return ""
 
 static func load_installed() -> Dictionary:
 	if not FileAccess.file_exists(STORAGE_PATH): return {"packs":[],"errors":[]}

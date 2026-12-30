@@ -15,14 +15,15 @@ From the project folder, in PowerShell:
 ```powershell
 New-Item -ItemType Directory -Force ../unm-web-preview/under-new-management | Out-Null
 godot --headless --path . --export-release Web ../unm-web-preview/under-new-management/index.html
+python -m harness.real_pack ../unm-web-preview/under-new-management
 python -m http.server 8000 --bind 127.0.0.1 --directory ../unm-web-preview
 ```
 
 Then open `http://localhost:8000/under-new-management/`. The subfolder matches the address GitHub Pages would use.
 
-- Keep all the generated files together.
+- Keep all the generated files together. `harness.real_pack` adds the realistic pictures, the phone lesson (`lesson.html`) and the script that opens both the lesson and the game without a connection (`offline.js`).
 - The browser needs WebAssembly and WebGL 2. The build uses a single thread, so the server needs no special headers.
-- The page around the game is [`game/web/page.html`](../game/web/page.html). It shows the download progress, says why the game cannot run, and asks phone and tablet users before it downloads anything. It loads nothing from other sites.
+- The page around the game is [`game/web/page.html`](../game/web/page.html). It shows the download progress, says why the game cannot run, and tells the size of the game before it downloads anything: on a first visit, after a change of the game's size, and always on a phone or tablet. The words come before the engine script, so they are there within a second or two on a slow line ([measured](PERFORMANCE.md#a-first-visit-on-a-slow-connection-2026-12-29)). It loads nothing from other sites.
 - A window wider than 16:10 is filled by the game. In a taller one the page colours the space above and below.
 - Browser saves are separate from Windows saves, and clearing site data deletes them.
 
@@ -32,7 +33,7 @@ To run the same browser test as CI, you need Chrome and `pip install playwright`
 python -m harness.web_smoke --web ../unm-web-preview/under-new-management --evidence harness/runtime/web-smoke/evidence
 ```
 
-It checks boot, save, reload, import, export, the progress bar, the failure messages, the phone message, the preview mark and that common window shapes have no black bars. It leaves pictures of those windows in the evidence folder. By hand, also try a campaign, a workshop import, the downloads, pause, full screen and a long Ghost comparison in Chrome and Edge.
+It checks boot, save, reload, import, export, the progress bar, the failure messages, the phone message, a first visit on a slow line, the phone lesson by simulated touch, opening both without a connection, the preview mark and that common window shapes have no black bars. It leaves pictures of those windows in the evidence folder. By hand, also try a campaign, a workshop import, the downloads, pause, full screen and a long Ghost comparison in Chrome and Edge.
 
 ## Windows build
 

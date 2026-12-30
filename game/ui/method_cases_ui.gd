@@ -12,6 +12,7 @@ const Text=preload("res://game/sim/module_text.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const Lessons=preload("res://game/ui/lesson_list.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
+const Place=preload("res://game/sim/lesson_place.gd")
 
 static func status(model, id: String) -> String:
 	if Cases.passed(model,id): return L.t("passed")
@@ -37,7 +38,7 @@ static func show_list(game) -> void:
 	game.report_link(L.t("Dilemmas"),func(): show_dilemmas(game))
 	game.report_link(L.t("Method modules"),func(): ModulePlayer.show_list(game))
 	var hazards=preload("res://game/ui/plant_hazard_ui.gd")
-	if not hazards.player_cases().is_empty(): game.report_link(L.t("Plant hazard lessons"),func(): hazards.show_list(game))
+	if hazards.cases().any(hazards.sourced): game.report_link(L.t("Plant hazard lessons"),func(): hazards.show_list(game))
 	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
 	game.report_text.text="\n\n".join([passed_line(game.model),L.t("Case files: a problem from the floor, four decisions, then the method behind them. Pass with every answer at least partly right and 6 of 8 points; the method is named only after that."),Lessons.badge()])
 	game.open_detail_report()
@@ -48,10 +49,33 @@ static func show_dilemmas(game) -> void:
 	game.session_panels.set_report_style("CASE FILES")
 	game.session_panels.report_header.text=L.t("Dilemmas").to_upper()
 	var all: Dictionary=RoleDay.dilemmas()
-	for id in all: game.report_link(RoleDay.text(all[id].title,L.spanish()),func(): game.inspector_history.step(game,"DILEMMAS",func(): show_dilemmas(game),func(): RoleDayUi.show_day(game,id,[],func(): game.inspector_history.up(game,"DILEMMAS",func(): show_dilemmas(game)))))
+	for id in all: game.report_link(RoleDay.text(all[id].title,L.spanish()),func(): game.inspector_history.step(game,"DILEMMAS",func(): show_dilemmas(game),func(): open_dilemma(game,id)))
 	game.report_link(L.t("All case files"),func(): show_list(game))
 	game.report_text.text="\n\n".join([L.t("People want something from you that you should perhaps not give. There is no score."),Lessons.badge()])
 	game.open_detail_report()
+
+static func open_dilemma(game, id: String) -> void:
+	RoleDayUi.show_day(game,id,RoleDayUi.place("dilemma/"+id,id).get("picks",[]),func(): game.inspector_history.up(game,"DILEMMAS",func(): show_dilemmas(game)))
+
+## #1689: the lesson the learner stopped in last, whatever its kind: {"title", "open"}, {} when there is none.
+static func stopped(game) -> Dictionary:
+	var keys: Array=Place.read().keys()
+	keys.reverse()
+	for key in keys:
+		var id: String=key.substr(key.find("/")+1)
+		match key.get_slice("/",0):
+			"case": if Cases.cases().has(id) and not Place.at(key,Cases.cases()[id]).is_empty(): return {"title":L.dynamic(Cases.cases()[id].title),"open":func(_game): game.inspector_history.step(game,"CASE FILES",func(): show_list(game),func(): show_case(game,id))}
+			"module":
+				var loaded: Dictionary=ModulePlayer.Module.load_file(ModulePlayer.Module.DIR+id+".json") if ModulePlayer.Module.list().has(id) else {"error":""}
+				if not loaded.has("error") and not Place.at(key,loaded.module).is_empty(): return {"title":ModulePlayer.Module.plain_title(loaded.module,ModulePlayer.lang()),"open":func(_game): Lessons.show(game,id)}
+			"dilemma": if not RoleDayUi.place(key,id).is_empty(): return {"title":RoleDay.text(RoleDay.entry_for(id).title,L.spanish()),"open":func(_game): game.inspector_history.step(game,"DILEMMAS",func(): show_dilemmas(game),func(): open_dilemma(game,id))}
+			"role_day":
+				var kept: Dictionary=RoleDayUi.place(key,id)
+				if not kept.is_empty(): return {"title":RoleDay.text(RoleDay.entry_for(id).title,L.spanish()),"open":func(_game): RoleDayUi.show_day(game,id,kept.picks,Callable(),"",{},int(kept.version))}
+			"career":
+				var career=load("res://game/ui/career_ui.gd")
+				if not career.place(game,id).is_empty(): return {"title":L.t("Your career")+": "+career.title(id),"open":func(_game): career.open_job(game)}
+	return {}
 
 ## The figures of the situation as bars, so that they are seen beside each other (T-031).
 static func picture(chart: Dictionary):
@@ -68,6 +92,7 @@ static func answer_text(data: Dictionary, given: Array, index: int) -> String:
 static func show_case(game, id: String, told: bool=false) -> void:
 	var model=game.model
 	var data: Dictionary=Cases.cases()[id]
+	if Cases.answers(model,id).is_empty(): Cases.resume(model,id,Place.at("case/"+id,data))
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILE")
 	game.report_text.set_meta("story",true) # read before choosing, so a small window never folds it away
@@ -88,6 +113,8 @@ static func show_case(game, id: String, told: bool=false) -> void:
 			game.report_link(L.dynamic(next.options[index].text),func():
 				var said: String=Cases.answer(game.model,id,choice)
 				if said.is_empty() and Cases.finished(game.model,id): said=LearnerRecord.keep_lesson("case",id,str(data.title),"%s, %d of 8" % ["passed" if Cases.passed(game.model,id) else "not passed yet",Cases.total(game.model,id)])
+				if Cases.finished(game.model,id): Place.drop("case/"+id)
+				elif said.is_empty(): said=Place.keep("case/"+id,data,{"book":game.model.s[Cases.KEY][id]})
 				game.set_status(L.t(said))
 				show_case(game,id,true))
 	else:

@@ -156,7 +156,7 @@ static func add_report_link(game) -> void:
 	link.set_meta("navigates",true)
 	game.report_links.move_child(link,0)
 
-static func show(game) -> void:
+static func show(game, opening: String="") -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("METHOD MODULES")
 	game.report_text.text=L.f("%s. This holds for every lesson here, unless its row says otherwise.",[Text.pick(Module.DRAFT_LABEL,Player.lang())])
@@ -193,6 +193,7 @@ static func show(game) -> void:
 	fill(ctx)
 	game.open_detail_report()
 	if game.session_panels.primary_action.visible: game.session_panels.primary_action.grab_focus()
+	if opening!="": open(ctx,opening)
 
 ## The words, marks and folds of every row, from what the player has done now.
 static func fill(ctx: Dictionary) -> void:

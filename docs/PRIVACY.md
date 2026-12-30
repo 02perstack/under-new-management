@@ -12,7 +12,7 @@ This page describes what the code on `main` does. It is not legal advice, and no
 
 ## What the game stores locally
 
-On Windows these live in Godot's user data folder (`user://`). In the browser they live in that web address's browser storage.
+On Windows these live in Godot's user data folder (`user://`). In the browser they live in that web address's browser storage. The page around the game also keeps there the download size you agreed to, a copy of the game files so that the game opens without a connection, and for the phone lesson your page, your answers and the language. Nothing of this is sent anywhere, and clearing the site's data removes it.
 
 | What | File or place |
 |---|---|
@@ -20,10 +20,12 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Settings (language, text size, floor text, reduced motion, key bindings), your best result in each role day, and the choices and date of your last try of a day whose result arrives later | `user://shell_settings.cfg`, `user://view_settings.cfg` |
 | Progress, stars, challenge rankings | `user://campaign_progress.cfg`, `casual_progress.cfg`, `scenario_stars.cfg`, `seeded-challenge-rankings-v1.json` |
 | Learner record: a random id, the display name you type, your answers about your first language and your years in the job if you choose to give them, attempts, scores and reflections, each lesson you finish with its date and result (a role day also says whether it was practice or assessed), and each answer you give in a hazard lesson | `user://learner_record.json` |
-| Practice journal: the notes you write beside a lesson or case, your own explanation, how sure you were and what you expected after a role day or dilemma, the day you last practised each lesson scenario, and which parts your first try was right on that day and the practice day before it. No save, report, export, problem report or learning platform result contains it | `user://practice_journal.json` |
+| Practice journal: the notes you write beside a lesson or case, your own explanation, your own answer at a decision of a role day, how sure you were and what you expected after a role day or dilemma, the day you last practised each lesson scenario, and which parts your first try was right on that day and the practice day before it. No save, report, export, problem report or learning platform result contains it | `user://practice_journal.json` |
+| Where you stopped in your last eight unfinished lessons, cases, role days and dilemmas, with the answers you gave in them. Finishing one removes it | `user://lesson_place.save` and its backup |
 | Instructor cohort: learner records you drop in | `user://cohort/` |
 | Team results you import to compare a class | `user://class_results` |
 | Results of timed workshops | `user://workshop-result-*` |
+| The lines people write on the debrief board ("One line from everybody") | Not stored. They stay in memory until you delete them, start another workshop or close the game |
 | Photos you take in the game, and plan pictures you place under a floor | `user://photos`, `user://underlays` |
 | Your own plans, blueprints, Ghost experiments, trial setups and variants, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `ghost_trial_setups.cfg`, `ghost_variants`, `brand.json`, `translations`, `content-packs.json` |
 | The moment you mark under "Try a different decision", with what you wrote there, and observations you enter for the calibration report | `user://decision_moment.json`, `user://calibration.json` |
@@ -39,10 +41,11 @@ The learner record is a private local file. It keeps a random id and the name yo
 ## What leaves your computer, and only when you choose
 
 - **Exports and downloads:** reports, CSV, HTML, portable saves and learner records are written to files you choose. A portable save holds the factory, orders, money, crew and any names you typed. Share them with care.
+- **Something stops me from playing (Settings):** a text that you fill in and copy yourself, never sent. The game adds its version, the kind of system, the window size, the language, the text sizes, the motion and the grid contrast, and nothing of the save.
 - **Problem report:** saved to a file and never sent (the game says "Nothing was sent"). It holds the build version, whether the save loads, the full save and the last 200 log lines with your home folder name removed. Read it before you send it to anyone.
 - **SCORM package:** when a case runs inside a learning platform, the page sends the platform the score and whether the case was completed (`cmi.core.score.*`, `cmi.core.lesson_status`; `harness/scorm_bridge.js`). It sends pass or fail only if whoever built the package asked for that. The platform decides what else it records about the learner. The game sends no name.
 - **Study file:** only when you press **Take part in a study (optional)** on your learner record, and only after you have read everything in it. You choose where the file goes, and nothing is sent. [What it holds](#the-study-file) is listed below. You can use the whole game without it.
-- **Class market:** only if an instructor starts the host. Students open a page in a browser on the instructor's network. Team decisions go to the host over plain HTTP, so anyone on that network could read the join codes. No student names are collected or stored. The session folder holds the join codes, so treat it like a password list. See [CLASSROOM.md](CLASSROOM.md).
+- **Class market:** only if an instructor starts the host. Students open a page in a browser on the instructor's network. Team decisions go to the host over plain HTTP, so anyone on that network could read them and the join codes. No student names are asked for. What teams type (aims, guesses) is kept in the session folder and shown to the class. That folder also holds the join codes, so treat it like a password list. See [CLASSROOM.md](CLASSROOM.md).
 - **Playing together:** only after you press Start on its page. The other players open a page in a browser on your network and see the factory, the names of its made-up crew and which player did what, by number. No names of players are asked for or stored. Plain HTTP, so anyone on that network could read the codes. See [PLAY_TOGETHER.md](PLAY_TOGETHER.md).
 - **Class save host:** only if a training provider starts it. A learner uploads a portable save with a learner code; it is kept in the host's folder until the provider deletes it. Codes only, no names. Plain HTTP unless the provider puts HTTPS in front. See [SELF_HOSTING.md](SELF_HOSTING.md).
 

@@ -6,6 +6,13 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- The workshop scenario library shows shared cases with their setting, length, licence and maintainer, and says when nobody has checked them. **Share a case** checks a case of your own and saves it to a file. The rules are a draft, so the library takes no cases from outside yet.
+- For contributors: one short page takes you through a first change, and the longer rules have a page of their own. A red check says what to do, and one command runs one test suite.
+- **Create, Change one rule:** change one number of a small factory, such as the minutes to assemble an order, and see the same shift before and after. You can look inside a machine and play the changed factory. A result under a changed rule always says so and is not kept in the learner record.
+- A calendar on the finance desk shows money in and out for six weeks and names the first bad day. See what happens if one payment comes later, and switch on a wage tax if you want one (its rate is invented).
+- The finance desk sets the true cost of every offer beside its price. Now and then a store wants a very large order at a price below that cost: take it, or refuse it and follow the rival who took it.
+- Insurance: choose which rare losses to cover, see which one would end the firm, and compare ten years with and without cover. Nothing happens before your first decision. The figures are invented.
+- Some customers in a campaign now pay late: one forgot, one has no money, one is testing you. On the finance desk you choose a reminder, a visit, instalments or a stop, and see what it does to your cash and to the customer's next price.
 - An administrator can switch off shared play and web links for every user of a computer with one file beside the game. The game says so and still offers everything for one player.
 - Before a class market, a shared factory or a class save host opens, the game explains what others on the network can read. Join codes no longer appear in the log.
 - Every package holds a list of its parts, checksums and a script that finds changed, missing or added files without the internet.
@@ -15,6 +22,9 @@ What will be in the next version. From here on, entries are grouped by version; 
 - A trainer can mark a run as a follow-up some weeks later and see who came back and who did not. Learners can answer two optional questions about themselves, and the trainer sees results by group, never for a group of fewer than 10 people.
 - Volunteers in a study can save a small file of counts from their learner record. The game shows everything in it first and sends nothing.
 - A trial kit with a plan, a practical test and a report form, and a page that sets the game beside a course, a book and a good supervisor. No trial has been run yet.
+- An energy walk on the floor: when no machine works you can find the ones that were left on, leaking air and lost heat, each with its price for a year. The environment page shows the energy of every machine. Watts and hours are example values (draft).
+- A page that follows scrap back to its cause and works out what else could be done with offcuts, used packaging and returned products. It shows the ideas that lose money as plainly as the others. Prices and minutes are example values (draft).
+- A lesson on winning support for a cleaner method, not reviewed: you choose whom to ask first, find out what each person worries about, and see what a small trial changes.
 - In the window that saves a problem report, the Tab key no longer gets stuck in the preview.
 - After a role day or a dilemma, the game first shows what happened and asks what you think made the difference. Its own explanation comes next, beside yours. You can skip the question.
 - Two role days, the maintenance manager and the quality manager, can be played in 12 numbered versions in which some facts are different. The game asks how sure you are, and can then play your choices on all 12 to show how often they reach each goal (draft).
@@ -65,6 +75,10 @@ What will be in the next version. From here on, entries are grouped by version; 
 - An order that will be late can be given a later date for 8% less: once, before its date, and never the chapter's own orders.
 - When every order has shipped you can run through to the end of the shift. A machine that leaves too little cash for the rest of your line is asked about first.
 - What you delegate at the daily meeting is now done: the owners order parts and material, repair and service on their own, up to your limit, and the evening report says what they did.
+- Before a shift starts you can ask the crew to imagine that it has failed. Each person names a reason, you take one precaution, and the evening shows which reason came true.
+- You can agree a signal to stop before the shift gets difficult: a number or an event, held by a colleague. The clock stops when it comes, and the game shows whether you kept your word.
+- Two people can say your plan back in their own words: you see what each understood differently and what the plan leaves open, and you put one point right.
+- You can prepare a second plan for the weakest point of a shift: the page finds it, names the price, and later shows the shifts in which it was not needed.
 - The programme path counts leading a team and following up only when the work was really done, not when a button was pressed.
 - Hiring starts with a plain "I need Assembly" button. Every candidate says something about their work, and you meet the person by name and face after the hire.
 - Every fifth shift in a row the evening says that real crews need days off, and where to plan rest.

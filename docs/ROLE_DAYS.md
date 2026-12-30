@@ -15,7 +15,8 @@ As of 20 December 2026, the production-operator day has interactive moments and 
 ## Not claimed
 
 * **No one who does the job has checked any role.** `review.status` is `not checked by a person who does the job`; the test
-  rejects any other value, and code never changes it. Issue criterion 5 of each role stays open.
+  rejects any other value, and code never changes it. Issue criterion 5 of each role stays open. A review is recorded in
+  `game/data/reviews.json` alone ([how](REVIEW_POLICY.md#how-a-review-is-done-and-recorded)); the day then names the reviewer.
 * Six of the original ten roles (production operator, team leader, plant manager, maintenance manager, quality manager and
   finance controller) had their sources read on 23 December 2026. ISO standards that could not be opened were replaced by
   public pages, and wording the sources did not support was corrected. The other four followed; no role
@@ -28,6 +29,8 @@ As of 20 December 2026, the production-operator day has interactive moments and 
 ## Safety adviser and safety consultant (#442)
 
 Two days added on 25 December 2026. The adviser commands nobody: follow a signature to the machine, say no more than a measurement shows, have the one critical switch tried, win Mara's support for a control that costs money, and keep an awkward finding in the report. The consultant comes from outside for one day: ask what a number without accidents leaves out, let the crew choose who speaks for it, teach at the machine, send a medical question to a doctor, and write what the client does not want to read. Sources are public OSHA and HSE pages, read on 25 December 2026 and paraphrased. The measured dust and the bonus are made up. No safety professional has checked either day.
+
+**A day that is cut off (#1689).** The choices of a day are kept after every decision, so a power cut costs one at most. **Learn → Go on where you stopped**, or the first page of the day, goes on with the next decision. A day whose text has changed since begins again.
 
 ## A career (#540)
 
@@ -47,13 +50,46 @@ Copy a pilot entry. Fill `research` (every claim names a listed source), `sees` 
 
 **When another option wins as often as the best one.** Decide which of three cases it is. The option is worse by the day's own text or by good practice: then the day teaches something wrong, so give the option a consequence on the floor, or add a goal that sees what it costs. It is really the better one: change `play_best`, and the debrief if it says otherwise. Both are sound for a professional: say why in one English sentence in `play_equal`, for example `"play_equal": {"3.0": "..."}` for moment 3, option 0. Players do not see that sentence. A reason that is no longer needed is a FAULT too. Never change a number only to make the FAULT go away.
 
+**What asking costs (#1595).** An option that asks somebody above carries `asks`: `own` says whether the answer was the player's own to give, `minutes` is the length of the talk. The page after the day shows the minutes the work waited, or those of the talk. An option that reports or repairs a danger may not carry it; `problems()` refuses that.
+
+**Steps that add nothing (#1585).** Two places hold one that the player can remove. In the systems manager's day the paper cards are filled in beside the new screens, two minutes a batch. In the dilemma "A step nobody can explain" the copied book and the unread signature can go and nothing comes back; the third step, measuring the metal, looks the same and had a purpose. Other days have slow steps, but each of them does something, so no option was added there.
+
+**Cases without a score (epic #1496).** "A hospital under water" rewards paying for speed and shows the price of each saved hour beside the same spending on an ordinary day. In "Past the limit" the written limit does not fit the danger: `Delegation.act` takes a reason (`beyond`), and `Delegation.tell` records who heard of it and when. All three are drafts that nobody has reviewed. `play.compare` names the measure, the picks to compare with and, where there is one, the ordinary day.
+
+**Does boldness pay? (#1827)** `harness/option-kinds.json` marks every option of every day: **bold** commits money, a promise or an action before the result is certain; **cautious** waits, checks, asks first or keeps something back; **ordinary** is neither; a **shortcut** cuts a corner on safety, the truth or somebody's rights and never counts as bold. `python -m harness role-day --kinds` compares the marks with the winning sets on record. 1.0 is what an even choice would give.
+
+| Kind, 28 December 2026 | Options | In the best course | In winning sets, against chance | The same before #1830 |
+|---|---|---|---|---|
+| Bold | 139 | 35 | 0.79 | 0.78 |
+| Cautious | 167 | 69 | 1.16 | 1.16 |
+| Ordinary | 235 | 101 | 1.32 | 1.33 |
+| Shortcut | 75 | 0 | 0.04 | 0.04 |
+
+So bold options win less often than chance, and the best course of 18 of the 42 days holds nothing bold. Three new routes in 42 days hardly move that figure. The marks are the judgement of an AI tool, made before it looked at the results; only the option added for #1830 was marked afterwards. Somebody else would mark some options differently, so read the table as a direction, not as a measurement to two decimals. A new or changed day needs its marks in that file.
+
+**A bold plan that was prepared (#1830).** Three days hold a daring route that wins after the right check and fails without it. Nobody is put in danger on any of them, and the explanation names the check.
+
+| Day | The daring route | The check | Without it |
+|---|---|---|---|
+| Estimator | Promise the batch for minute 92 and ask $1,628 | Jules tries the lid the day before | The batch is late, also when the lid is tried on the day itself |
+| Project manager | Fit the new machine the same morning | Ten minutes on the floor with Mara, who names the minute | The first day's orders are late |
+| Chief financial officer | Buy the bench at once and promise all eight orders | More upkeep before a machine fails, and the lender's yes | A machine breaks down and six orders leave on time, or the account falls below the reserve |
+
 **Versions of a day (#1547).** `play.vary` lists the facts of a day that may change: `{"id": "wear_assembly", "at": ["setup", "wear", "1"], "from": 105, "to": 150, "step": 5}`. `at` is a place under `setup` or an event of `play`; at a list of numbers, such as `dues`, all of them move together and the written value is 0. `RoleDay.play(id, picks, spanish, carried, version)` draws the values from the version number alone, never from the clock, so the same number is always the same day; 0 is the day as written, and a day without the block has no versions. Texts show a fact as `{wear_assembly}`. `problems()` refuses limits that would make the story false: the written value must be possible, no text may name its number, an event stays between the same two decisions, and a machine whose service is due stays so. The run above also plays every set on each of the 12 versions, and a version that nobody can win, or that more than 25% of the sets win, is a FAULT.
 
 **Reasoning apart from luck (#1566).** `play_reasons` lists checks of sound reasoning, each a `moment` and the `options` that show it. A check sees the choices alone and never what came of them, and it may ask only for what the player could know at that decision. The result page shows reasoning and result as two lines that are never added up, and the learner record keeps both. `play_examples` holds finished days to read, such as a lucky win and its opposite; `tests/role_day_versions_tests.gd` fails when one no longer ends as its text says.
 
+**A report that fails (#1593).** On a day whose page shows a figure from `Training/roles/report-sources.json`, one of those figures is late, empty or wrong from some decision on, never from the first. The page does not say so. Which one, how and from when is drawn from the day and its version alone, so the same day fails the same way for everybody. The file lists the figures that may fail and the second source of each. A figure about danger, people or permissions must never be added there. At each decision the player may check one figure at its source; every figure that could fail has the button. The explanation lists each decision at which the page and the truth differed. The figures on the page change no rule of the day, so this needs no new measurement. Days that show none of these figures, dilemmas and assessed days have no failing report.
+
+**A loop in the review (#1612).** A dilemma may list `play.loops`: a `title`, four `steps`, an `if` with facts as elsewhere, and `cut`, the sentence that is shown when the loop did not close. The result page draws each closed loop as a ring of four boxes. The dilemmas *Two sound readings* (#1596), *The comfortable number* (#1608) and *The quick fix comes back* (#1612) are drafts that nobody has reviewed; the second needs an accountant or auditor.
+
 **Results that arrive later (#1558).** A goal with `later`, the reason in both languages, is not told at the end of the day: "Not known yet". The player may write what they expect. The result comes when the role days are opened on another day, once by itself and afterwards from the start page of the day. `problems()` refuses to withhold a danger, or a result that a decision of the same day depends on. In a career every result is told at once, because the next job needs it.
 
 **Assessed days (#1551).** The days in this repository are practice: anybody can read their answers. An assessed day is a JSON file that a trainer writes, keeps and gives out; it never belongs in this public repository, not in an issue or a pull request either. The owner decided this on 28 December 2026. A learner opens it with "Open an assessed day from a trainer's file…" on the page of any area. The file is `{"format": "under-new-management-role-day", "version": 1, "id": "my-day", "goals_shown": false, "day": {...}}`, where `day` has the shape of a day in `role-days.json`, without web addresses, `play.vary` and `play_examples`. `game/sim/role_day_pack.gd` accepts only decisions and setups with the values a built-in day already gives them, runs `problems()`, and plays `play_best` to its end in both languages. The game does not copy the file and forgets it when it closes. The start, the day, the result and the learner record say "assessed day" or "practice day". The file is not locked: a learner who has it can read it, so give it out when the assessment starts.
+
+**An answer in the learner's own words (#1549).** `play_own` lists decisions that open with an empty line in the place of the answers: `{"moment": 3, "ask": {...}, "answers": [{"who": {...}, "text": {...}}]}`. The learner writes, or goes on without writing; then three or more example answers stand beside the words, and the learner takes the option that comes closest, because the simulation needs a decision. Nobody marks the words. They go into the private practice journal and leave it only when the learner copies them. The supply chain manager has such a line on the morning after the flood. Its example answers were written by an AI tool and the page says so; real answers from people who do the job are still wanted. An assessed file cannot have one. It changes nothing that is measured.
+
+**Two answers joined into one (#1552).** In a decision that allows it, the learner can press "Join two of these answers…", choose two and see what both cost together, in money and in minutes, before doing both. Each plain option then has a `price` (`dollars`, `minutes`); a joined answer is one more option with `join: [first, second]` and a text and a `do` of its own, listed after the plain ones; a pair that cannot work stands in `apart` of the decision with its reason. The rules refuse a pair that is neither, an answer without a price, and a joined answer that leaves out a part of either. The page has an optional line for why the two belong together; it goes into the private journal. The first decision of the plant manager works like this. A joined answer is measured like any other option.
 
 **After the last choice.** The page first shows what happened, and asks what made the difference; the explanation follows, beside the player's own words. A day with versions also asks first how sure the player is, and can play the same choices on every version to show the range. Both questions can be skipped, and the answers stay in the private practice journal.
 

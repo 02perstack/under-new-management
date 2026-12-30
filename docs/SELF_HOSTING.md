@@ -28,6 +28,8 @@ godot --headless --path . --export-release Web ../unm-web/index.html
 python -m harness.real_pack ../unm-web
 ```
 
+The second command also adds a small lesson for phones, `lesson.html`. You can give learners its address directly.
+
 Copy the whole folder to your web server and keep the files together. Requirements:
 
 - Serve `.wasm` as `application/wasm`. The Web preset is single-threaded, so no cross-origin isolation headers are needed.

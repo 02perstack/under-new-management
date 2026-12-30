@@ -16,6 +16,7 @@
     {
       "id": "radiation-source-control",
       "issue": 528,
+      "place": "generic",
       "title": "A controlled source in an inspection tool",
       "station": 0,
       "sim_hazard": "Radiation",
@@ -197,6 +198,7 @@
     {
       "id": "young-worker-induction",
       "issue": 529,
+      "place": "generic",
       "title": "A keen starter who wants to help with everything",
       "station": 0,
       "sim_hazard": null,
@@ -381,6 +383,7 @@
     {
       "id": "lone-work-arrangement",
       "issue": 530,
+      "place": "generic",
       "title": "A late job with one person on site",
       "station": 0,
       "sim_hazard": null,
@@ -619,6 +622,7 @@
     {
       "id": "fitness-for-work-concern",
       "issue": 531,
+      "place": "generic",
       "title": "A colleague who seems unfit to drive",
       "station": 0,
       "sim_hazard": null,

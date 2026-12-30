@@ -62,6 +62,26 @@ func own_words(spanish: bool) -> void:
 		check(text().contains(RoleDay.text(example.text,spanish)) and text().contains(L.t("Your choices, and what followed")),"#1825: the example can be read")
 		press(L.t("Back to your own day"))
 
+## #1595: asking upwards is counted when the answer was the player's own, and a report of danger never is.
+func asking_upwards() -> void:
+	for case in [["shift_supervisor",0,2,true,15],["shift_supervisor",3,1,false,0]]:
+		var picks: Array=best(case[0])
+		picks[case[1]]=case[2]
+		var asked: Array=RoleDay.play(case[0],picks).asked
+		check(asked.any(func(row): return row.decision==case[1]+1 and row.own==case[3] and row.waited==case[4]),"%s, decision %d: %s" % [case[0],case[1]+1,asked])
+	var picks: Array=best("shift_supervisor")
+	picks[0]=2
+	play_to_the_end("shift_supervisor",picks)
+	while links().any(func(node): return node.text==L.t("Skip this question")): press(L.t("Skip this question"))
+	check(text().contains(L.t("Asking somebody above")) and text().contains(L.f("the work waited %d minutes",[15])) and text().contains(L.t("Reporting a danger is never counted here. Raise it at once, every time.")),"the page says what asking cost")
+	var danger: Array=RoleDay.roles().worker_safety_representative.play_best.map(func(pick): return int(pick))
+	for option in 3:
+		danger[1]=option
+		check(RoleDay.play("worker_safety_representative",danger).asked.is_empty(),"going to the general manager about a danger is not counted")
+	var role: Dictionary=RoleDay.roles().worker_safety_representative.duplicate(true)
+	role.moments[1].options[1].asks={"own":true,"minutes":5}
+	check(RoleDay.problems("worker_safety_representative",role).any(func(line): return line.contains("safety report")),"the check refuses a day that would count it")
+
 func skipped() -> void:
 	var notes: int=Journal.notes().size()
 	play_to_the_end(VARIED,best(VARIED))
@@ -184,6 +204,7 @@ func run() -> void:
 		game.shell.apply_settings()
 		own_words(locale=="es")
 		skipped()
+		asking_upwards()
 		by_number()
 		later()
 		await range_of_results()

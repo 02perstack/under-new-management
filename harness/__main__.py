@@ -1,8 +1,8 @@
 import argparse
 import json
 import sys
-from . import role_days
-from .core import ROOT, Ledger, doctor, trace_errors, verify, merge_evidence, record_seconds, validate_evidence, plan, run_task, recover, release_status
+from . import reviews, role_days
+from .core import ROOT, Ledger, doctor, trace_errors, verify, run_suites, merge_evidence, record_seconds, validate_evidence, plan, run_task, recover, release_status
 
 
 def main():
@@ -16,13 +16,21 @@ def main():
     v.add_argument('--jobs', type=int, default=None,
                    help='concurrent Godot suites (default: config "jobs" or min(6, cpu_count//2); 1 = serial)')
     v.add_argument('--shard', default=None, help='K/N: run only shard K of N; join the shards with merge-evidence')
+    q = sub.add_parser('suite', help='run one or more Godot test suites, such as change_rule, and say why one failed')
+    q.add_argument('name', nargs='+')
     m = sub.add_parser('merge-evidence', help='join shard reports into one verified run')
     m.add_argument('reports', nargs='+')
     s = sub.add_parser('record-seconds', help='rewrite suite-seconds.json, which balances the shards, from verify reports')
     s.add_argument('reports', nargs='+')
     d = sub.add_parser('role-day', help='play every set of choices of role days (all when none is named) and say how each can be won')
     d.add_argument('role', nargs='*'); d.add_argument('--jobs', type=int, default=3, help='Godot runs side by side')
+    d.add_argument('--kinds', action='store_true', help='play nothing: say how often bold and cautious options win, from the record')
     d.add_argument('--parts', type=int, default=0, help='runs that share one day (default: as many as make each take about a minute)')
+    e = sub.add_parser('review', help='pages for a qualified reviewer, what a returned page proposes, and which lessons carry a review')
+    e = e.add_subparsers(dest='action', required=True)
+    a = e.add_parser('page'); a.add_argument('subject', nargs='+'); a.add_argument('--out', default='harness/runtime/review')
+    a = e.add_parser('changes'); a.add_argument('file')
+    e.add_parser('status')
     p = sub.add_parser('plan')
     p.add_argument('task'); p.add_argument('requirements', nargs='+')
     p.add_argument('--max-attempts', type=int, default=2)
@@ -40,11 +48,13 @@ def main():
             path=verify(jobs=args.jobs, shard=shard); print(path)
             if shard: return int(not read_report(path)['passed'])
             validate_evidence(path); return 0
+        elif args.command == 'suite': return int(not run_suites(args.name))
         elif args.command == 'merge-evidence':
             path=merge_evidence(args.reports); print(path); validate_evidence(path); return 0
         elif args.command == 'record-seconds':
             print(record_seconds(args.reports)); return 0
-        elif args.command == 'role-day': return role_days.run(args.role, args.jobs, args.parts)
+        elif args.command == 'role-day': return role_days.print_kinds() if args.kinds else role_days.run(args.role, args.jobs, args.parts)
+        elif args.command == 'review': return reviews.run(args)
         elif args.command == 'release-check':
             result=release_status(release=args.release)
             print(json.dumps(result,indent=2)); return int(not result['release_verified'])

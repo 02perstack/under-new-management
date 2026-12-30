@@ -193,8 +193,8 @@ func find_dialog(parent: Node, title: String) -> ConfirmationDialog:
 	return null
 
 func find_button(parent: Node, label: String) -> Button:
-	for child in parent.get_children():
-		if child is Button and child.text==label: return child
+	for child in parent.find_children("*","Button",true,false):
+		if child.text==label: return child
 	return null
 
 func verify_prediction_integrity(game) -> void:

@@ -1,0 +1,132 @@
+{
+ "format": "work-in-motion-content-pack",
+ "version": 1,
+ "id": "reading-room-shelves",
+ "name": "Shelves for the reading room",
+ "about": {
+  "setting": {
+   "en": "An invented small workshop makes shelves for a town library. The order that the reading room opens with came in after two large ones, and its promise is the first to run out. The three machines stand far apart.",
+   "es": "Un taller pequeño e inventado hace estanterías para la biblioteca de un pueblo. El pedido con el que abre la sala de lectura entró después de dos grandes, y su promesa es la primera que vence. Las tres máquinas están lejos unas de otras."
+  },
+  "minutes": 25,
+  "licence": "MIT",
+  "maintainer": "The project, as an example"
+ },
+ "scenarios": [
+  {
+   "id": "shift",
+   "name": "Shelves for the reading room",
+   "scenario": {
+    "version": 1,
+    "name": "Shelves for the reading room",
+    "cash": 6000,
+    "wip_cap": 3,
+    "stock": [
+     14,
+     0,
+     0
+    ],
+    "site": {
+     "width": 12,
+     "height": 10,
+     "receiving": [
+      0,
+      5
+     ]
+    },
+    "process_minutes": [
+     8,
+     16,
+     6
+    ],
+    "input_sources": {
+     "process_minutes": "estimate",
+     "workers": "estimate",
+     "orders": "estimate"
+    },
+    "workers": [
+     {
+      "name": "Mara",
+      "skills": [
+       0
+      ],
+      "x": 1,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Jules",
+      "skills": [
+       0,
+       1
+      ],
+      "x": 2,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Ren",
+      "skills": [
+       1,
+       2
+      ],
+      "x": 3,
+      "y": 8,
+      "hourly_wage": 30
+     }
+    ],
+    "stations": [
+     {
+      "kind": 0,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "kind": 1,
+      "x": 10,
+      "y": 2
+     },
+     {
+      "kind": 2,
+      "x": 2,
+      "y": 7
+     }
+    ],
+    "orders": [
+     {
+      "name": "Panel batch",
+      "material": 0,
+      "units": 4,
+      "due": 200,
+      "price": 900,
+      "setup": 0
+     },
+     {
+      "name": "Guard panel batch",
+      "material": 0,
+      "units": 4,
+      "due": 210,
+      "price": 920,
+      "setup": 0
+     },
+     {
+      "name": "Mounting plate batch",
+      "material": 0,
+      "units": 2,
+      "due": 75,
+      "price": 1100,
+      "setup": 0
+     },
+     {
+      "name": "Precision enclosure",
+      "material": 0,
+      "units": 3,
+      "due": 150,
+      "price": 1080,
+      "setup": 2
+     }
+    ]
+   }
+  }
+ ]
+}

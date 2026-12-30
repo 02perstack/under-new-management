@@ -7,6 +7,8 @@ extends RefCounted
 ## Review label: a module is "draft, sources not yet recorded" (or, with its sources recorded, "research-based, not reviewed by a qualified person") until review.state is "reviewed" with a named reviewer and a date.
 const Text=preload("res://game/sim/module_text.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
+const Reviews=preload("res://game/sim/review_register.gd")
+const LegalBasis=preload("res://game/sim/safety_basis.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
@@ -56,9 +58,15 @@ static func register_spec(module: Dictionary, scenario_id: String) -> Dictionary
 	var task: Dictionary=scenario(module,scenario_id).get("task",{})
 	return module.get("registers",{}).get(str(task.get("register","")),{})
 
+## #1488: the approval in the review register, {} while there is none. A lesson on law is signed for a place.
+static func _signed(module: Dictionary) -> Dictionary:
+	var subject: String="module/"+str(module.get("id",""))
+	return Reviews.signed(subject,module,Reviews.place_for(subject,module) if module.has("place") else "")
+
 static func is_reviewed(module: Dictionary) -> bool:
 	var r: Dictionary=module.get("review",{})
-	return str(r.get("state",""))=="reviewed" and str(r.get("reviewer","")).strip_edges()!="" and str(r.get("date","")).strip_edges()!=""
+	if str(r.get("state",""))=="reviewed" and str(r.get("reviewer","")).strip_edges()!="" and str(r.get("date","")).strip_edges()!="": return true
+	return not _signed(module).is_empty()
 
 ## docs/REVIEW_POLICY.md tier 2, rule 1: three different sources from a university or professional institute, each with a
 ## link, a jurisdiction and the date it was checked. Law and regulator sources do not count, nor a source still to be confirmed.
@@ -96,7 +104,9 @@ static func plain_title(m: Dictionary, lang: String="en") -> String:
 	return RegEx.create_from_string(" \\(([A-Z]{2,3}\\d+)?\\)").sub(plain,"",true)
 
 static func review_label(module: Dictionary, lang: String="en") -> String:
-	if is_reviewed(module): return "%s: %s, %s" % [Text.pick({"en":"Reviewed by","es":"Revisado por"},lang),module.review.reviewer,module.review.date]
+	var record: Dictionary=_signed(module)
+	if record.is_empty(): record=module.get("review",{})
+	if is_reviewed(module): return "%s: %s, %s" % [Text.pick({"en":"Reviewed by","es":"Revisado por"},lang),record.reviewer,record.date]
 	return Text.pick(label_for(module),lang)
 
 # ---- checking a player's work --------------------------------------------------------------------------------------------
@@ -953,6 +963,8 @@ static func module_issue(m: Dictionary) -> String:
 	if kind=="method_module" and not str(m.get("method_id","")).is_valid_identifier(): return "%s: method_id (for example MA12) missing" % id
 	var review: Dictionary=m.get("review",{})
 	if not str(review.get("state","")) in ["draft","reviewed"]: return "%s: review.state must be draft or reviewed" % id
+	if m.has("place") and not LegalBasis.place_problem(m).is_empty(): return "%s: %s" % [id,LegalBasis.place_problem(m)]
+	if not m.has("place") and m.get("sources",[]) is Array and m.get("sources",[]).any(func(source): return source is Dictionary and str(source.get("type",""))=="law"): return "%s: a lesson that rests on law names its place, or generic" % id
 	if str(review.state)=="reviewed" and not is_reviewed(m): return "%s: a module is labelled reviewed only with a named reviewer and a date" % id
 	if str(review.state)=="draft" and (str(review.get("reviewer","")).strip_edges()!="" or str(review.get("date","")).strip_edges()!=""): return "%s: a draft names no reviewer or date" % id
 	if m.get("outcomes",[]).is_empty(): return "%s: needs learning outcomes" % id
@@ -1060,6 +1072,20 @@ static func spanish_gaps(node, path: String="") -> Array:
 		for i in node.size(): gaps.append_array(spanish_gaps(node[i],path+"/"+str(i)))
 	return gaps
 
+## #1686: the words of the lesson (`words`) that this case uses, each as [word, what it means]. A word of five letters or more is
+## found by its first five, so that "isolate" also stands for "isolated"; a shorter one only as itself or with an s.
+static func words(m: Dictionary, scenario_id: String, lang: String="en") -> Array:
+	var shown: String=" "+RegEx.create_from_string("[\\s.,:;()'\"/?!¿¡%-]+").sub(_all_text([scenario(m,scenario_id),register_spec(m,scenario_id)],lang)," ",true).to_lower()+" "
+	return m.get("words",[]).filter(func(w):
+		var word: String=Text.pick(w.word,lang).to_lower()
+		if word.contains(" "): return shown.contains(word)
+		return shown.contains(" "+word.left(5)) if word.length()>4 else shown.contains(" "+word+" ") or shown.contains(" "+word+"s ")
+	).map(func(w): return [Text.pick(w.word,lang),Text.pick(w.means,lang)])
+
+static func _all_text(node, lang: String) -> String:
+	if node is Dictionary: return Text.pick(node,lang) if node.has("en") else " ".join(node.values().map(func(v): return _all_text(v,lang)))
+	return " ".join(node.map(func(v): return _all_text(v,lang))) if node is Array else ""
+
 ## The scenarios that would show their data as bare names and numbers, with no units: they hold `data` but no `sheet` or `tables`.
 static func without_sheet(m: Dictionary) -> Array:
 	return (m.scenarios+[m.follow_up_case]).filter(func(s): return not s.get("data",{}).is_empty() and s.get("sheet",s.get("tables",[])).is_empty()).map(func(s): return str(s.id))
@@ -1108,6 +1134,8 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 	out.append("\n## %s" % t.call({"en":"Scope","es":"Alcance"}))
 	for key in ["covers","not_covered","simplifications"]:
 		for line in m.scope.get(key,[]): out.append("- %s: %s" % [key.replace("_"," "),t.call(line)])
+	if m.has("words"): out.append("\n## %s" % t.call({"en":"Words","es":"Palabras"}))
+	for w in m.get("words",[]): out.append("- %s: %s" % [t.call(w.word),t.call(w.means)])
 	var inst: Dictionary=m.instructor
 	out.append("\n## %s (%d min)" % [t.call({"en":"Session plan","es":"Plan de sesión"}),int(inst.session_minutes)])
 	for step in inst.plan: out.append("- %d min: %s" % [int(step.minutes),t.call(step.activity)])

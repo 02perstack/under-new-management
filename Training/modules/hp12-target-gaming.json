@@ -14,40 +14,40 @@
 		"date": ""
 	},
 	"prior_knowledge": {
-		"en": "Percentages and simple ratios. What a KPI, a target and a denominator are. Why a count can look better when fewer people are able to report.",
-		"es": "Porcentajes y razones simples. Qué son un KPI, una meta y un denominador. Por qué un recuento puede mejorar cuando menos personas pueden informar."
+		"en": "Percentages and simple ratios. What a KPI and a target are. Why a count can look better when fewer people are able to report.",
+		"es": "Porcentajes y proporciones simples. Qué es un KPI y qué es una meta. Por qué un recuento puede parecer mejor cuando menos personas pueden informar."
 	},
 	"outcomes": [
 		{
 			"id": "calc",
 			"bloom": "apply",
 			"text": {
-				"en": "Work out a target's reported result from raw counts, and show which base (original promises, delivered only, or revised promises) gives which figure.",
-				"es": "Calcular el resultado informado de una meta a partir de recuentos brutos, y mostrar qué base (promesas originales, solo entregadas o promesas revisadas) da cada cifra."
+				"en": "Work out the result of a target from plain counts. Show which figure comes from which base: the first promises, the delivered orders only, or the changed promises.",
+				"es": "Calcular el resultado de una meta con recuentos simples. Mostrar qué cifra sale de cada base: las primeras promesas, solo los pedidos entregados o las promesas cambiadas."
 			}
 		},
 		{
 			"id": "judge",
 			"bloom": "analyse",
 			"text": {
-				"en": "Explain how a target can improve on paper while the underlying condition does not, and say which figure answers the real question.",
-				"es": "Explicar cómo una meta puede mejorar sobre el papel mientras la situación de fondo no mejora, y decir qué cifra responde la pregunta real."
+				"en": "Explain how a target can look better on paper while nothing really gets better. Say which figure answers the real question.",
+				"es": "Explicar cómo una meta puede verse mejor sobre el papel sin que nada mejore de verdad. Decir qué cifra responde la pregunta real."
 			}
 		},
 		{
 			"id": "evidence",
 			"bloom": "evaluate",
 			"text": {
-				"en": "Decide which evidence is a warning sign of gaming and which has an innocent explanation.",
-				"es": "Decidir qué evidencia avisa de manipulación y cuál tiene una explicación inocente."
+				"en": "Decide which findings are a warning sign of gaming and which have a harmless reason.",
+				"es": "Decidir qué hallazgos son señal de manipulación y cuáles tienen un motivo inofensivo."
 			}
 		},
 		{
 			"id": "redesign",
 			"bloom": "create",
 			"text": {
-				"en": "Redesign a measure so it reports the real result, checks that controls work and watches for unintended consequences.",
-				"es": "Rediseñar una medida para que informe el resultado real, compruebe que los controles funcionan y vigile las consecuencias no previstas."
+				"en": "Change a measure so that it shows the real result. It also checks that controls work, and watches for harm that nobody meant.",
+				"es": "Cambiar una medida para que muestre el resultado real. También comprueba que los controles funcionan y vigila daños que nadie quería."
 			}
 		}
 	],
@@ -88,28 +88,28 @@
 	"scope": {
 		"covers": [
 			{
-				"en": "Reading a target's reported result against its true result; the effect of changing the base or the population counted; choosing and redesigning a measure that resists gaming.",
-				"es": "Leer el resultado informado de una meta frente a su resultado real; el efecto de cambiar la base o la población contada; elegir y rediseñar una medida que resista la manipulación."
+				"en": "Comparing the reported result of a target with the true one. What happens when the base changes, or the group that is counted. Choosing a measure that is hard to game.",
+				"es": "Comparar el resultado informado de una meta con el real. Qué pasa cuando cambia la base o el grupo que se cuenta. Elegir una medida difícil de manipular."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Statistical tests of whether a change is real; pay and bonus design (see #822); building a KPI engine; any judgement that a named person acted in bad faith.",
-				"es": "Pruebas estadísticas de si un cambio es real; diseño de pagos y bonos (ver #822); construir un motor de KPI; cualquier juicio de que una persona concreta actuó de mala fe."
+				"en": "Tests with statistics that show whether a change is real. How to pay or reward people (see #822). How to build a KPI system. Whether a named person meant to cheat.",
+				"es": "Pruebas estadísticas de si un cambio es real. Cómo pagar o premiar a las personas (ver #822). Cómo construir un sistema de KPI. Si una persona concreta quiso hacer trampa."
 			},
 			{
-				"en": "The published ambulance figures show how to read a target, not what gaming rate to expect elsewhere. A sign of gaming is a reason to check, not proof.",
-				"es": "Las cifras publicadas de ambulancias enseñan a leer una meta, no qué tasa de manipulación esperar en otro sitio. Una señal de manipulación es un motivo para comprobar, no una prueba."
+				"en": "The published ambulance figures show how to read a target. They do not tell you how much gaming to expect elsewhere. A sign of gaming is a reason to check. It is not proof.",
+				"es": "Las cifras publicadas de las ambulancias muestran cómo leer una meta. No dicen cuánta manipulación esperar en otros sitios. Una señal es un motivo para comprobar. No es una prueba."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "Each case uses a few fixed numbers and one revised commitment. Real targets rarely have one clean cause, and the game does not model how people change their behaviour over several quarters.",
-				"es": "Cada caso usa pocas cifras fijas y un compromiso revisado. Las metas reales rara vez tienen una sola causa clara, y el juego no modela cómo cambia la conducta de las personas a lo largo de varios trimestres."
+				"en": "Each case uses a few fixed numbers and one changed promise. Real targets rarely have one clean cause. The game does not show how people change what they do over several quarters.",
+				"es": "Cada caso usa pocas cifras fijas y una promesa cambiada. Las metas reales rara vez tienen una sola causa clara. El juego no muestra cómo cambia lo que hace la gente a lo largo de varios trimestres."
 			},
 			{
-				"en": "Only the ambulance figures come from a published table. The fall in near misses and the three on-time shares are plain percentages on invented figures, not checked against a published example.",
-				"es": "Solo las cifras de las ambulancias vienen de una tabla publicada. La caída de los casi accidentes y los tres porcentajes de puntualidad son cálculos simples con cifras inventadas, sin comprobar con un ejemplo publicado."
+				"en": "Only the ambulance figures come from a published table. The other figures are made up: the fall in near misses and the three on-time shares. No published example checks them.",
+				"es": "Solo las cifras de las ambulancias vienen de una tabla publicada. Las demás son inventadas: la caída de los casi accidentes y los tres porcentajes de puntualidad. Ningún ejemplo publicado las comprueba."
 			}
 		]
 	},
@@ -134,8 +134,8 @@
 			],
 			"data": {},
 			"imperfect": {
-				"en": "The same paper reports that some recorded times were corrected by hand, and that services classed calls as most urgent at very different rates.",
-				"es": "El mismo artículo informa de que algunos tiempos se corrigieron a mano y de que los servicios clasificaban como más urgentes proporciones muy distintas de llamadas."
+				"en": "The same paper says that some recorded times were corrected by hand. It also says that services put very different shares of their calls in the most urgent class.",
+				"es": "El mismo artículo dice que algunos tiempos se corrigieron a mano. También dice que los servicios ponían partes muy distintas de sus llamadas en la clase más urgente."
 			},
 			"task": {
 				"type": "calculation",
@@ -221,13 +221,13 @@
 					"es": "Este trimestre: 2 casi accidentes informados"
 				},
 				{
-					"en": "Reporting access was restricted to two supervisors from week 4",
-					"es": "El acceso a informar se restringió a dos supervisores desde la semana 4"
+					"en": "From week 4, only two supervisors were able to report",
+					"es": "Desde la semana 4, solo dos supervisores podían informar"
 				}
 			],
 			"imperfect": {
-				"en": "Only the reported count is on the sheet. Access changed during the quarter, so the count may reflect who was able to report, not what happened on the floor.",
-				"es": "En la hoja solo figura el recuento informado. El acceso cambió durante el trimestre, así que el recuento puede reflejar quién podía informar, no lo que pasó en planta."
+				"en": "Only the reported count is on the sheet. During the quarter, the rule on who can report changed. So the count may show who was able to report, not what happened on the floor.",
+				"es": "En la hoja solo figura el recuento informado. Durante el trimestre cambió la norma sobre quién puede informar. Así que el recuento puede mostrar quién podía informar, no lo que pasó en planta."
 			},
 			"task": {
 				"type": "calculation",
@@ -291,8 +291,8 @@
 				"es": "Las fechas se mueven, la puntuación sube"
 			},
 			"brief": {
-				"en": "Ten orders carried a promised delivery date last quarter. Seven shipped on time, two shipped late and one is still open and overdue. Two late orders had their dates revised, with approval, before delivery. Work out on-time delivery on three views the team is comparing: the original promises, delivered orders only, and the revised promises.",
-				"es": "Diez pedidos tenían fecha de entrega prometida el trimestre pasado. Siete se enviaron a tiempo, dos tarde y uno sigue abierto y vencido. Dos pedidos tarde tuvieron sus fechas revisadas, con aprobación, antes de la entrega. Calcula la entrega a tiempo con las tres vistas que compara el equipo: las promesas originales, solo los pedidos entregados y las promesas revisadas."
+				"en": "Ten orders had a promised date last quarter. Seven went out on time and two went out late. One is still open and overdue. The dates of the two late orders were changed, with approval, before delivery. The team compares three views: the first promises, the delivered orders only, and the changed promises. Work out on-time delivery for each.",
+				"es": "Diez pedidos tenían fecha prometida el trimestre pasado. Siete salieron a tiempo y dos salieron tarde. Uno sigue abierto y vencido. Las fechas de los dos pedidos tarde se cambiaron, con aprobación, antes de la entrega. El equipo compara tres vistas: las primeras promesas, solo los pedidos entregados y las promesas cambiadas. Calcula la entrega a tiempo de cada una."
 			},
 			"sheet": [
 				{
@@ -309,8 +309,8 @@
 				}
 			],
 			"imperfect": {
-				"en": "The revised dates were agreed after the orders had slipped. The overdue order is not in the delivered-only figure, and the customers' view of the new dates is not recorded.",
-				"es": "Las fechas revisadas se acordaron después de que los pedidos se retrasaran. El pedido vencido no aparece en la cifra de solo entregados, y no consta la opinión de los clientes sobre las nuevas fechas."
+				"en": "The new dates were agreed after the orders were already late. The overdue order is not in the figure for delivered orders. Nobody wrote down what the customers think of the new dates.",
+				"es": "Las fechas nuevas se acordaron cuando los pedidos ya iban tarde. El pedido vencido no está en la cifra de los entregados. Nadie anotó qué piensan los clientes de las fechas nuevas."
 			},
 			"task": {
 				"type": "calculation",
@@ -335,8 +335,8 @@
 								"tolerance": 0.1,
 								"misconception": "shrink_base",
 								"why": {
-									"en": "77.8% drops the open overdue order from the base (7 of 9). That is a legitimate view only if it is labelled as delivered-only.",
-									"es": "77.8% quita el pedido vencido abierto de la base (7 de 9). Es una vista válida solo si se rotula como solo entregados."
+									"en": "77.8% drops the open overdue order from the base (7 of 9). That view is fair only when its label says 'delivered only'.",
+									"es": "77.8% quita de la base el pedido abierto y vencido (7 de 9). Esa vista solo es justa si su etiqueta dice 'solo entregados'."
 								}
 							},
 							{
@@ -589,8 +589,8 @@
 						"es": "Mantener las cajas enviadas como meta, porque es fácil de contar"
 					},
 					"why": {
-						"en": "Shipping damaged goods raises the count, so the target rewards output that comes back. The reported gain of 17.5% overstates the real gain.",
-						"es": "Enviar mercancía dañada sube el recuento, así que la meta premia producción que vuelve. La mejora informada de 17.5% exagera la real."
+						"en": "Damaged goods raise the count when they are shipped, so the target rewards cartons that come back. The reported gain of 17.5% is larger than the real one.",
+						"es": "La mercancía dañada sube el recuento al enviarse, así que la meta premia cajas que vuelven. La mejora informada de 17.5% es mayor que la real."
 					}
 				},
 				{
@@ -750,8 +750,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Shows that the headline can move while the base or the access changes, and says which figure answers the real question.",
-							"es": "Muestra que la cifra principal puede moverse mientras cambian la base o el acceso, y dice qué cifra responde la pregunta real."
+							"en": "Shows that the main figure can move when the base changes, or the people who can report. Says which figure answers the real question.",
+							"es": "Muestra que la cifra principal puede moverse cuando cambian la base o quiénes pueden informar. Dice qué cifra responde la pregunta real."
 						},
 						"when": {
 							"all": [
@@ -933,8 +933,8 @@
 				"es": "Una caída o subida informada es una mejora real"
 			},
 			"explain": {
-				"en": "A count can fall because fewer people are able to report, and a shipped count can rise because damaged goods are included. Check what the number measures before you quote it.",
-				"es": "Un recuento puede bajar porque menos personas pueden informar, y un recuento de envíos puede subir porque se incluyen mercancías dañadas. Comprueba qué mide la cifra antes de citarla."
+				"en": "A count can fall because fewer people are able to report. A count of shipped goods can rise because damaged ones are in it. Check what the number measures before you quote it.",
+				"es": "Un recuento puede bajar porque menos personas pueden informar. Un recuento de envíos puede subir porque incluye mercancía dañada. Comprueba qué mide la cifra antes de citarla."
 			},
 			"exposed_by": [
 				"a1",
@@ -992,8 +992,8 @@
 				"es": "Cambiar la base cambia el desempeño"
 			},
 			"explain": {
-				"en": "Leaving out open or overdue orders, or scoring only revised dates, raises the percentage without any delivery improving. Each view is valid only when it is labelled.",
-				"es": "Dejar fuera los pedidos abiertos o vencidos, o puntuar solo las fechas revisadas, sube el porcentaje sin que mejore ninguna entrega. Cada vista solo es válida si se rotula."
+				"en": "You can leave out open orders, or count only changed dates. The percentage goes up, and no delivery gets better. Each view is fair only when it is labelled.",
+				"es": "Puedes dejar fuera los pedidos abiertos o contar solo las fechas cambiadas. El porcentaje sube y ninguna entrega mejora. Cada vista solo es justa si lleva su etiqueta."
 			},
 			"exposed_by": [
 				"o1",
@@ -1078,12 +1078,12 @@
 	},
 	"disagreements": [
 		{
-			"en": "The remedy. Fire and Guestrin want better, field-adjusted measures that are checked before they become targets. Manheim adds tactics that keep people from steering to the number: several measures, some kept secret, chosen afterwards or weighted at random, each with its own cost.",
-			"es": "El remedio. Fire y Guestrin quieren medidas mejores, ajustadas al campo y comprobadas antes de convertirse en metas. Manheim añade tácticas para que nadie pueda dirigirse al número: varias medidas, algunas secretas, elegidas después o ponderadas al azar, cada una con su coste."
+			"en": "What helps. Fire and Guestrin want better measures, fitted to the field, and checked before they become targets. Manheim adds ways to keep people from steering to the number. Use several measures. Keep some secret, choose some afterwards, or let chance decide how much each counts. Each way has its own cost.",
+			"es": "Qué ayuda. Fire y Guestrin quieren medidas mejores, ajustadas al campo y comprobadas antes de ser metas. Manheim añade formas de evitar que la gente se dirija al número. Usar varias medidas. Guardar algunas en secreto, elegir otras después o dejar al azar cuánto cuenta cada una. Cada forma tiene su coste."
 		},
 		{
-			"en": "Whether targets work. Bevan and Hamblin report that ambulance response times improved in England, where missing the target damaged reputations, and also that some reported times were manipulated. Fire and Guestrin argue that citation measures lose their meaning once they are targets.",
-			"es": "Si las metas funcionan. Bevan y Hamblin informan de que los tiempos de respuesta de ambulancia mejoraron en Inglaterra, donde no cumplir dañaba la reputación, y también de que algunos tiempos se manipularon. Fire y Guestrin sostienen que las medidas de citas pierden sentido al convertirse en metas."
+			"en": "Whether targets work. Bevan and Hamblin say that ambulances got faster in England. There, a missed target hurt the good name of a service. They also say that some reported times were false. Fire and Guestrin look at how often papers are quoted. They argue that such a count loses its meaning once it is a target.",
+			"es": "Si las metas funcionan. Bevan y Hamblin dicen que las ambulancias fueron más rápidas en Inglaterra, donde no cumplir dañaba el buen nombre del servicio. También dicen que algunos tiempos informados eran falsos. Fire y Guestrin miran cuántas veces se citan los artículos. Sostienen que ese recuento pierde sentido cuando es una meta."
 		}
 	],
 	"registers": {
@@ -1360,5 +1360,67 @@
 				"cells": {}
 			}
 		}
-	}
+	},
+	"words": [
+		{
+			"word": {
+				"en": "Gaming",
+				"es": "Manipular"
+			},
+			"means": {
+				"en": "making the number look good without making the work better.",
+				"es": "hacer que el número se vea bien sin mejorar el trabajo."
+			}
+		},
+		{
+			"word": {
+				"en": "Target",
+				"es": "Meta"
+			},
+			"means": {
+				"en": "the number somebody wants you to reach.",
+				"es": "el número que alguien quiere que alcances."
+			}
+		},
+		{
+			"word": {
+				"en": "Near miss",
+				"es": "Casi accidente"
+			},
+			"means": {
+				"en": "something that nearly hurt somebody.",
+				"es": "algo que casi hizo daño a alguien."
+			}
+		},
+		{
+			"word": {
+				"en": "Overdue",
+				"es": "Vencido"
+			},
+			"means": {
+				"en": "past the promised date and still not delivered.",
+				"es": "pasó la fecha prometida y aún no se entregó."
+			}
+		},
+		{
+			"word": {
+				"en": "Spike",
+				"es": "Pico"
+			},
+			"means": {
+				"en": "many more at one point than on either side of it.",
+				"es": "muchos más en un punto que a los lados."
+			}
+		},
+		{
+			"word": {
+				"en": "Utilisation",
+				"es": "Utilización"
+			},
+			"means": {
+				"en": "the share of the time in which a machine runs.",
+				"es": "la parte del tiempo en que una máquina funciona."
+			}
+		}
+	]
 }

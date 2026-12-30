@@ -18,6 +18,7 @@ func check(condition: bool, message: String) -> void:
 
 func _initialize() -> void:
 	delegation_with_backup()
+	past_the_limit()
 	next_step()
 	responsibility()
 	audit_trail()
@@ -31,6 +32,27 @@ func _initialize() -> void:
 	if failures.is_empty():
 		print("PASS: delegation %d checks: ACC-250 limits, named backup and audit trail; ACC-251 site roles, scripted cases, escalation, resume and verification." % checks)
 	quit(0 if failures.is_empty() else 1)
+
+## #1591: a limit is passed only with a reason; the record then says how far, why, who was told and when.
+func past_the_limit() -> void:
+	var model=business()
+	Delegation.appoint(model,"dock",1,2,600)
+	var cash: float=model.s.cash
+	model.choose_supplier(0,1)
+	var refused: Dictionary=Delegation.act(model,"dock","purchase",0,0,"  ")
+	check(not refused.ok and model.s.cash==cash and not refused.record.has("beyond"),"without a reason the limit holds")
+	var done: Dictionary=Delegation.act(model,"dock","purchase",0,0,"Twenty-two people have one way down")
+	check(done.ok and model.s.cash==cash-800 and done.record.beyond==200 and done.record.why.begins_with("Twenty-two") and Delegation.untold(model).size()==1,"with a reason it is done and recorded: "+str(done))
+	check(model.validate_state() and Delegation.valid_state(model.s),"the record is a valid save before anybody is told")
+	check(not Delegation.act(model,"dock","purchase",0).ok,"the next purchase needs its own reason")
+	for minute in 9: model.tick()
+	check(Delegation.tell(model,"Mara") and done.record.told.who=="Mara" and int(done.record.told.minute)==int(done.record.minute)+9 and not Delegation.tell(model,"Ren"),"who was told, and when, is written once: "+str(done.record))
+	var loaded: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+	check(Delegation.valid_state(loaded),"and survives a save")
+	for broken in [{"beyond":0},{"why":""},{"told":{"who":"Mara","minute":99999}}]:
+		var copy: Dictionary=loaded.duplicate(true)
+		copy[Delegation.KEY].audit.filter(func(entry): return entry.has("beyond"))[0].merge(broken,true)
+		check(not Delegation.valid_state(copy),"a damaged record is refused: "+str(broken))
 
 ## #1288: a successor's readiness comes from practice and a handover that costs both people working minutes, and
 ## a named absence shows covered and uncovered minutes with one stand-in counted for one duty.

@@ -141,7 +141,7 @@ func run() -> void:
 	check(hud.rail_button("Lenses")!=null and hud.rail_button("Zones")==null,"the rail has Lenses in place of Zones")
 	hud.rail_button("Lenses").pressed.emit()
 	await settle()
-	check(hud.lens_menu.visible and hud.lens_menu.item_count==game.FLOOR_VIEWS.size()+9,"Lenses lists three titles, every floor view, walls, clearance, the safety walk, the claim check, the 3D floor and first person")
+	check(hud.lens_menu.visible and hud.lens_menu.item_count==game.FLOOR_VIEWS.size()+10,"Lenses lists three titles, every floor view, walls, clearance, the safety walk, the claim check, the energy walk, the 3D floor and first person")
 	var titles: Array=range(hud.lens_menu.item_count).filter(func(index): return hud.lens_menu.is_item_separator(index)).map(func(index): return hud.lens_menu.get_item_text(index))
 	check(titles==["Views","Lenses","Activities"] and hud.lens_menu.get_item_index(102)<0,"in three groups, without the model drafts (G-040, G-043): %s" % [titles])
 	game.shell.settings.set_value("gameplay","trainer_controls",true)

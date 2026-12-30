@@ -5,7 +5,7 @@ const L=preload("res://game/ui/localization.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 
 ## Traffic is observed on a clone using the site's configured aisle entry limit.
-## With a `film`, every minute is kept too: where each person stood and what they did, the machines at work, the orders out.
+## With a `film`, every minute is kept too: where each person stood, what they did and whether they were away, the machines at work, the orders out.
 static func analyze(model, minutes: int, film=null) -> Dictionary:
 	var sample=model.copy_model()
 	var result={
@@ -102,7 +102,7 @@ static func frame(model) -> Dictionary:
 	var busy: Array=[]
 	for worker in model.s.workers:
 		if worker.task=="Processing" and int(worker.get("station",-1))>=0 and int(worker.station) not in busy: busy.append(int(worker.station))
-	return {"crew":model.s.workers.map(func(worker): return [Vector2(model.cell_vec(worker.cell)),worker.task]),"busy":busy,"out":int(model.s.completed)}
+	return {"crew":model.s.workers.map(func(worker): return [Vector2(model.cell_vec(worker.cell)),worker.task,model.worker_incident_active(worker)]),"busy":busy,"out":int(model.s.completed)}
 
 ## #19: one wait on one order at one place; consecutive minutes extend it, so every reported minute is in a record.
 static func record_wait(result: Dictionary, open_waits: Dictionary, model, kind: String, cell: Vector2i, order: int, who: String, failure: String) -> void:

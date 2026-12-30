@@ -2,6 +2,7 @@
   "id": "ma9-pm-optimisation",
   "kind": "method_module",
   "method_id": "MA9",
+  "place": "generic",
   "tier": "B",
   "wave": 2,
   "title": {

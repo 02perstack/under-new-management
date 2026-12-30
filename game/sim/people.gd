@@ -69,17 +69,18 @@ static func free_cell(model) -> Array:
 const TEMP_WAGE=0.9
 const TEMP_ROLES=["operators","handlers","quality"]
 const OVERTIME_PREMIUM_PERCENT=150
-static func hire_temporary(model, role: String) -> String:
+## #1726: with `stand_in`, a step, the person comes at once for the rest of this shift and runs that step.
+static func hire_temporary(model, role: String, stand_in: int=-1) -> String:
 	if not model.s.has("business") or model.shift_ended(): return "Book a temporary worker during an active business shift."
 	if role not in TEMP_ROLES: return "A temporary worker covers operators, handlers or quality."
 	if CrewWellbeing.active_count(model.s.workers)>=MAX_WORKERS: return "The crew is full."
 	var cell: Array=free_cell(model)
 	if cell.is_empty(): return "There is no accessible floor tile for a new hire."
-	var shift: int=current_shift(model)+1
+	var shift: int=current_shift(model)+int(stand_in<0)
 	var person: Dictionary={"name":"Temp %d" % model.s.workers.filter(func(worker): return worker.has("temporary")).size(),
-		"skills":{"operators":[0,1],"handlers":[0],"quality":[2]}[role],"note":"Temporary cover for shift %d" % shift,
+		"skills":[stand_in] if stand_in>=0 else {"operators":[0,1],"handlers":[0],"quality":[2]}[role],"note":"Temporary cover for shift %d" % shift,
 		"cell":cell,"previous":cell.duplicate(),"path":[],"job":-1,"station":-1,"task":"Available","remaining":0,"training":0,"train_kind":-1,"worked":0,
-		"wage":TEMP_WAGE,"temporary":{"until_shift":shift,"role":role},"availability":[next_shift_window(model)]}
+		"wage":TEMP_WAGE,"temporary":{"until_shift":shift,"role":role},"availability":[[int(model.s.minute),model.shift_limit()] if stand_in>=0 else next_shift_window(model)]}
 	if role=="handlers": person.role="logistics"
 	model.s.workers.append(person)
 	CrewLook.ensure_worker(person)

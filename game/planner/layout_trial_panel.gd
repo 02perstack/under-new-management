@@ -3,6 +3,10 @@ extends ScrollContainer
 ## last one, in the place of the tools. The strip under the plan replays it and chooses what the floor shows.
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const Challenges=preload("res://game/sim/layout_challenges.gd")
+const BadDaysDialog=preload("res://game/planner/layout_bad_days_dialog.gd")
+const WalkDialog=preload("res://game/planner/layout_walk_dialog.gd")
+const VoicesDialog=preload("res://game/planner/layout_voices_dialog.gd")
+const SheetDialog=preload("res://game/planner/layout_sheet_dialog.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -20,6 +24,8 @@ var again=Button.new()
 var choices: Dictionary={}
 var result: Dictionary={}
 var before: Dictionary={}
+## The bad days this version went through: {"plan","rows"}, or empty.
+var days: Dictionary={}
 ## Set by the page for players who turned movement off: the result shows at once.
 var still: bool=false
 
@@ -149,8 +155,31 @@ func show_result() -> void:
 			last=earlier
 			before={}
 			editor.test_button.grab_focus())
+	show_studies()
 	show_layer(result.finding.layer)
 	if is_inside_tree(): on.grab_focus()
+
+## What else can be asked of a plan that has been tested.
+func show_studies() -> void:
+	body.add_child(HSeparator.new())
+	var title=Label.new()
+	title.text="Look closer before you build"
+	title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_override("font",UiTheme.strong_font())
+	body.add_child(title)
+	var studies=HFlowContainer.new()
+	body.add_child(studies)
+	study(studies,"Walk","Walk one shift",WalkDialog)
+	study(studies,"BadDays","Ten bad days",BadDaysDialog)
+	study(studies,"Voices","What the crew says",VoicesDialog)
+	study(studies,"Sheet","Print one sheet",SheetDialog)
+
+func study(row: Control, key: String, caption: String, window: Script) -> void:
+	var button: Button=editor.tool_button(row,"Open"+key,caption)
+	button.pressed.connect(func():
+		var dialog=window.new(editor,button,result)
+		editor.add_child(dialog)
+		dialog.popup_centered())
 
 ## In a challenge: whether the goal is reached, and which of the player's own records this version broke.
 func show_challenge() -> void:
@@ -174,10 +203,10 @@ func show_challenge() -> void:
 	if first: words.text+=" "+L.t("Now beat your own time, steps or cost.")
 	elif not records.is_empty(): words.text+=" "+L.f("New record: %s.",[", ".join(records.map(func(key): return L.t(RECORD_NAMES[key])))])
 
-func worded(key: String, amount: int, change: bool=false) -> String:
+func worded(key: String, amount: int, change: bool=false, of: Dictionary=result) -> String:
 	match key:
-		"on_time": return str(amount) if change else L.f("%d of %d",[amount,result.orders])
-		"minutes": return L.f("%d min",amount) if change or result.out==result.orders else L.t("Not all out")
+		"on_time": return str(amount) if change else L.f("%d of %d",[amount,of.orders])
+		"minutes": return L.f("%d min",amount) if change or of.out==of.orders else L.t("Not all out")
 		"cost": return L.money(amount)
 	return str(amount)
 

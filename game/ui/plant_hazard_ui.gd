@@ -9,6 +9,7 @@ const LegalBasis=preload("res://game/sim/safety_basis.gd")
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Results=preload("res://game/sim/hazard_results.gd")
+const Reviews=preload("res://game/sim/review_register.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Workshop3D=preload("res://game/ui/workshop_3d.gd")
@@ -69,8 +70,20 @@ static func cases() -> Array:
 static func sourced(entry: Dictionary) -> bool:
 	return Module.sourced(entry)
 
+## #1541: each lesson as the learner's place has it. #1533: only signed ones where the group asked for that.
 static func player_cases() -> Array:
-	return cases().filter(sourced)
+	return cases().filter(func(entry): return sourced(entry) and (not Reviews.only or signed(entry))).map(func(entry): return LegalBasis.version_for(entry,Reviews.place_for("hazard/"+str(entry.id),entry)))
+
+static func signed(entry: Dictionary) -> bool:
+	var subject: String="hazard/"+str(entry.id)
+	return not Reviews.signed(subject,entry,Reviews.place_for(subject,entry)).is_empty()
+
+## What stands above a list of lessons: how many are held back and why, or how many are drafts.
+static func list_note(from: Array) -> String:
+	var held: int=cases().filter(func(entry): return sourced(entry) and not signed(entry)).size()
+	if Reviews.only and held>0: return L.f("Only reviewed lessons are open on this device. %d of %d are held back, because no qualified person has signed them.",[held,cases().filter(sourced).size()])
+	var done: int=from.filter(signed).size()
+	return preload("res://game/ui/lesson_list.gd").badge() if done==0 else L.f("%d of %d lessons here were reviewed by a named person. The others are drafts.",[done,from.size()])
 
 static func find_case(id: String, from: Array) -> Dictionary:
 	for entry in from:
@@ -89,7 +102,7 @@ static func text(entry: Dictionary, key: String):
 static func show_list(game, from: Array=player_cases()) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSONS")
-	var lines: Array[String]=[L.t("Each lesson teaches a management decision, not a task procedure.")+"\n"+preload("res://game/ui/lesson_list.gd").badge()]
+	var lines: Array[String]=[L.t("Each lesson teaches a management decision, not a task procedure.")+"\n"+list_note(from)]
 	game.session_panels.directory=true
 	for index in TOPICS.size():
 		var topic: int=index
@@ -111,7 +124,7 @@ static func show_topic(game, topic: int, from: Array=player_cases()) -> void:
 		var id: String=str(entry.id)
 		game.report_link(str(text(entry,"title"))+("\n"+L.t("Done") if answered(game,entry)>0 else ""),func(): game.inspector_history.step(game,"HAZARD TOPIC",func(): show_topic(game,topic,from),func(): show_case(game,id,-1,from)))
 	game.report_link(L.t("All hazard lessons"),func(): game.inspector_history.up(game,"HAZARD LESSONS",func(): show_list(game,from)))
-	game.report_text.text=L.t(TOPICS[topic][0])+"\n"+preload("res://game/ui/lesson_list.gd").badge()
+	game.report_text.text=L.t(TOPICS[topic][0])+"\n"+list_note(in_topic(topic,from))
 	game.open_detail_report()
 
 ## The jurisdictions a lesson rests on (from its sources, in order), with its review status.
@@ -121,11 +134,11 @@ static func basis_line(entry: Dictionary) -> String:
 		var place: String=L.t(str(source.get("jurisdiction","")))
 		if not places.has(place): places.append(place)
 	var current: String=L.f("Sources, version %d",[LegalBasis.version(entry)]) if LegalBasis.unchanged(entry) else L.t("The sources have changed since they were last recorded. This lesson needs a review.")
-	return "%s: %s\n%s\n%s" % [L.t("Rests on"),"; ".join(PackedStringArray(places)),current,L.t(Module.label_for(entry).en)]
+	return "%s\n%s: %s\n%s\n%s" % [Reviews.place_line("hazard/"+str(entry.get("id","")),entry),L.t("Rests on"),"; ".join(PackedStringArray(places)),current,Results.status(entry)]
 
 ## The version of the sources the player last answered this lesson on, 0 when never. Kept with the player's progress.
 static func answered(game, entry: Dictionary) -> int:
-	return int(game.shell.campaign_progress.get_value("lesson_basis",str(entry.id),0))
+	return int(game.shell.campaign_progress.get_value("lesson_basis",str(entry.get("id","")),0))
 
 static func remember(game, entry: Dictionary) -> void:
 	if answered(game,entry)==LegalBasis.version(entry): return
@@ -211,7 +224,7 @@ static func ask_cost(game, id: String, chosen: int, from: Array) -> void:
 	for index in Text.mixed(entry.responses.size(),[id,chosen]):
 		var pick: int=index
 		game.report_link(str(text(entry.responses[index],"cost")),func(): ask_guess(game,id,chosen,from,pick==chosen))
-	game.report_text.text="%s\n%s\n\n%s\n\n%s" % [str(text(entry,"title")),L.t(Module.label_for(entry).en),L.f("Your choice: %s",[str(text(entry.responses[chosen],"label"))]),
+	game.report_text.text="%s\n%s\n\n%s\n\n%s" % [str(text(entry,"title")),Results.status(entry),L.f("Your choice: %s",[str(text(entry.responses[chosen],"label"))]),
 		L.t("Every choice here has a price. What does yours cost? Your answer goes to your learner record with your choice.")]
 	game.open_detail_report()
 	prepare(game,entry)
@@ -232,7 +245,7 @@ static func ask_guess(game, id: String, chosen: int, from: Array, named: bool=tr
 		game.report_link(label,func():
 			guesses[id]=index
 			show_case(game,id,chosen,from))
-	game.report_text.text="%s\n%s\n\n%s\n\n%s\n%s" % [str(text(entry,"title")),L.t(Module.label_for(entry).en),
+	game.report_text.text="%s\n%s\n\n%s\n\n%s\n%s" % [str(text(entry,"title")),Results.status(entry),
 		L.f("Before you see the figures: which response will come out highest here?\n“%s”",[L.t(Lesson.FACTS[Lesson.shown(entry)[0]])]),
 		L.f("Your choice: %s",[short_name(entry.responses[chosen])]),L.t("Just a guess: it is not scored or saved.")]
 	game.open_detail_report()
@@ -279,7 +292,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 	var foot: Control=game.session_panels.story # under the page: what is read last
 	game.session_panels.empty_panel(foot)
 	var basis: String=basis_line(entry)
-	var lines: Array[String]=[str(text(entry,"title"))+"\n"+L.t(Module.label_for(entry).en)] # the full basis is at the foot
+	var lines: Array[String]=[str(text(entry,"title"))+"\n"+Results.status(entry)] # the full basis is at the foot
 	var before: int=answered(game,entry)
 	if before>0 and before!=LegalBasis.version(entry): lines.append(L.f("You answered this on version %d of its sources. They are now version %d, so read it again.",[before,LegalBasis.version(entry)]))
 	var case: Array[String]=[str(text(entry,"situation")),L.t("Evidence")+"\n"+"\n".join(Array(text(entry,"evidence_trail")).map(func(fact): return "- "+str(fact)))]

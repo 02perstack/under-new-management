@@ -352,8 +352,8 @@ func paint(area: Rect2i, erase: bool) -> void:
 		return
 	painted=next
 	main.site_size=Vector2i.ONE
-	var message: String=L.f("%d tiles · %s. Drag to add, right-drag to erase, then Build.",[painted.size(),L.money(paint_price())])
-	if painted.is_empty(): message=L.t("Drag across the floor to paint the room.")
+	var message: String=L.f("%d tiles · %s. Click or drag to add, right-click or Ctrl to erase, then Build.",[painted.size(),L.money(paint_price())])
+	if painted.is_empty(): message=L.t("Click or drag on the floor to paint the room.")
 	else:
 		var error: String=paint_error()
 		if not error.is_empty(): message=L.f("Blocked: %s",error)
@@ -572,7 +572,9 @@ func draw_blueprint_overlay() -> void:
 	for station in blueprint.stations:
 		var positioned=station.duplicate(true)
 		positioned.cell=[main.hover.x+int(station.cell[0]),main.hover.y+int(station.cell[1])]
-		for cell in main.model.station_cells(positioned): main.diamond(main.iso(Vector2(cell)),Color(color,0.28),color)
+		for cell in main.model.station_cells(positioned):
+			main.diamond(main.iso(Vector2(cell)),Color(color,0.28),color)
+			if not main.placement_error.is_empty(): main.floor_painter.mark_tile(main.iso(Vector2(cell)),"cross",color)
 	for link in blueprint.get("links",[]):
 		var points=PackedVector2Array()
 		for cell in link.get("route",[link.from,link.to]): points.append(main.iso(Vector2(main.hover)+Vector2(float(cell[0]),float(cell[1]))))

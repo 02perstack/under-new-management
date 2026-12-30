@@ -1,0 +1,118 @@
+{
+ "version": 1,
+ "status": "Draft (#1762). The class, its names and every answer are invented. No trainer has tried this rehearsal and no teaching specialist has reviewed the advice.",
+ "case": {"en": "The Rush Order", "es": "El pedido urgente"},
+ "class": [
+  {"id": "ines", "name": "Inés", "about": {"en": "runs a packing line and answers first", "es": "dirige una línea de embalaje y responde la primera"}},
+  {"id": "bruno", "name": "Bruno", "about": {"en": "is sure of himself, and often half right", "es": "está seguro de sí mismo y a menudo acierta a medias"}},
+  {"id": "daria", "name": "Daria", "about": {"en": "is quiet, and writes a lot", "es": "habla poco y escribe mucho"}},
+  {"id": "tomas", "name": "Tomás", "about": {"en": "makes jokes when a room gets tense", "es": "hace bromas cuando hay tensión"}},
+  {"id": "amira", "name": "Amira", "about": {"en": "is new in the job and says when she is lost", "es": "es nueva en el puesto y dice cuándo se pierde"}},
+  {"id": "leo", "name": "Leo", "about": {"en": "was sent here by his manager and did not want to come", "es": "viene porque lo manda su jefe y no quería venir"}}
+ ],
+ "moments": [
+  {
+   "id": "early",
+   "title": {"en": "Somebody is early", "es": "Alguien llega pronto"},
+   "scene": {"en": "Ten minutes to go. The chairs still stand in rows, the light falls on the screen, and Leo walks in with his coat on.", "es": "Faltan diez minutos. Las sillas siguen en filas, la luz da en la pantalla y Leo entra con el abrigo puesto."},
+   "said": [{"who": "leo", "text": {"en": "Is this the thing my manager signed me up for?", "es": "¿Es esto a lo que me apuntó mi jefe?"}}],
+   "choices": [
+    {"id": "carry_on", "works": false, "text": {"en": "Smile, say yes and go on preparing", "es": "Sonreír, decir que sí y seguir preparando"}, "then": {"en": "Leo sits in the last row and takes out his phone. The next three people sit beside him.", "es": "Leo se sienta en la última fila y saca el móvil. Las tres personas siguientes se sientan a su lado."}, "advice": {"en": "The first person sets the tone for the room. Be ready fifteen minutes early, or let that person help you.", "es": "La primera persona marca el tono de la sala. Ten todo listo quince minutos antes o deja que te ayude."}},
+    {"id": "ask_help", "works": true, "text": {"en": "Ask him to help you turn the chairs into groups, and ask what would make the hour worth it for him", "es": "Pedirle que te ayude a poner las sillas en grupos y preguntarle qué haría que la hora le mereciera la pena"}, "then": {"en": "\"If I leave with one thing I can use on Monday.\" He takes the other end of the table.", "es": "«Salir con una cosa que pueda usar el lunes». Y agarra el otro lado de la mesa."}, "advice": {"en": "You now have a promise you can keep at the end: one thing for Monday.", "es": "Ahora tienes una promesa que puedes cumplir al final: una cosa para el lunes."}},
+    {"id": "explain", "works": false, "text": {"en": "Explain the aims of the course to him", "es": "Explicarle los objetivos del curso"}, "then": {"en": "Leo nods. When the others arrive, you explain it all again.", "es": "Leo asiente. Cuando llegan los demás, lo explicas todo otra vez."}, "advice": {"en": "Ask before you explain. One question tells you more about the group than your aims tell the group.", "es": "Pregunta antes de explicar. Una pregunta te dice más del grupo que tus objetivos al grupo."}}
+   ]
+  },
+  {
+   "id": "cold_room",
+   "title": {"en": "The first minute", "es": "El primer minuto"},
+   "scene": {"en": "Everybody is there, with crossed arms. Nobody knows anybody. You have one minute before the room decides what kind of hour this is.", "es": "Ya están todos, con los brazos cruzados. Nadie se conoce. Tienes un minuto antes de que la sala decida cómo va a ser la hora."},
+   "said": [],
+   "choices": [
+    {"id": "rules", "works": false, "text": {"en": "Begin with the rules: breaks, phones, questions at the end", "es": "Empezar por las normas: descansos, móviles, preguntas al final"}, "then": {"en": "Six people write nothing down. The arms stay crossed.", "es": "Seis personas no apuntan nada. Los brazos siguen cruzados."}, "advice": {"en": "Keep the rules for minute five. Begin with something that the group does or decides.", "es": "Deja las normas para el minuto cinco. Empieza con algo que el grupo haga o decida."}},
+    {"id": "problem", "works": true, "text": {"en": "Begin with the problem: \"Six promises, one bench down, one person away. Which promise breaks first? Write it down.\"", "es": "Empezar por el problema: «Seis promesas, un banco parado, una persona que falta. ¿Qué promesa se rompe primero? Escríbelo»."}, "then": {"en": "Pens move. Bruno covers his paper with his hand.", "es": "Se mueven los bolígrafos. Bruno tapa su papel con la mano."}, "advice": {"en": "A question that everybody can answer on paper wakes a cold room, and it gives you the predictions you need later.", "es": "Una pregunta que todos pueden responder en papel despierta una sala fría, y te da las predicciones que necesitas después."}},
+    {"id": "story", "works": true, "text": {"en": "Begin with a day of your own that went wrong, in thirty seconds, and ask who knows such a day", "es": "Empezar con un día tuyo que salió mal, en treinta segundos, y preguntar quién conoce un día así"}, "then": {"en": "Four hands go up. Amira laughs with relief.", "es": "Se levantan cuatro manos. Amira se ríe con alivio."}, "advice": {"en": "A mistake of your own makes it safe to be wrong. Keep it short: the hour belongs to them.", "es": "Un error propio hace seguro equivocarse. Que sea corto: la hora es de ellos."}}
+   ]
+  },
+  {
+   "id": "silence",
+   "silence": true,
+   "title": {"en": "Silence", "es": "Silencio"},
+   "scene": {"en": "The shift is over: four promises kept, two broken. You ask: \"What was holding the work up?\" Nobody answers. Stay in the silence as long as you would in the room, and then choose.", "es": "El turno ha terminado: cuatro promesas cumplidas y dos rotas. Preguntas: «¿Qué frenaba el trabajo?». Nadie responde. Aguanta el silencio como lo harías en la sala y luego elige."},
+   "said": [],
+   "choices": [
+    {"id": "answer", "works": false, "text": {"en": "Give the answer yourself, so that it goes on", "es": "Dar tú la respuesta para que la sesión avance"}, "then": {"en": "Everybody writes your answer down. At your next question they wait for you again.", "es": "Todos apuntan tu respuesta. En la siguiente pregunta vuelven a esperar a que respondas tú."}, "advice": {"en": "Silence is often thinking. If you answer, the class learns to wait for you.", "es": "El silencio suele ser gente pensando. Si respondes tú, la clase aprende a esperarte."}},
+    {"id": "write", "works": true, "text": {"en": "Say: \"Take a minute. One line each, no names.\"", "es": "Decir: «Un minuto. Una línea cada uno, sin nombres»."}, "then": {"en": "Six lines. Three say Assembly, two say the late kits, and one says \"I lost track at minute 60\".", "es": "Seis líneas. Tres dicen Montaje, dos dicen los kits tardíos y una dice «Me perdí en el minuto 60»."}, "advice": {"en": "Writing first gives everybody an answer before the loudest one is heard. The debrief board collects such lines.", "es": "Escribir primero da a todos una respuesta antes de oír la más fuerte. La pizarra de repaso reúne esas líneas."}},
+    {"id": "pick", "works": false, "text": {"en": "Pick the quietest person: \"Daria, what do you think?\"", "es": "Señalar a la persona más callada: «Daria, ¿tú qué piensas?»."}, "then": {"en": "Daria goes red and says that she agrees with the others. Nobody has said anything yet.", "es": "Daria se pone roja y dice que piensa como los demás. Todavía nadie ha dicho nada."}, "advice": {"en": "A quiet person needs warning, not a spotlight. Let them write or talk to a neighbour first, and then ask.", "es": "Una persona callada necesita aviso, no un foco. Deja que escriba o hable antes con quien tiene al lado, y luego pregunta."}}
+   ]
+  },
+  {
+   "id": "answers",
+   "title": {"en": "Six different answers", "es": "Seis respuestas distintas"},
+   "scene": {"en": "Now they talk, all at once.", "es": "Ahora hablan, todos a la vez."},
+   "said": [
+    {"who": "ines", "text": {"en": "Assembly. The queue in front of it never got shorter.", "es": "Montaje. La cola de delante nunca bajó."}},
+    {"who": "bruno", "text": {"en": "Cutting. It was the busiest machine all day, so that's the bottleneck.", "es": "Corte. Fue la máquina más ocupada todo el día, así que es el cuello de botella."}},
+    {"who": "daria", "text": {"en": "It may have moved when Sam was away.", "es": "Quizá cambió de sitio cuando faltaba Sam."}},
+    {"who": "tomas", "text": {"en": "The customer. Customers hold everything up.", "es": "El cliente. Los clientes lo frenan todo."}},
+    {"who": "amira", "text": {"en": "I don't know what counts as holding up.", "es": "No sé qué cuenta como frenar."}},
+    {"who": "leo", "text": {"en": "Does it matter? We were two orders short.", "es": "¿Importa? Nos faltaron dos pedidos."}}
+   ],
+   "choices": [
+    {"id": "praise", "works": false, "text": {"en": "\"Inés is right.\" Go on to the next question", "es": "«Inés tiene razón». Pasar a la siguiente pregunta"}, "then": {"en": "Bruno still believes that the busiest machine is the bottleneck. He just stops saying it.", "es": "Bruno sigue creyendo que la máquina más ocupada es el cuello de botella. Solo deja de decirlo."}, "advice": {"en": "The right answer closed the talk. Bruno's idea is common, so it is worth five minutes.", "es": "La respuesta correcta cerró la conversación. La idea de Bruno es frecuente, así que merece cinco minutos."}},
+    {"id": "evidence", "works": true, "text": {"en": "Write Cutting and Assembly on the board, and ask: \"Which figure would tell us which one it was?\"", "es": "Escribir Corte y Montaje en la pizarra y preguntar: «¿Qué cifra nos diría cuál de los dos fue?»."}, "then": {"en": "Bruno says: \"The hours it ran.\" Inés says: \"The parts waiting in front of it.\" Amira now has her definition.", "es": "Bruno dice: «Las horas que funcionó». Inés dice: «Las piezas que esperaban delante». Amira ya tiene su definición."}, "advice": {"en": "You asked for evidence and not for agreement. Nobody lost, and the idea was tested.", "es": "Pediste pruebas y no acuerdo. Nadie perdió y la idea se puso a prueba."}},
+    {"id": "all", "works": false, "text": {"en": "Discuss all six answers one after another, to be fair", "es": "Comentar las seis respuestas una tras otra, para ser justo"}, "then": {"en": "At the fourth answer Leo looks at the clock. Daria's good idea comes last and gets half a minute.", "es": "En la cuarta respuesta, Leo mira el reloj. La buena idea de Daria llega la última y recibe medio minuto."}, "advice": {"en": "Choose the two answers that contradict each other. Tell the others that you have seen theirs.", "es": "Elige las dos respuestas que se contradicen. Di a los demás que has visto las suyas."}}
+   ]
+  },
+  {
+   "id": "joke",
+   "title": {"en": "A joke", "es": "Una broma"},
+   "scene": {"en": "You ask what the group would change. The whole room laughs at the answer.", "es": "Preguntas qué cambiaría el grupo. Toda la sala se ríe con la respuesta."},
+   "said": [{"who": "tomas", "text": {"en": "Easy. Hide Sam's car keys, then he can't be away.", "es": "Fácil. Esconder las llaves del coche de Sam, y así no puede faltar."}}],
+   "choices": [
+    {"id": "scold", "works": false, "text": {"en": "Ask for serious suggestions, please", "es": "Pedir propuestas serias, por favor"}, "then": {"en": "The laughing stops, and so do the suggestions.", "es": "Se acaban las risas, y también las propuestas."}, "advice": {"en": "A joke is a small risk that somebody took. If it costs them, nobody takes the next one.", "es": "Una broma es un pequeño riesgo que alguien asumió. Si le cuesta caro, nadie asumirá el siguiente."}},
+    {"id": "use", "works": true, "text": {"en": "Laugh, and use it: \"So everything hangs on Sam from minute 65. What else could we do about that?\"", "es": "Reírte y aprovecharla: «Entonces todo depende de Sam desde el minuto 65. ¿Qué más podríamos hacer?»."}, "then": {"en": "Inés: \"Train Jules for inspection before he goes.\" That is the point you wanted to reach.", "es": "Inés: «Formar a Jules en inspección antes de que se vaya». Es el punto al que querías llegar."}, "advice": {"en": "Most jokes hold a true sentence. Say that sentence aloud and go on from there.", "es": "Casi todas las bromas esconden una frase cierta. Di esa frase en voz alta y sigue desde ahí."}},
+    {"id": "join", "works": false, "text": {"en": "Tell a better joke", "es": "Contar una broma mejor"}, "then": {"en": "Five minutes of good mood. Then nobody remembers the question.", "es": "Cinco minutos de buen humor. Después nadie recuerda la pregunta."}, "advice": {"en": "One laugh is enough. Bring the question back in your next sentence.", "es": "Con una risa basta. Recupera la pregunta en la frase siguiente."}}
+   ]
+  },
+  {
+   "id": "argument",
+   "title": {"en": "An argument", "es": "Una discusión"},
+   "scene": {"en": "It gets loud. The others look at the table, and then at you.", "es": "Suben las voces. Los demás miran la mesa y luego te miran a ti."},
+   "said": [
+    {"who": "bruno", "text": {"en": "Two late orders because she wanted to save on the kits!", "es": "¡Dos pedidos tarde porque ella quiso ahorrar en los kits!"}},
+    {"who": "ines", "text": {"en": "You wouldn't stop cutting! You never listen to anyone.", "es": "¡Tú no quisiste parar de cortar! Nunca escuchas a nadie."}}
+   ],
+   "choices": [
+    {"id": "judge", "works": false, "text": {"en": "Decide it: \"The kits were the reason.\"", "es": "Decidirlo tú: «La causa fueron los kits»."}, "then": {"en": "Bruno leans back. Inés says nothing more today.", "es": "Bruno se reclina. Inés no dice nada más en toda la sesión."}, "advice": {"en": "If you pick a winner, the group learns to win you over and not to test an idea.", "es": "Si eliges un ganador, el grupo aprende a convencerte a ti y no a probar una idea."}},
+    {"id": "skip", "works": false, "text": {"en": "Say that both have a point, and go on", "es": "Decir que los dos tienen algo de razón y seguir"}, "then": {"en": "They go on in whispers, and in the car park after the session.", "es": "Siguen en voz baja, y luego en el aparcamiento."}, "advice": {"en": "An argument about the case is the best material you will get today. Slow it down instead of closing it.", "es": "Una discusión sobre el caso es el mejor material que tendrás hoy. Frénala en lugar de cerrarla."}},
+    {"id": "separate", "works": true, "text": {"en": "Stop it kindly: \"Two claims: the kits, and the cutting. Leave the people out. Which figure would settle it?\"", "es": "Pararla con amabilidad: «Dos afirmaciones: los kits y el corte. Dejemos fuera a las personas. ¿Qué cifra lo resolvería?»."}, "then": {"en": "Daria says quietly: \"The minute at which Assembly ran out of kits.\" Everybody looks at the report.", "es": "Daria dice en voz baja: «El minuto en que Montaje se quedó sin kits». Todos miran el informe."}, "advice": {"en": "You took the claim and left the person. Afterwards, ask both of them how they are.", "es": "Te quedaste con la afirmación y dejaste a la persona. Después, pregunta a los dos cómo están."}}
+   ]
+  },
+  {
+   "id": "own_mistake",
+   "title": {"en": "Your own advice was wrong", "es": "Tu propio consejo era erróneo"},
+   "scene": {"en": "Last month you taught this group to keep every machine busy. Today's case shows the opposite.", "es": "El mes pasado enseñaste a este grupo a mantener todas las máquinas ocupadas. El caso de hoy muestra lo contrario."},
+   "said": [{"who": "amira", "text": {"en": "But last time you said that a machine should never stand still?", "es": "¿Pero la otra vez no dijiste que una máquina nunca debe estar parada?"}}],
+   "choices": [
+    {"id": "defend", "works": false, "text": {"en": "Explain that it was meant differently", "es": "Explicar que lo decías en otro sentido"}, "then": {"en": "Amira writes both sentences down and puts a question mark between them.", "es": "Amira apunta las dos frases y pone un signo de interrogación entre ellas."}, "advice": {"en": "The class noticed. An excuse teaches them to hide their own mistakes.", "es": "La clase se dio cuenta. Una excusa les enseña a esconder sus errores."}},
+    {"id": "admit", "works": true, "text": {"en": "\"I said that, and it was wrong. This figure changed my mind.\" Show the figure", "es": "«Lo dije, y me equivoqué. Esta cifra me hizo cambiar de opinión». Enseñar la cifra"}, "then": {"en": "A short silence. Then Leo asks his first real question of the day.", "es": "Un breve silencio. Después, Leo hace su primera pregunta de verdad del día."}, "advice": {"en": "You showed what you ask of them: a changed mind, with the reason for it.", "es": "Mostraste lo que les pides: cambiar de opinión y decir por qué."}},
+    {"id": "later", "works": false, "text": {"en": "Promise to come back to it later", "es": "Prometer que volverás a eso más tarde"}, "then": {"en": "You do not come back to it. Amira notices that too.", "es": "No vuelves a ello. Amira también se da cuenta."}, "advice": {"en": "One sentence now costs less than a doubt that stays.", "es": "Una frase ahora cuesta menos que una duda que se queda."}}
+   ]
+  },
+  {
+   "id": "late",
+   "title": {"en": "Ten minutes left", "es": "Quedan diez minutos"},
+   "scene": {"en": "You planned a second run, a safety point and a first step for work. There is time for about half of it.", "es": "Tenías previstos una segunda ronda, un punto de seguridad y un primer paso para el trabajo. Hay tiempo para la mitad."},
+   "said": [{"who": "leo", "text": {"en": "I have to catch the ten past.", "es": "Tengo que tomar el de y diez."}}],
+   "choices": [
+    {"id": "rush", "works": false, "text": {"en": "Do all of it, twice as fast", "es": "Hacerlo todo, el doble de rápido"}, "then": {"en": "The second run stops in the middle. Nobody knows what to do on Monday.", "es": "La segunda ronda se queda a medias. Nadie sabe qué hacer el lunes."}, "advice": {"en": "Speed cuts the end, and the end is what people take home.", "es": "La prisa recorta el final, y el final es lo que la gente se lleva."}},
+    {"id": "core", "works": true, "text": {"en": "Drop the second run. Keep the safety point, then: \"Write one step you can finish tomorrow.\"", "es": "Quitar la segunda ronda. Mantener el punto de seguridad y después: «Escribe un paso que puedas terminar mañana»."}, "then": {"en": "Leo writes: \"Ask who covers for Sam at our place.\" He catches his bus.", "es": "Leo escribe: «Preguntar quién sustituye a nuestro Sam». Y llega a su autobús."}, "advice": {"en": "You kept what matters: safety and a first step. The time plan in Run a workshop shows what to cut.", "es": "Guardaste lo importante: la seguridad y un primer paso. El plan de tiempo de Dirigir un taller muestra qué recortar."}},
+    {"id": "overrun", "works": false, "text": {"en": "Ask for a quarter of an hour more", "es": "Pedir un cuarto de hora más"}, "then": {"en": "Leo leaves. Two others leave with him, during the safety point.", "es": "Leo se va. Otros dos se van con él, en mitad del punto de seguridad."}, "advice": {"en": "End on time. What was cut can open the next meeting.", "es": "Termina a la hora. Lo que quitaste puede abrir la próxima reunión."}}
+   ]
+  }
+ ],
+ "closing": [
+  {"en": "Rehearse the room too: chairs in groups, light off the screen, sound tested, and yourself ready before the first person.", "es": "Ensaya también la sala: sillas en grupos, sin luz en la pantalla, el sonido probado y tú a punto antes de que llegue nadie."},
+  {"en": "At the end of the real session, ask the class what you should keep, change and drop, before anybody leaves.", "es": "Al final de la sesión real, pregunta a la clase qué deberías mantener, cambiar y quitar, antes de que se vaya nadie."}
+ ]
+}

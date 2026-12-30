@@ -20,6 +20,28 @@ The format example is `Training/modules/framework-example.json`. It is marked **
 
 The instructor pack needs no work: it is built from the file.
 
+## Plain language
+
+A lesson is for people who do the job, not for people who know the books. The level ([#1686](https://github.com/02perstack/under-new-management/issues/1686)):
+
+| | English | Spanish |
+|---|---|---|
+| Longest sentence | 20 words | 24 words |
+| Average sentence | at most 12 words | at most 13 words |
+| Published formula | Flesch-Kincaid grade 6 or lower | Szigriszt-Pazos 65 or higher ("quite easy") |
+
+- Use the common word. Say "what is left", not "residual". One idea in each sentence.
+- Explain a needed term where it appears. Give it in `words`: `[{"word": {"en", "es"}, "means": {"en", "es"}}]`. Each case shows the words that it uses as buttons under its facts, with what they mean. An abbreviation in a case must be one of them.
+- Quote names of laws and sources as they are. Citations are not counted.
+
+`python -m harness.reading` lists every lesson with its figures, and `python -m harness.reading <id>` names each sentence that is too long. Ten lessons are held to the level by `harness/tests/test_reading.py`: the five on safety that come first (SA1, SA24, SA3, SA7, LE2) and the five that most roles begin with (FI4, SU1, LE16, HP12, CM5). The other lessons are not. After you rewrite one, add it to `PLAIN` in `harness/reading.py`.
+
+A formula counts words and syllables. It does not know which words people know. **No newcomer has read the ten lessons yet.** To try one, give two or three people who are new to the subject the lesson and the sheet "Words that stopped you" in [Training/Playtest-feedback.md](../Training/Playtest-feedback.md). Change every word that somebody marks, or add it to `words`.
+
+## A version for another region
+
+Directness helps in one place and hurts in another. For one conversation, Dana's in PE3, there is a [sheet for people who want to write how it goes where they live](../Training/Local-Version.md), with a rule for explaining the difference without a stereotype. No regional version exists yet, and we do not make one up: it has to come from people who live there ([#1692](https://github.com/02perstack/under-new-management/issues/1692)).
+
 ## Write it as a short script
 
 A lesson file is long, and typing its JSON by hand invites slips. `harness/lesson_builder.py` has one helper for each part (`source`, `number`, `choice`, `register`, `cell`, `item`, `scenario`, `level`, `misconception`) and `module(...)`, which writes `Training/modules/<id>.json`, always as an unreviewed draft. Start your script with `from harness.lesson_builder import *` and run it from the repository folder; `harness/tests/test_lesson_builder.py` holds a complete small example. Give both languages to `T("...", "...")`. Write figures in the Spanish text the English way ($8,000.50): the builder turns them into 8.000,50 $. Commit the lesson file; the script does not have to be kept.
@@ -94,7 +116,7 @@ rubric, misconceptions, instructor
 
 Every scenario has `title`, `brief`, `imperfect` (what is wrong with the data), `data` (anything the screen shows) and a `task`.
 
-**Review label.** A module says "Draft, not reviewed by a qualified person; sources not yet recorded" until it has three `confirmed` sources from a university or professional institute, each with `type`, `url`, `jurisdiction` and `checked` date; then it says "Research-based, not reviewed by a qualified person" (docs/REVIEW_POLICY.md, tier 2). Both hold unless `review.state` is `"reviewed"` with a real reviewer name and date. The checker refuses anything else. Do not set it yourself.
+**Review label.** A module says "Draft, not reviewed by a qualified person; sources not yet recorded" until it has three `confirmed` sources from a university or professional institute, each with `type`, `url`, `jurisdiction` and `checked` date; then it says "Research-based, not reviewed by a qualified person" (docs/REVIEW_POLICY.md, tier 2). Both hold until `game/data/reviews.json` holds the approval of a named person for the lesson as it is now ([how](REVIEW_POLICY.md#how-a-review-is-done-and-recorded)). The checker refuses a module that sets `review.state` to `"reviewed"` without one. Do not set it yourself.
 
 ### Task types
 

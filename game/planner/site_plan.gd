@@ -52,6 +52,7 @@ var ghost_kind: String="stations"
 var ghost_cell=NOWHERE
 var ghost_problem: Callable
 var warnings: Array=[]
+var remarks: Array=[]    # what the crew says about places: [{"cell","text","fear"}]
 var geometry=FloorGeometry.new()
 var walls=WallView.new()
 var plates: Array[Rect2]=[]
@@ -195,6 +196,7 @@ func play(film: Array, still: bool=false) -> void:
 
 func stop_play() -> void:
 	frames=[]
+	remarks=[]
 	layer=""
 	set_process(false)
 	queue_redraw()
@@ -278,6 +280,7 @@ func _draw() -> void:
 	draw_items()
 	walls.draw(self,iso,zoom,edges,true)
 	draw_names()
+	draw_remarks()
 	if frames.is_empty(): draw_warnings()
 	draw_ghost()
 
@@ -330,7 +333,9 @@ func draw_names() -> void:
 		var at: Vector2i=corner(item)+(shift if picked==["stations",index] else Vector2i.ZERO)
 		var words: String=station_name(item)
 		if layer=="machines" and notes.has(index): words+=" · "+notes[index]
-		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if not frames.is_empty() and index in frames[int(minute)].busy else UiTheme.CREAM,true)
+		var busy: bool=not frames.is_empty() and index in frames[int(minute)].busy
+		if busy: words+=" · "+L.t("Working")
+		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if busy else UiTheme.CREAM,true)
 	if picked.size()==2 and picked[0]=="workers" and picked[1]<items(draft,"workers").size():
 		plate(iso(corner(draft.workers[picked[1]])+shift)+Vector2(0,14)*zoom,str(draft.workers[picked[1]].get("name","")))
 	if floor_or_wall(marked): diamond(marked,Color("f4bb61",0.35),Color("c9503c"),4.0)
@@ -338,6 +343,13 @@ func draw_names() -> void:
 		var tile: Button=get_child(index)
 		if tile.has_focus(): diamond(Vector2(index%columns,int(index/float(columns))),Color.TRANSPARENT,Color("1a4bd0"),3.5)
 		elif tile.is_hovered(): diamond(Vector2(index%columns,int(index/float(columns))),Color(1,1,1,0.25),UiTheme.INK)
+
+## A place that several people talk about gets one plate under the other.
+func draw_remarks() -> void:
+	var said: Dictionary={}
+	for remark in remarks:
+		said[remark.cell]=int(said.get(remark.cell,0))+1
+		plate(iso(remark.cell)+Vector2(0,18*said[remark.cell])*zoom,remark.text,Color("ffd9cc") if remark.fear else Color("bfe3d8"))
 
 ## A mark on what is wrong, with the words where they are short enough to stand on the plan.
 func draw_warnings() -> void:

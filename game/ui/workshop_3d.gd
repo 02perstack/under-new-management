@@ -290,6 +290,10 @@ func refresh() -> void:
 	scene.hide_near_walls(Vector2(sin(yaw),cos(yaw)))
 	labels.queue_redraw()
 
+## #1687: the lamp beside a machine shows its state by colour alone, so the name says it in a word.
+func station_label(index: int) -> String:
+	return main.floor_painter.station_title(main.model.s.stations[index])+" · "+L.t(main.floor_painter.MACHINE_STATES[main.floor_painter.machine_state(index)])
+
 func draw_labels() -> void:
 	if danger_shown:
 		for place in danger_places():
@@ -304,7 +308,7 @@ func draw_labels() -> void:
 		var station: bool=str(key).begins_with("station:")
 		if not station and not str(key).begins_with("crew:"): continue
 		var index: int=int(str(key).get_slice(":",1))
-		var text: String=main.floor_painter.station_title(main.model.s.stations[index]) if station else str(main.model.s.workers[index].name)
+		var text: String=station_label(index) if station else str(main.model.s.workers[index].name)
 		if not station and span>30.0 and not eye_level: continue  # names of people would cover a large floor
 		var top: Vector3=scene.figures[key].node.position+Vector3(0,Scene.size_of(scene.figures[key].id).y*float(scene.figures[key].row.scale)+0.25,0)
 		if camera.is_position_behind(top): continue

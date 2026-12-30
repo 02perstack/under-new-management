@@ -1,0 +1,3315 @@
+{
+	"id": "ev13-win-support-cleaner-method",
+	"kind": "method_module",
+	"method_id": "EV13",
+	"tier": "C",
+	"wave": 3,
+	"title": {
+		"en": "Winning support for a cleaner method: whom to ask, in which order (EV13)",
+		"es": "Ganar apoyo para un método más limpio: a quién preguntar y en qué orden (EV13)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "None. It helps to have had an idea at work that nobody took up.",
+		"es": "Ninguno. Ayuda haber tenido en el trabajo una idea que nadie recogió."
+	},
+	"outcomes": [
+		{
+			"id": "concern",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read from what people say what a change would cost each of them, and bring what answers that.",
+				"es": "Deduce de lo que dice la gente qué le costaría un cambio a cada persona, y lleva lo que responde a eso."
+			}
+		},
+		{
+			"id": "order",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose whom to talk to first, so that each talk gives you what you need in the next one.",
+				"es": "Elige con quién hablar primero, para que cada conversación te dé lo que necesitas en la siguiente."
+			}
+		},
+		{
+			"id": "trial",
+			"bloom": "apply",
+			"text": {
+				"en": "Use a small trial, with its bad days, instead of a promise.",
+				"es": "Usa una prueba pequeña, con sus días malos, en lugar de una promesa."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "El Malouf, N. and Bahemia, H., 'Diffusion of Innovations: A review', in S. Papagiannidis (ed.), TheoryHub Book, Newcastle University, 2026",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://open.ncl.ac.uk/theory-library/diffusion-of-innovations.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-29"
+		},
+		{
+			"cite": "The Open University, 'Technology, innovation and management', section 8.8, 'Diffusion of innovations' (OpenLearn; written in 2013 according to the page)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.open.edu/openlearn/money-business/technology-innovation-and-management/content-section-8.8",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-29"
+		},
+		{
+			"cite": "Ham, M., 'Theories of Innovation Adoption and Real-World Case Analyses', in Driving Educational Change: Innovations in Action, The Ohio State University (no date stated)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ohiostate.pressbooks.pub/drivechange/?p=5",
+			"jurisdiction": "United States",
+			"checked": "2026-12-28"
+		},
+		{
+			"cite": "Connecticut Department of Environmental Protection, 'P2 Case Study: New Parts Cleaning Systems Eliminate Hazardous Waste', page updated 8 December 2006",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://portal.ct.gov/deep/p2/p2-case-studies/p2-case-study--new-parts-cleaning-systems-eliminate-hazardous-waste?archived=true",
+			"jurisdiction": "United States (Connecticut)",
+			"checked": "2026-12-29"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How far the theory carries. The three university texts name the same helpful traits of a new thing: it fits what people do already, they can try it, and they can see what it does for others. The Newcastle review also names a bias: such research tends to assume that a new thing should spread. A trial may also end with a no.",
+			"es": "Hasta dónde llega la teoría. Los tres textos universitarios nombran los mismos rasgos que ayudan a algo nuevo: encaja con lo que la gente ya hace, se puede probar y se ve qué hace por otros. La revisión de Newcastle nombra también un sesgo: esa investigación suele suponer que lo nuevo debe extenderse. Una prueba también puede acabar en un no."
+		},
+		{
+			"en": "What a real workshop found. In the Connecticut case mechanics tried the cleaners in normal work for about two weeks. A film on the parts worried them at first, a simple wipe test settled it, and they were glad to be rid of the solvent. But the first water washers cost more in a year than the solvent had, because of upkeep nobody had expected. Only a later machine was cheaper. So this lesson counts the extra work.",
+			"es": "Lo que encontró un taller real. En el caso de Connecticut, el personal probó los limpiadores durante unas dos semanas de trabajo normal. Al principio preocupaba una película sobre las piezas; una simple prueba con un paño lo aclaró, y se alegraron de perder de vista el disolvente. Pero las primeras lavadoras de agua costaron al año más que el disolvente, por un mantenimiento que nadie esperaba. Solo una máquina posterior salió más barata. Por eso esta lección cuenta el trabajo de más."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Finding the worry of each person, choosing the order of talks, and using a small trial with its bad days.",
+				"es": "Encontrar la preocupación de cada persona, elegir el orden de las conversaciones y usar una prueba pequeña con sus días malos."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Which cleaner is safe for which metal and which skin, and how waste water must be treated. Ask the supplier, your safety adviser and your water authority.",
+				"es": "Qué limpiador es seguro para cada metal y cada piel, y cómo se tratan las aguas residuales. Pregunta al proveedor, a tu responsable de prevención y a tu autoridad del agua."
+			},
+			{
+				"en": "Changes that people may refuse by law or by contract, and works councils.",
+				"es": "Cambios que la plantilla puede rechazar por ley o por contrato, y comités de empresa."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The people are invented and their answers are written by the authors. In this story hearing the work first always helps. In real life another order can be right.",
+				"es": "Las personas son inventadas y sus respuestas las escribieron los autores. En esta historia, escuchar primero al trabajo siempre ayuda. En la vida real puede convenir otro orden."
+			},
+			{
+				"en": "Trust and openness are numbers of this game, one pair for all three people. They come from no study.",
+				"es": "La confianza y la franqueza son números de este juego, un par para las tres personas. No proceden de ningún estudio."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Four people, four worries",
+				"es": "Cuatro personas, cuatro preocupaciones"
+			},
+			"brief": {
+				"en": "Tilda, who cleans in the evening, has an idea: wash the metal parts with hot water and soap instead of solvent. Before you ask anybody for a yes, read what the four said this week. What worries each of them, and what do you bring?",
+				"es": "Tilda, que limpia por la tarde, tiene una idea: lavar las piezas de metal con agua caliente y jabón en lugar de disolvente. Antes de pedir un sí a nadie, lee qué dijeron las cuatro personas esta semana. ¿Qué preocupa a cada una y qué le llevas?"
+			},
+			"sheet": [
+				{
+					"en": "This factory, its people and its figures are invented.",
+					"es": "Esta fábrica, su gente y sus cifras son inventadas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One sentence from each person is little. Ask before you believe that you know their worry.",
+				"es": "Una frase de cada persona es poco. Pregunta antes de creer que conoces su preocupación."
+			},
+			"task": {
+				"type": "register",
+				"register": "worries"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Whom do you ask first?",
+				"es": "¿A quién preguntas primero?"
+			},
+			"brief": {
+				"en": "Three people have to say yes. You choose whom you see first, second and third, and what you say to each. Then see what a small trial does with their worries.",
+				"es": "Tres personas tienen que decir que sí. Tú eliges a quién ves primero, después y al final, y qué dices a cada una. Luego mira qué hace una prueba pequeña con sus preocupaciones."
+			},
+			"sheet": [
+				{
+					"en": "Ivo washes the parts. Nora decides on the money. Paula buys the parts and is on the phone for two minutes.",
+					"es": "Ivo lava las piezas. Nora decide sobre el dinero. Paula compra las piezas y tiene dos minutos al teléfono."
+				},
+				{
+					"en": "Nora and Paula both ask questions about the work. Think about where you can get the answers.",
+					"es": "Nora y Paula hacen preguntas sobre el trabajo. Piensa dónde puedes conseguir las respuestas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Real people do not change their minds in two weeks because of ten parts, or they do for another reason. This is a written story.",
+				"es": "En la realidad, la gente no cambia de opinión en dos semanas por diez piezas, o lo hace por otra razón. Esta es una historia escrita."
+			},
+			"task": {
+				"type": "talk",
+				"who": {
+					"en": "Tilda (cleaner)",
+					"es": "Tilda (limpieza)"
+				},
+				"start": {
+					"trust": 45,
+					"voice": 40
+				},
+				"recent": 0,
+				"topic": "performance",
+				"department": "logistics",
+				"open": {
+					"en": "I empty the bin with the solvent rags every evening, and my head hurts afterwards. My sister's garage washes its parts with hot water and soap. Why do we not do that?",
+					"es": "Cada tarde vacío el cubo con los trapos de disolvente y luego me duele la cabeza. En el taller de mi hermana lavan las piezas con agua caliente y jabón. ¿Por qué no lo hacemos aquí?"
+				},
+				"turns": [
+					{
+						"id": "v1",
+						"ask": {
+							"en": "Three people have to say yes. Whom do you see first?",
+							"es": "Tres personas tienen que decir que sí. ¿A quién ves primero?"
+						},
+						"options": [
+							{
+								"id": "v1_nora",
+								"say": {
+									"en": "To Nora. Without money nothing happens.",
+									"es": "A Nora. Sin dinero no pasa nada."
+								},
+								"why": {
+									"en": "Nora decides on the money. What she asks first is what the work and the customer say, so you need those answers with you.",
+									"es": "Nora decide sobre el dinero. Lo primero que pregunta es qué dicen el trabajo y el cliente, así que necesitas llevar esas respuestas."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "You have ten minutes. What is it?",
+											"es": "Tienes diez minutos. ¿De qué se trata?"
+										}
+									}
+								],
+								"sets": [
+									"at1_nora",
+									"seen_nora"
+								],
+								"if": {
+									"not": [
+										"seen_nora"
+									]
+								}
+							},
+							{
+								"id": "v1_ivo",
+								"say": {
+									"en": "To Ivo, at the washing tank.",
+									"es": "A Ivo, junto al baño de lavado."
+								},
+								"why": {
+									"en": "Ivo knows what goes wrong with wet parts. Everybody else will ask you exactly that.",
+									"es": "Ivo sabe qué falla con las piezas mojadas. Es justo lo que te preguntarán los demás."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "(does not stop) Careful, the floor is slippery. What do you need?",
+											"es": "(sin parar) Cuidado, el suelo resbala. ¿Qué necesitas?"
+										}
+									}
+								],
+								"sets": [
+									"at1_ivo",
+									"seen_ivo"
+								],
+								"if": {
+									"not": [
+										"seen_ivo"
+									]
+								}
+							},
+							{
+								"id": "v1_paula",
+								"say": {
+									"en": "To Paula. She buys most of these parts.",
+									"es": "A Paula. Compra la mayoría de estas piezas."
+								},
+								"why": {
+									"en": "Paula decides whether a washed part is good enough. She will ask about rust, so know what Ivo says about it.",
+									"es": "Paula decide si una pieza lavada sirve. Preguntará por el óxido, así que averigua antes qué dice Ivo."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Good morning. Is my delivery late?",
+											"es": "Buenos días. ¿Se retrasa mi entrega?"
+										}
+									}
+								],
+								"sets": [
+									"at1_paula",
+									"seen_paula"
+								],
+								"if": {
+									"not": [
+										"seen_paula"
+									]
+								}
+							}
+						]
+					},
+					{
+						"id": "i1",
+						"if": {
+							"has": [
+								"at1_ivo"
+							]
+						},
+						"ask": {
+							"en": "Ivo has washed parts in solvent for eleven years. What do you say?",
+							"es": "Ivo lleva once años lavando piezas con disolvente. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "i1_told",
+								"say": {
+									"en": "It is decided: from Monday we wash with water.",
+									"es": "Está decidido: desde el lunes lavamos con agua."
+								},
+								"why": {
+									"en": "Now the method is yours, not his. Every rusty part will prove him right.",
+									"es": "Ahora el método es tuyo, no suyo. Cada pieza oxidada le dará la razón."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "Then whoever decided it can wash them.",
+											"es": "Pues que las lave quien lo haya decidido."
+										}
+									}
+								],
+								"sets": [
+									"told"
+								],
+								"change": {
+									"trust": -12,
+									"voice": -10
+								}
+							},
+							{
+								"id": "i1_ask",
+								"say": {
+									"en": "If we washed with water: what would go wrong here first?",
+									"es": "Si laváramos con agua, ¿qué fallaría aquí primero?"
+								},
+								"why": {
+									"en": "You ask for the one thing only he knows, before anything is decided.",
+									"es": "Preguntas lo único que solo él sabe, antes de decidir nada."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "Rust. Wet parts rust while they wait for the next basket. But this stuff cracks my hands, I would not miss it.",
+											"es": "El óxido. Las piezas mojadas se oxidan mientras esperan la siguiente cesta. Pero esto me agrieta las manos, no lo echaría de menos."
+										}
+									}
+								],
+								"sets": [
+									"ivo_fact"
+								],
+								"change": {
+									"trust": 6,
+									"voice": 10
+								}
+							},
+							{
+								"id": "i1_planet",
+								"say": {
+									"en": "Ivo, the rivers cannot wait. We all have to do our part, you too.",
+									"es": "Ivo, los ríos no pueden esperar. Todos tenemos que aportar algo, tú también."
+								},
+								"why": {
+									"en": "That is your reason. His is the forty baskets he has to finish today.",
+									"es": "Esa es tu razón. La suya son las cuarenta cestas que tiene que acabar hoy."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "My part today is forty baskets.",
+											"es": "Lo que yo aporto hoy son cuarenta cestas."
+										}
+									}
+								],
+								"sets": [
+									"own_reason"
+								],
+								"change": {
+									"trust": -6,
+									"voice": -4
+								}
+							},
+							{
+								"id": "i1_wash",
+								"say": {
+									"en": "Show me how. I will wash three baskets with water myself, with you.",
+									"es": "Enséñame. Yo mismo lavo tres cestas con agua, contigo."
+								},
+								"why": {
+									"en": "You change your own morning before you change his. He talks while you work.",
+									"es": "Cambias tu propia mañana antes de cambiar la suya. Mientras trabajas, él habla."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "(watches) See that brown edge? Rust, after five minutes. You have to get them dry while they are warm.",
+											"es": "(te mira) ¿Ves ese borde marrón? Óxido, a los cinco minutos. Hay que secarlas mientras están calientes."
+										}
+									}
+								],
+								"sets": [
+									"ivo_fact"
+								],
+								"change": {
+									"trust": 8,
+									"voice": 8
+								}
+							}
+						]
+					},
+					{
+						"id": "p1",
+						"if": {
+							"has": [
+								"at1_paula"
+							]
+						},
+						"ask": {
+							"en": "Paula has two minutes on the phone. What do you say?",
+							"es": "Paula tiene dos minutos al teléfono. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "p1_green",
+								"say": {
+									"en": "Good news: your parts are going green! You can print that in your brochure.",
+									"es": "Buenas noticias: ¡tus piezas van a ser verdes! Puedes ponerlo en tu folleto."
+								},
+								"why": {
+									"en": "Nothing has been tried yet. You give her a promise to print, not a part to look at.",
+									"es": "Todavía no se ha probado nada. Le das una promesa para imprimir, no una pieza para mirar."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Since when? And what does green mean for a bracket?",
+											"es": "¿Desde cuándo? ¿Y qué significa verde en un soporte?"
+										}
+									}
+								],
+								"sets": [
+									"promise"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "p1_ask",
+								"say": {
+									"en": "We want to try washing with water instead of solvent. What must a part look like when you open the box?",
+									"es": "Queremos probar a lavar con agua en lugar de disolvente. ¿Cómo tiene que estar una pieza cuando abres la caja?"
+								},
+								"why": {
+									"en": "She names a test that ten parts can pass or fail. With what Ivo told you, you can answer her question about rust.",
+									"es": "Nombra una prueba que diez piezas pueden superar o no. Con lo que te contó Ivo, puedes contestar a su pregunta sobre el óxido."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Dry, no brown spots. Rust is the risk, you say, and you dry them warm? Send me ten from the trial. If they are clean, I do not mind how you wash.",
+											"es": "Seca y sin manchas marrones. ¿Dices que el riesgo es el óxido y que las secas calientes? Mándame diez de la prueba. Si están limpias, me da igual cómo laves."
+										},
+										"if": {
+											"has": [
+												"ivo_fact"
+											]
+										},
+										"sets": [
+											"paula_ok"
+										]
+									},
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Dry, no brown spots. Would they rust? You do not know? Then ring me when you do.",
+											"es": "Seca y sin manchas marrones. ¿Se oxidarían? ¿No lo sabes? Pues llámame cuando lo sepas."
+										},
+										"why": {
+											"en": "A good question, too early. Ivo could have told you about the rust, and you have not heard him yet, or he did not answer.",
+											"es": "Una buena pregunta, demasiado pronto. Ivo podría haberte hablado del óxido, y todavía no lo has escuchado o no te contestó."
+										}
+									}
+								],
+								"change": {
+									"trust": 3
+								}
+							},
+							{
+								"id": "p1_quiet",
+								"say": {
+									"en": "Nothing is late. I only wanted to say hello.",
+									"es": "No se retrasa nada. Solo quería saludar."
+								},
+								"why": {
+									"en": "She will find out from the first brown spot, and then she asks why you said nothing.",
+									"es": "Se enterará por la primera mancha marrón, y entonces preguntará por qué no dijiste nada."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "That is nice. Goodbye.",
+											"es": "Qué amable. Adiós."
+										}
+									}
+								],
+								"sets": [
+									"hidden"
+								],
+								"change": {
+									"trust": -2
+								}
+							}
+						]
+					},
+					{
+						"id": "n1",
+						"if": {
+							"has": [
+								"at1_nora"
+							]
+						},
+						"ask": {
+							"en": "Nora has the brochure of the new washer in front of her. What do you say?",
+							"es": "Nora tiene delante el folleto de la lavadora nueva. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "n1_brochure",
+								"say": {
+									"en": "It pays for itself in 18 months. The brochure says so, in black and white.",
+									"es": "Se paga sola en 18 meses. Lo dice el folleto, negro sobre blanco."
+								},
+								"why": {
+									"en": "The brochure belongs to the person who wants to sell the washer. Nora has seen many.",
+									"es": "El folleto es de quien quiere vender la lavadora. Nora ha visto muchos."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Whose brochure? Come back with a figure of your own.",
+											"es": "¿El folleto de quién? Vuelve con una cifra tuya."
+										}
+									}
+								],
+								"sets": [
+									"brochure"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "n1_right",
+								"say": {
+									"en": "We simply must do it, Nora. It is the right thing, and it is only money.",
+									"es": "Tenemos que hacerlo, Nora. Es lo correcto, y solo es dinero."
+								},
+								"why": {
+									"en": "It is right to you. For Nora \"only money\" is wages in a bad quarter.",
+									"es": "Es lo correcto para ti. Para Nora, «solo dinero» son sueldos en un mal trimestre."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Only money. I will remember that sentence in the bad quarter.",
+											"es": "Solo dinero. Me acordaré de esa frase en el mal trimestre."
+										}
+									}
+								],
+								"sets": [
+									"own_reason"
+								],
+								"change": {
+									"trust": -10
+								}
+							},
+							{
+								"id": "n1_bad",
+								"say": {
+									"en": "What of this would you still pay for if the next quarter is bad?",
+									"es": "¿Qué parte de esto seguirías pagando si el próximo trimestre va mal?"
+								},
+								"why": {
+									"en": "In good times everybody says yes. This question shows what she really needs: a small sum and a date to stop.",
+									"es": "Cuando todo va bien, todos dicen que sí. Esta pregunta muestra lo que de verdad necesita: poco dinero y una fecha para parar."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Two weeks with a rented tank, $400. Then you show me the extra minutes and the rusty parts, not only the savings. And it stops if the customer sends one back.",
+											"es": "Dos semanas con una lavadora alquilada, 400 $. Después me enseñas los minutos de más y las piezas oxidadas, no solo el ahorro. Y se acaba si el cliente devuelve una."
+										},
+										"if": {
+											"has": [
+												"ivo_fact"
+											]
+										},
+										"sets": [
+											"trial"
+										]
+									},
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Whatever does not come back as scrap. What does Ivo say about rust? You do not know? Then neither do I.",
+											"es": "Lo que no vuelva como chatarra. ¿Qué dice Ivo del óxido? ¿No lo sabes? Pues yo tampoco."
+										},
+										"why": {
+											"en": "The right question to Nora, but she asks back about the work, and you have no answer from Ivo.",
+											"es": "La pregunta adecuada para Nora, pero ella pregunta por el trabajo y no tienes respuesta de Ivo."
+										}
+									}
+								],
+								"change": {
+									"trust": 4
+								}
+							}
+						]
+					},
+					{
+						"id": "v2",
+						"ask": {
+							"en": "Whom do you see next?",
+							"es": "¿A quién ves ahora?"
+						},
+						"options": [
+							{
+								"id": "v2_nora",
+								"say": {
+									"en": "To Nora. Without money nothing happens.",
+									"es": "A Nora. Sin dinero no pasa nada."
+								},
+								"why": {
+									"en": "Nora decides on the money. What she asks first is what the work and the customer say, so you need those answers with you.",
+									"es": "Nora decide sobre el dinero. Lo primero que pregunta es qué dicen el trabajo y el cliente, así que necesitas llevar esas respuestas."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "You have ten minutes. What is it?",
+											"es": "Tienes diez minutos. ¿De qué se trata?"
+										}
+									}
+								],
+								"sets": [
+									"at2_nora",
+									"seen_nora"
+								],
+								"if": {
+									"not": [
+										"seen_nora"
+									]
+								}
+							},
+							{
+								"id": "v2_ivo",
+								"say": {
+									"en": "To Ivo, at the washing tank.",
+									"es": "A Ivo, junto al baño de lavado."
+								},
+								"why": {
+									"en": "Ivo knows what goes wrong with wet parts. Everybody else will ask you exactly that.",
+									"es": "Ivo sabe qué falla con las piezas mojadas. Es justo lo que te preguntarán los demás."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "(does not stop) Careful, the floor is slippery. What do you need?",
+											"es": "(sin parar) Cuidado, el suelo resbala. ¿Qué necesitas?"
+										}
+									}
+								],
+								"sets": [
+									"at2_ivo",
+									"seen_ivo"
+								],
+								"if": {
+									"not": [
+										"seen_ivo"
+									]
+								}
+							},
+							{
+								"id": "v2_paula",
+								"say": {
+									"en": "To Paula. She buys most of these parts.",
+									"es": "A Paula. Compra la mayoría de estas piezas."
+								},
+								"why": {
+									"en": "Paula decides whether a washed part is good enough. She will ask about rust, so know what Ivo says about it.",
+									"es": "Paula decide si una pieza lavada sirve. Preguntará por el óxido, así que averigua antes qué dice Ivo."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Good morning. Is my delivery late?",
+											"es": "Buenos días. ¿Se retrasa mi entrega?"
+										}
+									}
+								],
+								"sets": [
+									"at2_paula",
+									"seen_paula"
+								],
+								"if": {
+									"not": [
+										"seen_paula"
+									]
+								}
+							}
+						]
+					},
+					{
+						"id": "i2",
+						"if": {
+							"has": [
+								"at2_ivo"
+							]
+						},
+						"ask": {
+							"en": "Ivo has washed parts in solvent for eleven years. What do you say?",
+							"es": "Ivo lleva once años lavando piezas con disolvente. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "i2_told",
+								"say": {
+									"en": "It is decided: from Monday we wash with water.",
+									"es": "Está decidido: desde el lunes lavamos con agua."
+								},
+								"why": {
+									"en": "Now the method is yours, not his. Every rusty part will prove him right.",
+									"es": "Ahora el método es tuyo, no suyo. Cada pieza oxidada le dará la razón."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "Then whoever decided it can wash them.",
+											"es": "Pues que las lave quien lo haya decidido."
+										}
+									}
+								],
+								"sets": [
+									"told"
+								],
+								"change": {
+									"trust": -12,
+									"voice": -10
+								}
+							},
+							{
+								"id": "i2_ask",
+								"say": {
+									"en": "If we washed with water: what would go wrong here first?",
+									"es": "Si laváramos con agua, ¿qué fallaría aquí primero?"
+								},
+								"why": {
+									"en": "You ask for the one thing only he knows, before anything is decided.",
+									"es": "Preguntas lo único que solo él sabe, antes de decidir nada."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "Rust. Wet parts rust while they wait for the next basket. But this stuff cracks my hands, I would not miss it.",
+											"es": "El óxido. Las piezas mojadas se oxidan mientras esperan la siguiente cesta. Pero esto me agrieta las manos, no lo echaría de menos."
+										}
+									}
+								],
+								"sets": [
+									"ivo_fact"
+								],
+								"change": {
+									"trust": 6,
+									"voice": 10
+								}
+							},
+							{
+								"id": "i2_planet",
+								"say": {
+									"en": "Ivo, the rivers cannot wait. We all have to do our part, you too.",
+									"es": "Ivo, los ríos no pueden esperar. Todos tenemos que aportar algo, tú también."
+								},
+								"why": {
+									"en": "That is your reason. His is the forty baskets he has to finish today.",
+									"es": "Esa es tu razón. La suya son las cuarenta cestas que tiene que acabar hoy."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "My part today is forty baskets.",
+											"es": "Lo que yo aporto hoy son cuarenta cestas."
+										}
+									}
+								],
+								"sets": [
+									"own_reason"
+								],
+								"change": {
+									"trust": -6,
+									"voice": -4
+								}
+							},
+							{
+								"id": "i2_wash",
+								"say": {
+									"en": "Show me how. I will wash three baskets with water myself, with you.",
+									"es": "Enséñame. Yo mismo lavo tres cestas con agua, contigo."
+								},
+								"why": {
+									"en": "You change your own morning before you change his. He talks while you work.",
+									"es": "Cambias tu propia mañana antes de cambiar la suya. Mientras trabajas, él habla."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "(watches) See that brown edge? Rust, after five minutes. You have to get them dry while they are warm.",
+											"es": "(te mira) ¿Ves ese borde marrón? Óxido, a los cinco minutos. Hay que secarlas mientras están calientes."
+										}
+									}
+								],
+								"sets": [
+									"ivo_fact"
+								],
+								"change": {
+									"trust": 8,
+									"voice": 8
+								}
+							}
+						]
+					},
+					{
+						"id": "p2",
+						"if": {
+							"has": [
+								"at2_paula"
+							]
+						},
+						"ask": {
+							"en": "Paula has two minutes on the phone. What do you say?",
+							"es": "Paula tiene dos minutos al teléfono. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "p2_green",
+								"say": {
+									"en": "Good news: your parts are going green! You can print that in your brochure.",
+									"es": "Buenas noticias: ¡tus piezas van a ser verdes! Puedes ponerlo en tu folleto."
+								},
+								"why": {
+									"en": "Nothing has been tried yet. You give her a promise to print, not a part to look at.",
+									"es": "Todavía no se ha probado nada. Le das una promesa para imprimir, no una pieza para mirar."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Since when? And what does green mean for a bracket?",
+											"es": "¿Desde cuándo? ¿Y qué significa verde en un soporte?"
+										}
+									}
+								],
+								"sets": [
+									"promise"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "p2_ask",
+								"say": {
+									"en": "We want to try washing with water instead of solvent. What must a part look like when you open the box?",
+									"es": "Queremos probar a lavar con agua en lugar de disolvente. ¿Cómo tiene que estar una pieza cuando abres la caja?"
+								},
+								"why": {
+									"en": "She names a test that ten parts can pass or fail. With what Ivo told you, you can answer her question about rust.",
+									"es": "Nombra una prueba que diez piezas pueden superar o no. Con lo que te contó Ivo, puedes contestar a su pregunta sobre el óxido."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Dry, no brown spots. Rust is the risk, you say, and you dry them warm? Send me ten from the trial. If they are clean, I do not mind how you wash.",
+											"es": "Seca y sin manchas marrones. ¿Dices que el riesgo es el óxido y que las secas calientes? Mándame diez de la prueba. Si están limpias, me da igual cómo laves."
+										},
+										"if": {
+											"has": [
+												"ivo_fact"
+											]
+										},
+										"sets": [
+											"paula_ok"
+										]
+									},
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Dry, no brown spots. Would they rust? You do not know? Then ring me when you do.",
+											"es": "Seca y sin manchas marrones. ¿Se oxidarían? ¿No lo sabes? Pues llámame cuando lo sepas."
+										},
+										"why": {
+											"en": "A good question, too early. Ivo could have told you about the rust, and you have not heard him yet, or he did not answer.",
+											"es": "Una buena pregunta, demasiado pronto. Ivo podría haberte hablado del óxido, y todavía no lo has escuchado o no te contestó."
+										}
+									}
+								],
+								"change": {
+									"trust": 3
+								}
+							},
+							{
+								"id": "p2_quiet",
+								"say": {
+									"en": "Nothing is late. I only wanted to say hello.",
+									"es": "No se retrasa nada. Solo quería saludar."
+								},
+								"why": {
+									"en": "She will find out from the first brown spot, and then she asks why you said nothing.",
+									"es": "Se enterará por la primera mancha marrón, y entonces preguntará por qué no dijiste nada."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "That is nice. Goodbye.",
+											"es": "Qué amable. Adiós."
+										}
+									}
+								],
+								"sets": [
+									"hidden"
+								],
+								"change": {
+									"trust": -2
+								}
+							}
+						]
+					},
+					{
+						"id": "n2",
+						"if": {
+							"has": [
+								"at2_nora"
+							]
+						},
+						"ask": {
+							"en": "Nora has the brochure of the new washer in front of her. What do you say?",
+							"es": "Nora tiene delante el folleto de la lavadora nueva. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "n2_brochure",
+								"say": {
+									"en": "It pays for itself in 18 months. The brochure says so, in black and white.",
+									"es": "Se paga sola en 18 meses. Lo dice el folleto, negro sobre blanco."
+								},
+								"why": {
+									"en": "The brochure belongs to the person who wants to sell the washer. Nora has seen many.",
+									"es": "El folleto es de quien quiere vender la lavadora. Nora ha visto muchos."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Whose brochure? Come back with a figure of your own.",
+											"es": "¿El folleto de quién? Vuelve con una cifra tuya."
+										}
+									}
+								],
+								"sets": [
+									"brochure"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "n2_right",
+								"say": {
+									"en": "We simply must do it, Nora. It is the right thing, and it is only money.",
+									"es": "Tenemos que hacerlo, Nora. Es lo correcto, y solo es dinero."
+								},
+								"why": {
+									"en": "It is right to you. For Nora \"only money\" is wages in a bad quarter.",
+									"es": "Es lo correcto para ti. Para Nora, «solo dinero» son sueldos en un mal trimestre."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Only money. I will remember that sentence in the bad quarter.",
+											"es": "Solo dinero. Me acordaré de esa frase en el mal trimestre."
+										}
+									}
+								],
+								"sets": [
+									"own_reason"
+								],
+								"change": {
+									"trust": -10
+								}
+							},
+							{
+								"id": "n2_bad",
+								"say": {
+									"en": "What of this would you still pay for if the next quarter is bad?",
+									"es": "¿Qué parte de esto seguirías pagando si el próximo trimestre va mal?"
+								},
+								"why": {
+									"en": "In good times everybody says yes. This question shows what she really needs: a small sum and a date to stop.",
+									"es": "Cuando todo va bien, todos dicen que sí. Esta pregunta muestra lo que de verdad necesita: poco dinero y una fecha para parar."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Two weeks with a rented tank, $400. Then you show me the extra minutes and the rusty parts, not only the savings. And it stops if the customer sends one back.",
+											"es": "Dos semanas con una lavadora alquilada, 400 $. Después me enseñas los minutos de más y las piezas oxidadas, no solo el ahorro. Y se acaba si el cliente devuelve una."
+										},
+										"if": {
+											"has": [
+												"ivo_fact"
+											]
+										},
+										"sets": [
+											"trial"
+										]
+									},
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Whatever does not come back as scrap. What does Ivo say about rust? You do not know? Then neither do I.",
+											"es": "Lo que no vuelva como chatarra. ¿Qué dice Ivo del óxido? ¿No lo sabes? Pues yo tampoco."
+										},
+										"why": {
+											"en": "The right question to Nora, but she asks back about the work, and you have no answer from Ivo.",
+											"es": "La pregunta adecuada para Nora, pero ella pregunta por el trabajo y no tienes respuesta de Ivo."
+										}
+									}
+								],
+								"change": {
+									"trust": 4
+								}
+							}
+						]
+					},
+					{
+						"id": "v3",
+						"ask": {
+							"en": "One person is left.",
+							"es": "Queda una persona."
+						},
+						"options": [
+							{
+								"id": "v3_nora",
+								"say": {
+									"en": "To Nora. Without money nothing happens.",
+									"es": "A Nora. Sin dinero no pasa nada."
+								},
+								"why": {
+									"en": "Nora decides on the money. What she asks first is what the work and the customer say, so you need those answers with you.",
+									"es": "Nora decide sobre el dinero. Lo primero que pregunta es qué dicen el trabajo y el cliente, así que necesitas llevar esas respuestas."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "You have ten minutes. What is it?",
+											"es": "Tienes diez minutos. ¿De qué se trata?"
+										}
+									}
+								],
+								"sets": [
+									"at3_nora",
+									"seen_nora"
+								],
+								"if": {
+									"not": [
+										"seen_nora"
+									]
+								}
+							},
+							{
+								"id": "v3_ivo",
+								"say": {
+									"en": "To Ivo, at the washing tank.",
+									"es": "A Ivo, junto al baño de lavado."
+								},
+								"why": {
+									"en": "Ivo knows what goes wrong with wet parts. Everybody else will ask you exactly that.",
+									"es": "Ivo sabe qué falla con las piezas mojadas. Es justo lo que te preguntarán los demás."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "(does not stop) Careful, the floor is slippery. What do you need?",
+											"es": "(sin parar) Cuidado, el suelo resbala. ¿Qué necesitas?"
+										}
+									}
+								],
+								"sets": [
+									"at3_ivo",
+									"seen_ivo"
+								],
+								"if": {
+									"not": [
+										"seen_ivo"
+									]
+								}
+							},
+							{
+								"id": "v3_paula",
+								"say": {
+									"en": "To Paula. She buys most of these parts.",
+									"es": "A Paula. Compra la mayoría de estas piezas."
+								},
+								"why": {
+									"en": "Paula decides whether a washed part is good enough. She will ask about rust, so know what Ivo says about it.",
+									"es": "Paula decide si una pieza lavada sirve. Preguntará por el óxido, así que averigua antes qué dice Ivo."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Good morning. Is my delivery late?",
+											"es": "Buenos días. ¿Se retrasa mi entrega?"
+										}
+									}
+								],
+								"sets": [
+									"at3_paula",
+									"seen_paula"
+								],
+								"if": {
+									"not": [
+										"seen_paula"
+									]
+								}
+							}
+						]
+					},
+					{
+						"id": "i3",
+						"if": {
+							"has": [
+								"at3_ivo"
+							]
+						},
+						"ask": {
+							"en": "Ivo has washed parts in solvent for eleven years. What do you say?",
+							"es": "Ivo lleva once años lavando piezas con disolvente. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "i3_told",
+								"say": {
+									"en": "It is decided: from Monday we wash with water.",
+									"es": "Está decidido: desde el lunes lavamos con agua."
+								},
+								"why": {
+									"en": "Now the method is yours, not his. Every rusty part will prove him right.",
+									"es": "Ahora el método es tuyo, no suyo. Cada pieza oxidada le dará la razón."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "Then whoever decided it can wash them.",
+											"es": "Pues que las lave quien lo haya decidido."
+										}
+									}
+								],
+								"sets": [
+									"told"
+								],
+								"change": {
+									"trust": -12,
+									"voice": -10
+								}
+							},
+							{
+								"id": "i3_ask",
+								"say": {
+									"en": "If we washed with water: what would go wrong here first?",
+									"es": "Si laváramos con agua, ¿qué fallaría aquí primero?"
+								},
+								"why": {
+									"en": "You ask for the one thing only he knows, before anything is decided.",
+									"es": "Preguntas lo único que solo él sabe, antes de decidir nada."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "Rust. Wet parts rust while they wait for the next basket. But this stuff cracks my hands, I would not miss it.",
+											"es": "El óxido. Las piezas mojadas se oxidan mientras esperan la siguiente cesta. Pero esto me agrieta las manos, no lo echaría de menos."
+										}
+									}
+								],
+								"sets": [
+									"ivo_fact"
+								],
+								"change": {
+									"trust": 6,
+									"voice": 10
+								}
+							},
+							{
+								"id": "i3_planet",
+								"say": {
+									"en": "Ivo, the rivers cannot wait. We all have to do our part, you too.",
+									"es": "Ivo, los ríos no pueden esperar. Todos tenemos que aportar algo, tú también."
+								},
+								"why": {
+									"en": "That is your reason. His is the forty baskets he has to finish today.",
+									"es": "Esa es tu razón. La suya son las cuarenta cestas que tiene que acabar hoy."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "My part today is forty baskets.",
+											"es": "Lo que yo aporto hoy son cuarenta cestas."
+										}
+									}
+								],
+								"sets": [
+									"own_reason"
+								],
+								"change": {
+									"trust": -6,
+									"voice": -4
+								}
+							},
+							{
+								"id": "i3_wash",
+								"say": {
+									"en": "Show me how. I will wash three baskets with water myself, with you.",
+									"es": "Enséñame. Yo mismo lavo tres cestas con agua, contigo."
+								},
+								"why": {
+									"en": "You change your own morning before you change his. He talks while you work.",
+									"es": "Cambias tu propia mañana antes de cambiar la suya. Mientras trabajas, él habla."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "(watches) See that brown edge? Rust, after five minutes. You have to get them dry while they are warm.",
+											"es": "(te mira) ¿Ves ese borde marrón? Óxido, a los cinco minutos. Hay que secarlas mientras están calientes."
+										}
+									}
+								],
+								"sets": [
+									"ivo_fact"
+								],
+								"change": {
+									"trust": 8,
+									"voice": 8
+								}
+							}
+						]
+					},
+					{
+						"id": "p3",
+						"if": {
+							"has": [
+								"at3_paula"
+							]
+						},
+						"ask": {
+							"en": "Paula has two minutes on the phone. What do you say?",
+							"es": "Paula tiene dos minutos al teléfono. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "p3_green",
+								"say": {
+									"en": "Good news: your parts are going green! You can print that in your brochure.",
+									"es": "Buenas noticias: ¡tus piezas van a ser verdes! Puedes ponerlo en tu folleto."
+								},
+								"why": {
+									"en": "Nothing has been tried yet. You give her a promise to print, not a part to look at.",
+									"es": "Todavía no se ha probado nada. Le das una promesa para imprimir, no una pieza para mirar."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Since when? And what does green mean for a bracket?",
+											"es": "¿Desde cuándo? ¿Y qué significa verde en un soporte?"
+										}
+									}
+								],
+								"sets": [
+									"promise"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "p3_ask",
+								"say": {
+									"en": "We want to try washing with water instead of solvent. What must a part look like when you open the box?",
+									"es": "Queremos probar a lavar con agua en lugar de disolvente. ¿Cómo tiene que estar una pieza cuando abres la caja?"
+								},
+								"why": {
+									"en": "She names a test that ten parts can pass or fail. With what Ivo told you, you can answer her question about rust.",
+									"es": "Nombra una prueba que diez piezas pueden superar o no. Con lo que te contó Ivo, puedes contestar a su pregunta sobre el óxido."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Dry, no brown spots. Rust is the risk, you say, and you dry them warm? Send me ten from the trial. If they are clean, I do not mind how you wash.",
+											"es": "Seca y sin manchas marrones. ¿Dices que el riesgo es el óxido y que las secas calientes? Mándame diez de la prueba. Si están limpias, me da igual cómo laves."
+										},
+										"if": {
+											"has": [
+												"ivo_fact"
+											]
+										},
+										"sets": [
+											"paula_ok"
+										]
+									},
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "Dry, no brown spots. Would they rust? You do not know? Then ring me when you do.",
+											"es": "Seca y sin manchas marrones. ¿Se oxidarían? ¿No lo sabes? Pues llámame cuando lo sepas."
+										},
+										"why": {
+											"en": "A good question, too early. Ivo could have told you about the rust, and you have not heard him yet, or he did not answer.",
+											"es": "Una buena pregunta, demasiado pronto. Ivo podría haberte hablado del óxido, y todavía no lo has escuchado o no te contestó."
+										}
+									}
+								],
+								"change": {
+									"trust": 3
+								}
+							},
+							{
+								"id": "p3_quiet",
+								"say": {
+									"en": "Nothing is late. I only wanted to say hello.",
+									"es": "No se retrasa nada. Solo quería saludar."
+								},
+								"why": {
+									"en": "She will find out from the first brown spot, and then she asks why you said nothing.",
+									"es": "Se enterará por la primera mancha marrón, y entonces preguntará por qué no dijiste nada."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "That is nice. Goodbye.",
+											"es": "Qué amable. Adiós."
+										}
+									}
+								],
+								"sets": [
+									"hidden"
+								],
+								"change": {
+									"trust": -2
+								}
+							}
+						]
+					},
+					{
+						"id": "n3",
+						"if": {
+							"has": [
+								"at3_nora"
+							]
+						},
+						"ask": {
+							"en": "Nora has the brochure of the new washer in front of her. What do you say?",
+							"es": "Nora tiene delante el folleto de la lavadora nueva. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "n3_brochure",
+								"say": {
+									"en": "It pays for itself in 18 months. The brochure says so, in black and white.",
+									"es": "Se paga sola en 18 meses. Lo dice el folleto, negro sobre blanco."
+								},
+								"why": {
+									"en": "The brochure belongs to the person who wants to sell the washer. Nora has seen many.",
+									"es": "El folleto es de quien quiere vender la lavadora. Nora ha visto muchos."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Whose brochure? Come back with a figure of your own.",
+											"es": "¿El folleto de quién? Vuelve con una cifra tuya."
+										}
+									}
+								],
+								"sets": [
+									"brochure"
+								],
+								"change": {
+									"trust": -8
+								}
+							},
+							{
+								"id": "n3_right",
+								"say": {
+									"en": "We simply must do it, Nora. It is the right thing, and it is only money.",
+									"es": "Tenemos que hacerlo, Nora. Es lo correcto, y solo es dinero."
+								},
+								"why": {
+									"en": "It is right to you. For Nora \"only money\" is wages in a bad quarter.",
+									"es": "Es lo correcto para ti. Para Nora, «solo dinero» son sueldos en un mal trimestre."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Only money. I will remember that sentence in the bad quarter.",
+											"es": "Solo dinero. Me acordaré de esa frase en el mal trimestre."
+										}
+									}
+								],
+								"sets": [
+									"own_reason"
+								],
+								"change": {
+									"trust": -10
+								}
+							},
+							{
+								"id": "n3_bad",
+								"say": {
+									"en": "What of this would you still pay for if the next quarter is bad?",
+									"es": "¿Qué parte de esto seguirías pagando si el próximo trimestre va mal?"
+								},
+								"why": {
+									"en": "In good times everybody says yes. This question shows what she really needs: a small sum and a date to stop.",
+									"es": "Cuando todo va bien, todos dicen que sí. Esta pregunta muestra lo que de verdad necesita: poco dinero y una fecha para parar."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Two weeks with a rented tank, $400. Then you show me the extra minutes and the rusty parts, not only the savings. And it stops if the customer sends one back.",
+											"es": "Dos semanas con una lavadora alquilada, 400 $. Después me enseñas los minutos de más y las piezas oxidadas, no solo el ahorro. Y se acaba si el cliente devuelve una."
+										},
+										"if": {
+											"has": [
+												"ivo_fact"
+											]
+										},
+										"sets": [
+											"trial"
+										]
+									},
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Whatever does not come back as scrap. What does Ivo say about rust? You do not know? Then neither do I.",
+											"es": "Lo que no vuelva como chatarra. ¿Qué dice Ivo del óxido? ¿No lo sabes? Pues yo tampoco."
+										},
+										"why": {
+											"en": "The right question to Nora, but she asks back about the work, and you have no answer from Ivo.",
+											"es": "La pregunta adecuada para Nora, pero ella pregunta por el trabajo y no tienes respuesta de Ivo."
+										}
+									}
+								],
+								"change": {
+									"trust": 4
+								}
+							}
+						]
+					},
+					{
+						"id": "t1",
+						"if": {
+							"has": [
+								"trial"
+							]
+						},
+						"ask": {
+							"en": "The trial starts. On the first morning 6 of 60 parts have brown spots. What do you do?",
+							"es": "Empieza la prueba. La primera mañana, 6 de 60 piezas tienen manchas marrones. ¿Qué haces?"
+						},
+						"options": [
+							{
+								"id": "t1_hide",
+								"say": {
+									"en": "Sort the six out before Nora sees them.",
+									"es": "Apartar las seis antes de que las vea Nora."
+								},
+								"why": {
+									"en": "Ivo saw them. From now on he knows what your figures are worth.",
+									"es": "Ivo las ha visto. Desde ahora sabe cuánto valen tus cifras."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "(says nothing and looks at the bin)",
+											"es": "(no dice nada y mira el contenedor)"
+										}
+									}
+								],
+								"sets": [
+									"cherry"
+								],
+								"change": {
+									"trust": -10,
+									"voice": -10
+								}
+							},
+							{
+								"id": "t1_ask",
+								"say": {
+									"en": "Write down the six and ask Ivo what he would change.",
+									"es": "Anotar las seis y preguntar a Ivo qué cambiaría."
+								},
+								"why": {
+									"en": "The bad morning goes on the record, and the person who knows the work repairs the method.",
+									"es": "La mala mañana queda anotada, y quien conoce el trabajo arregla el método."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "A fan at the rinse tank. Two minutes a basket, while they are warm. Give me until tomorrow.",
+											"es": "Un ventilador junto al enjuague. Dos minutos por cesta, mientras están calientes. Dame hasta mañana."
+										}
+									}
+								],
+								"sets": [
+									"fix"
+								],
+								"change": {
+									"trust": 5,
+									"voice": 8
+								}
+							},
+							{
+								"id": "t1_stop",
+								"say": {
+									"en": "Stop the trial. It does not work.",
+									"es": "Parar la prueba. No funciona."
+								},
+								"why": {
+									"en": "One morning says how it begins, not how it goes on. You agreed on two weeks.",
+									"es": "Una mañana dice cómo empieza, no cómo sigue. Acordasteis dos semanas."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Ivo (washes the parts)",
+											"es": "Ivo (lava las piezas)"
+										},
+										"text": {
+											"en": "Already? I had not even tried the fan.",
+											"es": "¿Ya? Ni siquiera había probado el ventilador."
+										}
+									}
+								],
+								"sets": [
+									"gave_up"
+								],
+								"change": {
+									"voice": -4
+								}
+							}
+						]
+					},
+					{
+						"id": "t2",
+						"if": {
+							"has": [
+								"trial"
+							],
+							"not": [
+								"gave_up"
+							]
+						},
+						"ask": {
+							"en": "Two weeks are over. The first morning had six spots, the other days none. What do you show?",
+							"es": "Han pasado las dos semanas. La primera mañana hubo seis manchas; los demás días, ninguna. ¿Qué enseñas?"
+						},
+						"options": [
+							{
+								"id": "t2_good",
+								"say": {
+									"en": "The clean days. The first morning was not typical.",
+									"es": "Los días limpios. La primera mañana no fue normal."
+								},
+								"why": {
+									"en": "Ivo and Paula know about the first morning. One question from Nora, and nobody believes the rest.",
+									"es": "Ivo y Paula saben lo de la primera mañana. Una pregunta de Nora y nadie creerá el resto."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "No fault at all in two weeks? Ivo, is that right?",
+											"es": "¿Ni un fallo en dos semanas? Ivo, ¿es cierto?"
+										}
+									}
+								],
+								"sets": [
+									"cherry"
+								],
+								"change": {
+									"trust": -10
+								}
+							},
+							{
+								"id": "t2_all",
+								"say": {
+									"en": "All of it to all three together: the six spots, the extra minutes, the saving. Tilda and Ivo tell it.",
+									"es": "Todo y a las tres personas a la vez: las seis manchas, los minutos de más, el ahorro. Lo cuentan Tilda e Ivo."
+								},
+								"why": {
+									"en": "Each of them hears their own worry answered, from the person whose idea and work it was.",
+									"es": "Cada persona oye la respuesta a su preocupación, y de quien tuvo la idea e hizo el trabajo."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Paula (customer)",
+											"es": "Paula (cliente)"
+										},
+										"text": {
+											"en": "The ten parts are on my desk. Clean. The next hundred, please.",
+											"es": "Las diez piezas están en mi mesa. Limpias. Las próximas cien, por favor."
+										},
+										"if": {
+											"has": [
+												"paula_ok"
+											]
+										}
+									},
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "Now I see what it costs and what it saves. What does the customer say? Nobody asked her?",
+											"es": "Ahora veo lo que cuesta y lo que ahorra. ¿Qué dice la clienta? ¿Nadie le ha preguntado?"
+										},
+										"why": {
+											"en": "Everything is on the table, only the customer has not said what a good part is.",
+											"es": "Todo está sobre la mesa, pero la clienta no ha dicho qué es una buena pieza."
+										}
+									}
+								],
+								"sets": [
+									"open"
+								],
+								"change": {
+									"trust": 6,
+									"voice": 4
+								}
+							},
+							{
+								"id": "t2_plan",
+								"say": {
+									"en": "A plan to wash everything in all five factories with water from next month.",
+									"es": "Un plan para lavarlo todo con agua en las cinco fábricas desde el mes que viene."
+								},
+								"why": {
+									"en": "Two weeks at one tank say something about one tank. The next step is the next tank.",
+									"es": "Dos semanas en un baño dicen algo de un baño. El siguiente paso es el siguiente baño."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Nora (finance)",
+											"es": "Nora (finanzas)"
+										},
+										"text": {
+											"en": "I paid for two weeks. Where are the two weeks?",
+											"es": "He pagado dos semanas. ¿Dónde están las dos semanas?"
+										}
+									}
+								],
+								"sets": [
+									"too_big"
+								],
+								"change": {
+									"trust": -5
+								}
+							}
+						]
+					},
+					{
+						"id": "t3",
+						"if": {
+							"not": [
+								"trial"
+							]
+						},
+						"ask": {
+							"en": "There is no trial. Tilda asks what became of her idea.",
+							"es": "No hay prueba. Tilda pregunta qué ha sido de su idea."
+						},
+						"options": [
+							{
+								"id": "t3_them",
+								"say": {
+									"en": "They are just not ready for it.",
+									"es": "Es que no están preparados."
+								},
+								"why": {
+									"en": "They had questions, and nobody answered them. That is something else.",
+									"es": "Tenían preguntas y nadie las contestó. Eso es otra cosa."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Tilda (cleaner)",
+											"es": "Tilda (limpieza)"
+										},
+										"text": {
+											"en": "That is what they said about the bins, too.",
+											"es": "Eso mismo dijeron de los contenedores."
+										}
+									}
+								],
+								"change": {
+									"trust": -6
+								}
+							},
+							{
+								"id": "t3_again",
+								"say": {
+									"en": "I asked in the wrong order or in the wrong words. Tomorrow I start at the tank.",
+									"es": "Pregunté en mal orden o con malas palabras. Mañana empiezo junto al baño."
+								},
+								"why": {
+									"en": "Nothing is lost yet. Try it again and begin with what only Ivo knows.",
+									"es": "Todavía no se ha perdido nada. Inténtalo otra vez y empieza por lo que solo sabe Ivo."
+								},
+								"replies": [
+									{
+										"who": {
+											"en": "Tilda (cleaner)",
+											"es": "Tilda (limpieza)"
+										},
+										"text": {
+											"en": "Then I will come along.",
+											"es": "Entonces te acompaño."
+										}
+									}
+								],
+								"change": {
+									"trust": 3
+								}
+							}
+						]
+					}
+				],
+				"after": [
+					[
+						{
+							"text": {
+								"en": "Ivo before: \"They will rust.\" Ivo after: \"They rust if you leave them wet.\" He teaches the late shift how to dry them.",
+								"es": "Ivo antes: «Se oxidarán». Ivo después: «Se oxidan si las dejas mojadas». Enseña al turno de tarde a secarlas."
+							},
+							"if": {
+								"has": [
+									"fix"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Ivo before: \"Then whoever decided it can wash them.\" Ivo after: the same.",
+								"es": "Ivo antes: «Pues que las lave quien lo haya decidido». Ivo después: lo mismo."
+							},
+							"if": {
+								"has": [
+									"told"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Ivo has not changed his mind, because nobody showed him that his worry counted.",
+								"es": "Ivo no ha cambiado de opinión, porque nadie le mostró que su preocupación contaba."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "Paula before: \"Would they rust?\" Paula after: ten clean parts on her desk, and an order for the next hundred.",
+								"es": "Paula antes: «¿Se oxidarían?». Paula después: diez piezas limpias en su mesa y un pedido de cien más."
+							},
+							"if": {
+								"has": [
+									"paula_ok",
+									"trial",
+									"open"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Paula hears of the new wash from a brown spot in a box, or not at all.",
+								"es": "Paula se entera del nuevo lavado por una mancha marrón en una caja, o no se entera."
+							},
+							"if": {
+								"not": [
+									"paula_ok"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Paula said what a good part is. She is still waiting for ten of them.",
+								"es": "Paula dijo qué es una buena pieza. Sigue esperando diez."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "Nora before: \"Whose figure is that?\" Nora after: \"It saves less than the brochure says, and I believe it.\" She pays for the second tank.",
+								"es": "Nora antes: «¿De quién es esa cifra?». Nora después: «Ahorra menos de lo que dice el folleto, y me lo creo». Paga el segundo baño."
+							},
+							"if": {
+								"has": [
+									"open",
+									"fix"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Nora paid $400 for a trial and does not know what she learned from it.",
+								"es": "Nora pagó 400 $ por una prueba y no sabe qué ha aprendido con ella."
+							},
+							"if": {
+								"has": [
+									"trial"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Nora puts the brochure with the others.",
+								"es": "Nora guarda el folleto con los demás."
+							}
+						}
+					]
+				],
+				"goals": [
+					{
+						"id": "work",
+						"text": {
+							"en": "The person who does the work says what would go wrong",
+							"es": "Quien hace el trabajo dice qué fallaría"
+						},
+						"if": {
+							"has": [
+								"ivo_fact"
+							]
+						},
+						"why": {
+							"en": "Go to Ivo with a question, not with a decision or with your own reason.",
+							"es": "Ve a Ivo con una pregunta, no con una decisión ni con tu propia razón."
+						}
+					},
+					{
+						"id": "customer",
+						"text": {
+							"en": "The customer names a test that parts can pass or fail",
+							"es": "La clienta nombra una prueba que las piezas pueden superar o no"
+						},
+						"if": {
+							"has": [
+								"paula_ok"
+							]
+						},
+						"why": {
+							"en": "Ask Paula what a good part is, once you can answer her question about rust.",
+							"es": "Pregunta a Paula cómo es una buena pieza, cuando ya sepas contestarle sobre el óxido."
+						}
+					},
+					{
+						"id": "trial",
+						"text": {
+							"en": "Finance pays for a small trial with an end",
+							"es": "Finanzas paga una prueba pequeña y con final"
+						},
+						"if": {
+							"has": [
+								"trial"
+							]
+						},
+						"why": {
+							"en": "Nora pays for a small, limited sum when you know what the work says. She does not pay for a brochure.",
+							"es": "Nora paga una cantidad pequeña y limitada cuando sabes qué dice el trabajo. No paga por un folleto."
+						}
+					},
+					{
+						"id": "learn",
+						"text": {
+							"en": "The bad first morning makes the method better",
+							"es": "La mala primera mañana mejora el método"
+						},
+						"if": {
+							"has": [
+								"fix"
+							]
+						},
+						"why": {
+							"en": "A trial is there so that something can go wrong while it is small.",
+							"es": "Una prueba existe para que algo falle mientras es pequeño."
+						}
+					},
+					{
+						"id": "open",
+						"text": {
+							"en": "All three see all of it",
+							"es": "Las tres personas lo ven todo"
+						},
+						"if": {
+							"has": [
+								"open"
+							],
+							"not": [
+								"cherry"
+							]
+						},
+						"why": {
+							"en": "Show the spots and the extra minutes too. What you leave out, somebody else will tell.",
+							"es": "Enseña también las manchas y los minutos de más. Lo que calles lo contará otra persona."
+						}
+					}
+				],
+				"slips": [
+					{
+						"id": "own_reason",
+						"if": {
+							"has": [
+								"own_reason"
+							]
+						}
+					},
+					{
+						"id": "told",
+						"if": {
+							"has": [
+								"told"
+							]
+						}
+					},
+					{
+						"id": "brochure",
+						"if": {
+							"has": [
+								"brochure"
+							]
+						}
+					},
+					{
+						"id": "cherry",
+						"if": {
+							"has": [
+								"cherry"
+							]
+						}
+					},
+					{
+						"id": "too_big",
+						"if": {
+							"has": [
+								"too_big"
+							]
+						}
+					}
+				],
+				"best": [
+					"v1_ivo",
+					"i1_ask",
+					"v2_paula",
+					"p2_ask",
+					"v3_nora",
+					"n3_bad",
+					"t1_ask",
+					"t2_all"
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "What the trial says and what the brochure says",
+				"es": "Lo que dice la prueba y lo que dice el folleto"
+			},
+			"brief": {
+				"en": "Nora wants one page. Work out what the washer saves in a year, with what you measured in two weeks, and compare it with the brochure.",
+				"es": "Nora quiere una página. Calcula cuánto ahorra la lavadora en un año, con lo que mediste en dos semanas, y compáralo con el folleto."
+			},
+			"sheet": [
+				{
+					"en": "Solvent today: $1,800 a year to buy, $3,000 a year to have it taken away.",
+					"es": "Disolvente hoy: 1.800 $ al año de compra y 3.000 $ al año de recogida."
+				},
+				{
+					"en": "Water and soap, measured and scaled to a year: soap $900, sludge $300, upkeep $600.",
+					"es": "Agua y jabón, medido y pasado a un año: jabón 900 $, lodo 300 $, mantenimiento 600 $."
+				},
+				{
+					"en": "Drying takes 4 minutes more for each basket. There are 1,500 baskets a year. An hour of work costs $15.",
+					"es": "El secado lleva 4 minutos más por cesta. Hay 1.500 cestas al año. Una hora de trabajo cuesta 15 $."
+				},
+				{
+					"en": "The washer costs $4,500. The brochure says it saves $3,000 a year. It says nothing about drying.",
+					"es": "La lavadora cuesta 4.500 $. El folleto dice que ahorra 3.000 $ al año. No dice nada del secado."
+				},
+				{
+					"en": "Trial, first week: 120 parts, 6 with brown spots. Second week, with the fan: 120 parts, none.",
+					"es": "Prueba, primera semana: 120 piezas, 6 con manchas marrones. Segunda semana, con el ventilador: 120 piezas, ninguna."
+				},
+				{
+					"en": "All figures are invented for this case.",
+					"es": "Todas las cifras son inventadas para este caso."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two weeks in winter say nothing about a damp summer. The yearly figures are the two weeks times 26.",
+				"es": "Dos semanas de invierno no dicen nada de un verano húmedo. Las cifras anuales son las dos semanas por 26."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "hours",
+						"label": {
+							"en": "Extra hours of drying in a year",
+							"es": "Horas de más de secado al año"
+						},
+						"expect": {
+							"value": 100
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "1,500 baskets times 4 minutes are 6,000 minutes, or 100 hours.",
+							"es": "1.500 cestas por 4 minutos son 6.000 minutos, es decir, 100 horas."
+						},
+						"errors": [
+							{
+								"near": 6000,
+								"tolerance": 1,
+								"why": {
+									"en": "That is minutes. Divide by 60.",
+									"es": "Eso son minutos. Divide entre 60."
+								}
+							}
+						]
+					},
+					{
+						"id": "saving",
+						"label": {
+							"en": "Saving in a year, with the drying ($)",
+							"es": "Ahorro al año, con el secado ($)"
+						},
+						"expect": {
+							"value": 1500
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "Solvent costs $4,800. Water costs $1,800 plus 100 hours at $15, which is $3,300. The difference is $1,500.",
+							"es": "El disolvente cuesta 4.800 $. El agua cuesta 1.800 $ más 100 horas a 15 $, es decir, 3.300 $. La diferencia es 1.500 $."
+						},
+						"errors": [
+							{
+								"near": 3000,
+								"tolerance": 1,
+								"misconception": "brochure",
+								"why": {
+									"en": "That is the figure of the brochure. It leaves out the 100 hours that Ivo dries.",
+									"es": "Esa es la cifra del folleto. Deja fuera las 100 horas que Ivo dedica a secar."
+								}
+							}
+						]
+					},
+					{
+						"id": "payback",
+						"label": {
+							"en": "Years until the washer has paid for itself",
+							"es": "Años hasta que la lavadora se paga"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "$4,500 divided by $1,500 a year are 3 years. The brochure promises half of that.",
+							"es": "4.500 $ entre 1.500 $ al año son 3 años. El folleto promete la mitad."
+						},
+						"errors": [
+							{
+								"near": 1.5,
+								"tolerance": 0.05,
+								"misconception": "brochure",
+								"why": {
+									"en": "That is the promise of the brochure. With the drying it takes twice as long.",
+									"es": "Esa es la promesa del folleto. Con el secado tarda el doble."
+								}
+							}
+						]
+					},
+					{
+						"id": "spots",
+						"label": {
+							"en": "Share of parts with spots in the first week (%)",
+							"es": "Parte de las piezas con manchas en la primera semana (%)"
+						},
+						"expect": {
+							"value": 5
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "6 of 120 are 5%. Say it together with the second week, when there were none.",
+							"es": "6 de 120 son el 5%. Dilo junto con la segunda semana, cuando no hubo ninguna."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.01,
+								"misconception": "cherry",
+								"why": {
+									"en": "That is only the second week. Ivo saw the first one.",
+									"es": "Eso es solo la segunda semana. Ivo vio la primera."
+								}
+							},
+							{
+								"near": 2.5,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is both weeks together. It hides that the fan made the difference.",
+									"es": "Eso son las dos semanas juntas. Esconde que el ventilador marcó la diferencia."
+								}
+							}
+						]
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Another idea: cardboard bags for garden soil",
+			"es": "Otra idea: sacos de cartón para tierra de jardín"
+		},
+		"brief": {
+			"en": "A factory packs garden soil in plastic. The gardener suggests cardboard bags. A trial with 200 bags is planned. For each person, choose when you talk to them and which sentence you say.",
+			"es": "Una fábrica embala tierra de jardín en plástico. La jardinera propone sacos de cartón. Está prevista una prueba con 200 sacos. Elige para cada persona cuándo hablas con ella y qué frase le dices."
+		},
+		"sheet": [
+			{
+				"en": "The case and its figures are invented.",
+				"es": "El caso y sus cifras son inventados."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "You know one sentence about each person.",
+			"es": "De cada persona solo conoces una frase."
+		},
+		"task": {
+			"type": "register",
+			"register": "bags"
+		}
+	},
+	"registers": {
+		"worries": {
+			"id": "worries",
+			"title": {
+				"en": "Four people before the trial",
+				"es": "Cuatro personas antes de la prueba"
+			},
+			"columns": [
+				{
+					"id": "concern",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What worries this person",
+						"es": "Qué preocupa a esta persona"
+					},
+					"choices": [
+						{
+							"id": "money",
+							"label": {
+								"en": "That it costs more than anybody said",
+								"es": "Que cueste más de lo que se dijo"
+							}
+						},
+						{
+							"id": "work",
+							"label": {
+								"en": "That the work gets harder and nobody asked",
+								"es": "Que el trabajo se complique y nadie haya preguntado"
+							}
+						},
+						{
+							"id": "part",
+							"label": {
+								"en": "That what arrives is worse than before",
+								"es": "Que lo que llega sea peor que antes"
+							}
+						},
+						{
+							"id": "name",
+							"label": {
+								"en": "That somebody else takes the idea and it is forgotten",
+								"es": "Que otra persona se quede con la idea y se olvide"
+							}
+						},
+						{
+							"id": "planet",
+							"label": {
+								"en": "The environment, like you",
+								"es": "El medio ambiente, como a ti"
+							}
+						}
+					]
+				},
+				{
+					"id": "bring",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What I bring",
+						"es": "Qué le llevo"
+					},
+					"choices": [
+						{
+							"id": "sheet",
+							"label": {
+								"en": "A figure I measured, with the bad days in it",
+								"es": "Una cifra medida por mí, con los días malos incluidos"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "A question, and an hour at the tank",
+								"es": "Una pregunta y una hora junto al baño"
+							}
+						},
+						{
+							"id": "sample",
+							"label": {
+								"en": "Ten parts from the trial, to look at",
+								"es": "Diez piezas de la prueba, para mirarlas"
+							}
+						},
+						{
+							"id": "credit",
+							"label": {
+								"en": "An invitation to present it together",
+								"es": "Una invitación a presentarlo en equipo"
+							}
+						},
+						{
+							"id": "poster",
+							"label": {
+								"en": "A poster about clean rivers",
+								"es": "Un cartel sobre ríos limpios"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "nora",
+					"label": {
+						"en": "Nora, finance: \"Last year the new lamps were to pay for themselves in a year. It took three.\"",
+						"es": "Nora, finanzas: «El año pasado, las lámparas nuevas iban a pagarse solas en un año. Tardaron tres»."
+					}
+				},
+				{
+					"id": "ivo",
+					"label": {
+						"en": "Ivo, washes the parts: \"The last improvement was a tray. It is two hands wide and I carry it all day.\"",
+						"es": "Ivo, lava las piezas: «La última mejora fue una bandeja. Mide dos palmos y la llevo todo el día»."
+					}
+				},
+				{
+					"id": "paula",
+					"label": {
+						"en": "Paula, customer: \"I open the box, I fit the part. If it is dirty, my line stops.\"",
+						"es": "Paula, clienta: «Abro la caja y monto la pieza. Si está sucia, mi línea se para»."
+					}
+				},
+				{
+					"id": "tilda",
+					"label": {
+						"en": "Tilda, cleaner: \"I said it in spring as well. In summer it was suddenly the consultant's idea, and then it was gone.\"",
+						"es": "Tilda, limpieza: «Ya lo dije en primavera. En verano, de repente, era idea del consultor, y luego desapareció»."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"nora.concern": {
+						"accept": [
+							"money"
+						],
+						"why": {
+							"en": "She was promised a figure once and it was wrong.",
+							"es": "Ya le prometieron una cifra y resultó falsa."
+						},
+						"errors": {
+							"planet": {
+								"en": "That is your reason. Nothing in this sentence says so.",
+								"es": "Esa es tu razón. Nada en esta frase lo dice.",
+								"misconception": "own_reason"
+							}
+						}
+					},
+					"nora.bring": {
+						"accept": [
+							"sheet"
+						],
+						"why": {
+							"en": "A measured figure with its bad days is one she can defend.",
+							"es": "Una cifra medida, con sus días malos, es una que puede defender."
+						},
+						"errors": {
+							"poster": {
+								"en": "A poster answers a question that nobody here has asked.",
+								"es": "Un cartel responde a una pregunta que aquí nadie ha hecho.",
+								"misconception": "own_reason"
+							},
+							"credit": {
+								"en": "Kind, but Nora does not want the stage. She wants a figure she can check.",
+								"es": "Es amable, pero Nora no quiere protagonismo. Quiere una cifra que pueda comprobar."
+							}
+						}
+					},
+					"ivo.concern": {
+						"accept": [
+							"work"
+						],
+						"why": {
+							"en": "The last improvement made his day harder, and nobody had asked him.",
+							"es": "La última mejora le complicó el día, y nadie le había preguntado."
+						},
+						"errors": {
+							"planet": {
+								"en": "That is your reason. Nothing in this sentence says so.",
+								"es": "Esa es tu razón. Nada en esta frase lo dice.",
+								"misconception": "own_reason"
+							},
+							"name": {
+								"en": "He does not speak of an idea of his own. He speaks of a tray that others chose.",
+								"es": "No habla de una idea suya. Habla de una bandeja que eligieron otros."
+							}
+						}
+					},
+					"ivo.bring": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "He can tell you what will go wrong. Nobody else can.",
+							"es": "Él puede decirte qué fallará. Nadie más puede."
+						},
+						"errors": {
+							"poster": {
+								"en": "A poster answers a question that nobody here has asked.",
+								"es": "Un cartel responde a una pregunta que aquí nadie ha hecho.",
+								"misconception": "own_reason"
+							},
+							"sheet": {
+								"en": "Later, yes. First he wants to be asked, not informed.",
+								"es": "Después, sí. Primero quiere que le pregunten, no que le informen."
+							}
+						}
+					},
+					"paula.concern": {
+						"accept": [
+							"part"
+						],
+						"why": {
+							"en": "She judges the part, not how you wash it.",
+							"es": "Juzga la pieza, no cómo la lavas."
+						},
+						"errors": {
+							"planet": {
+								"en": "That is your reason. Nothing in this sentence says so.",
+								"es": "Esa es tu razón. Nada en esta frase lo dice.",
+								"misconception": "own_reason"
+							},
+							"money": {
+								"en": "She says nothing about the price. She speaks of a line that stops.",
+								"es": "No dice nada del precio. Habla de una línea que se para."
+							}
+						}
+					},
+					"paula.bring": {
+						"accept": [
+							"sample"
+						],
+						"why": {
+							"en": "Ten parts in her hand answer her question. Words do not.",
+							"es": "Diez piezas en la mano responden a su pregunta. Las palabras no."
+						},
+						"errors": {
+							"poster": {
+								"en": "A poster answers a question that nobody here has asked.",
+								"es": "Un cartel responde a una pregunta que aquí nadie ha hecho.",
+								"misconception": "own_reason"
+							},
+							"sheet": {
+								"en": "Your minutes and your saving are not her worry. The part is.",
+								"es": "Tus minutos y tu ahorro no son su preocupación. La pieza sí."
+							}
+						}
+					},
+					"tilda.concern": {
+						"accept": [
+							"name"
+						],
+						"why": {
+							"en": "Her idea was taken once, and then nobody looked after it.",
+							"es": "Ya le quitaron la idea una vez, y después nadie se ocupó de ella."
+						},
+						"errors": {
+							"planet": {
+								"en": "That is your reason. Nothing in this sentence says so.",
+								"es": "Esa es tu razón. Nada en esta frase lo dice.",
+								"misconception": "own_reason"
+							},
+							"work": {
+								"en": "She does not complain about the work. Her idea went missing.",
+								"es": "No se queja del trabajo. Su idea se perdió."
+							}
+						}
+					},
+					"tilda.bring": {
+						"accept": [
+							"credit"
+						],
+						"why": {
+							"en": "Let her tell it. Then others with an idea will come too.",
+							"es": "Deja que la cuente ella. Así vendrán otras personas con ideas."
+						},
+						"errors": {
+							"poster": {
+								"en": "A poster answers a question that nobody here has asked.",
+								"es": "Un cartel responde a una pregunta que aquí nadie ha hecho.",
+								"misconception": "own_reason"
+							},
+							"ask": {
+								"en": "Good too, but the next step is that everybody knows whose idea it is.",
+								"es": "También está bien, pero el siguiente paso es que todos sepan de quién es la idea."
+							}
+						}
+					}
+				}
+			}
+		},
+		"bags": {
+			"id": "bags",
+			"title": {
+				"en": "Cardboard instead of plastic",
+				"es": "Cartón en lugar de plástico"
+			},
+			"columns": [
+				{
+					"id": "when",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "When",
+						"es": "Cuándo"
+					},
+					"choices": [
+						{
+							"id": "before",
+							"label": {
+								"en": "Before the trial, with a question",
+								"es": "Antes de la prueba, con una pregunta"
+							}
+						},
+						{
+							"id": "during",
+							"label": {
+								"en": "During the trial, at the work itself",
+								"es": "Durante la prueba, en el propio trabajo"
+							}
+						},
+						{
+							"id": "result",
+							"label": {
+								"en": "With the measured result",
+								"es": "Con el resultado medido"
+							}
+						},
+						{
+							"id": "never",
+							"label": {
+								"en": "Not at all, it only slows things down",
+								"es": "Nunca, solo retrasa las cosas"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What I say",
+						"es": "Qué digo"
+					},
+					"choices": [
+						{
+							"id": "jam",
+							"label": {
+								"en": "\"What would jam first with cardboard?\"",
+								"es": "«¿Qué se atascaría primero con cartón?»"
+							}
+						},
+						{
+							"id": "stack",
+							"label": {
+								"en": "\"Six of these stood in the rain for a night. Please open one.\"",
+								"es": "«Seis de estas pasaron una noche bajo la lluvia. Abre una, por favor.»"
+							}
+						},
+						{
+							"id": "sum",
+							"label": {
+								"en": "\"It cost $310 more than planned, and here is why.\"",
+								"es": "«Ha costado 310 $ más de lo previsto, y este es el motivo.»"
+							}
+						},
+						{
+							"id": "stage",
+							"label": {
+								"en": "\"It was your idea. Will you show it on Friday?\"",
+								"es": "«Fue idea tuya. ¿La enseñas el viernes?»"
+							}
+						},
+						{
+							"id": "sea",
+							"label": {
+								"en": "\"Think of the turtles.\"",
+								"es": "«Piensa en las tortugas.»"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "gus",
+					"label": {
+						"en": "Gus runs the packing machine. The trial needs his machine on Monday.",
+						"es": "Gus lleva la máquina de embalar. La prueba necesita su máquina el lunes."
+					}
+				},
+				{
+					"id": "shop",
+					"label": {
+						"en": "The garden shop puts the bags outdoors. It does not need to decide until there is a bag to look at.",
+						"es": "La tienda de jardinería deja los sacos al aire libre. No tiene que decidir hasta que haya un saco que mirar."
+					}
+				},
+				{
+					"id": "owen",
+					"label": {
+						"en": "Owen, finance, has approved $500 for the trial and wants to know where it goes while it goes.",
+						"es": "Owen, finanzas, ha aprobado 500 $ para la prueba y quiere saber en qué se gasta mientras se gasta."
+					}
+				},
+				{
+					"id": "mia",
+					"label": {
+						"en": "Mia, the gardener, had the idea. Next week she is on holiday, on Friday everybody hears the result.",
+						"es": "Mia, la jardinera, tuvo la idea. La semana que viene está de vacaciones; el viernes todos oyen el resultado."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"gus.when": {
+						"accept": [
+							"before"
+						],
+						"why": {
+							"en": "It is his machine. Whatever stops it, he knows it already.",
+							"es": "Es su máquina. Lo que la pare, él ya lo sabe."
+						},
+						"errors": {
+							"never": {
+								"en": "Then this person hears it from somebody else, as something already decided.",
+								"es": "Entonces esta persona se entera por otra, como algo ya decidido.",
+								"misconception": "told"
+							}
+						}
+					},
+					"gus.say": {
+						"accept": [
+							"jam"
+						],
+						"why": {
+							"en": "It asks for what only he knows.",
+							"es": "Pregunta lo que solo él sabe."
+						},
+						"errors": {
+							"sea": {
+								"en": "That is your reason again. What is theirs?",
+								"es": "Otra vez tu razón. ¿Cuál es la suya?",
+								"misconception": "own_reason"
+							}
+						}
+					},
+					"shop.when": {
+						"accept": [
+							"result"
+						],
+						"why": {
+							"en": "Now there is something to open and to judge.",
+							"es": "Ahora hay algo que abrir y juzgar."
+						},
+						"errors": {
+							"never": {
+								"en": "Then this person hears it from somebody else, as something already decided.",
+								"es": "Entonces esta persona se entera por otra, como algo ya decidido.",
+								"misconception": "told"
+							}
+						}
+					},
+					"shop.say": {
+						"accept": [
+							"stack"
+						],
+						"why": {
+							"en": "Rain is the shop's worry, and this answers it.",
+							"es": "La lluvia es lo que preocupa a la tienda, y esto responde."
+						},
+						"errors": {
+							"sea": {
+								"en": "That is your reason again. What is theirs?",
+								"es": "Otra vez tu razón. ¿Cuál es la suya?",
+								"misconception": "own_reason"
+							}
+						}
+					},
+					"owen.when": {
+						"accept": [
+							"during"
+						],
+						"why": {
+							"en": "Bad news about money is worth most while something can still be changed.",
+							"es": "Las malas noticias sobre dinero valen más mientras aún se puede cambiar algo."
+						},
+						"errors": {
+							"never": {
+								"en": "Then this person hears it from somebody else, as something already decided.",
+								"es": "Entonces esta persona se entera por otra, como algo ya decidido.",
+								"misconception": "told"
+							}
+						}
+					},
+					"owen.say": {
+						"accept": [
+							"sum"
+						],
+						"why": {
+							"en": "A figure, the bad part first, with its reason.",
+							"es": "Una cifra, primero lo malo, con su motivo."
+						},
+						"errors": {
+							"sea": {
+								"en": "That is your reason again. What is theirs?",
+								"es": "Otra vez tu razón. ¿Cuál es la suya?",
+								"misconception": "own_reason"
+							}
+						}
+					},
+					"mia.when": {
+						"accept": [
+							"result"
+						],
+						"why": {
+							"en": "The result is hers to show.",
+							"es": "El resultado le toca enseñarlo a ella."
+						},
+						"errors": {
+							"never": {
+								"en": "Then this person hears it from somebody else, as something already decided.",
+								"es": "Entonces esta persona se entera por otra, como algo ya decidido.",
+								"misconception": "told"
+							}
+						}
+					},
+					"mia.say": {
+						"accept": [
+							"stage"
+						],
+						"why": {
+							"en": "The person with the idea stays the person with the idea.",
+							"es": "Quien tuvo la idea sigue siendo quien tuvo la idea."
+						},
+						"errors": {
+							"sea": {
+								"en": "That is your reason again. What is theirs?",
+								"es": "Otra vez tu razón. ¿Cuál es la suya?",
+								"misconception": "own_reason"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "concern",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Gives everybody the same reason, their own.",
+							"es": "Da a todo el mundo la misma razón, la suya."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the worry of the finance controller, the crew and the customer.",
+							"es": "Encuentra la preocupación de finanzas, del equipo y de la clienta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.nora.concern",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ivo.concern",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.paula.concern",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds all four worries and brings the right thing to each.",
+							"es": "Encuentra las cuatro preocupaciones y lleva a cada persona lo adecuado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "order",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Goes for the money or the signature before knowing what the work says.",
+							"es": "Va a por el dinero o la firma antes de saber qué dice el trabajo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Hears the work first and gets a small trial.",
+							"es": "Escucha primero al trabajo y consigue una prueba pequeña."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.work",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.trial",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All three say yes for a reason of their own, and see all of the result.",
+							"es": "Las tres personas dicen que sí por una razón propia y ven todo el resultado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.talk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "trial",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Repeats the promise of the brochure.",
+							"es": "Repite la promesa del folleto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Counts the extra work and gets the saving right.",
+							"es": "Cuenta el trabajo de más y acierta el ahorro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.hours",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.saving",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All four figures are right, the bad week too.",
+							"es": "Las cuatro cifras son correctas, también la mala semana."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "concern",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.gus.say",
+								"eq": true
+							},
+							{
+								"metric": "ok.shop.say",
+								"eq": true
+							},
+							{
+								"metric": "ok.owen.say",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "order",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.gus.when",
+								"eq": true
+							},
+							{
+								"metric": "ok.shop.when",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "own_reason",
+			"title": {
+				"en": "My reason is a good reason for everybody",
+				"es": "Mi razón es buena para todo el mundo"
+			},
+			"explain": {
+				"en": "You may be right about the environment, and it still answers a question the other person did not ask. Find out what they would lose.",
+				"es": "Puedes tener razón sobre el medio ambiente y aun así responder a una pregunta que nadie te ha hecho. Averigua qué perdería la otra persona."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.own_reason",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "told",
+			"title": {
+				"en": "Tell the crew when it is decided",
+				"es": "Al equipo se le informa cuando está decidido"
+			},
+			"explain": {
+				"en": "Then the only thing left to them is to be right when it fails.",
+				"es": "Entonces lo único que les queda es tener razón cuando falle."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.told",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "brochure",
+			"title": {
+				"en": "The supplier has already worked it out",
+				"es": "El proveedor ya lo ha calculado"
+			},
+			"explain": {
+				"en": "The brochure leaves out what the seller does not pay for: your minutes, your upkeep, your spoiled parts.",
+				"es": "El folleto deja fuera lo que no paga quien vende: tus minutos, tu mantenimiento, tus piezas estropeadas."
+			},
+			"exposed_by": [
+				"s2",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.brochure",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "cherry",
+			"title": {
+				"en": "Leave the bad day out, it only confuses people",
+				"es": "El mal día se deja fuera, solo confunde"
+			},
+			"explain": {
+				"en": "Somebody saw it. The bad day with its repair convinces more than a clean record.",
+				"es": "Alguien lo vio. El mal día con su arreglo convence más que un historial limpio."
+			},
+			"exposed_by": [
+				"s2",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cherry",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "too_big",
+			"title": {
+				"en": "A trial that worked is ready for every factory",
+				"es": "Una prueba que funcionó vale para todas las fábricas"
+			},
+			"explain": {
+				"en": "It worked at one tank, for two weeks, with one person who wanted it to work. The next step is the next tank.",
+				"es": "Funcionó en un baño, dos semanas, con una persona que quería que funcionara. El siguiente paso es el siguiente baño."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.too_big",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Everyone names an idea at work that went nowhere. Who was asked last?",
+					"es": "Cada persona cuenta una idea del trabajo que no llegó a nada. ¿A quién se preguntó al final?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 in pairs: read only the quotes and say what each person would lose.",
+					"es": "Caso 1 en parejas: leed solo las frases y decid qué perdería cada persona."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "The talk, twice: once in the order you would really choose, once with finance first. Compare what Nora says.",
+					"es": "La conversación, dos veces: una en el orden que elegirías de verdad y otra con finanzas primero. Comparad lo que dice Nora."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The page for Nora. What did the brochure leave out?",
+					"es": "La página para Nora. ¿Qué dejó fuera el folleto?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Everyone plans one trial for next week: who, how small, and what would make you stop.",
+					"es": "Cada persona planea una prueba para la semana que viene: con quién, de qué tamaño y qué haría parar."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Tilda had the idea. What changes when she shows the result and not you?",
+				"es": "La idea fue de Tilda. ¿Qué cambia si el resultado lo enseña ella y no tú?"
+			},
+			{
+				"en": "When is it right to start with the money?",
+				"es": "¿Cuándo conviene empezar por el dinero?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Environmental management; leading change; communication at work",
+				"es": "Gestión ambiental; dirigir cambios; comunicación en el trabajo"
+			}
+		],
+		"reading": [
+			{
+				"cite": "El Malouf, N. and Bahemia, H., 'Diffusion of Innovations: A review', in S. Papagiannidis (ed.), TheoryHub Book, Newcastle University, 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "The Open University, 'Technology, innovation and management', section 8.8, 'Diffusion of innovations' (OpenLearn; written in 2013 according to the page)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Ham, M., 'Theories of Innovation Adoption and Real-World Case Analyses', in Driving Educational Change: Innovations in Action, The Ohio State University (no date stated)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Connecticut Department of Environmental Protection, 'P2 Case Study: New Parts Cleaning Systems Eliminate Hazardous Waste', page updated 8 December 2006",
+				"status": "confirmed"
+			}
+		]
+	}
+}

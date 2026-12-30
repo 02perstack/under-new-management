@@ -1063,6 +1063,7 @@ func open_aisle_rules(opener: Control=null) -> void:
 	for rule in parsed.aisle_rules:
 		rules[Vector2i(int(rule.tile[0]),int(rule.tile[1]))]=rule
 	var scroll=ScrollContainer.new()
+	scroll.follow_focus=true
 	scroll.custom_minimum_size=Vector2(520,230)
 	body.add_child(scroll)
 	var tiles=GridContainer.new()
@@ -1213,6 +1214,7 @@ func open_traffic_study() -> void:
 	legend.text="P unladen · M loaded · X shared walking · ! overlap or opposing moves\nB belt · E terminal · C shared terminal · # belt on marked aisle · Q output wait · W aisle wait"
 	body.add_child(legend)
 	var scroll=ScrollContainer.new()
+	scroll.follow_focus=true
 	scroll.custom_minimum_size=Vector2(540,240)
 	body.add_child(scroll)
 	var tiles=GridContainer.new()
@@ -1425,6 +1427,7 @@ func check_clearance() -> void:
 	width_row.add_child(width_input_cm)
 	width_input_cm.get_line_edit().accessibility_name=width_label.text
 	var scroll=ScrollContainer.new()
+	scroll.follow_focus=true
 	scroll.custom_minimum_size=Vector2(540,240)
 	body.add_child(scroll)
 	var tiles=GridContainer.new()
@@ -1516,6 +1519,7 @@ func check_handling_route() -> void:
 	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(summary)
 	var scroll=ScrollContainer.new()
+	scroll.follow_focus=true
 	scroll.custom_minimum_size=Vector2(400,210)
 	body.add_child(scroll)
 	var grid_preview=GridContainer.new()

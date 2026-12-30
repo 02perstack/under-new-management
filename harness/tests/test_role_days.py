@@ -2,7 +2,7 @@ import copy
 import itertools
 import unittest
 from harness.core import ROOT, read_json
-from harness.role_days import RECORD, VERSIONS, balance, fingerprint, near_misses, parts_for, summary, table, version_faults
+from harness.role_days import KINDS, RECORD, VERSIONS, balance, by_kind, fingerprint, near_misses, parts_for, summary, table, version_faults
 
 
 def role(*options):
@@ -83,6 +83,17 @@ class RoleDayTests(unittest.TestCase):
         for key in ('production_operator', 'maintenance_manager', 'quality_manager'):
             with self.subTest(key): self.assertGreaterEqual(len(record[key]['wins']), 2)
 
+    def test_three_days_can_be_won_with_a_prepared_bold_plan(self):
+        """#1830: the picks that make each route, as moment: option. All of them are marked bold."""
+        record, marks = read_json(ROOT/RECORD), read_json(ROOT/KINDS)
+        for key, check, bold in (('estimator', {0: 2}, {1: 0}), ('project_manager', {0: 1}, {1: 0}),
+                                 ('chief_financial_officer', {1: 1}, {0: 1, 2: 3, 3: 0})):
+            with self.subTest(key):
+                self.assertEqual({'B'}, {marks[key][moment][option] for moment, option in bold.items()})
+                routes = [win for win in record[key]['wins'] if all(win[m] == str(o) for m, o in bold.items())]
+                self.assertTrue(routes)
+                self.assertTrue(all(win[m] == str(o) for win in routes for m, o in check.items()), 'the bold plan wins without its check')
+
     def test_a_version_nobody_can_win_or_that_was_not_measured_is_a_fault(self):
         """#1815: every published version is measured and stays within the share a day may have."""
         day = role(4, 3) | {'play': {'vary': []}}
@@ -105,6 +116,20 @@ class RoleDayTests(unittest.TestCase):
 
     def test_a_long_day_is_shared_by_more_runs(self):
         self.assertEqual([parts_for(role(*[3]*n) | {'play': {'length': length}}) for n, length in ((2, 240), (5, 439), (6, 879))], [1, 3, 12])
+
+    def test_every_option_has_a_kind(self):
+        marks = read_json(ROOT/KINDS)
+        roles = {key: role for key, role in read_json(ROOT/'Training/roles/role-days.json')['roles'].items() if 'moments' in role}
+        self.assertEqual({key: [len(m['options']) for m in role['moments']] for key, role in roles.items()},
+                         {key: [len(letters) for letters in marks[key]] for key in marks if key != 'about'})
+        self.assertEqual(set('BCOS'), set(''.join(letters for key in roles for letters in marks[key])))
+
+    def test_a_kind_that_wins_more_than_an_even_choice_is_above_one(self):
+        roles = {'x': {'moments': [{'options': [0, 1]}, {'options': [0, 1]}], 'play_best': [0, 1]}}
+        found, without = by_kind(roles, {'x': {'wins': ['01', '00']}}, {'x': ['BC', 'OC']})
+        self.assertEqual((2.0, 0.5, 1.0), (found['B']['ratio'], found['C']['ratio'], found['O']['ratio']))
+        self.assertEqual((1, 1, None, []), (found['B']['best'], found['C']['best'], found['S']['ratio'], without))
+        self.assertEqual(['x'], by_kind(roles, {'x': {'wins': ['01']}}, {'x': ['CB', 'OC']})[1])
 
     def test_missing_sets_are_an_error(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete: 11'): summary(role(4, 3), rows((4, 3), set())[1:])

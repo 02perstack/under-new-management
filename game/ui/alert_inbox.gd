@@ -23,8 +23,12 @@ var signature: String=""
 var under_desk: bool=false
 
 
+var messages
+
+
 func _init(host) -> void:
 	main=host
+	messages=preload("res://game/ui/message_page.gd").new(host)
 
 
 static func key_of(alert: Dictionary) -> String:
@@ -237,6 +241,8 @@ func show_inbox() -> void:
 		chip.toggle_mode=true
 		chip.set_pressed_no_signal(name==filter)
 		chip.name="InboxFilter"+name
+	if main.model.s.has(main.model.MessageDesk.KEY): # #1600: what people write, beside what the floor reports by itself
+		dialogs.report_navigation_link(L.f("Messages (%d unread)",main.model.MessageDesk.unread(main.model)),show_inbox,func(): messages.open())
 	for entry in rows:
 		var status: String=L.t("open") if entry.open else L.f("cleared at minute %d",int(entry.cleared))
 		dialogs.report_navigation_link("%s  ·  %s" % [label(entry),status],show_inbox,func(): jump(entry))

@@ -8,7 +8,7 @@
 | A trainer or educator | [Training overview](TRAINING.md) | [Workshop pack](../Training/Workshop.md), [75-minute session plan](INTRO_SESSION.md) |
 | A training provider or IT lead | [Self-hosting](SELF_HOSTING.md) | [Classroom delivery](CLASSROOM.md), [privacy](PRIVACY.md), [switching the network off](DEPLOY.md#switch-off-every-network-feature), [market security self-assessment](SECURITY_REVIEW_MARKET.md) |
 | An engineer or technical reviewer | [How it is built](TECHNICAL.md) | [Performance](PERFORMANCE.md), [harness](../harness/README.md) |
-| A contributor | [Contributing](../CONTRIBUTING.md) | [Roadmap](ROADMAP.md), [open issues](https://github.com/02perstack/under-new-management/issues) |
+| A contributor | [Your first change](../CONTRIBUTING.md) | [Rules for larger changes](CONTRIBUTOR_RULES.md), [roadmap](ROADMAP.md), [open issues](https://github.com/02perstack/under-new-management/issues) |
 | A subject expert or reviewer | [Review policy](REVIEW_POLICY.md) | [Method modules](METHOD_MODULES.md), [pass marks](PASS_MARKS.md) |
 
 ## Current pages
@@ -25,6 +25,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Play together](PLAY_TOGETHER.md) | How two to six players run one factory on their own network |
 | [Known limitations](KNOWN_LIMITATIONS.md) | What is unfinished, slow or not checked |
 | [Accessibility](ACCESSIBILITY.md) | What is supported, what proves it and what is missing |
+| [Sessions with disabled players](ACCESS_SESSIONS.md) | Who to invite, what everybody tries, what is written down. A draft; none was held |
 | [Accessibility report](ACCESSIBILITY_REPORT.md) | WCAG 2.2 rule by rule, with the failures. A self-assessment |
 | [Changelog](../CHANGELOG.md) | Merged changes, grouped by theme |
 
@@ -47,6 +48,8 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | --- | --- |
 | [How it is built](TECHNICAL.md) | Architecture, testing, use of AI and weak spots |
 | [Performance](PERFORMANCE.md) | Measured frame rates, memory and sizes |
+| [Shared cases](SHARED_CASES.md) | The cases that come with the game to share, how to make one ready, and the rules proposed for them |
+| [Write a case with the people it is about](WRITING_TOGETHER.md) | How to share the writing and the decisions, with a sheet for credit and consent. A draft that nobody has used yet |
 | [Trial kit](trial/README.md) | How to find out whether the game teaches anything. No trial has been run |
 | [Beside other ways to learn](COMPARISON.md) | The game, a course, a book and a good supervisor, with the case for something else |
 | [Privacy](PRIVACY.md) | What the game stores and what can leave your computer |
@@ -55,6 +58,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Outside security test](SECURITY_TEST_SCOPE.md) | Draft scope and rules. No test has been done |
 | [Third-party assets](THIRD_PARTY_ASSETS.md) | The licence and source of every font, picture and sound |
 | [Build and publish](DEPLOY.md) | How to build and test the packages |
+| [Rules for larger changes](CONTRIBUTOR_RULES.md) | Set-up, code rules, folders and planning, for when the [first page](../CONTRIBUTING.md) is not enough |
 | [Maintenance guide](MAINTENANCE.md) | What the maintainer does for each pull request, month and release |
 
 **Direction**

@@ -1,5 +1,7 @@
 extends Control
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
+const LegalBasis=preload("res://game/sim/safety_basis.gd")
+const Reviews=preload("res://game/sim/review_register.gd")
 const CompanyFields=preload("res://game/ui/company_fields.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const SaveThumbnail=preload("res://game/ui/save_thumbnail.gd")
@@ -8,6 +10,7 @@ const TranslationUi=preload("res://game/ui/translation_pack_ui.gd")
 const BrandPack=preload("res://game/ui/brand_pack.gd")
 const WorkshopSession=preload("res://game/ui/workshop_session_ui.gd")
 const FirstSession=preload("res://game/ui/first_session_ui.gd")
+const LiveExercisePage=preload("res://game/ui/live_exercise_page.gd")
 const DeliveryRequest=preload("res://game/ui/delivery_request_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -20,6 +23,7 @@ const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const CoopHost=preload("res://game/coop_host.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
+const BarrierReport=preload("res://game/ui/barrier_report.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
 const MarketYear=preload("res://game/ui/market_year.gd")
@@ -494,6 +498,10 @@ func open_door(id: String) -> void:
 	show_page("door_"+id,L.t(id),L.t(DOORS.filter(func(door): return door[0]==id)[0][2]))
 	match id:
 		"Learn":
+			var stopped: Dictionary=MethodCasesUi.stopped(game)
+			if not stopped.is_empty():
+				add_mode("Go on where you stopped",stopped.title,func(): open_learning(stopped.open))
+				menu_box.get_child(-1).name="GoOn"
 			add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
 			var hazards=load("res://game/ui/plant_hazard_ui.gd")
 			var lessons: Array=hazards.player_cases()
@@ -526,6 +534,7 @@ func open_door(id: String) -> void:
 			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
 			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
 			add_mode("Run a workshop","One case, its objectives and a timer.",func(): WorkshopSession.open(game))
+			add_mode("Run a live exercise","A weekly review, and a shift that one learner leaves to another, for an instructor with people in the room.",func(): open_learning(LiveExercisePage.show,"Train others"))
 			add_mode("One request, three levels","Decide on one customer's request as supervisor, plant manager and chief executive.",func(): DeliveryRequest.open(game))
 			add_mode("Learner record","The lessons and cases finished on this device, with a completion record to print.",func(): open_learning(func(_game): game.report_dialogs.show_learner_record(),"Train others"))
 			add_mode("Cohort and course view (instructor)","Import learners' records, then see results, completion records and the hazard report.",func(): open_learning(func(_game): game.report_dialogs.show_cohort_view(),"Train others"))
@@ -534,6 +543,7 @@ func open_door(id: String) -> void:
 			add_mode("Design a site","Set the floor shape, machines and routes.",game.open_site_setup)
 			add_mode("Scenario packs","Add cases that somebody else made, or remove them.",game.open_workshop_library)
 			add_mode("Make a campaign","Put your own scenarios in an order and play them one after another.",game.open_campaign_builder)
+			add_mode("Change one rule","Change one number of a small factory and see what it does. No lesson and no score.",func(): open_learning(load("res://game/ui/change_rule_ui.gd").open,"Create"))
 			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
 
 ## A card of the Learn page: what it is, how much of it is done, how long it takes. `count` is [done, all]; -1 done when nothing keeps it.
@@ -967,7 +977,7 @@ func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
 	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew",
-		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Brand pack":"Zones"}
+		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Change one rule":"Select","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)
 	var colour=UiTheme.PAPER
@@ -1503,6 +1513,15 @@ func open_settings() -> void:
 		settings.set_value("gameplay","trainer_controls",not trainer)
 		store_settings()
 		open_settings())
+	var only: bool=settings.get_value("gameplay","reviewed_only",false)
+	add_action(L.f("Hazard lessons: %s",L.t("only reviewed ones") if only else L.t("all, drafts too")),func(): # #1533
+		settings.set_value("gameplay","reviewed_only",not only)
+		store_settings()
+		open_settings())
+	var places: Array=LegalBasis.PROFILES.keys().filter(func(id): return id!="generic") # #1541: the first and the last row are no profile
+	add_choice("Where you work (for lessons that rest on law)",["Not said"]+places.map(func(id): return LegalBasis.PROFILES[id].title)+["Another place"],([""]+places+["elsewhere"]).find(LegalBasis.here),func(index: int):
+		settings.set_value("player","place",([""]+places+["elsewhere"])[index])
+		store_settings())
 	var languages: Array=L.languages()
 	var at: int=maxi(0,languages.map(func(row): return row[0]).find(TranslationServer.get_locale()))
 	add_settings_section("Language and units")
@@ -1522,6 +1541,7 @@ func open_settings() -> void:
 	add_action("Translation packs…",func(): TranslationUi.open(self))
 	add_settings_section("Help")
 	add_action("Save problem report…",open_problem_report)
+	add_action("Something stops me from playing…",func(): BarrierReport.open(game))
 	var locale_note=Label.new()
 	locale_note.name="LocaleNote"
 	locale_note.text=L.t(LOCALE_NOTE)
@@ -1693,6 +1713,9 @@ func apply_settings() -> void:
 	L.feet=bool(settings.get_value("accessibility","feet",false))
 	var currency: String=str(settings.get_value("accessibility","currency","$"))
 	L.currency=currency if currency in L.CURRENCIES else "$"
+	Reviews.only=bool(settings.get_value("gameplay","reviewed_only",false))
+	var place: String=str(settings.get_value("player","place",""))
+	LegalBasis.here=place if place in ["","elsewhere"] or LegalBasis.supported(place) and place!="generic" else ""
 	if DisplayServer.get_name()!="headless":
 		var mode=DisplayServer.WINDOW_MODE_FULLSCREEN if settings.get_value("display","fullscreen",false) else DisplayServer.WINDOW_MODE_WINDOWED
 		var vsync=DisplayServer.VSYNC_ENABLED if settings.get_value("display","vsync",true) else DisplayServer.VSYNC_DISABLED

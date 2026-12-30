@@ -33,13 +33,15 @@ These work in the current source build and have automated tests. None has been t
 | --- | --- | --- |
 | Your first session | What you need, how long each step takes and what to do | **Train others → Run your first session** |
 | Workshop scenarios | More than 40 single-shift cases on flow, quality, stock, dispatch, cash and cover, each with its topic, group size and planned minutes | **Train others → Workshop scenarios** |
-| Timed workshop | A brief and five timed steps: predict, run, compare, replan, discuss. Two sessions are ready (20 and 15 minutes), and any scenario or method lesson can be one | **Train others → Run a workshop** |
+| Timed workshop | A brief and five timed steps: predict, run, compare, replan, discuss. Two sessions are ready (20 and 15 minutes), and any scenario or method lesson can be one. **Time plan** shows what to cut or add when the time changes | **Train others → Run a workshop** |
 | One request, three levels | One customer request, decided as supervisor, plant manager and chief executive | **Train others → One request, three levels** |
 | Case files | Eight problems, four decisions each. The game names the method only after the learner passes | **Learn → Case files** |
 | One-page debrief | A printable summary of a shift | The shift report |
+| [Debrief board](CLASSROOM.md#start-the-discussion-after-a-shift) | Three moments to talk about, and one line from everybody without names | The shift report, or the end of a timed workshop |
 | Class market | Teams run competing firms from a browser on your network | [Classroom guide](CLASSROOM.md) |
 | Learning platform package | One case as a SCORM 1.2 package, which sends a score and completion to your platform | [Classroom guide](CLASSROOM.md) |
 | Your own sites and cases | Design a floor, or import a scenario file | **Create** |
+| Change one rule | One number of a small invented factory, before and after. No score, and nothing goes into the learner record | **Create → Change one rule** |
 | Your name and logo | Show your organisation's brand in the game | **Create → Brand pack** |
 
 ![The build catalogue with cutting machines, their sizes, needs and prices](media/build-catalogue.png)
@@ -50,8 +52,12 @@ The lessons below are open in the game so that people can try them and comment. 
 
 - **Method modules.** Lessons in which the learner does the work: scores machines, holds a talk with a worker, builds a register, sets a reorder point or works out a net present value. The game marks the entries, explains common mistakes and ends with an unfamiliar case. Topics are mainly maintenance, safety, human performance, lean, inventory, quality and finance. Open **Learn → Method modules**.
 - **Hazard lessons.** Short lessons on management decisions, from machine guards and noise to lone work and damaged racking. Each records at least three sources from universities or professional institutes. Open **Learn → Plant hazard lessons**. For a group there are [facilitator guides, a client report and learning platform packages](CLASSROOM.md#hazard-lessons-with-a-group).
+- **A lesson for a phone.** Six days for six hours of work: where the time of an order goes in a small sewing workshop. It needs one thumb and no game, and it opens again at the same page. Open `lesson.html` beside the browser game, or send the file `Training/Phone-Lesson.html`. No real phone has been tried, and nobody who runs a small workshop has checked it.
 - **Role days.** One day in one job. Open **Learn → Role days** and choose one of [the jobs](ROLE_DAYS.md). Nobody who does these jobs has checked them yet.
 - **Safety management.** Ten activities on the running floor, including an emergency drill, a hazard walk and rebuilding an event from its records. Open **Menu → Safety and quality desk → Safety management**.
+- **Energy walk.** Find machines that run for nothing, leaking air and lost heat on a quiet floor, each with its price for a year (example values). Open **Lens → Energy walk**, or **Menu → Safety and quality desk → Environment against cost**.
+- **Scrap and its second life.** See what caused your scrap, and try one idea for offcuts, packaging or returned products, with what it brings and costs (example values). Open **Menu → Safety and quality desk → Scrap and its second life**.
+- **Deciding on imperfect information.** Parts of the campaign that no report shows, for a talk about what a manager can know. **Menu → Safety and quality desk → Go and see** sends the player to a place while the clock runs; **Routine check of the standards** looks for small lapses that add up over about thirty shifts; **What is changing?** asks the player to name a slow change whose signs are in the ordinary reports. The alert inbox has messages of very different value and a filter by sender. The evening page **What the desk never saw** lists what stayed unseen. Rates, minutes and prices are game assumptions, and no manager has checked them. The Supported difficulty leaves out the lapses and the slow change.
 
 ![A lesson on the eight wastes: a worked example, then a table where the learner sorts and ranks what they saw](media/method-lesson.png)
 
@@ -83,7 +89,7 @@ There are no accounts, no analytics and no project server. If you host the brows
 
 ## Language
 
-English and Spanish. The Spanish has not yet been verified by a native speaker.
+English and Spanish. The Spanish has not yet been verified by a native speaker. Ten method modules keep to a [level for plain language](METHOD_MODULES.md#plain-language) and explain their hard words in the case. The conversations follow one way of talking at work; [people from a region can write their own version](../Training/Local-Version.md).
 
 ## What is planned
 

@@ -85,7 +85,8 @@ static func course(ctx: Dictionary) -> String:
 	var told: Array=["" if day.marks[0]==0 else "\n".join(day.log.slice(0,day.marks[0]).map(func(line): return "• "+L.dynamic(line,true)))]
 	for index in ctx.picks.size():
 		var news: Array=day.log.slice(day.marks[index],day.marks[index+1] if index+1<ctx.picks.size() else day.log.size())
-		told.append("\n".join([str(index+1)+". "+RoleDay.text(ctx.role.moments[index].options[ctx.picks[index]].text,L.spanish())]+news.map(func(line): return "   → "+L.dynamic(line,true))))
+		var own: String=str(ctx.get("own",{}).get(index,""))
+		told.append("\n".join([str(index+1)+". "+RoleDay.text(ctx.role.moments[index].options[ctx.picks[index]].text,L.spanish())]+([] if own.is_empty() else ["   "+L.f("In your own words: %s",[own])])+news.map(func(line): return "   → "+L.dynamic(line,true))))
 	return "\n".join([L.t("Your choices, and what followed")]+told.filter(func(part): return not part.is_empty()))
 
 ## #1561: what happened, without why.
@@ -120,6 +121,71 @@ static func reasoning(ctx: Dictionary) -> String:
 	return "\n".join([L.f("Your reasoning: %d of %d checks. It counts your choices, not what came of them.",[shown,reasons.size()]),
 		L.f("Your result: %d of %d goals.",[known(ctx),ctx.day.goals.size()]),L.t(verdict)]+reasons.map(func(reason): return "• "+L.f("Shown: %s" if reason.met else "Missing: %s",[reason.text])))
 
+## #1595: what asking upwards cost, and whether the answer was the player's own to give. Raising a danger is never listed here.
+static func asking(ctx: Dictionary) -> String:
+	var asked: Array=ctx.day.get("asked",[])
+	if ctx.dilemma or asked.is_empty(): return ""
+	var lines: Array=[L.t("Asking somebody above")]
+	for row in asked:
+		var cost: String=L.f("the work waited %d minutes",[row.waited]) if row.waited>0 else L.f("about %d minutes for two people",[row.minutes])
+		lines.append("• "+L.f("Decision %d: %s. This was yours to decide, so that time bought nothing." if row.own else "Decision %d: %s. It was not yours to decide alone, so asking was right.",[row.decision,cost]))
+	lines.append(L.t("Reporting a danger is never counted here. Raise it at once, every time."))
+	return "\n".join(lines)
+
+## #1585 and #1835: what the choices cost and saved against doing nothing special, on this day and, where there is one, on an ordinary day.
+static func comparison(ctx: Dictionary) -> String:
+	var days: Array=RoleDay.compared(ctx.id,ctx.picks)
+	if days.is_empty(): return ""
+	var speed: bool=days.size()==2
+	var lines: Array=[L.t("What each saved hour cost") if speed else L.t("Against a day on which every step stays")]
+	for index in days.size():
+		var saved: int=days[index].saved
+		var cost: int=days[index].cost
+		var said: String
+		if not speed: said=L.f("The first four orders left %d minutes earlier.",[saved]) if saved>0 else L.t("The first four orders left no earlier.")
+		elif cost<=0: said=L.t("nothing extra paid, and nothing saved")
+		elif saved<=0: said=L.f("%s more, and not one minute saved",[L.money(cost)])
+		else: said=L.f("%s more for %d minutes: %s for an hour",[L.money(cost),saved,L.money(roundi(cost*60.0/saved))])
+		lines.append("• "+(L.f("On this day: %s" if index==0 else "The same spending on an ordinary day, with metal on the shelf and dry roads: %s",[said]) if speed else said))
+	if speed: lines.append(L.t("An hour is worth its price only when what waits at the end of it is worth more than the money."))
+	return "\n".join(lines)
+
+## #1593: where a report of this day could be doubted, and what the second source had said all along.
+static func doubt(ctx: Dictionary) -> String:
+	var failed: Dictionary=ctx.day.doubt
+	if failed.is_empty(): return ""
+	var how: String={"late":"One report of this day arrived late: \"%s\" stood still from decision %d on.","empty":"One report of this day stayed empty: \"%s\" showed nothing from decision %d on.","wrong":"One report of this day was wrong: \"%s\" was not to be trusted from decision %d on."}[failed.how]
+	var lines: Array=[L.f(how,[failed.label,int(failed.from)+1])]
+	for at in failed.rows.size():
+		var row: Dictionary=failed.rows[at]
+		if row.shown==row.truth: continue
+		lines.append("• "+L.f("Decision %d: the page said %s, and it was %s.",[at+1,Days.seen(row.shown),Days.seen(row.truth)])+(" "+L.t("You checked it there.") if Days.checks.get(at,{}).get("fact","")==failed.fact else ""))
+	lines.append(L.t("The figure had not changed since, so nobody could have noticed this time.") if lines.size()==1 else L.f("This source had the true figure all day: %s.",[failed.source]))
+	return L.t("When a report could be doubted")+"\n"+"\n".join(lines)
+
+## #1612: a quick fix that came back, drawn as a ring of four boxes. The arrows are text, so the ring is read aloud in order as well.
+static func draw_loop(game, loop: Dictionary) -> void:
+	var panels=game.session_panels
+	panels.note(panels.briefing,L.t("The loop")+": "+loop.title)
+	if not loop.closed:
+		panels.note(panels.briefing,loop.cut)
+		return
+	var ring:=GridContainer.new()
+	ring.name="Loop"
+	ring.columns=3
+	ring.tooltip_text=" → ".join(loop.steps+[loop.steps[0]])
+	panels.briefing.add_child(ring)
+	for part in ["1. "+loop.steps[0],"→","2. "+loop.steps[1],"↑","","↓","4. "+loop.steps[3],"←","3. "+loop.steps[2]]:
+		if part.length()>1:
+			panels.cell(ring,part,"d9ede6","143831")
+			continue
+		var arrow:=Label.new()
+		arrow.text=part
+		arrow.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		arrow.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		ring.add_child(arrow)
+	panels.briefing.show()
+
 static func explain(ctx: Dictionary) -> void:
 	var game=ctx.game
 	var day: Dictionary=ctx.day
@@ -130,11 +196,12 @@ static func explain(ctx: Dictionary) -> void:
 	if said.is_empty(): lines.append(debrief) # the explanation is the lesson, so it comes before the list of what was picked (T-074)
 	else: lines.append_array([L.t("Your explanation")+"\n"+said,L.t("The game's explanation")+"\n"+debrief])
 	if not ctx.dilemma: lines.append(goal_lines(ctx))
-	lines.append_array([reasoning(ctx),course(ctx)])
+	lines.append_array([reasoning(ctx),asking(ctx),comparison(ctx),doubt(ctx),course(ctx)])
 	# T-037: the figures can reward a lie, so the page asks before anybody closes it.
 	if ctx.dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
 	lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))
 	begin(ctx,lines)
+	for loop in day.loops: draw_loop(game,loop)
 	if not waiting.is_empty(): ask_expectation(ctx)
 	var count: int=RoleDay.versions(ctx.role) if ctx.job.is_empty() and not ctx.dilemma else 0
 	if count>0:
@@ -185,7 +252,7 @@ static func range_sentence(won: int, total: int, sure: int=-1) -> String:
 static func show_example(ctx: Dictionary, example: Dictionary) -> void:
 	var spanish: bool=L.spanish()
 	var picks: Array=example.picks.map(func(pick): return int(pick))
-	var shown: Dictionary=ctx.merged({"picks":picks,"version":int(example.version),"day":RoleDay.play(ctx.id,picks,spanish,{},int(example.version))},true)
+	var shown: Dictionary=ctx.merged({"picks":picks,"own":{},"version":int(example.version),"day":RoleDay.play(ctx.id,picks,spanish,{},int(example.version))},true)
 	begin(shown,[RoleDay.text(example.title,spanish),RoleDay.text(example.text,spanish),reasoning(shown),goal_lines(shown),course(shown)])
 	for other in ctx.role.play_examples: if other!=example: ctx.game.report_link(RoleDay.text(other.title,spanish),func(): show_example(ctx,other))
 	ctx.game.report_link(L.t("Back to your own day"),func(): explain(ctx))

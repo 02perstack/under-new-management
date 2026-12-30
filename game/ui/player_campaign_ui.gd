@@ -5,6 +5,7 @@ extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const Campaign=preload("res://game/sim/player_campaign.gd")
 const ContentPack=preload("res://game/sim/content_pack.gd")
+const CaseLibrary=preload("res://game/sim/case_library.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
@@ -82,8 +83,7 @@ static func stranded(game, pack: Dictionary) -> Array:
 
 ## The builder, empty or filled with an installed campaign to edit. `saved` runs with the pack's identifier once it is in the library.
 static func open_builder(game, parent: Node, saved: Callable, editing: Dictionary={}) -> ConfirmationDialog:
-	var installed: Dictionary=ContentPack.load_installed()
-	var offered: Array=ContentPack.scenarios(installed.packs)
+	var offered: Array=ContentPack.scenarios()
 	for row in game.casual_mode.built_in_cases():
 		offered.append({"name":L.t(row[0]).left(80),"pack_id":L.t("built in"),"scenario":JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % row[1]))})
 	var chosen: Array=[] if editing.is_empty() else Campaign.stages(editing).map(func(entry): return {"name":entry.name,"scenario":entry.scenario})
@@ -177,7 +177,7 @@ static func open_builder(game, parent: Node, saved: Callable, editing: Dictionar
 		saved.call(pack.id)
 	var save=func(copy: bool):
 		var name: String=title.text.strip_edges()
-		var taken: Array=installed.packs.map(func(row): return row.id)
+		var taken: Array=CaseLibrary.available().map(func(row): return row.id)
 		if name.is_empty(): feedback.text=Sound.refused(dialog,L.t("Give the campaign a name."))
 		elif chosen.size()<Campaign.MIN_STAGES: feedback.text=Sound.refused(dialog,L.t("Add at least two scenarios."))
 		elif editing.is_empty(): store.call(Campaign.make(name,chosen,taken))

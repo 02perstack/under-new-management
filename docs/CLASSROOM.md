@@ -83,6 +83,62 @@ The report shows each learner's first answer, and for each lesson the answer tha
 
 It supports site training. It does not replace training on the site's own hazards and procedures, and it does not certify anyone. No qualified person has reviewed the lessons.
 
+## Rehearse before the first group arrives
+
+Open **Train others → Run your first session → Rehearse with a pretend class**. It takes about ten minutes and needs no learners.
+
+- Eight moments come one after another, among them a silence, six different answers, a joke and an argument.
+- Say your sentence aloud, choose what comes closest, and see what the class does.
+- In the silence, the seconds are counted. Wait as long as you would in the room.
+- The advice at the end follows your choices. Nothing is saved or scored.
+
+The class, its names and its answers are invented. No trainer has tried the rehearsal, so treat the advice as a draft.
+
+## See the wrong ideas a class shares
+
+After a lesson, the useful question is not who was wrong, but which idea stood behind the wrong answers.
+
+1. Import the learners' records in **Cohort and course view**, and open **Wrong ideas that learners share**.
+2. Each idea says how many learners share it, out of those who met it. A learner counts once, with the first answer to each task. No names are shown, and an idea appears only when two or more learners share it.
+3. Press an idea to open its activity: three steps, five or six minutes. For a method lesson, a button opens the task that was built to show the idea.
+
+The ideas come from the hazard lessons and the method lessons. Lessons that were finished in an older version of the game do not name their ideas, and case files and role days are not counted. The activities are drafts: no trainer has tried them, and no qualified safety person has reviewed them.
+
+## Start the discussion after a shift
+
+The debrief board opens from the shift report, and at the last step of a timed workshop. Its first part starts the talk.
+
+1. **Three moments to talk about.** The game compares what each group did with its orders, floor, people, buying, queue rule and quality holds, and names the three points where the groups differed most, with the reason. When fewer than three differ, it adds a point where everybody did the same, because an idea that nobody said aloud is worth a question too. Press a moment to see every group's choice, its result and a question to open with. For your own shift, **Show on the floor** opens the place where it happened.
+2. **One line from everybody.** Choose one of five questions, pass the keyboard round, and let each person add one line before anybody speaks. The lines then appear without names and in alphabetical order. Press a line to get a follow-up question for the whole room; press again for another one.
+
+The three moments compare the results of your groups when you have imported at least two for this case at the same minute (**Team results**, which has the same button). Otherwise they compare your shift with its unchanged Ghost. The results stand beside the choices; whether one caused the other is for the group to argue. In a small group, handwriting is hidden but a turn of phrase can still give somebody away, so never ask who wrote a line.
+
+After a timed lesson the board opens with the lines only. No trainer has tried the questions with a class.
+## A demanding live exercise
+
+For instructors with people in the room. Every tool is on **Train others → Run a live exercise**. No instructor has tried them with a real group yet.
+
+### Chair a weekly review (#1590)
+
+**Weekly review** is on the same page and on the People desk. It is about the shop that is on the floor now.
+
+1. Give each measure one owner by name. Leave a measure empty to keep it out.
+2. Open the review and ask: who has a red line? Whoever says red now, before you ask, gets the credit on the page.
+3. Press **The chair asks for the lines** and go round. The owner says green or red first, and then the figure shows. The owner names the help that is needed and one action.
+4. If you like, send one lesson to another team. The next review asks whether they used it.
+5. Close the review. It closes only when every owner has an action.
+
+Play on. The next review brings every action back and asks whether it is done. The record is part of the saved game, so save the game to go on next week. It contains the names you typed.
+
+### Let one learner inherit another's shift (#1580)
+
+1. The first learner stops, for example when the time of the workshop is up, and chooses **Hand this shift on**. The learner writes a note: up to eight lines, each about a machine, an order, a material or the shop as a whole. The game does not say what is wrong or what is missing.
+2. **Save the shift with this note** makes one file. Take it to the second computer. It contains the name in the note.
+3. The second learner chooses **Open a shift that somebody left you** and stands on the real floor with only the note. What the note left out turns up ten minutes later, as news in the log.
+4. When the second shift is over, the learner opens **The note I was left** and compares it with what was needed. Both learners read the page together, and you can print it.
+
+A case ends when every order is delivered, so hand on a shift that still has open orders. In a campaign, a finished shift can be handed on too: the second learner starts the next one. The game knows what a line is about, not whether it is right. That is for the two of them to talk about.
+
 ## A class market on your own computer (#132)
 
 Each team runs a firm and competes for the same customers. Students join from a browser and install nothing.
@@ -117,13 +173,62 @@ The window shows the address students open, and your instructor code. Join as in
 - **Rounds** run when you press the button. A 30-firm quarter takes about 6 minutes, and pages answer slowly meanwhile.
 - **Saving:** every accepted decision and every finished round. Start again with the same `folder` to continue; the saved teams, rivals, seed and round length are kept. A host stopped mid-round reopens at the last finished round. Use a new folder for a new class.
 
+### More than price: what teams can do besides the decisions
+
+All of this is on the same web page and optional. A class that ignores it plays the market as before.
+
+**Study a rival (#1736)**
+
+1. Under **Public facts** you choose what teams see of each other. The button *Only what can be seen from the street* leaves price, advert, the customers a firm serves and the machines it bought. The market has no hiring, so machines are the sign of a firm that grows. A team always sees its own results.
+2. Each team writes **its own aim**, which the others cannot see, and before every round a **guess** about the next firm: its aim, what makes them think so, and what it has decided not to do. You see whose guess is missing.
+3. **End the market and show the aims** closes the market for good. Everybody then sees each firm's aims beside the guesses, and the policy of each computer rival.
+
+An advert changes nothing for the customers. Ask the class which advert was only talk.
+
+**Face a board (#1742)**
+
+1. Press **Open a meeting of every board** between two rounds. Three seat codes for each team's firm appear in your list. Give them to other students.
+2. The page offers the board short questions from the firm's own last results, such as *You won 20 orders and delivered 9. Why sell what you cannot make?* A seat picks one or writes its own, three in all.
+3. The team answers and says why it keeps its plan or changes it. Only then can the seats vote.
+4. When you run the next round, the votes count. If more seats refuse than agree, the team must have changed its plan. If it did not, the firm plays its last plan again, buys nothing and pays $3,000 for an adviser. So a board can also refuse a plan for being too safe.
+5. The **minutes** keep the questions, the answer, the votes and the plan before and after.
+
+**Agree with another firm (#1739)**
+
+| Agreement | Holds | What it brings | Each side promises |
+|---|---|---|---|
+| Buy steel together | 2 rounds | Steel from Standard costs both 10% less | To buy all sheet stock from Standard |
+| Pass on the customers we lose | 2 rounds | Customers who give up on a late firm go to the partner, not to nobody | To pay 10% of the price for every order the partner sends |
+| Buy machine upgrades together | 1 round | Both get 15% of the price back | To buy an upgrade in the next round |
+
+- One firm offers and writes what it promises in its own words. The other accepts and writes its promise, or refuses.
+- **Breaking it:** a firm can leave from the next round on. Its partner is not told and finds out when the round is over. Buying steel from Express, or not buying the machine, also breaks the promise. The partner of a firm that leaves the steel agreement pays 10% more for that round.
+- **The market remembers:** everybody sees how many agreements each firm kept and broke. For each broken one a firm puts down $5,000 with its next agreement. The money comes back if it keeps that one and goes to the partner if it does not. Computer rivals keep their word, never buy machines together, and refuse a firm that broke an agreement.
+- There is no agreement about prices or about who serves whom. The page says why. That remark is general and no lawyer has reviewed it.
+
+**Bring in a new rule (#1745)**
+
+You choose one of three rules and the round in which it starts: guards on every machine or a carbon figure for every order (both for trade accounts), or proof of where the steel comes from (for urgent orders). It needs at least two rounds of warning.
+
+| Two rounds before | One round before | From its first round |
+|---|---|---|
+| Every firm reads a short item in the news. It does not say that a rule is coming | The rule is published, with its date | Every order of those customers has to meet it |
+| Getting equipped costs $8,000 | $14,000, or papers can be arranged | $24,000, or papers |
+
+- **Three ways to comply:** equip the factory, which also makes those customers prefer the firm by 15%; pay $45 for papers with every order; or stop serving those customers. A firm that does nothing pays $120 with every order it delivers to them.
+- **The comparison:** from the first round of the rule, you see when each firm started, what it paid and what it has earned since the first signs. Teams see it when the market has ended.
+- The computer rivals differ: Quality leader reads the signs, Steady follower waits for the notice, and Price cutter is surprised.
+- The single-player market does the same in every year: signs in the second quarter, the notice in the third and the rule in the fourth. From the second year on the signs sometimes come to nothing.
+
+The rules and all amounts are invented for the game. They say nothing about a real law, and nobody with knowledge of the law has reviewed them.
+
 ### What is exposed
 
 The host is off unless you start it, and stops when you close it. The [comparison of ways to encrypt it](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic) says why it still uses plain HTTP.
 
 - Anyone who can reach your computer on that port can open the join page.
 - Traffic is **plain HTTP**. Someone watching the network can read join codes, including yours, and act with them. Use a network you trust, never public Wi-Fi, and do not forward the port to the internet.
-- A code is the only authority. There are no accounts, and no student names are collected or stored.
+- A code is the only authority. There are no accounts, and no student names are asked for. Teams can type short texts (a guess, an aim), which are kept in the session folder and shown to the class at the end; the page asks them not to write names.
 - Someone on the network can slow or block the host by flooding it.
 - Requests are limited to 8 KB, two addresses and plain JSON; no objects are decoded from the network. No file on your computer is served.
 - Only this computer and private networks (10.x, 172.16–31.x, 192.168.x, link-local, IPv6 unique-local) are answered; a connection from any other address is closed. This is a backstop, not a firewall: still use `bind` and allow private networks only.

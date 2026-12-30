@@ -5,14 +5,14 @@
 | | |
 |---|---|
 | Version | build20-dev, a development preview, commit `938e19b6ab` |
-| Date | 28 December 2026 |
+| Date | 28 December 2026. The changes of [#1511](https://github.com/02perstack/under-new-management/issues/1511) of the same day are included |
 | Standard | WCAG 2.2, levels A and AA (proposed, see [below](#which-standard-and-why)) |
 | Edition | The Windows game. The browser edition is the same program, drawn on one canvas. |
 | Who | A self-assessment by an AI tool (Claude Code) for the project. **No disabled person and no accessibility specialist has tested the game.** |
 
-**Result: the game does not conform.** Of 55 rules it supports 7, partly supports 24 and does not support 3. 7 were not tested and 14 do not apply. This is not a certificate and not a claim of conformance.
+**Result: the game does not conform.** Of 55 rules it supports 7, partly supports 28 and does not support 3. 3 were not tested and 14 do not apply. This is not a certificate and not a claim of conformance.
 
-**What will stop people most:** text in the desks stays small, no screen reader has been tried, and the focus is hard to see.
+**What will stop people most:** text grows to 150% and not to 200%, no screen reader has been tried, and the focus is hard to see.
 
 ## How to read the table
 
@@ -36,16 +36,16 @@
 | 1.2.5 Audio description | AA | Not applicable | No video. | R | – |
 | 1.3.1 Info and relationships | A | Partly supports | Controls have names and roles from the engine. Reports are plain text, so headings and tables in them are not marked as such. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 1.3.2 Meaningful sequence | A | Partly supports | The Tab order goes round each tested dialog in reading order. The order inside long desks was not checked. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
-| 1.3.3 Sensory characteristics | A | **Not tested** | Nobody has read all instructions for words such as "the red one" or "on the right". | – | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
+| 1.3.3 Sensory characteristics | A | Partly supports | No text of the game points by a colour alone; a suite reads them all. Words such as "on the right" and the texts of the lessons were not checked. | A | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
 | 1.3.4 Orientation | AA | Not applicable | A desktop window. Phones and tablets are not claimed. | R | [#545](https://github.com/02perstack/under-new-management/issues/545) |
 | 1.3.5 Identify input purpose | AA | **Does not support** | The learner may type a name, and nothing tells the system that the field is a name. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
-| 1.4.1 Use of colour | A | Partly supports | Floor states have a pictogram and a word. No list of all places exists, so some may use colour alone. | R | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
+| 1.4.1 Use of colour | A | Partly supports | Every place in the game that picks a colour by a state is on a [list](ACCESSIBILITY.md#colour-is-never-alone) and has a shape, a pattern or a word; a suite keeps the list complete. Pictures in the lessons were not checked, and nobody who sees colours differently has looked. | A | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
 | 1.4.2 Audio control | A | Supports | Sound can be switched off in the settings, and the whole core loop was played with it off. | A | – |
-| 1.4.3 Contrast (minimum) | AA | Partly supports | Text on every button of the theme has at least 4.5:1. Text drawn on the floor and in charts was not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
-| 1.4.4 Resize text | AA | **Does not support** | Menu text grows from 16 to 24 points, which is 150%, not 200%. The desks do not grow with it. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 1.4.3 Contrast (minimum) | AA | Partly supports | Text on every button of the theme has at least 4.5:1. The numbers on the parts of a chart have at least 4.5:1 too. Text drawn on the floor was not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 1.4.4 Resize text | AA | **Does not support** | Menu text grows from 16 to 24 points, which is 150%, not 200%. The desks grow with it, except the captions under key figures, which grow by two points. At 200%, tried once, the materials and experiment pages were wider than the window. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 1.4.5 Images of text | AA | Partly supports | Text is drawn as text. Signs in the pictures of the realistic floor were not checked one by one. | R | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
 | 1.4.10 Reflow | AA | Partly supports | Menus and dialogs scroll down in a window of 960 × 600. Tables and the floor need both directions. The narrow width that the rule names was not tried. | A | [#62](https://github.com/02perstack/under-new-management/issues/62) |
-| 1.4.11 Non-text contrast | AA | Partly supports | The focus ring has at least 3:1 on the panels. Icons, charts and floor marks were not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 1.4.11 Non-text contrast | AA | Partly supports | The focus ring has at least 3:1 on the panels. So have the lines of the charts on their paper. Icons and floor marks were not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 1.4.12 Text spacing | AA | Not applicable | Written for pages whose text style a reader can change. The game has no such page. | R | – |
 | 1.4.13 Content on hover or focus | AA | **Not tested** | Hints appear on hover. Nobody has checked that they can be dismissed and stay while pointed at. | – | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 2.1.1 Keyboard | A | Partly supports | The core loop, the catalogue and the crew panels work by keyboard alone. Not every desk was tried, and Space does not always run the shift. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
@@ -61,16 +61,16 @@
 | 2.4.5 Multiple ways | AA | Not applicable | Written for sets of pages. | W | – |
 | 2.4.6 Headings and labels | AA | Partly supports | Panels and controls have labels. No person has judged whether they are clear. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 2.4.7 Focus visible | AA | Partly supports | There is a ring with enough contrast. In play it was hard to see. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
-| 2.4.11 Focus not obscured | AA | **Not tested** | Nobody has checked that a panel never covers the focused control. | – | [#62](https://github.com/02perstack/under-new-management/issues/62) |
+| 2.4.11 Focus not obscured | AA | Partly supports | In the menus, the top bar, Build and five panels, a part of the focused control is always on screen with nothing over it, in two window sizes. Every scroll area follows the focus. Dialogs and the site planner were not checked. | A | [#62](https://github.com/02perstack/under-new-management/issues/62) |
 | 2.5.1 Pointer gestures | A | Supports | Everything with the pointer works with one finger or button; no gesture with a path is needed. | R | – |
 | 2.5.2 Pointer cancellation | A | Partly supports | Buttons act when released. Placing something on the floor was not checked. | R | [#42](https://github.com/02perstack/under-new-management/issues/42) |
-| 2.5.3 Label in name | A | **Not tested** | The shown text and the spoken name of each control were not compared. | – | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| 2.5.3 Label in name | A | Partly supports | On the same screens the name of a button holds the text on it, in English and Spanish. Dialogs, desks and lessons were not compared. | A | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 2.5.4 Motion actuation | A | Not applicable | Nothing works by moving a device. | R | – |
-| 2.5.7 Dragging movements | AA | Partly supports | A machine can be moved with its Move button. Drawing a room was tried only by dragging. | R | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 2.5.7 Dragging movements | AA | Partly supports | A machine can be moved with its Move button, and a room can be drawn tile by tile with clicks. Not every tool of the site planner was checked. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 2.5.8 Target size | AA | Partly supports | Buttons of the theme are 44 points high, more than the 24 that the rule asks for. Marks on the floor get smaller with the view. | R | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 3.1.1 Language of page | A | Partly supports | English or Spanish is a setting. Whether a screen reader is told which one was not tried. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 3.1.2 Language of parts | AA | **Does not support** | Foreign words, such as Japanese method names, are not marked as another language. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
-| 3.2.1 On focus | A | **Not tested** | Nobody has checked that moving the focus never starts something. | – | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 3.2.1 On focus | A | Partly supports | On the menus, the top bar, Build and five panels, moving the focus changes neither the factory nor the screen. In the catalogue it shows the card and its page. Dialogs and lessons were not checked. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 3.2.2 On input | A | **Not tested** | Nobody has checked every field and choice. | – | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 3.2.3 Consistent navigation | AA | Not applicable | Written for sets of pages. | W | – |
 | 3.2.4 Consistent identification | AA | Not applicable | Written for sets of pages. | W | – |
@@ -100,6 +100,6 @@
 
 ## Next
 
-- Disabled players try the game with their own equipment ([#1690](https://github.com/02perstack/under-new-management/issues/1690)).
-- Every state gets a shape or a word beside its colour ([#1687](https://github.com/02perstack/under-new-management/issues/1687)).
+- Disabled players try the game with their own equipment, after [this plan](ACCESS_SESSIONS.md) ([#1690](https://github.com/02perstack/under-new-management/issues/1690)).
+- Players who see colours differently look at the shapes and words that now stand beside each colour ([#1687](https://github.com/02perstack/under-new-management/issues/1687)).
 - The report is made again before a new version claims a result. A result holds only for the commit named at the top.

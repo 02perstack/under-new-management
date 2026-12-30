@@ -180,7 +180,7 @@ func paint() -> void:
 		drawing.draw_colored_polygon(PackedVector2Array([b,b+back.rotated(0.5),b+back.rotated(-0.5)]),ink)
 	for id in rects:
 		drawing.draw_rect(rects[id],UiTheme.TEAL_TINT if id==picked else UiTheme.CREAM) # a link that skips a column passes behind the names
-		drawing.draw_rect(rects[id],ink,false,thick)
+		drawing.draw_rect(rects[id],ink,false,thick*(3.0 if id==picked else 1.0))
 		var inner: float=rects[id].size.x-PAD*2.0
 		var tall: float=font.get_multiline_string_size(names[id],HORIZONTAL_ALIGNMENT_LEFT,inner,words()).y
 		drawing.draw_multiline_string(font,rects[id].position+Vector2(PAD,(rects[id].size.y-tall)*0.5+font.get_ascent(words())),names[id],HORIZONTAL_ALIGNMENT_LEFT,inner,words(),-1,ink)
