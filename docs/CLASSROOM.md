@@ -114,6 +114,30 @@ The debrief board opens from the shift report, and at the last step of a timed w
 The three moments compare the results of your groups when you have imported at least two for this case at the same minute (**Team results**, which has the same button). Otherwise they compare your shift with its unchanged Ghost. The results stand beside the choices; whether one caused the other is for the group to argue. In a small group, handwriting is hidden but a turn of phrase can still give somebody away, so never ask who wrote a line.
 
 After a timed lesson the board opens with the lines only. No trainer has tried the questions with a class.
+## A demanding live exercise
+
+For instructors with people in the room. Every tool is on **Train others → Run a live exercise**. No instructor has tried them with a real group yet.
+
+### Chair a weekly review (#1590)
+
+**Weekly review** is on the same page and on the People desk. It is about the shop that is on the floor now.
+
+1. Give each measure one owner by name. Leave a measure empty to keep it out.
+2. Open the review and ask: who has a red line? Whoever says red now, before you ask, gets the credit on the page.
+3. Press **The chair asks for the lines** and go round. The owner says green or red first, and then the figure shows. The owner names the help that is needed and one action.
+4. If you like, send one lesson to another team. The next review asks whether they used it.
+5. Close the review. It closes only when every owner has an action.
+
+Play on. The next review brings every action back and asks whether it is done. The record is part of the saved game, so save the game to go on next week. It contains the names you typed.
+
+### Let one learner inherit another's shift (#1580)
+
+1. The first learner stops, for example when the time of the workshop is up, and chooses **Hand this shift on**. The learner writes a note: up to eight lines, each about a machine, an order, a material or the shop as a whole. The game does not say what is wrong or what is missing.
+2. **Save the shift with this note** makes one file. Take it to the second computer. It contains the name in the note.
+3. The second learner chooses **Open a shift that somebody left you** and stands on the real floor with only the note. What the note left out turns up ten minutes later, as news in the log.
+4. When the second shift is over, the learner opens **The note I was left** and compares it with what was needed. Both learners read the page together, and you can print it.
+
+A case ends when every order is delivered, so hand on a shift that still has open orders. In a campaign, a finished shift can be handed on too: the second learner starts the next one. The game knows what a line is about, not whether it is right. That is for the two of them to talk about.
 
 ## A class market on your own computer (#132)
 

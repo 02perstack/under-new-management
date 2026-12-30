@@ -129,6 +129,7 @@ func open_desk() -> void:
 	link(L.t("Floor walk"),func(): show_walk())
 	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
 	link(L.t("Overnight handover"),show_overnight)
+	link(L.t("Weekly review"),func(): preload("res://game/ui/weekly_review_ui.gd").open(main))
 	heading("Who decides")
 	link(L.t("Delegation"),func(): show_delegation())
 	link(L.t("Site cases"),show_cases)

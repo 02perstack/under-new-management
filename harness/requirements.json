@@ -33946,5 +33946,44 @@
  ],
  "dependencies": [],
  "next_action": "A person who runs a plant should say whether these pairs are the ones that matter."
+},
+{
+ "id": "ACC-6102",
+ "description": "An instructor chairs a weekly review with one owner for each line (#1590)",
+ "acceptance": "On one page, whole on the screen at 1440x900, 960x600 and 1920x1080, each measure of the shop has one named owner. The owner calls the line green or red before the figure shows, writes the help that is needed and leaves with one agreed action; without them the review does not close. Every action comes back in the next review with a yes or no, stays the action when it is not done, and cannot lose its owner. Red before the chair asks is credited by name, and a lesson for another team is counted together with whether it was used. The record is kept in the saved game.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/sim/weekly_review.gd",
+  "game/ui/weekly_review_ui.gd",
+  "game/ui/people_surface.gd",
+  "game/ui/live_exercise_page.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/weekly_review_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must chair one with real learners: do they say red before anybody asks?"
+},
+{
+ "id": "ACC-6104",
+ "description": "One learner takes over another learner's real shift with only the handover note (#1580)",
+ "acceptance": "The first learner writes up to eight lines, each about something chosen from everything on the floor, and is not told what is wrong or missing; the floor and the note are saved as one checked file, and the learner's own game stays as it is. The second learner opens the file once, stands on the real floor and reads only the note. What the note names is known at once; everything else that was needed is reported as news on the first round, ten minutes later. At the end a page to read or print sets what was needed beside what was written, when it was known and when it was over. The game says that it knows what a line was about, not whether it was right.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/sim/passed_on.gd",
+  "game/ui/passed_on_ui.gd",
+  "game/ui/live_exercise_page.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/passed_on_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Two real learners must try it on two computers."
 }
 ]

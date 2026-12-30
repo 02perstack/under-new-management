@@ -296,6 +296,7 @@
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
     "pass_marks_tests.gd",
+    "passed_on_tests.gd",
     "people_leaving_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
@@ -498,6 +499,7 @@
     "value_stream_tests.gd",
     "vehicles_tests.gd",
     "warehouse_tests.gd",
+    "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
@@ -1408,6 +1410,10 @@
       "pattern": "PASS: pass marks are per case and per level",
       "count": 1
     },
+    "passed_on_tests.gd": {
+      "pattern": "PASS: a second learner takes over a real shift",
+      "count": 1
+    },
     "people_surface_tests.gd": {
       "pattern": "PASS: people surface \\d+ checks: ACC-280 .*ACC-281 .*ACC-282 .*ACC-284 .*ACC-285 .*ACC-283 .*ACC-287 .*ACC-286 .*ACC-289 ",
       "count": 1
@@ -2146,6 +2152,10 @@
     },
     "warehouse_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "weekly_review_tests.gd": {
+      "pattern": "PASS: a weekly review has one owner per measure",
       "count": 1
     },
     "worker_profile_tests.gd": {

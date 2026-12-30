@@ -952,6 +952,8 @@ const MESSAGES={
 	"Small bet funded: %s.":"t",
 	"Small bet closed: %s.":"t",
 	"Small bet paid out: %s, $%d.":"tn",
+	# One learner's shift for another, with its note (#1580)
+	"Not in the handover note: %s":"t",
 	# Lines that were half in Spanish or not at all (#1004)
 	"%d of %d":"nn",
 	"No area %s.":"o",
