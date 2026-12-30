@@ -2,6 +2,7 @@
 	"id": "sa7-energy-isolation",
 	"kind": "method_module",
 	"method_id": "SA7",
+	"place": "generic",
 	"tier": "B",
 	"wave": 2,
 	"title": {

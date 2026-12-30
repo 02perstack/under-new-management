@@ -42,7 +42,7 @@ That is normal, and nothing is broken for anybody else. Open **Details** beside 
 
 - Take a [small first task](https://github.com/02perstack/under-new-management/labels/good%20first%20issue). Some need no code.
 - [Report](https://github.com/02perstack/under-new-management/issues/new/choose) what confused you, what broke, or a wrong translation. The [playtest questions](Training/Playtest-feedback.md) help.
-- If you do one of the jobs in the game, say what is wrong about it. To check a lesson, read the [review policy](docs/REVIEW_POLICY.md).
+- If you do one of the jobs in the game, say what is wrong about it. To check a lesson, open an issue that says what you know about: you get [one page with every line](docs/REVIEW_POLICY.md#how-a-review-is-done-and-recorded) and do not need the game.
 - Try a [training session](docs/INTRO_SESSION.md), or write a [lesson](docs/METHOD_MODULES.md). Lessons are data files, not code.
 
 Bigger plans? The [rules for larger changes](docs/CONTRIBUTOR_RULES.md) say where things are and how the project works. Nobody needs them for a first change.

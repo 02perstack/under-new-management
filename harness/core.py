@@ -120,6 +120,8 @@ def trace_errors(root=ROOT):
             if dep not in {r['id'] for r in requirements}: errors.append(req['id'] + ': missing dependency ' + dep)
     from .scope import trace_errors as scope_trace_errors   # ACC-077; imported late (scope imports core)
     errors.extend(scope_trace_errors(root))
+    from .reviews import problems as review_problems   # reviews imports core
+    errors.extend(review_problems(root))
     return errors
 
 

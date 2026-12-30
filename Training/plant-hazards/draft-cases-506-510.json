@@ -16,6 +16,7 @@
     {
       "id": "noise-exposure",
       "issue": 506,
+      "place": "generic",
       "title": "The press that is wearing down hearing",
       "station": 0,
       "sim_hazard": "Noise",
@@ -206,6 +207,7 @@
     {
       "id": "airborne-contaminant",
       "issue": 507,
+      "place": "generic",
       "title": "The haze that comes with output",
       "station": 0,
       "sim_hazard": "Dust",
@@ -378,6 +380,7 @@
     {
       "id": "hazardous-chemical-intake",
       "issue": 508,
+      "place": "generic",
       "title": "The cheaper product with the unfamiliar label",
       "station": 0,
       "sim_hazard": "Chemical",
@@ -543,6 +546,7 @@
     {
       "id": "repetitive-manual-task",
       "issue": 509,
+      "place": "generic",
       "title": "The station where shoulders ache",
       "station": 0,
       "sim_hazard": "Lifting",
@@ -741,6 +745,7 @@
     {
       "id": "heat-and-deadline",
       "issue": 510,
+      "place": "generic",
       "title": "A hot week and a large order",
       "station": 0,
       "sim_hazard": "Heat",

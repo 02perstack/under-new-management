@@ -16,6 +16,7 @@
     {
       "id": "refuse-pressure-to-skip",
       "issue": 522,
+      "place": "generic",
       "title": "The manager who wants the interlock bypassed",
       "station": 0,
       "sim_hazard": "Guard fault",
@@ -188,6 +189,7 @@
     {
       "id": "slip-hazard-source",
       "issue": 524,
+      "place": "generic",
       "title": "The leak that keeps getting mopped",
       "station": 0,
       "sim_hazard": "Spill",
@@ -385,6 +387,7 @@
     {
       "id": "protective-equipment-fit",
       "issue": 525,
+      "place": "generic",
       "title": "Gloves that do not suit the task",
       "station": 0,
       "sim_hazard": "Sharp edge",
@@ -566,6 +569,7 @@
     {
       "id": "flammable-storage",
       "issue": 526,
+      "place": "generic",
       "title": "Containers collecting by the work",
       "station": 0,
       "sim_hazard": "Flammable liquid",
@@ -747,6 +751,7 @@
     {
       "id": "damaged-racking",
       "issue": 527,
+      "place": "generic",
       "title": "A forklift clips the racking",
       "station": 0,
       "sim_hazard": "Racking",

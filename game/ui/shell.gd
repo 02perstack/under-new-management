@@ -1,5 +1,7 @@
 extends Control
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
+const LegalBasis=preload("res://game/sim/safety_basis.gd")
+const Reviews=preload("res://game/sim/review_register.gd")
 const CompanyFields=preload("res://game/ui/company_fields.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const SaveThumbnail=preload("res://game/ui/save_thumbnail.gd")
@@ -1509,6 +1511,15 @@ func open_settings() -> void:
 		settings.set_value("gameplay","trainer_controls",not trainer)
 		store_settings()
 		open_settings())
+	var only: bool=settings.get_value("gameplay","reviewed_only",false)
+	add_action(L.f("Hazard lessons: %s",L.t("only reviewed ones") if only else L.t("all, drafts too")),func(): # #1533
+		settings.set_value("gameplay","reviewed_only",not only)
+		store_settings()
+		open_settings())
+	var places: Array=LegalBasis.PROFILES.keys().filter(func(id): return id!="generic") # #1541: the first and the last row are no profile
+	add_choice("Where you work (for lessons that rest on law)",["Not said"]+places.map(func(id): return LegalBasis.PROFILES[id].title)+["Another place"],([""]+places+["elsewhere"]).find(LegalBasis.here),func(index: int):
+		settings.set_value("player","place",([""]+places+["elsewhere"])[index])
+		store_settings())
 	var languages: Array=L.languages()
 	var at: int=maxi(0,languages.map(func(row): return row[0]).find(TranslationServer.get_locale()))
 	add_settings_section("Language and units")
@@ -1700,6 +1711,9 @@ func apply_settings() -> void:
 	L.feet=bool(settings.get_value("accessibility","feet",false))
 	var currency: String=str(settings.get_value("accessibility","currency","$"))
 	L.currency=currency if currency in L.CURRENCIES else "$"
+	Reviews.only=bool(settings.get_value("gameplay","reviewed_only",false))
+	var place: String=str(settings.get_value("player","place",""))
+	LegalBasis.here=place if place in ["","elsewhere"] or LegalBasis.supported(place) and place!="generic" else ""
 	if DisplayServer.get_name()!="headless":
 		var mode=DisplayServer.WINDOW_MODE_FULLSCREEN if settings.get_value("display","fullscreen",false) else DisplayServer.WINDOW_MODE_WINDOWED
 		var vsync=DisplayServer.VSYNC_ENABLED if settings.get_value("display","vsync",true) else DisplayServer.VSYNC_DISABLED

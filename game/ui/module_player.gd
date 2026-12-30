@@ -220,6 +220,7 @@ static func render(ctx: Dictionary) -> void:
 	clear(body)
 	clear(ctx.side)
 	label(Module.review_label(m,lang()),body)
+	if m.has("place"): label(Module.Reviews.place_line("module/"+str(m.id),m),body).name="Place"
 	if Module.law_label(m,lang())!="": label(Module.law_label(m,lang()),body).name="LawChecked"
 	var checking: bool=ctx.has("check")
 	var nav:=HFlowContainer.new()

@@ -15,7 +15,8 @@ As of 20 December 2026, the production-operator day has interactive moments and 
 ## Not claimed
 
 * **No one who does the job has checked any role.** `review.status` is `not checked by a person who does the job`; the test
-  rejects any other value, and code never changes it. Issue criterion 5 of each role stays open.
+  rejects any other value, and code never changes it. Issue criterion 5 of each role stays open. A review is recorded in
+  `game/data/reviews.json` alone ([how](REVIEW_POLICY.md#how-a-review-is-done-and-recorded)); the day then names the reviewer.
 * Six of the original ten roles (production operator, team leader, plant manager, maintenance manager, quality manager and
   finance controller) had their sources read on 23 December 2026. ISO standards that could not be opened were replaced by
   public pages, and wording the sources did not support was corrected. The other four followed; no role

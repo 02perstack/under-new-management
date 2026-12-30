@@ -2,6 +2,7 @@
 	"id": "us10-tariff-cost",
 	"kind": "method_module",
 	"method_id": "US10",
+	"place": "us_federal",
 	"tier": "C",
 	"wave": 4,
 	"title": {

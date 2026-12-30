@@ -38,7 +38,7 @@ static func show_list(game) -> void:
 	game.report_link(L.t("Dilemmas"),func(): show_dilemmas(game))
 	game.report_link(L.t("Method modules"),func(): ModulePlayer.show_list(game))
 	var hazards=preload("res://game/ui/plant_hazard_ui.gd")
-	if not hazards.player_cases().is_empty(): game.report_link(L.t("Plant hazard lessons"),func(): hazards.show_list(game))
+	if hazards.cases().any(hazards.sourced): game.report_link(L.t("Plant hazard lessons"),func(): hazards.show_list(game))
 	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
 	game.report_text.text="\n\n".join([passed_line(game.model),L.t("Case files: a problem from the floor, four decisions, then the method behind them. Pass with every answer at least partly right and 6 of 8 points; the method is named only after that."),Lessons.badge()])
 	game.open_detail_report()

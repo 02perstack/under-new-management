@@ -34,9 +34,39 @@ This policy changes *when* expert review happens, not whether the label is hones
 1. Text ships in the game only when it is labelled "machine translated, not reviewed".
 2. The language is not presented as complete until a native speaker reviews it.
 
+## How a review is done and recorded
+
+1. **Make the page.** `python -m harness review page role_day/estimator hazard/hot-work` writes one web page a lesson into `harness/runtime/review`. `role_day`, `hazard` or `module` alone means every lesson of that kind. The page holds every text a player can meet, in English and Spanish side by side, each with a number and an empty place for a correction. It works without the game, without a network and on paper.
+2. **The reviewer fills it in** and saves it: corrections beside the lines, then name, job, date and a verdict. The page sends nothing. Tell the reviewer first that name, job, date and verdict become public when they are recorded.
+3. **Read what came back.** `python -m harness review changes FILE` lists each correction beside the text as it is now, and marks a line whose text changed after the page was made. It changes nothing. Somebody decides about each line and edits the lesson.
+4. **Record the verdict.** The same command prints the record. Whoever knows that this person really sent it adds the record to `game/data/reviews.json`, the only place where a review is recorded. The game then names the reviewer, the job and the date on the lesson.
+
+| Verdict | What it means |
+|---|---|
+| `approved` | Fit to teach as it stands. Only this one takes the "not reviewed" label off |
+| `corrections` | Fit only after the corrections. The label stays; the reviewer reads the corrected lesson again |
+| `rejected` | Not fit to teach. The label stays |
+
+A review holds for the text that was read. When anything in the lesson changes, the label comes back by itself, and `python -m harness review status` lists the review as lapsed. The newest record counts. `python -m harness trace` refuses a record without a name, a job and a real date, and a lesson that calls itself reviewed without such a record.
+
+### A lesson that rests on law
+
+Law differs from place to place, so every hazard lesson, and every method lesson that cites a law, has a `place`: `generic`, or one profile of `game/sim/safety_basis.gd`. A place the game does not know is refused by `SafetyBasis.valid()` and by the check of a method lesson.
+
+- **A signature is for one place.** The reviewer chooses the place on the page. Each place has a state of its own: a lesson can be signed in New South Wales and a draft in the United States.
+- **A signature ends** when the lesson changes, or when the law behind the place changes (raise `version` of the profile).
+- **Another version for one place** goes into `places` of the lesson: only the fields that differ, for example `"places": {"nsw": {"situation": {...}}}`. The command then makes one page for each version.
+- **Without a version for the learner's place** the game shows the general one and says so. It never shows the law of another country in its place. The learner says where he or she works under Settings.
+
+### Only reviewed lessons
+
+A group that may only see signed hazard lessons sets "Hazard lessons: only reviewed ones" under Settings. Lessons without a signature are then closed, and the list says how many and why. No hazard lesson is signed today, so this setting closes all of them.
+
+An AI tool may make pages, list corrections and find errors. It never writes a verdict and never adds a record on its own.
+
 ## What does not change
 
-- The `review.state` field is set to `reviewed` only with a real reviewer's name and date.
+- A lesson is called reviewed only with a real reviewer's name and date. In a method module `review.state` may stay `draft`: the record is enough.
 - An open issue means work to do. When a lesson, a role day or a hazard case is built and only an outside review is left, its issue closes and the review moves to [#1411](https://github.com/02perstack/under-new-management/issues/1411), [#1412](https://github.com/02perstack/under-new-management/issues/1412) or [#1413](https://github.com/02perstack/under-new-management/issues/1413). The closing note says it was built, not reviewed. An item is ticked there only with a real reviewer's name and date.
 - An issue with a criterion that is not met stays open, unless the owner postpones it. Postponed work is closed as not planned and listed in [#1414](https://github.com/02perstack/under-new-management/issues/1414). It reopens when work on it starts. A draft alone reopens nothing.
 - Releases stay with the owner.

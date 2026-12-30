@@ -2,6 +2,7 @@
 	"id": "sa8-permit-to-work",
 	"kind": "method_module",
 	"method_id": "SA8",
+	"place": "generic",
 	"tier": "B",
 	"wave": 3,
 	"title": {

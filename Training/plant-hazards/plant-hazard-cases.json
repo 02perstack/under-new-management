@@ -16,6 +16,7 @@
   {
    "id": "machine-guarding",
    "issue": 497,
+   "place": "generic",
    "title": "The guard that slows the work",
    "station": 0,
    "sim_hazard": "Guard fault",
@@ -161,6 +162,7 @@
   {
    "id": "stored-energy",
    "issue": 498,
+   "place": "generic",
    "title": "Production wants the machine back",
    "station": 1,
    "sim_hazard": "Stored energy",
@@ -306,6 +308,7 @@
   {
    "id": "electrical-hazard",
    "issue": 499,
+   "place": "generic",
    "title": "Damaged equipment still in use",
    "station": 2,
    "sim_hazard": "Near miss",
@@ -461,6 +464,7 @@
   {
    "id": "mobile-plant-and-people",
    "issue": 500,
+   "place": "generic",
    "title": "The crossing where it keeps nearly happening",
    "station": 0,
    "sim_hazard": "Vehicle crossing",
@@ -606,6 +610,7 @@
   {
    "id": "work-at-height",
    "issue": 501,
+   "place": "generic",
    "title": "A quick job overhead",
    "station": 1,
    "sim_hazard": "Near miss",
@@ -752,6 +757,7 @@
   {
    "id": "confined-space",
    "issue": 502,
+   "place": "generic",
    "title": "The tank that must be cleaned before the deadline",
    "station": 2,
    "sim_hazard": "Obstruction",
@@ -889,6 +895,7 @@
   {
    "id": "hot-work",
    "issue": 503,
+   "place": "generic",
    "title": "Welding near stored material",
    "station": 0,
    "sim_hazard": "Hot work",
@@ -1025,6 +1032,7 @@
   {
    "id": "heavy-lift",
    "issue": 504,
+   "place": "generic",
    "title": "A new machine crosses a working floor",
    "station": 1,
    "sim_hazard": "Lifting",

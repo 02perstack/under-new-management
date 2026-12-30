@@ -183,6 +183,7 @@
     "handling_tests.gd",
     "handover_tests.gd",
     "hazard_results_tests.gd",
+    "hazard_review_tests.gd",
     "heijunka_tests.gd",
     "hire_between_shifts_tests.gd",
     "hiring_page_tests.gd",
@@ -355,6 +356,7 @@
     "report_front_page_tests.gd",
     "report_styles_tests.gd",
     "returns_tests.gd",
+    "review_register_tests.gd",
     "revised_eta_tests.gd",
     "revision_editor_tests.gd",
     "revision_reconcile_tests.gd",
@@ -1022,6 +1024,10 @@
       "pattern": "PASS: handover \\d+ checks: ACC-361 ",
       "count": 1
     },
+    "hazard_review_tests.gd": {
+      "pattern": "PASS: hazard review \\d+ checks: unsigned lessons stay closed on request",
+      "count": 1
+    },
     "heijunka_tests.gd": {
       "pattern": "PASS: heijunka levels",
       "count": 1
@@ -1636,6 +1642,10 @@
     },
     "returns_tests.gd": {
       "pattern": "PASS: missed carrier slot options, separate fulfilment events, proof of delivery, OTIF, payments and returns\\.",
+      "count": 1
+    },
+    "review_register_tests.gd": {
+      "pattern": "PASS: review register \\d+ checks: a lesson is called reviewed only with a named person",
       "count": 1
     },
     "revised_eta_tests.gd": {

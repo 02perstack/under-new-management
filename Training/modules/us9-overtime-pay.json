@@ -2,6 +2,7 @@
 	"id": "us9-overtime-pay",
 	"kind": "method_module",
 	"method_id": "US9",
+	"place": "us_federal",
 	"tier": "C",
 	"wave": 4,
 	"title": {

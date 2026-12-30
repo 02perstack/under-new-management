@@ -2,6 +2,7 @@
 	"id": "sa1-hierarchy-of-controls",
 	"kind": "method_module",
 	"method_id": "SA1",
+	"place": "generic",
 	"tier": "A",
 	"wave": 1,
 	"title": {

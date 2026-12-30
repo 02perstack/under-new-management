@@ -103,7 +103,7 @@ static func show_job(game) -> void:
 	var lines: Array=[RoleDay.text(role.get("play_question",role.question),spanish)]
 	if not before.is_empty(): lines.append(L.t("From your earlier jobs")+"\n"+Days.bullets(before))
 	lines.append(L.t("Your goals for the day")+"\n"+Days.bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))))
-	lines.append(L.t("No person who does this job has checked this day."))
+	lines.append(Days.checked(id))
 	game.report_text.text="\n\n".join(lines)
 	var stopped: Dictionary=place(game,id)
 	var job: Dictionary={
