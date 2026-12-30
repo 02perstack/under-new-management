@@ -13,6 +13,7 @@ const STATUSES=["completed","abandoned"]
 ## marks an attempt as transfer; finishing shifts never does, and a transfer score is evidence, not proof of learning.
 const EVIDENCE=["practice","transfer"]
 const HAZARD_TEXT_MAX=400
+const IDEAS_MAX=20
 ## #1787: an attempt some weeks after a session may say on which day it was done and what it checks. Only a person adds this.
 const PURPOSE_MAX=200
 ## #1783: what a learner may tell about themselves, each with the decision that depends on it (docs/trial/README.md). All of it is optional.
@@ -199,6 +200,8 @@ static func _attempt_problem(a: Dictionary) -> String:
 		# #1816: only a day from a trainer's file is assessed, and it always says so; a day of the game never is.
 		if lesson.has("use") and lesson.use not in ["practice","assessed"] or (lesson.get("use","practice")=="assessed")!=str(lesson.id).begins_with("assessed/"): return "bad lesson"
 		if lesson.has("version") and not Units.whole(lesson.version,1,99): return "bad lesson"
+		# #1756: the ideas behind the first tries of a method lesson, by their ids in the lesson file.
+		if lesson.has("ideas") and (not lesson.ideas is Array or lesson.ideas.size()>IDEAS_MAX or not lesson.ideas.all(func(id): return id is String and id.length()<=NAME_MAX)): return "bad lesson"
 	var c=a.get("competency",null)
 	if not c is Dictionary or not c.get("verified",null) is bool: return "bad competency"
 	if c.verified and c.get("verified_by",null)==null: return "verified competency needs a human reviewer"

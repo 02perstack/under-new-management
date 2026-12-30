@@ -19,6 +19,48 @@ const STEPS=[
 	["Compare",15,"Put the result beside the predictions. What was different, and what caused it?"],
 	["Replan",20,"Change one decision, say what you expect now, and try again."],
 	["Discuss",15,"What would you do the same at your own work? Who decides, and what is the first step?"]]
+## #1759, beside each step: is it the core of the session, what must be left of it, what to cut (share of the step) and what to add (minutes).
+const ADAPT=[
+	{"core":true,"keep":"Everybody has a prediction in writing.","cut":[0.3,"Write only, and do not read the predictions aloud."],"add":[3,"Let each group first tell one story from its own work."]},
+	{"core":false,"keep":"One run that surprises somebody.","cut":[0.5,"Stop at the first surprise."],"add":[5,"Predict once more before the next decision, and go on."]},
+	{"core":true,"keep":"The result stands beside the predictions.","add":[3,"Begin in silence: everybody reads the result and notes one surprise."]},
+	{"core":false,"keep":"Every group names the one change it would make.","cut":[0.75,"Say the change aloud and do not try it."],"add":[5,"Test a second change, one at a time."]},
+	{"core":true,"keep":"One first step that can be finished tomorrow.","add":[3,"Everybody writes one line before anybody speaks."]}]
+## Differences below half a minute are not worth a change of plan.
+const CLOSE=30000
+
+## Cuts or additions in whole minutes for the steps still to come. `need` is what each step still takes, in milliseconds.
+static func offers(need: Array, step: int, shorten: bool) -> Array:
+	var out: Array=[]
+	for index in range(step,STEPS.size()):
+		var row: Dictionary=ADAPT[index]
+		if shorten and not row.has("cut"): continue
+		var minutes: int=-roundi(need[index]/60000.0*row.cut[0]) if shorten else int(row.add[0])
+		if minutes!=0: out.append({"step":index,"minutes":minutes,"text":row["cut" if shorten else "add"][1]})
+	return out
+
+## The offers to tick first for a gap (time left minus time needed): cuts outside the core until it fits, or additions that fit in.
+static func suggest(found: Array, gap: int) -> Array:
+	if absi(gap)<=CLOSE: return []
+	var order: Array=range(found.size())
+	order.sort_custom(func(a,b): return [int(ADAPT[found[a].step].core),-absi(found[a].minutes),a]<[int(ADAPT[found[b].step].core),-absi(found[b].minutes),b] if gap<0 else a>b)
+	var out: Array=[]
+	var late: bool=gap<0
+	for index in order:
+		var after: int=gap-int(found[index].minutes)*60000
+		if gap<-CLOSE if late else after>=-CLOSE:
+			out.append(index)
+			gap=after
+	return out
+
+## What each step takes after the chosen changes. When even that is too long, every step gives up the same share, so the last one still happens.
+static func adapted(need: Array, step: int, chosen: Array, left: int) -> Array:
+	var out: Array=need.duplicate()
+	for offer in chosen: out[offer.step]=maxi(0,out[offer.step]+offer.minutes*60000)
+	var total: int=out.slice(step).reduce(func(sum,part): return sum+part,0)
+	if total>left: for index in range(step,out.size()): out[index]=int(float(out[index])*left/total)
+	return out
+
 ## Prepared sessions: id, name, case file, wall-clock minutes and what the room should learn.
 const PREPARED=[
 	["rush-order","The Rush Order","rush-order",20,["Plan qualified coverage before the outage.","Protect the premium order without losing the others.","Explain what the Ghost comparison shows."]],

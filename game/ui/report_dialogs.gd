@@ -38,6 +38,7 @@ const HazardResults=preload("res://game/sim/hazard_results.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
 const TrialUi=preload("res://game/ui/trial_ui.gd")
+const TrainerTools=preload("res://game/ui/trainer_tools.gd")
 const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
@@ -1358,6 +1359,7 @@ func show_cohort_view() -> void:
 	report_link(L.t("Import a learner record"),import_cohort_record)
 	report_link(L.t("Follow-up some weeks later"),func(): TrialUi.show_follow_up(main,records,show_cohort_view))
 	report_link(L.t("Results by group"),func(): TrialUi.show_groups(main,records,cohort_policy,TrialUi.QUESTIONS[0][0],show_cohort_view))
+	report_link(L.t("Wrong ideas that learners share"),func(): TrainerTools.show_ideas(main,records,show_cohort_view))
 	report_link(L.t("Team results (class comparison)"),show_team_results)
 	report_link(L.t("Hazard training report"),func(): HazardReportUi.show(main,records,show_cohort_view))
 	for row in passed:
@@ -1417,6 +1419,10 @@ func team_results() -> Array:
 		results.append(result)
 	return results
 
+## #1750: the results the trainer imported for the case that is open, at the same minute.
+func teams_of_case() -> Array:
+	return team_results().filter(func(row): return main.model.is_workplace() and row.case==str(main.model.s.workplace.name) and row.horizon==[main.model.shift_start(),int(main.model.s.minute)])
+
 ## "" when stored, else why the file was refused.
 func add_team_result(team: String, text: String) -> String:
 	if team.strip_edges().is_empty(): return "Type a team name."
@@ -1462,6 +1468,7 @@ func show_team_results() -> void:
 		lines.append(L.f("Safety incidents: %d · first-pass quality: %d of %d",[row.safety,row.first_passes,row.first_checks]))
 		lines.append(L.f("Changed from Ghost: %s","; ".join(row.decisions) if not row.decisions.is_empty() else L.t("nothing")))
 	report_link(L.t("Import a team result"),import_team_result)
+	if rows.size()>1: report_link(L.t("Three moments to talk about"),func(): main.debrief_board.open_class(rows,show_team_results))
 	report_link(L.t("Show names only, no ranking") if teams_ranked else L.t("Rank by on-time orders"),func():
 		teams_ranked=not teams_ranked
 		show_team_results())

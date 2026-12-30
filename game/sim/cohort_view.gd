@@ -11,6 +11,7 @@ const GhostVariants=preload("res://game/sim/ghost_variants.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const Moments=preload("res://game/sim/debrief_moments.gd")
 
 ## One attempt per learner, case and rubric version, chosen by `policy` among that learner's assessed attempts.
 static func cohort(records: Array, policy: String="latest") -> Dictionary:
@@ -211,7 +212,7 @@ static func team_result(text: String) -> Dictionary:
 		"due":due.size(),"on_time":due.filter(func(job): return int(job.finished)>=0 and int(job.finished)<=int(job.due)).size(),
 		"delivered":int(model.s.completed),"cash":int(model.s.cash),
 		"safety":model.s.get("safety_incidents",[]).size(),"first_passes":int(quality.first_passes),"first_checks":int(quality.first_checks),
-		"decisions":Experiment.compare_inputs(model,saved.baseline)}
+		"decisions":Experiment.compare_inputs(model,saved.baseline),"choices":Moments.choices(model,saved.baseline)}
 
 ## "" when `result` can join `results`, else why not.
 static func team_problem(results: Array, result: Dictionary) -> String:

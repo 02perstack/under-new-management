@@ -33433,5 +33433,106 @@
  ],
  "dependencies": [],
  "next_action": "The owner decides on showings, invites people outside the project and fills in the record after the first one."
+},
+{
+ "id": "ACC-6160",
+ "description": "A trainer sees which wrong ideas a class shares, with one short activity for each (#1756)",
+ "acceptance": "Cohort and course view > Wrong ideas that learners share groups wrong first answers by the idea behind them: every hazard answer that is not defensible is linked to one of six ideas in game/data/shared_ideas.json, and a method lesson names its own ideas, which the learner record now keeps. Each idea says how many learners share it of those who met it, counts a learner once, shows no names and appears from two learners on. One press opens a three-step activity in English and Spanish, with the lesson's own task when there is one.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shared_ideas.gd",
+  "game/data/shared_ideas.json",
+  "game/ui/trainer_tools.gd",
+  "game/sim/learner_record.gd",
+  "game/ui/module_player.gd",
+  "game/ui/report_dialogs.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/shared_ideas_tests.gd",
+  "tests/lesson_record_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer must try the activities, and a qualified safety person must review the six ideas and their activities."
+},
+{
+ "id": "ACC-6161",
+ "description": "A trainer can rehearse a discussion with a pretend class and gets advice afterwards (#1762)",
+ "acceptance": "Run your first session > Rehearse with a pretend class shows eight moments with six invented learners: somebody early, a cold room, a silence that is counted in real seconds, six different answers, a joke, an argument, the trainer's own mistake and ten minutes left. The trainer says a sentence aloud, chooses the closest of three and sees what the class does. The advice afterwards follows the choices and the seconds of silence. Everything is in English and Spanish, says that it is invented, is not saved and does not touch the factory.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/data/trainer_rehearsal.json",
+  "game/ui/trainer_tools.gd",
+  "game/ui/first_session_ui.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/trainer_rehearsal_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who leads groups must try the rehearsal and correct the moments and the advice."
+},
+{
+ "id": "ACC-6162",
+ "description": "A trainer can adapt a running session to the time that is left without losing its core (#1759)",
+ "acceptance": "Each of the five steps is marked as core or as one that may be shortened, with what must always be left of it; the main point and the safety part of a session are listed first and never cut. Time plan in the session bar takes the minutes that are really left, ticks cuts outside the core first when time is short and additions when time is left, all in minutes, and the clock and the remaining steps follow. When the cuts are not enough every step gives up the same share, so the discussion still happens. The result file says by how many minutes the time was changed. docs/INTRO_SESSION.md marks the core of the 75-minute session with cuts and additions.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/sim/workshop_session.gd",
+  "game/ui/workshop_session_ui.gd",
+  "docs/INTRO_SESSION.md"
+ ],
+ "tests": [
+  "tests/session_time_plan_tests.gd",
+  "tests/workshop_session_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer must say whether the cuts and their minutes are right in a real session."
+},
+{
+ "id": "ACC-6163",
+ "description": "A trainer can open the debrief with the most useful moment (#1750)",
+ "acceptance": "The debrief board compares the groups' choices on seven points (first orders, floor, people, buying, limit, queue rule, quality holds), read from the saved shifts and their logs, and suggests the three where they differed most, each with a reason that names the results without claiming a cause. When fewer than three differ it adds points where everybody did the same. One press opens a moment with every group's choice, result and an opening question, and the floor is one press further for the player's own shift. The groups are the imported team results of the same case and minute, or else the shift and its unchanged Ghost.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/sim/debrief_moments.gd",
+  "game/ui/debrief_talk.gd",
+  "game/ui/debrief_board.gd",
+  "game/sim/cohort_view.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/debrief_talk_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer must say whether the suggested moments start a good discussion."
+},
+{
+ "id": "ACC-6164",
+ "description": "A trainer can hear from the quiet people (#1753)",
+ "acceptance": "One line from everybody on the debrief board, also at the end of a timed lesson: five questions to choose from, one field that hides each line when it is added, a count, and then the lines without names in alphabetical order. Pressing a line gives a follow-up question for the whole room that fits a word in it, and pressing again gives another. No line is written to a file, a save, a result or an export, and a new workshop starts empty.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "game/sim/debrief_moments.gd",
+  "game/ui/debrief_talk.gd",
+  "game/ui/debrief_board.gd",
+  "game/ui/workshop_session_ui.gd",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/debrief_talk_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer must try the questions with a group."
 }
 ]

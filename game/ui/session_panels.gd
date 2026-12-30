@@ -911,6 +911,7 @@ func setup(game) -> void:
 	for panel in [host.help_panel,host.save_panel,host.product_panel,host.experiment_panel,host.debrief_board]:
 		panel.visibility_changed.connect(loop_focus.bind(panel,true))
 	host.debrief_board.full_button.pressed.connect(loop_focus.bind(host.debrief_board,false))
+	host.debrief_board.turned.connect(loop_focus.bind(host.debrief_board,false))
 	# A guide page replaces its term buttons and enables or disables Previous and Next, so its loop is rebuilt.
 	for turn in host.help_panel.find_child("GuidePages",true,false).get_children():
 		turn.pressed.connect(loop_focus.bind(host.help_panel,false))

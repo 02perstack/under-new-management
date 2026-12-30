@@ -58,7 +58,7 @@ func played(game) -> void:
 		await process_frame
 		page.find_child("CheckButton",true,false).pressed.emit()
 		await process_frame
-	check(lessons().size()==5 and lessons()[4]=={"kind":"module","id":id,"title":str(m.title.en),"result":"not passed yet"},"a module tried to its end is kept: "+str(lessons()))
+	check(lessons().size()==5 and lessons()[4]=={"kind":"module","id":id,"title":str(m.title.en),"result":"not passed yet","ideas":[]},"a module tried to its end is kept: "+str(lessons()))
 	page.find_child("CheckButton",true,false).pressed.emit()
 	await process_frame
 	check(lessons().size()==5,"another try with the same result keeps nothing more")

@@ -93,6 +93,25 @@ At the end of each shift, before the learner presses **Continue**, export the ti
 
 Instructor key, do not hand out: the ready-made purchase puts the new Assembly machine beside the existing one, and the outcome names its tile. It costs money and delivers far more on time than changing nothing. The same machine in a far corner of the floor delivers no more than changing nothing. Ask: *where did the machine go, and what would a longer walk have cost?* If the learner did not buy a machine on their own floor, let them **Menu → Restart**, buy one near the assemblers and run again, or leave that for homework.
 
+## When the time changes
+
+Four parts are the core of this session. If you have to lose something, lose it elsewhere. The minutes are proposals, like the plan itself.
+
+| Part | Core | Running late | Time to spare |
+|---|---|---|---|
+| Orientation | Yes: the ground rules and the safe stop | | |
+| Worked example | | Skip the capacity sum: saves 4 | |
+| Shift 1, guided | Yes: a written prediction before anybody acts | Stop at the first surprise: saves 4 | Predict once more before the next decision: 5 more |
+| Replay | | Say the other decision aloud and do not run it: saves 7 | Test a second decision: 5 more |
+| Shift 2, independent | Yes: each learner diagnoses alone first | Stop when everybody has written a cause: saves 4 | |
+| Shift 3, reduced help | | Leave it for another day: saves 12 | |
+| Debrief | Yes: the evidence, and one first step for tomorrow | Never | Everybody writes one line before anybody speaks: 3 more |
+| Unfamiliar case | | Set it as a session of its own: saves 6 | |
+
+Never cut a safety point. Say it first when you are late.
+
+A timed session from **Train others → Run a workshop** does this sum for you. Press **Time plan**, set the minutes you really have left, and it marks the core, offers cuts or additions in minutes and changes the clock of the steps that are left.
+
 ## When things go differently
 
 - **Pause any time** for an accessibility need.

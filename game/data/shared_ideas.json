@@ -1,0 +1,72 @@
+{
+ "version": 1,
+ "status": "Draft activities (#1756). No trainer has tried them and no qualified safety person has reviewed them. `answers` lists every answer in Training/plant-hazards/ that is not defensible, as lesson:answer, once each. The ideas of method lessons are in the lesson files themselves (misconceptions).",
+ "ideas": [
+  {
+   "id": "care_is_enough",
+   "title": {"en": "Protection, a sign or more care is enough", "es": "Basta con protección, un cartel o más cuidado"},
+   "explain": {"en": "These help only while everybody uses them, every time. The danger itself is still there.", "es": "Solo ayudan mientras todos los usan, siempre. El peligro sigue ahí."},
+   "minutes": 6,
+   "activity": {
+    "en": ["Draw two columns on the board: \"The danger is gone\" and \"The danger is still there\".", "Read each group's answer aloud. Everybody points to a column, without talking.", "In pairs, find one change that moves an answer to the first column. Say who would have to agree to it."],
+    "es": ["Dibuja dos columnas en la pizarra: «El peligro ya no está» y «El peligro sigue ahí».", "Lee en voz alta la respuesta de cada grupo. Todos señalan una columna, sin hablar.", "En parejas, buscad un cambio que pase una respuesta a la primera columna. Decid quién tendría que aprobarlo."]
+   },
+   "answers": ["noise-exposure:protection-only", "airborne-contaminant:masks-only", "repetitive-manual-task:rest-only", "biological-exposure:finish-as-usual", "chemical-spill-contain:mop-and-reopen", "slip-hazard-source:mop-and-sign", "protective-equipment-fit:cheaper-and-care", "damaged-racking:reopen-and-avoid", "mobile-plant-and-people:remind-people"]
+  },
+  {
+   "id": "somebody_stands_ready",
+   "title": {"en": "It is safe because somebody stands ready", "es": "Es seguro porque alguien está preparado para ayudar"},
+   "explain": {"en": "A helper, a rope or an extinguisher is for after something went wrong. It does not stop it from going wrong.", "es": "Un ayudante, una cuerda o un extintor sirven cuando algo ya ha salido mal. No evitan que salga mal."},
+   "minutes": 5,
+   "activity": {
+    "en": ["Ask: \"What exactly would the helper do, and in how many seconds?\" Everybody writes one line.", "Read three lines aloud. After each one ask: \"What has already happened by then?\"", "Agree on one thing that must be true before the work starts, not after it goes wrong."],
+    "es": ["Pregunta: «¿Qué haría exactamente quien ayuda, y en cuántos segundos?». Cada persona escribe una línea.", "Lee tres líneas en voz alta. Después de cada una, pregunta: «¿Qué ha pasado ya en ese momento?».", "Acordad una cosa que deba cumplirse antes de empezar el trabajo, no cuando ya ha salido mal."]
+   },
+   "answers": ["stored-energy:informal-fix", "work-at-height:use-the-ladder", "confined-space:volunteer-goes-in", "hot-work:quick-weld", "heavy-lift:move-it-now", "flammable-storage:leave-as-is"]
+  },
+  {
+   "id": "taken_on_trust",
+   "title": {"en": "Somebody who knows the work says that it is fine", "es": "Alguien que conoce el trabajo dice que está bien"},
+   "explain": {"en": "Experience and a good record are reasons to listen. They are not a check of this place, on this day.", "es": "La experiencia y un buen historial son motivos para escuchar. No son una comprobación de este lugar y este día."},
+   "minutes": 6,
+   "activity": {
+    "en": ["Write the sentence \"They have done this for years\" on the board.", "Each pair writes the question it would ask that person, and the paper or measurement it would want to see.", "Collect the questions. Mark the ones that an honest person could answer today."],
+    "es": ["Escribe en la pizarra la frase «Llevan años haciéndolo».", "Cada pareja escribe la pregunta que haría a esa persona y el documento o la medición que querría ver.", "Reúne las preguntas. Marca las que una persona honrada podría responder hoy."]
+   },
+   "answers": ["hazardous-chemical-intake:use-as-supplied", "contractor-onboarding:trust-experience", "review-skipped-layout:accept-without-review", "radiation-source-control:trust-contractor", "refuse-pressure-to-skip:bypass-for-afternoon"]
+  },
+  {
+   "id": "people_will_say",
+   "title": {"en": "People will say when it is too much", "es": "La gente avisará cuando sea demasiado"},
+   "explain": {"en": "Tired, hot or worried people often notice too late, or stay silent. The limit has to be set before the day.", "es": "Quien está cansado, acalorado o preocupado suele notarlo tarde o se calla. El límite hay que fijarlo antes."},
+   "minutes": 5,
+   "activity": {
+    "en": ["Everybody thinks of a time when they said nothing. Nobody has to tell the story.", "Collect only the reasons, one word each, on the board.", "In pairs, write one limit that a supervisor can see from outside, so that nobody has to ask for help first."],
+    "es": ["Cada persona piensa en una vez en que no dijo nada. Nadie tiene que contar la historia.", "Reúne en la pizarra solo los motivos, una palabra cada uno.", "En parejas, escribid un límite que quien supervisa pueda ver desde fuera, para que nadie tenga que pedir ayuda primero."]
+   },
+   "answers": ["heat-and-deadline:push-through", "fatigue-in-roster:self-report-rest", "severe-weather-plan:run-as-planned", "lone-work-arrangement:call-if-needed"]
+  },
+  {
+   "id": "after_the_work",
+   "title": {"en": "It can wait until the work is done", "es": "Puede esperar a que termine el trabajo"},
+   "explain": {"en": "The danger runs during the wait. Writing it down for later does not make the hours before safe.", "es": "El peligro sigue durante la espera. Apuntarlo para después no hace seguras las horas de antes."},
+   "minutes": 5,
+   "activity": {
+    "en": ["Draw a line for the shift. Mark when the danger was seen and when it would be dealt with.", "Groups write along the line who is near the danger in each hour.", "Ask: \"What can be stopped in the next five minutes, and what does that cost?\""],
+    "es": ["Dibuja una línea para el turno. Marca cuándo se vio el peligro y cuándo se resolvería.", "Los grupos escriben en la línea quién está cerca del peligro en cada hora.", "Pregunta: «¿Qué se puede parar en los próximos cinco minutos y qué cuesta?»."]
+   },
+   "answers": ["machine-guarding:keep-running", "electrical-hazard:tape-and-continue", "injury-response:finish-and-log", "fitness-for-work-concern:delay-and-mention", "young-worker-induction:use-eagerness", "fire-evacuation-lead:wait-for-confirmation"]
+  },
+  {
+   "id": "the_person",
+   "title": {"en": "The person is the problem", "es": "El problema es la persona"},
+   "explain": {"en": "Talking to one person leaves the conditions as they were, and the next person meets them too.", "es": "Hablar con una sola persona deja las condiciones como estaban, y la siguiente se las encuentra también."},
+   "minutes": 6,
+   "activity": {
+    "en": ["Say: \"Tomorrow somebody else does this job.\" Ask what would happen again.", "Each group names two things around the person that made it likely: time, layout, tools, or who was listening.", "Choose the one that you could change this week."],
+    "es": ["Di: «Mañana este trabajo lo hace otra persona». Pregunta qué volvería a pasar.", "Cada grupo nombra dos cosas alrededor de la persona que lo hicieron probable: el tiempo, la distribución, las herramientas o quién escuchaba.", "Elegid la que podríais cambiar esta semana."]
+   },
+   "answers": ["near-miss-learning:blame-and-close", "bullying-report:quiet-fix"]
+  }
+ ]
+}
