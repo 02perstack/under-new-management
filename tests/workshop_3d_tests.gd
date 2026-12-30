@@ -194,10 +194,10 @@ func walk_page() -> void:
 	SafetyWalk.start(model)
 	game.operations_desk.safety_management.open_walk()
 	check(game.report_text.text.contains("ask the people who work there"),"the walk says that some hazards cannot be seen")
-	check(not game.report_text.text.contains("green lines"),"no route is explained where none is marked")
+	check(not game.report_text.text.contains("the emergency route is"),"no route is explained where none is marked")
 	Hazards.mark_egress(model,[[0,4]])
 	game.operations_desk.safety_management.open_walk()
-	check(game.report_text.text.contains("green lines"),"the walk says how the emergency route is marked")
+	check(game.report_text.text.contains("the emergency route is the strip of floor inside a painted outline"),"the walk says how the emergency route is marked")
 	game.report_panel.hide()
 
 ## Every shipped case can be shown, for the start of its shift.

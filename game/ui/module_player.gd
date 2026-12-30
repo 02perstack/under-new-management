@@ -54,6 +54,7 @@ static func open(game, id: String) -> AcceptDialog:
 	scroll.add_child(body)
 	# T-046: the charts that grow with the answers stand beside the work, so they stay in view while it scrolls.
 	var beside:=ScrollContainer.new()
+	beside.follow_focus=true
 	beside.name="Beside"
 	beside.custom_minimum_size.x=SIDE
 	beside.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED

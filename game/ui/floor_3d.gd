@@ -342,7 +342,7 @@ func lay_out() -> void:
 		var target: float=maxf(56.0,UiTheme.on_screen(44.0,window))
 		for button in arrows.values(): button.custom_minimum_size=Vector2.ONE*target
 		for button in actions.get_children(): button.custom_minimum_size.y=target
-	aim.text="+" if looking_at.is_empty() else str(looking_at.name)+"".join(main.hud.hunts.map(func(walk): return walk.noted_at(int(looking_at.get("station",-1)))))
+	aim.text="+" if looking_at.is_empty() else str(looking_at.name)+state_word()+"".join(main.hud.hunts.map(func(walk): return walk.noted_at(int(looking_at.get("station",-1)))))
 	aim.size=aim.get_minimum_size()
 	aim.position=Vector2(main.size.x*0.5-aim.size.x*0.5,main.size.y*0.5+18)
 	var from: float=12.0
@@ -379,6 +379,11 @@ func row_top(taken: Array[Rect2], from: float, to: float) -> float:
 	for rect in taken:
 		if rect.position.y>main.size.y*0.4 and rect.position.x<to and rect.end.x>from: top=minf(top,rect.position.y)
 	return top-14.0
+
+## #1687: the lamp of the machine you look at shows its state by colour alone; this says it. A safety walk gets no hint.
+func state_word() -> String:
+	var station: int=int(looking_at.get("station",-1))
+	return "" if station<0 or SafetyWalk.active(main.model) else " · "+L.t(main.floor_painter.MACHINE_STATES[main.floor_painter.machine_state(station)])
 
 ## The first person or machine along the line of sight, by the tiles it passes over.
 func target() -> Dictionary:

@@ -77,6 +77,8 @@ var plate_requests: Array=[]
 var station_name_rect: Rect2
 ## #59: the Ghost baseline's people and work drawn over the floor. Reads main.ghost, never writes it.
 var show_ghost: bool=false
+## #1687: the marks beside a coloured tile in this frame, [layer, mark, point], for the tests.
+var tile_marks: Array=[]
 
 
 var company_sign: Rect2=Rect2()
@@ -225,6 +227,24 @@ func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT, canva
 		Batched.polyline(canvas,pts,outline,1.0,true)
 
 
+## #1687: what a coloured tile means, as strokes on a tile 62 wide and 31 high, so that nobody needs the colour.
+## cross: not here, or stopped · ring: waiting, or room to work · bars: keep clear · notice, alarm: medium and high risk.
+const TILE_MARKS={
+	"cross":[[Vector2(-10,-5),Vector2(10,5)],[Vector2(-10,5),Vector2(10,-5)]],
+	"ring":[[Vector2(0,-6),Vector2(8.5,-4.2),Vector2(12,0),Vector2(8.5,4.2),Vector2(0,6),Vector2(-8.5,4.2),Vector2(-12,0),Vector2(-8.5,-4.2),Vector2(0,-6)]],
+	"bars":[[Vector2(-12,-1),Vector2(0,5)],[Vector2(0,-5),Vector2(12,1)]],
+	"notice":[[Vector2(0,-7),Vector2(0,2)],[Vector2(0,5),Vector2(0,6.5)]],
+	"alarm":[[Vector2(-4,-7),Vector2(-4,2)],[Vector2(-4,5),Vector2(-4,6.5)],[Vector2(4,-7),Vector2(4,2)],[Vector2(4,5),Vector2(4,6.5)]]}
+
+func mark_tile(point: Vector2, mark: String, colour: Color, canvas=null) -> void:
+	if mark.is_empty(): return
+	if canvas==null: canvas=main
+	for pass_now in [[UiTheme.INK,4.5],[colour,2.0]]: # the dark edge keeps the mark readable on every floor finish
+		for stroke in TILE_MARKS[mark]:
+			Batched.polyline(canvas,PackedVector2Array(stroke.map(func(at): return point+at*main.zoom)),pass_now[0],maxf(1.0,pass_now[1]*main.zoom),true)
+	tile_marks.append([canvas,mark,point])
+
+
 # Low-profile mounting shoe with a brass tag and recessed ventilation.
 func machine_mount(center: Vector2,kind: int) -> void:
 	if main.floor_3d.on: return
@@ -253,6 +273,7 @@ func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) ->
 
 ## The still part of the floor, drawn on the backdrop layer (floor_backdrop.gd) behind everything below.
 func draw_backdrop(canvas: CanvasItem) -> void:
+	tile_marks=tile_marks.filter(func(row): return row[0]!=canvas)
 	var solid: bool=main.floor_3d.on  # the 3D models stand behind this layer, so only its marks are drawn
 	if main.floor_3d.eyes: return
 	var real: bool=RealArt.on and not solid
@@ -297,6 +318,7 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 	for tile in marks:
 		var tone=Color("c9892c") if marks[tile]=="medium" else Color("b3342b")
 		diamond(main.floor_camera.iso(Vector2(tile)),Color(tone,0.22),tone,canvas)
+		mark_tile(main.floor_camera.iso(Vector2(tile)),"notice" if marks[tile]=="medium" else "alarm",tone.lightened(0.45),canvas)
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	if not solid: main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus)
@@ -452,6 +474,7 @@ func paused_key(now_ms: int=Time.get_ticks_msec()) -> int:
 		tool.selecting_region if "selecting_region" in tool else null,main.running,show_ghost])
 
 func _draw() -> void:
+	tile_marks=tile_marks.filter(func(row): return row[0]!=main)
 	caption_rects.clear()
 	station_name_rect=Rect2()
 	bar_rects.clear()
@@ -600,7 +623,8 @@ func draw_links_and_batches() -> void:
 		var link: Dictionary=links[index]
 		var start=main.floor_camera.iso(Vector2(main.model.cell_vec(link.from)))
 		var end=main.floor_camera.iso(Vector2(main.model.cell_vec(link.to)))
-		var stripe=Color("ffd08b") if main.model.link_outage_active(link) or main.model.link_diagnostic(index).begins_with("Inactive") else Color("b4e0d2")
+		var stopped: bool=main.model.link_outage_active(link) or main.model.link_diagnostic(index).begins_with("Inactive")
+		var stripe=Color("ffd08b") if stopped else Color("b4e0d2")
 		var route: Array=link.get("route",[])
 		if route.is_empty():
 			main.draw_dashed_line(start,end,stripe,2*main.zoom,7*main.zoom)
@@ -623,6 +647,7 @@ func draw_links_and_batches() -> void:
 				var b=main.floor_camera.iso(Vector2(main.model.cell_vec(route[segment+1])))
 				draw_batch(a.lerp(b,progress-segment),38.0,job)
 		Batched.circle(main,end,3*main.zoom,stripe)
+		if stopped: mark_tile(start.lerp(end,0.5) if route.is_empty() else main.floor_camera.iso(Vector2(main.model.cell_vec(route[route.size()/2]))),"cross",stripe)
 	if main.keyboard_floor:
 		diamond(main.floor_camera.iso(Vector2(main.hover)),Color(1,1,1,0.16),Color.WHITE)
 	if main.ghost!=null and (show_ghost or not RealArt.on):
@@ -661,6 +686,9 @@ func draw_links_and_batches() -> void:
 		for tile in zones:
 			var tint: Color=zone_tints[zones[tile]]
 			diamond(main.floor_camera.iso(Vector2(tile)),tint,Color(tint,0.65))
+			# The site designer's own letters; the legend explains them.
+			main.draw_string_outline(main.font,main.floor_camera.iso(Vector2(tile))+Vector2(-5,5),PlannerZones.SYMBOLS[zones[tile]],HORIZONTAL_ALIGNMENT_LEFT,-1,14+floor_text_extra(),4,UiTheme.CREAM)
+			main.draw_string(main.font,main.floor_camera.iso(Vector2(tile))+Vector2(-5,5),PlannerZones.SYMBOLS[zones[tile]],HORIZONTAL_ALIGNMENT_LEFT,-1,14+floor_text_extra(),UiTheme.INK)
 	if main.floor_view==1: draw_worker_routes()
 
 ## Machines and crew, back to front.
@@ -795,7 +823,8 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 		diamond(p,Color(color,0.25),color)
 		diamond(access,Color(color,0.12),color)
 		Batched.line(main,p,access,color,2,true)
-		main.draw_string(main.font,access+Vector2(-21,4),L.t("Access"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
+		if not main.placement_error.is_empty(): mark_tile(p,"cross",color)
+		access_label(access,color)
 		draw_placement_findings()
 	draw_room_works()
 	draw_site_preview()
@@ -1160,7 +1189,9 @@ func draw_station_maintenance(point: Vector2, station: Dictionary) -> void:
 	if main.running and not main.reduced_motion: offset=fmod(float(Time.get_ticks_msec())*0.007,4.0)
 	for index in range(6):
 		var x=anchor.x+(2+index*4+offset)*main.zoom
-		Batched.line(main,Vector2(x,anchor.y+6*main.zoom),Vector2(x+3*main.zoom,anchor.y+main.zoom),stripe,1.5*main.zoom,true)
+		# Stripes that lean left: a new machine is being set up. That lean right: it is being repaired or serviced.
+		var ends: Array=[x+3*main.zoom,x] if commissioning else [x,x+3*main.zoom]
+		Batched.line(main,Vector2(ends[0],anchor.y+6*main.zoom),Vector2(ends[1],anchor.y+main.zoom),stripe,1.5*main.zoom,true)
 
 
 ## Sweep (PX-027): the five machine states a player reads on the floor. Failed and serviced machines
@@ -1261,18 +1292,22 @@ func draw_site_preview() -> void:
 	var painted: Dictionary=main.placement_tool.painted
 	if not painted.is_empty():
 		var tint: Color=FLOOR_TEAL if main.placement_tool.paint_error().is_empty() else WARNING_RED
-		for cell in painted: diamond(main.floor_camera.iso(Vector2(cell)),Color(tint,0.4),tint)
+		for cell in painted:
+			diamond(main.floor_camera.iso(Vector2(cell)),Color(tint,0.4),tint)
+			if tint==WARNING_RED: mark_tile(main.floor_camera.iso(Vector2(cell)),"cross",tint)
 		if main.floor_camera.area_start==main.floor_camera.NO_CELL: return
 	if not main.placement_tool.site_tool_active() or not Rect2i(0,0,main.model.site_width(),main.model.site_height()).has_point(main.hover): return
 	var id: String=main.placement_tool.site_tool_id()
 	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
 	var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
 	if main.floor_camera.area_start!=main.floor_camera.NO_CELL and main.floor_camera.erasing: color=WARNING_RED
-	for cell in SitePlacement.cells_of(main.hover,dims): diamond(main.floor_camera.iso(Vector2(cell)),Color(color,0.22),color)
+	for cell in SitePlacement.cells_of(main.hover,dims):
+		diamond(main.floor_camera.iso(Vector2(cell)),Color(color,0.22),color)
+		if color==WARNING_RED: mark_tile(main.floor_camera.iso(Vector2(cell)),"cross",color)
 	if SitePlacement.layer(id)=="object":
 		var access: Vector2i=SitePlacement.access_tile(main.hover,dims,main.placement_rotation)
 		diamond(main.floor_camera.iso(Vector2(access)),Color(color,0.1),color)
-		main.draw_string(main.font,main.floor_camera.iso(Vector2(access))+Vector2(-21,4),L.t("Access"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
+		access_label(main.floor_camera.iso(Vector2(access)),color)
 	var ghost_tint: Color=Color(1,1,1,0.55)
 	if id=="h07": FloorArt.draw_runway(main,main.hover,dims,main.zoom,ghost_tint)
 	elif SitePlacement.layer(id) in ["object","floor"]: FloorArt.draw_placed(main,{"id":id,"cell":main.hover,"size":dims,"rotation":main.placement_rotation},main.zoom,ghost_tint)
@@ -1287,12 +1322,16 @@ func draw_floor_view() -> void:
 				var colour: Color=WARNING_RED if output_full(index) or state in ["blocked","failed"] else (FLOOR_TEAL if state=="working" else FLOOR_GOLD)
 				var point: Vector2=main.floor_camera.iso(Vector2(service))
 				diamond(point,Color(colour,0.4),colour)
+				mark_tile(point,{WARNING_RED:"cross",FLOOR_GOLD:"ring"}.get(colour,""),colour)
 				var detail: bool=index==main.selected_station or main.hover==service or main.hover in main.model.station_cells(main.model.s.stations[index])
 				# The short number sits on its own tile; the full text hangs below it.
 				floor_tag(point+(Vector2(10,12) if detail else Vector2(-10,-10-floor_text_extra()*0.5)),capacity_text(index,detail))
 		3:
 			for index in main.model.s.stations.size():
-				if int(main.model.s.stations[index].kind)==2: diamond(main.floor_camera.iso(Vector2(main.model.service_cell(index))),Color(FLOOR_TEAL,0.4),FLOOR_TEAL)
+				if int(main.model.s.stations[index].kind)!=2: continue
+				var bench: Vector2=main.floor_camera.iso(Vector2(main.model.service_cell(index)))
+				diamond(bench,Color(FLOOR_TEAL,0.4),FLOOR_TEAL)
+				floor_tag(bench+Vector2(-32,12),L.t("INSPECTION"))
 			var marked: Dictionary=quality_marks(main.model)
 			for cell in marked:
 				floor_tag(main.floor_camera.iso(Vector2(cell))+Vector2(-32,-30),L.t("HOLD" if marked[cell] else "REWORK"))
@@ -1356,9 +1395,10 @@ static func waiting_batches(model) -> Dictionary:
 
 ## #62: what the open floor view shows; the Quality view says so when there is nothing to tag.
 func lens_legend() -> String:
-	if main.floor_view==3 and quality_marks(main.model).is_empty(): return L.t("No batches on hold or reworked now · inspection tiles are teal")
+	if main.floor_view==3 and quality_marks(main.model).is_empty(): return L.t("No batches on hold or reworked now · INSPECTION marks where parts are checked")
 	var says: String=L.t(main.FLOOR_LEGENDS[main.floor_view])
 	if main.floor_view==1: says+=" · "+L.f("%d tiles walked so far",int(main.model.s.travel))
+	if main.floor_view in [1,4] and not PlannerZones.tiles(main.model.s.get("site",{})).is_empty(): says+=" · "+L.t("S storage · H handoff · A aisle")
 	return says
 
 
@@ -1367,7 +1407,9 @@ func draw_services() -> void:
 	var model=main.model
 	var site: Dictionary=model.s.get("site",{})
 	var exits: Array=model.s.get("hazards",{}).get("egress",[])
-	for tile in exits: diamond(main.floor_camera.iso(Vector2(model.cell_vec(tile))),Color(0.25,0.7,0.35,0.35),Color("2f7d43"))
+	for tile in exits:
+		diamond(main.floor_camera.iso(Vector2(model.cell_vec(tile))),Color(0.25,0.7,0.35,0.35),Color("2f7d43"))
+		mark_tile(main.floor_camera.iso(Vector2(model.cell_vec(tile))),"bars",Color("9fe0ae"))
 	if not exits.is_empty(): floor_tag(main.floor_camera.iso(Vector2(model.cell_vec(exits[0])))+Vector2(8,10),L.t("EXIT ROUTE"))
 	for kind in site.get("utilities",{}):
 		for point in site.utilities[kind]:
@@ -1380,10 +1422,13 @@ func draw_services() -> void:
 		var colour: Color=WARNING_RED if tags.any(func(tag): return tag.colour==WARNING_RED and tag.at==home) else FLOOR_TEAL
 		var service: Vector2=main.floor_camera.iso(Vector2(model.service_cell(index)))
 		diamond(service,Color(colour,0.4),colour)
+		if colour==WARNING_RED: mark_tile(service,"cross",colour)
 		var fit: Dictionary=Model.MachineServices.compatibility(model,model.s.stations[index])
 		floor_tag(service+Vector2(8,8),L.f("fits %d of %d orders",[int(fit.waiting)-fit.refused.size(),int(fit.waiting)]))
 	for tag in tags:
-		for cell in tag.cells: diamond(main.floor_camera.iso(Vector2(cell)),Color(tag.colour,0.2),tag.colour)
+		for cell in tag.cells:
+			diamond(main.floor_camera.iso(Vector2(cell)),Color(tag.colour,0.2),tag.colour)
+			if tag.colour==WARNING_RED: mark_tile(main.floor_camera.iso(Vector2(cell)),"cross",tag.colour)
 		if not tag.text.is_empty(): floor_tag(main.floor_camera.iso(Vector2(tag.at))+Vector2(8,-26),tag.text)
 
 
@@ -1549,7 +1594,7 @@ func draw_worker_routes() -> void:
 				Batched.line(main,point,next,color,3.5,true)
 			point=next
 		Batched.circle(main,point,6.0,color)
-		floor_tag(point+Vector2(8,6),L.f("%d tiles",worker.path.size()))
+		floor_tag(point+Vector2(8,6),str(worker.name)+" · "+L.f("%d tiles",worker.path.size())) # the lines repeat their colours after eight people
 
 
 func draw_queue_badges() -> void:
@@ -1575,6 +1620,11 @@ func draw_queue_badges() -> void:
 ## the service side kept clear (or the ring that is not), and the install route the machine travels.
 const FINDING_COLOURS={"body":WARNING_RED,"envelope":FLOOR_GOLD,"service":Color("86abe1"),"install":FLOOR_TEAL}
 
+## The tile where somebody stands to work the machine. The dark edge keeps the words readable on a light floor.
+func access_label(at: Vector2, colour: Color) -> void:
+	main.draw_string_outline(main.font,at+Vector2(-21,4),L.t("Access"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),5,UiTheme.INK)
+	main.draw_string(main.font,at+Vector2(-21,4),L.t("Access"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),colour)
+
 func draw_placement_findings() -> void:
 	for finding in main.placement_findings:
 		if not FINDING_COLOURS.has(finding.check): continue
@@ -1584,3 +1634,5 @@ func draw_placement_findings() -> void:
 			var point: Vector2=main.floor_camera.iso(Vector2(cell))
 			if finding.check=="install": Batched.circle(main,point,maxf(2.0,3.0*main.zoom),Color(colour,0.8))
 			else: diamond(point,Color(colour,0.14),colour)
+			if not finding.ok: mark_tile(point,"cross",colour)
+			elif finding.check!="install": mark_tile(point,"bars" if finding.check=="service" else "ring",colour)

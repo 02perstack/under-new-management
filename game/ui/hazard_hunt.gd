@@ -266,7 +266,7 @@ func show_kinds() -> void:
 	for kind in buttons:
 		var button: Button=buttons[kind]
 		var flagged: bool=kind in here
-		button.text=L.t(SHORT[kind][0])
+		button.text=("✓ " if flagged else "")+L.t(SHORT[kind][0])
 		button.theme_type_variation="ChipButtonAccent" if flagged else ""
 		UiTheme.set_accessible(button,L.t(FULL[kind])+(" · "+L.t("Noted.") if flagged else ""),L.t(Walk.WHY[kind]))
 		button.tooltip_text=L.t(FULL[kind])

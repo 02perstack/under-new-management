@@ -1,0 +1,51 @@
+name: Something stops me from playing
+description: For disabled players and anybody whose equipment does not work with the game
+labels: [accessibility, bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Your report goes on a public list with its state and, if there is one, a way past it: [known barriers](https://github.com/02perstack/under-new-management/blob/main/docs/ACCESSIBILITY.md#known-barriers).
+
+        This page is public. Tell us about the place and your equipment. You do not have to say who you are, what your disability is or why you play this way.
+  - type: input
+    id: place
+    attributes:
+      label: Where in the game
+      description: The title of the screen or the name of the lesson. "The first screen" is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What stops you
+      description: What you wanted to do, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: equipment
+    attributes:
+      label: What you play with
+      description: For example keyboard only, a switch, a magnifier, or a screen reader and its version.
+    validations:
+      required: true
+  - type: dropdown
+    id: effect
+    attributes:
+      label: What it does to you
+      options:
+        - I cannot go on
+        - I can go on, but it is slow or I need help
+        - I can go on, it is only annoying
+        - It makes me ill (flicker, motion, sound)
+    validations:
+      required: true
+  - type: input
+    id: workaround
+    attributes:
+      label: A way past it, if you found one
+  - type: textarea
+    id: facts
+    attributes:
+      label: Build and settings
+      description: In the game, Settings → Something stops me from playing gives you these lines to copy. If you cannot reach it, leave this empty.

@@ -74,7 +74,7 @@ func speech() -> String:
 	if main.shell.guide_step==5 and main.session_ended() and not confirming(): return L.t("First Shift complete. Did shorter walking improve delivery? Try another layout to find out.")
 	if confirming(): return L.t(confirm_text)
 	if main.shell.assembly_busy(): return "" if main.running else L.t("Assembly is busy. Press Run, and pause when it is free.")
-	if main.shell.extra_order_open(): return L.t("Your call: take the extra order, or say no. The card on the left has the details.")
+	if main.shell.extra_order_open(): return L.t("Your call: take the extra order, or say no. The guide card has the details.")
 	if on_card(): return L.t("Now press Move on this card.")
 	if placing(): return L.t("Now click the taped tile, closer to Cutting.")
 	return L.t(step().say)

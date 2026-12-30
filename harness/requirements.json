@@ -33187,5 +33187,157 @@
  ],
  "dependencies": [],
  "next_action": "Two or three people who live in one region write the second version; a named person who knows the subject checks it. The issue stays open until then."
+},
+{
+ "id": "ACC-6060",
+ "description": "Every place that chooses a colour by a condition is listed with what says the same without colour (#1687)",
+ "acceptance": "tests/colour_cues_tests.gd holds the list: for each line of the game that picks a colour by a condition, the shape, pattern or word that says the same, or that the colour only decorates. A new line of that kind fails the suite until it has both. docs/ACCESSIBILITY.md lists the places a player meets.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "tests/colour_cues_tests.gd",
+  "docs/ACCESSIBILITY.md"
+ ],
+ "tests": [
+  "tests/colour_cues_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Players with different kinds of colour vision must look at the listed places."
+},
+{
+ "id": "ACC-6061",
+ "description": "Warnings, charts and routes carry a shape, a pattern or a word beside their colour (#1687)",
+ "acceptance": "On the floor a refused tile, a stopped or full machine and a stopped belt have a cross, a waiting machine a ring, the way out bars, and medium and high risk ! and !!; zones have their letters and a walking route the person's name. Up to four lines on a chart have four different markers and the parts of a bar are numbered in the bar and in its legend. The 3D views write the state of a machine beside its name, and a noted hazard has a tick. The legend of a floor view explains its marks in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/render/floor_painter.gd",
+  "game/ui/page_chart.gd",
+  "game/ui/workshop_3d.gd",
+  "game/ui/floor_3d.gd",
+  "game/ui/hazard_hunt.gd",
+  "game/ui/placement_tool.gd"
+ ],
+ "tests": [
+  "tests/colour_cues_tests.gd",
+  "tests/floor_3d_tests.gd",
+  "tests/workshop_3d_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The marks must be judged by players who see colours differently, on the drawn, the realistic and the 3D floor."
+},
+{
+ "id": "ACC-6062",
+ "description": "No text of the game tells the player to find something by its colour alone (#1687)",
+ "acceptance": "Every text in the translation tables that names a colour is on a short list in the suite, because it names the thing as well or because the colour is its subject. The floor legends, the end-of-shift line, the safety walk and the guide no longer point by colour or by side alone.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd",
+  "game/ui/floor_hud.gd",
+  "game/ui/foreman_guide.gd",
+  "game/ui/safety_tabs/walk.gd"
+ ],
+ "tests": [
+  "tests/colour_cues_tests.gd",
+  "tests/workshop_3d_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The texts of the lessons in Training/ were read once for colour words, without a check that repeats it."
+},
+{
+ "id": "ACC-6063",
+ "description": "Moving the focus starts nothing, and the control that has it can be seen and is called by its own words (#1511)",
+ "acceptance": "On the title, the Play, settings, display and pause menus, the top bar, Build and the report, business, materials, crew and experiment panels, at 1440 x 900 and 960 x 600, every control the keyboard reaches keeps the focus, changes neither the factory nor the screen, and has a part that is on screen and not under something else. Every scroll area follows the focus. A button with a text of its own has that text in its accessible name, in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_editor.gd",
+  "game/ui/pipeline_page.gd",
+  "game/ui/session_panels.gd",
+  "game/ui/module_player.gd",
+  "docs/ACCESSIBILITY_REPORT.md"
+ ],
+ "tests": [
+  "tests/focus_rules_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Dialogs of their own, the site planner and the lessons are covered by the scroll rule only."
+},
+{
+ "id": "ACC-6064",
+ "description": "A room can be drawn with single clicks, without dragging (#1511)",
+ "acceptance": "With a room type in hand, a click adds one tile, a click with the other button takes it away, Build makes a room of the clicked tiles, and the hint names clicking beside dragging in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/placement_tool.gd",
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "tests/focus_rules_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Players who cannot drag must try it; drawing a large room tile by tile is slow."
+},
+{
+ "id": "ACC-6065",
+ "description": "The desks grow with the largest menu text and nothing on them is cut off (#1511)",
+ "acceptance": "With the largest menu text, every text of up to 16 points on the report, business, materials, crew and experiment panels is larger than at the standard size, by four points or more except the captions under key figures (two points). At 960 x 600 and 1440 x 900 no button or label of one line is cut off. The accessibility report says that 200% is not reached.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/session_panels.gd",
+  "docs/ACCESSIBILITY_REPORT.md"
+ ],
+ "tests": [
+  "tests/accessibility_combined_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "200% needs a new layout of the materials and experiment pages and of the Products window in Spanish."
+},
+{
+ "id": "ACC-6066",
+ "description": "A player can say from Settings where the game stops them (#1690)",
+ "acceptance": "Settings offers Something stops me from playing. It opens a text to fill in and copy that asks for the place, the barrier, the equipment, its effect and a way past it, carries the version, system, window size, language, text sizes, motion and grid contrast, and holds nothing of the save. The game sends nothing. It works by keyboard alone, in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/barrier_report.gd",
+  "game/ui/shell.gd",
+  "docs/SUPPORT_GUIDE.md",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/barrier_report_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Players must try it with their own equipment."
+},
+{
+ "id": "ACC-6067",
+ "description": "Sessions with disabled players are planned, and each barrier is public with its state and a way past it (#1690)",
+ "acceptance": "The plan names nine ways of playing with their equipment, the same three tasks for everybody, thanks for the time, what is written down (the place and the equipment) and what is not (the person), and how a line becomes an issue with a priority. A form asks for the same. The public list gives every barrier its place, equipment, state, way past it and issue. No session has been held.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "docs/ACCESS_SESSIONS.md",
+  ".github/ISSUE_TEMPLATE/access_barrier.yml",
+  "docs/ACCESSIBILITY.md",
+  "Training/Playtest-feedback.md"
+ ],
+ "tests": [
+  "harness/tests/test_access_barriers.py"
+ ],
+ "dependencies": [],
+ "next_action": "Issue 1690 stays open until several disabled players have tried the tasks and were thanked."
 }
 ]

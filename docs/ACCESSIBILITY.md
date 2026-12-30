@@ -2,7 +2,7 @@
 
 **For players with access needs and the people who support them.** What the game supports today, what proves it and what is missing.
 
-**In short:** the main steps of a shift can be played with the keyboard alone, but not comfortably yet: Space does not always run the shift, and the focus is hard to see. Larger text reaches the menus, not the desks. Motion can be reduced, sounds have captions and keys can be changed. Screen readers, physical controllers and touch have not been tried, and there is no colour-blind mode.
+**In short:** the main steps of a shift can be played with the keyboard alone, but not comfortably yet: Space does not always run the shift, and the focus is hard to see. Text in the menus and on the desks can grow to 150%, not more. Motion can be reduced, sounds have captions and keys can be changed. Screen readers, physical controllers and touch have not been tried, and there is no colour-blind mode.
 
 "Tested" means an automated suite in `tests/` checks it headless, with injected input and measured text sizes. No person who relies on assistive technology has reviewed the game. Nothing here claims conformance with any standard. The [rule-by-rule report](ACCESSIBILITY_REPORT.md) compares the game with WCAG 2.2 and shows where it fails.
 
@@ -16,19 +16,67 @@
 | Tab leaves every text box, so the keyboard is never stuck | `tests/accessibility_combined_tests.gd` |
 | Largest menu text (24 px, from 16, 20 or 24), large floor text and reduced motion on together: no clipped buttons or labels on the title, the floor, Build and the shift report, in English | `tests/accessibility_combined_tests.gd` |
 | The same screens in the smallest and largest supported window (960 × 600, 1920 × 1200 and 1920 × 1080) | `tests/accessibility_combined_tests.gd` |
+| The report, business, materials, crew and experiment panels grow with the menu text, and nothing on them is cut off at the largest size (960 × 600 and 1440 × 900). The captions under key figures grow by two points only | `tests/accessibility_combined_tests.gd` |
 | Catalogue and crew panels reachable without a mouse | `tests/catalogue_access_tests.gd`, `tests/crew_access_tests.gd` |
 | With reduced motion, first person moves in steps instead of gliding | `tests/floor_3d_tests.gd` |
 | Captions for alert sounds, with a shape and a word, in English and Spanish | `tests/caption_soundscape_tests.gd` |
 | A Back button on every menu except the title | `tests/back_button_tests.gd` |
 | English and Spanish text, numbers and money ([limits](#partly-covered)) | `tests/localization_tests.gd`, `localization_coverage_tests.gd`, `localization_money_tests.gd` |
 | Theme button text at 4.5:1 contrast in every active state. The colour of the focus ring is at least 3:1 against the cream and sand panels; whether people see it in play is not tested | `tests/theme_contrast_tests.gd` |
+| A control with the focus can be seen, moving the focus starts nothing, and the name of a button holds the text on it: menus, top bar, Build and five panels | `tests/focus_rules_tests.gd` |
+| A room can be drawn with clicks instead of dragging | `tests/focus_rules_tests.gd` |
+| No colour stands alone: each colour that depends on a state has a shape, a pattern or a word, and no text points by colour alone ([the places](#colour-is-never-alone)) | `tests/colour_cues_tests.gd` |
 | Menus, HUD and five panels have no unnamed focusable control | `tests/screen_reader_tests.gd` |
 
-## Known faults
+## Colour is never alone
 
-Found in play in December 2026 and confirmed in the source. They are tracked in [#42](https://github.com/02perstack/under-new-management/issues/42).
+Until December 2026 these places told something by colour only. Each now has a second sign ([#1687](https://github.com/02perstack/under-new-management/issues/1687)).
 
-- **Spanish in a small window:** the cash and on-time boxes are cut off ([#1423](https://github.com/02perstack/under-new-management/issues/1423)).
+| Place | Before | Now also |
+|---|---|---|
+| A tile where a machine, a room or a pasted layout does not fit | red | a cross |
+| Placement findings around a machine | green, gold, red | a cross for a problem, bars for the service side, a ring for the rest |
+| Capacity view | red, gold | a cross for stopped or full, a ring for waiting for work |
+| Services view | red | a cross, with the reason beside it; bars on the way out |
+| Quality view | a coloured outline | the word INSPECTION |
+| A belt that stands still | grey | a cross |
+| Safety risk on the floor | yellow, red | `!` for medium, `!!` for high |
+| Zones in the planner views | three tints | the letters S, H and A, explained in the legend |
+| Walking routes | one colour for each person | the person's name on the route |
+| Stripes of a machine that is being installed | another colour | they lean the other way |
+| Lines and points in a chart | four colours | four markers: the fourth line had the same dot as the first |
+| Parts of a bar | colours in the legend | the same number in the bar and in the legend |
+| 3D views | the colour of the lamp | the state in words, beside the name of the machine |
+| The emergency route in the 3D safety walk | "the green strip" | a strip inside a painted outline |
+| A hazard kind that you have noted | another button colour | a tick |
+| The box in hand in the diagram builder | another fill | a thicker outline |
+| A working machine in the site plan's replay | another fill | the word Working |
+
+All other places had a word, sign or shape already. The full list, line by line, is `PLACES` in `tests/colour_cues_tests.gd`. A new line of code that picks a colour by a condition fails that suite until it is in the list with its second sign.
+
+**Not checked:** nobody who sees colours differently has looked at these marks. The pictures and texts of the lessons in `Training/` are not covered by the suite.
+
+## Known barriers
+
+Each barrier with its state and a way past it. This is the one public list: what a player reports with the [form](https://github.com/02perstack/under-new-management/issues/new?template=access_barrier.yml) becomes an issue, gets a priority and is added here. In the game, **Settings → Something stops me from playing…** gives you the text to paste. Tell us about the place and your equipment, not about yourself.
+
+**Open:** nobody has solved it. **Not tried:** nobody knows whether it stops you. **Fixed:** changed in the current source, and still to be tried by somebody whom it stopped.
+
+| Where | What stops you | Playing with | State | Way past it | Issue |
+|---|---|---|---|---|---|
+| The whole game | Whether a screen reader can be used at all | Screen reader | Not tried | None known. A reader's text for the floor exists | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| Browser edition | It draws its own buttons, so a screen reader may find nothing | Screen reader | Not tried | Use the Windows game, which is not tried either | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| The whole game | Flicker was never measured | Eyes sensitive to light | Not tried | None known. Ask somebody to look first. **Motion: Reduced** in the settings stops much of the movement, not all of it for certain | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| The floor | Space does not always run the shift | Keyboard | Open | Press Tab until **Run** has the focus, then Enter | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| The whole game | The mark around the control in use is hard to see | Keyboard | Open | None known | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| Menus and desks | Text grows to 150%, not more | Large text | Open | A magnifier of the system, such as Windows key and + | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| Lessons | Japanese and other foreign words are not marked as such | Screen reader | Open | None known | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
+| The whole game | Controllers, switches and voice control | Anything but keyboard and mouse | Not tried | Equipment that acts as a keyboard may work | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| Warnings, charts and routes | Some were told by colour only | Colour vision | Fixed | [What stands beside each colour](#colour-is-never-alone) | [#1687](https://github.com/02perstack/under-new-management/issues/1687) |
+| Drawing a room | It seemed to need dragging | One switch or a shaky hand | Fixed | Click each tile, then **Build** | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| Top bar, Spanish, small window | The cash and on-time boxes were cut off | Large text | Fixed | – | [#1423](https://github.com/02perstack/under-new-management/issues/1423) |
+
+No session with disabled players has been held. The [plan for such sessions](ACCESS_SESSIONS.md) says who to invite, what everybody tries and what is written down.
 
 ## Partly covered
 
@@ -39,10 +87,8 @@ Found in play in December 2026 and confirmed in the source. They are tracked in 
 
 - **Screen reader:** the status line is a polite live region, the keyboard floor cursor names what is under it, and a floor reader lists every machine with its tile and state. Nobody has tried it with a real screen reader, so nothing is claimed ([#231](https://github.com/02perstack/under-new-management/issues/231)).
 - **Physical controller and touch:** not tested.
-- **Colour-blind or high-contrast mode:** neither exists; the only contrast setting is for the floor grid. Colour is used with pictograms and text on the floor. Theme buttons are checked for contrast; floor colours are not.
+- **Colour-blind or high-contrast mode:** neither exists; the only contrast setting is for the floor grid. Colour always has [a second sign](#colour-is-never-alone). Theme buttons and the lines of the charts are checked for contrast; floor colours are not.
 - **Sound:** no review of the captions with deaf or hard-of-hearing players has been done.
-- **Text sizes above 24 px,** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.
+- **Text sizes above 24 px (150%),** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.
 - **Browser edition:** only desktop Chrome is exercised by the automated smoke test. Phones and tablets are not verified. One short lesson, `Training/Phone-Lesson.html`, is laid out for a phone and one thumb; it was tried at simulated screens from 320 pixels wide and with text twice as large, not on a real phone.
 - **Windows below 960 × 600:** the visible 640 × 360 and 800 × 600 sizes are not verified.
-
-To report a barrier, open an [issue](https://github.com/02perstack/under-new-management/issues/new/choose) and say what you use and what stopped you.

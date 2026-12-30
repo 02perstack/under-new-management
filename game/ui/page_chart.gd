@@ -4,8 +4,11 @@ extends Control
 
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
-const INKS=[Color("00857a"),Color("c4581a"),Color("6d4fc4"),Color("6f685d")]
+const INKS=[Color("00857a"),Color("bd5418"),Color("6d4fc4"),Color("6f685d")]
 const GRID=Color("d5dadd")
+
+## The marker of each of up to four series on one chart: circle, square, triangle, diamond (#1687).
+const SERIES=[0,1,2,6]
 
 const COMPARE_NAME=64
 
@@ -31,7 +34,7 @@ static func trend(heading: String, names: Array, rows: Array):
 	var chart=new("trend",heading,{"rows":rows})
 	for i in names.size():
 		var last=rows.back().values[i]
-		chart.legend.append([i,i,names[i]+" "+(L.t("n/a") if last==null else percent(last))])
+		chart.legend.append([i,SERIES[i],names[i]+" "+(L.t("n/a") if last==null else percent(last))])
 	return chart
 
 ## One point per shift, or per `across`, against its own limits; `points` as performance_trend.gd:chart gives them.
@@ -66,20 +69,20 @@ static func line(heading: String, rows: Array):
 static func parts(heading: String, split: Array):
 	var total: int=split.reduce(func(sum,part): return sum+int(part[1]),0)
 	var chart=new("parts",heading,{"parts":split,"total":total})
-	for i in split.size(): chart.legend.append([i,1,"%s %s (%s)" % [split[i][0],L.duration(int(split[i][1])),percent(float(split[i][1])/maxi(1,total))]])
+	for i in split.size(): chart.legend.append([i,1,"%d. %s %s (%s)" % [i+1,split[i][0],L.duration(int(split[i][1])),percent(float(split[i][1])/maxi(1,total))]])
 	return chart
 
 ## How one total of orders splits between firms: [name, count].
 static func shares(heading: String, split: Array):
 	var total: int=split.reduce(func(sum,part): return sum+int(part[1]),0)
 	var chart=new("parts",heading,{"parts":split,"total":total})
-	for i in split.size(): chart.legend.append([i,1,"%s %s" % [split[i][0],percent(float(split[i][1])/maxi(1,total))]])
+	for i in split.size(): chart.legend.append([i,1,"%d. %s %s" % [i+1,split[i][0],percent(float(split[i][1])/maxi(1,total))]])
 	return chart
 
 ## Money over time, one line a firm. `rows` are {"label","values"}, one amount per name.
 static func cash(heading: String, names: Array, rows: Array):
 	var chart=new("cash",heading,{"rows":rows})
-	for i in names.size(): chart.legend.append([i,i,names[i]+" "+L.money(roundi(rows.back().values[i]))])
+	for i in names.size(): chart.legend.append([i,SERIES[i],names[i]+" "+L.money(roundi(rows.back().values[i]))])
 	return chart
 
 ## Who can do what: `rows` are {"name","cells"}, `counts` how many can do each column, `least` how many are wanted.
@@ -181,7 +184,7 @@ static func floor_map(heading: String, plan: Dictionary):
 	var rounds: bool=plan.trips.all(func(trip): return trip.times==1)
 	var chart=new("floor",heading,plan.merged({"rounds":rounds}))
 	if rounds:
-		for i in plan.trips.size(): chart.legend.append([i%4,i%3,"%s: %s m" % [plan.trips[i].name,L.num(plan.trips[i].metres)]])
+		for i in plan.trips.size(): chart.legend.append([i%4,SERIES[i%4],"%s: %s m" % [plan.trips[i].name,L.num(plan.trips[i].metres)]])
 	else: chart.legend=[[0,3,L.t("Thicker line: more trips")]]
 	return chart
 
@@ -242,7 +245,7 @@ func _get_tooltip(at: Vector2) -> String:
 func write(text: String, at: Vector2, width: float=-1.0, align: HorizontalAlignment=HORIZONTAL_ALIGNMENT_LEFT, ink: Color=UiTheme.INK, font: Font=null) -> void:
 	draw_string(get_theme_font("font","Label") if font==null else font,at,text,align,width,words,ink)
 
-## Marker shapes: circle, square, triangle, line, dashed line, open bar.
+## Marker shapes: circle, square, triangle, line, dashed line, open bar, diamond.
 func mark(shape: int, at: Vector2, ink: Color) -> void:
 	var r: float=words*0.36
 	match shape:
@@ -252,6 +255,7 @@ func mark(shape: int, at: Vector2, ink: Color) -> void:
 		3: draw_line(at-Vector2(r*1.6,0),at+Vector2(r*1.6,0),ink,3.0) # a small window shrinks the page: 2 pixels can fall between two rows
 		4: draw_dashed_line(at-Vector2(r*1.8,0),at+Vector2(r*1.8,0),ink,3.0,4.0)
 		5: draw_rect(Rect2(at-Vector2(r*1.6,r),Vector2(r*3.2,r*2.0)),ink,false,2.0)
+		6: draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r*1.5),at+Vector2(r*1.5,0),at+Vector2(0,r*1.5),at+Vector2(-r*1.5,0)]),ink)
 
 func _draw() -> void:
 	hits.clear()
@@ -314,7 +318,7 @@ func draw_shifts() -> void:
 			var at: Vector2=spot.call(i,rows[i].values[s])
 			# A shift with nothing measured leaves a gap: no line is drawn across it.
 			if i>0 and rows[i-1].values[s]!=null: draw_line(spot.call(i-1,rows[i-1].values[s]),at,INKS[s],2.0,true)
-			mark(s,at,INKS[s])
+			mark(SERIES[s],at,INKS[s])
 			remember(at,percent(rows[i].values[s]))
 
 func draw_cash() -> void:
@@ -334,7 +338,7 @@ func draw_cash() -> void:
 		for i in data.rows.size():
 			var at:=Vector2(area.position.x+slot*(i+0.5),high.call(data.rows[i].values[s]))
 			if i>0: draw_line(Vector2(at.x-slot,high.call(data.rows[i-1].values[s])),at,INKS[s],2.0,true)
-			mark(s,at,INKS[s])
+			mark(SERIES[s],at,INKS[s])
 			remember(at,L.money(roundi(data.rows[i].values[s])))
 
 func draw_readings() -> void:
@@ -527,6 +531,12 @@ func draw_spans() -> void:
 		hits.append([bar.grow(4.0),"%s · %s" % [row.name,L.show(L.raw(data.get("bar","minute %d to %d")) % [row.from,row.to])]]) # the axis counts minutes too
 	for minute in data.waits: mark(2,Vector2(x.call(minute),area.end.y),INKS[2])
 
+## What stands in a part of the bar: its number in the legend and its share, or the number alone in a narrow one.
+func part_label(i: int, wide: float) -> String:
+	for text in ["%d. %s" % [i+1,percent(float(data.parts[i][1])/data.total)],"%d" % (i+1)]:
+		if text_width(text)+4.0<wide: return text
+	return ""
+
 func draw_parts() -> void:
 	var at: float=12.0
 	for i in data.parts.size():
@@ -534,8 +544,8 @@ func draw_parts() -> void:
 		if wide<=0.0: continue
 		var bar:=Rect2(at,top(),maxf(1.0,wide-2.0),line_height())
 		draw_rect(bar,INKS[i])
-		var share: String=percent(float(data.parts[i][1])/data.total)
-		if text_width(share)+8.0<wide: write(share,Vector2(at,top()+line_height()*0.72),bar.size.x,HORIZONTAL_ALIGNMENT_CENTER,Color.WHITE)
+		var share: String=part_label(i,wide)
+		if not share.is_empty(): write(share,Vector2(at,top()+line_height()*0.72),bar.size.x,HORIZONTAL_ALIGNMENT_CENTER,Color.WHITE)
 		hits.append([bar,legend[i][2]])
 		at+=wide
 
@@ -604,7 +614,7 @@ func draw_floor() -> void:
 			for stop in data.trips[i].stops: deepest[float(data.places[stop][0])]=maxf(deepest.get(float(data.places[stop][0]),0.0),float(data.places[stop][1]))
 			draw_line(start+Vector2(0,shift),spot.call(deepest.keys().max(),0.0)+Vector2(shift,shift),INKS[i%4],2.5)
 			for x in deepest: draw_line(spot.call(x,0.0)+Vector2(shift,shift),spot.call(x,deepest[x])+Vector2(shift,0),INKS[i%4],2.5)
-			for stop in data.trips[i].stops: mark(i%3,spot.call(data.places[stop][0],data.places[stop][1])+Vector2(shift*2.0,0),INKS[i%4])
+			for stop in data.trips[i].stops: mark(SERIES[i%4],spot.call(data.places[stop][0],data.places[stop][1])+Vector2(shift*2.0,0),INKS[i%4])
 	else:
 		var all: float=maxf(1.0,data.trips.reduce(func(sum,trip): return sum+trip.times,0))
 		var passing=func(test: Callable) -> float: # line width: the share of all trips that go past

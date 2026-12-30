@@ -45,6 +45,7 @@
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
     "back_button_tests.gd",
+    "barrier_report_tests.gd",
     "bid_money_tests.gd",
     "board_pack_tests.gd",
     "bottleneck_changeover_modules_tests.gd",
@@ -85,6 +86,7 @@
     "catalogue_money_tests.gd",
     "changeover_live_tests.gd",
     "cohort_view_tests.gd",
+    "colour_cues_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
     "company_name_tests.gd",
@@ -161,6 +163,7 @@
     "floor_sprite_tests.gd",
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
+    "focus_rules_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
@@ -529,6 +532,10 @@
       "pattern": "PASS: every menu page",
       "count": 1
     },
+    "barrier_report_tests.gd": {
+      "pattern": "PASS: barrier report \\d+ checks: ACC-6066",
+      "count": 1
+    },
     "bid_money_tests.gd": {
       "pattern": "PASS: bid floor caps",
       "count": 1
@@ -667,6 +674,10 @@
     },
     "cohort_view_tests.gd": {
       "pattern": "PASS: cohort view aggregates",
+      "count": 1
+    },
+    "colour_cues_tests.gd": {
+      "pattern": "PASS: colour cues \\d+ checks: ACC-6060 ACC-6061 ACC-6062",
       "count": 1
     },
     "commercial_tests.gd": {
@@ -927,6 +938,10 @@
     },
     "flow_metrics_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "focus_rules_tests.gd": {
+      "pattern": "PASS: focus rules \\d+ checks, \\d+ controls: ACC-6063 ACC-6064",
       "count": 1
     },
     "frame_cost_tests.gd": {
