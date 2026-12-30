@@ -222,6 +222,15 @@ You choose one of three rules and the round in which it starts: guards on every 
 
 The rules and all amounts are invented for the game. They say nothing about a real law, and nobody with knowledge of the law has reviewed them.
 
+**Play a bad year again (#1748)**
+
+1. End the market. The page names the firm that earned the least and the round in which it did worst.
+2. Choose a team that did not run it and press **Open the replay**. That team's own codes now open the weak firm at the start of its worst round.
+3. Run the rounds as before. The events are the same. Computer rivals follow the same policy, and the other teams' firms repeat the decisions they made then; what they can no longer pay for is left out. Agreements and board votes are not repeated.
+4. A table shows the first time and this time, round by round. The first history is never changed. When the last round is over you can open another replay for another team.
+
+The single-player market offers the same after a year: the weakest firm's worst quarter, or your own.
+
 ### What is exposed
 
 The host is off unless you start it, and stops when you close it. The [comparison of ways to encrypt it](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic) says why it still uses plain HTTP.

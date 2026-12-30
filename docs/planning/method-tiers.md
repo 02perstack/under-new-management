@@ -419,6 +419,7 @@ The approved source list is in [METHOD_MODULES.md](../METHOD_MODULES.md#approved
 | EV9 | Life-cycle assessment | C | 4 | environment / compliance manager, engineer | Compare product life cycles | EV4 Carbon accounting | Nothing built. |
 | EV10 | Environmental incident reporting | C | 3 | environment / compliance manager | Report an incident to the regulator | CP4 Regulatory inspections and enforcement | Nothing built. |
 | EV11 | Noise, dust and odour with the community | C | 4 | environment / compliance manager | Handle a community complaint | SA17 Noise, dust and chemical exposure assessment | Nothing built. |
+| EV12 | Checking green claims | C | 3 | environment / compliance manager, commercial manager | Sort claims from true to not true, name the proof and answer a customer who checks a false one | nothing | Draft module built (`Training/modules/ev12-check-a-green-claim.json`, #1763), not reviewed. |
 | EV13 | Winning support for a cleaner method | C | 3 | environment / compliance manager | Choose whom to ask first and see what a small trial changes | nothing | Draft module built (`Training/modules/ev13-win-support-cleaner-method.json`, #1760), not reviewed. |
 
 ## Engineering, design and technology (18)

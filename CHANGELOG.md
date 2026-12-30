@@ -24,6 +24,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - A trial kit with a plan, a practical test and a report form, and a page that sets the game beside a course, a book and a good supervisor. No trial has been run yet.
 - An energy walk on the floor: when no machine works you can find the ones that were left on, leaking air and lost heat, each with its price for a year. The environment page shows the energy of every machine. Watts and hours are example values (draft).
 - A page that follows scrap back to its cause and works out what else could be done with offcuts, used packaging and returned products. It shows the ideas that lose money as plainly as the others. Prices and minutes are example values (draft).
+- A lesson on green claims, not reviewed: sort sentences from true to not true, find the proof each needs, and answer a customer who checks a false one.
 - A lesson on winning support for a cleaner method, not reviewed: you choose whom to ask first, find out what each person worries about, and see what a small trial changes.
 - In the window that saves a problem report, the Tab key no longer gets stuck in the preview.
 - After a role day or a dilemma, the game first shows what happened and asks what you think made the difference. Its own explanation comes next, beside yours. You can skip the question.
@@ -79,6 +80,8 @@ What will be in the next version. From here on, entries are grouped by version; 
 - You can agree a signal to stop before the shift gets difficult: a number or an event, held by a colleague. The clock stops when it comes, and the game shows whether you kept your word.
 - Two people can say your plan back in their own words: you see what each understood differently and what the plan leaves open, and you put one point right.
 - You can prepare a second plan for the weakest point of a shift: the page finds it, names the price, and later shows the shifts in which it was not needed.
+- After a market, another team can take over the weakest firm at the start of its worst round. Both histories then stand side by side. The market against computer rivals offers the same after a year.
+- A week of five shifts can be planned with the people: each promises what they can really finish, you clear what stands in their way first, and the kept promises are counted with the reasons for the others.
 - The programme path counts leading a team and following up only when the work was really done, not when a button was pressed.
 - Hiring starts with a plain "I need Assembly" button. Every candidate says something about their work, and you meet the person by name and face after the hire.
 - Every fifth shift in a row the evening says that real crews need days off, and where to plan rest.

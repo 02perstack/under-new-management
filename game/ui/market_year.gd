@@ -8,13 +8,14 @@ const Season=preload("res://game/sim/market_season.gd")
 const Market=preload("res://game/sim/market.gd")
 const Round=preload("res://game/sim/market_round.gd")
 const Rule=preload("res://game/sim/market_rule.gd")
+const Replay=preload("res://game/sim/market_replay.gd")
+const Session=preload("res://game/sim/market_session.gd")
 const Standings=preload("res://game/sim/market_standings.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 
-const STUDENT=0
 ## The people behind the four firms, drawn like the crew (game/sim/crew_profile.gd names the parts).
 const FACES=[
 	{"name":"You","department":"office","appearance":{"skin":1,"hair_style":2,"hair_colour":1,"headwear":"none","glasses":false,"ppe":["lanyard"]}},
@@ -36,7 +37,10 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 	var running: bool=Season.running(market)
 	var now: int=Season.quarter(market)
 	var note: Array[String]=Figures.damage(store)
-	note.append(L.f("Year %d · quarter %d of %d",[now/Season.QUARTERS+1,now%Season.QUARTERS+1,Season.QUARTERS]))
+	var again: Dictionary=shell.get_meta("market_replay",{})
+	var over: bool=not again.is_empty() and now==int(again.end)
+	if not over: note.append(L.f("Year %d · quarter %d of %d",[now/Season.QUARTERS+1,now%Season.QUARTERS+1,Season.QUARTERS]))
+	if not again.is_empty(): note.append(L.f("Replay: you run %s from quarter %d on. The other firms do what they did the first time. The replay is not kept when you close the game.",[L.t(Figures.NAMES[Season.seat(market)]),int(again.from)%Season.QUARTERS+1]))
 	if not store.save_problem.is_empty(): note.append(L.t("This market could not be saved on this computer. You can keep playing, but closing the game loses it."))
 	shell.show_page("market_year",L.t("Market"),"\n".join(note))
 	shell.page_scroll["market_year"]=0 # a new quarter starts at its result
@@ -44,7 +48,8 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 	var said: Label=Figures.label(shell,L.dynamic(notice),shell.page_bar)
 	said.name="Said"
 	said.visible=not notice.is_empty()
-	if now>0 and not running: result_card(shell,market)
+	if not again.is_empty() and now>int(again.from): replay_card(shell,market,again)
+	elif now>0 and not running: result_card(shell,market)
 	shell.menu_box.add_child(faces(shell,market))
 	var halves=HBoxContainer.new()
 	halves.name="Halves"
@@ -52,8 +57,16 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 	if now>0 or market.report.has("firms"): halves.add_child(charts(shell,market))
 	shell.menu_box.add_child(halves)
 	var group=ButtonGroup.new()
-	halves.add_child(event_card(shell,market,group,busy))
-	rule_card(shell,market)
+	if not over:
+		halves.add_child(event_card(shell,market,group,busy))
+		rule_card(shell,market)
+	if not again.is_empty():
+		shell.add_action(L.t("End the replay"),func():
+			shell.set_meta("market",again.market)
+			shell.set_meta("market_store",again.store)
+			shell.remove_meta("market_replay")
+			open(shell),busy,shell.page_bar)
+	if over: return
 	if busy:
 		var stop: Button=shell.add_action(L.t("Stop the round after this shift"),func(): shell.set_meta("market_stop",true),false,shell.page_bar)
 		stop.pressed.connect(func(): stop.disabled=true)
@@ -62,15 +75,21 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 	else:
 		shell.add_action(L.t("Play the quarter"),func():
 			var chosen=group.get_pressed_button()
-			var refusal: String="Choose one of the three answers first." if chosen==null else Season.begin(market,int(chosen.get_meta("answer")),STUDENT,ready_pick(shell))
+			# The market as it is now, so that this quarter can be played again (#1748).
+			# A new market has no folder yet, and a quarter that could not be written is not offered later.
+			var kept: Array=[now] if again.is_empty() and chosen!=null and DirAccess.make_dir_recursive_absolute(store.folder)==OK and store.save_market("quarter-%d.save" % (now%Season.QUARTERS)) else []
+			var refusal: String="Choose one of the three answers first." if chosen==null else Season.begin(market,int(chosen.get_meta("answer")),Season.seat(market),ready_pick(shell))
 			if refusal.is_empty():
+				if again.is_empty(): market.season.kept=market.season.get("kept",[]).filter(func(one): return int(one)>=now-now%Season.QUARTERS)+kept
+				else: repeat(market,again.market)
 				play(shell,market)
 				return
 			said.text=L.dynamic(refusal)
 			said.show()
 			shell.update_menu_layout(),false,shell.page_bar).theme_type_variation="AccentButton"
-	shell.add_action(L.t("All figures and your own decisions"),func(): Figures.open(shell))
-	shell.add_action(L.t("Market settings"),func(): settings(shell),busy)
+	if again.is_empty():
+		shell.add_action(L.t("All figures and your own decisions"),func(): Figures.open(shell))
+		shell.add_action(L.t("Market settings"),func(): settings(shell),busy)
 	if running: return
 	# The first button by its place, so that the page also opens at its top, with the faces in view.
 	var node: Node=shell.menu_box.find_children("*","BaseButton",true,false).filter(func(one): return not one.disabled)[0]
@@ -80,12 +99,69 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 		node=node.get_parent()
 	shell.page_focus["market_year"]=path
 
+## What the player's own firm did in this quarter the first time, beside its decisions shift by shift: in a replay it
+## signs the same contract and gets ready for the new rule at the same time.
+static func repeat(market, first) -> void:
+	var now: int=Season.quarter(market)
+	if Season.seat(market)==0: return
+	for entry in first.season.history: if int(entry.quarter)==now and entry.answer=="sign": Season.sign_contract(market,0)
+	Season.terms(market)
+	Replay.prepare(market,first,Season.seat(market),Season.rule(market),now+1)
+
+## In a replay the firm you run now and your old one are named for what they are. A sentence takes the plain name.
+static func names(market, sentence: bool=false) -> Array:
+	var all: Array=Figures.NAMES.map(func(firm): return L.t(firm))
+	var seat: int=Season.seat(market)
+	if seat>0:
+		if not sentence: all[seat]=L.f("You, as %s",all[seat])
+		all[0]=L.t("Your old firm")
+	return all
+
+## After the fourth quarter: the firm that earned least in the year, from the start of its worst quarter.
+static func offer_replay(shell, market, lines: VBoxContainer) -> void:
+	var history: Array=market.season.history
+	var open_quarters: Array=range(history.size()).filter(func(at): return int(history[at].quarter) in market.season.get("kept",[]) and FileAccess.file_exists(Figures.folder.path_join("quarter-%d.save" % (int(history[at].quarter)%Season.QUARTERS))))
+	var worst: Dictionary=Replay.worst(history,open_quarters)
+	if worst.is_empty(): return
+	var number: int=int(history[worst.entry].quarter)
+	var take=Button.new()
+	take.text=L.f("Play your own worst quarter again: quarter %d",number%Season.QUARTERS+1) if worst.firm==0 else L.f("Take over %s, which earned least, in its worst quarter: quarter %d",[L.t(Figures.NAMES[worst.firm]),number%Season.QUARTERS+1])
+	take.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	take.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	lines.add_child(take)
+	take.pressed.connect(func():
+		var store=Session.new()
+		store.folder=Figures.folder.path_join("replay")
+		if not store.load_market(Session.read(Figures.folder.path_join("quarter-%d.save" % (number%Season.QUARTERS)))):
+			open(shell,"This quarter could not be opened again.")
+			return
+		store.market.season.seat=worst.firm
+		store.market.firms[worst.firm].policy=""
+		shell.set_meta("market_replay",{"market":market,"store":shell.get_meta("market_store"),"from":number,"entry":worst.entry,"end":number-number%Season.QUARTERS+Season.QUARTERS})
+		shell.set_meta("market",store.market)
+		shell.set_meta("market_store",store)
+		open(shell))
+
+## Both histories of the firm, quarter by quarter.
+static func replay_card(shell, market, again: Dictionary) -> void:
+	var parts: Array=card("Result")
+	say(parts[1],L.t("The same quarters, played twice"),true)
+	for row in Replay.compare(again.market.season.history,market.season.history,Season.seat(market),int(again.entry)):
+		if row.second==null: continue
+		say(parts[1],L.f("Quarter %d",int(again.market.season.history[row.round-1].quarter)%Season.QUARTERS+1),true)
+		say(parts[1],L.f("The first time: %s earned, %d orders won, %d delivered, %s on time.",figures(row.first)))
+		say(parts[1],L.f("With you: %s earned, %d orders won, %d delivered, %s on time.",figures(row.second)))
+	say(parts[1],L.t("Both met the same events. What differs comes from your decisions, and from what the rivals made of them."))
+	shell.menu_box.add_child(parts[0])
+
+static func figures(row: Dictionary) -> Array: return [Figures.money(row.profit),row.orders,row.sales,Figures.percent(row.on_time)]
+
 static func play(shell, market) -> void:
 	var season: Dictionary=market.season
 	var choices: Dictionary=season.choices.duplicate(true)
 	if int(season.left)<Round.QUARTER_SHIFTS: # stopped halfway: what was changed meanwhile stands
-		choices.price=int(market.firms[STUDENT].price)
-		choices.markets=market.firms[STUDENT].markets
+		choices.price=int(market.firms[Season.seat(market)].price)
+		choices.markets=market.firms[Season.seat(market)].markets
 	Figures.play_round(shell,market,choices,int(season.left),Season.fresh(market))
 
 ## Four people with their price. The one who earned most last quarter smiles.
@@ -99,7 +175,7 @@ static func faces(shell, market) -> Control:
 	for i in range(market.firms.size()):
 		var frame=PanelContainer.new()
 		frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		frame.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.BUTTER_TINT if i==STUDENT else Color.WHITE,12,PageChart.INKS[i],2,0))
+		frame.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.BUTTER_TINT if i==Season.seat(market) else Color.WHITE,12,PageChart.INKS[i],2,0))
 		var beside=HBoxContainer.new()
 		beside.add_theme_constant_override("separation",8)
 		frame.add_child(beside)
@@ -113,7 +189,7 @@ static func faces(shell, market) -> Control:
 		lines.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		lines.alignment=BoxContainer.ALIGNMENT_CENTER
 		beside.add_child(lines)
-		say(lines,L.t(Figures.NAMES[i]),true)
+		say(lines,names(market)[i],true)
 		say(lines,L.f("Price %s",Figures.money(market.firms[i].price)))
 		if not earned.is_empty(): say(lines,L.f("Earned %s",Figures.money(earned[i])))
 		row.add_child(frame)
@@ -142,7 +218,7 @@ static func charts(shell, market) -> Control:
 	column.name="Charts"
 	column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation",8)
-	var names: Array=Figures.NAMES.map(func(firm): return L.t(firm))
+	var names: Array=names(market)
 	var history: Array=market.season.get("history",[])
 	var orders: Array=(history.back().firms if not history.is_empty() else market.report.firms).map(func(firm): return int(firm.orders))
 	if orders.max()>0: column.add_child(PageChart.shares(L.t("Share of orders"),range(4).map(func(i): return [names[i],orders[i]])))
@@ -197,7 +273,7 @@ static func rule_card(shell, market) -> void:
 	shell.menu_box.add_child(parts[0])
 	if not table.is_empty():
 		say(lines,L.t("Who was ready"),true)
-		for row in table: say(lines,ready_text(row))
+		for row in table: say(lines,ready_text(row,names(market,true)))
 	if seen.is_empty(): return
 	say(lines,L.t("In the news") if seen.name.is_empty() else L.f("New rule: %s",L.t(seen.name)),true)
 	say(lines,L.t(seen.text))
@@ -221,7 +297,7 @@ static func rule_card(shell, market) -> void:
 		button.text=offer[1]
 		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		var refusal: String=Rule.problem(market.firms[STUDENT],Season.rule(market),offer[0],Season.quarter(market)+1)
+		var refusal: String=Rule.problem(market.firms[Season.seat(market)],Season.rule(market),offer[0],Season.quarter(market)+1)
 		button.disabled=not refusal.is_empty()
 		buttons.append(button)
 		lines.add_child(button)
@@ -235,8 +311,8 @@ static func ready_pick(shell) -> String:
 	var found=shell.menu_box.get_node_or_null("Rule")
 	return "" if found==null else found.get_meta("ready")
 
-static func ready_text(row: Dictionary) -> String:
-	var name: String=L.t(Figures.NAMES[row.firm-1])
+static func ready_text(row: Dictionary, firms: Array) -> String:
+	var name: String=firms[row.firm-1]
 	if row.way=="left": return L.f("%s stopped serving these customers and earned %s this year.",[name,Figures.money(row.profit)])
 	var values: Array=[name,Figures.money(row.spent),Figures.money(row.charged),Figures.money(row.profit)]
 	match row.when:
@@ -250,7 +326,7 @@ static func answer_text(market, choices: Dictionary) -> Array:
 	var price: String=Figures.money(choices.price)
 	var machine: Array=[]
 	if not choices.capacity_change.is_empty() and int(choices.capacity_change[0].station)>=0:
-		var model=market.firms[STUDENT].model
+		var model=market.firms[Season.seat(market)].model
 		var station: Dictionary=model.s.stations[int(choices.capacity_change[0].station)]
 		machine=[L.dynamic(model.station_name(station)),Figures.money(model.equipment_upgrade_cost(station))]
 	match choices.id:
@@ -261,7 +337,7 @@ static func answer_text(market, choices: Dictionary) -> Array:
 		"fixture": return [L.f("Keep %s and fit a fixture at Assembly: %s",[price,Figures.money(Model.FIXTURE_COST)]),L.t("Fewer parts fail inspection. Buyers look at quality as well as price.")]
 		"urgent": return [L.t("Serve only the urgent buyers this quarter"),L.t("They pay 20% more and want it sooner. The other orders go to your rivals.")]
 		"express": return [L.t("Buy from Express this quarter"),L.t("The steel comes on time and costs 25% more.")]
-		"stock": return [L.f("Keep a reserve of %d lots, about %s of steel",[choices.reserve,Figures.money(int(choices.reserve)*market.firms[STUDENT].model.material_quote(0,0))]),L.t("A reserve keeps the machines fed while trucks are late. It ties up cash.")]
+		"stock": return [L.f("Keep a reserve of %d lots, about %s of steel",[choices.reserve,Figures.money(int(choices.reserve)*market.firms[Season.seat(market)].model.material_quote(0,0))]),L.t("A reserve keeps the machines fed while trucks are late. It ties up cash.")]
 		"wait": return [L.t("Wait for Standard"),L.t("It costs nothing extra. Orders may run late, and a late order pays less.")]
 	if machine.is_empty(): return [L.t("Upgrade a machine"),""]
 	return [L.f("Upgrade a machine: %s, %s",machine),L.t("It works faster from now on, in every later quarter too.")]
@@ -274,13 +350,14 @@ static func result_card(shell, market) -> void:
 	var history: Array=market.season.get("history",[])
 	if done%Season.QUARTERS==0:
 		var table: Array=Season.year_table(market)
-		var place: int=range(table.size()).filter(func(i): return table[i].firm==STUDENT)[0]
+		var place: int=range(table.size()).filter(func(i): return table[i].firm==Season.seat(market))[0]
 		say(lines,L.f("Year %d is over. You are number %d of %d.",[done/Season.QUARTERS,place+1,table.size()]),true)
 		say(lines,L.f("Cash added this year: %s.",", ".join(table.map(func(row): return "%s %s" % [L.t(Figures.NAMES[row.firm]),Figures.money(row.gain)]))))
 	if history.is_empty(): return
-	var mine: Dictionary=history.back().firms[STUDENT]
+	var mine: Dictionary=history.back().firms[Season.seat(market)]
+	if done%Season.QUARTERS==0 and not shell.has_meta("market_replay"): offer_replay(shell,market,lines)
 	say(lines,L.f("Last quarter you won %d orders, delivered %d and earned %s.",[mine.orders,mine.sales,Figures.money(mine.profit)]))
-	var words: Array=lesson_text(Season.lesson(market))
+	var words: Array=lesson_text(Season.lesson(market),names(market,true))
 	say(lines,words[0],true)
 	var answer: Label=say(lines,words[1])
 	answer.name="Answer"
@@ -298,10 +375,10 @@ static func result_card(shell, market) -> void:
 	lines.add_child(show_it)
 	shell.menu_box.add_child(parts[0])
 
-static func lesson_text(lesson: Dictionary) -> Array:
-	var best: String=L.t(Figures.NAMES[lesson.best])
+static func lesson_text(lesson: Dictionary, firms: Array) -> Array:
+	var best: String=firms[lesson.best]
 	match lesson.about:
-		"margin": return [L.f("%s delivered fewer orders than %s and earned the most. Why?",[best,L.t(Figures.NAMES[lesson.other])]),
+		"margin": return [L.f("%s delivered fewer orders than %s and earned the most. Why?",[best,firms[lesson.other]]),
 			L.f("Each order left it %s after material and direct work, against %s. What an order leaves counts for more than how many there are.",[Figures.money(lesson.best_each),Figures.money(lesson.other_each)])]
 		"late": return [L.f("%s won more orders than you. Price is not the whole reason. What else?",best),
 			L.f("It delivered %s of its orders on time and you %s. Buyers remember the last three weeks, and a late order pays less.",[Figures.percent(lesson.best_rate),Figures.percent(lesson.rate)])]

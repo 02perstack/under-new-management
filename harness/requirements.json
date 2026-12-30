@@ -34133,5 +34133,60 @@
  ],
  "dependencies": [],
  "next_action": "A person who leads a shift must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6124",
+ "description": "The week is planned with the people: each promises their own work, obstacles go first, and kept promises are counted with their reasons (#1729)",
+ "acceptance": "shift_preparation_tests.gd: a week is the next five shifts; each person offers a number of steps from the expected orders, later from what they did the week before, less what stands in their way; the manager cannot raise a number, only remove a worn or broken machine, tiredness or a step that nobody else can do, by the real command at its real price, after which the person offers more; finished steps are counted through all five shifts and a save; every broken promise names the trouble that took the most minutes, or that the number was too high; in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/week_promises.gd",
+  "game/sim/simulation.gd",
+  "game/ui/preparation_page.gd"
+ ],
+ "tests": [
+  "tests/shift_preparation_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person must play a week and say whether the numbers people offer feel honest."
+},
+{
+ "id": "ACC-6144",
+ "description": "After the market, another team takes over the weakest firm at the start of its worst round and both histories are compared (#1748)",
+ "acceptance": "market_course_tests.gd replay() and market_year_tests.gd replay(): every firm is kept at the start of every round; when the market has ended the instructor hands the firm that earned least to a team that did not run it, at the start of its worst round; that team decides while the others repeat what they did, with the same events; played with the same decisions the replay ends exactly where the first history did; both histories stand side by side, round by round, and the first is not changed in memory or on disk; a restart keeps an open replay; the single-player market offers the weakest firm's worst quarter, or your own, in the same way.",
+ "release": "v1",
+ "owner": "Market",
+ "status": "implemented",
+ "sources": [
+  "game/sim/market_replay.gd",
+  "game/sim/market_session.gd",
+  "game/sim/market_season.gd",
+  "game/market_page.gd",
+  "game/ui/market_year.gd"
+ ],
+ "tests": [
+  "tests/market_course_tests.gd",
+  "tests/market_year_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Not tried with a class."
+},
+{
+ "id": "ACC-6173",
+ "description": "A lesson lets the learner sort green claims from true to not true, name the proof and answer a customer who checks a false one (#1763)",
+ "acceptance": "Method module EV12 (draft, not reviewed): six claims about one product are sorted from true to not true, each with the proof it needs; the claim is set beside the share of all sales and the solvent of all sites; a customer checks a false claim, asks for the worst site, and the learner takes the claim back and words a new one; the learner writes four claims of their own. Six sources are named with their dates, three of them from a university or a professional institute. The page keeps saying that no qualified person has reviewed it.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "Training/modules/ev12-check-a-green-claim.json"
+ ],
+ "tests": [
+  "tests/green_claim_lesson_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An expert in environmental claims must check the sorting, the proofs and the notes on the law (#1763). Until then the lesson stays a draft."
 }
 ]

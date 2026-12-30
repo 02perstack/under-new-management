@@ -9,6 +9,7 @@ const Round=preload("res://game/sim/market_round.gd")
 const Standings=preload("res://game/sim/market_standings.gd")
 const Session=preload("res://game/sim/market_session.gd")
 const Season=preload("res://game/sim/market_season.gd")
+const Replay=preload("res://game/sim/market_replay.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const NAMES=["Your firm","Price cutter","Quality leader","Steady follower"]
@@ -240,10 +241,11 @@ static func play_round(shell, market, choices: Dictionary, shifts: int, purchase
 	var refusal: String=""
 	var played: int=0
 	for n in range(shifts):
-		refusal=Round.shift(market,STUDENT,choices,n==0 and purchases)
+		if shell.has_meta("market_replay"): Replay.follow(market,shell.get_meta("market_replay").market,Season.seat(market))
+		refusal=Round.shift(market,Season.seat(market),choices,n==0 and purchases)
 		if not refusal.is_empty(): break
 		asked+=Round.count(market,orders)
-		Season.count(market)
+		Season.count(market,Season.seat(market))
 		played=n+1
 		var said: Label=shell.page_bar.get_node_or_null("Said") if shell.screen in PAGES else null
 		if said!=null:
