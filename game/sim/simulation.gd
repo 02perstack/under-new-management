@@ -19,6 +19,7 @@ const SafetyIncidents=preload("res://game/sim/safety_incidents.gd")
 const SafetyWork=preload("res://game/sim/safety_work.gd")
 const SafetyWalk=preload("res://game/sim/safety_walk.gd")
 const ClaimWalk=preload("res://game/sim/claim_walk.gd")
+const EnergyWalk=preload("res://game/sim/energy_walk.gd")
 const Parts=preload("res://game/sim/production_parts.gd")
 const RouteModel=preload("res://game/sim/route_model.gd")
 const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
@@ -3675,7 +3676,7 @@ static func move_names_from(move: Dictionary, index: int) -> bool:
 ## Copies of the records that go with a machine that leaves the floor, and the crew they name by position.
 func station_records() -> Dictionary:
 	var kept: Dictionary={"crew":s.workers.map(func(worker): return worker.name)}
-	for key in ["floor_walks","safety_walk",ClaimWalk.KEY,SafetyAuthority.KEY,SafetyErgonomics.KEY,UtilityInterruption.KEY]:
+	for key in ["floor_walks","safety_walk",ClaimWalk.KEY,EnergyWalk.KEY,SafetyAuthority.KEY,SafetyErgonomics.KEY,UtilityInterruption.KEY]:
 		if s.has(key): kept[key]=s[key].duplicate(true)
 	return kept
 
@@ -3689,6 +3690,8 @@ func renumber_station_records(index: int, by: int) -> void:
 		for part in ["key","notes"]: s.safety_walk[part]=shifted(s.safety_walk[part],index,by)
 	if s.has(ClaimWalk.KEY):
 		for part in ["sheet","notes"]: s[ClaimWalk.KEY][part]=shifted(s[ClaimWalk.KEY][part],index,by)
+	if s.has(EnergyWalk.KEY):
+		for part in ["key","notes","off"]: s[EnergyWalk.KEY][part]=shifted(s[EnergyWalk.KEY][part],index,by)
 	for worker in s.workers:
 		if not worker.get("duty",{}).has("station"): continue
 		var at: int=int(worker.duty.station)
@@ -4628,10 +4631,12 @@ static func systems() -> Array[Dictionary]:
 		{name="safety authority",valid=func(st): return preload("res://game/sim/safety_authority.gd").valid_state(st)},
 		{name="safety ergonomics",valid=func(st): return preload("res://game/sim/safety_ergonomics.gd").valid_state(st)},
 		{name="safety drills",valid=func(st): return preload("res://game/sim/safety_drills.gd").valid_state(st)},
+		{name="scrap trail",valid=func(st): return preload("res://game/sim/scrap_trail.gd").valid_state(st)},
 		{name="safety recovery",valid=func(st): return preload("res://game/sim/safety_recovery.gd").valid_state(st)},
 		{name="safety psychosocial",valid=func(st): return preload("res://game/sim/safety_psychosocial.gd").valid_state(st)},
 		{name="safety walk",valid=func(st): return SafetyWalk.valid_state(st)},
 		{name="claim walk",valid=func(st): return ClaimWalk.valid_state(st)},
+		{name="energy walk",valid=func(st): return EnergyWalk.valid_state(st)},
 		{name="crane bay",valid=CraneBay.valid},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])

@@ -40,6 +40,7 @@ const Delegation=preload("res://game/sim/delegation.gd")
 const Trend=preload("res://game/sim/performance_trend.gd")
 const Sites=preload("res://game/sim/site_market.gd")
 const EnvRollup=preload("res://game/sim/environment_rollup.gd")
+const EnergyWalk=preload("res://game/sim/energy_walk.gd")
 
 const Bullwhip=preload("res://game/sim/bullwhip.gd")
 const BullwhipChart=preload("res://game/ui/bullwhip_chart.gd")
@@ -94,6 +95,11 @@ var crisis:
 	get:
 		if crisis_page==null: crisis_page=load("res://game/ui/public_crisis_page.gd").new(main)
 		return crisis_page
+var scrap_page=null           ## #1758: where scrap comes from and what else it could be
+var scrap:
+	get:
+		if scrap_page==null: scrap_page=load("res://game/ui/scrap_page.gd").new(main)
+		return scrap_page
 var last_result: Array=[]      ## comparison lines shown once on the page that ran them
 
 func s() -> Dictionary:
@@ -221,6 +227,7 @@ func open_desk() -> void:
 	link(L.t("Performance trend"),show_performance)
 	link(L.t("Sites"),show_sites)
 	link(L.t("Environment against cost"),show_environment)
+	link(L.t("Scrap and its second life"),func(): scrap.open())
 	link(L.t("Order amplification"),show_bullwhip)
 	var here: Array=[]
 	if not NameAfter.active(model()).is_empty(): here.append(["Problems to solve on this floor",show_name_after_cases])
@@ -250,6 +257,11 @@ func show_environment() -> void:
 	for site in EnvRollup.sites(model()):
 		lines.append("  "+environment_line(names.get(site,L.t("Main site")),EnvRollup.totals(model(),-1,site)))
 	lines.append("  "+environment_line(L.t("All sites"),EnvRollup.totals(model())))
+	lines.append_array(energy_lines())
+	link(L.t("Energy walk on the floor"),func():
+		main.report_panel.hide() # first: an open page hides the walk's bar
+		if not main.hud.energy.walking(): main.hud.energy.start())
+	link(L.t("Scrap and its second life"),func(): scrap.open())
 	if main.ghost!=null and main.ghost!=main.model:
 		link(L.t("Compare with the Ghost plan"),func():
 			last_result=environment_comparison(main.ghost)
@@ -257,6 +269,24 @@ func show_environment() -> void:
 	else: lines.append(L.t("Open Plan mode and change something to compare it with the way you work now."))
 	back_links()
 	finish(lines)
+
+## #1755: what each machine used while it worked, and what only a walk finds: the records count no machine at rest.
+func energy_lines() -> Array:
+	var price: float=EnergyWalk.CENTS_PER_KWH/100.0
+	var rows: Array=["",L.f("ENERGY BY MACHINE · while it worked, at an example price of %s a kWh",L.money_cents(price))]
+	for index in s().stations.size():
+		var used: float=EnergyWalk.machine_kwh(s().stations[index])
+		rows.append("  "+L.f("%s: %.1f kWh · %s",[station_name(index),used,L.money_cents(used*price)]))
+	var rework: int=int(s().get("quality",{}).get("rework_minutes",0))
+	if rework>0: rows.append("  "+L.f("%.1f kWh of it went into work that was done twice.",rework*EnvRollup.MACHINE_KW/60.0))
+	rows.append_array(["",L.t("WASTE THAT NO RECORD SHOWS · found by walking a quiet floor")])
+	var walk: Dictionary=EnergyWalk.debrief(model())
+	if walk.is_empty(): rows.append("  "+L.t("Nobody has walked the floor for it yet. Go when nothing is being made: before the first order, or after the last."))
+	else:
+		for row in walk.found+walk.missed: rows.append("  "+L.f("%s: %s",[station_name(int(row.station)),main.hud.energy.priced(row.kind)]))
+		rows.append("  "+L.f("All of it: about %s a year. One evening does not show the seasons, so the gate counts for the cold months only.",L.money(int(walk.cents)/100)))
+		if not s()[EnergyWalk.KEY].quiet: rows.append("  "+L.t("It was too loud to count motors and leaks. Walk again when nothing is being made."))
+	return rows
 
 func environment_line(name: String, row: Dictionary) -> String:
 	return L.f("%s: %.1f kWh · %.1f kg CO2e · %s scrap",[name,float(row.energy_kwh),float(row.carbon_kg),L.money(int(row.scrap_cents)/100)])

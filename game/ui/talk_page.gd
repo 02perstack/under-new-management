@@ -28,12 +28,12 @@ func setup(talk: Dictionary, so_far: Array=[], own_floor: bool=false) -> void:
 func pick(text) -> String:
 	return Text.pick(text,"es" if L.spanish() else "en")
 
-func bubble(text: String, mine: bool, trust: int=0) -> Control:
+func bubble(text: String, mine: bool, trust: int=0, who=task.who) -> Control:
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",14)
 	add_child(row)
 	var words:=Label.new()
-	words.text=(L.t("You") if mine else pick(task.who))+": "+text
+	words.text=(L.t("You") if mine else pick(who))+": "+text
 	words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var style: StyleBoxFlat=UiTheme.panel_style(UiTheme.TEAL_TINT if mine else UiTheme.CREAM,16,UiTheme.INK,2,2)
@@ -44,7 +44,7 @@ func bubble(text: String, mine: bool, trust: int=0) -> Control:
 	if mine: side=Control.new()
 	else:
 		side=Portrait.new()
-		side.present(task.get("person",{"name":Text.pick(task.who),"skills":[],"department":task.get("department","logistics")}).merged({"wellbeing":{"morale":trust}},true))
+		side.present(task.get("person",{"name":Text.pick(who),"skills":[],"department":task.get("department","logistics")}).merged({"wellbeing":{"morale":trust}},true))
 	side.custom_minimum_size=Vector2(72,0) if mine else Vector2(72,72)
 	row.add_child(side)
 	row.add_child(words)
@@ -58,7 +58,7 @@ func refresh(focus: bool=false) -> void:
 	var latest: Control=bubble(pick(task.open),false,int(task.start.trust))
 	for step in played.steps:
 		bubble(pick(step.option.say),true)
-		latest=bubble(pick(step.reply.text),false,step.trust)
+		latest=bubble(pick(step.reply.text),false,step.trust,step.reply.get("who",task.who))
 	latest.name="Latest"
 	if not played.done:
 		var ask:=Label.new()

@@ -1,3 +1,4 @@
+import json
 import re
 import tempfile
 import unittest
@@ -37,6 +38,10 @@ class LessonBuilderTests(unittest.TestCase):
         self.assertEqual(lesson['rubric']['outcomes'][0]['levels'][1]['when'], {'all': [{'metric': 's1:ok.cost', 'eq': True}]})
         self.assertEqual([entry['detect']['any'][0]['metric'] for entry in lesson['misconceptions']], ['misconception.slip', 'choice'])
         self.assertEqual(lesson['instructor']['reading'], [{'cite': 'A page', 'status': 'confirmed'}])
+
+    def test_levels_carry_the_names_the_game_accepts(self):
+        scale = re.search(r'const SCALE=(\[.*\])', (ROOT/'game/sim/rubric_engine.gd').read_text(encoding='utf-8'))[1]
+        self.assertEqual([level(n, T('a', 'a'))['name'] for n in range(3)], json.loads(scale))
 
     def test_spanish_numbers(self):
         for english, spanish in {'$8,000.50': '8.000,50\u00a0$', '2.5 h, 1,500 kg': '2,5 h, 1.500 kg', '$5 / 10': '5 / 10\u00a0$',

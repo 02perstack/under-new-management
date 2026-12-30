@@ -7,7 +7,7 @@ import json
 import re
 from .core import ROOT
 
-LEVELS = {0: ('Not yet', 'Todavía no'), 1: ('Sound', 'Correcto'), 2: ('Strong', 'Sólido')}
+LEVELS = {0: ('Not yet', 'Aún no'), 1: ('Partly', 'Parcial'), 2: ('Secure', 'Seguro')}  # SCALE in game/sim/rubric_engine.gd
 
 
 def T(en, es, **more):

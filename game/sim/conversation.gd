@@ -4,7 +4,7 @@ extends RefCounted
 ## random numbers, and the learner's own crew is not touched. How a sentence with an `approach` lands comes from
 ## difficult_conversation.gd, the model the crew on the floor uses, so there is one rule for trust and voice, not two.
 ## task: {who, start {trust, voice, clarity or growth}, recent, topic, open, turns [{id, ask, if, times, options [{id, say, if, sets,
-## approach, change, replies [{if, text, sets, change, why}], why}]}], after [[{if, text}]], goals [{id, text, if, why}],
+## approach, change, replies [{if, text, sets, change, why, who (when somebody else answers)}], why}]}], after [[{if, text}]], goals [{id, text, if, why}],
 ## slips [{id, if}], best [option ids], department (optional, for the clothes in the portrait)}. A condition: {has: all, any: one of, not: none of these flags, at_least {figure: n}}.
 ## `times` (default 1): the turn comes up to that many times, its `if` is asked again each time, and a line can be said once.
 const Text=preload("res://game/sim/module_text.gd")
@@ -99,6 +99,7 @@ static func issue(task: Dictionary) -> String:
 			if not Text.has_both(o.get("say","")) or o.get("replies",[]).is_empty() or o.replies.back().has("if"): return "option %s needs words, and an answer that always fits" % o.id
 			if o.has("approach") and not o.approach in Talk.APPROACHES: return "option %s has an unknown approach" % o.id
 			if not o.replies.all(func(r): return Text.has_both(r.text) and Text.has_both(r.get("why",o.get("why","")))): return "option %s needs its answers and reasons in both languages" % o.id
+			if o.replies.any(func(r): return r.has("who") and not Text.has_both(r.who)): return "option %s needs the name of who answers in both languages" % o.id
 			set_flags.append_array(o.get("sets",[]))
 			for r in o.replies: set_flags.append_array(r.get("sets",[]))
 			conditions.append_array(o.replies)

@@ -90,6 +90,7 @@
     "catalogue_money_tests.gd",
     "change_rule_tests.gd",
     "changeover_live_tests.gd",
+    "cleaner_method_lesson_tests.gd",
     "cohort_view_tests.gd",
     "colour_cues_tests.gd",
     "commercial_tests.gd",
@@ -140,6 +141,7 @@
     "draws_tests.gd",
     "economy_balance_tests.gd",
     "eightd_method_tests.gd",
+    "energy_walk_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
     "escape_keys_tests.gd",
@@ -424,6 +426,7 @@
     "scheduling_tests.gd",
     "scope_proof_tests.gd",
     "scorm_tests.gd",
+    "scrap_trail_tests.gd",
     "screen_reader_tests.gd",
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
@@ -696,6 +699,10 @@
       "pattern": "PASS: live changeover preparation",
       "count": 1
     },
+    "cleaner_method_lesson_tests.gd": {
+      "pattern": "PASS: cleaner method lesson \\d+ checks: ACC-6172\\b",
+      "count": 1
+    },
     "cohort_view_tests.gd": {
       "pattern": "PASS: cohort view aggregates",
       "count": 1
@@ -866,6 +873,10 @@
     },
     "eightd_method_tests.gd": {
       "pattern": "PASS: 8D",
+      "count": 1
+    },
+    "energy_walk_tests.gd": {
+      "pattern": "PASS: energy walk \\d+ checks: ACC-6170\\b",
       "count": 1
     },
     "equipment_audio_tests.gd": {
@@ -1886,6 +1897,10 @@
     },
     "scorm_tests.gd": {
       "pattern": "PASS: scorm \\d+ checks: ACC-1600 ",
+      "count": 1
+    },
+    "scrap_trail_tests.gd": {
+      "pattern": "PASS: scrap trail \\d+ checks: ACC-6171\\b",
       "count": 1
     },
     "screen_reader_tests.gd": {

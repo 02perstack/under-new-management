@@ -33847,5 +33847,61 @@
  ],
  "dependencies": [],
  "next_action": "Not tried with a class. The rules and amounts are invented and were not reviewed by anybody with knowledge of the law."
+},
+{
+ "id": "ACC-6170",
+ "description": "Energy that nobody uses can be found on a quiet floor and is priced for a year (#1755)",
+ "acceptance": "The page Environment against cost shows the energy of every machine and the share that went into rework. An energy walk on the floor shows machines left on, air leaks and heat that escapes, only while no machine works; on a working floor it finds nothing and says why. Each place names what it costs in a year with the hours and watts behind it, and the page adds up what was found. A machine that was found on stays off afterwards and a service ends a leak; no money moves. The walk works with mouse and keyboard in both languages at three window sizes, and old saves load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/energy_walk.gd",
+  "game/ui/energy_hunt.gd",
+  "game/ui/operations_desk.gd",
+  "game/ui/floor_hud.gd"
+ ],
+ "tests": [
+  "tests/energy_walk_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watts, hours and the price of a kilowatt-hour are example values: a person who measures energy in a factory should check them."
+},
+{
+ "id": "ACC-6171",
+ "description": "Scrap is followed back to its cause, and ideas for a second use show what they bring and what they cost (#1758)",
+ "acceptance": "A page beside Environment against cost lists every cause of scrap from the ledger, dearest first, with what would stop it; the causes add up to the scrap on record. For offcuts, packaging and returned products it shows ideas to use again, sell and repair on the amount that is really there, or on a marked example. Each idea says what it brings, the trip, the minutes and wage, and whether it pays, pays from a certain amount or never pays in one round. One round of an idea moves its money, takes the person from the work and cannot use the same kilogram twice; the result is kept, losses too.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/scrap_trail.gd",
+  "game/ui/scrap_page.gd",
+  "game/ui/operations_desk.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/scrap_trail_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Shares, trips and minutes are example values: a person who runs a recycling or repair point should check them."
+},
+{
+ "id": "ACC-6172",
+ "description": "A lesson lets the learner win support for a cleaner method: whose worry, in which order, and what a small trial changes (#1760)",
+ "acceptance": "Method module EV13 (draft, not reviewed): the finance controller, the crew, the customer and the cleaner with the idea each have a worry of their own that their words show. In the talk the learner chooses whom to see first, second and last, and what was learned in one talk decides the answer in the next: only orders that hear the work before the finance controller and the customer can win. A trial with a bad first morning changes what each person says, or does not when it is hidden. The saving measured in the trial is compared with the promise of the brochure. Several people can speak in one lesson talk, each under their own name and face.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "Training/modules/ev13-win-support-cleaner-method.json",
+  "game/ui/talk_page.gd",
+  "game/sim/conversation.gd"
+ ],
+ "tests": [
+  "tests/cleaner_method_lesson_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who leads changes in a factory should check the talks, and a native speaker the Spanish text."
 }
 ]
