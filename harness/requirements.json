@@ -33768,5 +33768,84 @@
  ],
  "dependencies": [],
  "next_action": "The owner decides whether rare losses are on from the start; the figures are invented and nobody who works in insurance has checked them."
+},
+{
+ "id": "ACC-6140",
+ "description": "A team in the class market studies a rival from public facts, writes a guess each round and sees the real aims at the end (#1736)",
+ "acceptance": "market_course_tests.gd study(): the instructor chooses which facts are public and a team then gets only those about the other firms, without a rank or an order that gives the profits away; each team writes one aim of its own and one guess with a reason for every round, which it can replace until the round starts and which survive a restart; wrong, late or foreign entries change nothing; when the instructor ends the market every aim stands beside the guesses about it, with right or wrong; a class saved before this opens as it was.",
+ "release": "v1",
+ "owner": "Market",
+ "status": "implemented",
+ "sources": [
+  "game/sim/market_guess.gd",
+  "game/sim/market_session.gd",
+  "game/market_page.gd"
+ ],
+ "tests": [
+  "tests/market_course_tests.gd",
+  "tests/market_session_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Not tried with a class. The market has no hiring, so machines bought stand for it."
+},
+{
+ "id": "ACC-6141",
+ "description": "Other students play the board of a firm in the class market: they ask, the team answers, and their vote binds (#1742)",
+ "acceptance": "market_course_tests.gd board(): the instructor opens a meeting between two rounds and every team's board has three seats with codes of their own; the questions come from the firm's own last results and name another firm's figure only when it is public; a seat asks up to three questions, also its own, and votes once the team has answered, one changeable vote a seat; a plan that is refused and not changed is replaced by the last plan and costs an adviser, a changed one is played and costs nothing; the minutes keep questions, answer, votes, both plans and the result, for the instructor of every firm and for a team of its own; wrong requests change nothing.",
+ "release": "v1",
+ "owner": "Market",
+ "status": "implemented",
+ "sources": [
+  "game/sim/market_board.gd",
+  "game/sim/market_session.gd",
+  "game/market_page.gd"
+ ],
+ "tests": [
+  "tests/market_course_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Not tried with a class."
+},
+{
+ "id": "ACC-6142",
+ "description": "Two firms in the class market can share a cost or a customer, promise something in writing, and break it; the market remembers (#1739)",
+ "acceptance": "market_course_tests.gd deals(): three kinds of agreement (steel bought together, customers passed on, machine upgrades bought together); one firm offers and the other accepts, each with a written promise that both can read and a third firm cannot; the price of steel, the fee for the orders passed on and the money back on machines follow the agreement; a firm leaves without its partner knowing, or breaks it by buying elsewhere or not buying; afterwards every firm's kept and broken agreements are public, no computer rival agrees with a firm that broke one, and that firm puts down a deposit for the next; the books balance and a restart keeps it all.",
+ "release": "v1",
+ "owner": "Market",
+ "status": "implemented",
+ "sources": [
+  "game/sim/market_deals.gd",
+  "game/sim/market.gd",
+  "game/sim/market_session.gd",
+  "game/market_page.gd"
+ ],
+ "tests": [
+  "tests/market_course_tests.gd",
+  "tests/market_demand_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Not tried with a class. The remark that rivals may not agree on prices is general and was not reviewed by a lawyer."
+},
+{
+ "id": "ACC-6143",
+ "description": "A new rule arrives in the middle of a market, with early signs, more than one way to comply, and a comparison of prepared and surprised firms (#1745)",
+ "acceptance": "market_course_tests.gd rule() and market_year_tests.gd rules(): the instructor picks one of three invented rules and its first round; teams first see only a sign, then the notice with its date, then the rule in force; a firm equips itself for a price that rises with every phase, pays for papers on every order, or stops serving those customers, and pays a penalty on every order if it did nothing; a table shows what each firm did, when, what it cost and its result since the first signs; the single-player year brings a rule too, which sometimes comes to nothing; the books balance, a restart keeps it all and a market saved before opens without a rule.",
+ "release": "v1",
+ "owner": "Market",
+ "status": "implemented",
+ "sources": [
+  "game/sim/market_rule.gd",
+  "game/sim/market.gd",
+  "game/sim/market_season.gd",
+  "game/sim/market_session.gd",
+  "game/market_page.gd",
+  "game/ui/market_year.gd"
+ ],
+ "tests": [
+  "tests/market_course_tests.gd",
+  "tests/market_year_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Not tried with a class. The rules and amounts are invented and were not reviewed by anybody with knowledge of the law."
 }
 ]

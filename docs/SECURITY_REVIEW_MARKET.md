@@ -55,7 +55,7 @@ Severity is for the documented use: a class on a local network the instructor tr
 - **Class isolation**: one host serves one class from one folder; codes are random per session, so a code of another class is simply unknown.
 - **Result tampering**: no request changes results, standings or another firm; results come from the simulation.
 - **Path traversal and files**: no file is served; the session folder comes only from the instructor's command line; session files use `store_var`/`get_var` without objects and are length-checked before decoding.
-- **Page output** (`game/market_page.gd`): all text reaches the page through `textContent`; the word list inside the script has `<` escaped; no learner-typed text is ever shown to others (there are no names); the join code stays in page memory, not browser storage; `Cache-Control: no-store`, `nosniff`, `default-src 'none'`.
+- **Page output** (`game/market_page.gd`): all text reaches the page through `textContent`; the word list inside the script has `<` escaped; no learner-typed text was shown to others at the time of this review (since 28 December 2026 teams can type texts of at most 300 characters that others read, #1736; they are checked for length and control characters, sent as ASCII and shown through `textContent`; the page asks for no names); the join code stays in page memory, not browser storage; `Cache-Control: no-store`, `nosniff`, `default-src 'none'`.
 - **Response headers**: built from constants and numbers only.
 - **Data retention**: no names or personal data are collected; deleting the session folder removes the class.
 

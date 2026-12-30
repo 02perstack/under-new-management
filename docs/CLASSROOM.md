@@ -149,13 +149,62 @@ The window shows the address students open, and your instructor code. Join as in
 - **Rounds** run when you press the button. A 30-firm quarter takes about 6 minutes, and pages answer slowly meanwhile.
 - **Saving:** every accepted decision and every finished round. Start again with the same `folder` to continue; the saved teams, rivals, seed and round length are kept. A host stopped mid-round reopens at the last finished round. Use a new folder for a new class.
 
+### More than price: what teams can do besides the decisions
+
+All of this is on the same web page and optional. A class that ignores it plays the market as before.
+
+**Study a rival (#1736)**
+
+1. Under **Public facts** you choose what teams see of each other. The button *Only what can be seen from the street* leaves price, advert, the customers a firm serves and the machines it bought. The market has no hiring, so machines are the sign of a firm that grows. A team always sees its own results.
+2. Each team writes **its own aim**, which the others cannot see, and before every round a **guess** about the next firm: its aim, what makes them think so, and what it has decided not to do. You see whose guess is missing.
+3. **End the market and show the aims** closes the market for good. Everybody then sees each firm's aims beside the guesses, and the policy of each computer rival.
+
+An advert changes nothing for the customers. Ask the class which advert was only talk.
+
+**Face a board (#1742)**
+
+1. Press **Open a meeting of every board** between two rounds. Three seat codes for each team's firm appear in your list. Give them to other students.
+2. The page offers the board short questions from the firm's own last results, such as *You won 20 orders and delivered 9. Why sell what you cannot make?* A seat picks one or writes its own, three in all.
+3. The team answers and says why it keeps its plan or changes it. Only then can the seats vote.
+4. When you run the next round, the votes count. If more seats refuse than agree, the team must have changed its plan. If it did not, the firm plays its last plan again, buys nothing and pays $3,000 for an adviser. So a board can also refuse a plan for being too safe.
+5. The **minutes** keep the questions, the answer, the votes and the plan before and after.
+
+**Agree with another firm (#1739)**
+
+| Agreement | Holds | What it brings | Each side promises |
+|---|---|---|---|
+| Buy steel together | 2 rounds | Steel from Standard costs both 10% less | To buy all sheet stock from Standard |
+| Pass on the customers we lose | 2 rounds | Customers who give up on a late firm go to the partner, not to nobody | To pay 10% of the price for every order the partner sends |
+| Buy machine upgrades together | 1 round | Both get 15% of the price back | To buy an upgrade in the next round |
+
+- One firm offers and writes what it promises in its own words. The other accepts and writes its promise, or refuses.
+- **Breaking it:** a firm can leave from the next round on. Its partner is not told and finds out when the round is over. Buying steel from Express, or not buying the machine, also breaks the promise. The partner of a firm that leaves the steel agreement pays 10% more for that round.
+- **The market remembers:** everybody sees how many agreements each firm kept and broke. For each broken one a firm puts down $5,000 with its next agreement. The money comes back if it keeps that one and goes to the partner if it does not. Computer rivals keep their word, never buy machines together, and refuse a firm that broke an agreement.
+- There is no agreement about prices or about who serves whom. The page says why. That remark is general and no lawyer has reviewed it.
+
+**Bring in a new rule (#1745)**
+
+You choose one of three rules and the round in which it starts: guards on every machine or a carbon figure for every order (both for trade accounts), or proof of where the steel comes from (for urgent orders). It needs at least two rounds of warning.
+
+| Two rounds before | One round before | From its first round |
+|---|---|---|
+| Every firm reads a short item in the news. It does not say that a rule is coming | The rule is published, with its date | Every order of those customers has to meet it |
+| Getting equipped costs $8,000 | $14,000, or papers can be arranged | $24,000, or papers |
+
+- **Three ways to comply:** equip the factory, which also makes those customers prefer the firm by 15%; pay $45 for papers with every order; or stop serving those customers. A firm that does nothing pays $120 with every order it delivers to them.
+- **The comparison:** from the first round of the rule, you see when each firm started, what it paid and what it has earned since the first signs. Teams see it when the market has ended.
+- The computer rivals differ: Quality leader reads the signs, Steady follower waits for the notice, and Price cutter is surprised.
+- The single-player market does the same in every year: signs in the second quarter, the notice in the third and the rule in the fourth. From the second year on the signs sometimes come to nothing.
+
+The rules and all amounts are invented for the game. They say nothing about a real law, and nobody with knowledge of the law has reviewed them.
+
 ### What is exposed
 
 The host is off unless you start it, and stops when you close it. The [comparison of ways to encrypt it](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic) says why it still uses plain HTTP.
 
 - Anyone who can reach your computer on that port can open the join page.
 - Traffic is **plain HTTP**. Someone watching the network can read join codes, including yours, and act with them. Use a network you trust, never public Wi-Fi, and do not forward the port to the internet.
-- A code is the only authority. There are no accounts, and no student names are collected or stored.
+- A code is the only authority. There are no accounts, and no student names are asked for. Teams can type short texts (a guess, an aim), which are kept in the session folder and shown to the class at the end; the page asks them not to write names.
 - Someone on the network can slow or block the host by flooding it.
 - Requests are limited to 8 KB, two addresses and plain JSON; no objects are decoded from the network. No file on your computer is served.
 - Only this computer and private networks (10.x, 172.16–31.x, 192.168.x, link-local, IPv6 unique-local) are answered; a connection from any other address is closed. This is a backstop, not a firewall: still use `bind` and allow private networks only.

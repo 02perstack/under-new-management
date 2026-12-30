@@ -246,6 +246,7 @@
     "maintenance_modules_tests.gd",
     "maintenance_tests.gd",
     "management_rows_tests.gd",
+    "market_course_tests.gd",
     "market_demand_tests.gd",
     "market_late_pay_tests.gd",
     "market_oracle_tests.gd",
@@ -1225,6 +1226,10 @@
     },
     "management_rows_tests.gd": {
       "pattern": "PASS: management rows",
+      "count": 1
+    },
+    "market_course_tests.gd": {
+      "pattern": "PASS: market course \\d+ checks",
       "count": 1
     },
     "market_demand_tests.gd": {

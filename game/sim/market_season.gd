@@ -5,6 +5,7 @@ extends RefCounted
 ##
 ## market.season = {done, year_cash, history, steel_until, contract_until} and, while a quarter runs,
 ## {event, answer, choices, left, before, profit, orders, asked, markets}. A quarter number counts from 0.
+## {rule, rule_from}: the year's new rule (market_rule.gd) and each firm's profit before the first signs of it.
 ## market.outside holds what the event does to every firm; Market.advance reads it.
 
 const Market=preload("res://game/sim/market.gd")
@@ -13,6 +14,7 @@ const Standings=preload("res://game/sim/market_standings.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const Draws=preload("res://game/sim/draws.gd")
+const Rule=preload("res://game/sim/market_rule.gd")
 
 const QUARTERS=4
 ## More events than quarters, taken in turn: no event comes twice within a year.
@@ -34,6 +36,24 @@ static func event(market) -> String:
 	var order: Array=EVENTS.duplicate()
 	if market.class_seed!=0: order.sort_custom(func(a,b): return Draws.unit(market.class_seed,"market quarter",a,0)<Draws.unit(market.class_seed,"market quarter",b,0))
 	return order[quarter(market)%order.size()]
+
+## The new rule of this year: a calm first quarter, signs in the second, the notice in the third, in force in the
+## fourth. A year that began before the game had rules has none.
+static func rule(market) -> Dictionary:
+	var now: int=quarter(market)
+	if now%QUARTERS==0 and not running(market) and int(market.season.get("rule",{}).get("starts",0))!=now+4:
+		market.season.rule=Rule.yearly(market.class_seed,now/QUARTERS,now+4)
+		market.season.rule_from=market.firms.map(func(firm): return Standings.profit(firm.model))
+		for firm in market.firms: firm.erase("rule")
+	return market.season.get("rule",{})
+
+## What the firm at `index` sees of it, and at the end of a quarter in which it held how every firm fared this year.
+static func rule_view(market, index: int=0) -> Dictionary:
+	return Rule.view(rule(market),market.firms[index],quarter(market)+1)
+
+static func rule_table(market) -> Array:
+	if not market.outside.has("rule"): return []
+	return Rule.compare(market,market.season.rule,range(market.firms.size()).map(func(i): return Standings.profit(market.firms[i].model)-market.season.rule_from[i]))
 
 ## The machine an upgrade answer would improve: the least improved one, Assembly first. -1: all at their best.
 static func weakest(model) -> int:
@@ -76,22 +96,35 @@ static func problem(market, choices: Dictionary, index: int=0) -> String:
 	if int(choices.fee)>float(market.firms[index].model.s.cash): return "Insufficient cash for this contract. Choose another answer."
 	return Round.problem(market,index,choices) if buys(choices) else ""
 
-## Opens the next quarter with one of its answers. Returns why it could not, with nothing changed.
-static func begin(market, pick: int, index: int=0) -> String:
+## Opens the next quarter with one of its answers and, if the firm wants, one way to get ready for the new rule.
+## Returns why it could not, with nothing changed.
+static func begin(market, pick: int, index: int=0, ready: String="") -> String:
 	if running(market): return "This quarter is still running."
 	var choices: Dictionary=answers(market,index)[pick]
 	var refusal: String=problem(market,choices,index)
 	if not refusal.is_empty(): return refusal
-	var season: Dictionary=market.season
 	var now: int=quarter(market)
+	var firm: Dictionary=market.firms[index]
+	var was: Dictionary=Rule.done(firm)
+	var profits: Array=market.firms.map(func(one): return Standings.profit(one.model))
+	var cash: Array=market.firms.map(func(one): return float(one.model.s.cash))
+	if not ready.is_empty():
+		refusal=Rule.choose(firm,rule(market),ready,now+1)
+		if not refusal.is_empty(): return refusal
+		if not problem(market,choices,index).is_empty():
+			Rule.undo(firm,was)
+			return "There is not enough cash for this answer and for getting ready."
+	var season: Dictionary=market.season
+	Rule.rivals(market,rule(market),now+1)
 	if now%QUARTERS==0 or not season.has("history"):
 		season.history=[]
-		season.year_cash=market.firms.map(func(firm): return float(firm.model.s.cash))
+		season.year_cash=cash
 	season.event=event(market)
 	if season.event=="steel": season.steel_until=now-now%QUARTERS+QUARTERS
 	market.outside=OUTSIDE[season.event].duplicate(true)
+	if Rule.phase(rule(market),now+1)=="force": market.outside.rule=season.rule.id
 	season.merge({"answer":pick,"choices":choices,"left":Round.QUARTER_SHIFTS,"before":Round.totals(market),"asked":0,"markets":market.firms[index].markets.duplicate(),
-		"profit":market.firms.map(func(firm): return Standings.profit(firm.model)),"orders":market.firms.map(func(_firm): return 0)},true)
+		"profit":profits,"orders":market.firms.map(func(_firm): return 0)},true)
 	if choices.id=="sign":
 		season.contract_until=now+QUARTERS
 		var model=market.firms[index].model
@@ -127,7 +160,7 @@ static func count(market, index: int=0) -> void:
 	for i in range(result.firms.size()):
 		result.firms[i].profit=Standings.profit(market.firms[i].model)-season.profit[i]
 		result.firms[i].price=market.firms[i].price
-	season.history.append({"quarter":quarter(market),"event":season.event,"answer":season.choices.id,"firms":result.firms})
+	season.history.append({"quarter":quarter(market),"event":season.event,"answer":season.choices.id,"firms":result.firms,"rule":rule_table(market)})
 	market.firms[index].markets=season.markets # serving one market was this quarter's answer, not a habit
 	season.done=quarter(market)+1
 	for key in ["event","answer","choices","left","before","profit","orders","asked","markets"]: season.erase(key)
