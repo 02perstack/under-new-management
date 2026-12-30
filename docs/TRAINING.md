@@ -40,6 +40,7 @@ These work in the current source build and have automated tests. None has been t
 | Class market | Teams run competing firms from a browser on your network | [Classroom guide](CLASSROOM.md) |
 | Learning platform package | One case as a SCORM 1.2 package, which sends a score and completion to your platform | [Classroom guide](CLASSROOM.md) |
 | Your own sites and cases | Design a floor, or import a scenario file | **Create** |
+| Change one rule | One number of a small invented factory, before and after. No score, and nothing goes into the learner record | **Create → Change one rule** |
 | Your name and logo | Show your organisation's brand in the game | **Create → Brand pack** |
 
 ![The build catalogue with cutting machines, their sizes, needs and prices](media/build-catalogue.png)

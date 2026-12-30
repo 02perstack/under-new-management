@@ -166,6 +166,7 @@ const ReportDialogs=preload("res://game/ui/report_dialogs.gd")
 const AlertInbox=preload("res://game/ui/alert_inbox.gd")
 const ExperimentUi=preload("res://game/ui/experiment_ui.gd")
 const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
+const ChangeRuleUi=preload("res://game/ui/change_rule_ui.gd")
 const HudPanels=preload("res://game/ui/hud_panels.gd")
 const CasualMode=preload("res://game/ui/casual_mode.gd")
 const FloorCallouts=preload("res://game/ui/floor_callouts.gd")
@@ -1499,7 +1500,7 @@ func refresh() -> void:
 	if model.is_workplace():
 		var customer_orders: int=model.s.jobs.filter(func(job): return not job.has("component_for")).size()
 		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[L.t(model.s.workplace.name),model.s.business.shift,customer_orders])
-		var place: String=PlayerCampaignUi.place(model)
+		var place: String=PlayerCampaignUi.place(model)+ChangeRuleUi.note(model) # a shift has at most one of them
 		if not place.is_empty(): mission.text=place+"\n"+mission.text
 	var rush_case: bool=report_dialogs.is_rush_workshop()
 	var promise: int=Investigation.pinned_promise(self)

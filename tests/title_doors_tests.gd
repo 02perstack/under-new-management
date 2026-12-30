@@ -71,7 +71,7 @@ func run() -> void:
 	check(texts==["Start your first shift","Learn","Play","Train others","Create","Load game","Settings","Credits","Quit"],"Tab order follows the doors: "+str(texts))
 	# Each door's contents. ACC-4669: for a player who has kept no promise yet, Play begins with the guided first shift.
 	var contents={"Learn":["Guided First Shift","Plant hazard lessons","Safety walk","Case files","Dilemmas","Method modules","Role days","My practice journal"],"Play":["Guided First Shift","Casual Factory","Campaign","Industry Circuit","Today's challenge","Sandbox practice","Market","Play together"],
-		"Train others":["Run your first session","Workshop scenarios","Run a workshop","One request, three levels","Learner record","Cohort and course view (instructor)","Team results (class comparison)"],"Create":["Design a site","Scenario packs","Make a campaign","Brand pack"]}
+		"Train others":["Run your first session","Workshop scenarios","Run a workshop","One request, three levels","Learner record","Cohort and course view (instructor)","Team results (class comparison)"],"Create":["Design a site","Scenario packs","Make a campaign","Change one rule","Brand pack"]}
 	for door in contents:
 		shell.open_title()
 		await settle()
@@ -83,11 +83,11 @@ func run() -> void:
 		shell.back_button.pressed.emit()
 		await settle()
 		check(shell.screen==shell.TITLE,"Back from %s reaches the title" % door)
-	# T-117: the four Create entries have a picture each.
+	# T-117: the Create entries have a picture each.
 	shell.open_door("Create")
 	await settle()
 	var icons: Array=shell.menu_box.get_children().filter(func(c): return c is Button and c.icon!=null).map(func(c): return c.icon.get_image().get_data())
-	check(icons.size()==4 and range(4).all(func(i): return icons.count(icons[i])==1),"each Create entry has an icon of its own")
+	check(icons.size()==5 and range(5).all(func(i): return icons.count(icons[i])==1),"each Create entry has an icon of its own")
 	# T-090: a trainer's first page says what is needed and how long it takes, and leads on.
 	shell.open_door("Train others")
 	await settle()

@@ -93,23 +93,28 @@ def trace_errors(root=ROOT):
     errors = []
     config = read_json(root/'harness/config.json')
     actual = suite_names(root)
-    if config['godot_suites'] != actual:
-        errors.append('Godot suite inventory changed; reconcile config explicitly')
-    if 'completion' in config and set(config['completion']) != set(actual):
-        errors.append('Completion marker inventory does not match suite inventory')
+    # Every message says what to do, because a newcomer meets it before any rule (#1712).
+    for key in ('godot_suites', 'completion'):
+        if key not in config: continue
+        for name in sorted(set(actual) - set(config[key])):
+            errors.append(f'{name}: this test suite is not listed. Add it to "{key}" in harness/config.json, in the form and order of its neighbours.')
+        for name in sorted(set(config[key]) - set(actual)):
+            errors.append(f'{name}: "{key}" in harness/config.json lists this test suite, but the file does not exist. Remove the entry or restore the file.')
+    if config['godot_suites'] != sorted(config['godot_suites']) or len(config['godot_suites']) != len(set(config['godot_suites'])):
+        errors.append('"godot_suites" in harness/config.json must be in alphabetical order, with every suite once.')
     requirements = read_json(root/'harness/requirements.json')
     seen = set()
     for req in requirements:
         if req['id'] in seen:
-            errors.append('Duplicate requirement: ' + req['id'])
+            errors.append(req['id'] + ': two rows in harness/requirements.json have this id. Give the new row the next free ACC- number.')
         seen.add(req['id'])
         for key in ('description', 'release', 'owner', 'acceptance', 'status', 'next_action'):
-            if not req.get(key): errors.append(req['id'] + ': missing ' + key)
+            if not req.get(key): errors.append(req['id'] + f': its row in harness/requirements.json needs a text for "{key}".')
         if req.get('status') not in ('open', 'implemented', 'blocked'):
             errors.append(req['id'] + ': unsupported status (verification belongs to evidence)')
         for ref in req.get('sources', []) + req.get('tests', []):
             try:
-                if not locate(root, ref).is_file(): errors.append(req['id'] + ': missing ' + ref)
+                if not locate(root, ref).is_file(): errors.append(req['id'] + f': its row in harness/requirements.json names {ref}, but there is no such file. Correct the name or restore the file.')
             except ValueError as exc: errors.append(str(exc))
         for dep in req.get('dependencies', []):
             if dep not in {r['id'] for r in requirements}: errors.append(req['id'] + ': missing dependency ' + dep)
@@ -381,6 +386,27 @@ def verify(root=ROOT, budget_seconds=1800, jobs=None, shard=None):
     report['finished'] = now()
     write_json(directory/'report.json', report)
     return directory/'report.json'
+
+
+def run_suites(names, root=ROOT):
+    """Run single Godot suites, each with a throw-away player profile, and print why one failed. This is no evidence for a review."""
+    config = read_json(root/'harness/config.json')
+    names = [name.removesuffix('.gd').removesuffix('_tests') + '_tests.gd' for name in names]
+    unknown = [name for name in names if name not in config['completion']]
+    if unknown: raise ValueError('No such test suite: ' + ', '.join(unknown) + '. The suites are the files in tests/ that end in _tests.gd.')
+    folder = root/'harness/runtime/suites'
+    commands = [c for c in gate_commands(root, config) if c[0] in names or c[0] == 'godot-import' and not (root/'.godot/imported').is_dir()]
+    good = True
+    for name, command, completion in commands:
+        log = folder/(name + '.log')
+        result = execute(command, root, suite_env(os.environ, folder, name), config.get('suite_timeouts', {}).get(name, config['timeout_seconds']), log, completion)
+        good = good and result['passed']
+        print(name, 'PASS' if result['passed'] else 'FAIL', flush=True)
+        if result['exit_code'] == 127: raise ValueError(f'Godot was not found. Install Godot {config["godot_version"]} and set GODOT_BIN to the full path of its console program.')
+        if not result['passed']:
+            lines = [line for line in log.read_text(encoding='utf-8').splitlines() if re.search(r'FAIL|SCRIPT ERROR|Assertion failed|^ERROR|^\s+at: ', line)]
+            print('\n'.join(lines[:20]) or 'It ended without its PASS line.', f'Whole log: {log}', sep='\n')
+    return good
 
 
 def merge_evidence(paths, root=ROOT):

@@ -55,7 +55,7 @@ Nathan Taylor designs and directs the project. AI coding agents, mainly Claude C
 - An agent may not label anything "reviewed". That needs a [named person and a date](REVIEW_POLICY.md).
 - Work that needs a person stays open until that person has done it.
 
-[CLAUDE.md](../CLAUDE.md) holds the agents' instructions, and [CONTRIBUTING.md](../CONTRIBUTING.md#planning-with-cairn) describes the planning process.
+[CLAUDE.md](../CLAUDE.md) holds the agents' instructions, and [the rules for larger changes](CONTRIBUTOR_RULES.md#planning-with-cairn) describes the planning process.
 
 ## Known weak spots
 

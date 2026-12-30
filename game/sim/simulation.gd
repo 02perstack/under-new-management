@@ -3248,7 +3248,7 @@ func record_tooling_trial(index: int, trial: Dictionary) -> void:
 	if index>=0 and index<s.stations.size(): s.stations[index].tooling_trial=trial
 
 func set_record(key: String, value) -> void:
-	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules","reflection","guidance","shift_track","replay_objective","player_campaign"],"set_record only stores whole records the caller validated")
+	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules","reflection","guidance","shift_track","replay_objective","player_campaign","changed_rule"],"set_record only stores whole records the caller validated")
 	s[key]=value
 
 func set_crew_plan(preferences: Array) -> String:
@@ -4530,6 +4530,7 @@ static func systems() -> Array[Dictionary]:
 		{name="item inventory",valid=func(st): return ItemInventory.valid(st)},
 		{name="industry campaign",valid=func(st): return IndustryCampaign.valid(st)},
 		{name="player campaign",valid=func(st): return PlayerCampaign.valid(st)},
+		{name="changed rule",valid=func(st): return not st.has("changed_rule") or load("res://game/sim/change_rule.gd").valid(st)}, # load: it reads scenarios, which read this file
 		{name="scenario timeline",valid=func(st): return ScenarioTimeline.valid_state(st,SHIFT_LENGTH)},
 		{name="chapter",valid=func(st): return Chapters.valid_state(st)},
 		{name="shift problem",valid=func(st): return ShiftProblems.valid_state(st),advance=func(sim): ShiftProblems.advance(sim)},

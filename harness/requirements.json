@@ -33339,5 +33339,99 @@
  ],
  "dependencies": [],
  "next_action": "Issue 1690 stays open until several disabled players have tried the tasks and were thanked."
+},
+{
+ "id": "ACC-6080",
+ "description": "A curious person changes one rule of a small factory and sees what it does (#1706)",
+ "acceptance": "Create, Change one rule lists ten numbers of an invented factory. Each number runs the same shift at once and shows it beside the usual one; every rule changes the factory with at least one of its numbers. A machine can be opened to read the steps that drive it and where its minutes went. A result under a changed rule says so on the page, on the floor, beside the save and in the shift report, says not to compare it, and is not kept in the learner record; the usual numbers carry no mark. English and Spanish, by keyboard.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/change_rule.gd",
+  "game/ui/change_rule_ui.gd"
+ ],
+ "tests": [
+  "tests/change_rule_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner confirms the choice of the ten rules; a child or another newcomer tries the page."
+},
+{
+ "id": "ACC-6081",
+ "description": "A newcomer finishes a first change with one short page, and red checks say what to do (#1712)",
+ "acceptance": "test_contributor_pages.py: CONTRIBUTING.md stays one page, covers a change in the browser and one on a computer from start to finish, and names no internal bookkeeping; the longer rules stand in docs/CONTRIBUTOR_RULES.md without loss; every link and command exists. python -m harness trace names the file and the remedy, and python -m harness suite NAME runs one Godot suite in an isolated profile and prints why it failed.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "implemented",
+ "sources": [
+  "CONTRIBUTING.md",
+  "docs/CONTRIBUTOR_RULES.md",
+  "docs/trial/first-change.md",
+  "harness/core.py",
+  "harness/__main__.py",
+  ".github/pull_request_template.md"
+ ],
+ "tests": [
+  "harness/tests/test_contributor_pages.py"
+ ],
+ "dependencies": [],
+ "next_action": "Watch newcomers make a first change with docs/trial/first-change.md and cut the page to what they used. Nobody has been watched yet."
+},
+{
+ "id": "ACC-6082",
+ "description": "Shared cases stand in one library with their setting, length, licence and maintainer, an automatic check, and who checked them (#1703)",
+ "acceptance": "case_library_tests.gd: every file in Training/library opens, says its setting, length, licence and maintainer, holds no address and plays to the end of its shift; the list in docs/SHARED_CASES.md equals the files; the library filters shared and checked cases in English and Spanish and shows the maintainer; an entry in checks.json stops counting when the case changes; the form refuses missing facts, names without agreement and addresses, then saves a file that passes the same check.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/case_library.gd",
+  "game/sim/content_pack.gd",
+  "game/ui/shared_case_ui.gd",
+  "game/ui/workshop_library.gd",
+  "Training/library/checks.json",
+  "docs/SHARED_CASES.md"
+ ],
+ "tests": [
+  "tests/case_library_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner agrees the rules and licences in docs/SHARED_CASES.md before the library takes a case from outside. No case has been checked by a person yet."
+},
+{
+ "id": "ACC-6084",
+ "description": "A case is written with the people it is about, and says who took part as each of them chose (#1716)",
+ "acceptance": "docs/WRITING_TOGETHER.md guides shared writing and puts a credit and consent sheet before the first story; a shared case names people only with the mark that everybody agreed, in up to 12 lines of their own words, and the library shows them. One case finished with the people it is about is still missing.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "open",
+ "sources": [
+  "docs/WRITING_TOGETHER.md",
+  "game/sim/content_pack.gd",
+  "game/ui/shared_case_ui.gd"
+ ],
+ "tests": [
+  "harness/tests/test_contributor_pages.py",
+  "tests/case_library_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person finishes one case together with workers, union educators or community members and has the guide corrected by them. The owner decides whether co-writers can be paid."
+},
+{
+ "id": "ACC-6085",
+ "description": "A few outsiders react to one unfinished part, and what changed because of it is published (#1709)",
+ "acceptance": "docs/trial/unfinished-work.md holds a draft invitation, a 30-minute plan, a sheet and an empty record of what changed. Nobody has been invited and no showing has been held.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "open",
+ "sources": [
+  "docs/trial/unfinished-work.md"
+ ],
+ "tests": [
+  "harness/tests/test_contributor_pages.py"
+ ],
+ "dependencies": [],
+ "next_action": "The owner decides on showings, invites people outside the project and fills in the record after the first one."
 }
 ]

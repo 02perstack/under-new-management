@@ -14,6 +14,8 @@
 | [report.md](report.md) | The report to publish, whatever the result is |
 | [first-ten-minutes.md](first-ten-minutes.md) | A sheet for watching where a newcomer gives up |
 | [printed-sheet.md](printed-sheet.md) | Ten minutes to find out whether a printed floor plan explains itself |
+| [unfinished-work.md](unfinished-work.md) | How to show one unfinished part to a few outsiders, with a draft invitation and an empty record |
+| [first-change.md](first-change.md) | A sheet for watching somebody make their first change to the project |
 
 **Copy a sheet somewhere private before you fill it in. Never commit a filled sheet:** this repository is public.
 

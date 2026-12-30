@@ -2,7 +2,7 @@ import argparse
 import json
 import sys
 from . import role_days
-from .core import ROOT, Ledger, doctor, trace_errors, verify, merge_evidence, record_seconds, validate_evidence, plan, run_task, recover, release_status
+from .core import ROOT, Ledger, doctor, trace_errors, verify, run_suites, merge_evidence, record_seconds, validate_evidence, plan, run_task, recover, release_status
 
 
 def main():
@@ -16,6 +16,8 @@ def main():
     v.add_argument('--jobs', type=int, default=None,
                    help='concurrent Godot suites (default: config "jobs" or min(6, cpu_count//2); 1 = serial)')
     v.add_argument('--shard', default=None, help='K/N: run only shard K of N; join the shards with merge-evidence')
+    q = sub.add_parser('suite', help='run one or more Godot test suites, such as change_rule, and say why one failed')
+    q.add_argument('name', nargs='+')
     m = sub.add_parser('merge-evidence', help='join shard reports into one verified run')
     m.add_argument('reports', nargs='+')
     s = sub.add_parser('record-seconds', help='rewrite suite-seconds.json, which balances the shards, from verify reports')
@@ -41,6 +43,7 @@ def main():
             path=verify(jobs=args.jobs, shard=shard); print(path)
             if shard: return int(not read_report(path)['passed'])
             validate_evidence(path); return 0
+        elif args.command == 'suite': return int(not run_suites(args.name))
         elif args.command == 'merge-evidence':
             path=merge_evidence(args.reports); print(path); validate_evidence(path); return 0
         elif args.command == 'record-seconds':
