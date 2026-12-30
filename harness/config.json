@@ -29,10 +29,11 @@
     "role_day_planning_tests.gd": 300,
     "proof_save_tests.gd": 240,
     "dilemma_limits_tests.gd": 240,
-    "dilemma_tests.gd": 240,
+    "dilemma_tests.gd": 480,
     "role_day_chiefs_tests.gd": 240,
     "role_day_directors_tests.gd": 240,
-    "cash_guard_ui_tests.gd": 240
+    "cash_guard_ui_tests.gd": 240,
+    "uncertain_case_tests.gd": 240
   },
   "godot_suites": [
     "a3_method_tests.gd",
@@ -138,6 +139,7 @@
     "dmaic_method_tests.gd",
     "dock_truck_art_tests.gd",
     "document_exchange_tests.gd",
+    "doubtful_report_tests.gd",
     "draws_tests.gd",
     "economy_balance_tests.gd",
     "eightd_method_tests.gd",
@@ -169,6 +171,7 @@
     "floor_pictogram_tests.gd",
     "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
+    "floor_visits_tests.gd",
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
     "focus_rules_tests.gd",
@@ -266,6 +269,7 @@
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
     "menu_gap_tests.gd",
+    "message_desk_tests.gd",
     "message_gap_tests.gd",
     "message_templates_tests.gd",
     "method_cases_tests.gd",
@@ -455,6 +459,7 @@
     "site_plan_tests.gd",
     "site_stock_tests.gd",
     "skills_matrix_tests.gd",
+    "slow_change_tests.gd",
     "small_bets_tests.gd",
     "soundscape_trace_tests.gd",
     "spanish_screens_tests.gd",
@@ -462,6 +467,7 @@
     "speed_tests.gd",
     "standard_cost_tests.gd",
     "standard_work_tests.gd",
+    "standards_drift_tests.gd",
     "state_invariant_tests.gd",
     "statement_drilldown_tests.gd",
     "statements_tests.gd",
@@ -494,6 +500,7 @@
     "turnaround_plan_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
+    "uncertain_case_tests.gd",
     "utility_interruption_tests.gd",
     "ux_faults_tests.gd",
     "value_stream_tests.gd",
@@ -2400,6 +2407,30 @@
     },
     "losing_order_tests.gd": {
       "pattern": "PASS: losing order \\d+ checks",
+      "count": 1
+    },
+    "doubtful_report_tests.gd": {
+      "pattern": "PASS: doubtful report \\d+ checks: ACC-6110",
+      "count": 1
+    },
+    "floor_visits_tests.gd": {
+      "pattern": "PASS: floor visits \\d+ checks: ACC-6112",
+      "count": 1
+    },
+    "message_desk_tests.gd": {
+      "pattern": "PASS: message desk \\d+ checks: ACC-6113",
+      "count": 1
+    },
+    "slow_change_tests.gd": {
+      "pattern": "PASS: slow change \\d+ checks: ACC-6114",
+      "count": 1
+    },
+    "standards_drift_tests.gd": {
+      "pattern": "PASS: standards drift \\d+ checks: ACC-6116",
+      "count": 1
+    },
+    "uncertain_case_tests.gd": {
+      "pattern": "PASS: uncertain case \\d+ checks: ACC-6111 ACC-6115 ACC-6117",
       "count": 1
     }
   }

@@ -90,6 +90,11 @@ var safety_management:
 	get:
 		if safety_management_page==null: safety_management_page=load("res://game/ui/safety_management.gd").new(main)
 		return safety_management_page
+var go_and_see_page=null       ## #1597, #1611: floor visits, the standards check and what stayed unseen
+var go_and_see:
+	get:
+		if go_and_see_page==null: go_and_see_page=load("res://game/ui/go_and_see.gd").new(main)
+		return go_and_see_page
 var crisis_page=null           ## #544: records outage, public questions and recovery
 var crisis:
 	get:
@@ -217,6 +222,10 @@ func open_desk() -> void:
 	link(L.t("Quality gates"),show_quality)
 	link(L.t("Cost of quality"),show_quality_costs)
 	link(L.t("Process audit"),show_process_audit)
+	if model().is_campaign():
+		link(L.t("Go and see"),func(): go_and_see.open())
+		link(L.t("Routine check of the standards"),func(): go_and_see.open_standards())
+		link(L.t("What is changing?"),func(): go_and_see.open_change())
 	link(L.t("Check a claim on the floor"),func(): check_claim())
 	heading("Machines and power")
 	# G-191: without a technician the page can only say that it is closed. Machines are repaired from their own card.

@@ -8,6 +8,10 @@ const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const ShiftProblems=preload("res://game/sim/shift_problems.gd")
+const StandardsDrift=preload("res://game/sim/standards_drift.gd")
+const FloorVisits=preload("res://game/sim/floor_visits.gd")
+const MessageDesk=preload("res://game/sim/message_desk.gd")
+const SlowChange=preload("res://game/sim/slow_change.gd")
 const WaitCauses=preload("res://game/sim/wait_causes.gd")
 const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
 const ScenarioTimeline=preload("res://game/sim/scenario_timeline.gd")
@@ -2002,12 +2006,15 @@ func next_business_shift() -> String:
 	if not authored: promise_behind_open_work(first,carried)
 	if is_sandbox(): allow_time(first)
 	if not authored and not unattended_night: travel_overnight()
+	StandardsDrift.open_shift(self)
+	SlowChange.open_shift(self,first)
 	ShiftProblems.open_shift(self) # a late supplier is late after the night, so it comes before the unloading
 	receive_overnight()
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
 	LosingOrder.next_shift(self)
 	MarketPlan.next_shift(self)
+	MessageDesk.open_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
 	return "New shift started. Open orders, worker assignments and training carry over."
 
@@ -4556,6 +4563,10 @@ static func systems() -> Array[Dictionary]:
 		{name="scenario timeline",valid=func(st): return ScenarioTimeline.valid_state(st,SHIFT_LENGTH)},
 		{name="chapter",valid=func(st): return Chapters.valid_state(st)},
 		{name="shift problem",valid=func(st): return ShiftProblems.valid_state(st),advance=func(sim): ShiftProblems.advance(sim)},
+		{name="standards",valid=func(st): return StandardsDrift.valid_state(st)},
+		{name="floor visits",valid=func(st): return FloorVisits.valid_state(st),advance=func(sim): if sim.s.has(FloorVisits.KEY): FloorVisits.advance(sim)},
+		{name="messages",valid=func(st): return MessageDesk.valid_state(st),advance=func(sim): if sim.s.has(MessageDesk.KEY): MessageDesk.advance(sim)},
+		{name="slow change",valid=func(st): return SlowChange.valid_state(st)},
 		{name="wait record",valid=func(st): return WaitCauses.valid_state(st),advance=func(sim): WaitCauses.advance(sim)},
 		{name="warehouse",valid=func(st): return Warehouse.valid_state(st,MAX_SITE_SIZE,SHIFT_LENGTH)},
 		{name="shipping",valid=func(st): return Shipping.valid_state(st,SHIFT_LENGTH)},

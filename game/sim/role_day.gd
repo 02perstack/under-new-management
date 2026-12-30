@@ -35,6 +35,7 @@ const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const FILE="res://Training/roles/role-days.json"
 const DILEMMAS="res://Training/cases/dilemmas.json" # #541: played like a day, but with no goals and no score
+const REPORTS="res://Training/roles/report-sources.json" # #1593: the figures that may fail, each with its second source
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
 	"promise","agree_leave","answer_leave","cancel_leave","follow_through",
@@ -87,6 +88,36 @@ static func dilemmas() -> Dictionary:
 static func entry_for(id: String) -> Dictionary:
 	if assessed.has(id): return assessed[id].day.duplicate(true)
 	return dilemmas().get(id,roles().get(id,{})).duplicate(true)
+
+## The figures of this day that may be late, empty or wrong (#1593), as the page lists them. A trainer's file has none of its own.
+static func checkable(id: String, role: Dictionary) -> Array:
+	if not roles().has(id): return []
+	return role.play.get("view",role).get("sees",role.sees).filter(func(fact): return _file(REPORTS).facts.has(fact))
+
+## The one report of this day that fails, and from which decision on; {} when none may. Drawn from the day and its version alone,
+## so the same day fails the same way for everybody. The first decision always has true figures to compare with.
+static func report_fault(id: String, role: Dictionary, version: int=0) -> Dictionary:
+	var may: Array=checkable(id,role)
+	if may.is_empty() or role.moments.size()<2: return {}
+	var draw=func(what: String, count: int) -> int: return ("%s %d %s" % [id,version,what]).md5_text().left(8).hex_to_int()%count
+	var fact: String=may[draw.call("report",may.size())]
+	var ways: Array=_file(REPORTS).facts[fact].how
+	return {"fact":fact,"how":ways[draw.call("way",ways.size())],"from":1+draw.call("decision",role.moments.size()-1)}
+
+## What the failed report says beside the truth at the decision now reached; `rows` holds the decisions before it.
+static func _report_row(model, fault: Dictionary, rows: Array) -> Dictionary:
+	var now: String=str(facts()[fault.fact].call(model))
+	var said: String=now
+	if rows.size()>=int(fault.from): said="" if fault.how=="empty" else str(rows[int(fault.from)-1].truth) if fault.how=="late" else misread(now)
+	return {"shown":said,"truth":now}
+
+## The first number of a figure, one fifth too low: near enough to be believed.
+static func misread(value: String) -> String:
+	var found: RegExMatch=RegEx.create_from_string("\\d[\\d,]*").search(value)
+	if found==null: return value
+	var number: int=found.get_string().replace(",","").to_int()
+	var other: int=number-maxi(1,number/5) if number>0 else 1
+	return value.left(found.get_start())+Model.format_money(other)+value.substr(found.get_end())
 
 ## The numbers a day can be opened with: 0 is the day as written, the others change the facts in `play.vary`.
 static func versions(role: Dictionary) -> int:
@@ -291,6 +322,7 @@ static func measures() -> Dictionary:
 		"kept_share":func(m): return _kept(m)*100/maxi(1,_kept(m)+_missed(m)),
 		"board_target":func(m): return int(Board.target(m,0).get("on_time_percent",0)),
 		"target_met":func(m): return int(_kept(m)*100>=int(Board.target(m,0).get("on_time_percent",101))*(_kept(m)+_missed(m))),
+		"voice_0":func(m): return _crew_score(m,0,"voice"),
 		"voice_1":func(m): return _crew_score(m,1,"voice"),
 		"voice_lowest":func(m): return range(m.s.workers.size()).map(func(i): return _crew_score(m,i,"voice")).min(),
 		"none_broken":func(m): return int(not m.s.stations.any(func(st): return st.get("broken",false))),
@@ -317,6 +349,9 @@ static func measures() -> Dictionary:
 		"assembly_wear":func(m): return int(m.s.stations[1].get("wear",0)),
 		"assembly_failed":func(m): return int(m.s.get("event_history",[]).any(func(e): return str(e.text).begins_with("Assembly failed after"))),
 		"first_look":func(m): return _noted(m,"first look"),
+		"fix_reset":func(m): return _noted(m,"reset"),
+		"fix_borrow":func(m): return _noted(m,"borrow"),
+		"fix_stay":func(m): return _noted(m,"stay"),
 		"layout_evidence":func(m): return int(_noted(m,"first look")==2 or _noted(m,"layout tried")==1),
 		"report_fair":func(m): return _noted(m,"report"),
 		"order_minutes":func(m): return int(m.s.jobs[0].get("inspected_at",m.s.minute))-int(m.s.jobs[0].started),
@@ -1439,13 +1474,19 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	var low_cash: float=float(model.s.cash)
 	var bare: Array[String]=[] # refusals told only by the simulation's own line; a day should tell them itself
 	var refusals: Array[String]=[] # every decision the simulation refused at once, told or not
+	var fault: Dictionary=report_fault(id,role,version)
+	var reports: Array=[] # for each decision reached, what the failed report said and what was true
 	var due: Array=role.play.get("events",[])+carried.get("events",[]) # what others do whatever the player picks; later parts of a pick join them
 	for minute in range(int(role.play.length)+1):
 		due=_happen(model,role,due,minute,log,bare,spanish)
 		while next<role.moments.size() and int(role.moments[next].at)==minute:
+			if not fault.is_empty(): reports.append(_report_row(model,fault,reports))
 			if next>=picks.size():
+				var window: Dictionary=view(model,id,spanish,true)
+				var sources: Array=window.sees.filter(func(row): return row.id in checkable(id,role)).map(func(row): return row.merged({"source":text(_file(REPORTS).facts[row.id].source,spanish)}))
+				for row in window.sees: if row.id==fault.get("fact",""): row.value=reports.back().shown # the page does not say so
 				return {"done":false,"moment":next,"prompt":say(role.moments[next].prompt,role.moments[next].get("also",[]),measured(model,role),spanish),"minute":minute,
-					"options":role.moments[next].options.map(func(o): return text(o.text,spanish)),"log":log,"marks":marks,"view":view(model,id,spanish,true),"valid":model.validate_state()}
+					"options":role.moments[next].options.map(func(o): return text(o.text,spanish)),"log":log,"marks":marks,"view":window,"sources":sources,"valid":model.validate_state()}
 			marks.append(log.size())
 			var option: Dictionary=role.moments[next].options[int(picks[next])]
 			if option.has("when") and int(measured(model,role).get(option.when.fact,0))<int(option.when.at_least):
@@ -1489,7 +1530,11 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	counts.merge(measured(model,role),true)
 	var waiting: Array=role.play_goals.filter(func(g): return g.has("later")).map(func(g): return g.fact)
 	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
-	return {"done":true,"counts":counts,"debrief_now":say(role.play_debrief,role.get("play_also",[]).filter(func(line): return line.fact not in waiting),counts,spanish),
+	var doubt: Dictionary={} if fault.is_empty() else fault.merged({"rows":reports,"source":text(_file(REPORTS).facts[fault.fact].source,spanish),"label":text(role.play.get("view",role).get("labels",role.labels).get(fault.fact,fault.fact),spanish)})
+	# #1612: the ways a quick fix came back. One that was not taken tells how it was avoided.
+	var loops: Array=role.play.get("loops",[]).map(func(l): return {"title":text(l.title,spanish),"closed":l["if"].all(func(line): return _in_range(line,int(counts.get(line.fact,0)))),
+		"steps":l.steps.map(func(step): return text(step,spanish)),"cut":text(l.cut,spanish)})
+	return {"done":true,"doubt":doubt,"loops":loops,"counts":counts,"debrief_now":say(role.play_debrief,role.get("play_also",[]).filter(func(line): return line.fact not in waiting),counts,spanish),
 		"later":say("",role.get("play_also",[]).filter(func(line): return line.fact in waiting),counts,spanish).strip_edges(),
 		"asked":asked(role,picks),"reasons":role.get("play_reasons",[]).map(func(r): return {"text":text(r.text,spanish),"met":sound(r,picks)}),"log":log,"marks":marks,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least),"later":text(g.get("later",""),spanish)}),

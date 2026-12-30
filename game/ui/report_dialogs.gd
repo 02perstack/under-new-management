@@ -1841,6 +1841,8 @@ func show_report() -> void:
 				lines.append("Receiving · %d checked in · %d at dock · %d waiting outside" % [
 					receiving.receipts.size(),int(not receiving.dock.is_empty()),queued.size()])
 				report_link("Inspect receiving activity",show_receiving)
+		var sold: Array=Model.SlowChange.report_counts(main.model) # #1604: the ordinary line that carries the weak sign, without a word about it
+		if not sold.is_empty(): lines.append(L.f("Orders this shift: %s",[", ".join(sold.map(func(row): return "%d × %s" % [row[1],L.job(row[0])]))]))
 		var history: Array=main.model.s.business.get("history",[])
 		if not history.is_empty():
 			var last: Dictionary=history[0]
@@ -1892,6 +1894,7 @@ func show_report() -> void:
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
+	if main.session_ended() and main.model.is_campaign(): report_navigation_link(L.t("What the desk never saw"),show_report,func(): main.operations_desk.go_and_see.open_evening())
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
 		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model),CampaignProgressUI.crisis_line(main.model),CampaignProgressUI.finale_line(main.model)]).strip_edges())
