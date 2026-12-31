@@ -3,6 +3,7 @@
 Written by harness.release beside the packages. It only repeats what other records say: a check without evidence stays open,
 and a person appears only when a signed gate record names them.
 """
+import posixpath
 import re
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from .core import GATE_EVIDENCE, _gate_error, read_json, release_status, safe_pa
 
 ISSUES = 'https://github.com/02perstack/under-new-management/issues/new/choose'
 ADVISORIES = 'https://github.com/02perstack/under-new-management/security/advisories/new'
+SOURCE = 'https://github.com/02perstack/under-new-management/blob'
 NOBODY = '**Nobody has accepted this version.** No signed review names a person for it.'
 
 
@@ -36,6 +38,11 @@ def changes(changelog, version):
     return heading, re.findall(r'^- .+$', sections.get(heading, ''), re.M)
 
 
+def absolute(entry, commit, folder=''):
+    """The record lies beside the packages, not in the repository, so a link to a file of the repository names its revision."""
+    return re.sub(r'\]\((?![a-z]+:|#)([^)\s]+)\)', lambda m: f']({SOURCE}/{commit}/{posixpath.normpath(folder + m[1])})', entry)
+
+
 def text(root, manifest, release='v1'):
     root = Path(root)
     status = release_status(root, release)
@@ -45,6 +52,8 @@ def text(root, manifest, release='v1'):
     signed = signatures(root, status['gates'])
     changelog = root / 'CHANGELOG.md'
     heading, changed = changes(changelog.read_text(encoding='utf-8'), manifest['version']) if changelog.is_file() else ('Unreleased', [])
+    changed = [absolute(entry, manifest['commit']) for entry in changed]
+    waiting = [absolute(point, manifest['commit'], 'docs/') for point in waiting]
     lines = [f"# Record of version {manifest['version']}", '',
              'State: ' + ('every release gate holds; publishing still needs the owner' if status['release_verified'] else '**not a release**, because the checks below are open'), '',
              '| | |', '|---|---|', f"| Version | {manifest['version']} |", f"| Build | {manifest['build']} |",
