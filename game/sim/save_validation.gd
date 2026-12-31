@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Model=preload("res://game/sim/simulation.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
 const PlannerZones=preload("res://game/sim/planner_zones.gd")
 const PlannerStructure=preload("res://game/sim/planner_structure.gd")
@@ -84,6 +85,8 @@ static func problem(state) -> String:
 	# E6: the mode is stored, and must agree with the records that mode needs.
 	if not state.get("mode") is String or state.mode not in Model.MODES or state.mode!=Model.derive_mode(state): return "The saved mode does not match its records."
 	# Compared only after a type check: a crafted text value must be rejected, not raise a script error.
+	var wrong_version: String=FileVersion.refusal(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT)
+	if not wrong_version.is_empty(): return wrong_version
 	if not Units.whole(state.get("stage_count"),Model.TYPES.size(),Model.TYPES.size()) or not Units.whole(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT): return "The save format or stage count is not supported."
 	if not Model.valid_workshop_layout(state): return "The workshop layout is invalid."
 	if not valid_core(state): return "Core save sections are invalid."

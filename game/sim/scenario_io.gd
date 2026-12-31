@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Model = preload("res://game/sim/simulation.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const Timeline = preload("res://game/sim/scenario_timeline.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const NameAfter=preload("res://game/sim/name_after_cases.gd")
@@ -52,6 +53,8 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text)!=OK: return {"error":"Invalid JSON near line %d." % json.get_error_line()}
 	var data=json.data
+	var wrong_version: String=FileVersion.refusal(data.get("version")) if data is Dictionary else ""
+	if not wrong_version.is_empty(): return {"error":wrong_version}
 	if not data is Dictionary or not Units.whole(data.get("version"),1,1): return {"error":"Expected a version 1 scenario object."}
 	if not valid_name(data.get("name")) or not Units.whole(data.get("cash"),0,1000000) or not Units.whole(data.get("wip_cap"),1,8):
 		return {"error":"Check the scenario name, starting cash, and WIP limit (1–8)."}

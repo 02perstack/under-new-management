@@ -7,6 +7,7 @@ const FORMAT="work-in-motion-content-pack"
 ## Version 1 is a list of scenarios. Version 2 (#207) adds the order a campaign plays them in.
 const VERSION=2
 const LIBRARY_VERSION=1
+const FileVersion=preload("res://game/sim/file_version.gd")
 const STORAGE_PATH="user://content-packs.json"
 const MAX_BYTES=2097152
 const MAX_PACKS=16
@@ -62,6 +63,8 @@ static func parse(text: String) -> Dictionary:
 	return validate_pack(json.data)
 
 static func validate_pack(value) -> Dictionary:
+	var wrong_version: String=FileVersion.refusal(value.get("version"),1,VERSION) if value is Dictionary and value.get("format")==FORMAT else ""
+	if not wrong_version.is_empty(): return {"error":wrong_version}
 	if not value is Dictionary or not only_keys(value,["format","version","id","name","scenarios","campaign","about"]): return {"error":"This file is not a scenario pack. Choose a file that was saved with Save pack to a file."}
 	if value.get("format")!=FORMAT or not Units.whole(value.get("version"),1,VERSION): return {"error":"Unsupported content pack format or version."}
 	if value.has("campaign")!=(int(value.version)==2): return {"error":"A version 2 pack holds a campaign, and a version 1 pack does not."}

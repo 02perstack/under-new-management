@@ -34295,5 +34295,23 @@
   "harness/tests/test_sbom.py"
  ],
  "next_action": "The maintainer checks the answers and repeats the lookup on the first real candidate."
+},
+{
+ "id": "ACC-6405",
+ "description": "A maintainer can explain which files work with a release, and a file of another version is refused with what to do next.",
+ "acceptance": "docs/RELEASE_NOTES.md lists the version of each file a player opens; an older and a newer number of each are refused in English and Spanish with a way forward, and the table's numbers equal the game's.",
+ "release": "v1",
+ "owner": "Integrator",
+ "status": "implemented",
+ "sources": [
+  "game/sim/file_version.gd",
+  "game/main.gd",
+  "game/sim/save_validation.gd",
+  "docs/RELEASE_NOTES.md"
+ ],
+ "tests": [
+  "tests/file_version_tests.gd"
+ ],
+ "next_action": "The maintainer opens a file from another version on a release package and reads the advice."
 }
 ]

@@ -13,6 +13,7 @@ const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const FloorGeometry = preload("res://game/render/floor_geometry.gd")
 const UiTheme = preload("res://game/ui/ui_theme.gd")
 const WallView = preload("res://game/ui/wall_view.gd")
@@ -2330,6 +2331,7 @@ func parse_save_text(text: String, allow_history: bool=false) -> Dictionary:
 	var parser=JSON.new()
 	if parser.parse(text)!=OK: return {}
 	var data=parser.data
+	if data is Dictionary: save_problem=FileVersion.refusal(data.get("version"))
 	if not data is Dictionary or not Units.whole(data.get("version"),1,1): return {}
 	if not data.get("name","") is String: return {}
 	if data.has("history"):

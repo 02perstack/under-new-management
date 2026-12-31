@@ -1579,6 +1579,8 @@ const UI={
 	"Content pack exceeds the 2 MiB limit.":"El paquete de contenido supera el límite de 2 MiB.",
 	"Content pack is not valid JSON.":"El paquete de contenido no es un JSON válido.",
 	"Unsupported content pack format or version.":"Formato o versión de paquete de contenido no compatible.",
+	"This file was made by a newer version of the game. Update the game and open the file again. The file was not changed.":"Este archivo se creó con una versión más reciente del juego. Actualiza el juego y vuelve a abrir el archivo. El archivo no se ha modificado.",
+	"This file has an older version number that this game cannot read. Open it in the version of the game that made it and save it again.":"Este archivo tiene un número de versión antiguo que este juego no puede leer. Ábrelo con la versión del juego que lo creó y vuelve a guardarlo.",
 	"Pack needs a safe lowercase identifier and a readable name.":"El paquete necesita un identificador seguro en minúsculas y un nombre legible.",
 	"A pack must contain 1–16 scenarios.":"Un paquete debe contener de 1 a 16 escenarios.",
 	"Each scenario needs only id, name and scenario data.":"Cada escenario necesita solo id, name y los datos de scenario.",

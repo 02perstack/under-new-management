@@ -15,6 +15,7 @@ const ReplayQuestion=preload("res://game/ui/replay_question.gd")
 const ShiftProblemCard=preload("res://game/ui/shift_problem_card.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L = preload("res://game/ui/localization.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
@@ -1302,7 +1303,10 @@ func import_cohort_record() -> void:
 	DocumentExchange.open_json(main,4194304,func(result: Dictionary):
 		if result.has("error"): main.refuse(result.error)
 		elif LearnerRecord.add_to_cohort(result.text): main.set_status(L.t("Learner record added to the cohort."))
-		else: main.refuse("That file is not a valid learner record.")
+		else:
+			var data=LearnerRecord.quiet_parse(result.text)
+			var wrong_version: String=FileVersion.refusal(data.get("version")) if data is Dictionary else ""
+			main.refuse("That file is not a valid learner record." if wrong_version.is_empty() else wrong_version)
 		show_cohort_view())
 
 
