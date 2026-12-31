@@ -5,7 +5,7 @@ extends RefCounted
 
 const L=preload("res://game/ui/localization.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
-const Log=preload("res://game/sim/test_log.gd")
+const Log=preload("res://game/sim/experiment_log.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 
 static func page(desk, title: String) -> void:

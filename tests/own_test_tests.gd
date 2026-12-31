@@ -6,7 +6,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const Report=preload("res://game/sim/experiment_report.gd")
 const GhostVariants=preload("res://game/sim/ghost_variants.gd")
-const Log=preload("res://game/sim/test_log.gd")
+const Log=preload("res://game/sim/experiment_log.gd")
 const L=preload("res://game/ui/localization.gd")
 const TEST={"question":"Does buying early pay?","expects":"I keep more cash.","measure":"cash","than":"less","limit":0}
 

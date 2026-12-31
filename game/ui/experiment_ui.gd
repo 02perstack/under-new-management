@@ -16,7 +16,7 @@ const TEAL = UiTheme.TEAL_DARK
 const L = preload("res://game/ui/localization.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const GhostPlanCompare=preload("res://game/ui/ghost_plan_compare.gd")
-const OwnTest=preload("res://game/ui/own_test.gd")
+const OwnTest=preload("res://game/ui/own_experiment.gd")
 
 var main
 var expect_break: CheckBox

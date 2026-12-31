@@ -34288,8 +34288,8 @@
  "owner": "Simulation",
  "status": "implemented",
  "sources": [
-  "game/ui/own_test.gd",
-  "game/sim/test_log.gd",
+  "game/ui/own_experiment.gd",
+  "game/sim/experiment_log.gd",
   "game/sim/experiment.gd",
   "game/ui/experiment_ui.gd",
   "docs/TRAINING.md"
