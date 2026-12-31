@@ -1319,8 +1319,7 @@ func import_cohort_record() -> void:
 		if result.has("error"): main.refuse(result.error)
 		elif LearnerRecord.add_to_cohort(result.text): main.set_status(L.t("Learner record added to the cohort."))
 		else:
-			var data=LearnerRecord.quiet_parse(result.text)
-			var wrong_version: String=FileVersion.refusal(data.get("version")) if data is Dictionary else ""
+			var wrong_version: String=FileVersion.unmarked(LearnerRecord.quiet_parse(result.text))
 			main.refuse("That file is not a valid learner record." if wrong_version.is_empty() else wrong_version)
 		show_cohort_view())
 

@@ -17,6 +17,7 @@ const Units=preload("res://game/sim/units.gd")
 const CustomProduct=preload("res://game/sim/custom_product.gd")
 const ReplayObjectives=preload("res://game/sim/replay_objectives.gd")
 const MAX_TEXT = 65536
+const OTHER_KIND = "This file is not a scenario but another kind of file. Open it in the place where that kind of file is opened."
 const MAX_BRIEF = 600
 const MAX_HINTS = 5
 const MAX_HINT = 200
@@ -53,7 +54,8 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text)!=OK: return {"error":"Invalid JSON near line %d." % json.get_error_line()}
 	var data=json.data
-	var wrong_version: String=FileVersion.refusal(data.get("version")) if data is Dictionary else ""
+	if data is Dictionary and data.has("format"): return {"error":OTHER_KIND}
+	var wrong_version: String=FileVersion.unmarked(data)
 	if not wrong_version.is_empty(): return {"error":wrong_version}
 	if not data is Dictionary or not Units.whole(data.get("version"),1,1): return {"error":"Expected a version 1 scenario object."}
 	if not valid_name(data.get("name")) or not Units.whole(data.get("cash"),0,1000000) or not Units.whole(data.get("wip_cap"),1,8):

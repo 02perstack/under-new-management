@@ -71,6 +71,9 @@ static func check_state(state) -> bool:
 
 ## The first broken save rule, in plain words, or "" when the save is valid.
 static func problem(state) -> String:
+	# First: a newer game may have records and modes that the rules below call broken.
+	var wrong_version: String=FileVersion.refusal(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT) if state is Dictionary else ""
+	if not wrong_version.is_empty(): return wrong_version
 	if state is Dictionary and not (Model.Ledger.valid_snapshot(state) and valid_entries(state)): return "The ledger record is invalid."
 	if state is Dictionary and state.has("plan_adoption"):
 		var record=state.plan_adoption
@@ -85,8 +88,6 @@ static func problem(state) -> String:
 	# E6: the mode is stored, and must agree with the records that mode needs.
 	if not state.get("mode") is String or state.mode not in Model.MODES or state.mode!=Model.derive_mode(state): return "The saved mode does not match its records."
 	# Compared only after a type check: a crafted text value must be rejected, not raise a script error.
-	var wrong_version: String=FileVersion.refusal(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT)
-	if not wrong_version.is_empty(): return wrong_version
 	if not Units.whole(state.get("stage_count"),Model.TYPES.size(),Model.TYPES.size()) or not Units.whole(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT): return "The save format or stage count is not supported."
 	if not Model.valid_workshop_layout(state): return "The workshop layout is invalid."
 	if not valid_core(state): return "Core save sections are invalid."

@@ -2331,7 +2331,7 @@ func parse_save_text(text: String, allow_history: bool=false) -> Dictionary:
 	var parser=JSON.new()
 	if parser.parse(text)!=OK: return {}
 	var data=parser.data
-	if data is Dictionary: save_problem=FileVersion.refusal(data.get("version"))
+	save_problem=FileVersion.unmarked(data)
 	if not data is Dictionary or not Units.whole(data.get("version"),1,1): return {}
 	if not data.get("name","") is String: return {}
 	if data.has("history"):
