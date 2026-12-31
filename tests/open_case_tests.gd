@@ -159,11 +159,40 @@ func cut_off() -> void:
 	press(L.t("Go on without writing"))
 	press(said(role.moments[0].options[1].text))
 	Own.visit={}
+	Own.kept={}
 	Days.show_list(game)
 	press(L.t("Days without a question"))
 	press(said(role.title).to_upper())
 	press(L.f("Go on with decision %d of %d",[2,4]))
 	check(has(said(role.moments[0].options[1].moments[0].options[0].text)) and Own.visit.asked==[[0,"Ren",0,1]],"#1689: a day that was cut off goes on after the name for the problem: %s" % [Own.visit])
+
+## A day that was started again and left keeps the place of the first try, and with it what was asked then.
+func started_again() -> void:
+	var role: Dictionary=RoleDay.open_cases()[PILE]
+	open_case(PILE)
+	press(L.f("Ask the crew (%d questions left)",[5]))
+	press("Ren")
+	press(said(role.moments[0].ask.topics[0].questions[1].text))
+	press(L.t("Back to the decision"))
+	field("OwnAnswer").text=WORDS
+	press(L.t("Compare my answer"))
+	press(said(role.moments[0].options[1].text))
+	open_case(PILE)
+	check(Own.visit.asked.is_empty(),"#1562: a new start has asked nothing")
+	Days.show_list(game)
+	press(L.t("Days without a question"))
+	press(said(role.title).to_upper())
+	press(L.f("Go on with decision %d of %d",[2,4]))
+	check(Own.visit.asked==[[0,"Ren",0,1]] and Own.said(0)==WORDS,"#1562: going on brings back what was asked and written: %s" % [Own.visit])
+	check(Days.place("role_day/"+PILE,PILE).get("asked",[]).size()==1,"#1562: and the saved place keeps it")
+
+## A question is credited only to whoever heard the fact.
+func unheard() -> void:
+	var role: Dictionary=RoleDay.open_cases()[PILE]
+	var praised: Dictionary=role.moments[0].ask.topics[3].questions[0]
+	var why: String=said(praised.matters)
+	check(Own.questions(role,[[0,"Ren",3,0]]).contains(L.f("You asked somebody who could not know: %s To ask: %s. %s",[said(praised.text),"Mara",why])),"#1562: Ren's answer does not explain Mara's pile: "+Own.questions(role,[[0,"Ren",3,0]]))
+	check(Own.questions(role,[[0,"Mara",3,0]]).contains(L.f("You asked: %s %s",[said(praised.text),why])),"#1562: Mara's does")
 
 func goals(counts: Dictionary, wanted: Array) -> bool:
 	return wanted.all(func(goal): return int(counts[goal.fact])>=int(goal.at_least))
@@ -182,6 +211,8 @@ func wishes_paths() -> void:
 		var agreed: Array=second.options[0].play_goals
 		var won: int=days.filter(func(day): return goals(day.counts,agreed)).size()
 		check(agreed!=wishes and won in range(1,8),"#1570: what was agreed can be reached, and not by chance: %d of 27" % won)
+		check(not JSON.stringify(second.options[0]).contains("never falls") and not JSON.stringify(second.options[0]).contains("no order is late because") and not JSON.stringify(second.options[0]).contains("no baja de"),"#1570: proposal %d promises only what the day is judged by" % proposal)
+		for goal in agreed: if goal.fact=="bank": check(goal.text.en.contains("at twenty to twelve") and goal.text.es.contains("a las doce menos veinte") and second.options[0].text.en.contains("in the bank") == (proposal!=1),"#1570: the sum counts at the end of the morning")
 		for choice in [1,2]: check(second.options[choice].play_goals==wishes,"#1570: without an agreement everybody's wish counts")
 	var judged=func(picks: Array) -> Array: return RoleDay.play(WISHES,picks).goals.map(func(goal): return goal.met)
 	check(judged.call([2,0,0,0,0])==[true,true] and judged.call([2,1,0,0,0])==[true,false,true],"#1570: the same day is a full success with the agreement and an argument without it")
@@ -248,6 +279,8 @@ func run() -> void:
 		pile_visit(true)
 		own_question()
 		cut_off()
+		started_again()
+		unheard()
 		wishes_visit()
 		await by_keyboard()
 	game.queue_free()

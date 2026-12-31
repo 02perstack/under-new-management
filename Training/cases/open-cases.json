@@ -379,6 +379,9 @@
             "es": "«Por encontrar fallos. Casi no hay»."
            }
           },
+          "tells": [
+           "Mara"
+          ],
           "matters": {
            "en": "It explains the pile: Mara is asked for parts, not for finished orders. Without this question she looks careless.",
            "es": "Explica el montón: a Mara le piden piezas, no pedidos terminados. Sin esta pregunta parece descuidada."
@@ -1149,8 +1152,8 @@
          "options": [
           {
            "text": {
-            "en": "Keep it and name a limit: the bank never falls below $10,000, and Mara takes the course if no order is late because of it",
-            "es": "Mantenerla y poner un límite: el banco no baja de 10 000 $, y Mara hace el curso si ningún pedido se retrasa por eso"
+            "en": "Keep it and name a limit: at least $10,000 in the bank at twenty to twelve, and Mara gets the next place on the course",
+            "es": "Mantenerla y poner un límite: al menos 10 000 $ en el banco a las doce menos veinte, y Mara tiene la próxima plaza del curso"
            },
            "after": {
             "en": "Sam phones the owner. \"She can move part of the payment, as long as she knows the figure.\" Ren: \"That is something.\" Jules writes both sentences on the board.",
@@ -1172,8 +1175,8 @@
              "fact": "bank",
              "at_least": 10000,
              "text": {
-              "en": "The limit for the money: at least $10,000 in the bank",
-              "es": "El límite del dinero: al menos 10 000 $ en el banco"
+              "en": "The limit for the money: at least $10,000 in the bank at twenty to twelve",
+              "es": "El límite del dinero: al menos 10 000 $ en el banco a las doce menos veinte"
              }
             }
            ]
@@ -1548,8 +1551,8 @@
          "options": [
           {
            "text": {
-            "en": "Ask what each of them could live with, and propose anew: four orders on time, and the bank never falls below $10,000",
-            "es": "Preguntar con qué podría vivir cada uno y proponer de nuevo: cuatro pedidos a tiempo, y el banco no baja de 10 000 $"
+            "en": "Ask what each of them could live with, and propose anew: four orders on time, and at least $10,000 in the bank at twenty to twelve",
+            "es": "Preguntar con qué podría vivir cada uno y proponer de nuevo: cuatro pedidos a tiempo, y al menos 10 000 $ en el banco a las doce menos veinte"
            },
            "after": {
             "en": "It takes four minutes. Nobody gets everything. Everybody can say the goal by heart.",
@@ -1571,8 +1574,8 @@
              "fact": "bank",
              "at_least": 10000,
              "text": {
-              "en": "The limit for the money: at least $10,000 in the bank",
-              "es": "El límite del dinero: al menos 10 000 $ en el banco"
+              "en": "The limit for the money: at least $10,000 in the bank at twenty to twelve",
+              "es": "El límite del dinero: al menos 10 000 $ en el banco a las doce menos veinte"
              }
             }
            ]

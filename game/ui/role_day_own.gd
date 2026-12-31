@@ -10,6 +10,7 @@ const ProjectPanel=preload("res://game/ui/project_panel.gd")
 
 static var visit: Dictionary={} # of the day on the screen: {"id", "said": {decision: words}, "asked": [[decision, person, topic,
 ## question]]}; closing the game forgets it
+static var kept: Dictionary={} # the visit that the saved place belongs to; a day started again and left does not replace it
 static var staying: bool=false # the first page is shown again after something was done on it
 
 ## A day opened at its first decision starts with an empty page; `asked` is what a day that was cut off had kept (#1689).
@@ -194,8 +195,9 @@ static func questions(role: Dictionary, asked: Array) -> String:
 			if question.has("assumes") and not to.is_empty(): lines.append(L.f("You asked: %s It assumes %s",[words,RoleDay.text(question.assumes,L.spanish())]))
 			if not question.has("matters"): continue
 			var why: String=RoleDay.text(question.matters,L.spanish())
-			var who: String=", ".join(question.answers.keys())
-			if to.any(func(person): return question.answers.has(person)): lines.append(L.f("You asked: %s %s",[words,why]))
+			var knows: Array=question.get("tells",question.answers.keys()) # `tells`: whose answer holds the fact, when not everybody's does
+			var who: String=", ".join(knows)
+			if to.any(func(person): return person in knows): lines.append(L.f("You asked: %s %s",[words,why]))
 			elif not to.is_empty(): lines.append(L.f("You asked somebody who could not know: %s To ask: %s. %s",[words,who,why]))
 			else: lines.append(L.f("You never asked: %s To ask: %s. %s",[words,who,why]))
 	return "" if lines.is_empty() else L.t("Your questions")+"\n"+"\n".join(lines.map(func(line): return "• "+line))

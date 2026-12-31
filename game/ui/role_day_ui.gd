@@ -132,7 +132,9 @@ static func place(key: String, id: String, setup: Dictionary={}) -> Dictionary:
 	return Place.at(key,[RoleDay.entry_for(id),setup])
 
 static func go_on_link(game, kept: Dictionary, role: Dictionary, show: Callable) -> Button:
-	return game.report_link(L.f("Go on with decision %d of %d",[kept.picks.size()+1,RoleDay.followed(role.duplicate(true),kept.picks).moments.size()]),show)
+	return game.report_link(L.f("Go on with decision %d of %d",[kept.picks.size()+1,RoleDay.followed(role.duplicate(true),kept.picks).moments.size()]),func():
+		Own.visit=Own.kept
+		show.call())
 
 ## The first page of a day (T-071): the question, what the day is judged by, and who does what in this company.
 static func show_start(game, id: String) -> void:
@@ -277,6 +279,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	else: way_out(game,L.t("Your career"),job.back)
 	if day.done: Place.drop(key)
 	elif not picks.is_empty():
+		Own.kept=Own.visit
 		var unsaved: String=Place.keep(key,[RoleDay.entry_for(id),job.get("setup",{})],{"picks":picks,"version":version}.merged({} if Own.visit.asked.is_empty() else {"asked":Own.visit.asked}))
 		if not unsaved.is_empty(): game.set_status(L.t(unsaved))
 	if day.done:
