@@ -107,6 +107,12 @@ func follow_up_fairly() -> void:
 	assert([seen.invited,seen.returned,seen.stopped,seen.missing]==[3,1,1,1],"opened with the class and not finished is stopped; opened before the first follow-up is not: "+str(seen))
 	stopped.attempts.append(att("s2","Repair depot",null,"2027-01-21T09:30:00"))
 	assert(Cohort.follow_up([stopped,one]).stopped==0,"a finished case was not stopped")
+	stopped.attempts.pop_back()
+	var latest: Dictionary=rec("latest",[later.call("l1",60.0,"2027-02-01")])
+	assert(Cohort.follow_up([stopped,one,latest]).stopped==1 and Cohort.follow_up([stopped,latest,one]).stopped==1,"the class began on the first day that anybody took the case, whatever the order of the files")
+	var newer: Dictionary=one.duplicate(true)
+	newer.opened={"Repair depot":"2027-01-20"}
+	assert(Cohort.follow_up([one,newer]).familiar==1 and Cohort.follow_up([newer,one]).familiar==1,"two files of one learner keep the earlier day")
 
 ## `sizes` is {answer: number of learners}; the scores go up and down around `middle`.
 func class_of(sizes: Dictionary, middle: Dictionary={}) -> Array:

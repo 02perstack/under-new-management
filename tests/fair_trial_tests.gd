@@ -61,7 +61,7 @@ func marking() -> void:
 	check(kept().attempts[0].follow_up=={"date":"2027-01-20","purpose":"The limit in a new shop"},str(kept().attempts[0]))
 	game.report_dialogs.show_cohort_view()
 	press("Follow-up some weeks later")
-	check(text().contains("Invited: 1. Came back: 1. Stopped before the end: 0. Did not come back: 0.") and text().contains("Mean score at the follow-up: 70") and text().contains("The same learners before: 50"),text())
+	check(text().contains("Invited: 1. Came back: 1. Stopped before the end: 0. Did not come back: 0.") and text().contains("Mean score at the follow-up: 70") and text().contains("Stopped means that somebody opened a follow-up case") and text().contains("The same learners before: 50"),text())
 	check(text().contains("1 of them had met the case before"),"the same case twice is not a new one: "+text())
 	game.report_dialogs.show_run_scoring()
 	press("Follow-up attempt: 2027-01-20")

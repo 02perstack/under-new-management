@@ -93,6 +93,13 @@ func opened() -> void:
 	done.scenario="The late kit"
 	r.add_attempt(done)
 	assert(not Record.completion_record(r.data).text.contains("Cases opened"),"a finished case is listed once")
+	r.data.opened["A & B <x>"]="2026-12-06"
+	assert(Record.completion_record(r.data).html.contains("<li>A &amp; B &lt;x&gt;, 2026-12-06</li>"),"the name of a case is text on the page, never code")
+	r.data.opened.erase("A & B <x>")
+	var again: Dictionary=attempt("k2").merged({"scenario":"The late kit","started":"2027-01-20T09:00:00","finished":"2027-01-20T09:30:00"},true)
+	assert(Record.met_before([],{"The late kit":"2026-12-05"},again) and not Record.met_before([],{"The late kit":"2027-01-20"},again),"a case opened on an earlier day is not new")
+	again.scenario="campaign"
+	assert(not Record.met_before([],{"campaign":"2026-12-05"},again),"a game mode has new problems each time")
 	var other=Record.new("user://learner_record_test_opened_b.json")
 	other.data.opened={"The late kit":"2026-12-07","Repair depot":"2026-12-08"}
 	assert(other.import_text(r.export_text())==1 and other.data.opened=={"The late kit":"2026-12-05","Repair depot":"2026-12-08"},"an import keeps the earlier day")
