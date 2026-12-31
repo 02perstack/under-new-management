@@ -34320,5 +34320,28 @@
   "ACC-6504"
  ],
  "next_action": "The running floor names a longer walk after a machine is placed, not before. A person should say whether the arrows are clear."
+},
+{
+ "id": "ACC-6506",
+ "description": "Selecting, turning, moving, copying, removing and undoing work with the same keys in the site designer and on the running floor (#1910)",
+ "acceptance": "builder_actions_tests.gd: every action of the shared list is carried out with its key in both builders, and an action without a key or without its place in the test fails; each has a button with the same text and its key. On the running floor a group of machines moves, turns, is copied and is removed for the sum of the usual prices and refunds, as one step that one undo brings back; when one machine cannot take part it is named, nothing changes and nothing is paid. Outside Build the keys change nothing.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/builder_actions.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/floor_camera.gd",
+  "game/planner/layout_tools.gd",
+  "game/planner/site_editor.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6503",
+  "ACC-6504"
+ ],
+ "next_action": "Rooms and other site items cannot join a group on the running floor. A person should try the keys and the tick on selected machines."
 }
 ]

@@ -232,6 +232,7 @@ func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT, canva
 const TILE_MARKS={
 	"cross":[[Vector2(-10,-5),Vector2(10,5)],[Vector2(-10,5),Vector2(10,-5)]],
 	"ring":[[Vector2(0,-6),Vector2(8.5,-4.2),Vector2(12,0),Vector2(8.5,4.2),Vector2(0,6),Vector2(-8.5,4.2),Vector2(-12,0),Vector2(-8.5,-4.2),Vector2(0,-6)]],
+	"tick":[[Vector2(-8,0),Vector2(-2,4),Vector2(9,-5)]],
 	"bars":[[Vector2(-12,-1),Vector2(0,5)],[Vector2(0,-5),Vector2(12,1)]],
 	"notice":[[Vector2(0,-7),Vector2(0,2)],[Vector2(0,5),Vector2(0,6.5)]],
 	"alarm":[[Vector2(-4,-7),Vector2(-4,2)],[Vector2(-4,5),Vector2(-4,6.5)],[Vector2(4,-7),Vector2(4,2)],[Vector2(4,5),Vector2(4,6.5)]]}

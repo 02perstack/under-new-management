@@ -2885,6 +2885,7 @@ func can_turn() -> bool: return grid.picked.is_empty() or grid.picked[0]=="stati
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit: return
 	var action: String=Builder.action_for(event)
+	if event.keycode==KEY_C and action.is_empty() and not event.is_command_or_control_pressed(): action="copy" # C alone copied here before both builders had the same keys
 	if not action.is_empty():
 		if not act(action): return
 	elif event.is_command_or_control_pressed(): return
@@ -2926,7 +2927,7 @@ func action_buttons(row: Control, actions: Array) -> void:
 	for action in actions:
 		if action=="turn" and not can_turn(): continue
 		var button: Button=tool_button(row,action.capitalize()+"Picked",Builder.ACTIONS[action].text)
-		button.tooltip_text=L.f("Key: %s",[L.t(OS.get_keycode_string(Builder.ACTIONS[action].key))])
+		button.tooltip_text=L.f("Key: %s",[Builder.key_text(action)])
 		if action in Builder.ON_PLAN:
 			button.toggle_mode=true
 			button.button_pressed=choosing==action

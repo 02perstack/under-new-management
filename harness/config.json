@@ -600,7 +600,7 @@
       "count": 1
     },
     "builder_actions_tests.gd": {
-      "pattern": "PASS: ACC-6503 builder actions \\d+ checks",
+      "pattern": "PASS: ACC-6503, ACC-6506 builder actions \\d+ checks",
       "count": 1
     },
     "builder_outlook_tests.gd": {

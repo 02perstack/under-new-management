@@ -2,10 +2,12 @@ extends "res://tests/test_case.gd"
 
 ## #1898, ACC-6503: several machines, people and area tiles are selected, moved, turned, copied and removed as one step,
 ## with the mouse, with single clicks and with the keyboard; what blocks a group is named and nothing changes then.
+## #1910, ACC-6506: the running floor has the same actions with the same keys, at the prices of a running floor.
 const Editor=preload("res://game/planner/site_editor.gd")
 const Builder=preload("res://game/ui/builder_actions.gd")
 const Group=preload("res://game/planner/plan_group.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
+const LayoutTools=preload("res://game/planner/layout_tools.gd")
 
 var editor: Editor
 var source: TextEdit
@@ -52,6 +54,10 @@ func key(code: int, control: bool=false, shift: bool=false) -> void:
 	event.shift_pressed=shift
 	event.pressed=true
 	root.push_input(event)
+	if code!=KEY_ENTER or shift: return
+	var up=event.duplicate() # a button answers when the key comes up
+	up.pressed=false
+	root.push_input(up)
 
 ## Three machines with a drawn belt between the first two, a person at the first one's work tile, and an area.
 func fresh() -> void:
@@ -142,7 +148,7 @@ func changing() -> void:
 	editor.open_plan(before)
 	editor.select([["stations",0],["stations",1],["zones",Vector2i(6,8)]])
 	steps=editor.undo_drafts.size()
-	key(KEY_C)
+	key(KEY_C,true)
 	press_tile(Vector2i(2,1))
 	check(source.text==before,"Nothing is placed where it does not fit.")
 	var spot: Vector2i=free_spot()
@@ -225,6 +231,238 @@ func buttons() -> void:
 	editor.pick(["workers",1])
 	check(button("Turn")==null and not editor.act("turn") and button("Copy")!=null,"One person has no Turn.")
 
+## #2197: what each action does, seen in both builders. An action that is not here, or has no key, fails.
+func press(action: String) -> void:
+	var row: Dictionary=Builder.ACTIONS[action]
+	key(row.key,row.get("control",false))
+
+func designer_by_keyboard() -> void:
+	fresh()
+	var before: String=source.text
+	var away=InputEventMouseMotion.new() # the mouse is not on the plan, so the focused tile counts
+	away.position=editor.undo_button.get_global_rect().get_center()
+	away.global_position=away.position
+	root.push_input(away)
+	var seen: Array=[]
+	var tiles=func(cell): editor.grid.tile_at(cell).grab_focus()
+	tiles.call(Vector2i(2,1))
+	press("add")
+	key(KEY_ENTER)
+	tiles.call(Vector2i(5,1))
+	key(KEY_ENTER)
+	if chosen()==[["stations",0],["stations",1]]: seen.append("add")
+	press("add")
+	editor.pick([])
+	tiles.call(Vector2i(0,0))
+	press("box")
+	key(KEY_ENTER)
+	tiles.call(Vector2i(5,3))
+	key(KEY_ENTER)
+	if chosen().size()==3: seen.append("box")
+	press("turn")
+	if source.text!=before: seen.append("turn")
+	var turned: String=source.text
+	press("undo")
+	if source.text==before: seen.append("undo")
+	press("redo")
+	if source.text==turned: seen.append("redo")
+	for action in ["move","copy","take"]:
+		editor.open_plan(before)
+		editor.use_tool("pick")
+		editor.select([["stations",0]])
+		tiles.call(Vector2i(2,1))
+		press(action)
+		tiles.call(Vector2i(7,4))
+		key(KEY_ENTER)
+		if plan().stations.any(func(station): return int(station.x)==7 and int(station.y)==4) and plan().stations.size()==(3 if action=="move" else 4): seen.append(action)
+	editor.open_plan(before)
+	editor.use_tool("pick")
+	editor.select([["stations",0]])
+	press("remove")
+	if plan().stations.size()==2: seen.append("remove")
+	seen.sort()
+	var all: Array=Builder.ACTIONS.keys()
+	all.sort()
+	check(seen==all,"Every action works by keyboard in the designer: %s" % [seen])
+
+var game
+
+func at_floor(index: int) -> Vector2i: return game.model.cell_vec(game.model.s.stations[index].cell)
+
+func floor_key(code: int, control: bool=false, shift: bool=false) -> void:
+	var event=InputEventKey.new()
+	event.keycode=code
+	event.ctrl_pressed=control
+	event.shift_pressed=shift
+	event.pressed=true
+	game.floor_camera._unhandled_key_input(event)
+
+func floor_press(action: String) -> void:
+	var row: Dictionary=Builder.ACTIONS[action]
+	floor_key(row.key,row.get("control",false))
+
+## Enter with the floor cursor on this tile.
+func enter(cell: Vector2i, shift: bool=false) -> void:
+	game.floor_camera.set_keyboard_floor(true)
+	game.hover=cell
+	var event=InputEventKey.new()
+	event.keycode=KEY_ENTER
+	event.shift_pressed=shift
+	event.pressed=true
+	game.floor_camera.handle_floor_cursor(event)
+
+## The first tile where what is in the hand fits as a whole.
+func floor_spot() -> Vector2i:
+	var held: Dictionary=game.pending_paste
+	for y in game.model.site_height():
+		for x in game.model.site_width():
+			var cell=Vector2i(x,y)
+			var error: String=LayoutTools.move_together(game.model.copy_model(),held,cell) if held.has("move") else LayoutTools.paste_at(game.model.copy_model(),held,cell)
+			if error.is_empty() and (not held.has("move") or cell+LayoutTools.Partial.vec(held.stations[0].cell)!=at_floor(held.move[0])): return cell
+	return Vector2i(-1,-1)
+
+func fresh_floor() -> void:
+	game.restart()
+	game.shell.enter_session()
+	set_cash(game.model,500000)
+	game.set_build_mode(true)
+
+func cells() -> Array: return range(game.model.s.stations.size()).map(at_floor)
+
+func floor_by_keyboard() -> void:
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	for frame in 3: await process_frame
+	fresh_floor()
+	var model=game.model
+	var seen: Array=[]
+	var home: Array=cells()
+	var before: Array=model.s.stations.duplicate(true)
+	var cash: float=model.s.cash
+	floor_press("add")
+	for index in [0,1]: enter(at_floor(index))
+	if game.selected.items==[["stations",0],["stations",1]]: seen.append("add")
+	check(game.selected_station==-1 and game.selected_item==-1,"A group is no single machine.")
+	floor_press("add")
+	check(game.placement_tool.choosing.is_empty() and game.selected.items.size()==2,"Pressed again it ends, and the selection stays.")
+	enter(at_floor(1),true)
+	check(game.selected_station==0,"Shift and Enter take one out again.")
+	floor_press("box")
+	var area=Rect2i(home[0],Vector2i.ONE).expand(home[1])
+	enter(area.position)
+	enter(area.end)
+	if ["stations",0] in game.selected.items and ["stations",1] in game.selected.items: seen.append("box")
+	# a group is moved for the usual price of each machine, and one undo brings all of it back
+	game.selected.items=[["stations",0],["stations",1]]
+	floor_press("move")
+	check(game.pending_paste.get("move",[])==[0,1] and model.s.cash==cash,"The group is in the hand and nothing is paid yet: "+game.status.text)
+	var spot: Vector2i=floor_spot()
+	check(spot.x>=0,"There is room for the group.")
+	enter(spot)
+	if at_floor(0)!=home[0] and at_floor(1)-at_floor(0)==home[1]-home[0] and model.s.cash==cash-200 and model.s.stations.size()==before.size(): seen.append("move")
+	var moved: Array=cells()
+	floor_press("undo")
+	if cells()==home and model.s.cash==cash: seen.append("undo")
+	floor_press("redo")
+	if cells()==moved and model.s.cash==cash-200: seen.append("redo")
+	floor_press("undo")
+	# turning takes the group up at its own place
+	game.selected.items=[["stations",0],["stations",1]]
+	floor_press("turn")
+	if game.pending_paste.get("move",[])==[0,1] and int(game.pending_paste.stations[0].rotation)==(int(before[0].get("rotation",0))+1)%4 and model.s.cash==cash: seen.append("turn")
+	spot=floor_spot()
+	if spot.x>=0:
+		enter(spot)
+		check(int(model.s.stations[0].rotation)==(int(before[0].get("rotation",0))+1)%4 and int(model.s.stations[1].rotation)==(int(before[1].get("rotation",0))+1)%4,"The group stands turned: "+game.status.text)
+		floor_press("undo")
+	check(model.s.stations==before and model.s.cash==cash,"One undo.")
+	game.cancel_tool()
+	game.selected.items=[["stations",0],["stations",1]]
+	floor_press("copy")
+	var price: int=LayoutTools.paste_cost(model,game.pending_paste)
+	spot=floor_spot()
+	check(spot.x>=0 and not game.pending_paste.has("move"),"There is room for the copy.")
+	enter(spot)
+	if model.s.stations.size()==before.size()+2 and price>0 and model.s.cash==cash-price: seen.append("copy")
+	floor_press("undo")
+	check(model.s.stations==before and model.s.cash==cash,"One undo takes the whole copy away.")
+	game.hover=home[0]
+	floor_press("take")
+	if game.pending_paste.get("stations",[]).size()==1: seen.append("take")
+	game.cancel_tool()
+	# removing pays what removing them one by one pays
+	var alone=model.copy_model()
+	var refusals: Array=[1,0].map(func(index): return alone.dismantle_station(index)).filter(func(message): return not message.begins_with("Dismantled"))
+	game.selected.items=[["stations",0],["stations",1]]
+	floor_press("remove")
+	if refusals.is_empty() and model.s.stations.size()==before.size()-2 and model.s.cash==alone.s.cash: seen.append("remove")
+	check(game.selected.items.is_empty(),"Nothing that is gone stays selected.")
+	floor_press("undo")
+	check(model.s.stations==before and model.s.cash==cash,"One undo brings all of them back: "+game.status.text)
+	floor_press("redo")
+	check(model.s.stations.size()==before.size()-2,"One redo.")
+	floor_press("undo")
+	seen.sort()
+	var all: Array=Builder.ACTIONS.keys()
+	all.sort()
+	check(seen==all,"Every action works by keyboard on the running floor: %s %s" % [seen,refusals])
+
+## Nothing changes and nothing is paid when one machine of the group cannot take part; it has its name in the answer.
+func floor_refuses() -> void:
+	fresh_floor()
+	var model=game.model
+	model.s.stations[1].planned_service={"minute":60}
+	var before: Array=model.s.stations.duplicate(true)
+	var cash: float=model.s.cash
+	game.selected.items=[["stations",0],["stations",1],["stations",2]]
+	floor_press("remove")
+	check(model.s.stations==before and model.s.cash==cash and game.status.text.contains(model.station_name(before[1])) and game.status.text.contains("maintenance"),"The machine that must stay is named, and the others stay too: "+game.status.text)
+	model.s.stations[1].erase("planned_service")
+	before=model.s.stations.duplicate(true)
+	game.selected.items=[["stations",0],["stations",1]]
+	floor_press("move")
+	enter(Vector2i(model.site_width()-1,model.site_height()-1))
+	check(model.s.stations==before and model.s.cash==cash and model.layout_history.is_empty() and not game.pending_paste.is_empty(),"A group that does not fit stays in the hand: "+game.status.text)
+	var spot: Vector2i=floor_spot()
+	set_cash(model,150)
+	enter(spot)
+	check(model.s.stations==before and model.s.cash==150,"Money for one of two moves none: "+game.status.text)
+	set_cash(model,500000)
+	floor_key(KEY_ESCAPE)
+	check(game.pending_paste.is_empty(),"Escape puts it back.")
+	# one machine turns at its own tile, and only a click pays
+	game.selected_station=0
+	floor_press("turn")
+	check(game.moving and game.hover==at_floor(0) and model.s.cash==500000 and model.s.stations==before,"One machine is taken up turned: "+game.status.text)
+	floor_key(KEY_ESCAPE)
+	game.set_build_mode(false)
+	game.selected_station=0
+	for action in ["add","box","take","move","remove"]: floor_press(action)
+	check(model.s.stations==before and not game.moving and game.placement_tool.choosing.is_empty() and not game.placement_tool.selecting_region,"Outside Build these keys change nothing.")
+
+## Each action has a button on the floor too, with the same text and its key.
+func floor_buttons() -> void:
+	fresh_floor()
+	game.blueprint_panel.open_blueprints()
+	for action in Builder.ACTIONS:
+		var found: Button=game.blueprint_panel.find_child("Edit_"+action,true,false)
+		check(found!=null and found.text==Builder.ACTIONS[action].text and found.tooltip_text.contains(Builder.key_text(action)) and found.disabled==(action in Builder.ON_SELECTION),"%s has a button." % action)
+	game.blueprint_panel.find_child("Edit_add",true,false).pressed.emit()
+	check(not game.blueprint_panel.visible and game.placement_tool.choosing=="add","A button closes the window and starts.")
+	for index in [0,2]: game.floor_camera.activate_floor_tile(at_floor(index))
+	check(game.selected.items==[["stations",0],["stations",2]],"Single clicks select several.")
+	game.blueprint_panel.open_blueprints()
+	game.blueprint_panel.find_child("Edit_move",true,false).pressed.emit()
+	check(game.pending_paste.get("move",[])==[0,2],"Move by button.")
+	game.cancel_tool()
+	game.blueprint_panel.open_blueprints()
+	game.blueprint_panel.find_child("Edit_take",true,false).pressed.emit()
+	game.floor_camera.activate_floor_tile(at_floor(2))
+	check(game.pending_paste.get("stations",[]).size()==1,"Pick up a copy by button and click.")
+	game.cancel_tool()
+	game.queue_redraw()
+	for frame in 2: await process_frame
+
 func run() -> void:
 	root.size=Vector2i(1440,900)
 	source=TextEdit.new()
@@ -244,5 +482,10 @@ func run() -> void:
 	editor.use_tool("wall")
 	await drag([Vector2i(8,3),Vector2i(8,4)],true)
 	check(plan().site.get("structure",[]).size()==2,"Shift changes nothing for a tool that paints.")
-	if failures.is_empty(): print("PASS: ACC-6503 builder actions %d checks" % checks)
+	designer_by_keyboard()
+	editor.hide()
+	await floor_by_keyboard()
+	floor_refuses()
+	await floor_buttons()
+	if failures.is_empty(): print("PASS: ACC-6503, ACC-6506 builder actions %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

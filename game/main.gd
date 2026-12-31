@@ -12,6 +12,7 @@ const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
+const BuilderActions = preload("res://game/ui/builder_actions.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
 const FloorGeometry = preload("res://game/render/floor_geometry.gd")
 const UiTheme = preload("res://game/ui/ui_theme.gd")
@@ -51,7 +52,12 @@ var paced: bool=DisplayServer.get_name()!="headless"
 var refreshed_ms: int=0
 var floor_drawn_ms: int=0
 var autosaved_ms: int=-AUTOSAVE_REAL_MS
-var selected_station = -1
+## What is selected on the floor, as ["stations", index] or ["items", uid]. While building it can be several machines;
+## `selected_station` and `selected_item` are the one selected thing, else -1 (#1910).
+var selected=BuilderActions.new()
+var selected_station: int:
+	get: return selected.only("stations")
+	set(value): selected.choose("stations",value)
 var selected_worker: int=-1
 var wall_view=WallView.new()
 var hud
@@ -60,10 +66,12 @@ var build_catalogue
 var build_footprint: Vector2i=Vector2i.ONE
 var pending_template: Array=[]
 ## Site placement tool: the catalogue id being placed, its area size (rooms, crane bays, markings),
-## the selected placed item's uid and the uid being moved (-1 when none).
+## the selected placed item's uid (kept in `selected`) and the uid being moved (-1 when none).
 var site_build_id: String=""
 var site_size: Vector2i=Vector2i.ONE
-var selected_item: int=-1
+var selected_item: int:
+	get: return selected.only("items")
+	set(value): selected.choose("items",value)
 var site_moving: int=-1
 var top_panel: Panel
 var status_panel: Panel

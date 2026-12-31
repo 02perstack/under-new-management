@@ -6,6 +6,7 @@ const Partial=preload("res://game/sim/partial_blueprints.gd")
 const L=preload("res://game/ui/localization.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
+const Builder=preload("res://game/ui/builder_actions.gd")
 const BLUEPRINT_PATH="user://factory_blueprint.json"
 const LIBRARY_PATH="user://factory_blueprints.json"
 const LIBRARY_LIMIT=32
@@ -19,6 +20,7 @@ var captured_region: Dictionary={}
 var save_region_button: Button
 var paste_button: Button
 var return_focus: WeakRef
+var edits:=HFlowContainer.new()
 
 func _init(owner_game: Control) -> void:
 	game=owner_game
@@ -34,6 +36,16 @@ func _init(owner_game: Control) -> void:
 	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	summary.custom_minimum_size=Vector2(420,80)
 	content.add_child(summary)
+	# #1910: every action that works on the floor by a key has a button here too.
+	content.add_child(edits)
+	for action in Builder.ACTIONS:
+		var edit=Button.new()
+		edit.name="Edit_"+action
+		edit.text=L.t(Builder.ACTIONS[action].text)
+		edit.pressed.connect(func():
+			hide()
+			game.placement_tool.act(action,true))
+		edits.add_child(edit)
 	selector=OptionButton.new()
 	selector.item_selected.connect(select_blueprint)
 	content.add_child(selector)
@@ -91,6 +103,10 @@ func open_blueprints() -> void:
 	game.refresh()
 	blueprints=load_library()
 	refresh_selector(0)
+	for edit in edits.get_children():
+		var action: String=edit.name.trim_prefix("Edit_")
+		edit.disabled=action in Builder.ON_SELECTION and game.selected.items.is_empty()
+		edit.tooltip_text=L.f("Key: %s",[Builder.key_text(action,game.placement_tool.own_key(action))])
 	popup_centered(Vector2i(560,540))
 	DialogFit.settle(weakref(self))
 	blueprint_name.grab_focus.call_deferred()
@@ -363,6 +379,27 @@ static func paste_at(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 	model.record_layout(before,before_cash-model.s.cash)
 	model.replan_travel()
 	model.log_event("Placed %s (%d machines)." % [blueprint.name,blueprint.stations.size()])
+	return ""
+
+## #1910: moves the machines of a blueprint that carries their places in the list as "move", each at the usual price of a
+## move. Returns which one cannot stand there and why, or "". Some may have moved then: try it on a copy first.
+## shortcut: they move one after another, so two that trade places are refused, move them over a free tile first.
+static func move_together(model, blueprint: Dictionary, anchor: Vector2i) -> String:
+	var waiting: Array=range(blueprint.move.size())
+	while not waiting.is_empty():
+		var refused: String=""
+		var left: Array=[]
+		for at in waiting:
+			var design: Dictionary=blueprint.stations[at]
+			var station: Dictionary=model.s.stations[blueprint.move[at]]
+			var cell: Vector2i=anchor+Partial.vec(design.cell)
+			if cell==model.cell_vec(station.cell) and int(design.rotation)==int(station.get("rotation",0)): continue
+			var message: String=model.place(int(station.kind),cell,blueprint.move[at],int(design.rotation))
+			if message.begins_with("Layout updated"): continue
+			if refused.is_empty(): refused=L.f("%s: %s",[L.dynamic(model.station_name(station)),L.dynamic(message)])
+			left.append(at)
+		if left.size()==waiting.size(): return refused
+		waiting=left
 	return ""
 
 ## PX-032: editable starter cells. Each is a partial blueprint of base machines (kinds 0-3: cutting,
