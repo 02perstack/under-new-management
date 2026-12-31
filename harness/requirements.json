@@ -34200,5 +34200,23 @@
  ],
  "dependencies": [],
  "next_action": "An expert in environmental claims must check the sorting, the proofs and the notes on the law (#1763). Until then the lesson stays a draft."
+},
+{
+ "id": "ACC-6300",
+ "description": "Every numbered version of a role day can be won in more than one way (#1555)",
+ "acceptance": "test_role_days.py fails when any measured version of a day has fewer than two winning sets. Versions 2, 4 and 11 of the quality manager day had one: they promised orders too early. The limits of its two changing facts are narrower now, no goal is lowered, and every set was played again on every version.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/roles/role-days.json",
+  "harness/role-day-sets.json"
+ ],
+ "tests": [
+  "harness/tests/test_role_days.py",
+  "tests/role_day_versions_tests.gd"
+ ],
+ "dependencies": ["ACC-5930", "ACC-5933"],
+ "next_action": "A quality manager must check the second route (#1822); the day stays a draft until then."
 }
 ]

@@ -83,6 +83,11 @@ class RoleDayTests(unittest.TestCase):
         for key in ('production_operator', 'maintenance_manager', 'quality_manager'):
             with self.subTest(key): self.assertGreaterEqual(len(record[key]['wins']), 2)
 
+    def test_every_version_of_a_day_has_a_second_answer(self):
+        """#1555: a learner who opens a day again with other facts does not meet a day with one set of answers either."""
+        for key, day in read_json(ROOT/RECORD).items():
+            self.assertEqual({number: wins for number, wins in day.get('versions', {}).items() if len(wins) < 2}, {}, key)
+
     def test_three_days_can_be_won_with_a_prepared_bold_plan(self):
         """#1830: the picks that make each route, as moment: option. All of them are marked bold."""
         record, marks = read_json(ROOT/RECORD), read_json(ROOT/KINDS)
