@@ -24,6 +24,7 @@
 | English and Spanish text, numbers and money ([limits](#partly-covered)) | `tests/localization_tests.gd`, `localization_coverage_tests.gd`, `localization_money_tests.gd` |
 | Theme button text at 4.5:1 contrast in every active state. The colour of the focus ring is at least 3:1 against the cream and sand panels; whether people see it in play is not tested | `tests/theme_contrast_tests.gd` |
 | A control with the focus can be seen, moving the focus starts nothing, and the name of a button holds the text on it: menus, top bar, Build and five panels | `tests/focus_rules_tests.gd` |
+| Changing a field, a tick, a number or a list opens nothing, starts nothing and keeps the focus: menus, top bar, Build and five panels. A hint stays while the pointer rests and closes with Escape | `tests/input_rules_tests.gd` |
 | A room can be drawn with clicks instead of dragging | `tests/focus_rules_tests.gd` |
 | No colour stands alone: each colour that depends on a state has a shape, a pattern or a word, and no text points by colour alone ([the places](#colour-is-never-alone)) | `tests/colour_cues_tests.gd` |
 | Menus, HUD and five panels have no unnamed focusable control | `tests/screen_reader_tests.gd` |
@@ -69,6 +70,7 @@ Each barrier with its state and a way past it. This is the one public list: what
 | The whole game | Flicker was never measured | Eyes sensitive to light | Not tried | None known. Ask somebody to look first. **Motion: Reduced** in the settings stops much of the movement, not all of it for certain | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | The floor | Space does not always run the shift | Keyboard | Open | Press Tab until **Run** has the focus, then Enter | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | The whole game | The mark around the control in use is hard to see | Keyboard | Open | None known | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| The whole game | A hint closes when the pointer moves onto it, so a magnifier may not reach all of it | Large text | Open | None known | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | Menus and desks | Text grows to 150%, not more | Large text | Open | A magnifier of the system, such as Windows key and + | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | Lessons | Japanese and other foreign words are not marked as such | Screen reader | Open | None known | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | The whole game | Controllers, switches and voice control | Anything but keyboard and mouse | Not tried | Equipment that acts as a keyboard may work | [#42](https://github.com/02perstack/under-new-management/issues/42) |

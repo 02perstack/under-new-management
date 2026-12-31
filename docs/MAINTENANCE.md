@@ -58,7 +58,7 @@ A frozen version is a published release with a number such as 1.0.0. One person 
 There is no release yet, only the browser preview. The owner approves every release.
 
 1. Meet the [release checklist](V1_RELEASE_CHECKLIST.md), or mark the release as a pre-release. Content review follows the [review policy](REVIEW_POLICY.md).
-2. Set `config/version` in `project.godot`. The release notes, known limitations, launch guide and support guide must name the same version, or packaging stops. Update `CITATION.cff` too.
+2. Set `config/version` in `project.godot`. The release notes, known limitations, launch guide and support guide must name the same version, or packaging stops. Update `CITATION.cff` too. Test the rules of the [accessibility report](ACCESSIBILITY_REPORT.md) again on that version, then name it there; a test fails until it does.
 3. In the changelog, rename **Unreleased** to the version and date, and start a new empty **Unreleased**.
 4. Merge to `main` with green checks, then build and test the packages as in [build and publish](DEPLOY.md).
 5. Tag that commit and publish the GitHub release with the ZIP files, the parts list, the record of the version and their checksums. Do not attach the evidence ZIP.

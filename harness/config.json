@@ -203,6 +203,7 @@
     "improvement_modules_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
+    "input_rules_tests.gd",
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
     "insurance_tests.gd",
@@ -1097,6 +1098,10 @@
     "industry_tests.gd": {
       "pattern": "(?:packaging-changeover|plastics-tooling|assurance-release):",
       "count": 3
+    },
+    "input_rules_tests.gd": {
+      "pattern": "PASS: input rules \\d+ checks: ACC-6402",
+      "count": 1
     },
     "inspector_card_tests.gd": {
       "pattern": "PASS: a worker and a machine fill the same inspector card",
