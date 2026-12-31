@@ -99,7 +99,7 @@ func links() -> void:
 		if count>0: found[file.trim_prefix("res://game/")]=count
 	check(found=={"market_host.gd":1,"coop_host.gd":1,"render/real_download.gd":1,"ui/experiment_ui.gd":3},"places that open a port, a program or a link: "+str(found))
 	var guide: String=FileAccess.get_file_as_string("res://docs/DEPLOY.md")
-	for file in found.keys()+["network_policy.gd","save_host.gd","ui/module_player.gd"]: check(guide.contains("game/"+file),"docs/DEPLOY.md names game/"+file)
+	for file in found.keys()+["network_policy.gd","save_host.gd","ui/module_player.gd","ui/answer_challenge.gd"]: check(guide.contains("game/"+file),"docs/DEPLOY.md names game/"+file)
 
 func sources(folder: String) -> Array:
 	var out: Array=Array(DirAccess.get_files_at(folder)).filter(func(name): return name.ends_with(".gd")).map(func(name): return folder.path_join(name))

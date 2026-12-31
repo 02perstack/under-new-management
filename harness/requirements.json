@@ -34218,5 +34218,72 @@
  ],
  "dependencies": ["ACC-5930", "ACC-5933"],
  "next_action": "A quality manager must check the second route (#1822); the day stays a draft until then."
+},
+{
+ "id": "ACC-5904",
+ "description": "Each figure or rule in a hazard lesson says how real it is (#1527)",
+ "acceptance": "Every measure in the 32 hazard lessons is called real, simplified or invented in the data and beside the figure on the page and in the guide, with a sign and a word in English and Spanish. A real one needs a source of the lesson with the date it was read, shown on the page. A method lesson has the same shape and check (US9 has labels); one without labels says that nobody has labelled it.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/figure_labels.gd",
+  "game/ui/plant_hazard_ui.gd",
+  "game/ui/module_player.gd",
+  "game/sim/hazard_results.gd",
+  "game/sim/method_module.gd",
+  "docs/REVIEW_POLICY.md"
+ ],
+ "tests": [
+  "tests/figure_labels_tests.gd",
+  "tests/plant_hazard_cases_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner confirms the three words; people who know the subject check the labels (#1411)."
+},
+{
+ "id": "ACC-5905",
+ "description": "A learner can challenge an answer, and the decision stays with the lesson (#1544)",
+ "acceptance": "The result page of a role day and of a hazard lesson prepares a public form with the lesson, its version and the chosen answer, shows every word before the browser opens, and neither adds a name nor keeps anything. The issue form asks what seems wrong and how the work is really done. The newest decision in the lesson data shows on the result page with its date and issue number and without a person.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/ui/answer_challenge.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/plant_hazard_ui.gd",
+  ".github/ISSUE_TEMPLATE/answer_challenge.yml",
+  "harness/reviews.py",
+  "docs/REVIEW_POLICY.md"
+ ],
+ "tests": [
+  "tests/answer_challenge_tests.gd",
+  "harness/tests/test_reviews.py"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who knows the work decides the first challenge."
+},
+{
+ "id": "ACC-5906",
+ "description": "An accountant can compare one week of the game's books with a set worked from the documents (#1538)",
+ "acceptance": "docs/books holds the documents of one invented week, every ledger entry the game posts for them, a set of accounts worked from the documents alone and each difference with its cause. A test plays the week twice with the same entries and fails when a difference is not the one written down. Hours on an unfinished order stay in the week they were worked.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "docs/books/README.md",
+  "docs/books/source-documents.csv",
+  "docs/books/worked-set.csv",
+  "docs/books/ledger-entries.csv",
+  "docs/books/differences.csv",
+  "game/sim/simulation.gd",
+  "docs/KNOWN_LIMITATIONS.md"
+ ],
+ "tests": [
+  "tests/worked_books_tests.gd",
+  "tests/statements_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An accountant checks the worked set and the causes."
 }
 ]

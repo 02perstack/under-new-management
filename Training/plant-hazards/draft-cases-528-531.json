@@ -17,6 +17,10 @@
       "id": "radiation-source-control",
       "issue": 528,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "the Environment Protection Authority issues radiation licences", "es": "la Autoridad de Protección Ambiental expide las licencias de radiación"}, "kind": "real", "source": "https://www.epa.nsw.gov.au/node/23801"},
+       {"text": {"en": "the Nuclear Regulatory Commission or an Agreement State, not OSHA", "es": "la Comisión Reguladora Nuclear o a un estado con acuerdo, no a OSHA"}, "kind": "real", "source": "https://www.osha.gov/ionizing-radiation/standards"}
+      ],
       "title": "A controlled source in an inspection tool",
       "station": 0,
       "sim_hazard": "Radiation",
@@ -199,6 +203,9 @@
       "id": "young-worker-induction",
       "issue": 529,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "keep under-18s off power presses", "es": "no permiten a menores de 18 años trabajar en prensas mecánicas"}, "kind": "real", "source": "https://www.law.cornell.edu/cfr/text/29/570.59"}
+      ],
       "title": "A keen starter who wants to help with everything",
       "station": 0,
       "sim_hazard": null,
@@ -384,6 +391,9 @@
       "id": "lone-work-arrangement",
       "issue": 530,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "needs a system of work that ensures effective communication", "es": "exige un sistema de trabajo que garantice una comunicación eficaz"}, "kind": "real", "source": "https://www.safework.nsw.gov.au/hazards-a-z/remote-and-isolated-work"}
+      ],
       "title": "A late job with one person on site",
       "station": 0,
       "sim_hazard": null,
@@ -623,6 +633,7 @@
       "id": "fitness-for-work-concern",
       "issue": 531,
       "place": "generic",
+      "figures": [],
       "title": "A colleague who seems unfit to drive",
       "station": 0,
       "sim_hazard": null,

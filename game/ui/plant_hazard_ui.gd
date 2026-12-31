@@ -1,4 +1,6 @@
 extends RefCounted
+const Challenge=preload("res://game/ui/answer_challenge.gd")
+const Figures=preload("res://game/sim/figure_labels.gd")
 const Module=preload("res://game/sim/method_module.gd")
 ## #497-#504 plant hazard lessons, opened from the case files. Reads every case listed in Training/plant-hazards/*.json,
 ## so new case data appears without code. Each case shows the situation and evidence, then the learner picks a response
@@ -291,11 +293,12 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 	game.session_panels.directory=chosen<0
 	var foot: Control=game.session_panels.story # under the page: what is read last
 	game.session_panels.empty_panel(foot)
-	var basis: String=basis_line(entry)
+	var basis: String=basis_line(entry)+"\n\n"+Figures.legend(entry)
+	var shown: Dictionary=Figures.marked(entry)
 	var lines: Array[String]=[str(text(entry,"title"))+"\n"+Results.status(entry)] # the full basis is at the foot
 	var before: int=answered(game,entry)
 	if before>0 and before!=LegalBasis.version(entry): lines.append(L.f("You answered this on version %d of its sources. They are now version %d, so read it again.",[before,LegalBasis.version(entry)]))
-	var case: Array[String]=[str(text(entry,"situation")),L.t("Evidence")+"\n"+"\n".join(Array(text(entry,"evidence_trail")).map(func(fact): return "- "+str(fact)))]
+	var case: Array[String]=[str(text(shown,"situation")),L.t("Evidence")+"\n"+"\n".join(Array(text(shown,"evidence_trail")).map(func(fact): return "- "+str(fact)))]
 	var rows: Array=[]
 	var verdict: String=""
 	if chosen<0:
@@ -304,9 +307,9 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		game.session_panels.note(foot,basis)
 		for index in entry.responses.size():
 			var pick: int=index
-			game.report_link(str(text(entry.responses[index],"label")),func(): ask_cost(game,id,pick,from))
+			game.report_link(str(text(shown.responses[index],"label")),func(): ask_cost(game,id,pick,from))
 	else:
-		var response: Dictionary=entry.responses[chosen]
+		var response: Dictionary=shown.responses[chosen]
 		remember(game,entry)
 		rows=measured(entry)
 		verdict=L.t(Results.judgement(response))
@@ -315,9 +318,10 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		if kept.get(id,false): lines.append(L.t("Your answer is in your learner record on this device. It has no score."))
 		lines.append("%s: %s\n%s: %s\n%s" % [L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))])
 		if not Results.outcome(response).is_empty(): lines.append(L.t(Results.OUTCOME)+" "+Results.outcome(response))
-		if not rows.is_empty(): lines.append("\n".join(measured_lines(entry,chosen,rows)))
+		if not rows.is_empty(): lines.append("\n".join(measured_lines(shown,chosen,rows)))
 		elif Lesson.playable(entry): verdict+="\n"+L.t("Still playing the three responses. The figures appear here in a moment.")
-		var follow: Dictionary=entry.get("follow_up",{})
+		if not Challenge.decision(entry).is_empty(): lines.append(Challenge.decision(entry))
+		var follow: Dictionary=shown.get("follow_up",{})
 		if not follow.is_empty(): follow_up(game,foot,id,follow)
 		lines.append_array(case) # already read before choosing, so it comes after the answer
 		var sources: Array[String]=[]
@@ -325,6 +329,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return L.t(str(source.get(key,""))) if key in ["jurisdiction","type","version"] else str(source.get(key,""))))
 		game.session_panels.note(foot,basis+"\n\n"+L.t("Sources (not legal advice)")+"\n"+"\n".join(sources))
 		game.report_link(L.t("Try another response"),func(): show_case(game,id,-1,from))
+		game.report_link(L.t(Challenge.LINK),func(): Challenge.open(game,Challenge.fields("hazard/"+id,entry,str(text(entry,"title")),[str(text(entry.responses[chosen],"label"))]),func(): show_case(game,id,chosen,from)))
 	if not model_for(id).is_empty():
 		var lesson: Dictionary={"model":model_for(id),"title":str(text(entry,"title")),"situation":str(text(entry,"situation")),"danger":DANGERS[id]}
 		lesson.opener=game.report_link(L.t("Look at it in 3D"),func(): Workshop3D.open(game,lesson))
@@ -335,7 +340,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
 	if chosen>=0 and Lesson.playable(entry): # the verdict and the guess stand above the chart, so a phone shows them first
-		game.session_panels.note(game.session_panels.briefing,"\n".join([verdict,"" if Results.outcome(entry.responses[chosen]).is_empty() else L.t(Results.OUTCOME)+" "+Results.outcome(entry.responses[chosen]),guess_line(entry,rows)].filter(func(line): return not line.is_empty())))
+		game.session_panels.note(game.session_panels.briefing,"\n".join([verdict,"" if Results.outcome(shown.responses[chosen]).is_empty() else L.t(Results.OUTCOME)+" "+Results.outcome(shown.responses[chosen]),guess_line(entry,rows)].filter(func(line): return not line.is_empty())))
 		game.session_panels.briefing.show()
 	prepare(game,entry,func():
 		if chosen<0: return

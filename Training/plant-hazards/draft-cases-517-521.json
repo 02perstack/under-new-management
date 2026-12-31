@@ -17,6 +17,10 @@
    "id": "fire-evacuation-lead",
    "issue": 517,
    "place": "generic",
+   "figures": [
+    {"text": {"en": "ten minutes", "es": "diez minutos"}, "kind": "simplified"},
+    {"text": {"en": "a few minutes longer", "es": "unos minutos más"}, "kind": "invented"}
+   ],
    "title": "Leading an evacuation with visitors on site",
    "station": 0,
    "sim_hazard": null,
@@ -223,6 +227,7 @@
    "id": "chemical-spill-contain",
    "issue": 518,
    "place": "generic",
+   "figures": [],
    "title": "A container fails by the doorway",
    "station": 0,
    "sim_hazard": "Spill",
@@ -415,6 +420,10 @@
    "id": "severe-weather-plan",
    "issue": 519,
    "place": "generic",
+   "figures": [
+    {"text": {"en": "a window of four hours", "es": "una ventana de cuatro horas"}, "kind": "invented"},
+    {"text": {"en": "from minute 20 to minute 50", "es": "del minuto 20 al 50"}, "kind": "simplified"}
+   ],
    "title": "A storm warning and a full delivery day",
    "station": 0,
    "sim_hazard": "Severe weather",
@@ -609,6 +618,10 @@
    "id": "contractor-onboarding",
    "issue": 520,
    "place": "generic",
+   "figures": [
+    {"text": {"en": "the lockout standard requires this where it applies", "es": "la norma de bloqueo lo exige cuando es aplicable"}, "kind": "real", "source": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147"},
+    {"text": {"en": "15 minutes", "es": "15 minutos"}, "kind": "simplified"}
+   ],
    "title": "A contractor arrives with little notice",
    "station": 0,
    "sim_hazard": "Stored energy",
@@ -798,6 +811,11 @@
    "id": "review-skipped-layout",
    "issue": 521,
    "place": "generic",
+   "figures": [
+    {"text": {"en": "for three days", "es": "tres días funcionando"}, "kind": "invented"},
+    {"text": {"en": "Three days without", "es": "Tres días sin"}, "kind": "invented"},
+    {"text": {"en": "review traffic controls before the layout changes", "es": "revisar los controles de tráfico antes de cambiar la distribución"}, "kind": "real", "source": "https://www.safework.nsw.gov.au/hazards-a-z/forklifts"}
+   ],
    "title": "A layout moved over the weekend",
    "station": 0,
    "sim_hazard": "Vehicle crossing",

@@ -3941,6 +3941,9 @@ func pay_crew() -> void:
 			direct+=worker_wage(worker)
 			book_routed_labor(work_orders[routed],worker)
 	spend(wages-minf(wages,direct),"labor")
+	if int(s.minute)%Ledger.WEEK_MINUTES==Ledger.WEEK_MINUTES-1 and s.has("finance"): # #1538: the week closes, so labour on unfinished orders stays in it
+		for job in s.jobs: release_direct_labor(job)
+		for order in s.get(RouteModel.KEY,{}).get("work_orders",[]): settle_work_order(order)
 
 ## Deliveries, spare parts, servicing, wages and carrying costs, logistics and vehicles.
 func advance_supply_and_costs() -> void:

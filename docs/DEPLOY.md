@@ -109,7 +109,8 @@ This is the whole list for the game. `tests/network_policy_tests.gd` fails when 
 | `game/coop_host.gd` | Opens port 8912 for a shared factory, and the browser on this computer | Only when somebody starts it, after the same page | Refused |
 | `game/save_host.gd` | Opens port 8911 for the saves of a class | Only with `--save-host` | Refused |
 | `game/ui/module_player.gd` | Follows a link in a lesson pack somebody installed | Only when the learner chooses the link | Refused, and the lesson says why |
-| `game/network_policy.gd` | The one place that follows web links | Called by the lesson above | This is the switch |
+| `game/ui/answer_challenge.gd` | Opens a public form on GitHub about an answer | Only when the learner chooses it, after a page that shows the whole text | Refused, and the game says why |
+| `game/network_policy.gd` | The one place that follows web links | Called by the two above | This is the switch |
 | `game/render/real_download.gd` | Fetches the pictures of the realistic floor | Only in the browser, from the server the game came from | Browser only |
 | `game/ui/experiment_ui.gd` | Opens a folder of this computer in the file manager | When the player asks for it | Still works: it is not a network feature |
 

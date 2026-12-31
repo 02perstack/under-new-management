@@ -154,6 +154,20 @@ class ReviewTests(unittest.TestCase):
             role['review']['status'] = 'reviewed'; hazard['review']['status'] = 'reviewed by Dr Nobody'
             self.assertEqual(2, len(faults()))
 
+    def test_a_decision_about_a_challenge_names_a_day_an_issue_and_no_person(self):
+        good = {'date': '2027-01-31', 'issue': 5, 'decision': {'en': 'Made up.', 'es': 'Inventado.'}}
+        self.assertEqual([], reviews.decision_problems({'challenges': [good]}))
+        for change, why in (({'date': 'soon'}, 'day'), ({'issue': 0}, 'number'), ({'decision': {'en': 'Only one'}}, 'Spanish'), ({'reviewer': 'Somebody'}, 'nothing else')):
+            self.assertIn(why, ' '.join(reviews.decision_problems({'challenges': [good | change]})))
+
+    def test_the_challenge_form_has_the_fields_the_game_fills_in(self):
+        form = (ROOT/'.github/ISSUE_TEMPLATE/answer_challenge.yml').read_text(encoding='utf-8')
+        self.assertEqual(['lesson', 'version', 'chosen', 'wrong', 'practice', 'job'], re.findall(r'^    id: (\w+)', form, re.M))
+        self.assertIn('labels: ["area:content"]', form)
+        self.assertIn('people and employers, and anything from an incident record', form)
+        self.assertIn('Job title (optional)', form)
+        self.assertNotIn('required', form.split('id: job')[1])
+
     def test_the_register_is_sound_and_no_lesson_claims_a_review(self):
         self.assertEqual([], reviews.problems())
         self.assertIsNone(reviews.place_version('victoria'))

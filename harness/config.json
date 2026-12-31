@@ -44,6 +44,7 @@
     "activity_costing_tests.gd",
     "after_sales_tests.gd",
     "aisle_rule_ui_tests.gd",
+    "answer_challenge_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
     "back_button_tests.gd",
@@ -155,6 +156,7 @@
     "factory_edit_tests.gd",
     "failure_costs_tests.gd",
     "fair_trial_tests.gd",
+    "figure_labels_tests.gd",
     "finance_module_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
@@ -509,6 +511,7 @@
     "warehouse_tests.gd",
     "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
+    "worked_books_tests.gd",
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
     "workshop_3d_tests.gd",
@@ -2436,6 +2439,18 @@
     },
     "uncertain_case_tests.gd": {
       "pattern": "PASS: uncertain case \\d+ checks: ACC-6111 ACC-6115 ACC-6117",
+      "count": 1
+    },
+    "answer_challenge_tests.gd": {
+      "pattern": "PASS: answer challenge \\d+ checks",
+      "count": 1
+    },
+    "figure_labels_tests.gd": {
+      "pattern": "PASS: figure labels \\d+ checks",
+      "count": 1
+    },
+    "worked_books_tests.gd": {
+      "pattern": "PASS: worked books \\d+ checks",
       "count": 1
     }
   }
