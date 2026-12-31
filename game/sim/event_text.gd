@@ -2044,6 +2044,11 @@ const MESSAGES={
 	"The crane bay is open. Heavy frames leave through it, one lift at a time.":"",
 	"Crane lift takes %dm.":"n",
 	"%s is still in its trial and does not count yet; %d Assembly machine(s).":"on",
+	# The order in another currency (#1747)
+	"Signed. The order of %s starts next shift.":"o",
+	"%s, a customer abroad, wants to pay in crowns. The finance desk shows three ways to share the risk.":"o",
+	"%s has signed the customer abroad. It is paid in its own currency.":"o",
+	"The rate moved from %s to %s: the invoice is worth %s.":"ooo",
 	# Insurance (#1741)
 	"%s. It costs %s; the insurer pays %s.":"too",
 	# The large order below its true cost (#1735)

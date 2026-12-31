@@ -176,6 +176,7 @@
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
     "focus_rules_tests.gd",
+    "foreign_order_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
@@ -2451,6 +2452,10 @@
     },
     "uncertain_case_tests.gd": {
       "pattern": "PASS: uncertain case \\d+ checks: ACC-6111 ACC-6115 ACC-6117",
+      "count": 1
+    },
+    "foreign_order_tests.gd": {
+      "pattern": "PASS: foreign order \\d+ checks",
       "count": 1
     }
   }

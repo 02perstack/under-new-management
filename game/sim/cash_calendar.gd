@@ -94,7 +94,7 @@ static func orders(model, now: int, close: int, agreed_only: bool, rows: Array) 
 				material[day]+=maxi(0,int(bill[kind])-have[kind])*int(model.MATERIAL_PRICES[kind])
 				have[kind]=maxi(0,have[kind]-int(bill[kind]))
 		var ready: int=(now+close)/2 if day==0 else close+(day-1)*model.SHIFT_LENGTH+model.SHIFT_LENGTH/2
-		var paid: int=maxi(ready,int(job.due))+model.PAYMENT_TERM
+		var paid: int=maxi(ready,int(job.due))+int(job.get("payment_term",model.PAYMENT_TERM))
 		var left: int=int(job.price)*model.payment_percent(job,ready)/100-job.get("shipments",[]).reduce(func(sum,shipment): return sum+int(shipment.amount),0)
 		rows.append({"id":"order:%d" % int(job.id),"day":day_of(model,paid),"kind":"order","amount":maxi(0,left),"order":int(job.id)})
 	for day in DAYS:

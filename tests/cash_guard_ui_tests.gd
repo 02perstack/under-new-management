@@ -3,11 +3,12 @@ extends "res://tests/finance_surface_tests.gd"
 ## the supported windows in English and Spanish, and leads back to the desk.
 const Ledger=preload("res://game/sim/ledger.gd")
 const Losing=preload("res://game/sim/losing_order.gd")
+const Foreign=preload("res://game/sim/foreign_order.gd")
 const Late=preload("res://game/sim/late_payers.gd")
 
 const SIZES=[Vector2i(960,600),Vector2i(1440,900),Vector2i(1920,1080)]
 ## [desk link, page title]
-const PAGES=[["Late customers","LATE CUSTOMERS"],["The next six weeks","THE NEXT SIX WEEKS"],["Price and true cost","PRICE AND TRUE COST"],["Insurance","INSURANCE"]]
+const PAGES=[["Late customers","LATE CUSTOMERS"],["The next six weeks","THE NEXT SIX WEEKS"],["Price and true cost","PRICE AND TRUE COST"],["Insurance","INSURANCE"],["An order from abroad","AN ORDER FROM ABROAD"]]
 
 func run() -> void:
 	L.install()
@@ -22,6 +23,7 @@ func run() -> void:
 	await calendar(game)
 	await prices(game)
 	await cover(game)
+	await abroad(game)
 	await late(game)
 	await every_page(game)
 	game.queue_free()
@@ -117,6 +119,29 @@ func cover(game) -> void:
 	check(page(game).contains("Fire · cost $24,000 · the insurer paid $20,000"),"what happened is listed: "+page(game))
 	set_cash(game.model,20000)
 	game.model.s.business.erase("insurance")
+
+func abroad(game) -> void:
+	var model=game.model
+	var before: Dictionary=model.s.duplicate(true)
+	await desk(game)
+	check(await click_link(game,"An order from abroad") and page(game).contains("from shift 2 to shift 8"),"before shift 2 the page says when the order comes: "+page(game))
+	model.s.business.shift=2
+	game.finance_surface.guard().show_abroad()
+	await settle()
+	check(page(game).contains("The crown falls by 15% · You $") and page(game).contains("The crown rises by 15%") and page(game).contains("Halvorsen Verk"),"three ways at three rates are compared before the signature: "+page(game))
+	check(await keyboard_link(game,"Sign: Half each: half in crowns, half in dollars") and page(game).contains("SIGNED in shift 2"),"signed by keyboard: "+page(game))
+	model.s.business.shift=3
+	Foreign.next_shift(model)
+	var job: Dictionary=model.s.jobs.back()
+	game.finance_surface.guard().show_abroad()
+	check(page(game).contains("today it is worth $") and page(game).contains("It is not delivered yet."),"the page follows the value of the order: "+page(game))
+	model.deliver_order(job)
+	model.s.business.shift=5
+	model.s.minute=int(job.payment_due)
+	model.advance_logistics()
+	game.finance_surface.guard().show_abroad()
+	check(page(game).contains("PAID at ") and page(game).contains("The three ways at the rate that came:") and page(game).contains("(your choice)"),"after the payment the three ways are compared at the real rate: "+page(game))
+	model.s=before # the clock of this check ran past the shift
 
 func late(game) -> void:
 	await desk(game)

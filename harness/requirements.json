@@ -34352,5 +34352,25 @@
  ],
  "dependencies": [],
  "next_action": "A person writes and publishes a real season with players who answer. The one in the library is an invented example."
+},
+{
+ "id": "ACC-6134",
+ "description": "The owner sells one order in another currency and chooses who carries the risk of the rate (#1747)",
+ "acceptance": "Between shift 2 and shift 8 of a campaign a customer abroad offers one order in crowns, paid two shifts after delivery. The rate moves every shift and is the same after a reload. Three ways to share the risk, the firm, half each or the customer, have three prices and are compared at three rates before the signature, and at the real rate after the payment. The invoice takes its new value at the payment and the difference is revenue in the ledger and in the result of the shift; cash, ledger and result agree after a reload, a late delivery and a return. Without a signature no order and no money changes. If nobody signs, a rival abroad has the customer. Older saves load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/foreign_order.gd",
+  "game/sim/cash_calendar.gd",
+  "game/sim/simulation.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/foreign_order_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Country, firms and rates are invented; a player must say whether the three ways are understood."
 }
 ]

@@ -6,6 +6,7 @@ const Calendar=preload("res://game/sim/cash_calendar.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
 const Losing=preload("res://game/sim/losing_order.gd")
 const Insurance=preload("res://game/sim/insurance.gd")
+const Foreign=preload("res://game/sim/foreign_order.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 
 var back: Callable
@@ -235,3 +236,60 @@ func compare_years(covers: Array, lines: Array) -> void:
 	link(L.t("Show ten other years"),func():
 		decade+=1
 		show_cover())
+
+# ---------------------------------------------------------------- an order in another currency (#1747)
+
+const WAY_NAMES={"firm":"You carry the risk: the price is in crowns","half":"Half each: half in crowns, half in dollars","customer":"The customer carries the risk: the price is in dollars"}
+const WAY_SHORT={"firm":"You","half":"Half each","customer":"Customer"}
+
+func show_abroad() -> void:
+	begin("AN ORDER FROM ABROAD","abroad")
+	var order: Dictionary=Foreign.book(model())
+	var lines: Array=[]
+	if order.is_empty() and not Foreign.offered(model()):
+		back_links()
+		finish([L.f("An order from abroad can come in a campaign from shift %d to shift %d. After that %s has the customer.",[Foreign.FIRST_SHIFT,Foreign.LAST_SHIFT,Foreign.RIVAL])])
+		return
+	var now: float=Foreign.rate_now(model())
+	var first: int=maxi(1,int(model().s.business.shift)-7)
+	var rates: Array=range(first,int(model().s.business.shift)+1).map(func(shift): return Foreign.rate_at(model(),shift))
+	if order.is_empty():
+		lines.append(L.f("%s would buy two units for %s crowns and pays two shifts after delivery. A crown is worth %s dollars today; nobody knows what it is worth then.",[Foreign.CUSTOMER,L.number(Foreign.CROWNS),L.num(now)]))
+		lines.append(L.f("%s, a rival in that country, is paid in crowns and has no such risk. Whoever carries less risk gets a lower price.",[Foreign.RIVAL]))
+		ways(lines,L.t("What the order brings you if the crown moves"),now,Foreign.TRIES)
+		for way in Foreign.WAYS:
+			var chosen: String=way
+			link(L.f("Sign: %s",[L.t(WAY_NAMES[way])]),func(): act(Foreign.sign_order(model(),chosen),show_abroad))
+	else:
+		lines.append(L.f("SIGNED in shift %d at %s: %s",[int(order.shift),L.num(order.rate),L.t(WAY_NAMES[order.way])]))
+		if int(order.job)<0: lines.append(L.t("The work starts next shift."))
+		elif model().s.jobs[order.job].has("returned_at"): lines.append(L.t("The goods came back, so the order brought in nothing."))
+		elif model().s.jobs[order.job].has("shipments"): lines.append(L.t("It is sent in parts, and each part is paid at the rate of the signature."))
+		elif float(order.paid_rate)>0.0: settled(order,lines)
+		else:
+			var job: Dictionary=model().s.jobs[order.job]
+			lines.append(L.f("%s · agreed %s · today it is worth %s, at %s for a crown",[order_name(job),L.money(int(job.price)),L.money(Foreign.worth(int(job.price),order.way,order.rate,now)),L.num(now)]))
+			lines.append(L.f("  Paid at minute %d, now minute %d.",[int(job.payment_due),int(model().s.minute)]) if job.has("payment_due") else L.t("  It is not delivered yet."))
+	main.session_panels.add_chart(PageChart.readings(L.t("Dollars for 100 crowns, shift by shift"),rates.map(func(rate): return rate*100.0)))
+	lines.append(L.f("Rate, shift %d to %d: %s dollars for a crown. Country, firms and rates are invented.",[first,int(model().s.business.shift)," · ".join(rates.map(func(rate): return L.num(rate)))]))
+	back_links()
+	finish(lines)
+
+## What each way brings at a few rates, as a chart and in words.
+func ways(lines: Array, heading_text: String, signed_at: float, moves: Array) -> void:
+	var names: Array=Foreign.WAYS.keys().map(func(way): return L.t(WAY_SHORT[way]))
+	var rows: Array=[]
+	lines.append(heading_text)
+	for move in moves:
+		var values: Array=Foreign.WAYS.keys().map(func(way): return Foreign.worth(Foreign.price(way,signed_at),way,signed_at,signed_at*(100+move)/100.0))
+		var label: String=L.t("The crown stays the same") if move==0 else (L.f("The crown falls by %d%%",[-move]) if move<0 else L.f("The crown rises by %d%%",[move]))
+		rows.append({"name":label,"values":values,"shown":values.map(func(value): return L.money(value))})
+		lines.append("  %s · %s" % [label," · ".join(range(names.size()).map(func(index): return "%s %s" % [names[index],L.money(values[index])]))])
+	main.session_panels.add_chart(PageChart.compare(heading_text,names,rows,-1))
+
+func settled(order: Dictionary, lines: Array) -> void:
+	lines.append(L.f("PAID at %s for a crown: %s instead of the agreed %s.",[L.num(order.paid_rate),L.money(int(model().s.jobs[order.job].price)),L.money(int(order.agreed))]))
+	lines.append(L.t("The three ways at the rate that came:"))
+	for way in Foreign.WAYS:
+		lines.append("  "+L.f("%s: %s",[L.t(WAY_NAMES[way]),L.money(Foreign.worth(Foreign.price(way,order.rate),way,order.rate,order.paid_rate))])+(" "+L.t("(your choice)") if way==order.way else ""))
+	lines.append(L.t("A good result does not prove a good choice: the rate could have gone the other way."))
