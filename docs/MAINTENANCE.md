@@ -33,14 +33,29 @@ Dependabot watches the GitHub Actions and the Python tools (`harness/requirement
 2. Read Godot's [security advisories](https://github.com/godotengine/godot/security/advisories) and the notes of every Godot release newer than ours.
 3. Compare with the parts list of the release (`Build…-SBOM.spdx.json`, written by `harness/sbom.py`).
 
-**Last check, 25 December 2026** (Godot 4.7.2, tools as in `harness/requirements-tools.txt`):
+The exact versions are in the parts list of the candidate. Godot does not put the versions of its own libraries there; they are in `thirdparty/README.md` of the Godot source at the matching tag. To look up a library, ask [OSV](https://osv.dev/) for the commit named there.
 
-| Warning | Touches us? | What we do |
+**Last check, 31 December 2026, by a coding agent.** Sources: GitHub's advisory database (Python tools and Actions), the advisories and releases of Godot, and OSV by commit (libraries in Godot 4.7.2). No person has checked these answers.
+
+Versions looked up: Godot Engine 4.7.2; pillow 13.0.0, numpy 2.4.6, scipy 1.17.1, playwright 1.66.0; actions/cache v6, actions/checkout v7, actions/configure-pages v6, actions/deploy-pages v5, actions/download-artifact v8, actions/setup-node v7, actions/setup-python v7, actions/upload-artifact v7, actions/upload-pages-artifact v5.
+
+Libraries in Godot 4.7.2: accesskit 0.22.3, amd-fsr 1.0.2, amd-fsr2 2.2.1, astcenc 5.3.0, basis_universal b1110111, brotli 1.2.0, certs cc4096be, clipper2 1.5.4, cvtt 350416da, d3d12ma 3.1.0, directx_headers 25411c74, doctest 2.4.12, dr_libs mp3-0.7.3, embree 4.4.0, enet 1.3.18, etcpak 2.0, freetype 2.14.3, glad 2.0.8, glslang vulkan-sdk-1.4.335.0, graphite 1.3.14, grisu2 667d0ed3, harfbuzz 14.2.0, icu4c 78.3, jolt_physics 5.5.0, libbacktrace 4d2dd0b1, libjpeg-turbo 3.1.3, libktx 4.4.2, libogg 1.3.6, libpng 1.6.58, libtheora 1.2.0, libvorbis 1.3.7, libwebp 1.6.0, manifold 3.3.2, mbedtls 3.6.7, meshoptimizer 1.1.1, mingw-std-threads c931bac2, miniupnpc 2.3.3, minizip 1.3.2, msdfgen 1.13, openxr 1.1.54, pcre2 10.47, recastnavigation 1.6.0, re-spirv 29a77fca, rvo2 f7c53802, rvo2 bfc04867, smaa 71c806a8, sdl 3.2.28, spirv-cross fb0c1a30, spirv-headers vulkan-sdk-1.4.335.0, spirv-reflect vulkan-sdk-1.4.335.0, swappy-frame-pacing 1198bb06, thorvg 1.0.3, tinyexr 1.0.13, ufbx 0.21.3, vhacd 1a49edf2, volk vulkan-sdk-1.4.335.0, vulkan vulkan-sdk-1.4.335.0, wayland 1.24.0, wayland 1.47, wslay 1.1.1+git, xatlas f700c779, zlib 1.3.2, zstd 1.5.7.
+
+| Warning | Touches us? (from reading the game's code) | What was done |
 |---|---|---|
-| Pillow up to 13.0.0: a hardware exception in `ImageMath` | No. Pillow only makes and checks pictures during development, and nothing here uses `ImageMath`. | No fixed version exists yet. Update when it does. |
-| Godot: no published advisories | – | 4.8 is out; its release notes have not been compared yet. |
+| Godot: no published advisory | – | 4.8 is out. Its release notes have not been compared. |
+| Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 and its duplicate GHSA-fmhg-jj2c-g77v (`ImageMath` exception) | No. Development only, and nothing here uses `ImageMath`. | No fixed version exists. |
+| Other Pillow, NumPy, SciPy and Playwright warnings | No. The pinned versions are outside their ranges. | Nothing. |
+| actions/download-artifact: GHSA-cxww-7g56-2vh6 | No. It names versions before 4.1.3. | Nothing. |
+| FreeType 2.14.3: CVE-2026-50811, CVE-2026-95512; HarfBuzz 14.2.0: CVE-2026-113679, CVE-2026-113680, OSV-2026-962; Graphite 1.3.14: CVE-2026-50593; Brotli 1.2.0: CVE-2026-111497, CVE-2026-115946 | Unlikely. They need a crafted font, and the game loads only the fonts it ships. Whether Godot builds HarfBuzz's WebAssembly shaper was not checked. | Wait for a Godot release with newer libraries. |
+| ThorVG 1.0.3: CVE-2026-45729, CVE-2026-58496 (SVG and font loader) | Unlikely. A player can load PNG and JPEG pictures, not SVG. | Same. |
+| libvorbis 1.3.7: CVE-2026-137078, CVE-2026-137079; dr_libs: CVE-2026-29022, CVE-2026-32836, CVE-2026-32837; TinyEXR 1.0.13: CVE-2026-110597 | Unlikely. The game plays only its own sounds and loads no EXR picture; the dr_libs warnings name other files of that collection than the MP3 reader Godot takes. | Same. |
+| Mbed TLS 3.6.7: CVE-2026-115489, CVE-2026-115493; miniupnpc 2.3.3: CVE-2026-107159, CVE-2026-110655, CVE-2026-110656, CVE-2026-5720 | Unlikely. The class hosts use plain HTTP, and the game's scripts call neither TLS nor UPnP. | Same. |
+| zlib and minizip 1.3.2: CVE-2026-85091 (`gzwrite`) | Unlikely. The game's scripts read archives and write no gzip stream. | Same. |
+| PCRE2 10.47: OSV-2026-343 (compiling a pattern) | Unlikely. The game's patterns are fixed in its own code and data. | Same. |
+| stb: OSV-2020-1372, OSV-2021-1239, OSV-2021-1787 (`stb_image`); simdjson: CVE-2026-8295, CVE-2026-88358 (parser) | No. Godot takes only `stb_rect_pack` from stb and number printing from simdjson. | Nothing. |
 
-Not covered: the libraries inside Godot (listed in `licenses/GODOT-COPYRIGHT.txt`, without versions) were not checked one by one. An empty list here is not proof that nothing is wrong.
+**Could not be checked:** ANGLE, the fonts built into Godot, GamepadMotionHelpers, metal-cpp and the small single files without a commit; Blender and the Python release on the build machine (versions not recorded); the parts of each GitHub Action; code that OSV does not know. An empty answer is not proof that nothing is wrong.
 
 ## Support for a frozen version
 

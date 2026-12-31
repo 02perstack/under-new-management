@@ -80,6 +80,14 @@ class SbomTests(unittest.TestCase):
         self.assertEqual(len(said), 4, said)
         for text in ('differs', 'another checksum', 'photo.png', 'New.ttf'): self.assertIn(text, ' '.join(said))
 
+    def test_the_recorded_advisory_review_covers_the_engine_and_every_tool(self):
+        guide = (ROOT / 'docs/MAINTENANCE.md').read_text(encoding='utf-8')
+        review = guide[guide.index('## Known security warnings'):guide.index('## Support for a frozen version')]
+        self.assertIn(f"Godot Engine {release.TEMPLATE_VERSION.removesuffix('.stable')}", review)
+        for name, _version, _origin in sbom.tools(ROOT, release.TEMPLATE_VERSION):
+            if name not in ('Godot Engine editor', 'Blender'): self.assertIn(name.split(' ')[0], review)
+        for part in ('**Last check, ', '**Could not be checked:**'): self.assertIn(part, review)
+
     def test_the_document_is_well_formed(self):
         ids = [p['SPDXID'] for p in self.doc['packages']]
         self.assertEqual(len(ids), len(set(ids)))

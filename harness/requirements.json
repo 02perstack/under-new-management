@@ -34279,5 +34279,21 @@
   "harness/tests/test_integrator_scripts.py"
  ],
  "next_action": "The maintainer runs the comparison on the first real candidate and reads what stays unknown."
+},
+{
+ "id": "ACC-6404",
+ "description": "A maintainer can assess known warnings for the exact versions in a candidate, with the date, an answer to each and what could not be checked.",
+ "acceptance": "docs/MAINTENANCE.md lists the engine, its libraries and every tool with version, answers each warning found and names what was not checked; a new tool or engine version without an entry fails a test.",
+ "release": "v1",
+ "owner": "Integrator",
+ "status": "implemented",
+ "sources": [
+  "docs/MAINTENANCE.md",
+  "harness/sbom.py"
+ ],
+ "tests": [
+  "harness/tests/test_sbom.py"
+ ],
+ "next_action": "The maintainer checks the answers and repeats the lookup on the first real candidate."
 }
 ]
