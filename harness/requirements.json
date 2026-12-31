@@ -34313,5 +34313,22 @@
   "tests/file_version_tests.gd"
  ],
  "next_action": "The maintainer opens a file from another version on a release package and reads the advice."
+},
+{
+ "id": "ACC-6406",
+ "description": "Learners who share a computer each have a learner record with an id and runs of their own.",
+ "acceptance": "New learner on this computer asks first, keeps the record shown in the cohort folder, starts an empty one with a new id and asks for a name; the exports of two learners stay two files in a cohort. docs/CLASSROOM.md names the button.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd",
+  "game/ui/report_dialogs.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "next_action": "A trainer tries it with two learners on one computer. The practice journal is still shared on a computer."
 }
 ]

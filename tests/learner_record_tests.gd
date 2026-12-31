@@ -187,6 +187,7 @@ func run() -> void:
 	var named=Record.new()
 	named.load_record()
 	assert(named.data.display_name=="Sam")
+	await next_learner(game,press)
 	assert(press.call("Cohort and course view (instructor)") and press.call("Import a learner record"))
 	close_files.call()
 	# #33: the assessor marks the scored run as a transfer attempt and back
@@ -218,3 +219,40 @@ func run() -> void:
 	DirAccess.remove_absolute("user://learner_record.json")
 	print("PASS: learner record persists, separates, imports once and quarantines corrupt files")
 	quit(0)
+
+## ACC-6406: two learners on one computer. Each has an id and runs of their own, and both exports stay apart in a cohort.
+func next_learner(game, press: Callable) -> void:
+	var first=Record.new()
+	first.load_record()
+	assert(first.add_attempt(attempt("first-run"))=="" and first.save_record())
+	var ask=func(answer: String):
+		game.report_dialogs.show_learner_record()
+		assert(press.call("New learner on this computer"))
+		var question=game.shell.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Start a record for a new learner?" and not node.is_queued_for_deletion())[0]
+		question.hide()
+		question.emit_signal(answer)
+	ask.call("canceled")
+	await process_frame
+	var second=Record.new()
+	second.load_record()
+	assert(second.data.learner_id==first.data.learner_id and second.data.attempts.size()==first.data.attempts.size(),"nothing changes without a yes")
+	ask.call("confirmed")
+	await process_frame
+	var naming=game.get_node("LearnerName")
+	assert(naming.find_child("Name",true,false).text=="","the name of the learner before is not offered")
+	naming.find_child("Name",true,false).text="Alex"
+	naming.confirmed.emit()
+	naming.hide()
+	await process_frame
+	second=Record.new()
+	second.load_record()
+	assert(second.data.display_name=="Alex" and second.data.attempts.is_empty() and second.data.learner_id!=first.data.learner_id)
+	assert(game.report_dialogs.recorded_attempt=="")
+	var here: Array=game.report_dialogs.cohort_records().map(func(record): return record.display_name)
+	assert(here.has("Alex") and here.has("Sam"),"the first record is kept on this computer")
+	var folder="user://cohort_two_learners"
+	assert(Record.add_to_cohort(first.export_text(),folder) and Record.add_to_cohort(second.export_text(),folder))
+	assert(DirAccess.get_files_at(folder).size()==2,"the second export does not replace the first")
+	for f in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder+"/"+f)
+	DirAccess.remove_absolute(folder)
+	DirAccess.remove_absolute("user://cohort/"+first.data.learner_id.sha256_text()+".json")

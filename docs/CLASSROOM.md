@@ -51,7 +51,7 @@ Use this when a result counts for something. The evidence is **your own judgemen
 
 **Before**
 
-1. Use a computer you control, with the game started by you. Turn on **Settings → Trainer controls**. Give each learner a new learner record under their name or course number.
+1. Use a computer you control, with the game started by you. Turn on **Settings → Trainer controls**. Give each learner a record of their own: open the learner record, press **New learner on this computer**, confirm, and type their name or course number. The record of the learner before stays in **Cohort and course view** on that computer, where the next learner can open it too. Then start a new game, because a saved one goes on counting for whoever plays it.
 2. Choose the case, and tell the learners which one it is and that you will ask for their reasons.
 3. Decide who watches. One assessor can follow about four learners. That number is a starting point, not a tested limit.
 

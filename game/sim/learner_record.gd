@@ -142,6 +142,13 @@ static func add_to_cohort(text: String, folder: String="user://cohort") -> bool:
 	copy.data=parsed
 	return copy.save_record()
 
+## The next learner on a shared computer (ACC-6406): this record moves to the cohort folder, so nothing is lost, and an empty
+## one with an id of its own starts. Without the copy nothing changes.
+func start_next_learner(folder: String="user://cohort") -> bool:
+	if FileAccess.file_exists(path) and not add_to_cohort(export_text(),folder): return false
+	data=_fresh()
+	return save_record()
+
 ## Export for the instructor and import of such a file: attempts are merged by attempt_id; the learner id and name
 ## of the importing record are kept. Returns the number of attempts added, or -1 if the text is not a valid record.
 func export_text() -> String:

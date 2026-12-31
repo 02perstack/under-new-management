@@ -1253,6 +1253,7 @@ func show_learner_record() -> void:
 		if not TeachingNotes.problem(f,n).is_empty(): continue
 		lines.append("\n%s\n%s\n%s\n%s" % [L.t(n.title),L.f("Objectives: %s","; ".join(n.learning_objectives.map(func(text): return L.t(text)))),L.f("Prerequisite: %s",L.t(n.prerequisite)),L.f("Cannot claim: %s",L.t(n.assessment_cannot_claim))])
 	report_link(L.t("Set learner name"),edit_learner_name)
+	report_link(L.t("New learner on this computer"),start_next_learner)
 	report_link(L.t("Questions about you (optional)"),func(): TrialUi.edit_about(main,show_learner_record))
 	report_link(L.t("Export learner record"),export_learner_record)
 	report_link(L.t("Take part in a study (optional)"),func(): TrialUi.open_study(main))
@@ -1286,6 +1287,20 @@ func edit_learner_name() -> void:
 		dialog.queue_free()
 		show_learner_record())
 	popup_work_dialog(dialog)
+
+
+## ACC-6406: every learner on a shared computer has a record and an id of their own.
+func start_next_learner() -> void:
+	main.shell.confirm_discard(L.t("Start a record for a new learner?"),func():
+		var record=LearnerRecord.new()
+		record.load_record()
+		if not record.start_next_learner():
+			main.refuse("Could not save the learner record.")
+			return
+		recorded_attempt=""
+		rubric_levels={}
+		show_learner_record()
+		edit_learner_name(),L.t("The record shown now is kept in the cohort view on this computer, and nothing is deleted. The new learner starts with an empty one. Saved games and the practice journal stay as they are, so start a new game for the new learner."))
 
 
 func export_learner_record() -> void:
