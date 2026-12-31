@@ -1,7 +1,11 @@
 """The parts list of a release names every bundled part, with real hashes, and admits what is unknown."""
+import contextlib
 import hashlib
+import io
+import json
 import re
 import struct
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -84,9 +88,23 @@ class SbomTests(unittest.TestCase):
         guide = (ROOT / 'docs/MAINTENANCE.md').read_text(encoding='utf-8')
         review = guide[guide.index('## Known security warnings'):guide.index('## Support for a frozen version')]
         self.assertIn(f"Godot Engine {release.TEMPLATE_VERSION.removesuffix('.stable')}", review)
-        for name, _version, _origin in sbom.tools(ROOT, release.TEMPLATE_VERSION):
-            if name not in ('Godot Engine editor', 'Blender'): self.assertIn(name.split(' ')[0], review)
+        looked_up = re.split(r'[;,] ', re.search(r'^Versions looked up: (.+)\.$', review, re.M)[1])
+        for name, version, _origin in sbom.tools(ROOT, release.TEMPLATE_VERSION):
+            # An action's name ends in its tag already; its version is the commit.
+            if name not in ('Godot Engine editor', 'Blender'): self.assertIn(name if '/' in name else f'{name} {version}', looked_up)
         for part in ('**Last check, ', '**Could not be checked:**'): self.assertIn(part, review)
+
+    def test_every_build_in_the_folder_is_checked_and_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for build, digest in (('99', 'a'), ('100', 'b')):
+                name = f'UnderNewManagement-Web-Build{build}-Candidate.zip'
+                doc = {'packages': [{'name': name, 'versionInfo': 'x', 'checksums': [{'checksumValue': 'a'}]}]}
+                Path(folder, f'Build{build}-Candidate-SBOM.spdx.json').write_text(json.dumps(doc), encoding='utf-8')
+                Path(folder, f'Build{build}-Candidate-MANIFEST.json').write_text(json.dumps({'packages': {name: {'sha256': digest, 'files': {}}}}), encoding='utf-8')
+            with contextlib.redirect_stdout(io.StringIO()) as said: self.assertEqual(sbom.main(folder), 1)
+            self.assertIn('Build99-Candidate: 1 parts; 0 without a known version; 0 differences', said.getvalue())
+            self.assertIn('Build100-Candidate: 1 parts; 0 without a known version; 1 differences', said.getvalue())
+        with tempfile.TemporaryDirectory() as empty, contextlib.redirect_stdout(io.StringIO()): self.assertEqual(sbom.main(empty), 1)
 
     def test_the_document_is_well_formed(self):
         ids = [p['SPDXID'] for p in self.doc['packages']]

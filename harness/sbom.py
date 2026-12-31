@@ -144,14 +144,19 @@ def write(path, *args):
 
 
 def main(folder):
-    """python -m harness.sbom FOLDER: compare the parts list and the manifest of a candidate, and count what is unknown."""
-    read = lambda pattern: json.loads(next(Path(folder).glob(pattern)).read_text(encoding='utf-8'))
-    doc = read('*-SBOM.spdx.json')
-    problems = compare(doc, read('*-MANIFEST.json'))
-    for line in problems: print(line)
-    print(f"{len(doc['packages'])} parts; {sum(p['versionInfo'] == UNKNOWN for p in doc['packages'])} without a known version; "
-          f"{len(problems)} differences. Files inside a .pck are not compared here.")
-    return 1 if problems else 0
+    """python -m harness.sbom FOLDER: compare the parts list and the manifest of each candidate, and count what is unknown."""
+    end, wrong = '-SBOM.spdx.json', 0
+    lists = sorted(Path(folder).glob('*' + end))
+    if not lists: print('No parts list in this folder.')
+    for path in lists:
+        build_name = path.name.removesuffix(end)
+        doc, manifest = (json.loads(path.with_name(build_name + e).read_text(encoding='utf-8')) for e in (end, '-MANIFEST.json'))
+        problems = compare(doc, manifest)
+        for line in problems: print(line)
+        print(f"{build_name}: {len(doc['packages'])} parts; {sum(p['versionInfo'] == UNKNOWN for p in doc['packages'])} without a known version; "
+              f"{len(problems)} differences. Files inside a .pck are not compared here.")
+        wrong += len(problems)
+    return 1 if wrong or not lists else 0
 
 
 if __name__ == '__main__': raise SystemExit(main(sys.argv[1]))

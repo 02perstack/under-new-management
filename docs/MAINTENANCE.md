@@ -23,7 +23,7 @@
 
 ## The parts list of a candidate
 
-`harness/release.py` writes `Build…-SBOM.spdx.json` and stops if it does not match the packages. To check it again, or to check a downloaded record of a build, run `python -m harness.sbom FOLDER` on the folder with the parts list and the manifest. It lists every difference and counts the parts without a known version. What is not known is written under **Cannot confirm** in [the notices](../THIRD_PARTY_NOTICES.md). Files inside a `.pck` are compared during the build only.
+`harness/release.py` writes `Build…-SBOM.spdx.json` and stops if it does not match the packages. To check it again, or to check a downloaded record of a build, run `python -m harness.sbom FOLDER` on the folder with the parts list and the manifest. It checks every build in the folder, names each one, lists every difference and counts the parts without a known version. What is not known is written under **Cannot confirm** in [the notices](../THIRD_PARTY_NOTICES.md). Files inside a `.pck` are compared during the build only.
 
 ## Known security warnings
 
