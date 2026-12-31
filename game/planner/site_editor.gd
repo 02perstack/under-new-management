@@ -34,6 +34,7 @@ const Basics=preload("res://game/planner/scenario_basics_editor.gd")
 const CaseEditor=preload("res://game/planner/scenario_case_editor.gd")
 const CalibrationEditor=preload("res://game/planner/scenario_calibration_editor.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
+const FloorHud=preload("res://game/ui/floor_hud.gd")
 const Localization=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PlannerTerrainEditor=preload("res://game/planner/planner_terrain_editor.gd")
@@ -45,14 +46,17 @@ const CM_PER_FOOT=30.48
 ## The plan takes what the page leaves it, but never less than this.
 const PLAN_HEIGHT=300.0
 const TRAY_HEIGHT=104.0
-## T-111: a few groups of tools under the plan replace the wall of buttons, and what is rarely needed sits under More.
+## The plan grows to this at most, in steps of a quarter (#1895).
+const MAX_ZOOM=3.0
+const ZOOM_STEP=1.25
+## T-111, #1895: a few named groups of tools under the plan. None of them hides others.
 ## Each lists the tools that work on the plan: brush key, caption.
 const GROUPS=[
 	["Machines",[["pick","Select or move"]]],
 	["People",[["pick","Select or move"],["person","Add a person"]]],
 	["Building",[["floor","Floor on or off"],["wall","Wall"],["column","Column"],["door","Inner door"],["receiving","Entry"],["dispatch","Exit"],["measure","Measure"]]],
 	["Areas",[["storage","Storage area"],["handoff","Handoff area"],["aisle","Aisle area"],["erase","Clear area"]]],
-	["More",[]]]
+	["Work",[]],["Goods",[]],["Checks",[]],["Drawings",[]]]
 ## The steps of an order that the row of machine pictures offers a machine for.
 const CARD_STAGES=3
 const BRUSH_ORDER=["floor","receiving","dispatch","storage","handoff","aisle","erase"]
@@ -106,6 +110,9 @@ var feedback: Label
 var grid_scroll: ScrollContainer
 ## The plan and what lies over it: the note about the tile in use.
 var plan_view: Control
+## Room around the enlarged plan, so that every place on it can stay under the pointer or go to the middle.
+var room: MarginContainer
+var enlarged: bool=false
 var note: Label
 var underlay: Texture2D
 var underlay_span=Vector2(12,10)
@@ -180,7 +187,7 @@ func use_tool(key: String) -> void:
 ## Opens one group beside the plan and takes up its first tool.
 func show_group(caption: String) -> void:
 	for key in pages: pages[key].visible=key==caption
-	for button in rail.get_children(): button.set_pressed_no_signal(button.name==caption.replace(" ",""))
+	for button in rail.get_children(): button.set_pressed_no_signal(button.name==caption)
 	var choices: Array=GROUPS.filter(func(row): return row[0]==caption)[0][1]
 	if not choices.is_empty(): pages[caption].find_children("Tool_*","Button",true,false)[0].button_pressed=true
 	use_tool(choices[0][0] if not choices.is_empty() else "pick")
@@ -202,30 +209,24 @@ func tool_button(parent: Control, key: String, caption: String) -> Button:
 	parent.add_child(button)
 	return button
 
-## The settings of one group, in a page of the panel beside the plan. A group can have a second, named row.
-func tool_group(caption: String, title: String="") -> HFlowContainer:
-	if not pages.has(caption):
-		var page=VBoxContainer.new()
-		pages[caption]=page
-		tray.get_child(0).add_child(page)
-		var choices=HFlowContainer.new()
-		page.add_child(choices)
-		for row in GROUPS.filter(func(entry): return entry[0]==caption)[0][1]:
-			var choice: Button=tool_button(choices,"Tool_"+row[0].replace(":","_"),row[1])
-			choice.toggle_mode=true
-			choice.button_group=tools
-			choice.pressed.connect(func(): use_tool(row[0]))
-		var open=Button.new()
-		open.name=caption.replace(" ","")
-		open.text=caption
-		open.toggle_mode=true
-		open.pressed.connect(func(): show_group(caption))
-		rail.add_child(open)
-	if not title.is_empty():
-		var label=Label.new()
-		label.text=title
-		label.add_theme_font_override("font",UiTheme.strong_font())
-		pages[caption].add_child(label)
+## The settings of one group, in a page under the plan.
+func tool_group(caption: String) -> HFlowContainer:
+	var page=VBoxContainer.new()
+	pages[caption]=page
+	tray.get_child(0).add_child(page)
+	var choices=HFlowContainer.new()
+	page.add_child(choices)
+	for row in GROUPS.filter(func(entry): return entry[0]==caption)[0][1]:
+		var choice: Button=tool_button(choices,"Tool_"+row[0].replace(":","_"),row[1])
+		choice.toggle_mode=true
+		choice.button_group=tools
+		choice.pressed.connect(func(): use_tool(row[0]))
+	var open=Button.new()
+	open.name=caption
+	open.text=caption
+	open.toggle_mode=true
+	open.pressed.connect(func(): show_group(caption))
+	rail.add_child(open)
 	var row=HFlowContainer.new()
 	pages[caption].add_child(row)
 	return row
@@ -302,10 +303,10 @@ func build_tool_groups() -> void:
 	var people=tool_group("People")
 	var building=tool_group("Building")
 	var areas=tool_group("Areas")
-	var work=tool_group("More","Work")
-	var equipment=tool_group("More","Machines and goods")
-	var checks=tool_group("More","Scenario and checks")
-	var building_more=tool_group("More","Floor and drawings")
+	var work=tool_group("Work")
+	var equipment=tool_group("Goods")
+	var checks=tool_group("Checks")
+	var building_more=tool_group("Drawings")
 	width_input=dimension(building,"Width",12)
 	height_input=dimension(building,"Height",10)
 	tile_size_input=dimension(building,"Tile size",4)
@@ -431,16 +432,27 @@ func build_tool_groups() -> void:
 	legend.text="S storage · H handoff · A aisle"
 	areas.add_child(legend)
 
-## The plan with the tool that draws on it, its size, legend and feedback.
+## The plan as large as the page allows; what is picked and what is said stand beside it, the tools under it.
 func build_plan_grid() -> void:
+	rail=HFlowContainer.new()
+	rail.name="Groups"
+	var beside=VBoxContainer.new()
 	var plan_tools=HFlowContainer.new()
-	add_child(plan_tools)
+	for row in [["ZoomOut","−","Zoom out",func(): zoom_plan(1.0/ZOOM_STEP,aimed_point())],["ZoomIn","+","Zoom in",func(): zoom_plan(ZOOM_STEP,aimed_point())],["WholeSite","Whole site","Shows the whole plan again (Home).",show_whole]]:
+		var change: Button=tool_button(plan_tools,row[0],row[1])
+		change.tooltip_text=row[2]
+		if row[1].length()==1: change.accessibility_name=row[2]
+		change.pressed.connect(row[3])
 	undo_button=Button.new()
-	undo_button.text="Undo edit"
+	undo_button.icon=FloorHud.rail_icon("Undo")
+	undo_button.tooltip_text="Undo edit"
+	undo_button.accessibility_name="Undo edit"
 	undo_button.pressed.connect(func(): restore_draft(undo_drafts,redo_drafts,false))
 	plan_tools.add_child(undo_button)
 	redo_button=Button.new()
-	redo_button.text="Redo edit"
+	redo_button.icon=FloorHud.rail_icon("Redo")
+	redo_button.tooltip_text="Redo edit"
+	redo_button.accessibility_name="Redo edit"
 	redo_button.pressed.connect(func(): restore_draft(redo_drafts,undo_drafts,true))
 	plan_tools.add_child(redo_button)
 	source.text_changed.connect(func():
@@ -448,11 +460,7 @@ func build_plan_grid() -> void:
 		LayoutTest.keep(source.text))
 	update_draft_history()
 	dimension_summary=Label.new()
-	plan_tools.add_child(dimension_summary)
-	test_button=tool_button(plan_tools,"TestLayout","Test this layout")
-	test_button.theme_type_variation="AccentButton"
-	test_button.tooltip_text="Plays one shift of this plan on a copy and compares it with your last version."
-	test_button.pressed.connect(func(): test.start())
+	dimension_summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var work=HBoxContainer.new()
 	work.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	add_child(work)
@@ -471,7 +479,12 @@ func build_plan_grid() -> void:
 	grid.ghost_problem=ghost_problem
 	grid.size_flags_horizontal=Control.SIZE_EXPAND|Control.SIZE_SHRINK_CENTER
 	grid.size_flags_vertical=Control.SIZE_EXPAND|Control.SIZE_SHRINK_CENTER
-	grid_scroll.add_child(grid)
+	room=MarginContainer.new()
+	room.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	room.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	grid_scroll.add_child(room)
+	room.add_child(grid)
+	grid_scroll.gui_input.connect(view_input)
 	note=Label.new()
 	note.name="TileNote"
 	note.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -481,12 +494,17 @@ func build_plan_grid() -> void:
 	note.add_theme_stylebox_override("normal",UiTheme.panel_style(UiTheme.CREAM,4,Color.TRANSPARENT,4,0))
 	note.hide()
 	plan_view.add_child(note)
-	grid_scroll.resized.connect(func(): grid.fit(grid_scroll.size))
+	grid_scroll.resized.connect(func():
+		if enlarged: set_room(grid_scroll.size/2.0)
+		else: show_whole())
+	work.add_child(beside)
+	beside.add_child(plan_tools)
 	side=ScrollContainer.new()
 	side.follow_focus=true
 	side.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	side.custom_minimum_size.x=get_theme_default_font_size()*17.0
-	work.add_child(side)
+	side.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	beside.add_child(side)
 	var panel=VBoxContainer.new()
 	panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var edge=MarginContainer.new() # keeps the words clear of the scroll bar
@@ -500,11 +518,15 @@ func build_plan_grid() -> void:
 	feedback=Label.new()
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	test=TestPanel.new(self)
-	work.add_child(test)
+	test.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	beside.add_child(test)
+	beside.add_child(dimension_summary)
+	beside.add_child(feedback)
+	test_button=tool_button(beside,"TestLayout","Test this layout")
+	test_button.theme_type_variation="AccentButton"
+	test_button.tooltip_text="Plays one shift of this plan on a copy and compares it with your last version."
+	test_button.pressed.connect(func(): test.start())
 	add_child(test.strip)
-	add_child(feedback)
-	rail=HFlowContainer.new()
-	rail.name="Groups"
 	add_child(rail)
 	tray=ScrollContainer.new()
 	tray.name="Tray"
@@ -2393,7 +2415,7 @@ func draw_grid() -> void:
 	preflight_target=null
 	if grid.lay_out(columns,mini(site.mask.size(),24)):
 		for index in grid.get_child_count(): grid.get_child(index).pressed.connect(edit_tile.bind(Vector2i(index%columns,int(index/float(columns)))))
-		grid.fit(grid_scroll.size)
+		show_whole()
 		link_focus()
 	label_tiles(draft,range(grid.get_child_count()).map(func(index): return Vector2i(index%columns,int(index/float(columns)))))
 	problems=find_problems(draft)
@@ -2454,6 +2476,53 @@ func label_tiles(draft: Dictionary, cells: Array) -> void:
 		if cell==exit: tile.tooltip_text+=" · "+L.t("Exit")
 		tile.accessibility_name=tile.tooltip_text
 	stood=standing_places(draft)
+
+## The wheel enlarges the place under the pointer, the middle button moves the plan.
+func view_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		zoom_plan(ZOOM_STEP if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1.0/ZOOM_STEP,event.position)
+	elif event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_MIDDLE: scroll_plan(-event.relative)
+	else: return
+	grid_scroll.accept_event()
+
+## The point of the view that a key or a button enlarges: the tile in use, else the middle.
+func aimed_point() -> Vector2:
+	var cell: Vector2i=grid.aimed_cell()
+	var at: Vector2=grid_scroll.get_global_transform().affine_inverse()*(grid.get_global_transform()*grid.iso(Vector2(cell)))
+	return at if cell!=SitePlan.NOWHERE and Rect2(Vector2.ZERO,grid_scroll.size).has_point(at) else grid_scroll.size/2.0
+
+## What is under `at` in the view stays there.
+func zoom_plan(by: float, at: Vector2) -> void:
+	var under: Vector2=plan_point(grid_scroll,at)/grid.zoom
+	var whole: float=grid.whole_zoom(grid_scroll.size)
+	var next: float=minf(grid.zoom*by,MAX_ZOOM)
+	if next<whole*1.01:
+		show_whole()
+		return
+	enlarged=true
+	grid.set_zoom(next)
+	set_room(grid_scroll.size/2.0)
+	scroll_plan(grid_scroll.get_global_transform().affine_inverse()*(grid.get_global_transform()*(under*next))-at)
+
+func show_whole() -> void:
+	enlarged=false
+	grid.set_zoom(grid.whole_zoom(grid_scroll.size))
+	set_room(Vector2.ZERO)
+
+func set_room(around: Vector2) -> void:
+	for side_name in ["left","right"]: room.add_theme_constant_override("margin_"+side_name,int(around.x))
+	for side_name in ["top","bottom"]: room.add_theme_constant_override("margin_"+side_name,int(around.y))
+	settle_plan()
+
+func scroll_plan(by: Vector2) -> void:
+	grid_scroll.scroll_horizontal+=roundi(by.x)
+	grid_scroll.scroll_vertical+=roundi(by.y)
+	settle_plan()
+
+## Lays the view out now, so that the next turn of the wheel in the same frame measures from the right place.
+func settle_plan() -> void:
+	grid_scroll.get_combined_minimum_size() # tells the scroll bars how far they reach
+	for box in [grid_scroll,room,grid]: box.notification(NOTIFICATION_SORT_CHILDREN)
 
 ## What is on the tile in use, along the edge of the plan that is farther from it.
 func show_note(cell: Vector2i) -> void:
@@ -2586,13 +2655,16 @@ func copy_picked() -> void:
 	grid.ghost_kind=kind
 	feedback.text=L.t("Choose where the copy stands.")
 
-## R turns, C copies, Delete removes, Ctrl+Z and Ctrl+Y undo and redo; never while a text field has the keyboard.
+## R turns, C copies, Delete removes, Ctrl+Z and Ctrl+Y undo and redo, + and - zoom, Home shows the whole site; never while a text field has the keyboard.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit: return
 	if event.is_command_or_control_pressed():
 		if event.keycode==KEY_Z and not event.shift_pressed: restore_draft(undo_drafts,redo_drafts,false)
 		elif event.keycode in [KEY_Y,KEY_Z]: restore_draft(redo_drafts,undo_drafts,true)
 		else: return
+	elif event.keycode in [KEY_PLUS,KEY_EQUAL,KEY_KP_ADD]: zoom_plan(ZOOM_STEP,aimed_point())
+	elif event.keycode in [KEY_MINUS,KEY_KP_SUBTRACT]: zoom_plan(1.0/ZOOM_STEP,aimed_point())
+	elif event.keycode==KEY_HOME: show_whole()
 	elif event.keycode==KEY_R and not grid.ghost.is_empty() and grid.ghost_kind=="stations":
 		grid.ghost.rotation=(int(grid.ghost.get("rotation",0))+1)%4
 		grid.queue_redraw()

@@ -34235,5 +34235,24 @@
  ],
  "dependencies": [],
  "next_action": "A player should say whether the note is found at the edge of the plan."
+},
+{
+ "id": "ACC-6502",
+ "description": "The plan is the largest part of the site designer, any place on it can be seen up close, and every group of tools has its own name (#1895)",
+ "acceptance": "site_plan_tests.gd closer(): the wheel, + and -, and two buttons enlarge the plan up to three times; the place under the pointer stays within two pixels at each size and every tile still answers to its own place; the middle button moves the plan, the view follows the arrow keys, and Home or a button shows the whole site again. ux_faults_tests.gd planner_order(): the plan has at least 40% of the window at 1440 x 900 and a third of it at 960 x 600, where text grows by half, in English and Spanish; the panel beside it keeps at least 150 units of height; eight named groups are all in view and none is behind More.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd",
+  "game/ui/casual_mode.gd"
+ ],
+ "tests": [
+  "tests/site_plan_tests.gd",
+  "tests/ux_faults_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Try the wheel and the middle button with a real mouse and a touchpad; only sent events were tried."
 }
 ]

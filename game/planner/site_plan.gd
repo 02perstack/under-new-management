@@ -97,11 +97,13 @@ func _notification(what: int) -> void:
 		fit_child_in_rect(get_child(index),Rect2(iso(Vector2(index%columns,int(index/float(columns))))-HALF*zoom,HALF*2.0*zoom))
 	queue_redraw()
 
-## Largest size at which the whole plan shows in `room`, within limits that keep a tile easy to hit.
-func fit(room: Vector2) -> void:
+## Largest size at which the whole plan shows in `room`.
+func whole_zoom(room: Vector2) -> float:
 	var whole: Vector2=_get_minimum_size()/zoom
 	room-=Vector2(2,2) # a rounded size that is one pixel over brings scroll bars, which make the room smaller still
-	var next: float=clampf(minf(room.x/whole.x,room.y/whole.y),0.6,1.5)
+	return clampf(minf(room.x/whole.x,room.y/whole.y),0.4,2.0)
+
+func set_zoom(next: float) -> void:
 	if is_equal_approx(next,zoom): return
 	zoom=next
 	update_minimum_size()
@@ -121,6 +123,7 @@ func lay_out(across: int, deep: int) -> bool:
 		var tile=Tile.new()
 		for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]: tile.add_theme_stylebox_override(state,clear)
 		tile.clip_text=true
+		tile.mouse_filter=Control.MOUSE_FILTER_PASS # the wheel and the middle button go on to the view around the plan
 		# The letter on a tile is drawn with the floor, so that walls and machines stand in front of it.
 		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]: tile.add_theme_color_override(state,Color.TRANSPARENT)
 		tile.gui_input.connect(func(event: InputEvent): mouse(tile,event))

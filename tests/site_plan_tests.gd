@@ -253,6 +253,72 @@ func messages() -> void:
 	editor.size=Vector2(1200,640)
 	await process_frame
 
+func wheel(at: Vector2, up: bool) -> void:
+	var event=InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+	event.position=at
+	event.global_position=at
+	event.pressed=true
+	root.push_input(event)
+
+func view() -> Rect2: return editor.grid_scroll.get_global_rect().grow(1.0)
+
+func in_view(cell: Vector2i) -> bool: return view().encloses(editor.grid.tile_at(cell).get_global_rect())
+
+func all_in_view() -> bool: return editor.grid.get_children().all(func(tile): return view().encloses(tile.get_global_rect()))
+
+## ACC-6502, #1895: any part of the plan up close, and the whole of it again with one key.
+func closer() -> void:
+	editor.open_plan(Scenario.template())
+	editor.show_group("Machines")
+	key(KEY_HOME)
+	for frame in 3: await process_frame
+	check(all_in_view() and not editor.enlarged,"The plan opens whole.")
+	var whole: float=editor.grid.zoom
+	for cell in [Vector2i(5,4),Vector2i(1,8),Vector2i(10,1)]:
+		var at: Vector2=screen(cell)
+		await hover(at)
+		var held: Array=[]
+		for turn in 8:
+			wheel(at,turn<5)
+			held.append(screen(cell).distance_to(at))
+			if turn%2==0: await process_frame
+			held.append(screen(cell).distance_to(at))
+			for index in editor.grid.get_child_count():
+				if editor.grid.cell_at(editor.grid.get_child(index).get_rect().get_center())!=Vector2i(index%12,int(index/12.0)): held.append(999.0)
+		check(held.max()<2.0 and editor.grid.zoom>whole,"The place under the pointer stays there at each size, and each tile answers for itself: %s" % [held])
+		await drag([cell])
+		check(editor.grid.picked==editor.grid.standing(plan(),cell),"A click on the enlarged plan finds its tile.")
+		for turn in 9: wheel(at,false)
+		check(is_equal_approx(editor.grid.zoom,whole) and not editor.enlarged,"The wheel back ends at the whole plan.")
+	for turn in 12: key(KEY_EQUAL)
+	check(is_equal_approx(editor.grid.zoom,Editor.MAX_ZOOM) and not all_in_view(),"The plus key enlarges up to a limit.")
+	var before: Vector2=screen(Vector2i(5,5))
+	var move=InputEventMouseMotion.new()
+	move.position=view().get_center()
+	move.global_position=move.position
+	move.relative=Vector2(-60,-40)
+	move.button_mask=MOUSE_BUTTON_MASK_MIDDLE
+	root.push_input(move)
+	check((screen(Vector2i(5,5))-before).distance_to(Vector2(-60,-40))<2.0,"The middle button moves the plan: %s" % (screen(Vector2i(5,5))-before))
+	editor.grid.tile_at(Vector2i(0,5)).grab_focus()
+	for step in 11:
+		var arrow=InputEventKey.new()
+		arrow.keycode=KEY_RIGHT
+		arrow.pressed=true
+		root.push_input(arrow)
+		await process_frame
+		check(editor.grid.tile_at(Vector2i(step+1,5)).has_focus() and in_view(Vector2i(step+1,5)),"The view follows the arrow keys to column %d." % (step+1))
+	key(KEY_HOME)
+	for frame in 2: await process_frame
+	check(all_in_view() and is_equal_approx(editor.grid.zoom,whole),"Home shows the whole plan again.")
+	for name in ["ZoomIn","ZoomOut","WholeSite"]: check(editor.find_child(name,true,false).focus_mode==Control.FOCUS_ALL,"%s is a button for the keyboard too." % name)
+	editor.find_child("ZoomIn",true,false).pressed.emit()
+	check(editor.grid.zoom>whole,"A button enlarges it.")
+	editor.find_child("WholeSite",true,false).pressed.emit()
+	check(is_equal_approx(editor.grid.zoom,whole),"A button shows it whole.")
+	editor.grid.tile_at(Vector2i(0,5)).release_focus()
+
 func run() -> void:
 	root.size=Vector2i(1440,900)
 	source=TextEdit.new()
@@ -269,6 +335,7 @@ func run() -> void:
 	await painting()
 	await easier()
 	await messages()
+	await closer()
 	await geometry()
-	if failures.is_empty(): print("PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 ACC-6501 site designer plan %d checks" % checks)
+	if failures.is_empty(): print("PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 ACC-6501 ACC-6502 site designer plan %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
