@@ -181,6 +181,78 @@ func geometry() -> void:
 	await process_frame
 	check(editor.grid.s.site.rooms.is_empty() and editor.grid.dispatch_cell()==Vector2i(-1,-1),"A plan with faults is still drawn, without them.")
 
+func hover(at: Vector2) -> void:
+	var move=InputEventMouseMotion.new()
+	move.position=at
+	move.global_position=at
+	root.push_input(move)
+	for frame in 2: await process_frame
+
+func screen(cell: Vector2i) -> Vector2: return editor.grid.get_global_transform_with_canvas()*editor.grid.iso(Vector2(cell))
+
+## ACC-6501, #1891: the plan says only what is so, beside the place it is about and never over it.
+func messages() -> void:
+	editor.open_plan(Scenario.template())
+	editor.show_group("Machines")
+	var asked: Array=[]
+	editor.grid.ghost_problem=func(cell: Vector2i):
+		asked.append(cell)
+		return editor.ghost_problem(cell)
+	editor.use_tool("machine:m00")
+	await hover(screen(Vector2i(5,5)))
+	check(Vector2i(5,5) in asked,"The preview follows the pointer.")
+	await drag([Vector2i(5,5)])
+	asked.clear()
+	for frame in 3: await process_frame
+	await hover(screen(Vector2i(6,5)))
+	check(plan().stations.size()==4 and asked.is_empty(),"What was just placed has no preview over it: %s" % [asked])
+	await hover(screen(Vector2i(5,7)))
+	check(Vector2i(5,7) in asked and editor.ghost_problem(Vector2i(5,7)).is_empty(),"The preview is back on another tile.")
+	await hover(screen(Vector2i(5,5)))
+	check(Vector2i(5,5) in asked and editor.ghost_problem(Vector2i(5,5)).contains("already"),"A machine that would not fit there is marked again.")
+	await hover(Vector2.ZERO)
+	editor.use_tool("machine:m50")
+	editor.grid.tile_at(Vector2i(10,3)).grab_focus()
+	press_tile(Vector2i(10,3))
+	asked.clear()
+	for frame in 3: await process_frame
+	check(plan().stations.size()==5 and asked.is_empty(),"The same holds with the keyboard.")
+	editor.undo_button.pressed.emit()
+	for frame in 3: await process_frame
+	check(Vector2i(10,3) in asked,"After Undo the tile is free, so its preview shows.")
+	editor.grid.ghost_problem=editor.ghost_problem
+	editor.use_tool("pick")
+	var close: Dictionary=JSON.parse_string(Scenario.template())
+	close.stations=[{"kind":0,"x":4,"y":4,"name":"Horizontal band saw"},{"kind":1,"x":5,"y":4,"name":"Assembly bench of the night shift"},{"kind":2,"x":6,"y":4,"name":"Inspection bench"},{"kind":2,"x":5,"y":6}]
+	editor.open_plan(JSON.stringify(close))
+	for frame in 3: await process_frame
+	var plates: Array=editor.grid.plates
+	check(plates.size()==6,"Machines side by side all keep their names: %d of 6 with the entry and the exit." % plates.size())
+	check(range(plates.size()).all(func(a): return range(a).all(func(b): return not plates[a].grow(-1.0).intersects(plates[b].grow(-1.0)))),"No name covers another: %s" % [plates])
+	for view in [[Vector2(1200,640),16],[Vector2(900,600),24]]:
+		editor.theme=Theme.new()
+		editor.theme.default_font_size=view[1]
+		editor.size=view[0]
+		for frame in 4: await process_frame
+		var covered: Array=[]
+		var told: int=0
+		for cell in [Vector2i(0,0),Vector2i(5,0),Vector2i(11,0),Vector2i(11,5),Vector2i(11,9),Vector2i(5,9),Vector2i(0,9),Vector2i(0,5),Vector2i(5,4)]:
+			var at: Vector2=screen(cell)
+			if not editor.grid_scroll.get_global_rect().has_point(at): continue
+			await hover(at)
+			told+=1
+			var tile: Button=editor.grid.tile_at(cell)
+			if not editor.note.visible or editor.note.text!=tile.tooltip_text or editor.note.get_global_rect().has_point(at) or not editor.plan_view.get_global_rect().grow(1.0).encloses(editor.note.get_global_rect()): covered.append([cell,editor.note.text,editor.note.get_global_rect(),at])
+			if not tile._get_tooltip(Vector2.ZERO).is_empty(): covered.append([cell,"a second note"])
+		check(told>=7 and covered.is_empty(),"The note stands away from the pointer at %s with text of %d: %s" % [view[0],view[1],covered])
+	await hover(Vector2.ZERO)
+	root.gui_release_focus()
+	await process_frame
+	check(not editor.note.visible,"Without a tile in use there is no note.")
+	editor.theme=null
+	editor.size=Vector2(1200,640)
+	await process_frame
+
 func run() -> void:
 	root.size=Vector2i(1440,900)
 	source=TextEdit.new()
@@ -196,6 +268,7 @@ func run() -> void:
 	await people()
 	await painting()
 	await easier()
+	await messages()
 	await geometry()
-	if failures.is_empty(): print("PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 site designer plan %d checks" % checks)
+	if failures.is_empty(): print("PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 ACC-6501 site designer plan %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

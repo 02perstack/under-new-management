@@ -34218,5 +34218,22 @@
  ],
  "dependencies": [],
  "next_action": "The owner must name the slowest laptop that has to feel smooth; until then the limit is 16 ms on the present test computer."
+},
+{
+ "id": "ACC-6501",
+ "description": "The messages on the site designer's plan are only about what is so: nothing red on a machine that was just placed, names side by side, and the note about a tile away from the pointer (#1891)",
+ "acceptance": "site_plan_tests.gd messages(): after a machine is placed with the mouse or the keyboard no preview stands over it until another tile is reached, and Undo brings the preview back; machines side by side all keep their names and no name covers another; the note about a tile stands at the edge of the plan that is farther from the tile, inside the view and never under the pointer, for the corners, the sides and the middle of the plan, with text of 16 and of 24 at 900 x 600.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/site_plan_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A player should say whether the note is found at the edge of the plan."
 }
 ]

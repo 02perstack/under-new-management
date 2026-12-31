@@ -104,6 +104,9 @@ var height_input: SpinBox
 var aisle_limit: SpinBox
 var feedback: Label
 var grid_scroll: ScrollContainer
+## The plan and what lies over it: the note about the tile in use.
+var plan_view: Control
+var note: Label
 var underlay: Texture2D
 var underlay_span=Vector2(12,10)
 var underlay_offset=Vector2.ZERO
@@ -169,6 +172,7 @@ func use_tool(key: String) -> void:
 	moving=false
 	if key!="copy": grid.ghost=held_item(key)
 	grid.ghost_kind="workers" if key=="person" else "stations"
+	grid.just_placed=Rect2i()
 	if key!="pick": grid.picked=[]
 	grid.queue_redraw()
 	show_details(grid.draft)
@@ -452,18 +456,31 @@ func build_plan_grid() -> void:
 	var work=HBoxContainer.new()
 	work.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	add_child(work)
+	plan_view=Control.new()
+	plan_view.custom_minimum_size.y=PLAN_HEIGHT
+	plan_view.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	work.add_child(plan_view)
 	grid_scroll=ScrollContainer.new()
 	grid_scroll.follow_focus=true
-	grid_scroll.custom_minimum_size.y=PLAN_HEIGHT
-	grid_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	work.add_child(grid_scroll)
+	grid_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	plan_view.add_child(grid_scroll)
 	grid=SitePlan.new()
 	grid.underlay_drawing=draw_underlay
 	grid.pointed.connect(point_at)
+	grid.aimed.connect(func(): show_note(grid.aimed_cell()))
 	grid.ghost_problem=ghost_problem
 	grid.size_flags_horizontal=Control.SIZE_EXPAND|Control.SIZE_SHRINK_CENTER
 	grid.size_flags_vertical=Control.SIZE_EXPAND|Control.SIZE_SHRINK_CENTER
 	grid_scroll.add_child(grid)
+	note=Label.new()
+	note.name="TileNote"
+	note.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	note.max_lines_visible=3
+	note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	note.add_theme_stylebox_override("normal",UiTheme.panel_style(UiTheme.CREAM,4,Color.TRANSPARENT,4,0))
+	note.hide()
+	plan_view.add_child(note)
 	grid_scroll.resized.connect(func(): grid.fit(grid_scroll.size))
 	side=ScrollContainer.new()
 	side.follow_focus=true
@@ -2348,6 +2365,7 @@ func show_draft(text: String) -> void:
 	update_draft_history()
 	feedback.text=""
 	preflight_tile=Vector2i(-1,-1)
+	grid.just_placed=Rect2i()
 	moving=false
 	draw_grid()
 
@@ -2437,6 +2455,15 @@ func label_tiles(draft: Dictionary, cells: Array) -> void:
 		tile.accessibility_name=tile.tooltip_text
 	stood=standing_places(draft)
 
+## What is on the tile in use, along the edge of the plan that is farther from it.
+func show_note(cell: Vector2i) -> void:
+	note.visible=grid.floor_or_wall(cell)
+	if not note.visible: return
+	note.text=grid.tile_at(cell).tooltip_text
+	var low: bool=(grid_scroll.get_global_transform().affine_inverse()*(grid.get_global_transform()*grid.iso(Vector2(cell)))).y>grid_scroll.size.y/2.0
+	note.grow_vertical=Control.GROW_DIRECTION_END if low else Control.GROW_DIRECTION_BEGIN
+	note.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if low else Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_MINSIZE)
+
 ## The mouse on the plan: a press picks or paints, a drag moves or keeps painting, letting go ends it.
 func point_at(cell: Vector2i, point: Vector2, phase: String) -> void:
 	if phase=="cancel":
@@ -2522,6 +2549,7 @@ func place_new(draft: Dictionary, cell: Vector2i) -> void:
 	draft[kind]=list+[item]
 	grid.picked=[kind,list.size()]
 	write_draft(draft)
+	grid.just_placed=Rect2i(cell,SitePlan.size_of(item))
 
 func move_picked(by: Vector2i) -> void:
 	moving=false

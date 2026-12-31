@@ -4,6 +4,8 @@ extends Container
 ## It answers the few questions the floor's drawing code asks of a running shift (site_width, floor_has, s.site).
 signal pointed(cell: Vector2i, point: Vector2, phase: String)
 signal played(minute: int)
+## The pointer or the keyboard reached or left a tile.
+signal aimed
 
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
@@ -51,6 +53,8 @@ var ghost: Dictionary={}
 var ghost_kind: String="stations"
 var ghost_cell=NOWHERE
 var ghost_problem: Callable
+## The floor of what was just placed: there the preview waits until the pointer is somewhere else (#2190).
+var just_placed=Rect2i()
 var warnings: Array=[]
 var remarks: Array=[]    # what the crew says about places: [{"cell","text","fear"}]
 var geometry=FloorGeometry.new()
@@ -62,6 +66,8 @@ class Tile extends Button:
 	func _has_point(point: Vector2) -> bool:
 		var from_middle: Vector2=((point-size/2.0)/(size/2.0)).abs()
 		return from_middle.x+from_middle.y<=1.0
+	## The note about a tile stands at the edge of the plan, never beside the pointer (#2191).
+	func _get_tooltip(_at: Vector2) -> String: return ""
 
 func site_width() -> int: return columns
 func site_height() -> int: return rows
@@ -118,7 +124,9 @@ func lay_out(across: int, deep: int) -> bool:
 		# The letter on a tile is drawn with the floor, so that walls and machines stand in front of it.
 		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]: tile.add_theme_color_override(state,Color.TRANSPARENT)
 		tile.gui_input.connect(func(event: InputEvent): mouse(tile,event))
-		for moment in [tile.mouse_entered,tile.mouse_exited,tile.focus_entered,tile.focus_exited]: moment.connect(queue_redraw)
+		for moment in [tile.mouse_entered,tile.mouse_exited,tile.focus_entered,tile.focus_exited]:
+			moment.connect(queue_redraw)
+			moment.connect(aimed.emit)
 		add_child(tile)
 	for index in get_child_count():
 		var cell=Vector2i(index%columns,int(index/float(columns)))
@@ -131,6 +139,13 @@ func lay_out(across: int, deep: int) -> bool:
 	return true
 
 func tile_at(cell: Vector2i) -> Button: return get_child(cell.y*columns+cell.x)
+
+## The tile under the pointer, else the one the keyboard is on.
+func aimed_cell() -> Vector2i:
+	for test in ["is_hovered","has_focus"]:
+		for index in get_child_count():
+			if get_child(index).call(test): return Vector2i(index%columns,int(index/float(columns)))
+	return NOWHERE
 
 ## A held button keeps getting the mouse, so its movement tells which tile the pointer is over now.
 func mouse(tile: Button, event: InputEvent) -> void:
@@ -242,14 +257,21 @@ func block(cell: Vector2, height: float, share: float, face: Color, top: Color) 
 	draw_colored_polygon(PackedVector2Array([at+Vector2(side.x,0),at+Vector2(0,side.y),at+Vector2(0,side.y)+up,at+Vector2(side.x,0)+up]),face.darkened(0.14))
 	draw_colored_polygon(PackedVector2Array([at+Vector2(0,-side.y)+up,at+Vector2(side.x,0)+up,at+Vector2(0,side.y)+up,at+Vector2(-side.x,0)+up]),top)
 
+## Where a name may stand, nearest first: across in halves of its width, down in lines.
+const ASIDE=[[0,0],[0,1],[0,-1],[-1,0],[1,0],[-1,1],[1,1],[-1,-1],[1,-1],[0,2],[0,-2]]
+
 ## A name on a small plate, centred on a point.
-## A name gives way to the names already drawn; the machine under the pointer or picked is named first.
+## A name gives way to the names already drawn: it moves aside, and is left out only where nothing near is free. The machine under the pointer or picked is named first.
 func plate(at: Vector2, words: String, fill: Color=UiTheme.CREAM, gives_way: bool=false) -> void:
 	var font: Font=get_theme_default_font()
 	var size: int=roundi(get_theme_default_font_size()*0.8)
 	var wide: float=font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
 	var box=Rect2(at-Vector2(wide/2.0+5.0,size*0.7),Vector2(wide+10.0,size*1.35))
-	if gives_way and plates.any(func(other): return other.grow(-1.0).intersects(box)): return
+	if gives_way:
+		var free: Array=ASIDE.map(func(step): return Rect2(box.position+Vector2(step[0]*box.size.x*0.55,step[1]*(box.size.y+1.0)),box.size)).filter(
+			func(place): return not plates.any(func(other): return other.grow(-1.0).intersects(place)))
+		if free.is_empty(): return
+		box=free[0]
 	plates.append(box)
 	draw_style_box(UiTheme.panel_style(fill,4,Color.TRANSPARENT,1,0),box)
 	draw_string(font,Vector2(box.position.x+5.0,box.position.y+size*1.02),words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
@@ -333,7 +355,7 @@ func draw_items() -> void:
 func draw_names() -> void:
 	plates.clear()
 	plate(iso(receiving_cell()),L.t("Entry"))
-	plate(iso(dispatch_cell()),L.t("Exit"))
+	plate(iso(dispatch_cell()),L.t("Exit"),UiTheme.CREAM,true) # both can stand on one tile
 	var order: Array=range(items(draft,"stations").size())
 	var under: Array=[]
 	for index in get_child_count():
@@ -374,14 +396,9 @@ func draw_warnings() -> void:
 
 func draw_ghost() -> void:
 	if ghost.is_empty(): return
-	var cell: Vector2i=ghost_cell
-	for index in get_child_count():
-		if cell!=NOWHERE: break
-		if get_child(index).is_hovered(): cell=Vector2i(index%columns,int(index/float(columns)))
-	for index in get_child_count():
-		if cell!=NOWHERE: break
-		if get_child(index).has_focus(): cell=Vector2i(index%columns,int(index/float(columns)))
-	if not floor_or_wall(cell): return
+	var cell: Vector2i=ghost_cell if ghost_cell!=NOWHERE else aimed_cell()
+	if not floor_or_wall(cell) or just_placed.has_point(cell): return
+	just_placed=Rect2i()
 	var size: Vector2i=size_of(ghost)
 	var problem: String=ghost_problem.call(cell)
 	var tint=Color("2e9c90") if problem.is_empty() else Color("c9503c")
