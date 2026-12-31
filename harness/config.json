@@ -59,6 +59,7 @@
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
     "builder_actions_tests.gd",
+    "builder_repeat_tests.gd",
     "building_gap_tests.gd",
     "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
@@ -599,6 +600,10 @@
     },
     "builder_actions_tests.gd": {
       "pattern": "PASS: ACC-6503 builder actions \\d+ checks",
+      "count": 1
+    },
+    "builder_repeat_tests.gd": {
+      "pattern": "PASS: ACC-6504 builder repeat \\d+ checks",
       "count": 1
     },
     "building_gap_tests.gd": {

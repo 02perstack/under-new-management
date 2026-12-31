@@ -25,6 +25,9 @@ const LayoutFiles=preload("res://game/planner/scenario_planner.gd")
 const SitePlan=preload("res://game/planner/site_plan.gd")
 const Group=preload("res://game/planner/plan_group.gd")
 const Builder=preload("res://game/ui/builder_actions.gd")
+const UsedParts=preload("res://game/ui/used_parts.gd")
+const GroupPicture=preload("res://game/ui/group_picture.gd")
+const LayoutTools=preload("res://game/planner/layout_tools.gd")
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const TestPanel=preload("res://game/planner/layout_trial_panel.gd")
 const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
@@ -81,12 +84,19 @@ var pages: Dictionary={}
 var side: ScrollContainer
 var details: VBoxContainer
 var tools=ButtonGroup.new()
+## The row of pictures, and what is in it in its usual order: what was placed last goes to the front (#1901).
+var card_row: HBoxContainer
+var card_order: Array=[]
+var used_heading: Label
+var saved_heading: Label
+## The tool or part in use, as the buttons call it.
+var in_hand: String="pick"
 var test_button: Button
 var test: TestPanel
 ## The next tile chosen is where the selected things go. The preview shows them there.
 var moving: bool=false
 var grab=Vector2i.ZERO
-## What a click on the plan does while several things are selected one by one: "add", "box" (two corners), or "" (#1898).
+## What a click on the plan does while several things are selected one by one: "add", "box" (two corners), "take" (a copy of it), or "" (#1898).
 var choosing: String=""
 var box_from: Vector2i=SitePlan.NOWHERE
 ## A click on one thing of a group: it stays a group while it is dragged, else that thing is picked alone.
@@ -180,7 +190,8 @@ func brush_key() -> String:
 func use_tool(key: String) -> void:
 	end_stroke()
 	test.close()
-	brush.select(brush_index(key))
+	in_hand=key
+	brush.select(brush_index("copy" if key.begins_with("saved:") else key))
 	measure_start=Vector2i(-1,-1)
 	moving=false
 	stop_choosing()
@@ -256,31 +267,72 @@ func build_machine_cards() -> void:
 	select.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	select.custom_minimum_size.x=get_theme_default_font_size()*9.0
 	line.add_child(shelf)
-	var row=HBoxContainer.new()
-	shelf.add_child(row)
+	card_row=HBoxContainer.new()
+	shelf.add_child(card_row)
+	used_heading=card_heading("Last used")
+	saved_heading=card_heading("Saved groups")
 	var stage: int=-1
 	for machine in cards():
 		if int(machine.stage)!=stage:
 			stage=int(machine.stage)
-			var heading=Label.new()
-			heading.text=Scenario.Model.TYPES[stage]
-			heading.add_theme_font_override("font",UiTheme.strong_font())
-			row.add_child(heading)
-		var card: Button=tool_button(row,"Card_"+str(machine.id),"%s\n%s · %s" % [L.machine_name(machine),L.f("%d min",int(machine.minutes)),L.money(int(machine.cost))])
-		card.icon=MachineArt.texture(str(machine.id))
-		card.add_theme_constant_override("icon_max_width",56)
-		card.toggle_mode=true
-		card.button_group=tools
-		card.custom_minimum_size.y=64
-		card.alignment=HORIZONTAL_ALIGNMENT_LEFT
+			card_heading(Scenario.Model.TYPES[stage])
+		var card: Button=part_card("Card_"+str(machine.id),"%s\n%s · %s" % [L.machine_name(machine),L.f("%d min",int(machine.minutes)),L.money(int(machine.cost))],MachineArt.texture(str(machine.id)),"machine:"+str(machine.id))
+		card.set_meta("part",str(machine.name))
 		card.tooltip_text=L.machine_capability(machine)
-		card.pressed.connect(func(): use_tool("machine:"+str(machine.id)))
-		card.gui_input.connect(func(event: InputEvent): carry(card,"machine:"+str(machine.id),event))
+	card_order=card_row.get_children()
+	show_saved_groups()
+
+func card_heading(caption: String) -> Label:
+	var heading=Label.new()
+	heading.text=caption
+	heading.add_theme_font_override("font",UiTheme.strong_font())
+	card_row.add_child(heading)
+	return heading
+
+func part_card(id: String, caption: String, picture: Texture2D, key: String) -> Button:
+	var card: Button=tool_button(card_row,id,caption)
+	card.icon=picture
+	card.add_theme_constant_override("icon_max_width",56)
+	card.toggle_mode=true
+	card.button_group=tools
+	card.custom_minimum_size.y=64
+	card.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	card.pressed.connect(func(): use_tool(key))
+	card.gui_input.connect(func(event: InputEvent): carry(card,key,event))
+	return card
+
+## The groups of the library that the running floor uses too, each as a picture with its name.
+func show_saved_groups() -> void:
+	for old in card_order.filter(func(node): return str(node.get_meta("part","")).begins_with("saved:")):
+		card_order.erase(old)
+		card_row.remove_child(old)
+		old.queue_free()
+	var place: int=card_order.find(saved_heading)+1
+	for saved in LayoutTools.load_library():
+		var key: String="saved:"+saved.name
+		var card: Button=part_card("Group","%s\n%s" % [saved.name,L.f("Machines: %d",saved.stations.size())],GroupPicture.new(saved),key)
+		card.set_meta("part",key)
+		card.set_meta("group",saved)
+		card.tooltip_text=L.f("Saved group: %s",saved.name)
+		card_order.insert(place,card)
+		place+=1
+	arrange_cards()
+
+func arrange_cards() -> void:
+	for index in card_order.size(): card_row.move_child(card_order[index],index)
+	used_heading.visible=UsedParts.to_front(card_row,1)>0
+	saved_heading.visible=str(card_row.get_child(saved_heading.get_index()+1).get_meta("part","")).begins_with("saved:")
+
+## What was just placed goes to the front of the pictures, when it has one.
+func remember_part(part: String) -> void:
+	if not card_order.any(func(node): return node.get_meta("part","")==part): return
+	UsedParts.add(part)
+	arrange_cards()
 
 ## Dragging a card: the machine follows the pointer over the plan and stands where it is let go.
 func carry(card: Button, key: String, event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT and not Rect2(Vector2.ZERO,card.size).has_point(event.position):
-		if brush_key()!=key:
+		if in_hand!=key:
 			card.button_pressed=true
 			use_tool(key)
 		grid.ghost_cell=grid.cell_at(plan_point(card,event.position))
@@ -2605,6 +2657,7 @@ func select(what: Array) -> void:
 ## A click or Enter on a tile with the select tool.
 func choose(found: Array, cell: Vector2i) -> void:
 	if choosing=="add": add(found,cell)
+	elif choosing=="take": take(found,cell)
 	elif choosing!="box": pick(found)
 	elif box_from==SitePlan.NOWHERE:
 		box_from=cell
@@ -2617,6 +2670,16 @@ func add(found: Array, cell: Vector2i) -> void:
 	if more.is_empty(): return
 	grid.selected.toggle(more)
 	select(grid.selected.items)
+
+## A copy of what is on the tile, with all its settings, in the hand. On free floor that is the whole area (#1901).
+func take(found: Array, cell: Vector2i) -> void:
+	var what: Array=[found] if not found.is_empty() else Group.area_at(grid.zones,cell)
+	if what.is_empty():
+		feedback.text=L.t("Nothing stands there to copy.")
+		return
+	if brush_key()!="pick": let_go()
+	select(what)
+	hold_selected(true)
 
 func choose_box(from: Vector2i, to: Vector2i) -> void:
 	stop_choosing()
@@ -2647,6 +2710,9 @@ func place_problem(draft: Dictionary, at: Vector2i, size: Vector2i) -> String:
 ## What a tool puts on the plan, or nothing for a tool that does not.
 func held_item(key: String) -> Dictionary:
 	if key=="person": return {"skills":[0],"hourly_wage":30}
+	if key.begins_with("saved:"):
+		var group: Dictionary=Group.from_blueprint(card_order.filter(func(node): return node.get_meta("part","")==key)[0].get_meta("group"))
+		return {"group":group,"footprint":[group.size.x,group.size.y]}
 	if not key.begins_with("machine:"): return {}
 	var machine: Dictionary=cards().filter(func(row): return str(row.id)==key.trim_prefix("machine:"))[0]
 	return {"kind":int(machine.stage),"name":str(machine.name),"footprint":machine.footprint.map(func(side): return int(side)),
@@ -2678,6 +2744,7 @@ func place_new(draft: Dictionary, cell: Vector2i) -> void:
 	grid.picked=[kind,list.size()]
 	write_draft(draft)
 	grid.just_placed=Rect2i(cell,SitePlan.size_of(item))
+	if kind=="stations": remember_part(UsedParts.of(item))
 
 func paste_group(draft: Dictionary, cell: Vector2i) -> void:
 	var group: Dictionary=grid.ghost.group
@@ -2691,6 +2758,7 @@ func paste_group(draft: Dictionary, cell: Vector2i) -> void:
 	grid.selected.items=done.chosen
 	write_draft(draft)
 	grid.just_placed=Rect2i(cell,group.size)
+	remember_part(UsedParts.of(group.items[0].item) if in_hand=="copy" and group.items.size()==1 and group.items[0].id[0]=="stations" else in_hand)
 	say_lost_belts(done.lost)
 
 func move_picked(by: Vector2i) -> void:
@@ -2742,14 +2810,15 @@ func act(action: String) -> bool:
 	match action:
 		"undo": restore_draft(undo_drafts,redo_drafts,false)
 		"redo": restore_draft(redo_drafts,undo_drafts,true)
-		"add","box":
+		"take" when grid.aimed_cell()!=SitePlan.NOWHERE: take(grid.aimed_item(),grid.aimed_cell())
+		"add","box","take":
 			if brush_key()!="pick": let_go()
 			var on: bool=choosing!=action
 			stop_choosing()
 			stop_moving()
 			if on: choosing=action
 			show_details(grid.draft)
-			feedback.text=L.t({"add":"Choose things one by one. A second click takes one out again.","box":"Choose the first corner of the box."}[action]) if on else ""
+			feedback.text=L.t({"add":"Choose things one by one. A second click takes one out again.","box":"Choose the first corner of the box.","take":"Choose what to copy."}[action]) if on else ""
 		"turn" when grid.ghost.has("group"):
 			Group.turn(grid.ghost.group)
 			grid.ghost.footprint.reverse()
@@ -2815,10 +2884,47 @@ func action_buttons(row: Control, actions: Array) -> void:
 		if action=="turn" and not can_turn(): continue
 		var button: Button=tool_button(row,action.capitalize()+"Picked",Builder.ACTIONS[action].text)
 		button.tooltip_text=L.f("Key: %s",[L.t(OS.get_keycode_string(Builder.ACTIONS[action].key))])
-		if action in ["add","box"]:
+		if action in Builder.ON_PLAN:
 			button.toggle_mode=true
 			button.button_pressed=choosing==action
 		button.pressed.connect(func(): act(action))
+
+func save_button(row: Control) -> void:
+	if grid.selected.items.any(func(id): return id[0]!="workers"): tool_button(row,"SaveGroup","Save as a group…").pressed.connect(open_save_group)
+
+func open_save_group() -> void:
+	var dialog: ConfirmationDialog=tool_dialog("Save as a group","Save")
+	var body: VBoxContainer=dialog.get_child(0)
+	var field=LineEdit.new()
+	field.name="GroupName"
+	field.placeholder_text="Name of the group"
+	field.accessibility_name="Name of the group"
+	field.max_length=48
+	body.add_child(field)
+	dialog.register_text_enter(field)
+	var words=Label.new()
+	words.custom_minimum_size.x=450
+	words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	words.text="The group appears with the machine pictures, here and on the running floor. A name you used before replaces that group. People are not saved with it."
+	body.add_child(words)
+	dialog.confirmed.connect(func():
+		var problem: String=save_group(field.text)
+		if problem.is_empty(): dialog.queue_free()
+		else: words.text=Sound.refused(self,problem))
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+	field.grab_focus()
+
+## Puts the selected machines and areas in the library. Returns why not, or "".
+func save_group(caption: String) -> String:
+	if caption.strip_edges().is_empty(): return "Give the group a name."
+	var blueprint: Dictionary=Group.to_blueprint(cut_selected(),caption.strip_edges())
+	if blueprint.is_empty(): return "This selection cannot be saved as a group. Choose fewer things."
+	var problem: String=LayoutTools.keep(blueprint)
+	if not problem.is_empty(): return problem
+	show_saved_groups()
+	feedback.text=L.f("Saved group: %s",blueprint.name)
+	return ""
 
 func show_group_details(draft: Dictionary) -> void:
 	var title=Label.new()
@@ -2837,7 +2943,8 @@ func show_group_details(draft: Dictionary) -> void:
 	details.add_child(list)
 	var row=HFlowContainer.new()
 	details.add_child(row)
-	action_buttons(row,Builder.ON_SELECTION+["add","box"])
+	action_buttons(row,Builder.ON_SELECTION+Builder.ON_PLAN)
+	save_button(row)
 
 ## T-111: what is picked on the plan, with the few things people change most. The full editors stay one press away.
 func show_details(draft: Dictionary) -> void:
@@ -2860,7 +2967,7 @@ func show_one(draft: Dictionary) -> void:
 			task.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 			details.add_child(task)
 		var select_row=HFlowContainer.new()
-		if brush_key()=="pick": action_buttons(select_row,["add","box"])
+		if brush_key()=="pick": action_buttons(select_row,Builder.ON_PLAN)
 		if brush_key()=="pick" and show_problems(draft):
 			details.add_child(select_row)
 			return
@@ -2889,7 +2996,8 @@ func show_one(draft: Dictionary) -> void:
 			if problem.get("station",-1)==grid.picked[1]: add_problem(draft,problem)
 	else: add_person_fields(item)
 	details.add_child(row)
-	action_buttons(row,Builder.ON_SELECTION+["add","box"])
+	action_buttons(row,Builder.ON_SELECTION+Builder.ON_PLAN)
+	save_button(row)
 	if station: tool_button(row,"PickedSettings","All settings…").pressed.connect(func(): open_equipment_editor("stations",grid.picked[1]))
 	details.add_child(HSeparator.new())
 

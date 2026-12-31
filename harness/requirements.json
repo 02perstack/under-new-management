@@ -34273,5 +34273,30 @@
  ],
  "dependencies": [],
  "next_action": "#1910 gives the running floor the same actions, keys and selection."
+},
+{
+ "id": "ACC-6504",
+ "description": "A builder repeats any part with one key, finds the parts used last first, and has one library of saved groups in both builders (#1901)",
+ "acceptance": "builder_repeat_tests.gd: I or the button Pick up a copy takes the machine, person or whole area under the pointer or the keyboard with its settings, from any tool, and it stays in the hand; on the running floor I takes a machine, which R turns, or an item of the site; the last six parts placed stand first on both shelves, kept with the view settings and not in the plan; saved groups are pictures with a name; a group saved in the designer is on the shelf of the floor with its catalogue price and can be built, and one saved on the floor opens in the designer with belts, areas and aisle rules; the first file format opens; a damaged library file is not opened, and its content stays under another name when the next group is saved.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/used_parts.gd",
+  "game/ui/group_picture.gd",
+  "game/ui/build_shelf.gd",
+  "game/ui/placement_tool.gd",
+  "game/planner/plan_group.gd",
+  "game/planner/layout_tools.gd",
+  "game/planner/site_editor.gd"
+ ],
+ "tests": [
+  "tests/builder_repeat_tests.gd",
+  "tests/layout_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6503"
+ ],
+ "next_action": "A person should look at the pictures of small and large groups; only their size and place were checked."
 }
 ]

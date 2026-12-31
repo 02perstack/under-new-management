@@ -12,6 +12,7 @@ const RefusalAdvice = preload("res://game/ui/refusal_advice.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
 const RoomWorksUi = preload("res://game/ui/room_works_ui.gd")
 const L = preload("res://game/ui/localization.gd")
+const UsedParts = preload("res://game/ui/used_parts.gd")
 
 var main
 var selecting_region: bool=false
@@ -462,15 +463,31 @@ func copy_selected() -> String:
 	main.clipboard=LayoutTools.copy_station(main.model,main.selected_station)
 	return main.set_status_text(L.f("Copied %s. Ctrl+V pastes it at a floor tile.",main.clipboard.name))
 
+## #1901: a copy of what is under the pointer or the floor cursor, in the hand: a machine, or an item or room of the site.
+func take_copy() -> String:
+	for index in main.model.s.stations.size():
+		if main.hover not in main.model.station_cells(main.model.s.stations[index]): continue
+		main.clipboard=LayoutTools.copy_station(main.model,index)
+		return begin_paste(main.clipboard,UsedParts.of(main.model.s.stations[index]))
+	var found: int=SitePlacement.find(main.model.s,SitePlacement.item_at(main.model.s,main.hover))
+	if found<0: return main.set_status_text(L.t("Nothing stands there to copy."))
+	var item: Dictionary=main.model.s.site_items[found]
+	begin_site_build(str(item.id))
+	main.site_size=Vector2i(int(item.size[0]),int(item.size[1]))
+	main.placement_rotation=int(item.rotation)
+	update_placement()
+	return main.build_hint.text
+
 ## Ctrl+V or a starter cell: the next floor click (or Enter) places this blueprint with its corner there.
-func begin_paste(blueprint: Dictionary) -> String:
+func begin_paste(blueprint: Dictionary, part: String="") -> String:
 	if blueprint.is_empty() or not LayoutTools.valid_blueprint(blueprint): return main.set_status_text(L.t("Copy a machine or choose a starter cell first."))
 	if not main.build_mode: set_build_mode(true)
 	cancel_tool()
 	main.running=false
 	main.walking=false
 	paste_source=blueprint.duplicate(true)
-	main.pending_paste=blueprint.duplicate(true)
+	if not part.is_empty(): paste_source.part=part # what the shelf calls it once it stands
+	main.pending_paste=paste_source.duplicate(true)
 	update_paste_preview()
 	return main.status.text
 
@@ -480,7 +497,9 @@ func paste_at(cell: Vector2i) -> String:
 	if not error.is_empty():
 		main.refuse(L.dynamic(error))
 		return main.status.text
-	cancel_tool()
+	if blueprint.has("part"): UsedParts.add(blueprint.part)
+	if Input.is_key_pressed(KEY_SHIFT): update_paste_preview() # keeps it in hand, as for a machine from the shelf
+	else: cancel_tool()
 	main.workshop_audio.play_cue("placement")
 	main.refresh()
 	return main.set_status_text(L.f("Placed %s. Ctrl+Z undoes the whole paste.",blueprint.name))

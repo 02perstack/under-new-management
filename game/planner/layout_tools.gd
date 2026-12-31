@@ -138,7 +138,7 @@ func paste_saved() -> void:
 	var saved=selected_blueprint()
 	if saved.is_empty() or not bool(saved.get("partial",false)): return
 	hide()
-	game.placement_tool.begin_paste(saved)
+	game.placement_tool.begin_paste(saved,"saved:"+saved.name)
 
 func refresh_selector(index: int) -> void:
 	selector.clear()
@@ -235,9 +235,11 @@ static func read_library(path: String):
 		if valid_blueprint(blueprint): upsert(library,blueprint)
 	return library
 
-# Keeps the last readable library as .backup, so one damaged write never loses every blueprint.
+# Keeps the last readable library as .backup, so one damaged write never loses every blueprint. A file that cannot be
+# read stays as it is under the name .damaged.
 static func write_library(library: Array, path: String=LIBRARY_PATH) -> bool:
-	if read_library(path)!=null and DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(path+".backup"))!=OK:
+	var kept: String=path+(".damaged" if read_library(path)==null else ".backup")
+	if FileAccess.file_exists(path) and DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(kept))!=OK:
 		return false
 	var temporary=path+".pending"
 	var file=FileAccess.open(temporary,FileAccess.WRITE)
@@ -248,6 +250,12 @@ static func write_library(library: Array, path: String=LIBRARY_PATH) -> bool:
 	file.close()
 	if error!=OK: return false
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))==OK
+
+## Adds one blueprint to the library on disk. Returns why not, or "".
+static func keep(blueprint: Dictionary) -> String:
+	var library: Array=load_library()
+	if upsert(library,blueprint)<0: return "Library is full. Reuse a name to replace an existing blueprint."
+	return "" if write_library(library) else "Could not save the library. Existing blueprints were retained."
 
 static func from_model(model, item_name: String) -> Dictionary:
 	var stations: Array=[]
@@ -319,11 +327,13 @@ static func from_region(model, item_name: String, area: Rect2i) -> Dictionary:
 		stations.append(design)
 	return {"version":1,"name":item_name,"stations":stations,"partial":true}
 
-## HF-23 copy: one machine as a single-station partial blueprint.
+## HF-23 copy: one machine as a single-station partial blueprint, which R can turn.
 static func copy_station(model, index: int) -> Dictionary:
 	if index<0 or index>=model.s.stations.size(): return {}
-	var cell: Vector2i=model.cell_vec(model.s.stations[index].cell)
-	return from_region(model,str(model.s.stations[index].get("name",model.TYPES[int(model.s.stations[index].kind)])),Rect2i(cell,Vector2i.ONE))
+	var station: Dictionary=model.s.stations[index]
+	var copy: Dictionary=from_region(model,str(station.get("name",model.TYPES[int(station.kind)])).left(48),Rect2i(model.cell_vec(station.cell),Vector2i.ONE))
+	copy.merge({"version":2,"size":Partial.pair(model.footprint_size(station)),"links":[],"zones":{},"aisle_rules":[]},true)
+	return copy
 
 ## Total charged for pasting a blueprint: each machine's own price (catalogue cost or base price).
 static func paste_cost(model, blueprint: Dictionary) -> int:

@@ -6,6 +6,7 @@ const SitePlan=preload("res://game/planner/site_plan.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Partial=preload("res://game/sim/partial_blueprints.gd")
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const L=preload("res://game/ui/localization.gd")
 const NEW_NAMES=["Alex","Noor","Kim","Dana","Luis","Ivy","Omar","Tess"]
 const MAX_LISTED=32
@@ -23,7 +24,7 @@ static func tile(point) -> Vector2i: return Vector2i(int(point[0]),int(point[1])
 static func name_of(id: Array, item: Dictionary) -> String:
 	if id[0]=="zones": return L.f("The area on tile %d, %d",[id[1].x,id[1].y])
 	if id[0]=="workers": return str(item.get("name",""))
-	return SitePlan.LayoutTest.shown_name(str(item.get("name",Scenario.Model.TYPES[clampi(int(item.get("kind",0)),0,2)])))
+	return SitePlan.LayoutTest.shown_name(str(item.get("name",Scenario.Model.TYPES[clampi(int(item.get("kind",0)),0,Scenario.Model.TYPES.size()-1)])))
 
 ## The things in a box between two tiles. A machine counts when any of its tiles is inside.
 static func in_box(draft: Dictionary, zones: Dictionary, from: Vector2i, to: Vector2i) -> Array:
@@ -231,6 +232,64 @@ static func lay_belt(plan: SitePlan, draft: Dictionary, link: Dictionary, path: 
 	link.erase("route")
 	link.erase("buffer")
 	return false
+
+## The group as a blueprint of the shared library, or empty when the library cannot hold it. People belong to a plan and
+## stay out of it. A machine of the catalogue gets its price and its limits, so that the running floor charges for it.
+static func to_blueprint(group: Dictionary, name: String) -> Dictionary:
+	if group.is_empty(): return {}
+	var box=Rect2i(Vector2i.ZERO,group.size)
+	for link in group.links:
+		for cell in link.owners.map(func(place): return work_tile(group.items[place].item))+link.path: box=box.merge(Rect2i(cell,Vector2i.ONE))
+	var saved: Dictionary={"version":2,"partial":true,"name":name,"size":[box.size.x,box.size.y],"stations":[],"links":[],"zones":{},"aisle_rules":[]}
+	var numbers: Dictionary={}
+	for place in group.items.size():
+		var item: Dictionary=group.items[place].item
+		var cell: Vector2i=SitePlan.corner(item)-box.position
+		if group.items[place].id[0]=="zones":
+			Zones.set_tile(saved,cell,item.zone)
+			if item.zone=="aisle": Zones.set_rule(saved,cell,item.direction,int(item.width))
+		elif group.items[place].id[0]=="stations":
+			var station: Dictionary={"kind":int(item.kind),"cell":[cell.x,cell.y],"rotation":int(item.get("rotation",0))}
+			for row in Catalogue.process_templates():
+				if row[0]==item.get("name",""): station.merge({"cost":row[8],"max_workpiece":{"kg":row[5],"cm":row[6]}})
+			for key in Partial.COPY_KEYS: if item.has(key) and key!="cost": station[key]=item[key]
+			numbers[place]=saved.stations.size()
+			saved.stations.append(station)
+	saved.merge({"zones":{},"aisle_rules":[]}) # both go away with their last tile
+	for link in group.links:
+		var ends: Array=link.owners.map(func(place): return work_tile(group.items[place].item)-box.position)
+		var copy: Dictionary={"from":[ends[0].x,ends[0].y],"to":[ends[1].x,ends[1].y],"minutes":int(link.get("minutes",1)),"capacity":int(link.get("capacity",1)),"source":numbers[link.owners[0]],"target":numbers[link.owners[1]]}
+		if link.path.size()>2:
+			copy.route=link.path.map(func(step): return [step.x-box.position.x,step.y-box.position.y])
+			copy.buffer=int(link.get("buffer",1))
+		saved.links.append(copy)
+	return saved if Partial.validate(saved) else {}
+
+## A valid blueprint of the library, old or new, as a group in the hand.
+static func from_blueprint(blueprint: Dictionary) -> Dictionary:
+	var group: Dictionary={"at":Vector2i.ZERO,"items":[],"links":[]}
+	var box=Rect2i()
+	for station in blueprint.stations:
+		var item: Dictionary={"kind":int(station.kind),"x":int(station.cell[0]),"y":int(station.cell[1]),"rotation":int(station.rotation)}
+		for key in Partial.COPY_KEYS: if station.has(key) and key!="cost": item[key]=station[key]
+		group.items.append({"id":["stations",group.items.size()],"item":item})
+	var zones: Dictionary=Zones.tiles(blueprint)
+	for cell in zones:
+		var rule: Dictionary=Zones.rule_at(blueprint,cell)
+		group.items.append({"id":["zones",cell],"item":{"x":cell.x,"y":cell.y,"zone":zones[cell],"direction":rule.direction,"width":int(rule.width)}})
+	for entry in group.items:
+		var stands=Rect2i(SitePlan.corner(entry.item),size_in(entry.id,entry.item))
+		box=box.merge(stands) if box.has_area() else stands
+	for entry in group.items:
+		entry.item.x-=box.position.x
+		entry.item.y-=box.position.y
+		if entry.id[0]=="zones": entry.id=["zones",SitePlan.corner(entry.item)]
+	for link in blueprint.get("links",[]):
+		var copy: Dictionary={"minutes":int(link.minutes),"capacity":int(link.capacity),"owners":[int(link.source),int(link.target)],"path":link.get("route",[]).map(func(step): return tile(step)-box.position)}
+		if link.has("route"): copy.merge({"route":[],"buffer":int(link.get("buffer",1))})
+		group.links.append(copy)
+	group.size=box.size
+	return group
 
 ## Whether the plan has room in its lists for a copy.
 static func has_room(draft: Dictionary, group: Dictionary) -> bool:

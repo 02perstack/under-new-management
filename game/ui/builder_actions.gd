@@ -6,6 +6,7 @@ extends RefCounted
 const ACTIONS={
 	"add":{"key":KEY_A,"text":"Select several"},
 	"box":{"key":KEY_B,"text":"Select a box"},
+	"take":{"key":KEY_I,"text":"Pick up a copy"},
 	"turn":{"key":KEY_R,"text":"Turn"},
 	"move":{"key":KEY_M,"text":"Move"},
 	"copy":{"key":KEY_C,"text":"Copy"},
@@ -15,6 +16,9 @@ const ACTIONS={
 }
 ## These change what is selected; each needs a button beside the selection.
 const ON_SELECTION=["turn","move","copy","remove"]
+
+## These work on the plan or the floor itself, with or without a selection.
+const ON_PLAN=["add","box","take"]
 
 ## What is selected, as [kind, id] pairs. The kinds and ids belong to the owner.
 var items: Array=[]

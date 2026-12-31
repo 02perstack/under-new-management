@@ -41,6 +41,8 @@ var picked: Array:
 	set(value): selected.items=[value] if not value.is_empty() else []
 ## Two opposite corners of the box that is being drawn round things, or empty. `marked` is the tile a check points at.
 var box: Array=[]
+## Where the pointer was last on the plan.
+var pointer=Vector2.ZERO
 var marked=Vector2i(-1,-1)
 ## While something is dragged: how far it has moved, in tiles.
 var shift=Vector2i.ZERO
@@ -156,9 +158,15 @@ func aimed_cell() -> Vector2i:
 			if get_child(index).call(test): return Vector2i(index%columns,int(index/float(columns)))
 	return NOWHERE
 
+## The machine or person that the pointer or the keyboard is on, as a click there finds it.
+func aimed_item() -> Array:
+	var cell: Vector2i=aimed_cell()
+	return item_at(pointer) if cell!=NOWHERE and tile_at(cell).is_hovered() else standing(draft,cell)
+
 ## A held button keeps getting the mouse, so its movement tells which tile the pointer is over now.
 func mouse(tile: Button, event: InputEvent) -> void:
 	var phase: String=""
+	if event is InputEventMouse: pointer=tile.position+event.position
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT: phase=("add" if event.shift_pressed else "press") if event.pressed else "release"
 	elif event is InputEventKey and event.shift_pressed and not event.echo and event.is_action_pressed("ui_accept"):
 		tile.accept_event()
@@ -293,7 +301,7 @@ func plate(at: Vector2, words: String, fill: Color=UiTheme.CREAM, gives_way: boo
 	draw_string(font,Vector2(box.position.x+5.0,box.position.y+size*1.02),words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
 
 func station_name(item: Dictionary) -> String:
-	return LayoutTest.shown_name(str(item.get("name",Model.TYPES[clampi(int(item.get("kind",0)),0,2)])))
+	return LayoutTest.shown_name(str(item.get("name",Model.TYPES[clampi(int(item.get("kind",0)),0,Model.TYPES.size()-1)])))
 
 func _draw() -> void:
 	if not s.site.has("mask") or get_child_count()==0: return

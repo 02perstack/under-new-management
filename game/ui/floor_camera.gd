@@ -9,6 +9,7 @@ const Batched=preload("res://game/render/batched.gd")
 
 const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
+const UsedParts = preload("res://game/ui/used_parts.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
 const DEFAULT_ZOOM = 1.25
@@ -158,6 +159,7 @@ func update_view_labels() -> void:
 func save_view_settings() -> void:
 	update_view_labels()
 	var settings=ConfigFile.new()
+	settings.load(VIEW_SETTINGS_PATH) # the parts used last are kept there too
 	settings.set_value("view","reduced_motion",main.reduced_motion)
 	settings.set_value("view","strong_grid",main.strong_grid)
 	settings.set_value("view","floor_3d",main.floor_3d.wanted)
@@ -520,6 +522,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 		var message: String=main.model.place(main.build_kind if main.build_kind>=0 else main.model.s.stations[main.selected_station].kind,cell,main.selected_station if main.moving else -1,main.placement_rotation,false,Vector2i.ONE if main.moving else main.build_footprint,template_price)
 		if message.begins_with("Layout updated"):
 			if not main.moving and not main.pending_template.is_empty(): main.placement_tool.apply_catalogue_template(main.pending_template)
+			if not main.moving: UsedParts.add(str(main.pending_template[0]) if not main.pending_template.is_empty() else "kind%d" % main.build_kind)
 			main.workshop_audio.play_cue("placement")
 			pop_cost(cell,cash-float(main.model.s.cash))
 			# Shift keeps the same machine in hand for the next one.
@@ -749,6 +752,7 @@ func _unhandled_key_input(event) -> void:
 			pick_backwards=event.shift_pressed
 			if main.model.floor_has(pick_cell): pick_next(pick_cell)
 			pick_backwards=false
+		KEY_I: if main.build_mode and not event.ctrl_pressed: main.placement_tool.take_copy()
 		KEY_R:
 			rotate_tool()
 			if not main.pending_paste.is_empty(): return
