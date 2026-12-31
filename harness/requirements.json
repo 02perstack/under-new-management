@@ -34204,7 +34204,7 @@
 {
  "id": "ACC-6300",
  "description": "Every numbered version of a role day can be won in more than one way (#1555)",
- "acceptance": "test_role_days.py fails when any measured version of a day has fewer than two winning sets. Versions 2, 4 and 11 of the quality manager day had one: they promised orders too early. The limits of its two changing facts are narrower now, no goal is lowered, and every set was played again on every version.",
+ "acceptance": "test_role_days.py fails when any measured version of a day has fewer than two winning sets. Versions 2, 4 and 11 of the quality manager day had one: they promised orders too early. The limits of its two changing facts are narrower now, no goal is lowered, and every set was played again on every version. On each version of that day, measuring five sheets first and measuring everything both win, and leaving the measuring to the supplier never does.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
