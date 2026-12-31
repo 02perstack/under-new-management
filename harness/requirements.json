@@ -34219,5 +34219,25 @@
   "ACC-5993"
  ],
  "next_action": "The owner approves the support promise (#1791). No version has been released."
+},
+{
+ "id": "ACC-6401",
+ "description": "The supervised route for an assessed result works by the buttons its guide names, a correction included (#1548, #1797)",
+ "acceptance": "run_record_tests.gd: every button that the route in docs/CLASSROOM.md names for scoring, saving, correcting and exporting is in the game; a run that is scored again keeps the first assessment, counts the latest one, and the exported record holds both with their levels and times, without the name of an assessor, as the guide says.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "docs/CLASSROOM.md",
+  "game/ui/report_dialogs.gd",
+  "game/sim/learner_record.gd"
+ ],
+ "tests": [
+  "tests/run_record_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5995"
+ ],
+ "next_action": "Somebody who has not used the game tries the route with learners (#1797). No assessment specialist has reviewed it."
 }
 ]

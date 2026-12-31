@@ -62,13 +62,13 @@ Use this when a result counts for something. The evidence is **your own judgemen
 
 **After**
 
-6. **Score at once,** at that computer, on the shift report and before another run starts: nine criteria, each 0, 1 or 2. Leave a criterion open if you did not see it. An open one is "not assessed", never zero, and the total stays pending. Save the assessment to the learner record.
+6. **Score at once,** at that computer, on the shift report and before another run starts. Press **Score this run (process rubric)**: nine criteria, each 0, 1 or 2. Leave a criterion open if you did not see it. An open one is "not assessed", never zero, and the total stays pending. Press **Save this assessment to the learner record**.
 7. Choose **Export learner record** and take the file yourself. Import it on your own computer in **Cohort and course view**.
 8. Keep your notes with the date, the version on the title screen, the case, your name and the learner's.
 
 **What is recorded:** the levels you gave, the total, and the time. The game does not record who the assessor was, so your notes must.
 
-**Who may correct it:** only the assessor, or the person your organisation names. While the shift report is still open, score the run again: the earlier assessment stays in the record and the latest one counts. Later the game cannot score that run again. Then write the correction in your notes, with the date and the reason.
+**Who may correct it:** only the assessor, or the person your organisation names. Before you start another run, press **Back to shift results** and score the run again: the earlier assessment stays in the record and the latest one counts. If you already took the file, take it again. Later the game cannot score that run again. Then write the correction in your notes, with the date and the reason.
 
 **What this does not give you:** the file on the learner's computer can be edited, so your imported copy and your notes are the record. It is not a certificate, and the [pass marks](PASS_MARKS.md) are drafts.
 
