@@ -28,6 +28,16 @@ func decisions() -> void:
 	model.s.workers[0].skills.append(99)
 	var rows: Array=Exam.of_shift(model,opening)
 	check(rows.map(func(row): return row.kind)==["Trained someone","Bought material"] and rows[0].detail==str(model.s.workers[0].name) and rows[1].detail.begins_with("$"),"each decision with whom or how much: %s" % [rows])
+	model.s.stations[0].equipment_level=2
+	var taken: Dictionary=model.s.duplicate(true) # another learner's floor, taken over as it stands
+	taken.workers[0].training=30
+	model.s.workers[0].training=20
+	check(Exam.of_shift(model,taken)==[{"kind":"Changed nothing","detail":""}],"what the one before had decided is not this learner's: %s" % [Exam.of_shift(model,taken)])
+	model.s.stations[0].cell=[0,0]
+	check(Exam.of_shift(model,taken)[0].kind=="Changed nothing","nor is it after the machine was moved")
+	model.s.stations[1].equipment_level=2
+	rows=Exam.of_shift(model,taken)
+	check(rows.size()==1 and rows[0].kind=="Upgraded a machine" and rows[0].detail==model.station_name(model.s.stations[1]),"only the new upgrade is: %s" % [rows])
 	var open_day: Array=Exam.of_case("pile_at_the_bench",[0,0,2,4],false) # its first answer brings a moment that no other answer has
 	check(open_day.size()==4 and open_day[1].detail.begins_with("Send Mara on the course") and open_day.all(func(row): return not row.detail.is_empty()),"every decision of a day without a question: %s" % [open_day])
 
