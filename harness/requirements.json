@@ -34243,7 +34243,7 @@
 {
  "id": "ACC-6402",
  "description": "Two more rules of the accessibility report are tested, and the report cannot be carried over to a new version unread (#1564, #1804, #1806)",
- "acceptance": "input_rules_tests.gd: on the menus, the top bar, Build and five panels, changing a list, a tick, a number or a text opens nothing, starts nothing and keeps the focus (3.2.2); a hint stays while the pointer rests and closes with Escape, and it closes when the pointer moves onto it, which the report counts as a failure (1.4.13). test_accessibility_report.py: the first page names the version of project.godot and a date, so a new version number fails until the report is made again; README.md and docs/ACCESSIBILITY.md link it.",
+ "acceptance": "input_rules_tests.gd: on five menu pages, the top bar, Build and five panels, changing a list, a tick, a number or a text opens nothing, starts nothing and keeps the focus in its row, also when the page is built again (3.2.2); a hint stays while the pointer rests and closes with Escape, and it closes when the pointer moves onto it, which the report counts as a failure (1.4.13). test_accessibility_report.py: the first page names the version of project.godot and a date, so a new version number fails until the report is made again; README.md and docs/ACCESSIBILITY.md link it.",
  "release": "v1",
  "owner": "Training provider",
  "status": "implemented",
