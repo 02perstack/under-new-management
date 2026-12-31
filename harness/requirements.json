@@ -34330,5 +34330,27 @@
   "tests/learner_record_tests.gd"
  ],
  "next_action": "A trainer tries it with two learners on one computer. The practice journal is still shared on a computer."
+},
+{
+ "id": "ACC-6083",
+ "description": "A season links cases into one story, shares its clues out among the players and holds the makers' answers to ideas (#1719)",
+ "acceptance": "season_tests.gd: the story stands before and after each case; each of three players sees only their own clues and one person alone sees all; a question is refused unless two players have clues, its answers are not readable in the file, and the right one opens a piece of the story; the report shows what the makers answered and saves an idea to a file without sending it; a later part with the same identifier goes on where the player stands; the campaign builder writes and edits all of it, in English and Spanish.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/season.gd",
+  "game/ui/season_ui.gd",
+  "game/sim/player_campaign.gd",
+  "game/ui/player_campaign_ui.gd",
+  "Training/library/who-was-here.json",
+  "docs/SHARED_CASES.md"
+ ],
+ "tests": [
+  "tests/season_tests.gd",
+  "tests/player_campaign_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person writes and publishes a real season with players who answer. The one in the library is an invented example."
 }
 ]

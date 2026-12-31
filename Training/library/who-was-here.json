@@ -1,0 +1,544 @@
+{
+ "format": "work-in-motion-content-pack",
+ "version": 2,
+ "id": "who-was-here",
+ "name": "Who was here in the night?",
+ "about": {
+  "setting": {
+   "en": "An invented workshop finds its saw warm three Mondays in a row. One story in three shifts, with clues for up to three players. It is about getting ready before the machine has to stop.",
+   "es": "Un taller inventado encuentra su sierra caliente tres lunes seguidos. Una historia en tres turnos, con pistas para un máximo de tres jugadores. Trata de prepararse antes de que la máquina tenga que parar."
+  },
+  "minutes": 75,
+  "licence": "MIT",
+  "maintainer": "The project, as an example"
+ },
+ "scenarios": [
+  {
+   "id": "scenario-1",
+   "name": "Week 1: the warm saw",
+   "scenario": {
+    "version": 1,
+    "name": "Week 1: the warm saw",
+    "cash": 9000,
+    "wip_cap": 4,
+    "stock": [
+     16,
+     0,
+     0
+    ],
+    "site": {
+     "width": 12,
+     "height": 10,
+     "receiving": [
+      0,
+      5
+     ]
+    },
+    "process_minutes": [
+     8,
+     14,
+     6
+    ],
+    "input_sources": {
+     "process_minutes": "estimate",
+     "workers": "estimate",
+     "orders": "estimate"
+    },
+    "workers": [
+     {
+      "name": "Mara",
+      "skills": [
+       0
+      ],
+      "x": 1,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Jules",
+      "skills": [
+       0,
+       1
+      ],
+      "x": 2,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Ren",
+      "skills": [
+       1,
+       2
+      ],
+      "x": 3,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Sam",
+      "skills": [
+       2
+      ],
+      "x": 4,
+      "y": 8,
+      "hourly_wage": 30
+     }
+    ],
+    "stations": [
+     {
+      "kind": 0,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "kind": 1,
+      "x": 8,
+      "y": 2
+     },
+     {
+      "kind": 2,
+      "x": 8,
+      "y": 7
+     }
+    ],
+    "orders": [
+     {
+      "name": "Panel batch",
+      "material": 0,
+      "units": 2,
+      "due": 85,
+      "price": 820,
+      "setup": 0
+     },
+     {
+      "name": "Precision enclosure",
+      "material": 0,
+      "units": 3,
+      "due": 125,
+      "price": 1080,
+      "setup": 2
+     },
+     {
+      "name": "Mounting plate batch",
+      "material": 0,
+      "units": 2,
+      "due": 150,
+      "price": 880,
+      "setup": 0
+     },
+     {
+      "name": "Guard panel batch",
+      "material": 0,
+      "units": 2,
+      "due": 165,
+      "price": 880,
+      "setup": 0
+     }
+    ]
+   }
+  },
+  {
+   "id": "scenario-2",
+   "name": "Week 2: the card that ends in 7",
+   "scenario": {
+    "version": 1,
+    "name": "Week 2: the card that ends in 7",
+    "cash": 9000,
+    "wip_cap": 4,
+    "stock": [
+     16,
+     0,
+     0
+    ],
+    "site": {
+     "width": 12,
+     "height": 10,
+     "receiving": [
+      0,
+      5
+     ]
+    },
+    "process_minutes": [
+     12,
+     14,
+     6
+    ],
+    "input_sources": {
+     "process_minutes": "estimate",
+     "workers": "estimate",
+     "orders": "estimate"
+    },
+    "workers": [
+     {
+      "name": "Mara",
+      "skills": [
+       0
+      ],
+      "x": 1,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Jules",
+      "skills": [
+       0,
+       1
+      ],
+      "x": 2,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Ren",
+      "skills": [
+       1,
+       2
+      ],
+      "x": 3,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Sam",
+      "skills": [
+       2
+      ],
+      "x": 4,
+      "y": 8,
+      "hourly_wage": 30
+     }
+    ],
+    "stations": [
+     {
+      "kind": 0,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "kind": 1,
+      "x": 6,
+      "y": 3
+     },
+     {
+      "kind": 2,
+      "x": 9,
+      "y": 7
+     }
+    ],
+    "orders": [
+     {
+      "name": "Panel batch",
+      "material": 0,
+      "units": 3,
+      "due": 110,
+      "price": 900,
+      "setup": 0
+     },
+     {
+      "name": "Mounting plate batch",
+      "material": 0,
+      "units": 2,
+      "due": 120,
+      "price": 880,
+      "setup": 1
+     },
+     {
+      "name": "Guard panel batch",
+      "material": 0,
+      "units": 2,
+      "due": 150,
+      "price": 880,
+      "setup": 0
+     },
+     {
+      "name": "Precision enclosure",
+      "material": 0,
+      "units": 3,
+      "due": 190,
+      "price": 1100,
+      "setup": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "scenario-3",
+   "name": "Week 3: the trolley",
+   "scenario": {
+    "version": 1,
+    "name": "Week 3: the trolley",
+    "cash": 9000,
+    "wip_cap": 4,
+    "stock": [
+     16,
+     0,
+     0
+    ],
+    "site": {
+     "width": 12,
+     "height": 10,
+     "receiving": [
+      0,
+      5
+     ]
+    },
+    "process_minutes": [
+     10,
+     12,
+     6
+    ],
+    "input_sources": {
+     "process_minutes": "estimate",
+     "workers": "estimate",
+     "orders": "estimate"
+    },
+    "workers": [
+     {
+      "name": "Mara",
+      "skills": [
+       0
+      ],
+      "x": 1,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Jules",
+      "skills": [
+       0,
+       1
+      ],
+      "x": 2,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Ren",
+      "skills": [
+       1,
+       2
+      ],
+      "x": 3,
+      "y": 8,
+      "hourly_wage": 30
+     },
+     {
+      "name": "Sam",
+      "skills": [
+       2
+      ],
+      "x": 4,
+      "y": 8,
+      "hourly_wage": 30
+     }
+    ],
+    "stations": [
+     {
+      "kind": 0,
+      "x": 1,
+      "y": 3
+     },
+     {
+      "kind": 1,
+      "x": 6,
+      "y": 3
+     },
+     {
+      "kind": 2,
+      "x": 10,
+      "y": 6
+     }
+    ],
+    "orders": [
+     {
+      "name": "Mounting plate batch",
+      "material": 0,
+      "units": 2,
+      "due": 90,
+      "price": 880,
+      "setup": 1
+     },
+     {
+      "name": "Panel batch",
+      "material": 0,
+      "units": 4,
+      "due": 140,
+      "price": 980,
+      "setup": 0
+     },
+     {
+      "name": "Precision enclosure",
+      "material": 0,
+      "units": 3,
+      "due": 185,
+      "price": 1100,
+      "setup": 2
+     },
+     {
+      "name": "Guard panel batch",
+      "material": 0,
+      "units": 3,
+      "due": 200,
+      "price": 940,
+      "setup": 0
+     }
+    ]
+   }
+  }
+ ],
+ "campaign": {
+  "stages": [
+   "scenario-1",
+   "scenario-2",
+   "scenario-3"
+  ]
+ },
+ "season": {
+  "opening": {
+   "en": "Three Mondays, a week apart. Every time somebody was here before you.",
+   "es": "Tres lunes, con una semana entre uno y otro. Cada vez alguien ha estado aquí antes que tú."
+  },
+  "cases": {
+   "scenario-1": {
+    "before": {
+     "en": "It is five to eight on Monday. Mara puts her hand on the saw and takes it away again: the saw is warm. Nobody has worked here since Friday. “Never mind”, says Jules, “the first order is waiting.”",
+     "es": "Es lunes, faltan cinco minutos para las ocho. Mara pone la mano en la sierra y la retira: está caliente. Nadie ha trabajado aquí desde el viernes. «Da igual», dice Jules, «el primer pedido está esperando»."
+    },
+    "after": {
+     "en": "At noon the three of them look around. Nothing is missing. Somebody was here in the night and left the shop better than it was.",
+     "es": "A mediodía los tres miran por todas partes. No falta nada. Alguien estuvo aquí por la noche y dejó el taller mejor de lo que estaba."
+    },
+    "clues": {
+     "1": {
+      "en": "On the saw hangs a label in neat letters: “New blade. 5:40.”",
+      "es": "En la sierra cuelga una etiqueta con letra cuidada: «Hoja nueva. 5:40»."
+     },
+     "2": {
+      "en": "The gate writes down every card. In the night it opened once, at 5:10, for a card that ends in 7.",
+      "es": "La puerta apunta cada tarjeta. Por la noche se abrió una sola vez, a las 5:10, con una tarjeta que termina en 7."
+     },
+     "3": {
+      "en": "In the bin lies a coffee cup from the machine by the gate. It is still a little warm.",
+      "es": "En la papelera hay un vaso de café de la máquina que está junto a la puerta. Todavía está un poco caliente."
+     }
+    },
+    "question": {
+     "en": "How many minutes after the gate opened was the new blade in the saw?",
+     "es": "¿Cuántos minutos después de abrirse la puerta estaba la hoja nueva en la sierra?"
+    },
+    "answers": [
+     "d32b9756e225a39322ff18f12d7055814d1909fe5af0ea35a0809b2f502f5f15",
+     "598d147b0f46cab4250d633afd6bc0f7dee91eeeb3816938d8ee5ddc0717b08c",
+     "d5a3d5ba14640a85302697de8cd88e6306d8dac6724a9dd7de1bbb9be6caec34",
+     "16f3b1079f46dae304311c5b0fd9b8c0f0f958632ce252d41300c71de65c8185",
+     "ffc10a88a88845bbe9e661b2ab97e7594d16517ae5371332541f5f6b8310eddf",
+     "4fb4e0409ee9d782bfdc4c39e8d0893d47d06f9e3b2bd584db2cdc13294f9e28",
+     "9f2ea557dda7111d94e2e1f07b04fe653d2f037e411887f9000dd6fe482d7154"
+    ],
+    "solved": {
+     "en": "Half an hour for a blade that takes ten minutes. Whoever it was had to look for something first.",
+     "es": "Media hora para una hoja que se cambia en diez minutos. Quien fuera tuvo que buscar algo primero."
+    }
+   },
+   "scenario-2": {
+    "before": {
+     "en": "The next Monday the saw is warm again. This time the swarf is swept up too. Jules thinks it is a present. Mara thinks that somebody is working without being paid.",
+     "es": "El lunes siguiente la sierra está caliente otra vez. Ahora también han barrido las virutas. Jules cree que es un regalo. Mara cree que alguien está trabajando sin cobrar."
+    },
+    "after": {
+     "en": "Three people in the shop have a card that ends in 7. All three say that they were asleep.",
+     "es": "Tres personas del taller tienen una tarjeta que termina en 7. Las tres dicen que estaban durmiendo."
+    },
+    "clues": {
+     "1": {
+      "en": "The three cards that end in 7 belong to Mara, Ren and Sam.",
+      "es": "Las tres tarjetas que terminan en 7 son de Mara, de Ren y de Sam."
+     },
+     "2": {
+      "en": "Mara came back from her holiday this morning. Last week she was four hundred kilometres away.",
+      "es": "Mara ha vuelto de vacaciones esta mañana. La semana pasada estaba a cuatrocientos kilómetros."
+     },
+     "3": {
+      "en": "The spanner lay to the left of the blade, as a left-handed person puts it down. Ren does everything with the right hand.",
+      "es": "La llave estaba a la izquierda de la hoja, como la deja una persona zurda. Ren lo hace todo con la mano derecha."
+     }
+    },
+    "question": {
+     "en": "Who changed the blade?",
+     "es": "¿Quién cambió la hoja?"
+    },
+    "answers": [
+     "2720d896bc16a649e0d748fed67b7072b8304b4a7ef15d03976f85e53e5c1f06",
+     "b95682470bf2fc3e1b9fc43230ae234a60183e4ee0964ab41af50d9622bc1abd",
+     "c87b76383d6fbc29fe03a1364b9a85d77b4101d18aeb3334103b41b0e329dac6"
+    ],
+    "solved": {
+     "en": "Sam goes red. “I sit at the inspection table and every Monday I wait. I thought, if I do it at night, nobody has to wait. I did not want to make a fuss.”",
+     "es": "Sam se pone colorado. «Estoy en la mesa de inspección y todos los lunes espero. Pensé que, si lo hacía por la noche, nadie tendría que esperar. No quería armar jaleo»."
+    }
+   },
+   "scenario-3": {
+    "before": {
+     "en": "Sam's night hours are written down and paid, and there will be no more of them. So the blade has to be changed on Monday morning again, with the first order waiting. There must be a better way than somebody's sleep.",
+     "es": "Las horas nocturnas de Sam se apuntan y se pagan, y no habrá más. Así que la hoja se vuelve a cambiar el lunes por la mañana, con el primer pedido esperando. Tiene que haber algo mejor que el sueño de una persona."
+    },
+    "after": {
+     "en": "They time it together. Changing the blade takes ten minutes. Looking for things takes twenty.",
+     "es": "Lo cronometran entre todos. Cambiar la hoja lleva diez minutos. Buscar las cosas lleva veinte."
+    },
+    "clues": {
+     "1": {
+      "en": "Spanner, gloves and spare blade always lie together on one thing with wheels.",
+      "es": "La llave, los guantes y la hoja de repuesto están siempre juntos encima de una cosa con ruedas."
+     },
+     "2": {
+      "en": "Every evening somebody tidy pushes the tool trolley into the storeroom at the other end of the building.",
+      "es": "Cada noche alguien ordenado lleva el carro de herramientas al almacén, en la otra punta del edificio."
+     },
+     "3": {
+      "en": "The storeroom is locked until a quarter past eight.",
+      "es": "El almacén está cerrado con llave hasta las ocho y cuarto."
+     }
+    },
+    "question": {
+     "en": "What has to stand beside the saw before the shift starts?",
+     "es": "¿Qué tiene que estar al lado de la sierra antes de que empiece el turno?"
+    },
+    "answers": [
+     "81a5e4221d4101519a895d6a580db1f6fa0928a4d11a91004233821eb57a2d15",
+     "de1b2a50893250518fcb59f6c9ce3c2f16dc43b1a4e939976c77c03ce52151e1",
+     "4298e7e6cb35b29beaada2c1ac96ad77aa21af37441423bb3ae30278983bc3e7",
+     "55eb745cd4b2243018c0678f4ada8f516b3b41c6c6097ccadeecd91ee68230f9",
+     "504db5d35ac9c097ad5ab11e39fe2a78a5298a001eb51f7e9e955642cb3b2e7c",
+     "3706a200b5ce9f6e3f1c46ed1b5783dbf460692f1385cf7f78854e45a7938e6b",
+     "9797c62fd08c062923f868a10f3ec366f7a699dea41358defae9d01e3a1ba94b",
+     "e1ca55a08b51293ccc1a0321457b4e7d394ee9b01f76df3999fb54bcb5e7e34b"
+    ],
+    "solved": {
+     "en": "On Friday evening Ren paints a yellow rectangle on the floor beside the saw. On Monday the trolley stands in it, and the saw is cold when Mara comes in.",
+     "es": "El viernes por la tarde Ren pinta un rectángulo amarillo en el suelo, junto a la sierra. El lunes el carro está dentro, y la sierra está fría cuando llega Mara."
+    }
+   }
+  },
+  "ideas_to": {
+   "en": "This season is an example, and nobody collects ideas about it.",
+   "es": "Esta temporada es un ejemplo y nadie recoge ideas sobre ella."
+  },
+  "ideas": [
+   {
+    "idea": {
+     "en": "(Invented example) Could Sam have left a note?",
+     "es": "(Ejemplo inventado) ¿Podría Sam haber dejado una nota?"
+    },
+    "answer": {
+     "en": "(Invented example) Yes. That is why the label hangs on the saw. Sam wanted to be found out a little.",
+     "es": "(Ejemplo inventado) Sí. Por eso cuelga la etiqueta en la sierra. Sam quería que lo descubrieran un poco."
+    }
+   }
+  ],
+  "more": {
+   "en": "This is the end of the story. When the makers of a season go on with it, import their new file: your place is kept.",
+   "es": "Aquí termina la historia. Cuando los autores de una temporada la continúen, importa su archivo nuevo: conservas tu lugar."
+  }
+ }
+}

@@ -87,7 +87,7 @@ func listed() -> void:
 	var all: int=picker.item_count
 	source.select(1)
 	source.item_selected.emit(1)
-	check(picker.item_count==CaseLibrary.shared().reduce(func(sum,pack): return sum+pack.scenarios.size()+int(pack.has("campaign")),0) and picker.item_count<all,"the filter leaves the shared cases")
+	check(picker.item_count==CaseLibrary.shared().reduce(func(sum,pack): return sum+(1 if pack.has("season") else pack.scenarios.size()+int(pack.has("campaign"))),0) and picker.item_count<all,"the filter leaves the shared cases")
 	var row: int=range(picker.item_count).filter(func(index): return picker.get_item_text(index).begins_with(L.t("Shelves for the reading room")))[0]
 	var facts: String=picker.get_item_text(row).get_slice("\n",1)
 	check(facts==("Compartido · 25 min · sin revisar · Responsable: %s" if L.spanish() else "Shared · 25 min · not checked · Maintainer: %s") % L.t("The project, as an example"),facts)
