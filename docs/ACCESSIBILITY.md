@@ -14,6 +14,7 @@
 | Remapping keys | `tests/keyboard_journey_tests.gd` |
 | Focus moves into dialogs and tab cycles stay inside them | `tests/keyboard_journey_tests.gd` |
 | Tab leaves every text box, so the keyboard is never stuck | `tests/accessibility_combined_tests.gd` |
+| Several things on the plan of the site designer are selected and changed without a drag: **A** or **Shift+Enter** adds what is on the tile in use, **B** selects between two corners, then **R** turns, **M** moves, **C** copies and **Delete** removes them; each has a button too | `tests/builder_actions_tests.gd` |
 | The plan in the site designer grows to 300% with **+** and **-**, the wheel or two buttons, follows the arrow keys, and shows whole again with **Home** | `tests/site_plan_tests.gd` |
 | The note about a tile in the site designer stands away from the pointer, also with text of 150% | `tests/site_plan_tests.gd` |
 | Largest menu text (24 px, from 16, 20 or 24), large floor text and reduced motion on together: no clipped buttons or labels on the title, the floor, Build and the shift report, in English | `tests/accessibility_combined_tests.gd` |

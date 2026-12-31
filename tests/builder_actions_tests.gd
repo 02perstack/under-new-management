@@ -1,0 +1,248 @@
+extends "res://tests/test_case.gd"
+
+## #1898, ACC-6503: several machines, people and area tiles are selected, moved, turned, copied and removed as one step,
+## with the mouse, with single clicks and with the keyboard; what blocks a group is named and nothing changes then.
+const Editor=preload("res://game/planner/site_editor.gd")
+const Builder=preload("res://game/ui/builder_actions.gd")
+const Group=preload("res://game/planner/plan_group.gd")
+const Scenario=preload("res://game/sim/scenario_io.gd")
+
+var editor: Editor
+var source: TextEdit
+
+func plan() -> Dictionary: return JSON.parse_string(source.text)
+
+func chosen() -> Array: return editor.grid.selected.items
+
+func at(kind: String, index: int) -> Vector2i:
+	var item: Dictionary=plan()[kind][index]
+	return Vector2i(int(item.x),int(item.y))
+
+func tile(point: Array) -> Vector2i: return Vector2i(int(point[0]),int(point[1]))
+
+func button(id: String) -> Button: return editor.details.find_child(id+"Picked",true,false)
+
+func press_tile(cell: Vector2i) -> void: editor.grid.tile_at(cell).pressed.emit()
+
+func screen(cell: Vector2i) -> Vector2: return editor.grid.get_global_transform_with_canvas()*editor.grid.iso(Vector2(cell))
+
+## A real mouse, through the window: down on one tile, over the others, up on the last.
+func drag(cells: Array, shift: bool=false) -> void:
+	for index in cells.size():
+		var move=InputEventMouseMotion.new()
+		move.position=screen(cells[index])
+		move.global_position=move.position
+		move.button_mask=MOUSE_BUTTON_MASK_LEFT if index>0 else 0
+		root.push_input(move)
+		for down in [true,false]:
+			if index!=(0 if down else cells.size()-1): continue
+			var event=InputEventMouseButton.new()
+			event.button_index=MOUSE_BUTTON_LEFT
+			event.position=move.position
+			event.global_position=move.position
+			event.pressed=down
+			event.shift_pressed=shift
+			root.push_input(event)
+	await process_frame
+
+func key(code: int, control: bool=false, shift: bool=false) -> void:
+	var event=InputEventKey.new()
+	event.keycode=code
+	event.ctrl_pressed=control
+	event.shift_pressed=shift
+	event.pressed=true
+	root.push_input(event)
+
+## Three machines with a drawn belt between the first two, a person at the first one's work tile, and an area.
+func fresh() -> void:
+	var draft: Dictionary=JSON.parse_string(Scenario.template())
+	draft.site.dispatch=[11,8]
+	draft.site.zones={"storage":[[1,5],[2,5]],"aisle":[[6,8]]}
+	draft.site.aisle_rules=[{"tile":[6,8],"direction":"east","width":2}]
+	draft.stations=[{"kind":0,"x":2,"y":1},{"kind":1,"x":5,"y":1},{"kind":2,"x":9,"y":7}]
+	draft.workers[0].merge({"x":2,"y":2},true)
+	draft.links=[{"from":[2,2],"to":[5,2],"route":[[2,2],[3,2],[4,2],[5,2]],"buffer":2,"minutes":1,"capacity":1},{"from":[5,2],"to":[9,8],"minutes":2,"capacity":1}]
+	editor.open_plan(JSON.stringify(draft,"\t"))
+	editor.use_tool("pick")
+	check(Scenario.parse(source.text).has("model"),"The plan of this test starts: %s" % Scenario.parse(source.text).get("error",""))
+
+## #2202
+func selecting() -> void:
+	fresh()
+	await drag([Vector2i(0,0),Vector2i(3,2),Vector2i(5,3)])
+	check(chosen()==[["stations",0],["stations",1],["workers",0]],"A box selects the machines and the people in it: %s" % [chosen()])
+	check(editor.details.get_child(0).text=="Selected: 3" and "Mara" in editor.details.get_child(1).text and "Cutting" in editor.details.get_child(1).text,"The panel names them.")
+	await drag([Vector2i(1,4),Vector2i(2,6)])
+	check(chosen()==[["zones",Vector2i(1,5)],["zones",Vector2i(2,5)]],"A box selects area tiles: %s" % [chosen()])
+	await drag([Vector2i(9,7)])
+	check(chosen()==[["stations",2]],"A click selects one thing.")
+	await drag([Vector2i(5,1)],true)
+	await drag([Vector2i(1,5)],true)
+	check(chosen()==[["stations",2],["stations",1],["zones",Vector2i(1,5)],["zones",Vector2i(2,5)]],"Shift adds a machine, and a whole area: %s" % [chosen()])
+	await drag([Vector2i(1,5)],true)
+	check(chosen()==[["stations",2],["stations",1]],"Shift takes it out again.")
+	await drag([Vector2i(5,1)])
+	check(chosen()==[["stations",1]],"A click on one of a group selects only that one.")
+	editor.grid.tile_at(Vector2i(2,1)).grab_focus()
+	key(KEY_ENTER,false,true)
+	check(chosen()==[["stations",1],["stations",0]],"Shift and Enter add the tile that the keyboard is on: %s" % [chosen()])
+	editor.pick([])
+	button("Box").pressed.emit()
+	press_tile(Vector2i(5,3))
+	check(editor.feedback.text.contains("opposite") and chosen().is_empty(),"The first corner waits for the second.")
+	press_tile(Vector2i(0,0))
+	check(chosen().size()==3 and editor.choosing.is_empty(),"Two single clicks make the same box.")
+	button("Box").pressed.emit()
+	await drag([Vector2i(5,3)])
+	await drag([Vector2i(0,0)])
+	check(chosen().size()==3,"Also with the mouse.")
+	editor.pick([])
+	button("Add").pressed.emit()
+	for cell in [Vector2i(2,1),Vector2i(9,7),Vector2i(6,8)]: await drag([cell])
+	check(chosen()==[["stations",0],["stations",2],["zones",Vector2i(6,8)]],"Select several adds one thing with each click.")
+	check(button("Add").button_pressed,"The button shows that it is on.")
+	button("Add").pressed.emit()
+	check(editor.choosing.is_empty() and chosen().size()==3,"Pressed again it ends, and the selection stays.")
+
+## #2203: all of it moves as one step, and belts and starting places go along.
+func changing() -> void:
+	fresh()
+	var before: String=source.text
+	var steps: int=editor.undo_drafts.size()
+	editor.select([["stations",0],["stations",1],["zones",Vector2i(6,8)]])
+	await drag([Vector2i(2,1),Vector2i(3,2)])
+	check(at("stations",0)==Vector2i(3,2) and at("stations",1)==Vector2i(6,2) and at("stations",2)==Vector2i(9,7),"Dragging one of the group moves all of it.")
+	check(at("workers",0)==Vector2i(3,3),"Who starts at the machine goes with it: %s" % at("workers",0))
+	var links: Array=plan().links
+	check(tile(links[0].from)==Vector2i(3,3) and tile(links[0].to)==Vector2i(6,3) and links[0].route.map(tile)==[Vector2i(3,3),Vector2i(4,3),Vector2i(5,3),Vector2i(6,3)],"The belt between them keeps its drawn way: %s" % [links[0]])
+	check(tile(links[1].from)==Vector2i(6,3) and tile(links[1].to)==Vector2i(9,8),"A belt to a machine that stays keeps that end.")
+	check(plan().site.zones.aisle.map(tile)==[Vector2i(7,9)] and tile(plan().site.aisle_rules[0].tile)==Vector2i(7,9) and plan().site.aisle_rules[0].direction=="east","The area moves with its rule: %s" % [plan().site.get("aisle_rules")])
+	check(Scenario.parse(source.text).has("model"),"The plan still starts: %s" % Scenario.parse(source.text).get("error",""))
+	check(editor.undo_drafts.size()==steps+1,"That was one step.")
+	key(KEY_Z,true)
+	check(source.text==before,"One undo brings everything back.")
+	editor.select([["stations",0],["stations",1]])
+	key(KEY_R)
+	check(at("stations",0)==Vector2i(2,1) and at("stations",1)==Vector2i(2,4) and int(plan().stations[1].rotation)==1,"A group turns to the right as one piece: %s" % [plan().stations])
+	links=plan().links
+	check(links[0].route.map(tile)==[Vector2i(1,1),Vector2i(1,2),Vector2i(1,3),Vector2i(1,4)] and tile(links[1].from)==Vector2i(1,4),"The belt turns with them: %s" % [links])
+	for turn in 3: key(KEY_R)
+	check(at("stations",1)==Vector2i(5,1) and int(plan().stations[1].rotation)==0 and plan().links[0].route.map(tile)==[Vector2i(2,2),Vector2i(3,2),Vector2i(4,2),Vector2i(5,2)],"Four turns end where they began.")
+	editor.open_plan(before)
+	editor.select([["stations",1]])
+	button("Move").pressed.emit()
+	press_tile(Vector2i(6,4))
+	check(tile(plan().links[0].to)==Vector2i(6,5) and not plan().links[0].has("route") and editor.feedback.text.contains("drawn way: 1"),"A belt that no longer fits becomes a handoff, and the page says so: "+editor.feedback.text)
+	check(Scenario.parse(source.text).has("model"),"That plan starts too: %s" % Scenario.parse(source.text).get("error",""))
+	editor.open_plan(before)
+	editor.select([["stations",0],["stations",1],["workers",1],["zones",Vector2i(1,5)]])
+	steps=editor.undo_drafts.size()
+	button("Copy").pressed.emit()
+	check(editor.grid.ghost.group.items.size()==4 and editor.ghost_problem(Vector2i(1,1)).contains("already"),"The copy is in the hand, and its preview says where it does not fit: "+editor.ghost_problem(Vector2i(1,1)))
+	editor.open_plan(before)
+	editor.select([["stations",0],["stations",1],["zones",Vector2i(6,8)]])
+	steps=editor.undo_drafts.size()
+	key(KEY_C)
+	press_tile(Vector2i(2,1))
+	check(source.text==before,"Nothing is placed where it does not fit.")
+	var spot: Vector2i=free_spot()
+	press_tile(spot)
+	check(plan().stations.size()==5 and plan().links.size()==3 and plan().site.zones.aisle.size()==2 and editor.undo_drafts.size()==steps+1,"A group is copied with its belt and its area in one step: "+editor.feedback.text)
+	check(chosen().size()==3 and chosen()[0]==["stations",3],"The copy is selected.")
+	key(KEY_Z,true)
+	check(source.text==before,"One undo takes the whole copy away.")
+	editor.use_tool("pick")
+	editor.select([["stations",0],["workers",1],["workers",3],["zones",Vector2i(1,5)]])
+	key(KEY_DELETE)
+	check(plan().stations.size()==2 and plan().workers.map(func(worker): return worker.name)==["Mara","Ren"] and plan().site.zones.storage.map(tile)==[Vector2i(2,5)] and plan().links.size()==1,"Everything selected goes away, with the belt of the machine.")
+	key(KEY_Z,true)
+	check(source.text==before,"One undo brings everything back.")
+
+func free_spot() -> Vector2i:
+	for index in editor.grid.get_child_count():
+		var cell=Vector2i(index%editor.grid.columns,int(index/float(editor.grid.columns)))
+		if editor.ghost_problem(cell).is_empty(): return cell
+	return Vector2i(-1,-1)
+
+## #2204: all of them or none, and the one that does not fit has its name in the answer.
+func refusing() -> void:
+	fresh()
+	var before: String=source.text
+	editor.select([["stations",0],["stations",1]])
+	editor.move_picked(Vector2i(4,6))
+	check(source.text==before and editor.feedback.text.contains("Assembly") and editor.feedback.text.contains("Inspection already stands there"),"The thing that does not fit and the thing in its way are named: "+editor.feedback.text)
+	editor.move_picked(Vector2i(0,-2))
+	check(source.text==before and editor.feedback.text.contains("Cutting: It does not fit there"),"So is one that leaves the floor: "+editor.feedback.text)
+	editor.move_picked(Vector2i(3,0))
+	check(at("stations",0)==Vector2i(5,1) and at("stations",1)==Vector2i(8,1),"Things of the group do not block each other: "+editor.feedback.text)
+	editor.open_plan(before)
+	editor.select([["zones",Vector2i(1,5)],["zones",Vector2i(2,5)]])
+	editor.move_picked(Vector2i(4,3))
+	check(source.text==before and editor.feedback.text.contains("Another area"),"An area never covers another: "+editor.feedback.text)
+	editor.select([["workers",0],["workers",1],["workers",2],["workers",3]])
+	key(KEY_DELETE)
+	check(source.text==before and editor.feedback.text.contains("at least one person"),"Somebody stays.")
+	var draft: Dictionary=plan()
+	draft.safety_incidents=[{"station":1}]
+	editor.open_plan(JSON.stringify(draft,"\t"))
+	before=source.text
+	editor.select([["stations",0],["stations",1]])
+	key(KEY_DELETE)
+	check(source.text==before and editor.feedback.text.contains("Assembly") and editor.feedback.text.contains("safety incidents"),"A machine that cannot go is named, and the others stay: "+editor.feedback.text)
+
+## #2205: each action of the list has a button and a key, and nothing needs a drag.
+func buttons() -> void:
+	fresh()
+	var before: String=source.text
+	editor.select([["stations",0],["stations",1]])
+	for action in Builder.ON_SELECTION+["add","box"]:
+		var found: Button=button(action.capitalize())
+		check(found!=null and found.text==Builder.ACTIONS[action].text and found.focus_mode==Control.FOCUS_ALL and not found.tooltip_text.is_empty(),"%s has a button that names its key." % action)
+	var keys: Array=Builder.ACTIONS.values().map(func(row): return [row.key,row.get("control",false)])
+	check(range(keys.size()).all(func(index): return keys.count(keys[index])==1),"No two actions share a key.")
+	button("Turn").pressed.emit()
+	check(at("stations",1)==Vector2i(2,4),"Turn")
+	editor.open_plan(before)
+	editor.select([["stations",0],["stations",1]])
+	button("Move").pressed.emit()
+	check(editor.moving and editor.ghost_problem(Vector2i(3,2)).is_empty(),"Move shows where the group would stand.")
+	var asked: Array=[]
+	editor.grid.ghost_problem=func(cell: Vector2i):
+		asked.append(cell)
+		return editor.ghost_problem(cell)
+	editor.grid.tile_at(Vector2i(3,2)).grab_focus()
+	for frame in 3: await process_frame
+	check(Vector2i(3,2) in asked and failures.is_empty(),"The preview of the group is drawn at the tile in use.")
+	editor.grid.ghost_problem=editor.ghost_problem
+	key(KEY_R)
+	press_tile(Vector2i(3,2))
+	check(at("stations",0)==Vector2i(3,2) and at("stations",1)==Vector2i(3,5) and editor.grid.ghost.is_empty(),"It can turn before it is put down: %s %s" % [plan().stations,editor.feedback.text])
+	editor.undo_button.pressed.emit()
+	check(source.text==before,"One undo.")
+	editor.select([["stations",0],["stations",1]])
+	button("Remove").pressed.emit()
+	check(plan().stations.size()==1,"Remove")
+	editor.pick(["workers",1])
+	check(button("Turn")==null and not editor.act("turn") and button("Copy")!=null,"One person has no Turn.")
+
+func run() -> void:
+	root.size=Vector2i(1440,900)
+	source=TextEdit.new()
+	source.text=Scenario.template()
+	root.add_child(source)
+	source.hide()
+	editor=Editor.new()
+	root.add_child(editor)
+	editor.setup(source)
+	editor.size=Vector2(1200,640)
+	for frame in 4: await process_frame
+	await selecting()
+	await changing()
+	refusing()
+	await buttons()
+	fresh()
+	editor.use_tool("wall")
+	await drag([Vector2i(8,3),Vector2i(8,4)],true)
+	check(plan().site.get("structure",[]).size()==2,"Shift changes nothing for a tool that paints.")
+	if failures.is_empty(): print("PASS: ACC-6503 builder actions %d checks" % checks)
+	quit(0 if failures.is_empty() else 1)

@@ -58,6 +58,7 @@
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
+    "builder_actions_tests.gd",
     "building_gap_tests.gd",
     "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
@@ -594,6 +595,10 @@
     },
     "build_shelf_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "builder_actions_tests.gd": {
+      "pattern": "PASS: ACC-6503 builder actions \\d+ checks",
       "count": 1
     },
     "building_gap_tests.gd": {

@@ -34254,5 +34254,24 @@
  ],
  "dependencies": [],
  "next_action": "Try the wheel and the middle button with a real mouse and a touchpad; only sent events were tried."
+},
+{
+ "id": "ACC-6503",
+ "description": "Several machines, people and area tiles of the site designer are selected and changed as one step (#1898)",
+ "acceptance": "builder_actions_tests.gd: a box, Shift and a click, Shift and Enter, two single clicks or one click after another select machines, people and area tiles, marked with a tick and named beside the plan; the group moves, turns, is copied or goes away as one step, and one undo gives back the same text; belts, area rules and the people who start at a machine go along, and the page says when a belt loses its drawn way or goes away with its machine; when one thing does not fit it is named with what is in its way and nothing changes; things of the group do not block each other; every action has a button and a key of its own.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/builder_actions.gd",
+  "game/planner/plan_group.gd",
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "#1910 gives the running floor the same actions, keys and selection."
 }
 ]

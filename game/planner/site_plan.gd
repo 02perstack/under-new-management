@@ -19,6 +19,7 @@ const WallView=preload("res://game/ui/wall_view.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
+const Builder=preload("res://game/ui/builder_actions.gd")
 const HALF=Vector2(31,15.5)
 ## Room above the back corner for walls and tall machines, and below the front corner for name plates.
 const HEADROOM=64.0
@@ -33,8 +34,13 @@ var s: Dictionary={"site":{}}
 var draft: Dictionary={}
 var zones: Dictionary={}
 var structure: Dictionary={}
-## What is picked: ["stations"|"workers", index], or empty. `marked` is the tile a check points at.
-var picked: Array=[]
+## What is selected, as ["stations"|"workers", index] or ["zones", tile]. `picked` is it when it is one thing, else empty.
+var selected=Builder.new()
+var picked: Array:
+	get: return selected.single()
+	set(value): selected.items=[value] if not value.is_empty() else []
+## Two opposite corners of the box that is being drawn round things, or empty. `marked` is the tile a check points at.
+var box: Array=[]
 var marked=Vector2i(-1,-1)
 ## While something is dragged: how far it has moved, in tiles.
 var shift=Vector2i.ZERO
@@ -153,7 +159,13 @@ func aimed_cell() -> Vector2i:
 ## A held button keeps getting the mouse, so its movement tells which tile the pointer is over now.
 func mouse(tile: Button, event: InputEvent) -> void:
 	var phase: String=""
-	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT: phase="press" if event.pressed else "release"
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT: phase=("add" if event.shift_pressed else "press") if event.pressed else "release"
+	elif event is InputEventKey and event.shift_pressed and not event.echo and event.is_action_pressed("ui_accept"):
+		tile.accept_event()
+		var cell=Vector2i(tile.get_index()%columns,int(tile.get_index()/float(columns)))
+		pointed.emit(cell,iso(Vector2(cell)),"add")
+		pointed.emit(cell,iso(Vector2(cell)),"release")
+		return
 	elif event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT: phase="drag"
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and event.pressed: phase="cancel"
 	if phase.is_empty(): return
@@ -182,12 +194,13 @@ static func standing(plan: Dictionary, cell: Vector2i) -> Array:
 		if corner(plan.workers[index])==cell: return ["workers",index]
 	return []
 
-## The same for every tile at once: {tile: ["stations"|"workers", index]}.
-static func all_standing(plan: Dictionary) -> Dictionary:
+## The same for every tile at once, without what is in `skip`: {tile: ["stations"|"workers", index]}.
+static func all_standing(plan: Dictionary, skip: Array=[]) -> Dictionary:
 	var found: Dictionary={}
 	for kind in ["workers","stations"]: # a machine goes before a person, and the first before the next
 		var list: Array=items(plan,kind)
 		for index in range(list.size()-1,-1,-1):
+			if [kind,index] in skip: continue
 			var size: Vector2i=size_of(list[index]) if kind=="stations" else Vector2i.ONE
 			for y in size.y:
 				for x in size.x: found[corner(list[index])+Vector2i(x,y)]=[kind,index]
@@ -315,6 +328,7 @@ func _draw() -> void:
 		draw_polyline(line,Color("e8743b"),2.5*zoom,true)
 	draw_items()
 	walls.draw(self,iso,zoom,edges,true)
+	draw_selection()
 	draw_names()
 	draw_remarks()
 	if frames.is_empty(): draw_warnings()
@@ -327,7 +341,7 @@ func draw_items() -> void:
 	for kind in ["stations","workers"]:
 		for index in items(draft,kind).size():
 			var item: Dictionary=draft[kind][index]
-			var moved: bool=picked==[kind,index]
+			var moved: bool=selected.has(kind,index)
 			var at: Vector2i=corner(item)+(shift if moved else Vector2i.ZERO)
 			if kind=="workers" and not frames.is_empty():
 				var seen: Dictionary=item.duplicate()
@@ -355,6 +369,27 @@ func draw_items() -> void:
 				if entry[4]: diamond(cell,Color("ffd98a"),UiTheme.INK)
 				CrewLook.draw_worker(self,iso(cell),zoom,entry[3],null)
 
+## A tick on each thing of a group and on each chosen area tile, and the box while it is drawn.
+func draw_selection() -> void:
+	for id in selected.items:
+		if id[0]!="zones" and (selected.items.size()<2 or id[1]>=items(draft,id[0]).size()): continue
+		var at: Vector2
+		if id[0]=="zones":
+			at=iso(Vector2(id[1]+shift))
+			diamond(Vector2(id[1]+shift),Color("ffd98a",0.55),UiTheme.INK,2.5)
+		else:
+			var item: Dictionary=draft[id[0]][id[1]]
+			at=iso(Vector2(corner(item)+shift)+Vector2(size_of(item)-Vector2i.ONE)/2.0)-Vector2(0,40)*zoom
+		draw_circle(at,8.0,UiTheme.INK)
+		draw_polyline(PackedVector2Array([at+Vector2(-4,0),at+Vector2(-1,3.5),at+Vector2(4,-3.5)]),UiTheme.CREAM,2.5,true)
+	if box.size()<2: return
+	var from=Vector2(mini(box[0].x,box[1].x),mini(box[0].y,box[1].y))-Vector2(0.5,0.5)
+	var to=Vector2(maxi(box[0].x,box[1].x),maxi(box[0].y,box[1].y))+Vector2(0.5,0.5)
+	var round_it=PackedVector2Array([iso(from),iso(Vector2(to.x,from.y)),iso(to),iso(Vector2(from.x,to.y))])
+	draw_colored_polygon(round_it,Color("ffd98a",0.25))
+	round_it.append(round_it[0])
+	draw_polyline(round_it,UiTheme.INK,2.5,true)
+
 func draw_names() -> void:
 	plates.clear()
 	plate(iso(receiving_cell()),L.t("Entry"))
@@ -363,17 +398,17 @@ func draw_names() -> void:
 	var under: Array=[]
 	for index in get_child_count():
 		if get_child(index).is_hovered(): under=standing(draft,Vector2i(index%columns,int(index/float(columns))))
-	var first=func(index): return ["stations",index] in [picked,under]
+	var first=func(index): return selected.has("stations",index) or under==["stations",index]
 	for index in order.filter(first)+order.filter(func(index): return not first.call(index)):
 		var item: Dictionary=draft.stations[index]
-		var at: Vector2i=corner(item)+(shift if picked==["stations",index] else Vector2i.ZERO)
+		var at: Vector2i=corner(item)+(shift if selected.has("stations",index) else Vector2i.ZERO)
 		var words: String=station_name(item)
 		if layer=="machines" and notes.has(index): words+=" · "+notes[index]
 		var busy: bool=not frames.is_empty() and index in frames[int(minute)].busy
 		if busy: words+=" · "+L.t("Working")
 		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if busy else UiTheme.CREAM,true)
-	if picked.size()==2 and picked[0]=="workers" and picked[1]<items(draft,"workers").size():
-		plate(iso(corner(draft.workers[picked[1]])+shift)+Vector2(0,14)*zoom,str(draft.workers[picked[1]].get("name","")))
+	for id in selected.items:
+		if id[0]=="workers" and id[1]<items(draft,"workers").size(): plate(iso(corner(draft.workers[id[1]])+shift)+Vector2(0,14)*zoom,str(draft.workers[id[1]].get("name","")))
 	if floor_or_wall(marked): diamond(marked,Color("f4bb61",0.35),Color("c9503c"),4.0)
 	for index in get_child_count():
 		var tile: Button=get_child(index)
@@ -405,14 +440,22 @@ func draw_ghost() -> void:
 	var size: Vector2i=size_of(ghost)
 	var problem: String=ghost_problem.call(cell)
 	var tint=Color("2e9c90") if problem.is_empty() else Color("c9503c")
+	if not ghost.has("group"): draw_held(ghost_kind,ghost,cell,tint)
+	else:
+		var held: Array=ghost.group.items.duplicate()
+		held.sort_custom(func(a,b): return a.item.x+a.item.y<b.item.x+b.item.y)
+		for entry in held: draw_held(entry.id[0],entry.item,cell+corner(entry.item),tint)
+	plate(iso(Vector2(cell+size)-Vector2(0.5,0.5))+Vector2(0,12)*zoom,L.t(problem if not problem.is_empty() else "Fits here"),UiTheme.CREAM)
+
+func draw_held(kind: String, item: Dictionary, cell: Vector2i, tint: Color) -> void:
+	var size: Vector2i=size_of(item) if kind=="stations" else Vector2i.ONE
 	for y in size.y:
 		for x in size.x: diamond(Vector2(cell+Vector2i(x,y)),Color(tint,0.55),tint.darkened(0.3))
-	if ghost_kind=="workers": CrewLook.draw_worker(self,iso(cell),zoom,ghost,null)
-	else:
-		var turn: int=clampi(int(ghost.get("rotation",0)),0,3)
+	if kind=="workers": CrewLook.draw_worker(self,iso(cell),zoom,item,null)
+	elif kind=="stations":
+		var turn: int=clampi(int(item.get("rotation",0)),0,3)
 		diamond(Model.service_tile(cell,turn,Vector2i(size.y,size.x) if turn%2==1 else size),Color(tint,0.2),tint,1.5)
 		var corners: Dictionary=SpriteArt.footprint_corners(self,cell,size)
-		MachineArt.draw(self,ghost,corners.corners,corners.view_size,zoom)
-	plate(iso(Vector2(cell+size)-Vector2(0.5,0.5))+Vector2(0,12)*zoom,L.t(problem if not problem.is_empty() else "Fits here"),UiTheme.CREAM)
+		MachineArt.draw(self,item,corners.corners,corners.view_size,zoom)
 
 func floor_or_wall(cell: Vector2i) -> bool: return cell.x>=0 and cell.y>=0 and cell.x<columns and cell.y<rows
