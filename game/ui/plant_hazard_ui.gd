@@ -219,14 +219,15 @@ static var cost_named: Dictionary={}
 ## says what their choice costs; the three costs are the lesson's own.
 static func ask_cost(game, id: String, chosen: int, from: Array) -> void:
 	var entry: Dictionary=find_case(id,from)
+	var shown: Dictionary=Figures.marked(entry)
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSON")
 	game.session_panels.directory=true
 	game.report_text.set_meta("story",true)
 	for index in Text.mixed(entry.responses.size(),[id,chosen]):
 		var pick: int=index
-		game.report_link(str(text(entry.responses[index],"cost")),func(): ask_guess(game,id,chosen,from,pick==chosen))
-	game.report_text.text="%s\n%s\n\n%s\n\n%s" % [str(text(entry,"title")),Results.status(entry),L.f("Your choice: %s",[str(text(entry.responses[chosen],"label"))]),
+		game.report_link(str(text(shown.responses[index],"cost")),func(): ask_guess(game,id,chosen,from,pick==chosen))
+	game.report_text.text="%s\n%s\n\n%s\n\n%s" % [str(text(entry,"title")),Results.status(entry),L.f("Your choice: %s",[str(text(shown.responses[chosen],"label"))]),
 		L.t("Every choice here has a price. What does yours cost? Your answer goes to your learner record with your choice.")]
 	game.open_detail_report()
 	prepare(game,entry)

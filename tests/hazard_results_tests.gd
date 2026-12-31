@@ -94,8 +94,9 @@ func the_guides(game, cases: Array) -> void:
 		L.select_locale(lang)
 		for entry in cases:
 			var guide: String=Results.guide(entry)
-			check(entry.responses.all(func(r): return guide.contains(str(Results.text(r,"label"))) and guide.contains(str(Results.text(r,"debrief")))) and entry.sources.all(func(s): return guide.contains(str(s.url)))
-				and guide.contains(str(Results.text(entry.follow_up,"principle"))) and guide.contains(L.t(Ui.Module.label_for(entry).en)) and guide.contains(L.t("Session plan")),"%s %s: the guide has every answer, the follow-up, the sources and the review status" % [lang,entry.id])
+			var read: Dictionary=preload("res://game/sim/figure_labels.gd").marked(entry) # each figure stands with its label (#1527)
+			check(read.responses.all(func(r): return guide.contains(str(Results.text(r,"label"))) and guide.contains(str(Results.text(r,"debrief")))) and entry.sources.all(func(s): return guide.contains(str(s.url)))
+				and guide.contains(str(Results.text(read.follow_up,"principle"))) and guide.contains(L.t(Ui.Module.label_for(entry).en)) and guide.contains(L.t("Session plan")),"%s %s: the guide has every answer, the follow-up, the sources and the review status" % [lang,entry.id])
 	L.select_locale("en")
 	game.shell.settings.set_value("gameplay","trainer_controls",false)
 	Ui.show_case(game,str(cases[0].id))

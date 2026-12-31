@@ -10,6 +10,7 @@ const L=preload("res://game/ui/localization.gd")
 func page(game) -> String:
 	var words: Array=[game.report_text.text]
 	for part in [game.session_panels.story,game.session_panels.briefing]: for label in part.find_children("*","Label",true,false): if not label.is_queued_for_deletion(): words.append(label.text)
+	for link in game.report_links.get_children(): if link is Button and not link.is_queued_for_deletion(): words.append(link.text)
 	return "\n".join(words)
 
 func shape(entry: Dictionary) -> void:
@@ -40,6 +41,8 @@ func hazard_pages(game, cases: Array) -> void:
 			check(before.contains(L.t(Figures.LEGEND)),"%s says what the signs mean" % entry.id)
 			var shown: String=before
 			for at in entry.responses.size():
+				Ui.ask_cost(game,str(entry.id),at,cases) # the costs are read here, before any result
+				shown+=page(game)
 				Ui.show_case(game,str(entry.id),at)
 				shown+=page(game)
 			shown+=Results.guide(entry)
