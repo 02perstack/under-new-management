@@ -34311,5 +34311,25 @@
   "ACC-5963"
  ],
  "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6302",
+ "description": "The labour of a component follows it into the order it joins, so a save after the week's end opens again (#1538)",
+ "acceptance": "stock_labour_valuation_tests.gd: an order made of two components is played past the end of a trading week, in a new run, from an older save whose joined components still hold their labour, and from an older save whose order had already left. The save opens each time, the cost of sales is the material and labour of the order and its components, no labour of a delivered order stays in work in progress, and cash, ledger and statements agree.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/production_parts.gd",
+  "game/sim/simulation.gd",
+  "docs/books/README.md"
+ ],
+ "tests": [
+  "tests/stock_labour_valuation_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-3056"
+ ],
+ "next_action": "None."
 }
 ]

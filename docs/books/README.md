@@ -49,7 +49,9 @@ All differences are stated simplifications of the game. None is a mistake in the
 
 ## Found while preparing this
 
-One fault, now corrected: hours on an order that was still unfinished at the end of a week moved into the next week when that order was finished. The closed week then showed too much cash and too little work in progress. The game now closes these hours in their own week (`unfinished_labour` in `tests/statements_tests.gd`).
+A first fault, now corrected: hours on an order that was still unfinished at the end of a week moved into the next week when that order was finished. The closed week then showed too much cash and too little work in progress. The game now closes these hours in their own week (`unfinished_labour` in `tests/statements_tests.gd`).
+
+A second fault, also corrected: hours on a component never reached the order it joined, so that order looked cheaper than it was (`components_at_week_end` in `tests/stock_labour_valuation_tests.gd`).
 
 ## Questions for the accountant
 
