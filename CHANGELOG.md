@@ -8,6 +8,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 
 - The workshop scenario library shows shared cases with their setting, length, licence and maintainer, and says when nobody has checked them. **Share a case** checks a case of your own and saves it to a file. The rules are a draft, so the library takes no cases from outside yet.
 - For contributors: one short page takes you through a first change, and the longer rules have a page of their own. A red check says what to do, and one command runs one test suite.
+- For contributors: `python -m harness quick --changed` runs every test that names a changed file in a few shared Godot runs, and a new push to a pull request stops the checks it replaces.
 - **Create, Change one rule:** change one number of a small factory, such as the minutes to assemble an order, and see the same shift before and after. You can look inside a machine and play the changed factory. A result under a changed rule always says so and is not kept in the learner record.
 - A calendar on the finance desk shows money in and out for six weeks and names the first bad day. See what happens if one payment comes later, and switch on a wage tax if you want one (its rate is invented).
 - The finance desk sets the true cost of every offer beside its price. Now and then a store wants a very large order at a price below that cost: take it, or refuse it and follow the rival who took it.

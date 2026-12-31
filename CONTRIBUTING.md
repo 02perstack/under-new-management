@@ -26,6 +26,8 @@ python -m unittest discover -s harness/tests -q
 python -m harness suite change_rule
 ```
 
+   For many tests at once, `python -m harness quick --changed` is faster: it runs every test that names a file you changed.
+
 5. Push your branch and open a pull request. The longer tests run on GitHub.
 
 ## When a check is red

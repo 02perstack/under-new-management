@@ -40,6 +40,13 @@ chain protect against accidental corruption, not a hostile filesystem writer.
 
 `python -m harness suite NAME` runs `tests/NAME_tests.gd` with a throw-away player profile and prints why it failed. It is for working on a change and leaves no evidence.
 
+### Many suites, quickly (HAR-012)
+
+`python -m harness quick NAME...` runs suites that extend `tests/test_case.gd` one after another in a few shared Godot runs,
+because loading the game's scripts takes most of a short suite's time. `--changed` adds the suites that name a file changed
+since `main`. A suite that does not pass that way runs again alone, and only that result counts. It is for working on a
+change and is never evidence: `verify` and GitHub still give every suite a process of its own.
+
 ### Parallel verify (HAR-010)
 
 `python -m harness verify --jobs N` runs the Godot suites on N workers (default:

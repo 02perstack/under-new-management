@@ -18,6 +18,9 @@ def main():
     v.add_argument('--shard', default=None, help='K/N: run only shard K of N; join the shards with merge-evidence')
     q = sub.add_parser('suite', help='run one or more Godot test suites, such as change_rule, and say why one failed')
     q.add_argument('name', nargs='+')
+    k = sub.add_parser('quick', help='many suites in a few shared Godot runs, for quick answers while you work; never evidence')
+    k.add_argument('name', nargs='*'); k.add_argument('--changed', action='store_true', help='also the suites that name a file changed since main')
+    k.add_argument('--jobs', type=int, default=2, help='Godot runs side by side')
     m = sub.add_parser('merge-evidence', help='join shard reports into one verified run')
     m.add_argument('reports', nargs='+')
     s = sub.add_parser('record-seconds', help='rewrite suite-seconds.json, which balances the shards, from verify reports')
@@ -48,6 +51,11 @@ def main():
             path=verify(jobs=args.jobs, shard=shard); print(path)
             if shard: return int(not read_report(path)['passed'])
             validate_evidence(path); return 0
+        elif args.command == 'quick':
+            from .quick import changed_suites, quick
+            names = args.name + (changed_suites() if args.changed else [])
+            if not names: raise ValueError('Name a suite, or use --changed after a change that a suite names')
+            return int(not quick(names, args.jobs))
         elif args.command == 'suite': return int(not run_suites(args.name))
         elif args.command == 'merge-evidence':
             path=merge_evidence(args.reports); print(path); validate_evidence(path); return 0
