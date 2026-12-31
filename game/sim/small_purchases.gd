@@ -78,7 +78,7 @@ static func next_shift(model) -> void:
 			if kept.cause=="list" or holder(model,"receive")==kept.person: note=paid
 			kept.extra=int(kept.extra)+paid-ordered
 		# Drawn for two shifts at a time, one up and one down, so chance alone never makes an honest kind look one-sided.
-		elif Draws.chance(0.35,run,"purchase_mistake",item,shift/2): paid+=(2 if shift%2==0 else -2)+int(Draws.unit(run,"purchase_size",item,shift)*3)-1
+		elif item!=kept.item and Draws.chance(0.35,run,"purchase_mistake",item,shift/2): paid+=(2 if shift%2==0 else -2)+int(Draws.unit(run,"purchase_size",item,shift)*3)-1
 		kept.rows.append([shift,item,ordered,note,paid,holder(model,"pay")])
 		total+=paid
 	kept.rows=kept.rows.slice(-KEEP*ITEMS.size())
