@@ -12,9 +12,9 @@ static var visit: Dictionary={} # of the day on the screen: {"id", "said": {deci
 ## question]]}; closing the game forgets it
 static var staying: bool=false # the first page is shown again after something was done on it
 
-## A day opened at its first decision starts with an empty page.
-static func enter(id: String, picks: Array) -> void:
-	if visit.get("id","")!=id or picks.is_empty() and not staying: visit={"id":id,"said":{},"asked":[]}
+## A day opened at its first decision starts with an empty page; `asked` is what a day that was cut off had kept (#1689).
+static func enter(id: String, picks: Array, asked: Array=[]) -> void:
+	if visit.get("id","")!=id or picks.is_empty() and not staying: visit={"id":id,"said":{},"asked":[] if picks.is_empty() else asked.map(func(row): return [int(row[0]),str(row[1]),int(row[2]),int(row[3])])}
 	staying=false
 
 ## Shows the decision once more, with what the learner did on it.

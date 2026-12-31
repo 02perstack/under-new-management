@@ -147,6 +147,24 @@ func own_question() -> void:
 	press(L.t("Keep my question"))
 	check(Journal.notes("role_day/"+PILE)[0].text==L.f("My question for %s: %s",["Sam","Who reads the sheet?"]) and Own.visit.asked.is_empty(),"#1562: a question of the learner's own goes into the journal and costs no turn")
 
+## #1689: a day whose decisions depend on the first name goes on where it stopped, and still knows what was asked.
+func cut_off() -> void:
+	var role: Dictionary=RoleDay.open_cases()[PILE]
+	var ask: Dictionary=role.moments[0].ask
+	open_case(PILE)
+	press(L.f("Ask the crew (%d questions left)",[5]))
+	press("Ren")
+	press(said(ask.topics[0].questions[1].text))
+	press(L.t("Back to the decision"))
+	press(L.t("Go on without writing"))
+	press(said(role.moments[0].options[1].text))
+	Own.visit={}
+	Days.show_list(game)
+	press(L.t("Days without a question"))
+	press(said(role.title).to_upper())
+	press(L.f("Go on with decision %d of %d",[2,4]))
+	check(has(said(role.moments[0].options[1].moments[0].options[0].text)) and Own.visit.asked==[[0,"Ren",0,1]],"#1689: a day that was cut off goes on after the name for the problem: %s" % [Own.visit])
+
 func goals(counts: Dictionary, wanted: Array) -> bool:
 	return wanted.all(func(goal): return int(counts[goal.fact])>=int(goal.at_least))
 
@@ -229,6 +247,7 @@ func run() -> void:
 		pile_visit(false)
 		pile_visit(true)
 		own_question()
+		cut_off()
 		wishes_visit()
 		await by_keyboard()
 	game.queue_free()

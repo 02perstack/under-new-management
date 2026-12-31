@@ -132,7 +132,7 @@ static func place(key: String, id: String, setup: Dictionary={}) -> Dictionary:
 	return Place.at(key,[RoleDay.entry_for(id),setup])
 
 static func go_on_link(game, kept: Dictionary, role: Dictionary, show: Callable) -> Button:
-	return game.report_link(L.f("Go on with decision %d of %d",[kept.picks.size()+1,role.moments.size()]),show)
+	return game.report_link(L.f("Go on with decision %d of %d",[kept.picks.size()+1,RoleDay.followed(role.duplicate(true),kept.picks).moments.size()]),show)
 
 ## The first page of a day (T-071): the question, what the day is judged by, and who does what in this company.
 static func show_start(game, id: String) -> void:
@@ -271,13 +271,13 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	var role: Dictionary=RoleDay.followed(RoleDay.entry_for(id),picks)
 	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}),version)
 	var show_again: Callable=func(): show_day(game,id,picks,back,home,job,version)
-	Own.enter(id,picks)
+	var key: String=("dilemma/" if dilemma else "role_day/" if job.is_empty() else "career/")+id
+	Own.enter(id,picks,place(key,id,job.get("setup",{})).get("asked",[]))
 	if job.is_empty(): way_out(game,L.t(home if dilemma else "All role days"),back if dilemma else func(): show_list(game))
 	else: way_out(game,L.t("Your career"),job.back)
-	var key: String=("dilemma/" if dilemma else "role_day/" if job.is_empty() else "career/")+id
 	if day.done: Place.drop(key)
 	elif not picks.is_empty():
-		var unsaved: String=Place.keep(key,[role,job.get("setup",{})],{"picks":picks,"version":version})
+		var unsaved: String=Place.keep(key,[RoleDay.entry_for(id),job.get("setup",{})],{"picks":picks,"version":version}.merged({} if Own.visit.asked.is_empty() else {"asked":Own.visit.asked}))
 		if not unsaved.is_empty(): game.set_status(L.t(unsaved))
 	if day.done:
 		after().open({"game":game,"id":id,"picks":picks,"back":back,"home":home,"job":job,"version":version,"day":day,"role":role,"dilemma":dilemma,"own":Own.visit.said,"asked":Own.visit.asked})
