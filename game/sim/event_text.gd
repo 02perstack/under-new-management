@@ -2049,6 +2049,12 @@ const MESSAGES={
 	"%s, a customer abroad, wants to pay in crowns. The finance desk shows three ways to share the risk.":"o",
 	"%s has signed the customer abroad. It is paid in its own currency.":"o",
 	"The rate moved from %s to %s: the invoice is worth %s.":"ooo",
+	# Small purchases (#1744)
+	"%s orders, receives and pays the small purchases from the next shift on.":"o",
+	"%s came back for small purchases; %s is still open.":"oo",
+	"%s says nothing. The crew has heard it, and everybody wonders who is next.":"o",
+	"%s fetches the supplier's letter: a new price list that nobody passed on to you. The supplier pays the difference back.":"o",
+	"%s is silent for a while. \"My wage came nine days late in the spring, and the rent did not wait. I meant to put it back.\"":"o",
 	# Insurance (#1741)
 	"%s. It costs %s; the insurer pays %s.":"too",
 	# The large order below its true cost (#1735)

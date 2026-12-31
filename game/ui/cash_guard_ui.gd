@@ -7,6 +7,7 @@ const WageTax=preload("res://game/sim/wage_tax.gd")
 const Losing=preload("res://game/sim/losing_order.gd")
 const Insurance=preload("res://game/sim/insurance.gd")
 const Foreign=preload("res://game/sim/foreign_order.gd")
+const Purchases=preload("res://game/sim/small_purchases.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 
 var back: Callable
@@ -293,3 +294,98 @@ func settled(order: Dictionary, lines: Array) -> void:
 	for way in Foreign.WAYS:
 		lines.append("  "+L.f("%s: %s",[L.t(WAY_NAMES[way]),L.money(Foreign.worth(Foreign.price(way,order.rate),way,order.rate,order.paid_rate))])+(" "+L.t("(your choice)") if way==order.way else ""))
 	lines.append(L.t("A good result does not prove a good choice: the rate could have gone the other way."))
+
+# ---------------------------------------------------------------- small purchases and three duties (#1744)
+
+const PURCHASE_DRAFT="Draft: nobody who does this work has reviewed it. Fictional game rules, not legal or professional advice."
+const ITEM_NAMES={"gloves":"Gloves","tape":"Tape","oil":"Cutting oil","fuel":"Fuel","cleaning":"Cleaning supplies","bits":"Drill bits"}
+const DUTY_NAMES={"order":"Ordering","receive":"Receiving","pay":"Paying"}
+## What one person can still do with the duties they hold.
+const GAPS={"order,receive,pay":"can pay for something that never came, and no other person would see it.","order,pay":"can order at any price and pay it.",
+	"receive,pay":"can sign for more than came and pay it.","order,receive":"can order something for themselves and sign that it came."}
+var slips_back: int=0  ## how many shifts before the newest the slips on the page are
+
+func duty_holder(who: String) -> String:
+	return L.t("You") if who.is_empty() else who
+
+func show_purchases() -> void:
+	begin("SMALL PURCHASES","purchases")
+	var book: Dictionary=Purchases.book(model())
+	var lines: Array=[L.t(PURCHASE_DRAFT)]
+	if book.is_empty():
+		lines.append(L.t("Gloves, tape, oil: small sums that nobody looks at. In a small firm one person orders, receives and pays them."))
+		if Purchases.available(model()):
+			lines.append(L.t("Open the book, and about $230 a shift goes through it. Figures and people's reasons are invented."))
+			link(L.t("Open a book of small purchases"),func(): act(Purchases.start(model()),show_purchases))
+		else: lines.append(L.t("The book is for a campaign or sandbox business."))
+		back_links()
+		finish(lines)
+		return
+	if book.end!="": purchases_end(book,lines)
+	slips(book,lines)
+	if book.compared: compared(lines)
+	elif not book.rows.is_empty(): link(L.t("Compare order, delivery note and payment"),func(): act(Purchases.compare(model()),show_purchases))
+	questions(book,lines)
+	duties(lines)
+	back_links()
+	finish(lines)
+
+func slips(book: Dictionary, lines: Array) -> void:
+	if book.rows.is_empty():
+		lines.append(L.t("The first slips come next shift."))
+		return
+	var kinds: int=Purchases.ITEMS.size()
+	var shifts: int=book.rows.size()/kinds
+	slips_back=slips_back%shifts
+	var from: int=(shifts-1-slips_back)*kinds
+	lines.append(L.f("SLIPS OF SHIFT %d · order · delivery note · payment",[int(book.rows[from][0])]))
+	for row in book.rows.slice(from,from+kinds):
+		lines.append("  "+L.f("%s · %s · %s · %s · paid by %s",[L.t(ITEM_NAMES[row[1]]),L.money(int(row[2])),L.money(int(row[3])),L.money(int(row[4])),duty_holder(row[5])]))
+	if shifts>1: link(L.t("Slips of another shift"),func():
+		slips_back+=1
+		show_purchases())
+
+func compared(lines: Array) -> void:
+	lines.append(L.f("SIDE BY SIDE, the last %d shifts: payment against order",[Purchases.book(model()).rows.size()/Purchases.ITEMS.size()]))
+	for row in Purchases.sums(model()):
+		lines.append("  "+L.f("%s · %d of %d too dear · %d too cheap · together %s",[L.t(ITEM_NAMES[row.item]),row.up,row.slips,row.down,L.signed_money(row.net)])+(" · "+L.t("ALWAYS ONE WAY") if Purchases.one_sided(row) else ""))
+	lines.append(L.t("Honest mistakes go both ways. One that always goes the same way has a reason, and it need not be a person."))
+
+func questions(book: Dictionary, lines: Array) -> void:
+	if book.accused and book.end=="": lines.append(L.f("You accused %s in front of the crew. There is still no answer to where the money went.",[book.person]))
+	if not Purchases.open_question(model()): return
+	if not book.asked: link(L.t("Ask the supplier for its copy"),func(): act(Purchases.ask_supplier(model()),show_purchases))
+	else: lines.append(L.t("The supplier's copy shows the price of the order. The difference arose in the firm."))
+	if not Purchases.can_talk(model()): return
+	lines.append(L.f("THE TALK: %s had these papers in hand. That is a reason to ask, not a proof.",[book.person]))
+	link(L.f("Ask %s alone how the slips came about",[book.person]),func(): act(Purchases.talk(model(),"ask"),show_purchases))
+	link(L.f("Accuse %s in front of the crew",[book.person]),func(): act(Purchases.talk(model(),"accuse"),show_purchases))
+
+func purchases_end(book: Dictionary, lines: Array) -> void:
+	var shifts: int=maxi(1,int(book.ended)-int(book.since))
+	lines.append(L.f("WHAT IT WAS, after %d shifts: %s in all. In a year it would have been about %s.",[shifts,L.money(int(book.extra)),L.money(roundi(int(book.extra)*Purchases.YEAR/float(shifts)))]))
+	match book.end:
+		"told":
+			lines.append("  "+L.f("%s took it. A wage that came nine days late was there first.",[book.person]))
+			lines.append("  "+L.t("Both are true: it was wrong, and the firm had a part in it. A wage on time and a word in private cost less than a theft."))
+		"credited":
+			lines.append("  "+L.f("A new price list of the supplier. %s did nothing wrong.",[book.person]))
+			if book.accused: lines.append("  "+L.t("The crew remembers the accusation longer than the sum."))
+		"silent": lines.append("  "+L.f("It stopped after you accused %s. The money did not come back, and you do not know why it happened.",[book.person]))
+	if book.end!="silent": lines.append("  "+L.f("Paid back: %s. Still open: %s.",[L.money(int(book.back)),L.money(int(book.owed))]))
+
+func duties(lines: Array) -> void:
+	lines.append(L.f("THREE DUTIES · each further person costs %s a shift",[L.money(Purchases.HANDOVER)]))
+	var choices: Array=[""]+Purchases.people(model())
+	for duty in Purchases.DUTIES:
+		var chosen: String=duty
+		var who: String=Purchases.holder(model(),duty)
+		var next: String=choices[(choices.find(who)+1)%choices.size()]
+		lines.append("  %s: %s" % [L.t(DUTY_NAMES[duty]),duty_holder(who)])
+		link(L.f("%s: give it to %s",[L.t(DUTY_NAMES[duty]),duty_holder(next)]),func(): act(Purchases.give(model(),chosen,next),show_purchases))
+	lines.append(L.t("WHAT CAN STILL GO WRONG"))
+	for who in Purchases.holders(model()):
+		var held: String=",".join(Purchases.duties_of(model(),who))
+		if held not in GAPS: continue
+		lines.append("  "+(L.t("You do more than one duty yourself: nobody sees your own mistakes.") if who.is_empty() else L.f("%s %s",[who,L.t(GAPS[held])])))
+	if Purchases.holders(model()).size()==Purchases.DUTIES.size(): lines.append("  "+L.t("Nobody can do it alone. Two together still can, so compare the papers now and then."))

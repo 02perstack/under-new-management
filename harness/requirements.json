@@ -34372,5 +34372,24 @@
  ],
  "dependencies": [],
  "next_action": "Country, firms and rates are invented; a player must say whether the three ways are understood."
+},
+{
+ "id": "ACC-6407",
+ "description": "An owner finds a small pattern in the slips of small purchases, separates three duties and asks before accusing (#1744)",
+ "acceptance": "In a campaign or sandbox business the owner can open a book of small purchases; until then no money changes. One person orders, receives and pays. Honest mistakes go both ways; from the fourth shift one kind is mostly too dear and never too cheap. Behind it is a person with at least two of the three duties, or a supplier's new price list. The owner compares the papers, asks the supplier, gives each duty to somebody and reads what can still go wrong. A question in private brings the reason and the money back; an accusation hurts the whole crew, and an innocent person most. Cash, ledger, expenses and the result of the shift agree, also after a reload. The page is marked as a draft, in English and Spanish, by mouse and keyboard.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/small_purchases.gd",
+  "game/sim/simulation.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/small_purchases_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A named person who knows fraud prevention and staff talks checks the draft; the figures and the reasons are invented."
 }
 ]

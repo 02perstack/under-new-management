@@ -127,6 +127,7 @@ func open_desk() -> void:
 	link(L.t("Price and true cost"),guard().show_prices)
 	link(L.t("An order from abroad"),guard().show_abroad)
 	link(L.t("Insurance"),guard().show_cover)
+	link(L.t("Small purchases"),guard().show_purchases)
 	heading("What earns?")
 	link(L.t("Quotes and bids"),func(): show_quotes())
 	link(L.t("Activity costing"),show_activity)
