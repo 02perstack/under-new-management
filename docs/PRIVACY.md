@@ -22,7 +22,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Learner record: a random id, the display name you type, your answers about your first language and your years in the job if you choose to give them, attempts, scores and reflections, the day you first opened each case, each lesson you finish with its date and result (a role day also says whether it was practice or assessed), and each answer you give in a hazard lesson | `user://learner_record.json` |
 | Practice journal: the notes you write beside a lesson or case, your own explanation, your own answer at a decision of a role day, how sure you were and what you expected after a role day or dilemma, the day you last practised each lesson scenario, and which parts your first try was right on that day and the practice day before it. No save, report, export, problem report or learning platform result contains it | `user://practice_journal.json` |
 | Where you stopped in your last eight unfinished lessons, cases, role days and dilemmas, with the answers you gave in them. Finishing one removes it | `user://lesson_place.save` and its backup |
-| Instructor cohort: learner records you drop in | `user://cohort/` |
+| Instructor cohort: learner records you drop in, and the records of earlier learners on this computer (**New learner on this computer** moves the last record here) | `user://cohort/` |
 | Team results you import to compare a class | `user://class_results` |
 | Results of timed workshops | `user://workshop-result-*` |
 | The lines people write on the debrief board ("One line from everybody") | Not stored. They stay in memory until you delete them, start another workshop or close the game |
