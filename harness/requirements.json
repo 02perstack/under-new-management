@@ -34285,5 +34285,31 @@
  ],
  "dependencies": [],
  "next_action": "An accountant checks the worked set and the causes."
+},
+{
+ "id": "ACC-6301",
+ "description": "A follow-up compares the same people, shows what lasted and what faded, and says who had met the case before or stopped (#1531, #1782)",
+ "acceptance": "cohort_view_tests.gd: the means before and after come from the same learners, a score from after the follow-up is not a score before it, each criterion is compared with what faded most first, and a follow-up case opened with the class and not finished counts as stopped. learner_record_tests.gd: the first day a case was opened is kept, survives an import, and records from before stay valid. fair_trial_tests.gd: the trainer is told when the case is not new, in English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cohort_view.gd",
+  "game/sim/learner_record.gd",
+  "game/ui/trial_ui.gd",
+  "game/main.gd",
+  "docs/trial/README.md",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/cohort_view_tests.gd",
+  "tests/learner_record_tests.gd",
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
 }
 ]

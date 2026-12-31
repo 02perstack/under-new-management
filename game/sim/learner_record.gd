@@ -104,6 +104,26 @@ static func keep_lesson(kind: String, id: String, title: String, result: String,
 		"game_version":str(ProjectSettings.get_setting("application/config/version")),"lesson":{"kind":kind,"id":id,"title":title,"result":result}.merged(extra)})
 	return note if problem.is_empty() and record.save_record() else "Could not save the learner record."
 
+## #1782: remembers the first day a case was opened, because a learner who left it unfinished has met it too. Returns "" or what to tell the player.
+static func note_opened(case: String, day: String=Time.get_date_string_from_system(), file_path: String="user://learner_record.json") -> String:
+	var record=new(file_path)
+	var note: String=record.load_record()
+	if record.data.get("opened",{}).has(case): return note
+	record.data.get_or_add("opened",{})[case]=day
+	return note if record.save_record() else "Could not save the learner record."
+
+## Two lists of opened cases as one, each case with its earlier day.
+static func first_opened(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out: Dictionary=a.duplicate()
+	for case in b: if not out.has(case) or str(b[case])<str(out[case]): out[case]=b[case]
+	return out
+
+## #1782: whether the learner had finished or opened the case of this attempt before. A game mode has new problems each time.
+static func met_before(attempts: Array, opened: Dictionary, attempt: Dictionary) -> bool:
+	if MODES.has(attempt.scenario): return false
+	var started: String=str(attempt.get("started",attempt.get("finished",""))).left(10)
+	return str(opened.get(attempt.scenario,started))<started or attempts.any(func(a): return a.scenario==attempt.scenario and is_run(a) and str(a.get("finished",""))<str(attempt.get("finished","")))
+
 ## Lesson answers have pages of their own and are never counted as a run of a case.
 static func is_run(a: Dictionary) -> bool:
 	return not a.has("hazard") and not a.has("lesson")
@@ -152,6 +172,7 @@ func import_text(text: String) -> int:
 	if not parsed is Dictionary or not validate(parsed).is_empty(): return -1
 	var added:=0
 	for a in parsed.attempts: if add_attempt(a).is_empty(): added+=1
+	if parsed.has("opened"): data.opened=first_opened(data.get("opened",{}),parsed.opened)
 	return added
 
 static func validate(d: Dictionary) -> String:
@@ -161,6 +182,8 @@ static func validate(d: Dictionary) -> String:
 	if not d.get("attempts",null) is Array: return "attempts must be a list"
 	var about=d.get("about",{})
 	if not about is Dictionary or not about.get("first_language","") is String or about.get("first_language","").length()>LANGUAGE_MAX or not about.get("years_in_job",YEARS[0]) in YEARS: return "bad answers about the learner"
+	var opened=d.get("opened",{})
+	if not opened is Dictionary or not opened.keys().all(func(case): return case is String and not case.is_empty() and is_day(opened[case])): return "bad list of opened cases"
 	var seen:={}
 	for a in d.attempts:
 		if not a is Dictionary: return "attempt is not an object"
@@ -271,10 +294,12 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	var notice: String="This is a completion record. It is not proof of accreditation or competence."
 	var transfer: Array=transfer_lines(record)
 	var later: Array=follow_up_lines(record)
+	var unfinished: Array=record.get("opened",{}).keys().filter(func(case): return not cases.has(case)).map(func(case): return "%s, %s" % [L.dynamic(case),record.opened[case]])
 	var lines: Array=[title,notice,summary]
 	if hidden>0: lines.append("%d earlier attempts are not listed." % hidden)
 	for row in rows: lines.append("%s (version %s), completed %s: game result %s, assessed score %s" % row)
 	if not other.is_empty(): lines.append_array(["Lessons finished"]+other)
+	if not unfinished.is_empty(): lines.append_array([L.t("Cases opened and not finished")]+unfinished)
 	if not practised.is_empty(): lines.append_array(["Concepts practised"]+practised)
 	if not lessons.is_empty(): lines.append_array(["Hazard lessons answered"]+lessons)
 	lines.append_array(transfer+later)
@@ -282,6 +307,7 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	if hidden>0: body.append("<p>%s</p>" % said("%d earlier attempts are not listed." % hidden))
 	body.append(table(heads,rows.map(func(row): return row.map(func(cell): return L.dynamic(cell)))))
 	if not other.is_empty(): body.append("<h2>%s</h2><ul>" % said("Lessons finished")+"".join(other.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
+	if not unfinished.is_empty(): body.append("<h2>%s</h2><ul>" % said("Cases opened and not finished")+"".join(unfinished.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
 	if not practised.is_empty(): body.append("<h2>%s</h2><ul>" % said("Concepts practised")+"".join(practised.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
 	if not lessons.is_empty(): body.append("<h2>%s</h2><ul>" % said("Hazard lessons answered")+"".join(lessons.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
 	body.append("<h2>%s</h2>" % Report.escape(transfer[0])+"".join(transfer.slice(1).map(func(line): return "<p>"+Report.escape(line)+"</p>")))

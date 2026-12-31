@@ -66,6 +66,7 @@ static func edit_about(game, back: Callable) -> void:
 static func mark_follow_up(game, record, attempt: Dictionary, back: Callable) -> void:
 	var known=attempt.get("follow_up")
 	var dialog=form("FollowUp",L.t("Follow-up attempt"),L.t("Use this for a new but similar problem some weeks after the session. Leave the purpose empty when this is not a follow-up."))
+	if LearnerRecord.met_before(record.data.attempts,record.data.get("opened",{}),attempt): add_label(dialog.get_node("Body"),L.t("This learner had met this case before, so the score may show memory and not the skill. Choose a case they have not opened next time."))
 	var day=add_field(dialog,"Day",L.t("Day of the attempt (YYYY-MM-DD)"),str(attempt.get("finished","")).left(10) if known==null else known.date,10)
 	var purpose=add_field(dialog,"Purpose",L.t("What does it check?"),"" if known==null else known.purpose,LearnerRecord.PURPOSE_MAX)
 	dialog.confirmed.connect(func():
@@ -88,11 +89,16 @@ static func show_follow_up(game, records: Array, back: Callable) -> void:
 	begin(game,L.t("Follow-up some weeks later"))
 	var seen: Dictionary=CohortView.follow_up(records)
 	var lines: Array=[L.f("Invited: %d. Came back: %d. Stopped before the end: %d. Did not come back: %d.",[seen.invited,seen.returned,seen.stopped,seen.missing]),
-		L.t("Invited means every learner with an attempt in this list. Learners whose record you never received are not counted, so add them yourself.")]
+		L.t("Invited means every learner with an attempt in this list. Learners whose record you never received are not counted, so add them yourself."),
+		L.t("Stopped means that somebody opened a follow-up case, on or after the day the first learner took it, and did not finish it.")]
 	if seen.after==null: lines.append(L.t("No follow-up has been assessed yet. After a run of a new but similar case, turn on Trainer controls and mark it under Score this run on the shift report."))
 	else:
 		lines.append(L.f("Mean score at the follow-up: %s, from %d learners.",[points(seen.after),seen.assessed]))
-		if seen.before!=null: lines.append(L.f("The same learners before: %s.",points(seen.before)))
+		if seen.familiar>0: lines.append(L.f("%d of them had met the case before, so their scores may show memory and not the skill.",[seen.familiar]))
+		if seen.paired==seen.assessed: lines.append(L.f("The same learners before: %s.",points(seen.before)))
+		elif seen.paired>0: lines.append(L.f("%d of them also have an earlier score: %s before and %s at the follow-up.",[seen.paired,points(seen.before),points(seen.after_paired)]))
+		if seen.criteria_from>0: lines.append(L.f("What lasted and what faded, from %d learners with both assessments. Each criterion goes from 0 to 2, and what faded most comes first.",[seen.criteria_from])+"\n"+
+			"\n".join(seen.criteria.map(func(row): return L.f("%s: %s before, %s at the follow-up",[L.t(game.report_dialogs.LEVEL_WORDS[row.criterion][0]),points(row.before),points(row.after)]))))
 		if seen.before_missing!=null: lines.append(L.f("Learners without an assessed follow-up scored %s before. If that differs, the people who came back are not typical.",points(seen.before_missing)))
 		lines.append(L.t("The cases differ, so a small change in the score says little. A learner who did not come back is never counted as zero."))
 	game.report_link(L.t("Back"),back)

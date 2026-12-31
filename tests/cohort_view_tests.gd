@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## #143 cohort aggregation and #144 proposed course rule.
 
 const Cohort=preload("res://game/sim/cohort_view.gd")
+const Rubric=preload("res://game/sim/run_rubric.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 
 func rec(lid: String, attempts: Array) -> Dictionary:
@@ -75,6 +76,38 @@ func follow_up() -> void:
 	seen=Cohort.follow_up([rec("x",[]),rec("y",[att("y1","The Rush Order",50.0)])])
 	assert(seen.invited==1 and seen.after==null and seen.missing==1,"an empty record was not invited")
 
+## #1531, #1782: the same people are compared, a case that was not new is counted, and one opened but not finished is a person who stopped.
+func follow_up_fairly() -> void:
+	var levels=func(level: float, special: Dictionary={}) -> Dictionary: # as a file gives them: numbers are floats
+		var out:={}
+		for c in Rubric.CRITERIA: out[c]=special.get(c,level)
+		return {"assessments":[{"levels":out,"total":50.0,"assessed":9.0}]}
+	var later=func(id: String, score, day: String="2027-01-20", case: String="Repair depot") -> Dictionary:
+		return att(id,case,score,day+"T09:30:00").merged({"started":day+"T09:00:00","follow_up":{"date":day,"purpose":"find the limit"}},true)
+	var one: Dictionary=rec("one",[att("o1","The Rush Order",40.0).merged(levels.call(1.0)),later.call("o2",80.0).merged(levels.call(1.0,{"measurement":0.0,"interpretation":2.0})),
+		att("o3","The fit check",100.0,"2027-02-10T09:00:00")])
+	var two: Dictionary=rec("two",[later.call("t1",20.0)])
+	var seen: Dictionary=Cohort.follow_up([one,two])
+	assert(seen.before==40.0,"a score from after the follow-up is not a score before it: "+str(seen))
+	assert(seen.after==50.0 and seen.assessed==2 and seen.paired==1 and seen.after_paired==80.0,"the means before and after are of the same people: "+str(seen))
+	assert(seen.criteria.size()==9 and seen.criteria_from==1 and seen.criteria[0]=={"criterion":"measurement","before":1.0,"after":0.0} and seen.criteria[-1].criterion=="interpretation","what faded most comes first: "+str(seen.criteria))
+	var broken: Dictionary=one.duplicate(true)
+	broken.attempts[0].assessments=[{"levels":{"measurement":"high"}}]
+	assert(Cohort.follow_up([broken]).criteria.is_empty(),"levels that a file does not give properly are left out")
+	assert(seen.familiar==0,"nobody had met the case")
+	one.opened={"Repair depot":"2027-01-20"}
+	assert(Cohort.follow_up([one]).familiar==0,"opened on the day of the follow-up is the follow-up itself")
+	one.opened={"Repair depot":"2026-12-02"}
+	assert(Cohort.follow_up([one]).familiar==1,"opened weeks earlier, never finished: not new")
+	two.attempts.append(att("t0","Repair depot",null))
+	assert(Cohort.follow_up([two]).familiar==1,"finished before: not new")
+	var stopped: Dictionary=rec("stopped",[att("s1","The Rush Order",50.0)]).merged({"opened":{"Repair depot":"2027-01-21"}})
+	var early: Dictionary=rec("early",[att("e1","The Rush Order",50.0)]).merged({"opened":{"Repair depot":"2026-12-20"}})
+	seen=Cohort.follow_up([stopped,one,early])
+	assert([seen.invited,seen.returned,seen.stopped,seen.missing]==[3,1,1,1],"opened with the class and not finished is stopped; opened before the first follow-up is not: "+str(seen))
+	stopped.attempts.append(att("s2","Repair depot",null,"2027-01-21T09:30:00"))
+	assert(Cohort.follow_up([stopped,one]).stopped==0,"a finished case was not stopped")
+
 ## `sizes` is {answer: number of learners}; the scores go up and down around `middle`.
 func class_of(sizes: Dictionary, middle: Dictionary={}) -> Array:
 	var records: Array=[]
@@ -120,6 +153,7 @@ func differences() -> void:
 
 func run() -> void:
 	follow_up()
+	follow_up_fairly()
 	groups()
 	differences()
 	team_results()

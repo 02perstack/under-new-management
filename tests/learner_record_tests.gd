@@ -81,6 +81,28 @@ func follow_up() -> void:
 	assert(r.update_attempt("w1",{"follow_up":null})=="" and Record.validate(JSON.parse_string(r.export_text()))=="" and not Record.completion_record(r.data).text.contains("Follow-up"),"the mark can be taken away")
 	DirAccess.remove_absolute(r.path)
 
+## #1782: the first day a case was opened is kept, also when it is never finished, so a follow-up can use one the learner has not met.
+func opened() -> void:
+	var path:="user://learner_record_test_opened.json"
+	assert(Record.note_opened("The late kit","2026-12-05",path)=="" and Record.note_opened("The late kit","2026-12-09",path)=="")
+	var r=Record.new(path)
+	assert(r.load_record()=="" and r.data.opened=={"The late kit":"2026-12-05"},"the first day stays: "+str(r.data.get("opened")))
+	var page: Dictionary=Record.completion_record(r.data)
+	assert(page.text.contains("Cases opened and not finished\nThe late kit, 2026-12-05") and page.html.contains("<li>The late kit, 2026-12-05</li>"),page.text)
+	var done: Dictionary=attempt("k1")
+	done.scenario="The late kit"
+	r.add_attempt(done)
+	assert(not Record.completion_record(r.data).text.contains("Cases opened"),"a finished case is listed once")
+	var other=Record.new("user://learner_record_test_opened_b.json")
+	other.data.opened={"The late kit":"2026-12-07","Repair depot":"2026-12-08"}
+	assert(other.import_text(r.export_text())==1 and other.data.opened=={"The late kit":"2026-12-05","Repair depot":"2026-12-08"},"an import keeps the earlier day")
+	assert(other.import_text(JSON.stringify({"version":1,"learner_id":"old","display_name":"","attempts":[]}))==0,"a record from before it is still read")
+	for bad in ["x",{"":"2026-12-05"},{"The late kit":"soon"},{"The late kit":5}]:
+		var data: Dictionary=r.data.duplicate(true)
+		data.opened=bad
+		assert(Record.validate(data)=="bad list of opened cases",str(bad))
+	DirAccess.remove_absolute(path)
+
 ## #1783: two optional answers; empty ones leave no trace, and no printed page repeats them.
 func about() -> void:
 	var r=Record.new("user://learner_record_test_about.json")
@@ -98,6 +120,7 @@ func about() -> void:
 func run() -> void:
 	follow_up()
 	about()
+	opened()
 	completion_record()
 	transfer_evidence()
 	var path="user://learner_record_test.json"

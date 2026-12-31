@@ -184,6 +184,7 @@ const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
 const SessionPanels=preload("res://game/ui/session_panels.gd")
 const FieldGuide=preload("res://game/ui/field_guide.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const ActionSearch=preload("res://game/ui/action_search.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
@@ -2878,7 +2879,8 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	set_status(L.f("Welcome to %s.",L.dynamic(L.t(model.s.workplace.name))))
+	var record_note: String=LearnerRecord.note_opened(str(model.s.workplace.name)) # #1782
+	set_status(L.f("Welcome to %s.",L.dynamic(L.t(model.s.workplace.name))) if record_note.is_empty() else record_note)
 	if shell.is_open(): shell.enter_session()
 	refresh()
 	return ""
