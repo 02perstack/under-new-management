@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import unittest
 import zipfile
+from unittest import mock
 from pathlib import Path
 
 from harness import perf_release, real_pack, release
@@ -43,6 +44,22 @@ class PackageContentTests(unittest.TestCase):
     def test_release_benchmark_patches_still_apply(self):
         for name, old, _new in perf_release.PATCHES:
             self.assertIn(old, (ROOT / name).read_text(encoding='utf-8'), name)
+
+    def test_the_exported_windows_benchmark_passes_the_isolated_profile_guard(self):
+        guard = (ROOT / 'game/automation_profile.gd').read_text(encoding='utf-8')
+        keys = re.findall(r'"(\w+)"', re.search(r'^const KEYS=\[(.*)\]', guard, re.M)[1])
+        self.assertEqual(len(keys), 5)
+        # The exported game calls the folder two above its own "runtime" (the guard's check()).
+        self.assertIn('OS.get_executable_path().get_base_dir().get_base_dir().get_base_dir()', guard)
+        with tempfile.TemporaryDirectory() as temp:
+            runtime = Path(temp) / 'harness/runtime'
+            work = runtime / 'perf-release/windows'
+            with mock.patch.object(perf_release.subprocess, 'Popen') as run, mock.patch.object(perf_release, 'windows_peak', return_value={}):
+                run.return_value.communicate.return_value = ('', None)
+                perf_release.run_windows(perf_release.build_dir(work), work, True)
+            exe, env = Path(run.call_args.args[0][0]), run.call_args.kwargs['env']
+            self.assertEqual(exe.parents[2], runtime)
+            for key in keys: self.assertIn(runtime, Path(env[key]).parents, key)
 
     def test_export_presets_keep_docs_and_save_fixtures_out_of_the_game(self):
         filters = [line for line in (ROOT / 'export_presets.cfg').read_text(encoding='utf-8').splitlines()
