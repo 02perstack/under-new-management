@@ -164,6 +164,17 @@ static func standing(plan: Dictionary, cell: Vector2i) -> Array:
 		if corner(plan.workers[index])==cell: return ["workers",index]
 	return []
 
+## The same for every tile at once: {tile: ["stations"|"workers", index]}.
+static func all_standing(plan: Dictionary) -> Dictionary:
+	var found: Dictionary={}
+	for kind in ["workers","stations"]: # a machine goes before a person, and the first before the next
+		var list: Array=items(plan,kind)
+		for index in range(list.size()-1,-1,-1):
+			var size: Vector2i=size_of(list[index]) if kind=="stations" else Vector2i.ONE
+			for y in size.y:
+				for x in size.x: found[corner(list[index])+Vector2i(x,y)]=[kind,index]
+	return found
+
 ## What the pointer is on: pictures are taller than their tile, so the tiles in front of the point are tried first.
 func item_at(point: Vector2) -> Array:
 	for lift in [40,30,20,10,0]:

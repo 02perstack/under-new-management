@@ -72,6 +72,18 @@ The whole game from source (debug build) in a window on one laptop (Intel Iris X
 
 The realistic floor loads a picture when it is first needed and lets go of machine pictures that have not been drawn for 600 frames. Its pictures add about 86 MB to the Windows package. The browser version fetches them only when a player chooses them; its memory use and speed with them have not been measured.
 
+## Painting in the site designer, 2026-12-31
+
+How long the game works on one painted tile, as the middle of nine strokes with the wall, the storage area and the floor tool. Measured without a renderer on the development laptop, so the time to draw the picture is not in it. Before this change every tile cost what the end of a stroke costs now, because each tile wrote and redrew the whole plan.
+
+| Site | Things on it | One tile | The end of a stroke |
+|---|---|---|---|
+| 12 × 12 | 4 machines, 4 people | 0.5 ms | 20 ms |
+| 16 × 16 | 32 machines, 30 people | 1.8 ms | 88 ms |
+| 24 × 24, the largest | 32 machines, 50 people | 2.7 ms | 169 ms |
+
+`tests/site_editor_speed_tests.gd` fails when one tile takes longer than 16 ms. An older laptop has not been tried.
+
 ## Browser release build, 2026-12-11
 Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 workers, 22 stations. "Before" is commit `50567ed`, "after" is `943c437`, run back to back. A leftover test process was using one processor core during both; the machine was otherwise quiet (1–7% load at the start of each run). Frames are timed over up to 15 seconds.
 

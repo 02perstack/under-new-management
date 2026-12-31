@@ -81,9 +81,11 @@ var test: TestPanel
 ## The next tile chosen is where the picked thing goes.
 var moving: bool=false
 var grab=Vector2i.ZERO
-## One drag of the brush is one step to undo.
+## One drag of the brush is one step to undo. While it lasts the plan is kept here, and written once at the end (#1888).
 var stroke: bool=false
-var stroke_saved: bool=false
+var stroke_draft: Dictionary={}
+## Where people stood when the tiles were last labelled: a wall can push them aside.
+var stood: Array=[]
 var stroke_floor: String=""
 var width_input: SpinBox
 var tile_size_input: SpinBox
@@ -142,6 +144,11 @@ func setup(input: TextEdit) -> void:
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_THEME_CHANGED and side!=null: side.custom_minimum_size.x=get_theme_default_font_size()*17.0
+	elif what in [NOTIFICATION_EXIT_TREE,NOTIFICATION_WM_CLOSE_REQUEST,NOTIFICATION_WM_WINDOW_FOCUS_OUT] or what==NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree(): end_stroke()
+
+## A key can open a page that reads the plan, or undo a step, so it ends the stroke first.
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed: end_stroke()
 
 func brush_index(key: String) -> int:
 	if key=="measure": return brush.item_count-1
@@ -155,6 +162,7 @@ func brush_key() -> String:
 	return BRUSH_ORDER[brush.selected] if brush.selected<BRUSH_ORDER.size() else str(brush.get_item_metadata(brush.selected))
 
 func use_tool(key: String) -> void:
+	end_stroke()
 	test.close()
 	brush.select(brush_index(key))
 	measure_start=Vector2i(-1,-1)
@@ -1694,6 +1702,7 @@ func open_event_editor() -> void:
 	dialog.popup_centered()
 
 func read_draft(normalize_layout: bool=true) -> Dictionary:
+	if not stroke_draft.is_empty(): return stroke_draft
 	var json=JSON.new()
 	if json.parse(source.text)!=OK:
 		feedback.text=Sound.refused(self,"Fix the scenario JSON before editing.")
@@ -2232,6 +2241,7 @@ func edit_tile(cell: Vector2i) -> void:
 	var row: String=str(site.mask[cell.y])
 	if cell.x>=row.length(): return
 	var at=[cell.x,cell.y]
+	var is_door: bool=cell in [grid.receiving_cell(),grid.dispatch_cell()] # a list from the text has decimals, so [0,5] never equals it
 	var structure=Structure.parse(site)
 	if structure.has("error"):
 		feedback.text=Sound.refused(self,structure.error)
@@ -2243,7 +2253,7 @@ func edit_tile(cell: Vector2i) -> void:
 		return
 	if structural_brush is String:
 		var wants_floor: bool=structural_brush=="door"
-		if not wants_floor and (at==site.receiving or at==site.dispatch):
+		if not wants_floor and is_door:
 			feedback.text=Sound.refused(self,"Move the entry or exit before blocking this tile.")
 			return
 		if not wants_floor and SitePlan.standing(draft,cell).has("stations"):
@@ -2259,7 +2269,7 @@ func edit_tile(cell: Vector2i) -> void:
 	if not refresh_zones(site): return
 	match brush.selected:
 		0:
-			if at==site.receiving or at==site.dispatch:
+			if is_door:
 				feedback.text=Sound.refused(self,"Move the entry or exit before removing this tile.")
 				return
 			if SitePlan.standing(draft,cell).has("stations"):
@@ -2273,9 +2283,9 @@ func edit_tile(cell: Vector2i) -> void:
 			feedback.text=moved
 			return
 		1:
-			if row[cell.x]!="#" and at!=site.dispatch: site.receiving=at
+			if row[cell.x]!="#" and cell!=grid.dispatch_cell(): site.receiving=at
 		2:
-			if row[cell.x]!="#" and at!=site.receiving: site.dispatch=at
+			if row[cell.x]!="#" and cell!=grid.receiving_cell(): site.dispatch=at
 		_:
 			if row[cell.x]=="#":
 				feedback.text=Sound.refused(self,"Choose a floor tile for the zone.")
@@ -2285,24 +2295,39 @@ func edit_tile(cell: Vector2i) -> void:
 	write_draft(draft)
 
 func write_draft(draft: Dictionary) -> void:
+	if stroke:
+		stroke_draft=draft
+		feedback.text=""
+		label_tiles(draft,[grab]+stood+standing_places(draft))
+		return
 	var text=JSON.stringify(draft,"\t")
 	if text==source.text: return
 	if not undo_drafts.is_empty() and undo_drafts.back().after!=source.text:
 		undo_drafts.clear()
 	redo_drafts.clear()
-	if stroke and stroke_saved and not undo_drafts.is_empty(): undo_drafts.back().after=text
-	else: undo_drafts.append({"before":source.text,"after":text})
-	stroke_saved=stroke
+	undo_drafts.append({"before":source.text,"after":text})
 	if undo_drafts.size()>32: undo_drafts.pop_front()
 	show_draft(text)
 
+## Writes what the stroke changed, as one step to undo. What was said about its last tile stays readable.
+func end_stroke() -> void:
+	stroke=false
+	if stroke_draft.is_empty(): return
+	var draft: Dictionary=stroke_draft
+	var said: String=feedback.text
+	stroke_draft={}
+	write_draft(draft)
+	feedback.text=said
+
 ## Another plan in the place of this one, as one step to undo.
 func open_plan(text: String) -> void:
+	end_stroke()
 	undo_drafts.append({"before":source.text,"after":text})
 	redo_drafts.clear()
 	show_draft(text)
 
 func restore_draft(history: Array[Dictionary], reverse: Array[Dictionary], redo: bool) -> void:
+	end_stroke()
 	if history.is_empty(): return
 	var edit: Dictionary=history.back()
 	var expected: String=edit.before if redo else edit.after
@@ -2352,6 +2377,18 @@ func draw_grid() -> void:
 		for index in grid.get_child_count(): grid.get_child(index).pressed.connect(edit_tile.bind(Vector2i(index%columns,int(index/float(columns)))))
 		grid.fit(grid_scroll.size)
 		link_focus()
+	label_tiles(draft,range(grid.get_child_count()).map(func(index): return Vector2i(index%columns,int(index/float(columns)))))
+	problems=find_problems(draft)
+	grid.warnings=problems.filter(func(row): return row.cell!=SitePlan.NOWHERE)
+	grid.marked=Vector2i(-1,-1)
+	if preflight_tile!=Vector2i(-1,-1): highlight_preflight_tile(preflight_tile)
+	show_details(draft)
+
+func standing_places(draft: Dictionary) -> Array: return SitePlan.items(draft,"workers").map(SitePlan.corner)
+
+## Writes on these tiles what they are and what stands there, and draws the plan.
+func label_tiles(draft: Dictionary, cells: Array) -> void:
+	var site: Dictionary=draft.site
 	var zone_result=Zones.parse(site)
 	var marked=Zones.tiles({"zones":zone_result.get("zones",{})})
 	var structure: Dictionary=Structure.parse(site).get("tiles",{})
@@ -2359,47 +2396,46 @@ func draw_grid() -> void:
 	var aisle_rules: Dictionary={}
 	for rule in zone_result.get("aisle_rules",[]):
 		aisle_rules[Vector2i(int(rule.tile[0]),int(rule.tile[1]))]=rule
-	for y in mini(site.mask.size(),24):
-		var row: String=str(site.mask[y])
-		for x in columns:
-			var at=[x,y]
-			var cell=Vector2i(x,y)
-			var tile: Button=grid.tile_at(cell)
-			var zone: String=marked.get(cell,"")
-			var symbol: String=Zones.SYMBOLS.get(zone,"·")
-			tile.text="R" if at==site.receiving else ("D" if at==site.dispatch else (symbol if x<row.length() and row[x]=="." else "×"))
-			tile.tooltip_text=L.f("Tile %d, %d · %s",[x,y,L.t(Zones.LABELS.get(zone,"Unmarked"))])
-			if zone=="aisle":
-				var rule=aisle_rules.get(cell,{"direction":"both","width":1})
-				tile.tooltip_text+=L.f(" · %s · %d lane(s)",[L.t(str(rule.direction)),rule.width])
-			for kind in site.get("utilities",{}):
-				if site.utilities[kind].any(func(point): return int(point[0])==x and int(point[1])==y):
-					tile.tooltip_text+=" · "+L.t(MachineServices.KIND_NAMES[kind])
-					if tile.text=="·": tile.text="U"
-			var area: Dictionary=SiteAreas.at(site,cell)
-			if not area.is_empty(): tile.tooltip_text+=" · "+str(area.name)
-			tile.modulate.a=0.65 if underlay!=null else 1.0
-			if structure.has(cell):
-				var kind: String=structure[cell]
-				if at!=site.receiving and at!=site.dispatch: tile.text=Structure.SYMBOLS[kind]
-				tile.tooltip_text+=" · "+L.t(Structure.LABELS[kind])
-			if room_tiles.has(cell):
-				var room: Dictionary=room_tiles[cell]
-				tile.tooltip_text+=L.f(" · %s · %d crew",[room.name,room.capacity])
-				if room.access=="lead": tile.tooltip_text+=L.t(" · Lead only")
-			var stands: Array=SitePlan.standing(draft,cell)
-			if not stands.is_empty():
-				var item: Dictionary=draft[stands[0]][stands[1]]
-				tile.tooltip_text+=" · "+(machine_name(item) if stands[0]=="stations" else str(item.get("name","")))
-			if at==site.receiving: tile.tooltip_text+=" · "+L.t("Entry")
-			if at==site.dispatch: tile.tooltip_text+=" · "+L.t("Exit")
-			tile.accessibility_name=tile.tooltip_text
 	grid.show_plan(draft,marked,structure)
-	problems=find_problems(draft)
-	grid.warnings=problems.filter(func(row): return row.cell!=SitePlan.NOWHERE)
-	grid.marked=Vector2i(-1,-1)
-	if preflight_tile!=Vector2i(-1,-1): highlight_preflight_tile(preflight_tile)
-	show_details(draft)
+	var entry: Vector2i=grid.receiving_cell()
+	var exit: Vector2i=grid.dispatch_cell()
+	var standing: Dictionary=SitePlan.all_standing(draft)
+	for cell in cells:
+		if not grid.floor_or_wall(cell): continue
+		var x: int=cell.x
+		var y: int=cell.y
+		var row: String=str(site.mask[y])
+		var tile: Button=grid.tile_at(cell)
+		var zone: String=marked.get(cell,"")
+		var symbol: String=Zones.SYMBOLS.get(zone,"·")
+		tile.text="R" if cell==entry else ("D" if cell==exit else (symbol if x<row.length() and row[x]=="." else "×"))
+		tile.tooltip_text=L.f("Tile %d, %d · %s",[x,y,L.t(Zones.LABELS.get(zone,"Unmarked"))])
+		if zone=="aisle":
+			var rule=aisle_rules.get(cell,{"direction":"both","width":1})
+			tile.tooltip_text+=L.f(" · %s · %d lane(s)",[L.t(str(rule.direction)),rule.width])
+		for kind in site.get("utilities",{}):
+			if site.utilities[kind].any(func(point): return int(point[0])==x and int(point[1])==y):
+				tile.tooltip_text+=" · "+L.t(MachineServices.KIND_NAMES[kind])
+				if tile.text=="·": tile.text="U"
+		var area: Dictionary=SiteAreas.at(site,cell)
+		if not area.is_empty(): tile.tooltip_text+=" · "+str(area.name)
+		tile.modulate.a=0.65 if underlay!=null else 1.0
+		if structure.has(cell):
+			var kind: String=structure[cell]
+			if cell!=entry and cell!=exit: tile.text=Structure.SYMBOLS[kind]
+			tile.tooltip_text+=" · "+L.t(Structure.LABELS[kind])
+		if room_tiles.has(cell):
+			var room: Dictionary=room_tiles[cell]
+			tile.tooltip_text+=L.f(" · %s · %d crew",[room.name,room.capacity])
+			if room.access=="lead": tile.tooltip_text+=L.t(" · Lead only")
+		var stands: Array=standing.get(cell,[])
+		if not stands.is_empty():
+			var item: Dictionary=draft[stands[0]][stands[1]]
+			tile.tooltip_text+=" · "+(machine_name(item) if stands[0]=="stations" else str(item.get("name","")))
+		if cell==entry: tile.tooltip_text+=" · "+L.t("Entry")
+		if cell==exit: tile.tooltip_text+=" · "+L.t("Exit")
+		tile.accessibility_name=tile.tooltip_text
+	stood=standing_places(draft)
 
 ## The mouse on the plan: a press picks or paints, a drag moves or keeps painting, letting go ends it.
 func point_at(cell: Vector2i, point: Vector2, phase: String) -> void:
@@ -2411,13 +2447,13 @@ func point_at(cell: Vector2i, point: Vector2, phase: String) -> void:
 	if phase=="release":
 		var shift: Vector2i=grid.shift
 		grid.shift=Vector2i.ZERO
-		stroke=false
+		end_stroke()
 		if shift!=Vector2i.ZERO: move_picked(shift)
 		return
 	if phase=="press":
+		end_stroke() # one whose release never came
 		grab=cell
 		stroke=tool in PAINTS and not moving
-		stroke_saved=false
 		if tool=="pick" and not moving:
 			pick(grid.item_at(point))
 			return

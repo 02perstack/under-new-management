@@ -34200,5 +34200,23 @@
  ],
  "dependencies": [],
  "next_action": "An expert in environmental claims must check the sorting, the proofs and the notes on the law (#1763). Until then the lesson stays a draft."
+},
+{
+ "id": "ACC-6500",
+ "description": "Painting walls, floor and areas in the site designer follows the mouse on every size of plan, and each stroke is written once (#1888)",
+ "acceptance": "site_editor_speed_tests.gd: the middle of all painted tiles takes at most 16 ms on a small, a well-filled and the largest site; while the button is down nothing is written and the tiles look the same as after a full redraw; letting go writes the text and the kept plan once, as one step to undo and redo; the right button, a key, another tool, another window, closing the game, hiding or leaving the page write the stroke too; a refusal stays readable; a wall never covers the entry or the exit.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/site_editor_speed_tests.gd",
+  "tests/site_plan_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner must name the slowest laptop that has to feel smooth; until then the limit is 16 ms on the present test computer."
 }
 ]
