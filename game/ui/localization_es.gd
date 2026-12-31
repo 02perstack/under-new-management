@@ -14865,6 +14865,8 @@ const MODELS={
 	"Select several":"Elegir varias","Select a box":"Elegir un recuadro","Key: %s":"Tecla: %s",
 	"Choose things one by one. A second click takes one out again.":"Elige las cosas una a una. Con otro clic, la cosa sale de la selección.",
 	"Choose the first corner of the box.":"Elige la primera esquina del recuadro.","Choose the opposite corner of the box.":"Elige la esquina opuesta del recuadro.",
+	"Route blocked: nobody can walk to %s.":"Camino cortado: nadie puede llegar a %s.","Route blocked: the work cannot get from the entry to the exit.":"Camino cortado: el trabajo no puede ir de la entrada a la salida.",
+	"Estimate: the walk of an order stays the same.":"Estimación: el recorrido de un pedido no cambia.","Estimate: %d steps less for each order.":"Estimación: %d pasos menos por pedido.","Estimate: %d steps more for each order.":"Estimación: %d pasos más por pedido.",
 	"Pick up a copy":"Tomar una copia","Choose what to copy.":"Elige qué copiar.","Nothing stands there to copy.":"Ahí no hay nada que copiar.",
 	"Last used":"Últimas usadas","Saved groups":"Grupos guardados","Saved group: %s":"Grupo guardado: %s","Machines: %d":"Máquinas: %d",
 	"Save as a group…":"Guardar como grupo…","Save as a group":"Guardar como grupo","Name of the group":"Nombre del grupo","Give the group a name.":"Ponle un nombre al grupo.",

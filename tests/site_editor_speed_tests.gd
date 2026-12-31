@@ -55,6 +55,23 @@ func speed() -> void:
 		print("Painting, %s site of %d x %d: %.1f ms for one tile, %.1f ms to end a stroke (middle of %d and %d)" % [size[0],size[1],size[1],tiles[tiles.size()/2],ends[ends.size()/2],tiles.size(),ends.size()])
 		check(tiles[tiles.size()/2]<=TILE_MS,"One painted tile on the %s site takes at most %d ms: %.1f" % [size[0],TILE_MS,tiles[tiles.size()/2]])
 
+## #1904: the estimate follows a machine over the plan as quickly as a painted tile.
+func looking_ahead() -> void:
+	for size in [["small",12,4,4],["well filled",16,32,30],["largest",24,30,50]]:
+		editor.open_plan(site(size[1],size[2],size[3]))
+		editor.use_tool("machine:m50")
+		await process_frame
+		var tiles: Array=[]
+		for x in range(1,size[1]-4):
+			var began: int=Time.get_ticks_usec()
+			editor.show_note(Vector2i(x,size[1]-3))
+			tiles.append((Time.get_ticks_usec()-began)/1000.0)
+		check(editor.note.text.contains("Estimate") and not editor.grid.flow.is_empty(),"The %s site has an estimate: %s" % [size[0],editor.note.text])
+		var first: float=tiles[0]
+		tiles.sort()
+		print("Estimate, %s site: %.1f ms for one tile, %.1f ms for the first" % [size[0],tiles[tiles.size()/2],first])
+		check(tiles[tiles.size()/2]<=TILE_MS,"One estimate on the %s site takes at most %d ms: %.1f" % [size[0],TILE_MS,tiles[tiles.size()/2]])
+
 ## Each brush: the same picture as a full redraw, one write, one step to undo.
 func strokes() -> void:
 	editor.open_plan(site(12,4,4))
@@ -131,6 +148,7 @@ func run() -> void:
 	editor.size=Vector2(1200,640)
 	for frame in 4: await process_frame
 	await speed()
+	await looking_ahead()
 	strokes()
 	endings()
 	if failures.is_empty(): print("PASS: ACC-6500 painting on the plan %d checks" % checks)

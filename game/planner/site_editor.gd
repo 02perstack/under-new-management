@@ -139,6 +139,8 @@ var lock_dimensions: CheckBox
 const UNDERLAY_DIR="user://underlays/"
 ## What is wrong with the plan now, from find_problems.
 var problems: Array=[]
+## The plan as it was last read for the estimate of a preview: its text, the shop it makes and its walking (#1904).
+var known: Dictionary={}
 var preflight_tile=Vector2i(-1,-1)
 var preflight_target: Button
 var traffic_reference: Dictionary={}
@@ -200,6 +202,7 @@ func use_tool(key: String) -> void:
 	grid.just_placed=Rect2i()
 	if key!="pick": grid.picked=[]
 	grid.queue_redraw()
+	show_note(grid.aimed_cell())
 	show_details(grid.draft)
 
 ## Opens one group beside the plan and takes up its first tool.
@@ -335,7 +338,9 @@ func carry(card: Button, key: String, event: InputEvent) -> void:
 		if in_hand!=key:
 			card.button_pressed=true
 			use_tool(key)
+		var before: Vector2i=grid.ghost_cell
 		grid.ghost_cell=grid.cell_at(plan_point(card,event.position))
+		if grid.ghost_cell!=before: show_note(grid.ghost_cell)
 		grid.queue_redraw()
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed and grid.ghost_cell!=SitePlan.NOWHERE:
 		var cell: Vector2i=grid.ghost_cell
@@ -2588,10 +2593,43 @@ func settle_plan() -> void:
 func show_note(cell: Vector2i) -> void:
 	note.visible=grid.floor_or_wall(cell)
 	if not note.visible: return
-	note.text=grid.tile_at(cell).tooltip_text
+	var change: String=look_ahead(cell)
+	note.text=(change+"\n" if not change.is_empty() else "")+grid.tile_at(cell).tooltip_text
+	note.accessibility_live=AccessibilityServer.LIVE_POLITE if not change.is_empty() else AccessibilityServer.LIVE_OFF
 	var low: bool=(grid_scroll.get_global_transform().affine_inverse()*(grid.get_global_transform()*grid.iso(Vector2(cell)))).y>grid_scroll.size.y/2.0
 	note.grow_vertical=Control.GROW_DIRECTION_END if low else Control.GROW_DIRECTION_BEGIN
 	note.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if low else Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_MINSIZE)
+
+## The plan with what is in the hand put down on this tile, or with what is dragged where it is now, and the machines
+## that are new there: {"plan","machines"}. Empty when it does not fit or no machine is among it.
+func plan_ahead(cell: Vector2i) -> Dictionary:
+	var draft: Dictionary=grid.draft.duplicate(true)
+	var own: Array=grid.selected.items
+	var placed: Array
+	if moving or grid.shift!=Vector2i.ZERO:
+		var group: Dictionary=grid.ghost.group if moving else Group.cut(draft,own)
+		var at: Vector2i=cell if moving else group.at+grid.shift
+		if not Group.problem(grid,draft,group,at,own).is_empty(): return {}
+		placed=Group.move(grid,draft,group,at,own).chosen
+	elif grid.ghost.is_empty() or grid.just_placed.has_point(cell) or not ghost_problem(cell).is_empty(): return {}
+	elif grid.ghost.has("group"): placed=Group.paste(grid,draft,grid.ghost.group,cell).chosen
+	elif grid.ghost_kind=="stations":
+		placed=[["stations",draft.stations.size()]]
+		draft.stations.append(grid.ghost.merged({"x":cell.x,"y":cell.y}))
+	var machines: Array=placed.filter(func(id): return id[0]=="stations").map(func(id): return id[1])
+	return {"plan":draft,"machines":machines} if not machines.is_empty() else {}
+
+## Points the arrows of the work through the preview on this tile, and says in one line what it changes, or "".
+func look_ahead(cell: Vector2i) -> String:
+	grid.flow=[]
+	if not grid.floor_or_wall(cell) or not grid.draft.get("stations") is Array: return ""
+	var ahead: Dictionary=plan_ahead(cell)
+	if ahead.is_empty(): return ""
+	grid.flow=Group.flow(grid,ahead.plan,ahead.machines)
+	if known.get("text","")!=source.text:
+		known={"text":source.text,"model":Scenario.parse(source.text).get("model")}
+		if known.model!=null: known.now=LayoutTest.outlook(known.model,grid.draft)
+	return LayoutTest.outlook_text(known.now,LayoutTest.outlook(known.model,ahead.plan)) if known.model!=null else ""
 
 ## The mouse on the plan: a press picks or paints, a drag moves or keeps painting, letting go ends it.
 func point_at(cell: Vector2i, point: Vector2, phase: String) -> void:
@@ -2636,7 +2674,9 @@ func point_at(cell: Vector2i, point: Vector2, phase: String) -> void:
 			if cell!=box_from or not grid.box.is_empty(): grid.box=[box_from,cell]
 			grid.queue_redraw()
 		elif choosing.is_empty() and not grid.selected.items.is_empty():
-			grid.shift=cell-grab
+			if grid.shift!=cell-grab:
+				grid.shift=cell-grab
+				show_note(cell)
 			grid.queue_redraw()
 	elif stroke and cell!=grab and grid.floor_or_wall(cell):
 		grab=cell
@@ -2803,6 +2843,7 @@ func hold_selected(copies: bool) -> void:
 		moving=true
 	grid.ghost={"group":group,"footprint":[group.size.x,group.size.y]}
 	grid.queue_redraw()
+	show_note(grid.aimed_cell())
 	feedback.text=L.t("Choose where the copy stands." if copies else "Choose the new tile.")
 
 ## Carries out one of the builder actions. Returns whether there was something to do.
@@ -2823,9 +2864,11 @@ func act(action: String) -> bool:
 			Group.turn(grid.ghost.group)
 			grid.ghost.footprint.reverse()
 			grid.queue_redraw()
+			show_note(grid.aimed_cell())
 		"turn" when not grid.ghost.is_empty() and grid.ghost_kind=="stations":
 			grid.ghost.rotation=(int(grid.ghost.get("rotation",0))+1)%4
 			grid.queue_redraw()
+			show_note(grid.aimed_cell())
 		_:
 			if grid.selected.items.is_empty() or action=="turn" and not can_turn(): return false
 			match action:

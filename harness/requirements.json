@@ -34298,5 +34298,27 @@
   "ACC-6503"
  ],
  "next_action": "A person should look at the pictures of small and large groups; only their size and place were checked."
+},
+{
+ "id": "ACC-6505",
+ "description": "A builder sees the way of the work and the change in walking before a machine is placed (#1904)",
+ "acceptance": "builder_outlook_tests.gd: while a machine is held or dragged over the plan, arrows with a head and a dark edge lead from where its work comes from and to where it goes, along its belts and handoffs or else the nearest machine of the step before and after, the entry or the exit; the note at the edge of the plan says in one line, in English and Spanish, how many steps more or less an order walks, that nothing changes, or which machine nobody can walk to; the number is that of the finished plan and of the crew's own routes; nothing is said where the machine does not fit. On ten plans the estimate is compared with the whole played shift and points the same way on at least three of four; the line calls itself an estimate. site_editor_speed_tests.gd: one estimate takes at most 16 ms on the largest site.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_trial.gd",
+  "game/planner/plan_group.gd",
+  "game/planner/site_plan.gd",
+  "game/planner/site_editor.gd"
+ ],
+ "tests": [
+  "tests/builder_outlook_tests.gd",
+  "tests/site_editor_speed_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6504"
+ ],
+ "next_action": "The running floor names a longer walk after a machine is placed, not before. A person should say whether the arrows are clear."
 }
 ]

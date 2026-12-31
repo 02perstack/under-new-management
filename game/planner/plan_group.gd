@@ -233,6 +233,29 @@ static func lay_belt(plan: SitePlan, draft: Dictionary, link: Dictionary, path: 
 	link.erase("buffer")
 	return false
 
+## Where the work of these machines comes from and goes to, as [tile, tile]: along their belts and handoffs, else from
+## the nearest machine of the step before and to the nearest of the step after, or the entry and the exit (#1904).
+static func flow(plan: SitePlan, draft: Dictionary, machines: Array) -> Array:
+	var found: Array=[]
+	var places: Array=draft.stations.map(work_tile)
+	for index in machines:
+		var here: Vector2i=places[index]
+		var kind: int=int(draft.stations[index].get("kind",0))
+		if kind>=Scenario.Model.CORE_STAGES: continue
+		for side in ["to","from"]:
+			var ends: Array=SitePlan.items(draft,"links").filter(func(link): return tile(link.get(side))==here).map(func(link): return tile(link.get("from" if side=="to" else "to")))
+			var other: int=kind+(-1 if side=="to" else 1)
+			if ends.is_empty():
+				ends=range(places.size()).filter(func(at): return int(draft.stations[at].get("kind",0))==other).map(func(at): return places[at])
+				if other<0: ends=[plan.receiving_cell()]
+				elif other>=Scenario.Model.CORE_STAGES: ends=[plan.dispatch_cell()]
+				ends.sort_custom(func(a,b): return here.distance_squared_to(a)<here.distance_squared_to(b))
+				ends=ends.slice(0,1)
+			for end in ends:
+				var way: Array=[end,here] if side=="to" else [here,end]
+				if end!=here and way not in found: found.append(way)
+	return found
+
 ## The group as a blueprint of the shared library, or empty when the library cannot hold it. People belong to a plan and
 ## stay out of it. A machine of the catalogue gets its price and its limits, so that the running floor charges for it.
 static func to_blueprint(group: Dictionary, name: String) -> Dictionary:

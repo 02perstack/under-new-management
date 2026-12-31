@@ -61,6 +61,8 @@ var ghost: Dictionary={}
 var ghost_kind: String="stations"
 var ghost_cell=NOWHERE
 var ghost_problem: Callable
+## The way of the work through what is in the hand or being dragged, as [from tile, to tile] (#1904).
+var flow: Array=[]
 ## The floor of what was just placed: there the preview waits until the pointer is somewhere else (#2190).
 var just_placed=Rect2i()
 var warnings: Array=[]
@@ -341,6 +343,7 @@ func _draw() -> void:
 	draw_remarks()
 	if frames.is_empty(): draw_warnings()
 	draw_ghost()
+	if shift!=Vector2i.ZERO: draw_flow()
 
 ## Machines, people, walls and columns from the back to the front.
 func draw_items() -> void:
@@ -454,6 +457,18 @@ func draw_ghost() -> void:
 		held.sort_custom(func(a,b): return a.item.x+a.item.y<b.item.x+b.item.y)
 		for entry in held: draw_held(entry.id[0],entry.item,cell+corner(entry.item),tint)
 	plate(iso(Vector2(cell+size)-Vector2(0.5,0.5))+Vector2(0,12)*zoom,L.t(problem if not problem.is_empty() else "Fits here"),UiTheme.CREAM)
+	draw_flow()
+
+## An arrow for each way: the head shows the direction, and the dark edge shows it on every floor.
+func draw_flow() -> void:
+	for way in flow:
+		var to: Vector2=iso(Vector2(way[1]))
+		var along: Vector2=iso(Vector2(way[0])).direction_to(to)
+		var across: Vector2=along.orthogonal()
+		for coat in [[9.0,UiTheme.INK,12.0],[4.0,UiTheme.CREAM,8.0]]:
+			draw_line(iso(Vector2(way[0])),to-along*14.0,coat[1],coat[0],true)
+			var head: Vector2=to-along*(12.0-coat[2])*0.5
+			draw_colored_polygon(PackedVector2Array([head,head-along*coat[2]*1.7+across*coat[2],head-along*coat[2]*1.7-across*coat[2]]),coat[1])
 
 func draw_held(kind: String, item: Dictionary, cell: Vector2i, tint: Color) -> void:
 	var size: Vector2i=size_of(item) if kind=="stations" else Vector2i.ONE

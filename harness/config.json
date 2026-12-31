@@ -59,6 +59,7 @@
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
     "builder_actions_tests.gd",
+    "builder_outlook_tests.gd",
     "builder_repeat_tests.gd",
     "building_gap_tests.gd",
     "bullwhip_tests.gd",
@@ -600,6 +601,10 @@
     },
     "builder_actions_tests.gd": {
       "pattern": "PASS: ACC-6503 builder actions \\d+ checks",
+      "count": 1
+    },
+    "builder_outlook_tests.gd": {
+      "pattern": "PASS: ACC-6505 builder outlook \\d+ checks",
       "count": 1
     },
     "builder_repeat_tests.gd": {

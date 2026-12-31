@@ -82,7 +82,9 @@ How long the game works on one painted tile, as the middle of nine strokes with 
 | 16 × 16 | 32 machines, 30 people | 1.8 ms | 88 ms |
 | 24 × 24, the largest | 32 machines, 50 people | 2.7 ms | 169 ms |
 
-`tests/site_editor_speed_tests.gd` fails when one tile takes longer than 16 ms. An older laptop has not been tried.
+The estimate that follows a machine over the plan takes 3 ms for one tile on each of the two smaller sites and 6 ms on the largest, with 31 machines.
+
+`tests/site_editor_speed_tests.gd` fails when one tile or one estimate takes longer than 16 ms. An older laptop has not been tried.
 
 ## Browser release build, 2026-12-11
 Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 workers, 22 stations. "Before" is commit `50567ed`, "after" is `943c437`, run back to back. A leftover test process was using one processor core during both; the machine was otherwise quiet (1–7% load at the start of each run). Frames are timed over up to 15 seconds.
