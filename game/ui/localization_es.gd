@@ -10342,6 +10342,7 @@ const PRODUCTION={
 	"production event":"evento de producción",
 	"purchase":"compra",
 	"quality_hold":"retención de calidad",
+	"spare_part":"repuesto",
 	"repair or re-route the work":"reparar o desviar el trabajo",
 	"reroute":"desviar",
 	"respond":"responder",

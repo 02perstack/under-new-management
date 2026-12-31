@@ -123,15 +123,15 @@ For instructors with people in the room. Every tool is on **Train others → Run
 1. Start a session with **Run a workshop**, and press **Shift+F8** while the team is not looking. The instructor's panel opens and the clock stops. Nothing on the team's screen mentions this key.
 2. Choose a fault: a machine breaks down, the power fails, the stock count is wrong, deliveries on the road come later, or someone falls ill. Choose what it hits and in how many minutes of the shift it arrives. An exercise has at most eight.
 3. Close the panel. The fault arrives like any other trouble. A breakdown shows when the machine finishes its batch, and a later delivery waits until something is on the road. The unchanged Ghost gets the same fault, so the comparison stays fair.
-4. The last step of the session, or **End session**, shows the debrief board. It names every planned fault with its minute, what the team met and one question. The printed debrief and the exported timeline name them too.
+4. The last step of the session, or **End session**, shows the debrief board. It names every planned fault with its minute, what the team met and one question. The printed debrief and the exported timeline name them too. If the game was saved in the middle and is opened later without the session, the shift report at the end of the shift names them. A session of a lesson has no floor to review, so it cannot have planned faults.
 
 Do not tell the team beforehand that a fault may come if that is part of the exercise, but do tell them at the review that you planned it.
 
 ### Take the controls away (#1584)
 
-In the same panel, choose how many real minutes the team gets to prepare and how many minutes of the shift it will only watch. During the preparation the clock of the shift stands still. The team opens **Instructions for the crew** and chooses what the crew does alone: repair, service, order material. It also names the leads and their limits, because an instruction that nobody may carry out does nothing.
+In the same panel, choose how many real minutes the team gets to prepare and how many minutes of the shift it will only watch. During the preparation the clock of the shift stands still. The team opens **Instructions for the crew** and chooses what the crew does alone: repair, service, order material. It also names the leads and their limits, because an instruction that nobody may carry out does nothing. A spare part for a repair costs $150 of the floor lead's limit.
 
-Then no key or click reaches the game. The session's bar still answers, so you can pause or end the session, and Shift+F8 lets you give the controls back early. Afterwards the team sees which instruction worked, which did not and why, and which trouble lasted because nobody had been told what to do.
+Then no key or click reaches the game. The session's bar still answers, so you can pause or end the session, and Shift+F8 lets you give the controls back early. Afterwards the team sees which instruction worked, which did not and why, and which trouble lasted because nobody had been told what to do. An instruction that was still waiting, for a part or for a free machine, counts as one that did not work. A power failure is listed as trouble that lasted: there is no instruction for the restart.
 
 ### Chair a weekly review (#1590)
 

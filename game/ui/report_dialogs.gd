@@ -7,6 +7,7 @@ extends RefCounted
 
 const OrderPath=preload("res://game/ui/order_path.gd")
 const SessionDebrief=preload("res://game/ui/session_debrief.gd")
+const LiveExercise=preload("res://game/sim/live_exercise.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Explain=preload("res://game/ui/explain.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
@@ -1752,6 +1753,7 @@ var next_shift_link: Button
 func show_report() -> void:
 	clear_report_links()
 	next_shift_link=null
+	if main.session_ended() and not main.has_node("WorkshopSession"): LiveExercise.show_team(main.model.s) # #1569: a saved exercise opened without its session is reviewed here
 	main.session_panels.set_report_style("SHIFT REPORT")
 	main.session_panels.set_report_totals(main.model.on_time(),main.model.s.late,main.model.open_orders())
 	main.product_panel.hide()

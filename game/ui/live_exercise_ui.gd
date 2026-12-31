@@ -220,7 +220,7 @@ func fill_panel(body: VBoxContainer, note: String="") -> void:
 	if not note.is_empty(): line.call(note)
 	line.call(L.t("PLANNED FAULTS")+"\n"+L.t("The team meets a planned fault like any other trouble. It learns that you planned it at the review, on the last step."))
 	var model=game.model
-	var possible: Array=Live.possible(model)
+	var possible: Array=Live.possible(model) if session.pack.has("scenario") else [] # the review of a lesson shows no floor
 	var kind=OptionButton.new()
 	kind.name="FaultKind"
 	kind.accessibility_name="Fault"

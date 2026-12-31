@@ -197,7 +197,8 @@ static func unlock(model) -> void:
 
 ## Every LOOK minutes the crew does what it was told, in the name of the lead who may, and trouble that is there is written down.
 static func look(model, window: Dictionary) -> void:
-	for item in Daily.meeting(model).items:
+	var dark: Array=model.s.get(Outage.KEY,{}).get("outages",[]).filter(func(outage): return outage.state in ["out","restart"]).map(func(outage): return {"kind":"power","ref":"outage:%d" % int(outage.id),"condition":"Power loss %d: %s lost power." % [int(outage.id),outage.circuit]})
+	for item in Daily.meeting(model).items+dark: # the daily meeting does not list a power failure
 		var target: int=str(item.ref).get_slice(":",1).to_int()
 		if item.kind=="material":
 			target=model.material_kind(model.s.jobs[target])
@@ -210,12 +211,16 @@ static func look(model, window: Dictionary) -> void:
 			if row.kind=="order" and INSTRUCTIONS[row.id].answers==item.kind and int(model.s.minute)>=int(seen.get("again",0)): carry_out(model,row,seen,target)
 
 static func carry_out(model, row: Dictionary, seen: Dictionary, target: int) -> void:
-	if row.id=="service" and not model.station_available(model.s.stations[target]): return # asked again when the machine is free
-	if row.id=="repair" and int(model.s.supply.get("spares",0))==0:
-		if int(model.s.supply.get("spare_due",0))==0: model.buy_spare()
-		return # repaired once the part is here
-	var done: Dictionary=Delegation.act(model,INSTRUCTIONS[row.id].role,INSTRUCTIONS[row.id].action,target)
-	if done.ok: row.times=int(row.times)+1
+	if row.id=="service" and not model.station_available(model.s.stations[target]):
+		row.note="Wait until the station is idle." # asked again at the next look
+		return
+	var part: bool=row.id=="repair" and int(model.s.supply.get("spares",0))==0
+	if part and int(model.s.supply.get("spare_due",0))>0:
+		row.note="A spare part is already on order." # repaired once it is here
+		return
+	var done: Dictionary=Delegation.act(model,INSTRUCTIONS[row.id].role,"spare_part" if part else INSTRUCTIONS[row.id].action,target)
+	if done.ok and part: row.note="A spare part is already on order."
+	elif done.ok: row.times=int(row.times)+1
 	else:
 		row.note=str(done.record.reason)
 		seen.again=int(model.s.minute)+RETRY
@@ -274,4 +279,4 @@ static func valid_window(row, state: Dictionary) -> bool:
 	if not row is Dictionary or not Units.whole(row.get("from"),0,int(state.minute)) or not Units.whole(row.get("until"),int(row.from),2147483647) or not row.get("given") is Array or not row.get("seen") is Dictionary: return false
 	if row.given.size()>40 or not row.given.all(func(given): return given is Dictionary and given.get("id") is String and (given.get("kind")=="rule" or (given.get("kind")=="order" and INSTRUCTIONS.has(given.id))) \
 		and Units.whole(given.get("times"),0,1000) and given.get("note") is String and given.note.length()<=400): return false
-	return row.seen.size()<=400 and row.seen.values().all(func(seen): return seen is Dictionary and seen.get("kind") in Daily.KINDS and seen.get("text") is String and Units.whole(seen.get("first"),0,int(state.minute)) and Units.whole(seen.get("last"),0,int(state.minute)) and Units.whole(seen.get("again",0),0,2147483647))
+	return row.seen.size()<=400 and row.seen.values().all(func(seen): return seen is Dictionary and seen.get("kind") in Daily.KINDS+["power"] and seen.get("text") is String and Units.whole(seen.get("first"),0,int(state.minute)) and Units.whole(seen.get("last"),0,int(state.minute)) and Units.whole(seen.get("again",0),0,2147483647))

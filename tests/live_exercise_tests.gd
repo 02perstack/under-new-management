@@ -111,8 +111,71 @@ func instructions() -> void:
 	check(missing.rows.is_empty() and missing.missing.any(func(row): return row.kind=="breakdown") and silent.s.stations[0].broken,"without the instruction the machine stays broken and the review says so: %s" % missing)
 	var no_lead: Dictionary=Live.review(alone,alone.s[Live.KEY].hands_off[0])
 	check(no_lead.rows[0].result=="refused" and no_lead.rows[0].note=="No one holds this role.","an instruction that nobody may carry out did not work, and why: %s" % no_lead)
+	waits(pair)
+	dark()
 	Live.instruct(told,"repair",false)
 	check(Live.instructions(told).is_empty(),"an instruction can be taken back")
+
+## A shop whose floor lead may spend this much, without a spare part, told one thing and left alone for 20 minutes.
+func left_alone(pair: Array, limit: int, id: String, trouble: Callable) -> Model:
+	var model=shop()
+	for index in pair: model.s.workers[index].skills=[0,1]
+	if limit>=0: Delegation.appoint(model,"floor",pair[0],pair[1],limit)
+	model.s.supply.spares=0
+	Live.instruct(model,id,true)
+	Live.lock(model,20)
+	for minute in 20:
+		trouble.call(model)
+		model.tick()
+	saved(model,"after 20 minutes alone")
+	return model
+
+func waits(pair: Array) -> void:
+	var breaks: Callable=func(model): if not model.s.stations[0].get("broken",false): model.fail_station(0)
+	var ordered=left_alone(pair,500,"repair",breaks)
+	var row: Dictionary=Live.review(ordered,ordered.s[Live.KEY].hands_off[0]).rows[0]
+	check(ordered.s.stations[0].broken and int(ordered.s.supply.spare_due)>0 and row.result=="refused" and row.note=="A spare part is already on order.","a machine that still waits for its part was not repaired, and why: %s" % [row])
+	check(int(ordered.s.delegation.roles.floor.spent)==ordered.SPARE_COST and ordered.s.delegation.audit.any(func(entry): return entry.action=="spare_part" and entry.result=="done"),"the lead paid for the part from the limit, on the record")
+	for limit in [-1,0]:
+		var poor=left_alone(pair,limit,"repair",breaks)
+		row=Live.review(poor,poor.s[Live.KEY].hands_off[0]).rows[0]
+		check(int(poor.s.supply.get("spare_due",0))==0 and row.result=="refused" and row.note==("No one holds this role." if limit<0 else "$150 would exceed the floor lead limit: $0 spent of $0."),"without authority no part is bought: %s" % [row])
+	var busy=left_alone(pair,500,"service",func(model):
+		model.s.stations[0].wear=model.SERVICE_INTERVAL
+		model.s.stations[0].control_until=int(model.s.minute)+5) # never free when somebody looks
+	row=Live.review(busy,busy.s[Live.KEY].hands_off[0]).rows[0]
+	check(row.result=="refused" and row.note=="Wait until the station is idle.","a machine that was never free was not serviced, and why: %s" % [row])
+	L.select_locale("es")
+	for model in [ordered,busy]: check(not "\n".join(LiveUi.window_lines(model,model.s[Live.KEY].hands_off[0])).contains("station") and L.untranslated_parts(Live.review(model,model.s[Live.KEY].hands_off[0]).rows[0].note).is_empty(),"the reason is in Spanish")
+	check(L.has_spanish("spare_part"),"so is the new authority of the lead")
+	L.select_locale("en")
+
+func dark() -> void:
+	var model=shop()
+	Live.plan(model,"power",-1,3,10)
+	Live.lock(model,40)
+	tick(model,40)
+	saved(model,"after a power failure without controls")
+	var missing: Array=Live.review(model,model.s[Live.KEY].hands_off[0]).missing
+	check(missing.any(func(seen): return seen.kind=="power" and seen.text=="Power loss 1: Main supply lost power."),"machines that nobody restarted are trouble that lasted: %s" % [missing])
+
+## A save from the middle of a session, opened later without it: the shift report is the review.
+func reopened(game) -> void:
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/rush-order.json"))
+	Live.plan(game.model,"power",-1,1,5)
+	game.model.tick()
+	game.report_dialogs.show_report()
+	check(Live.revealed(game.model.s).is_empty(),"in the middle of the shift the fault stays a secret")
+	for model in [game.model,game.ghost]: while not model.shift_ended(): model.tick()
+	game.report_dialogs.show_report()
+	check(LiveUi.board_rows(game.model,game.ghost).any(func(row): return row[0]=="Planned by the instructor") and DebriefBoard.page(game.model,game.ghost,"").contains("Faults that the instructor planned"),"at its end the debrief names it")
+
+func lesson(game) -> void:
+	var Lessons=preload("res://game/ui/lesson_list.gd")
+	check(Ui.start(game,Session.of_module(Lessons.lessons()[0],"A lesson","en")).is_empty(),"a lesson session starts")
+	var node=game.get_node(Ui.NODE)
+	node.live.open_panel()
+	check(node.get_node(LiveUi.PANEL).find_child("PlanFault",true,false).disabled,"a lesson has no floor to plan a fault on, and its review shows none")
 
 func session() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -198,4 +261,8 @@ func session() -> void:
 	var spanish: String=" ".join(LiveUi.board_rows(game.model,game.ghost).map(func(row): return " ".join(row.slice(0,4))))
 	for word in ["shift","minute ","Order ","lost","Planned"]: check(not spanish.contains(word),"the review is in Spanish: "+spanish)
 	L.select_locale("en")
+	game.remove_child(node)
+	node.free()
+	reopened(game)
+	lesson(game)
 	game.free()
