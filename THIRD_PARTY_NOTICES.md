@@ -15,6 +15,16 @@ Under New Management: A Matter of Process (formerly Work in Motion) bundles the 
 
 Baloo 2 (version 1.700) and Nunito (version 3.602) were taken from the google/fonts repository (per `Art/README.md`). STIX General (version 1.0.0) was copied unchanged from the matplotlib package, which redistributes it under the STIX Font License. Keep the licence files beside the fonts.
 
+The exact files, with the version each one states in its own name table:
+
+| File | Version | SHA-256 |
+|---|---|---|
+| `Art/Fonts/Baloo2-Variable.ttf` | 1.700 | `d47a6852548059b1db49a1319d06d499d546c3fa2237cf9eee9c43c8abb025c2` |
+| `Art/Fonts/Nunito-Variable.ttf` | 3.602 | `bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207` |
+| `Art/Fonts/STIXGeneral.ttf` | 1.0.0 | `167378031e2dddc6216d67819c9260e9a06ffc4c478e4e23cb98a6fd44b183c2` |
+| `Art/Fonts/STIXGeneralBol.ttf` | 1.0.0 | `e8533dc7083fa346bda1933d60ea4a83b67d0945bceaf1b3541f82b4a0e2c6a0` |
+| `Art/Fonts/STIXGeneralItalic.ttf` | 1.0.0 | `6cfcb333d22b7c3c623bdfd40174f14c85c3d6731ca6166c1edc80140eae8527` |
+
 ## AI-made artwork
 
 All artwork in this project was made with AI image tools: ChatGPT image generation (OpenAI) and Claude (Anthropic), which also wrote the generator scripts named below. The owner approved AI-made artwork on 16 December 2026 ([#1020](https://github.com/02perstack/under-new-management/issues/1020#issuecomment-7761898192)). Both providers' terms assign their rights in outputs to the user. In some countries AI-generated images may not be protected by copyright, so the project licence grants only the rights the project holds. No picture was copied from another project, a photo or a stock library.
@@ -35,4 +45,7 @@ All artwork in this project was made with AI image tools: ChatGPT image generati
 
 ## Cannot confirm
 - **Font source revisions.** The font versions are recorded above; the exact upstream commit of each font is not recorded.
+- **Menu pictures' terms.** `Art/Brand/` and `Art/Menu/` are drawn by `harness/art_source/brand.py`, committed on 11 December 2026 (commit 58f4e7af, whose message names Claude Sonnet 5.5 as co-author). No dated copy of the AI providers' terms is saved in this repository, and what ChatGPT contributed to these files is not recorded separately.
+- **Tool versions.** The version of Blender that rendered `Art/Real/`, and the exact Python release on the build machine, are not recorded. Versions of the libraries inside Godot are not listed by Godot.
+- **Which engine files made a build.** The build checks the downloaded archives by hash; the parts list does not record the hashes of the single template files.
 - **Other files.** This list comes from listing the Art and Audio folders. `harness/release.py` fails a package holding a font, picture or sound outside the paths named above; it cannot tell where a file in those folders came from. Nobody has run a full provenance audit of every file in the repository, so nothing here is a legal opinion.

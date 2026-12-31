@@ -21,6 +21,10 @@
 - [ ] **Known limitations:** re-check the oldest dated points.
 - [ ] **Suite times:** if one CI machine takes much longer than the others, refresh `harness/suite-seconds.json` ([how](../harness/README.md#parallel-verify-har-010)).
 
+## The parts list of a candidate
+
+`harness/release.py` writes `Build…-SBOM.spdx.json` and stops if it does not match the packages. To check it again, or to check a downloaded record of a build, run `python -m harness.sbom FOLDER` on the folder with the parts list and the manifest. It lists every difference and counts the parts without a known version. What is not known is written under **Cannot confirm** in [the notices](../THIRD_PARTY_NOTICES.md). Files inside a `.pck` are compared during the build only.
+
 ## Known security warnings
 
 Dependabot watches the GitHub Actions and the Python tools (`harness/requirements-tools.txt`). It does not watch the Godot runtime, which is the only third-party code players receive. So before each release:

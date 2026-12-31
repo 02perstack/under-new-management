@@ -34260,5 +34260,23 @@
   "ACC-5997"
  ],
  "next_action": "The owner confirms the standard (#1800); disabled players test the game and the flash rule 2.3.1 is measured on a frozen version (#1804)."
+},
+{
+ "id": "ACC-6403",
+ "description": "The parts list of a candidate is compared with its packages, and names menu pictures, fonts, tools and what is not known.",
+ "acceptance": "The build stops when a package holds a font, picture or sound the list does not name, or when a checksum differs; each font's version and hash match the font file; unknown versions say NOASSERTION.",
+ "release": "v1",
+ "owner": "Integrator",
+ "status": "implemented",
+ "sources": [
+  "harness/sbom.py",
+  "harness/release.py",
+  "THIRD_PARTY_NOTICES.md",
+  "docs/MAINTENANCE.md"
+ ],
+ "tests": [
+  "harness/tests/test_sbom.py",
+  "harness/tests/test_integrator_scripts.py"
+ ]
 }
 ]
