@@ -34200,5 +34200,84 @@
  ],
  "dependencies": [],
  "next_action": "An expert in environmental claims must check the sorting, the proofs and the notes on the law (#1763). Until then the lesson stays a draft."
+},
+{
+ "id": "ACC-6092",
+ "description": "A learner names the problem themselves from raw signs (#1556)",
+ "acceptance": "open_case_tests.gd: the first page of the case shows signs and names no problem; the learner writes it, then takes one of four names, and each name opens decisions of its own; 36 ways through the day end in a valid state, and only the machine as the problem, serviced at once, meets both goals. In English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/open-cases.json",
+  "game/sim/role_day.gd",
+  "game/ui/role_day_ui.gd",
+  "game/ui/role_day_own.gd",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/open_case_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who runs a small workshop should read the signs and the four names."
+},
+{
+ "id": "ACC-6093",
+ "description": "A learner asks the crew questions of their own choice and sees which were never asked (#1562)",
+ "acceptance": "open_case_tests.gd: each person has a list of what they know and do not know; at least twelve questions by topic, many of them useless, with five to ask; afterwards the page names a question that was never asked, one asked of the wrong person and one that assumed its answer; a question of the learner's own goes into the private journal. Works with the keys alone at three window sizes, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/open-cases.json",
+  "game/ui/role_day_own.gd",
+  "game/ui/role_day_end.gd",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/open_case_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who interviews crews should say which useful question is missing."
+},
+{
+ "id": "ACC-6094",
+ "description": "One untrue line hides in a routine sheet, and the debrief points to it (#1568)",
+ "acceptance": "open_case_tests.gd: nothing on the page of the sheet points to the line; the learner record keeps whether the learner noticed, as true or false; the debrief names the decision, the time and the line. role_day_pack_tests.gd: a trainer's file cannot use it.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/open-cases.json",
+  "game/sim/learner_record.gd",
+  "game/ui/role_day_own.gd",
+  "game/ui/role_day_end.gd",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/open_case_tests.gd",
+  "tests/role_day_pack_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watch learners: do they feel tricked or caught out fairly?"
+},
+{
+ "id": "ACC-6095",
+ "description": "A learner agrees the goal of a day with people who want different things (#1570)",
+ "acceptance": "open_case_tests.gd: three wishes that no course of the day fulfils together, each reachable alone; every proposed goal is answered by all three people; with an agreement the day is judged by the agreed goals, reached by one to seven of 27 courses, and without one by all three wishes.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/open-cases.json",
+  "game/sim/role_day.gd",
+  "game/ui/role_day_ui.gd",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/open_case_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who sets goals with a team should read the replies."
 }
 ]

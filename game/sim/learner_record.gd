@@ -202,6 +202,7 @@ static func _attempt_problem(a: Dictionary) -> String:
 		if lesson.has("version") and not Units.whole(lesson.version,1,99): return "bad lesson"
 		# #1756: the ideas behind the first tries of a method lesson, by their ids in the lesson file.
 		if lesson.has("ideas") and (not lesson.ideas is Array or lesson.ideas.size()>IDEAS_MAX or not lesson.ideas.all(func(id): return id is String and id.length()<=NAME_MAX)): return "bad lesson"
+		if lesson.has("noticed") and not lesson.noticed is bool: return "bad lesson" # #1568: only a day that hides something has it
 	var c=a.get("competency",null)
 	if not c is Dictionary or not c.get("verified",null) is bool: return "bad competency"
 	if c.verified and c.get("verified_by",null)==null: return "verified competency needs a human reviewer"
@@ -250,7 +251,7 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	var lessons: Array=hazards.keys().map(func(name): return "%s: first answer %s, %d answers in all" % [name,"not defensible" if not hazards[name][0].hazard.defensible else "defensible" if hazards[name][0].hazard.get("cost_named",true) else "defensible, its cost not named",hazards[name].size()])
 	var finished:={} # one line per lesson: its latest result
 	for a in record.attempts.filter(func(a): return a.has("lesson")): finished.get_or_add(a.scenario,[]).append(a)
-	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [L.dynamic(tries[-1].lesson.title),L.t(LESSON_KINDS[tries[-1].lesson.kind]),L.dynamic(tries[-1].lesson.result)+("" if not tries[-1].lesson.has("reasoning") else ", "+L.dynamic(tries[-1].lesson.reasoning))+("" if not tries[-1].lesson.has("use") else ", "+L.t("assessed day" if tries[-1].lesson.use=="assessed" else "practice day")),str(tries[-1].get("finished","")).left(10),
+	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [L.dynamic(tries[-1].lesson.title),L.t(LESSON_KINDS[tries[-1].lesson.kind]),L.dynamic(tries[-1].lesson.result)+("" if not tries[-1].lesson.has("reasoning") else ", "+L.dynamic(tries[-1].lesson.reasoning))+("" if not tries[-1].lesson.has("noticed") else ", "+L.t("noticed what nobody pointed out" if tries[-1].lesson.noticed else "did not notice what nobody pointed out"))+("" if not tries[-1].lesson.has("use") else ", "+L.t("assessed day" if tries[-1].lesson.use=="assessed" else "practice day")),str(tries[-1].get("finished","")).left(10),
 		"" if tries.size()==1 else L.f(", finished %d times",[tries.size()])])
 	# One line per case, its latest run last; every run an assessor scored keeps a line of its own.
 	var groups:={}

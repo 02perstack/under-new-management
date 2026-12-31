@@ -40,6 +40,7 @@ static func show_list(game) -> void:
 	game.session_panels.directory=true
 	game.session_panels.other_floor=true
 	game.report_link(L.t("Your career")+" · "+L.t("four jobs in one company"),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): load("res://game/ui/career_ui.gd").show_career(game)))
+	game.report_link(L.t("Days without a question")+" · "+L.t("you say what the problem or the goal is"),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): show_cases(game)))
 	var roles: Dictionary=RoleDay.roles()
 	for area in AREAS:
 		var ids: Array=playable(roles,area)
@@ -66,6 +67,10 @@ static func foot(id: String) -> String:
 static func checked(id: String) -> String:
 	return Reviews.line("role_day/"+id,{} if RoleDay.assessed.has(id) else RoleDay.roles().get(id,{}),L.t("No person who does this job has checked this day."))
 
+## What the day is judged by. In an open case it can be the player's to agree with the others first (#1570).
+static func goals_text(role: Dictionary) -> String:
+	return L.t("Your goals for the day")+"\n"+(RoleDay.text(role.play_goals_open,L.spanish()) if role.has("play_goals_open") else bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,L.spanish()))))
+
 static func goals_known(id: String) -> bool:
 	return not RoleDay.assessed.has(id) or RoleDay.assessed[id].goals_shown
 
@@ -78,18 +83,31 @@ static func hook(question: String) -> String:
 		short=parts[index]+". "+short
 	return short
 
+static func card(game, id: String, role: Dictionary, back: Callable) -> void:
+	var words: String=RoleDay.text(role.title,L.spanish()).to_upper()+"\n"+hook(RoleDay.text(role.get("play_question",role.question),L.spanish()))
+	if game.shell.settings.has_section_key(SECTION,id): words+="\n"+L.f("Your best: %d of %d goals.",[int(game.shell.settings.get_value(SECTION,id,0)),role.play_goals.size()])
+	game.report_link(words,func(): game.inspector_history.step(game,"ROLE AREA",back,func(): show_start(game,id)))
+
+## Epic #1493: the days on which nobody tells the player what the problem or the goal is.
+static func show_cases(game) -> void:
+	game.clear_report_links()
+	game.session_panels.set_report_style("ROLE DAYS")
+	game.session_panels.directory=true
+	game.session_panels.other_floor=true
+	for id in RoleDay.open_cases(): card(game,id,RoleDay.open_cases()[id],func(): show_cases(game))
+	game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): show_list(game)))
+	game.report_text.text=L.t("Days without a question")
+	game.report_scroll.set_deferred("scroll_vertical",0)
+	game.open_detail_report()
+
 static func show_area(game, area: Array) -> void:
-	var spanish: bool=L.spanish()
 	game.clear_report_links()
 	game.session_panels.set_report_style("ROLE DAYS")
 	game.session_panels.directory=true
 	game.session_panels.other_floor=true
 	var roles: Dictionary=RoleDay.roles()
 	for id in playable(roles,area):
-		var role: Dictionary=roles[id]
-		var card: String=RoleDay.text(role.title,spanish).to_upper()+"\n"+hook(RoleDay.text(role.get("play_question",role.question),spanish))
-		if game.shell.settings.has_section_key(SECTION,id): card+="\n"+L.f("Your best: %d of %d goals.",[int(game.shell.settings.get_value(SECTION,id,0)),role.play_goals.size()])
-		game.report_link(card,func(): game.inspector_history.step(game,"ROLE AREA",func(): show_area(game,area),func(): show_start(game,id)))
+		card(game,id,roles[id],func(): show_area(game,area))
 	game.report_link(L.t("Open an assessed day from a trainer's file…"),func(): Exchange.open_json(game,DayPack.Pack.MAX_BYTES,func(file: Dictionary): open_assessed(game,area,file)))
 	game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): show_list(game)))
 	game.report_text.text=L.t(area[0])
@@ -127,7 +145,7 @@ static func show_start(game, id: String) -> void:
 	game.session_panels.other_floor=true
 	game.session_panels.report_header.text=heading(role,0,id)
 	game.report_text.text="\n\n".join([RoleDay.text(role.get("play_question",role.question),spanish),
-		L.t("Your goals for the day")+"\n"+bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))) if goals_known(id) else L.t("The goals of this assessed day are shown with your result."),
+		goals_text(role) if goals_known(id) else L.t("The goals of this assessed day are shown with your result."),
 		L.t("This is an assessed day from a trainer's file. Your result is kept as assessed in your learner record.") if RoleDay.assessed.has(id) else L.t("This is a practice day. Its answers are public, and it is never kept as assessed."),
 		L.t("Every day has a company of its own. The faces are the ones you know, but here they may do another job."),
 		checked(id)])
@@ -237,6 +255,8 @@ static func keep(game, id: String, picks: Array, dilemma: bool, carried: Diction
 	if not dilemma: extra.use="assessed" if RoleDay.assessed.has(id) else "practice"
 	var reasons: Array=day.get("reasons",[])
 	if not reasons.is_empty(): extra.reasoning="%d of %d checks of reasoning" % [reasons.filter(func(reason): return reason.met).size(),reasons.size()]
+	RoleDay.followed(role,picks)
+	for index in picks.size(): if role.moments[index].has("quiet"): extra.noticed=Own.noticed(role.moments[index],int(picks[index])) # #1568
 	var problem: String=LearnerRecord.keep_lesson("dilemma" if dilemma else "role_day",id,RoleDay.text(role.title,false),result,extra)
 	if not problem.is_empty(): game.set_status(L.t(problem))
 
@@ -248,7 +268,7 @@ static func heading(role: Dictionary, version: int, id: String) -> String:
 static func show_day(game, id: String, picks: Array, back: Callable=Callable(), home: String="All dilemmas", job: Dictionary={}, version: int=0) -> void:
 	var spanish: bool=L.spanish()
 	var dilemma: bool=back.is_valid()
-	var role: Dictionary=RoleDay.entry_for(id)
+	var role: Dictionary=RoleDay.followed(RoleDay.entry_for(id),picks)
 	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}),version)
 	var show_again: Callable=func(): show_day(game,id,picks,back,home,job,version)
 	Own.enter(id,picks)
@@ -260,7 +280,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 		var unsaved: String=Place.keep(key,[role,job.get("setup",{})],{"picks":picks,"version":version})
 		if not unsaved.is_empty(): game.set_status(L.t(unsaved))
 	if day.done:
-		after().open({"game":game,"id":id,"picks":picks,"back":back,"home":home,"job":job,"version":version,"day":day,"role":role,"dilemma":dilemma,"own":Own.visit.said})
+		after().open({"game":game,"id":id,"picks":picks,"back":back,"home":home,"job":job,"version":version,"day":day,"role":role,"dilemma":dilemma,"own":Own.visit.said,"asked":Own.visit.asked})
 		return
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILE" if dilemma else "ROLE DAYS")
@@ -274,16 +294,17 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	var below: Array=[] # what can wait is folded away under the choices
 	var named: Array=[]
 	if dilemma: lines.append(L.t("This dilemma is a draft. Nobody has reviewed it."))
-	game.session_panels.report_header.text=L.f("%s · decision %d of %d",[heading(role,version,id),picks.size()+1,role.moments.size()]).to_upper()
+	game.session_panels.report_header.text=L.f("%s · decision %d of %d",[heading(role,version,id),picks.size()+1,RoleDay.followed(RoleDay.entry_for(id),picks+[0]).moments.size()]).to_upper()
 	if version>0 and picks.is_empty(): lines.append(L.f("This is version %d of the day. Some facts differ from the day as it was written.",[version]))
 	if picks.is_empty(): lines.append(RoleDay.text(role.get("play_question",role.question),spanish))
 	lines.append(latest)
 	lines.append(day.prompt)
 	var waits: bool=Own.waits(role,picks.size()) # #1549: the learner's own words come before the answers
+	lines.append(Own.heard(role.moments[picks.size()]))
 	if not waits: lines.append(Own.beside(role,picks.size()))
 	var page_words: String=latest+day.prompt+("" if waits else "".join(day.options))
 	named=role.get("cast",{}).keys().filter(func(person): return page_words.contains(person))
-	if not dilemma and goals_known(id): below.append(L.t("Your goals for the day")+"\n"+bullets(role.play_goals.map(func(goal): return RoleDay.text(goal.text,spanish))))
+	if not dilemma and goals_known(id): below.append(goals_text(role))
 	below.append("  |  ".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))])))
 	below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
 	below.append(told.call("Earlier",day.log.slice(0,before)))
@@ -294,6 +315,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	for index in 0 if waits else day.options.size():
 		var choice: int=index
 		if not role.moments[picks.size()].options[index].has("join"): game.report_link(day.options[index],func(): choose.call(choice))
+	Own.offer_crew(game,id,role,picks.size(),show_again)
 	if not waits:
 		Own.offer_join(game,id,role.moments[picks.size()],day.prompt,choose,show_again)
 		Own.offer_copy(game,picks.size())

@@ -287,6 +287,7 @@
     "new_stage_content_tests.gd",
     "next_shift_warning_tests.gd",
     "no_pass_by_clicking_tests.gd",
+    "open_case_tests.gd",
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
     "order_allocation_tests.gd",
@@ -1368,6 +1369,10 @@
     },
     "next_shift_warning_tests.gd": {
       "pattern": "PASS: next shift warning",
+      "count": 1
+    },
+    "open_case_tests.gd": {
+      "pattern": "PASS: open case \\d+ checks",
       "count": 1
     },
     "operations_desk_tests.gd": {

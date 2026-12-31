@@ -8,6 +8,7 @@ const RoleDay=preload("res://game/sim/role_day.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const Days=preload("res://game/ui/role_day_ui.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
+const Own=preload("res://game/ui/role_day_own.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const SURE=["It is a guess","I think so","I am fairly sure","I am certain"]
 const LATER="role_days_later" # the last try of a day with a result that arrives on another day (#1558), kept with the player's settings
@@ -66,7 +67,8 @@ static func known(ctx: Dictionary) -> int:
 static func score(ctx: Dictionary) -> String:
 	if ctx.dilemma: return ""
 	var total: int=ctx.day.goals.size()
-	if not ctx.job.is_empty() or RoleDay.assessed.has(ctx.id): return L.f("Goals met: %d of %d.",[known(ctx),total])
+	# Where the goals are agreed anew each time, two results cannot be compared, so no best is kept (#1570).
+	if not ctx.job.is_empty() or RoleDay.assessed.has(ctx.id) or RoleDay.open_cases().get(ctx.id,{}).has("play_goals_open"): return L.f("Goals met: %d of %d.",[known(ctx),total])
 	return L.f("Goals met: %d of %d. Your best: %d.",[known(ctx),total,best(ctx.game,ctx.id,known(ctx))])
 
 static func best(game, id: String, met: int) -> int:
@@ -196,7 +198,7 @@ static func explain(ctx: Dictionary) -> void:
 	if said.is_empty(): lines.append(debrief) # the explanation is the lesson, so it comes before the list of what was picked (T-074)
 	else: lines.append_array([L.t("Your explanation")+"\n"+said,L.t("The game's explanation")+"\n"+debrief])
 	if not ctx.dilemma: lines.append(goal_lines(ctx))
-	lines.append_array([reasoning(ctx),asking(ctx),comparison(ctx),doubt(ctx),course(ctx)])
+	lines.append_array([Own.questions(ctx.role,ctx.get("asked",[])),Own.unnoticed(ctx.role,ctx.picks),reasoning(ctx),asking(ctx),comparison(ctx),doubt(ctx),course(ctx)])
 	# T-037: the figures can reward a lie, so the page asks before anybody closes it.
 	if ctx.dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
 	lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))

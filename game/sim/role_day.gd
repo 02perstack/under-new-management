@@ -36,6 +36,7 @@ const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const FILE="res://Training/roles/role-days.json"
 const DILEMMAS="res://Training/cases/dilemmas.json" # #541: played like a day, but with no goals and no score
 const REPORTS="res://Training/roles/report-sources.json" # #1593: the figures that may fail, each with its second source
+const CASES="res://Training/cases/open-cases.json" # epic #1493: played like a day; the problem or the goal is the player's to name
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
 	"promise","agree_leave","answer_leave","cancel_leave","follow_through",
@@ -84,10 +85,24 @@ static func roles() -> Dictionary:
 static func dilemmas() -> Dictionary:
 	return _file(DILEMMAS).get("cases",{})
 
-## The day or dilemma with this id, {} when there is none. A copy, so that a day played never changes the data.
+static func open_cases() -> Dictionary:
+	return _file(CASES).get("cases",{})
+
+## The day, dilemma or open case with this id, {} when there is none. A copy, so that a day played never changes the data.
 static func entry_for(id: String) -> Dictionary:
 	if assessed.has(id): return assessed[id].day.duplicate(true)
-	return dilemmas().get(id,roles().get(id,{})).duplicate(true)
+	return dilemmas().get(id,open_cases().get(id,roles().get(id,{}))).duplicate(true)
+
+## A choice can decide how the day goes on (#1556, #1570): an option with `moments` puts those before the ones that follow for everybody,
+## and one with `play_goals` sets the goals that the day is judged by.
+static func followed(role: Dictionary, picks: Array) -> Dictionary:
+	for index in picks.size():
+		var option: Dictionary=role.moments[index].options[int(picks[index])]
+		if option.has("moments"): role.moments=role.moments.slice(0,index+1)+option.moments+role.moments.slice(index+1)
+		if option.has("play_goals"):
+			role.play_goals=option.play_goals
+			role.erase("play_goals_open")
+	return role
 
 ## The figures of this day that may be late, empty or wrong (#1593), as the page lists them. A trainer's file has none of its own.
 static func checkable(id: String, role: Dictionary) -> Array:
@@ -1459,7 +1474,7 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 static func play(id: String, picks: Array, spanish: bool=false, carried: Dictionary={}, version: int=0) -> Dictionary:
 	var role: Dictionary=entry_for(id)
 	if not role.has("moments"): return {}
-	varied(role,version)
+	followed(varied(role,version),picks)
 	var model=_case(role.play.setup)
 	if model==null:
 		model=Model.new()

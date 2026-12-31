@@ -32,6 +32,16 @@ Two days added on 25 December 2026. The adviser commands nobody: follow a signat
 
 **A day that is cut off (#1689).** The choices of a day are kept after every decision, so a power cut costs one at most. **Learn → Go on where you stopped**, or the first page of the day, goes on with the next decision. A day whose text has changed since begins again.
 
+## Days without a question (epic #1493)
+
+`Training/cases/open-cases.json` holds days that `RoleDay.play` runs like a role day, but on which nobody tells the learner what the problem or the goal is. They open from "Days without a question" at the top of the role days. An AI tool wrote them; nobody who does this work has checked them. A choice can change what follows: an option with `moments` puts those decisions before the ones that are the same for everybody, and an option with `play_goals` sets the goals that the day is judged by. A trainer's file can do neither.
+
+**What is wrong here? (#1556, #1562, #1568)** The first page tells signs and names no problem. The learner may ask the crew (`ask`: who knows what, questions by topic, a limit of five), writes the problem in their own words, and takes the closest of four names; each name opens decisions of its own. Asking changes neither the floor nor the choices. Afterwards the page lists the questions that would have led somewhere and were never asked, or were asked of somebody who could not know. A question of the learner's own goes into the private journal. One line of a routine sheet late in the day is untrue (`quiet`), and nothing on the page says so. The debrief names the decision, the time and the line, and the learner record keeps `noticed` as true or false.
+
+**Three wishes (#1570)** Three people want things that cannot all be had. The learner proposes a goal, hears the three replies, and either names a limit that the others can count on, or does not. With an agreement the day is judged by what was agreed; without one it is judged by all three wishes, which no course of the day fulfils.
+
+`tests/open_case_tests.gd` plays the ways through both days.
+
 ## A career (#540)
 
 `Training/roles/career.json` links days in one company: operator, then team leader or quality inspector, then shift supervisor or production planner, then plant manager. `needs` is how many goals of a day open the next job; `help` asks what the player does for their successor; each line of `carry` lays a `setup` over a later day when a figure of an earlier one is in range. `tests/career_tests.gd` plays every later day after both outcomes: the same choices end differently, and one set wins after either.
