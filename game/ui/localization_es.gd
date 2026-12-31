@@ -13601,6 +13601,8 @@ const CLASSROOM={
 	"That note is no longer in the journal.":"Esa nota ya no está en el diario.",
 	"Note saved on this device.":"Nota guardada en este dispositivo.",
 	"Note deleted.":"Nota borrada.",
+	"Test deleted.":"Prueba borrada.",
+	"Delete: %s, %s":"Borrar: %s, %s",
 	"Keep the old note":"Dejar la nota como estaba",
 	"No notes yet.":"Todavía no hay notas.",
 	"No notes yet. Open a lesson or a case and choose My notes.":"Todavía no hay notas. Abre una lección o un caso y elige Mis notas.",

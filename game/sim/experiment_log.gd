@@ -31,6 +31,14 @@ static func read() -> Array:
 
 ## "" when saved, otherwise the reason.
 static func add(outcome: Dictionary) -> String:
+	return store((read()+[outcome.merged({"day":Time.get_date_string_from_system()})]).slice(-MOST))
+
+static func delete(row: Dictionary) -> String:
+	var tests: Array=read()
+	tests.erase(row)
+	return store(tests)
+
+static func store(tests: Array) -> String:
 	var file=LearnerRecord.new(PATH) # for its safe write only
-	file.data={"version":VERSION,"tests":(read()+[outcome.merged({"day":Time.get_date_string_from_system()})]).slice(-MOST)}
+	file.data={"version":VERSION,"tests":tests}
 	return "" if file.save_record() else "Your test could not be saved in the log on this device."

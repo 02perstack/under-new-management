@@ -58,6 +58,7 @@ static func show(desk) -> void:
 		desk.open_experiment())
 	var plain: Button=main.report_link(L.t("Go on without a question"),func():
 		desk.draft=typed.call()
+		if not desk.own.is_empty(): main.experiment_name.clear() # it was the question
 		desk.own={}
 		desk.open_experiment())
 	for button in [go,plain]: button.disabled=not refusal.is_empty()
@@ -74,4 +75,13 @@ static func show_log(desk) -> void:
 	var told: Array=tests.map(func(row): return "\n".join([str(row.day)]+Experiment.own_answer(row,L.f,L.t,L.signed_money)))
 	desk.main.report_text.text="\n\n".join([L.t("Newest first. Each result holds only for the floor, the minutes and the cases of that day.")]+told) if not told.is_empty() else L.t("You have not run a test of your own yet.")
 	desk.main.report_link(L.t("Design a new test"),func(): show(desk))
+	for index in tests.size():
+		var row: Dictionary=tests[index]
+		var remove: Button=desk.main.report_link(L.f("Delete: %s, %s",[row.day,row.test.question]),func(): pass)
+		remove.name="DeleteTest%d" % index
+		remove.pressed.connect(func():
+			if not ProjectPanel.confirmed(remove): return
+			var unsaved: String=Log.delete(row)
+			show_log(desk)
+			desk.main.set_status(L.t("Test deleted." if unsaved.is_empty() else unsaved)))
 	desk.main.open_detail_report()

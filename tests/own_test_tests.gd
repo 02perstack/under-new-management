@@ -50,6 +50,8 @@ func files() -> void:
 	DirAccess.remove_absolute(Log.PATH) # a run before this one may have left its log
 	check(Log.read().is_empty() and Log.add(outcome).is_empty() and Log.read().size()==1,"the log builds itself")
 	check(Log.valid(JSON.parse_string(FileAccess.get_file_as_string(Log.PATH))) and not Log.valid({"version":1,"tests":[{"day":"2027-01-03","test":TEST}]}),"a damaged log is noticed")
+	Log.add(outcome.merged({"minutes":1},true))
+	check(Log.delete(Log.read()[0]).is_empty() and Log.read().size()==1 and int(Log.read()[0].minutes)==1,"one test can be deleted, and only that one")
 	for i in Log.MOST: Log.add(outcome.merged({"minutes":i},true))
 	check(Log.read().size()==Log.MOST and int(Log.read()[-1].minutes)==Log.MOST-1,"the oldest tests go first")
 	var file:=FileAccess.open(Log.PATH,FileAccess.WRITE)
@@ -109,6 +111,8 @@ func screen(locale: String) -> void:
 	game.model.s.cap=int(game.model.s.cap)+1
 	game.experiment_minutes.value=20
 	game.experiment_limits.supplier_delay.value=5
+	await ui.run_experiment(game.model.copy_model(),game.ghost.copy_model())
+	check(not game.experiment_result.has("test") and Log.read().is_empty() and not ui.own.is_empty(),"a saved comparison is another floor: it neither answers the question nor enters the log")
 	await ui.run_experiment()
 	check(game.experiment_result.get("test",{}).get("question","")==TEST.question and game.experiment_result.hypothesis==TEST.expects,"the factory runs the learner's test")
 	check(game.report_text.text.contains(L.f("Your question: %s",[TEST.question])) and game.report_text.text.contains(L.f("Ruled out for these cases: a difference of less than %s.",[L.signed_money(-7)])),"the report answers the question: "+game.report_text.text)
@@ -117,9 +121,24 @@ func screen(locale: String) -> void:
 	link("Design a new test").pressed.emit()
 	check(field("OwnQuestion").text.is_empty(),"the next test starts with an empty page")
 	link("Go on without a question").pressed.emit()
+	check(game.experiment_name.text.is_empty(),"the old question is not the name of the next run: "+game.experiment_name.text)
 	check(game.experiment_panel.visible and not ui.own_line.visible and game.experiment_hypothesis.visible,"the choices can still be reached without a question")
 	await ui.run_experiment()
 	check(not game.experiment_result.has("test") and Log.read().size()==1,"a run without a question is not in the log")
+	ui.OwnTest.open(ui)
+	field("OwnQuestion").text=TEST.question
+	field("OwnExpects").text=TEST.expects
+	link("Go on: choose how to test it").pressed.emit()
+	ui.OwnTest.open(ui)
+	link("Go on without a question").pressed.emit()
+	check(game.experiment_name.text.is_empty(),"nor when the question was taken back before a run")
+	ui.OwnTest.show_log(ui)
+	var remove: Button=links().filter(func(node): return str(node.name).begins_with("DeleteTest"))[0]
+	remove.grab_focus()
+	await tap(KEY_ENTER)
+	check(Log.read().size()==1 and remove.text==L.t("Press again to delete for good"),"deleting asks once more: "+remove.text)
+	await tap(KEY_ENTER)
+	check(Log.read().is_empty() and game.report_text.text.contains(L.t("You have not run a test of your own yet.")) and game.status.text.contains(L.t("Test deleted.")),"the second press deletes the test: "+game.status.text)
 	game.model.s.minute+=1
 	ui.OwnTest.open(ui)
 	check(link("Go on: choose how to test it").disabled and game.report_text.text.contains(L.t("Trials require two aligned timelines before shift close.")) and not link("My earlier tests (%d)").disabled,"when no trial can run the page says why, and the log stays open")

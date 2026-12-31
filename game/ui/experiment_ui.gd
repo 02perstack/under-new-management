@@ -342,7 +342,8 @@ func run_tooling_trial(index: int) -> void:
 
 func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={}, finished: Callable=Callable()) -> void:
 	if main.experiment_running: return
-	if source_plan==null: source_plan=main.model
+	var own_floor: bool=source_plan==null # a saved comparison does not answer the learner's question about this floor
+	if own_floor: source_plan=main.model
 	if source_baseline==null: source_baseline=main.ghost
 	if source_baseline==null or source_plan.s.minute!=source_baseline.s.minute or source_plan.shift_ended():
 		main.set_status("Trials require aligned timelines before shift close.")
@@ -367,7 +368,7 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 				main.refuse(refusal)
 				return
 			planned.teaches=teaches.text
-		if not own.is_empty():
+		if own_floor and not own.is_empty():
 			planned.test=own
 			hypothesis=own.expects
 		if earlier_pick.selected>0: planned.builds_on=earlier[earlier_pick.selected-1]
@@ -425,6 +426,7 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 		if not unsaved.is_empty(): main.set_status(unsaved)
 		own={}
 		draft={}
+		main.experiment_name.clear() # it was the question
 	if main.experiment_result.has("test"): main.report_dialogs.report_link(L.t("My earlier tests"),func(): OwnTest.show_log(self))
 	var lines: Array[String]=[title,L.f("From minute %d · %dm per trial",[main.experiment_result.start,main.experiment_result.minutes]),"Supply / Crew / Assembly delay   ·   Rush   ·   On time   ·   Open   ·   Cash delta"]
 	for trial in main.experiment_result.trials:

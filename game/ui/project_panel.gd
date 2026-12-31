@@ -107,6 +107,20 @@ static func parse(kind: String, text: String):
 		return rows
 	return text
 
+## What is deleted is gone, so the button asks once more; moving on puts the question away. True on the second press.
+static func confirmed(remove: Button) -> bool:
+	if not remove.has_meta("asked"):
+		var before: Array=[remove.text,remove.accessibility_name]
+		remove.set_meta("asked",true)
+		remove.text=L.t("Press again to delete for good")
+		remove.accessibility_name=remove.text
+		remove.focus_exited.connect(func():
+			remove.remove_meta("asked")
+			remove.text=before[0]
+			remove.accessibility_name=before[1],CONNECT_ONE_SHOT)
+		return false
+	return true
+
 static func add_label(links: Node, text: String) -> void:
 	var label:=Label.new()
 	label.text=L.dynamic(text) # some labels name what the player typed
