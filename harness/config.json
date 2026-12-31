@@ -293,6 +293,7 @@
     "order_allocation_tests.gd",
     "order_path_tests.gd",
     "organisation_tests.gd",
+    "own_test_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
     "panel_callbacks_tests.gd",
@@ -1393,6 +1394,10 @@
     },
     "organisation_tests.gd": {
       "pattern": "PASS: [0-9]+ organisation checks",
+      "count": 1
+    },
+    "own_test_tests.gd": {
+      "pattern": "PASS: own test \\d+ checks",
       "count": 1
     },
     "owner_observation_tests.gd": {

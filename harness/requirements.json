@@ -34279,5 +34279,25 @@
  ],
  "dependencies": [],
  "next_action": "Somebody who sets goals with a team should read the replies."
+},
+{
+ "id": "ACC-6200",
+ "description": "A learner designs a test before seeing any choice, the factory runs it, and a log keeps what each test ruled out (#1560)",
+ "acceptance": "own_test_tests.gd: the button for a Ghost experiment first asks for a question, a measure, an expectation and the result that would change the learner's mind; an unfinished test does not go on. The experiment runs on copies and answers by the learner's own rule and the figures alone; two equal floors rule nothing out. The log keeps the last 100 tests in a file of its own and lists what each ruled out. The keys alone do it at 960x600, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/ui/own_test.gd",
+  "game/sim/test_log.gd",
+  "game/sim/experiment.gd",
+  "game/ui/experiment_ui.gd",
+  "docs/TRAINING.md"
+ ],
+ "tests": [
+  "tests/own_test_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watch learners: do they write questions that the four measures can answer?"
 }
 ]

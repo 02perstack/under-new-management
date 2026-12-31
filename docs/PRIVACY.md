@@ -27,6 +27,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Results of timed workshops | `user://workshop-result-*` |
 | The lines people write on the debrief board ("One line from everybody") | Not stored. They stay in memory until you delete them, start another workshop or close the game |
 | Photos you take in the game, and plan pictures you place under a floor | `user://photos`, `user://underlays` |
+| The tests you design yourself for a Ghost experiment: your question, what you expected, what you measured and the result, for the last 100 tests. No save or learner record contains them; a report or trial file that you export contains the test it belongs to | `user://test_log.json` |
 | Your own plans, blueprints, Ghost experiments, trial setups and variants, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `ghost_trial_setups.cfg`, `ghost_variants`, `brand.json`, `translations`, `content-packs.json` |
 | The moment you mark under "Try a different decision", with what you wrote there, and observations you enter for the calibration report | `user://decision_moment.json`, `user://calibration.json` |
 | Market against computer rivals: the saved market, its backup and a copy from the start of each quarter | `user://market` |

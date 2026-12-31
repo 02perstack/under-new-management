@@ -16,10 +16,14 @@ const TEAL = UiTheme.TEAL_DARK
 const L = preload("res://game/ui/localization.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const GhostPlanCompare=preload("res://game/ui/ghost_plan_compare.gd")
+const OwnTest=preload("res://game/ui/own_test.gd")
 
 var main
 var expect_break: CheckBox
 var teaches: LineEdit
+var own_line: Label
+var draft: Dictionary={} ## #1560: what the learner typed on the page for a test of their own
+var own: Dictionary={} ## and the finished test that the next run answers, {} for a run without one
 var earlier_pick: OptionButton
 var earlier: Array[Dictionary]=[] ## #1831: the trials of this visit, newest last, that a later one can build on
 
@@ -48,6 +52,9 @@ func make_experiment_panel() -> void:
 	title.text="GHOST EXPERIMENT\nEnable one stress to isolate it or combine stresses.\nChoose how many minutes to run each pair."
 	title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(title)
+	own_line=Label.new()
+	own_line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(own_line)
 	main.experiment_name=LineEdit.new()
 	main.experiment_name.placeholder_text="Experiment name"
 	main.experiment_name.max_length=60
@@ -242,15 +249,22 @@ func open_trial_setups(write: bool) -> void:
 	Dialogs.present(main,dialog,Vector2i(420,120))
 
 
+## Why no trial can start now, "" when one can.
+func trial_refusal() -> String:
+	if main.ghost==null or not main.model.s.has("supply") or not main.ghost.s.has("supply"): return "Start a new business campaign with a Ghost to run trials."
+	if GhostPlanCompare.remaining_minutes(main.model)<=0 or main.model.s.minute!=main.ghost.s.minute or main.model.shift_start()!=main.ghost.shift_start(): return "Trials require two aligned timelines before shift close."
+	return ""
+
+
 func open_experiment() -> void:
-	if main.ghost==null or not main.model.s.has("supply") or not main.ghost.s.has("supply"):
-		main.set_status("Start a new business campaign with a Ghost to run trials.")
+	var refusal: String=trial_refusal()
+	if not refusal.is_empty():
+		main.set_status(refusal)
 		return
-	var remaining: int=GhostPlanCompare.remaining_minutes(main.model)
-	if remaining<=0 or main.model.s.minute!=main.ghost.s.minute or main.model.shift_start()!=main.ghost.shift_start():
-		main.set_status("Trials require two aligned timelines before shift close.")
-		return
-	main.experiment_minutes.max_value=mini(remaining,Model.SHIFT_LENGTH)
+	main.experiment_minutes.max_value=mini(GhostPlanCompare.remaining_minutes(main.model),Model.SHIFT_LENGTH)
+	own_line.visible=not own.is_empty()
+	own_line.text="" if own.is_empty() else L.f("Your question: %s",[own.question])
+	main.experiment_hypothesis.visible=own.is_empty() # what the learner expected was written before the choices, and stays
 	main.report_panel.hide()
 	# #231: these fields have no caption a screen reader ties to them, so each gets a name in the shown language.
 	earlier_pick.clear()
@@ -353,6 +367,9 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 				main.refuse(refusal)
 				return
 			planned.teaches=teaches.text
+		if not own.is_empty():
+			planned.test=own
+			hypothesis=own.expects
 		if earlier_pick.selected>0: planned.builds_on=earlier[earlier_pick.selected-1]
 	if replay.has("cases"):
 		cases=replay.cases
@@ -403,6 +420,12 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 	main.session_panels.set_report_style("GHOST TRIAL REPORT")
 	main.experiment_result["follow_up"]=follow_up
 	if finished.is_valid(): finished.call(main.experiment_result)
+	if planned.has("test") and not replay.has("cases"):
+		var unsaved: String=OwnTest.Log.add(Experiment.own_outcome(main.experiment_result))
+		if not unsaved.is_empty(): main.set_status(unsaved)
+		own={}
+		draft={}
+	if main.experiment_result.has("test"): main.report_dialogs.report_link(L.t("My earlier tests"),func(): OwnTest.show_log(self))
 	var lines: Array[String]=[title,L.f("From minute %d · %dm per trial",[main.experiment_result.start,main.experiment_result.minutes]),"Supply / Crew / Assembly delay   ·   Rush   ·   On time   ·   Open   ·   Cash delta"]
 	for trial in main.experiment_result.trials:
 		lines.append("%2dm / %2dm / %2dm       ·       %d       ·       %d / %d       ·       %d / %d       ·       %s" % [

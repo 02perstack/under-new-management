@@ -93,7 +93,7 @@ static func html(report: Dictionary) -> String:
 		parts.append("</section>")
 	var told: Array=Experiment.verdict(report,func(sentence,values): return sentence % values,func(word): return word,func(amount): return "$%+d" % amount)
 	if not told.is_empty():
-		parts.append("<section><h2>"+("Planned failure" if report.has("teaches") else "What broke" if not report.get("breaks",[]).is_empty() else "Earlier trial")+"</h2>")
+		parts.append("<section><h2>"+("Planned failure" if report.has("teaches") else "A test of my own" if report.has("test") else "What broke" if not report.get("breaks",[]).is_empty() else "Earlier trial")+"</h2>")
 		for line in told: parts.append("<p>"+escape(line)+"</p>")
 		parts.append("</section>")
 	parts.append(order_evidence(report))

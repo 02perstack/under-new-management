@@ -974,7 +974,7 @@ func make_report_panel() -> void:
 	var trials_button=Button.new()
 	trials_button.name="RunExperiment"
 	trials_button.text="Run Ghost experiment"
-	trials_button.pressed.connect(experiment_ui.open_experiment)
+	trials_button.pressed.connect(experiment_ui.OwnTest.open.bind(experiment_ui))
 	content.add_child(trials_button)
 	var moment_button=Button.new()
 	moment_button.name="TryDifferentDecision"
