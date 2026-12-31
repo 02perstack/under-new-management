@@ -34277,6 +34277,7 @@
  "tests": [
   "harness/tests/test_sbom.py",
   "harness/tests/test_integrator_scripts.py"
- ]
+ ],
+ "next_action": "The maintainer runs the comparison on the first real candidate and reads what stays unknown."
 }
 ]
