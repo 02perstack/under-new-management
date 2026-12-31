@@ -332,7 +332,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		game.report_link(L.t("Try another response"),func(): show_case(game,id,-1,from))
 		game.report_link(L.t(Challenge.LINK),func(): Challenge.open(game,Challenge.fields("hazard/"+id,entry,str(text(entry,"title")),[str(text(entry.responses[chosen],"label"))]),func(): show_case(game,id,chosen,from)))
 	if not model_for(id).is_empty():
-		var lesson: Dictionary={"model":model_for(id),"title":str(text(entry,"title")),"situation":str(text(entry,"situation")),"danger":DANGERS[id]}
+		var lesson: Dictionary={"model":model_for(id),"title":str(text(shown,"title")),"situation":str(text(shown,"situation")),"danger":DANGERS[id]}
 		lesson.opener=game.report_link(L.t("Look at it in 3D"),func(): Workshop3D.open(game,lesson))
 	game.report_link(L.t("My notes"),func(): preload("res://game/ui/practice_journal_ui.gd").open(game,"hazard/"+id))
 	if trainer(game): game.report_link(L.t("Save the facilitator guide (contains the answers)"),func(): ReportUi.save_guides(game,[entry],"facilitator_guide_%s.md" % id))

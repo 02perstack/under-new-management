@@ -30,6 +30,18 @@ func shape(entry: Dictionary) -> void:
 	module.figures[0].erase("kind")
 	check(Module.module_issue(module).contains("not labelled"),"a method lesson has the same shape and the same check")
 
+## What stands beside the 3D model of the open lesson, with its danger shown; "" when the lesson has no model.
+func beside_model(game) -> String:
+	for link in game.report_links.get_children():
+		if not link is Button or link.is_queued_for_deletion() or link.text!=L.t("Look at it in 3D"): continue
+		link.pressed.emit()
+		var view: Control=game.view_3d
+		view.show_danger()
+		var words: String="\n".join(view.find_children("*","Label",true,false).map(func(label): return label.text))
+		view.close()
+		return words
+	return ""
+
 func hazard_pages(game, cases: Array) -> void:
 	for spanish in [false,true]:
 		L.select_locale("es" if spanish else "en")
@@ -45,7 +57,9 @@ func hazard_pages(game, cases: Array) -> void:
 				shown+=page(game)
 				Ui.show_case(game,str(entry.id),at)
 				shown+=page(game)
-			shown+=Results.guide(entry)
+			var beside: String=beside_model(game)
+			check((beside=="")==Ui.model_for(str(entry.id)).is_empty(),"%s: the page beside the model was read" % entry.id)
+			shown+=beside+Results.guide(entry)
 			for figure in entry.figures:
 				var said: String=str(figure.text.es if spanish else figure.text.en)
 				check(shown.contains("%s [%s]" % [said,L.t(Figures.KINDS[figure.kind])]) and not shown.replace("%s [" % said,"").contains(said),"%s: the label stands beside “%s” everywhere" % [entry.id,said])
