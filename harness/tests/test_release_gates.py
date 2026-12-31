@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from harness import release_record
-from harness.core import digest, release_status, source_digest, write_json, GATE_EVIDENCE
+from harness.core import ROOT, digest, release_status, source_digest, write_json, GATE_EVIDENCE
 import harness.core as core
 from harness.__main__ import main
 
@@ -73,6 +73,18 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertIn('**not a release**', page)
         self.policy = [dict(id=g['id'], status='open') for g in self.policy]; self.status()
         self.assertIn(release_record.NOBODY, release_record.text(self.root, manifest))
+
+    def test_the_record_of_a_version_says_what_changed_and_where_to_report_a_fault(self):
+        (self.root/'CHANGELOG.md').write_text('# Changelog\n\n## Unreleased\n\n- Later work.\n\n## 1.0.0 (3 May 2027)\n\nFirst.\n\n- A calmer floor.\n- A new desk.\n\n## 0.9.0\n\n- Old work.\n')
+        self.status()
+        page = lambda version: release_record.text(self.root, dict(version=version, build=1, commit='c0ffee', source_sha256='ab', packages={}))
+        frozen = page('1.0.0')
+        self.assertIn('## What changed\n\n- A calmer floor.\n- A new desk.\n\n##', frozen)
+        self.assertIn('- Later work.', page('1.0.1')); self.assertIn('no section for this version', page('1.0.1'))
+        for contact in (release_record.ISSUES, release_record.ADVISORIES, 'Name version 1.0.0'): self.assertIn(contact, frozen)
+        # The two addresses are the ones the project's own pages give.
+        self.assertIn(release_record.ADVISORIES, (ROOT/'SECURITY.md').read_text(encoding='utf-8'))
+        self.assertIn(release_record.ISSUES, (ROOT/'docs/SUPPORT_GUIDE.md').read_text(encoding='utf-8'))
 
     def test_malformed_policy_fails_closed(self):
         (self.root/'harness/release-gates.json').write_text('{not json')

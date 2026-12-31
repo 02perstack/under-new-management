@@ -34200,5 +34200,24 @@
  ],
  "dependencies": [],
  "next_action": "An expert in environmental claims must check the sorting, the proofs and the notes on the law (#1763). Until then the lesson stays a draft."
+},
+{
+ "id": "ACC-6400",
+ "description": "The record of a version says what changed in it and where to report a fault (#1545)",
+ "acceptance": "test_release_gates.py: the record holds the entries of its own version from the changelog, or says that the version has no section yet and lists the unreleased entries; it gives the public address for faults and the private one for security problems, the same two that the support guide and the security policy give, and it promises no answer time.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "harness/release_record.py",
+  "docs/MAINTENANCE.md"
+ ],
+ "tests": [
+  "harness/tests/test_release_gates.py"
+ ],
+ "dependencies": [
+  "ACC-5993"
+ ],
+ "next_action": "The owner approves the support promise (#1791). No version has been released."
 }
 ]

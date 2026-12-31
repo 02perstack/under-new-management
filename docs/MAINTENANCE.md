@@ -51,7 +51,7 @@ A frozen version is a published release with a number such as 1.0.0. One person 
 5. **No time to fix is promised.** Reports are read by one person, who may be away.
 6. **Saves of a frozen version** open in its corrections. If a later version cannot open them, its release notes say so first.
 
-**The record of a version.** `harness/release_record.py` writes it beside the packages: number, source revision, checksums, release gates, open points of the checklist and the people who accepted the version. It names a person only if a signed review in the evidence does. Do not add names by hand.
+**The record of a version.** `harness/release_record.py` writes it beside the packages: number, source revision, checksums, its section of the changelog, release gates, open points of the checklist, the people who accepted the version and where to report a fault. It names a person only if a signed review in the evidence does. Do not add names by hand.
 
 ## Each release
 
