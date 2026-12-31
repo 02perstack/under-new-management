@@ -7219,6 +7219,18 @@
     "next_action": "Retain serial vs parallel verify timings for the current source."
   },
   {
+    "id": "HAR-012",
+    "description": "Quick local runs of many Godot suites in a few shared processes",
+    "release": "harness-build-13",
+    "owner": "harness",
+    "acceptance": "python -m harness quick runs suites that extend tests/test_case.gd in shared Godot processes with a throw-away profile; a suite passes only when its own part of the log has its PASS lines, no error and exit code 0; every other suite, and every serial or own-process suite, runs again alone and only that result counts; it writes no evidence.",
+    "status": "implemented",
+    "sources": ["harness/quick.py", "harness/quick_runner.gd", "harness/core.py", "harness/__main__.py"],
+    "tests": ["harness/tests/test_quick.py"],
+    "dependencies": ["HAR-010"],
+    "next_action": "None."
+  },
+  {
     "id": "HAR-011",
     "description": "Symbol-level review binding for GDScript sources",
     "release": "harness-build-12",

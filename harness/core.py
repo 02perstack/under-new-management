@@ -181,6 +181,12 @@ class Ledger:
         return result
 
 
+def judge(code, output, completion=None):
+    """A gate passes when it ends with 0, prints no error and prints its PASS lines."""
+    bad = bool(re.search(r'SCRIPT ERROR:|(?:^|\n)ERROR:|Assertion failed|Traceback \(most recent', output))
+    return code == 0 and not bad and (completion is None or len(re.findall(completion['pattern'], output)) >= completion['count'])
+
+
 def execute(command, cwd, env, timeout, log, completion=None):
     start = time.monotonic()
     timed_out = False
@@ -195,9 +201,7 @@ def execute(command, cwd, env, timeout, log, completion=None):
         output, code = str(exc), 127
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(output, encoding='utf-8')
-    bad = bool(re.search(r'SCRIPT ERROR:|(?:^|\n)ERROR:|Assertion failed|Traceback \(most recent', output))
-    completed = completion is None or len(re.findall(completion['pattern'], output)) >= completion['count']
-    passed = code == 0 and not bad and completed
+    passed = judge(code, output, completion)
     return dict(command=command, exit_code=code, timeout=timed_out, passed=passed,
                 seconds=round(time.monotonic()-start, 3), log=log.name, log_sha256=digest(log.read_bytes()))
 

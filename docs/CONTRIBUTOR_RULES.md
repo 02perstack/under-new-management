@@ -50,6 +50,8 @@ python -m harness suite NAME
 
 `NAME` is the file name without `_tests.gd`, such as `change_rule`. The command gives the suite a player profile of its own, because suites refuse to run against real saves, and prints why it failed. Several names may follow each other.
 
+For many suites, `python -m harness quick NAME...` or `python -m harness quick --changed` is several times faster. It is never evidence for a pull request; see the [harness README](../harness/README.md).
+
 ## Where things are
 
 | Folder | Holds |
