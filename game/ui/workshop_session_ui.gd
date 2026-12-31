@@ -11,6 +11,7 @@ const ModulePlayer=preload("res://game/ui/module_player.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Casual=preload("res://game/ui/casual_mode.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
+const LiveUi=preload("res://game/ui/live_exercise_ui.gd")
 const NODE="WorkshopSession"
 ## Case sections that put safety into a session.
 const SAFETY=["hazards","safety_incidents"]
@@ -30,6 +31,7 @@ var next_step: Button
 var time_plan: Button
 var clock: Label
 var panel: PanelContainer
+var live: LiveUi # planned faults and the time without controls
 
 static func open(host, chosen: Dictionary={}) -> void:
 	var dialog=ConfirmationDialog.new()
@@ -190,6 +192,8 @@ func _ready() -> void:
 		row.add_child(pause)
 	time_plan=button.call("TimePlanButton","Time plan",open_plan)
 	button.call("EndSession","End session",confirm_end)
+	live=LiveUi.new(self)
+	live.build(page)
 	show_clock()
 
 func share(index: int) -> int:
@@ -311,6 +315,7 @@ func open_lesson() -> void:
 ## Plan beside Ghost for the group to talk about; a lesson has no shift to compare.
 func show_board() -> void:
 	game.running=false
+	live.reveal()
 	if not pack.has("scenario"): # a lesson: everybody writes one line
 		game.debrief_board.open_class([],game.debrief_board.hide,"lines")
 		return
@@ -356,10 +361,14 @@ func _process(_delta: float) -> void:
 	advance(now-last_msec)
 	last_msec=now
 
+func _input(event: InputEvent) -> void:
+	live.input(event)
+
 func advance(msec: int) -> void:
 	if expired or paused:
 		game.running=false
 		return
+	live.advance(msec)
 	left_msec=maxi(0,left_msec-msec)
 	step_left-=msec
 	while step_left<=0 and step<Session.STEPS.size()-1: move_on()

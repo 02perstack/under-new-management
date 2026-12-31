@@ -34299,5 +34299,86 @@
  ],
  "dependencies": [],
  "next_action": "Watch learners: do they write questions that the four measures can answer?"
+},
+{
+ "id": "ACC-6100",
+ "description": "An instructor plans faults that a playing team meets as ordinary trouble and finds marked at the review (#1569)",
+ "acceptance": "In a workshop session Shift+F8 opens a panel that nothing on the team's screen mentions. It lists the faults that this floor can have (a breakdown, a power failure, a wrong stock count, a later delivery, a person who falls ill), what each hits, when it arrives and how large it is; one that has not arrived can be taken back. The fault arrives with the log line of ordinary trouble, in the unchanged Ghost too, survives a save, and stays unnamed until the last step. Then the debrief board, the printed debrief and the exported timeline name it with its planned minute, what the team met and a question.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/sim/live_exercise.gd",
+  "game/ui/live_exercise_ui.gd",
+  "game/ui/workshop_session_ui.gd",
+  "game/ui/debrief_board.gd",
+  "game/ui/session_debrief.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/live_exercise_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must try it with a real group: does the team stay unaware, and do the questions start a good talk?"
+},
+{
+ "id": "ACC-6101",
+ "description": "A team prepares its crew and then watches without controls (#1584)",
+ "acceptance": "The instructor starts a preparation with a time limit, during which the clock of the shift stands still and the team can tell its crew to repair, to service and to order material, and name the leads and stock rules. When the limit ends the clock runs and no key or click reaches the game, except the session's own bar, for the chosen minutes of the shift. The crew carries out its instructions through its leads, within their limits. Afterwards a page, the debrief board and the printed debrief say which instruction worked, which did not and why, and which trouble lasted because nobody had been told what to do.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/sim/live_exercise.gd",
+  "game/ui/live_exercise_ui.gd",
+  "game/ui/workshop_session_ui.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/live_exercise_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must try the length of the preparation and of the time without controls with a real group."
+},
+{
+ "id": "ACC-6103",
+ "description": "People in the room play three existing cases from role cards (#1587)",
+ "acceptance": "Three dilemmas have a scene with a role card for every player and three questions for the people who watch, in English and Spanish. One card of each scene carries a silence, which the sheets do not point out. Cards can be read one at a time on the screen or saved as one printed sheet per player. What was decided aloud is entered as the first choice of the case, which goes on from there. The page and the sheets say that nobody has reviewed the cards.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/data/live_scenes.json",
+  "game/ui/live_scene_ui.gd",
+  "game/ui/live_exercise_page.gd",
+  "game/ui/shell.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/live_scene_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must play the scenes with a real group, and a native speaker should read the Spanish cards."
+},
+{
+ "id": "ACC-6105",
+ "description": "An instructor questions a learner aloud about a finished case and keeps a judgement with its reason (#1575)",
+ "acceptance": "Each of the seven kinds of decision has three questions in English and Spanish. For a shift, a role day or a dilemma the page and its printed form set the learner's own decisions beside them, with what the learner had expected if it was written down. A judgement in one of three levels is kept in the learner record only with a reason and the name of who judges; a later one is added and never replaces an earlier one, no score changes, and a file with a judgement without a reason is refused on import.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/sim/oral_exam.gd",
+  "game/sim/learner_record.gd",
+  "game/ui/oral_exam_ui.gd",
+  "game/ui/report_dialogs.gd",
+  "game/ui/role_day_end.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/oral_exam_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must use the questions with a real learner and say which of them bring out the reasoning."
 }
 ]

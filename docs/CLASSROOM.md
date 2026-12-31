@@ -118,6 +118,21 @@ After a timed lesson the board opens with the lines only. No trainer has tried t
 
 For instructors with people in the room. Every tool is on **Train others → Run a live exercise**. No instructor has tried them with a real group yet.
 
+### Plan a fault that the team does not expect (#1569)
+
+1. Start a session with **Run a workshop**, and press **Shift+F8** while the team is not looking. The instructor's panel opens and the clock stops. Nothing on the team's screen mentions this key.
+2. Choose a fault: a machine breaks down, the power fails, the stock count is wrong, deliveries on the road come later, or someone falls ill. Choose what it hits and in how many minutes of the shift it arrives. An exercise has at most eight.
+3. Close the panel. The fault arrives like any other trouble. A breakdown shows when the machine finishes its batch, and a later delivery waits until something is on the road. The unchanged Ghost gets the same fault, so the comparison stays fair.
+4. The last step of the session, or **End session**, shows the debrief board. It names every planned fault with its minute, what the team met and one question. The printed debrief and the exported timeline name them too.
+
+Do not tell the team beforehand that a fault may come if that is part of the exercise, but do tell them at the review that you planned it.
+
+### Take the controls away (#1584)
+
+In the same panel, choose how many real minutes the team gets to prepare and how many minutes of the shift it will only watch. During the preparation the clock of the shift stands still. The team opens **Instructions for the crew** and chooses what the crew does alone: repair, service, order material. It also names the leads and their limits, because an instruction that nobody may carry out does nothing.
+
+Then no key or click reaches the game. The session's bar still answers, so you can pause or end the session, and Shift+F8 lets you give the controls back early. Afterwards the team sees which instruction worked, which did not and why, and which trouble lasted because nobody had been told what to do.
+
 ### Chair a weekly review (#1590)
 
 **Weekly review** is on the same page and on the People desk. It is about the shop that is on the floor now.
@@ -138,6 +153,18 @@ Play on. The next review brings every action back and asks whether it is done. T
 4. When the second shift is over, the learner opens **The note I was left** and compares it with what was needed. Both learners read the page together, and you can print it.
 
 A case ends when every order is delivered, so hand on a shift that still has open orders. In a campaign, a finished shift can be handed on too: the second learner starts the next one. The game knows what a line is about, not whether it is right. That is for the two of them to talk about.
+
+### Question a learner aloud (#1575)
+
+Turn on **Settings → Trainer controls**. After a shift, a role day or a dilemma, **Question the learner aloud** sets three questions beside each decision that the learner made. Print the page and leave the screen. If the learner wrote a prediction before the case, it is on the page too.
+
+Ask one question at a time and wait for the answer. Then choose **Judge the answers**: write the reason, your name, and one of three levels. The judgement goes into the learner record beside the attempt and is exported with it. It changes no score, and a later judgement does not replace an earlier one. The questions are drafts that no instructor has tried, and a judgement is not a certificate.
+
+### Play a case with people (#1587)
+
+**Play a case with people** has three scenes from the game's dilemmas: a sales manager who wants another number, a crew that must hear what went wrong, and time off that was promised. Print the sheets, or let each player read one card on the screen while the others look away. The people who watch get three questions.
+
+One player in every scene has a reason to stay silent. Do not say so before the talk; ask at the end who noticed. Then enter what was decided aloud, and the case goes on from that choice. Tell the players beforehand that they play a role and may stop at any time. The cards are drafts that nobody has reviewed.
 
 ## A class market on your own computer (#132)
 

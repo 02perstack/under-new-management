@@ -958,6 +958,10 @@ const MESSAGES={
 	"Small bet paid out: %s, $%d.":"tn",
 	# One learner's shift for another, with its note (#1580)
 	"Not in the handover note: %s":"t",
+	# Faults that an instructor planned (#1569)
+	"The supplier calls: what is on the road comes %d minutes later.":"n",
+	"%s feels ill and leaves the floor for %d minutes.":"on",
+	"Count of %s: %d on the shelf, the record said %d.":"tnn",
 	# Lines that were half in Spanish or not at all (#1004)
 	"%d of %d":"nn",
 	"No area %s.":"o",

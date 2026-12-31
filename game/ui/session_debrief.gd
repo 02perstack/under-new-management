@@ -6,6 +6,7 @@ const L=preload("res://game/ui/localization.gd")
 const Track=preload("res://game/sim/shift_track.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const Moment=preload("res://game/ui/decision_moment_ui.gd")
+const LiveUi=preload("res://game/ui/live_exercise_ui.gd")
 ## The cases of the introductory session (docs/INTRO_SESSION.md lists their versions).
 const SESSION=["shifts/shift-1-busy-machine","shifts/shift-2-same-late-orders","shifts/shift-3-everyone-qualified","short-delivery"]
 
@@ -67,6 +68,7 @@ static func text(main) -> String:
 	for event in events:
 		if routine(str(event.text),main.model.TYPES): continue
 		lines.append("- "+L.f("minute %d, %s",[int(event.minute),L.t(str(event.text))]))
+	for part in LiveUi.sections(main.model): lines.append_array(["","## "+part[0]]+part[1].map(func(line): return "- "+line))
 	lines.append_array(["","## "+L.t("What followed"),
 		L.f("Orders on time: %d of %d",[main.model.on_time(),state.jobs.size()]),L.f("Cash: %s",L.money(int(state.cash))),
 		L.f("Changed from the start: %s",", ".join(Track.did(opening,state).map(func(d): return L.t(d)))),

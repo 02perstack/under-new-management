@@ -1386,6 +1386,7 @@ func layout_panel(panel: PanelContainer) -> void:
 	var font_extra: int=maxi(2*host.shell.floor_text_step(),UiTheme.menu_growth)
 	size_content(panel,text_scale,font_extra)
 	if panel==host.report_panel: mark_links()
+	if panel==host.report_panel: host.report_links.add_theme_constant_override("v_separation",2 if phone_page else 4) # seven links of a list fit a phone held sideways
 	var stamp: Button=report_header.get_node_or_null("ShiftStamp") if panel==host.report_panel and report_header!=null else null
 	if stamp!=null:
 		# #62: one line, widened to its words; a second line hung over the totals.

@@ -39,6 +39,7 @@ const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
 const TrialUi=preload("res://game/ui/trial_ui.gd")
 const TrainerTools=preload("res://game/ui/trainer_tools.gd")
+const OralExamUi=preload("res://game/ui/oral_exam_ui.gd")
 const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
@@ -1241,10 +1242,12 @@ func show_learner_record() -> void:
 			continue
 		if a.has("lesson"):
 			lines.append("%s (%s): %s, %s" % [a.lesson.title,LearnerRecord.LESSON_KINDS[a.lesson.kind],a.lesson.result,str(a.get("finished","")).left(10)])
+			lines.append_array(OralExamUi.record_lines(a))
 			continue
 		var process: String="not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)
 		var outcome: String="not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score)
 		lines.append("%s (%s): game outcome %s | process score %s | hints %d | competency %s" % [a.scenario,a.status,outcome,process,int(a.get("hints_used",0)),"verified by "+str(a.competency.verified_by) if a.competency.verified else "not verified"])
+		lines.append_array(OralExamUi.record_lines(a))
 	lines.append("\nA process score rates the reasoning; the game outcome rates the simulation, including luck. Neither is a certificate.")
 	lines.append("\nTEACHING NOTES")
 	for f in TeachingNotes.case_files():
@@ -1876,6 +1879,7 @@ func show_report() -> void:
 	if main.session_ended():
 		record_finished_run()
 		if trainer and not recorded_attempt.is_empty(): report_link(L.t("Score this run (process rubric)"),show_run_scoring)
+		if trainer and main.model.s.has("supply") and not main.opening_shift.is_empty(): report_navigation_link(L.t("Question the learner aloud"),show_report,func(): OralExamUi.of_shift(main,recorded_attempt))
 	report_link("Learner record and teaching notes",show_learner_record)
 	if trainer:
 		report_link(L.t("Teaching notes by case"),show_teaching_notes)

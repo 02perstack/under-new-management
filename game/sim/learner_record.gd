@@ -5,6 +5,7 @@ extends RefCounted
 ## process_score (an assessor's rubric result, null = not assessed, never zero) and competency, which only a human
 ## review may set and which this file never infers. Nothing here is a certificate or accredited qualification.
 const Units=preload("res://game/sim/units.gd")
+const OralExam=preload("res://game/sim/oral_exam.gd")
 const VERSION=1
 const NAME_MAX=40
 const REFLECTION_MAX=2000
@@ -203,6 +204,7 @@ static func _attempt_problem(a: Dictionary) -> String:
 		# #1756: the ideas behind the first tries of a method lesson, by their ids in the lesson file.
 		if lesson.has("ideas") and (not lesson.ideas is Array or lesson.ideas.size()>IDEAS_MAX or not lesson.ideas.all(func(id): return id is String and id.length()<=NAME_MAX)): return "bad lesson"
 		if lesson.has("noticed") and not lesson.noticed is bool: return "bad lesson" # #1568: only a day that hides something has it
+	if a.has("oral") and not OralExam.valid(a.oral): return "bad oral judgement" # #1575
 	var c=a.get("competency",null)
 	if not c is Dictionary or not c.get("verified",null) is bool: return "bad competency"
 	if c.verified and c.get("verified_by",null)==null: return "verified competency needs a human reviewer"

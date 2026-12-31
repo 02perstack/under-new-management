@@ -239,6 +239,8 @@
     "lesson_list_tests.gd",
     "lesson_place_tests.gd",
     "lesson_record_tests.gd",
+    "live_exercise_tests.gd",
+    "live_scene_tests.gd",
     "localization_coverage_tests.gd",
     "localization_money_tests.gd",
     "localization_tests.gd",
@@ -290,6 +292,7 @@
     "open_case_tests.gd",
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
+    "oral_exam_tests.gd",
     "order_allocation_tests.gd",
     "order_path_tests.gd",
     "organisation_tests.gd",
@@ -1208,6 +1211,14 @@
       "pattern": "PASS: lesson 3D \\(\\d+ checks\\)",
       "count": 1
     },
+    "live_exercise_tests.gd": {
+      "pattern": "PASS: planned faults arrive as ordinary trouble",
+      "count": 1
+    },
+    "live_scene_tests.gd": {
+      "pattern": "PASS: role cards for three cases are complete",
+      "count": 1
+    },
     "localization_coverage_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1382,6 +1393,10 @@
     },
     "operations_effects_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "oral_exam_tests.gd": {
+      "pattern": "PASS: a finished case prints its decisions",
       "count": 1
     },
     "order_allocation_tests.gd": {

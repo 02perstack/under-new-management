@@ -10,6 +10,7 @@ const Record=preload("res://game/sim/learner_record.gd")
 const Report=preload("res://game/sim/experiment_report.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Talk=preload("res://game/ui/debrief_talk.gd")
+const LiveUi=preload("res://game/ui/live_exercise_ui.gd")
 ## Limit: the page lists this many orders, late and open ones first, so it stays one page.
 const PAGE_ORDERS=18
 
@@ -247,6 +248,20 @@ func rebuild() -> void:
 				jump.call(target))
 			ghost_cell.add_child(link)
 		grid.add_child(ghost_cell)
+	for row in LiveUi.board_rows(plan_of.call(),ghost_of.call()): # #1569, #1584
+		for text in row.slice(0,4): grid.add_child(cell(text))
+		if row[4].is_empty(): continue
+		var link=Button.new()
+		link.text=L.t("Show on the floor")
+		link.pressed.connect(func():
+			hide()
+			jump.call(row[4]))
+		var place_of: VBoxContainer=VBoxContainer.new()
+		var words: Control=grid.get_child(-1)
+		grid.remove_child(words)
+		place_of.add_child(words)
+		place_of.add_child(link)
+		grid.add_child(place_of)
 	size_buttons()
 
 func export_page() -> void:
@@ -271,6 +286,7 @@ static func page(model, ghost, prediction: String) -> String:
 	else:
 		var rows: Array=Board.gather(model,ghost,prediction).rows.map(func(row): return [row.label,row.outcome_text,row.ghost_text].map(func(cell): return L.dynamic(str(cell))))
 		body.append(Record.table(["Metric","Your shift","Ghost (unchanged)"],rows))
+	for part in LiveUi.sections(model): body.append("<h2>%s</h2><ul>%s</ul>" % [Report.escape(part[0]),"".join(part[1].map(func(line): return "<li>%s</li>" % Report.escape(line)))])
 	return Record.printable(L.t("Shift debrief"),body)
 
 static func wip_chart(model, ghost, start: int, horizon: int) -> String:

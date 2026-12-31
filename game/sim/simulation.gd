@@ -69,6 +69,7 @@ const SitePlacement=preload("res://game/sim/site_placement.gd")
 const CraneBay=preload("res://game/sim/crane_bay.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
+const LiveExercise=preload("res://game/sim/live_exercise.gd")
 const WeeklyReview=preload("res://game/sim/weekly_review.gd")
 const PassedOn=preload("res://game/sim/passed_on.gd")
 const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
@@ -2611,8 +2612,10 @@ func fail_station(index: int, order: int=-1) -> void:
 
 func finish_station_batch(index: int, job: Dictionary, operator_name: String="") -> void:
 	var station: Dictionary=s.stations[index]
-	if s.has("supply") and (Maintenance.fails(self,index) if s.has(Maintenance.KEY) else station.get("wear",0)>=FAILURE_WEAR):
+	var planned: Dictionary=LiveExercise.breakdown(self,index)
+	if s.has("supply") and (not planned.is_empty() or (Maintenance.fails(self,index) if s.has(Maintenance.KEY) else station.get("wear",0)>=FAILURE_WEAR)):
 		fail_station(index,int(job.id))
+		if not planned.is_empty(): LiveExercise.mark(self,planned,index)
 	advance_operation(job)
 	job.erase("automated_this_step")
 	job.status="Waiting"
@@ -4623,6 +4626,7 @@ static func systems() -> Array[Dictionary]:
 		{name="method case files",valid=func(st): return MethodCases.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
+		{name="live exercise",valid=func(st): return LiveExercise.valid_state(st),advance=func(sim): if sim.s.has(LiveExercise.KEY): LiveExercise.advance(sim)},
 		{name="weekly review",valid=func(st): return WeeklyReview.valid_state(st)},
 		{name="shift from another learner",valid=func(st): return PassedOn.valid_state(st),advance=func(sim): if sim.s.has(PassedOn.KEY): PassedOn.advance(sim)},
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},
