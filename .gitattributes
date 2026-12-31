@@ -15,3 +15,7 @@
 *.ogg binary
 *.glb binary
 *.zip binary
+
+# Two branches that add lines at the same place keep both lines. A key that appears twice stops the game's scripts from loading, so a test finds it.
+CHANGELOG.md merge=union
+game/ui/localization_es.gd merge=union

@@ -41,7 +41,8 @@ def changed_suites(root=ROOT):
 
 
 def shareable(name, config, root=ROOT):
-    return name not in config.get('serial_suites', {}) and (root/'tests'/name).read_text(encoding='utf-8').startswith(SHARED)
+    text = (root/'tests'/name).read_text(encoding='utf-8')
+    return name not in config.get('serial_suites', {}) and text.startswith(SHARED) and '\nfunc run(' in text and 'isolated_profile()' not in text
 
 
 def split_log(output):

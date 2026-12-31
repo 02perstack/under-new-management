@@ -12,6 +12,9 @@ func run() -> void:
 		var script: GDScript=load("res://harness/runtime/quick/suites/"+suite)
 		if script==null or not script.can_instantiate(): continue # no END line: it runs alone
 		var node: Node=script.new()
+		if not node.has_method("run"): # starts in its own way: it runs alone
+			node.free()
+			continue
 		root.add_child(node)
 		var ended: Array[int]=[]
 		node.connect("finished",func(code: int) -> void: ended.append(code),CONNECT_ONE_SHOT)
