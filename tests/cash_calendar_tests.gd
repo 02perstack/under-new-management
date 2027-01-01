@@ -7,6 +7,7 @@ const Calendar=preload("res://game/sim/cash_calendar.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
+const Purchases=preload("res://game/sim/small_purchases.gd")
 
 func run() -> void:
 	horizon()
@@ -14,6 +15,7 @@ func run() -> void:
 	bad_day()
 	delay()
 	tax()
+	purchases()
 	if failures.is_empty(): print("PASS: cash calendar %d checks: six weeks, the first bad day, one delayed payment and a wage tax." % checks)
 	quit(1 if not failures.is_empty() else 0)
 
@@ -81,6 +83,40 @@ func delay() -> void:
 	var need: float=float(model.s.cash)-later.days[later.low].close
 	set_cash(model,int(need)-10)
 	check(Calendar.plan(model,true,row.id,2).bad>=0,"the delay makes a bad day")
+
+## ACC-6415 (#1744): an open book of small purchases costs money every shift, and what comes back has its days too.
+func purchases() -> void:
+	for cause in Purchases.CAUSES:
+		var model=shop()
+		var without: Dictionary=Calendar.plan(model,true)
+		check(without.rows.all(func(row): return not row.kind.begins_with("purchases")),"a closed book is not in the calendar")
+		model.s.class_seed=preload("res://tests/small_purchases_tests.gd").seed_for(cause)
+		Purchases.start(model)
+		Purchases.give(model,"pay","Jules")
+		var calendar: Dictionary=Calendar.plan(model,true)
+		check(total(calendar.rows,"purchases")==-29*(228+8) and calendar.rows.all(func(row): return row.kind!="purchases" or row.day>0),"an open one is, from the next shift on: %d" % total(calendar.rows,"purchases"))
+		check(is_equal_approx(without.days[29].close-calendar.days[29].close,29*236),"and the cash of the last day is lower by it: %s and %s" % [without.days[29].close,calendar.days[29].close])
+		set_cash(model,int(model.s.cash)-roundi(calendar.days[calendar.low].close)+10)
+		check(Calendar.plan(model,true).bad==-1,"ten dollars to spare")
+		Purchases.give(model,"receive","Ren")
+		check(Calendar.plan(model,true).bad>0,"one more person who shares the duties brings a bad day")
+		var cash: float=model.s.cash
+		for step in 29:
+			model.s.business.shift=int(model.s.business.shift)+1
+			Purchases.next_shift(model)
+		check(absf((cash-model.s.cash)/(29*244.0)-1.0)<0.06,"what the book then costs is close to it: %s" % (cash-model.s.cash))
+	var model=shop()
+	Purchases.start(model)
+	model.s.business.purchases.merge({"owed":100,"part":34,"end":"told"},true)
+	var back: Array=Calendar.payments(model,true).filter(func(row): return row.kind=="purchases_back")
+	check(back.map(func(row): return [row.day,row.amount])==[[1,34],[2,34],[3,32]],"the money that comes back: %s" % str(back))
+	for row in back:
+		var cash: float=model.s.cash
+		model.s.business.shift=int(model.s.business.shift)+1
+		Purchases.next_shift(model)
+		var spent: int=model.s.business.purchases.rows.slice(-6).reduce(func(sum,slip): return sum+int(slip[4]),0)
+		check(is_equal_approx(model.s.cash,cash-spent+row.amount),"as the game then pays it")
+	check(Calendar.payments(model,true).all(func(row): return row.kind!="purchases_back"),"and no more")
 
 func tax() -> void:
 	var model=shop()

@@ -82,7 +82,7 @@ func late_detail(job: Dictionary, lines: Array) -> void:
 
 # ---------------------------------------------------------------- the next six weeks (#1738)
 
-const PAYMENT_NAMES={"wages":"wages","carrying":"machine and room costs","material":"material","new_material":"material for new orders","tax":"wage tax","insurance":"insurance","interest":"interest","bridge":"repaying the emergency funding","invoice":"invoices","order":"orders on the book","new":"new orders"}
+const PAYMENT_NAMES={"wages":"wages","carrying":"machine and room costs","material":"material","new_material":"material for new orders","tax":"wage tax","insurance":"insurance","purchases":"small purchases","purchases_back":"money back for small purchases","interest":"interest","bridge":"repaying the emergency funding","invoice":"invoices","order":"orders on the book","new":"new orders"}
 var agreed_only: bool=false
 var moved: String=""  ## the payment the owner looks at arriving later
 var moved_weeks: int=0
@@ -315,7 +315,7 @@ func show_purchases() -> void:
 	if book.is_empty():
 		lines.append(L.t("Gloves, tape, oil: small sums that nobody looks at. In a small firm one person orders, receives and pays them."))
 		if Purchases.available(model()):
-			lines.append(L.t("Open the book, and about $230 a shift goes through it. Figures and people's reasons are invented."))
+			lines.append(L.t("Open the book, and about $230 a shift goes through it. You cannot close it again. Figures and people's reasons are invented."))
 			link(L.t("Open a book of small purchases"),func(): act(Purchases.start(model()),show_purchases))
 		else: lines.append(L.t("The book is for a campaign or sandbox business."))
 		back_links()

@@ -55,6 +55,15 @@ static func give(model, duty: String, who: String) -> String:
 static func duties_of(model, who: String) -> Array:
 	return DUTIES.filter(func(duty): return holder(model,duty)==who)
 
+static func handover(model) -> int:
+	return HANDOVER*(holders(model).size()-1)
+
+## What the book will cost `shifts` shifts from now, and what comes back then: [out, in]. Mistakes are left out: they even out.
+static func expected(model, shifts: int) -> Array:
+	var kept: Dictionary=book(model)
+	if kept.is_empty() or not available(model): return [0,0]
+	return [handover(model)+ITEMS.values().reduce(func(sum,price): return sum+price,0),clampi(int(kept.owed)-int(kept.part)*(shifts-1),0,int(kept.part))]
+
 ## Called once a shift: money that comes back, then the small purchases of the shift.
 static func next_shift(model) -> void:
 	var kept: Dictionary=book(model)
@@ -67,7 +76,7 @@ static func next_shift(model) -> void:
 		kept.back=int(kept.back)+part
 		model.spend(-part,"upkeep")
 		model.log_event("%s came back for small purchases; %s is still open." % [model.dollars(part),model.dollars(int(kept.owed))])
-	var total: int=HANDOVER*(holders(model).size()-1)
+	var total: int=handover(model)
 	for item in ITEMS:
 		var ordered: int=ITEMS[item]-4+int(Draws.unit(run,"purchase_price",item,shift)*9)
 		var note: int=ordered

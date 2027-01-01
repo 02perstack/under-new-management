@@ -7,6 +7,7 @@ extends RefCounted
 const LatePayers=preload("res://game/sim/late_payers.gd")
 const Financing=preload("res://game/sim/financing.gd")
 const Insurance=preload("res://game/sim/insurance.gd")
+const SmallPurchases=preload("res://game/sim/small_purchases.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
 const WEEK=5
@@ -53,6 +54,10 @@ static func payments(model, agreed_only: bool=false) -> Array:
 			due+=WageTax.PERIOD-(WageTax.DELAY if first and tax.delayed else 0)
 	var premium: int=Insurance.book(model).get("covers",[]).reduce(func(sum,kind): return sum+int(Insurance.KINDS[kind].premium),0)
 	if premium>0: for day in range(1,DAYS): rows.append({"id":"insurance:%d" % day,"day":day,"kind":"insurance","amount":-premium})
+	for day in range(1,DAYS):
+		var purchases: Array=SmallPurchases.expected(model,day)
+		rows.append({"id":"purchases:%d" % day,"day":day,"kind":"purchases","amount":-purchases[0]})
+		rows.append({"id":"purchases_back:%d" % day,"day":day,"kind":"purchases_back","amount":purchases[1]})
 	var debt: Dictionary=Financing.book(model)
 	var interest: int=int(debt.loan)*Financing.LOAN_PERCENT/100+int(debt.line)*Financing.LINE_PERCENT/100
 	if interest>0: for day in range(1,DAYS): rows.append({"id":"interest:%d" % day,"day":day,"kind":"interest","amount":-interest})

@@ -35103,5 +35103,27 @@
   "ACC-6407"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6415",
+ "description": "The six-week calendar counts an open book of small purchases and the money that comes back from it (#1744, #1738)",
+ "acceptance": "cash_calendar_tests.gd and cash_guard_ui_tests.gd: from the next shift on, every day of the calendar holds the usual sum of the small purchases and the cost of sharing the duties, and the money that is due back stands on the days the game pays it. Over 29 shifts the game's own purchases stay within six percent of it. Without an open book the calendar has no such rows. The page says before the book is opened that it cannot be closed again, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cash_calendar.gd",
+  "game/sim/small_purchases.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/cash_calendar_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6407",
+  "ACC-6131"
+ ],
+ "next_action": "None."
 }
 ]

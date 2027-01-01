@@ -151,6 +151,7 @@ func purchases(game) -> void:
 	model.s.class_seed=preload("res://tests/small_purchases_tests.gd").seed_for("taken")
 	await desk(game)
 	check(await click_link(game,"Small purchases") and page(game).begins_with("Draft: nobody who does this work has reviewed it."),"the page is a draft and says so: "+page(game))
+	check(page(game).contains("You cannot close it again."),"that it stays open is said before it is opened: "+page(game))
 	check(await click_link(game,"Open a book of small purchases") and page(game).contains("Ordering: Mara") and page(game).contains("Mara can pay for something that never came"),"one person has the three duties, and the page says what that allows: "+page(game))
 	for shift in range(2,11):
 		model.s.business.shift=shift
@@ -161,6 +162,10 @@ func purchases(game) -> void:
 	check(await keyboard_link(game,"Slips of another shift") and page(game).contains("SLIPS OF SHIFT 9"),"older slips open by keyboard")
 	check(await keyboard_link(game,"Compare order, delivery note and payment") and page(game).count("ALWAYS ONE WAY")==1 and page(game).contains("a reason to ask, not a proof"),"side by side one kind is always too dear: "+page(game))
 	check(await keyboard_link(game,"Ordering: give it to Jules") and page(game).contains("Mara can sign for more than came and pay it."),"two people share three duties, and a gap is left: "+page(game))
+	game.finance_surface.guard().show_calendar()
+	check(page(game).contains("small purchases -$1,180"),"the calendar counts a whole week of it: "+page(game))
+	game.finance_surface.guard().show_purchases()
+	await settle()
 	check(await keyboard_link(game,"Ask the supplier for its copy") and page(game).contains("The difference arose in the firm."),"the supplier is asked: "+page(game))
 	check(await keyboard_link(game,"Ask Mara alone how the slips came about") and page(game).contains("Mara took it. A wage that came nine days late was there first.") and page(game).contains("Paid back: $0."),"the talk finds the wage behind it: "+page(game))
 	L.select_locale("es")
