@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Design a small floor:** an empty room, four machines and one order, before any lesson. Build, press Run and see whether the order is on time. On the title for a new player, and on the Play page.
 - **A calmer start:** at a first launch each menu page shows only what the first hour needs, and **Show everything** brings the rest back for good. The floor of the first shift has the simple interface. Players who have the game already see no change, and **Settings, Menu pages** switches it.
 - **One link to a lesson:** on a website, `?lesson=machine-guarding` behind the address of the game opens that lesson in place of the title screen. Its last page offers one next step, and a link never touches a saved game.
 - **Learn, My next cases, My progress in one skill:** a small chart of your own attempts at different cases. Each point says how many cases it rests on and how uncertain it is, and below ten cases the page says that there is too little evidence.

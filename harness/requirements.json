@@ -36671,5 +36671,50 @@
   "ACC-6352"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6354",
+ "description": "Before any lesson a new player can design a small floor, run it and go on to the first lesson (#1702)",
+ "acceptance": "small_floor_tests.gd: the title and the Play page offer Design a small floor. It opens an empty room in Build with one order, four machines in the Build bar, one goal and one line that says what comes next, in English and Spanish. The clock waits until the four machines stand, one run has no interruption, and the result opens by itself in two sentences with one big button to the first shift. No new player has been watched with it.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/small_floor.gd",
+  "game/ui/shell.gd",
+  "game/ui/simple_mode.gd",
+  "game/ui/job_ticket.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/small_floor_tests.gd",
+  "tests/title_doors_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6352"
+ ],
+ "next_action": "Watch new players with it."
+},
+{
+ "id": "ACC-6355",
+ "description": "On the small floor the player's layout decides the result, and nothing is saved by itself (#1702)",
+ "acceptance": "small_floor_tests.gd: machines in the corners and machines far apart deliver late, a short path delivers on time. A machine is placed with the keyboard alone. No save slot changes, a save made by hand opens as the same floor, and the first shift after it is saved as usual.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/ui/small_floor.gd",
+  "game/main.gd",
+  "game/sim/shift_goals.gd"
+ ],
+ "tests": [
+  "tests/small_floor_tests.gd",
+  "tests/lesson_link_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6354",
+  "ACC-6351"
+ ],
+ "next_action": "None."
 }
 ]

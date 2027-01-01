@@ -10,6 +10,7 @@ const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const LessonLink=preload("res://game/ui/lesson_link.gd")
+const SmallFloor=preload("res://game/ui/small_floor.gd")
 const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const DecisionFilm=preload("res://game/sim/decision_film.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
@@ -925,9 +926,11 @@ func make_floor_labels() -> void:
 	alerts_button=button_at("Alerts",Rect2(927,668,176,32),report_dialogs.open_alert_board)
 	for kind in Model.TYPES.size():
 		var least: int=mini(int(Model.PRICES[kind]),BuildCatalogue.cheapest(kind))
-		var label_for=func(): return L.f("%s from %s",[L.t(Model.TYPES[kind]),L.money(least)])
-		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func(): placement_tool.open_family(kind))
-		var tip_for=func(): return L.f("Show each %s machine you can buy. Choose one, then a floor tile.",L.t(Model.TYPES[kind]))
+		var label_for=func(): return L.t(Model.TYPES[kind])+" "+L.money(int(Model.PRICES[kind])) if SmallFloor.on(model) else L.f("%s from %s",[L.t(Model.TYPES[kind]),L.money(least)])
+		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func():
+			if SmallFloor.on(model): placement_tool.begin_build(kind) # #1702: one machine of each kind, in the hand at once
+			else: placement_tool.open_family(kind))
+		var tip_for=func(): return L.t("Take this machine, then choose a floor tile.") if SmallFloor.on(model) else L.f("Show each %s machine you can buy. Choose one, then a floor tile.",L.t(Model.TYPES[kind]))
 		build_button.tooltip_text=tip_for.call()
 		money_labels.append([build_button,label_for,tip_for])
 		build_tools.append(build_button)
@@ -1807,6 +1810,10 @@ func toggle_run() -> void:
 			set_build_mode(true)
 			refuse(L.f("Orders also need: %s. Place each one before you press Run, or press Run again to go on without.",[", ".join(missing)]))
 			return
+	if not running and SmallFloor.on(model) and not SmallFloor.missing(model).is_empty():
+		set_build_mode(true)
+		refuse(SmallFloor.prompt(self))
+		return
 	if not running and Model.IndustryCampaign.undecided(model): # G-165
 		casual_mode.ask_district()
 		return
@@ -2211,7 +2218,7 @@ var save_checked: Dictionary={}
 var history_log: Dictionary={}
 
 func save_game(slot: int=0, item_name: String="") -> bool:
-	if slot==3 and is_same(model,scratch): return true
+	if slot==3 and (is_same(model,scratch) or SmallFloor.on(model)): return true
 	var paths=slot_paths(slot)
 	var history=history_commit()
 	if history.has("error"):
@@ -2627,6 +2634,11 @@ func _process(delta) -> void:
 				autosave_due=false
 				refresh()
 				break
+			if SmallFloor.over(model): # #1702: one order, so its delivery is the end
+				running=false
+				refresh()
+				SmallFloor.show_result(self)
+				break
 			if session_ended():
 				running=false
 				supplier_picker.select(0) # G-101: an emergency choice ends with the shift; overnight every supplier but Economy arrives alike
@@ -2646,7 +2658,7 @@ func _process(delta) -> void:
 				shell.open_end_report()
 				break
 			# A workshop checkpoint has already stopped the clock with its own prompt.
-			var pause: String="" if workshop_checkpoint or model.s.get("business",{}).has("night") else pause_reason(pause_before)
+			var pause: String="" if workshop_checkpoint or SmallFloor.on(model) or model.s.get("business",{}).has("night") else pause_reason(pause_before)
 			var broke: bool=alert_snapshot().faults>int(pause_before.faults)
 			var first: bool=first_breakdown(pause_before)
 			pause_before=alert_snapshot()

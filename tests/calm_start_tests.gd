@@ -5,7 +5,7 @@ const L=preload("res://game/ui/localization.gd")
 const Calm=preload("res://game/ui/calm_start.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 ## The same count stands in docs/planning/first-hour-screens.md: page -> [buttons in all, for a new player].
-const COUNT={"title":[9,6],"door_Learn":[12,7],"door_Play":[8,4],"door_Train others":[8,5],"door_Create":[5,3]}
+const COUNT={"title":[10,7],"door_Learn":[12,7],"door_Play":[9,5],"door_Train others":[8,5],"door_Create":[5,3]}
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
@@ -74,8 +74,8 @@ func pages(shell, page: String) -> void:
 	var button: Button=more(shell)
 	check(button!=null and button.text=="Show everything (%d more)" % (COUNT[page][0]-COUNT[page][1]),"the button says how many wait")
 	# harness/web_smoke.py walks these two pages by Tab at a first launch.
-	if page=="title": check(captions(shell).find("Settings")==4 and captions(shell).find("Play")==2,"web_smoke.py counts the title: %s" % [captions(shell)])
-	if page=="door_Play": check(captions(shell).find("Sandbox practice")==3,"web_smoke.py counts Play: %s" % [captions(shell)])
+	if page=="title": check(captions(shell).find("Settings")==5 and captions(shell).find("Play")==3,"web_smoke.py counts the title: %s" % [captions(shell)])
+	if page=="door_Play": check(captions(shell).find("Sandbox practice")==4,"web_smoke.py counts Play: %s" % [captions(shell)])
 	check(shell.update_tab_order().has(button) and shell.update_tab_order().all(func(c): return c.is_visible_in_tree()),"Tab reaches the button and nothing hidden")
 	for caption in Calm.LATER[page]: check(shell.menu_box.find_children("*","Button",true,false).any(func(b): return b.text.get_slice("\n",0)==caption),"%s still has %s" % [page,caption])
 	button.grab_focus()

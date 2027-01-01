@@ -39,9 +39,9 @@ static func open(game, id: String) -> void:
 	game.scratch=game.model
 	game.shell.open_learning(load("res://game/ui/method_cases_ui.gd").opener(lesson))
 
-static func next_caption() -> String: return L.t("Next: start your first shift")
+static func next_caption() -> String: return L.t("Next: design a small floor")
 
-static func go_on(game) -> void: game.shell.start_guide()
+static func go_on(game) -> void: load("res://game/ui/small_floor.gd").start(game)
 
 ## On the last page of a lesson: the one next step, above every other link.
 static func finish(game, id: String) -> void:

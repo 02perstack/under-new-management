@@ -8,14 +8,16 @@ Buttons on each page at a first launch on Windows, with no saved game. `tests/ca
 
 | Page | Buttons in all | A new player sees | Waits behind **Show everything** |
 |---|---|---|---|
-| Title | 9 | 6 | Create, Load game, Credits |
+| Title | 10 | 7 | Create, Load game, Credits |
 | Learn | 12 | 7 | Method modules, Role days, My next cases, My decisions and rules, My practice journal |
-| Play | 8 | 4 | Industry Circuit, Today's challenge, Market, Play together |
+| Play | 9 | 5 | Industry Circuit, Today's challenge, Market, Play together |
 | Train others | 8 | 5 | Run a live exercise, Cohort and course view, Team results |
 | Create | 5 | 3 | Make a campaign, Brand pack |
 | The floor in the first shift | 44 | 23 | The desks, Lenses, Undo, Redo and Friday Rush in the Menu, and what the lesson itself holds back |
 
 The browser build has no **Quit** and no **Play together**, so both of these pages have one button fewer. Settings and the pause menu are left whole, because people open them to look for something.
+
+Together that is 44 buttons on the five menu pages, of which a new player sees 27. On the title alone it is three of ten, a little less than a third.
 
 ## How a player gets the rest
 
@@ -24,6 +26,15 @@ The browser build has no **Quit** and no **Play together**, so both of these pag
 - The title page is whole as soon as there is a saved game, because **Load game** is what a returning player looks for.
 - On the floor, **Menu, Full interface** brings everything back. Every game after the first shift has the full interface from the start.
 - Somebody who had the game before this change sees no difference.
+
+## The small floor (#1702)
+
+**Design a small floor** stands on the title under **Start your first shift**, and on the Play page for everybody. Which of the two is the first button waits for the owner's decision in #1693.
+
+- The room is empty. The Build bar holds the four machines that the one order needs, and one line says what comes next. There is one goal: deliver the order on time.
+- With machines in the far corners the order is late, and with a short path it is on time. The order is due after 80 minutes: of three layouts tried, one with a long path took 97 and one with a short path 75.
+- The result says when the order arrived, how long the machines worked and how far the crew walked. It does not say what to do better, so that the player finds out. Its one big button starts the first shift.
+- Nothing of it is saved by itself, and there is no score. A lesson opened from a [link](../CLASSROOM.md#send-learners-one-link-to-a-lesson-1696) leads here as its next step.
 
 ## Before anything is removed
 

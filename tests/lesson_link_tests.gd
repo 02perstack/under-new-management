@@ -82,6 +82,7 @@ func step(game) -> Button:
 	return button
 
 func last_page(game) -> void:
+	var before: Dictionary=saves(game)
 	await arrive(game,"ma12-mtbf-mttr")
 	var dialog: Node=game.find_child("ModulePlayer",true,false)
 	var m: Dictionary=Player.Module.load_file(Player.Module.DIR+"ma12-mtbf-mttr.json").module
@@ -108,4 +109,7 @@ func last_page(game) -> void:
 	check(next.focus_mode==Control.FOCUS_ALL,"the keyboard reaches it")
 	next.pressed.emit()
 	await settle()
-	check(game.shell.guiding() and not game.report_panel.visible and not is_same(game.model,game.scratch),"it starts the first shift, which is saved as usual")
+	check(load("res://game/ui/small_floor.gd").on(game.model) and game.build_mode and not game.report_panel.visible,"it opens the small floor")
+	check(saves(game)==before,"and that changes no save either")
+	game.shell.start_guide()
+	check(not is_same(game.model,game.scratch),"the first shift after it is saved as usual")

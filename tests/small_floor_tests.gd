@@ -1,0 +1,136 @@
+extends "res://tests/test_case.gd"
+## ACC-6354 (#1702): the title offers an empty room, four machines and one order, and the result leads to the first lesson.
+## ACC-6355: where the machines stand decides whether the order is on time, by mouse or by keyboard, and no save changes.
+const L=preload("res://game/ui/localization.gd")
+const Floor=preload("res://game/ui/small_floor.gd")
+const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const JobTicket=preload("res://game/ui/job_ticket.gd")
+## Where Cutting, Forming, Assembly and Inspection stand.
+const CORNERS=[[10,1],[1,1],[10,6],[3,6]]
+const SPREAD=[[3,2],[8,2],[3,6],[9,6]]
+const LINE=[[3,3],[5,3],[7,3],[9,3]]
+
+func settle(frames: int=3) -> void:
+	for frame in frames: await process_frame
+
+func build(game, places: Array) -> void:
+	for index in 4:
+		var said: String=game.model.place(Floor.ROUTE[index],Vector2i(places[index][0],places[index][1]))
+		check(said.begins_with("Layout updated"),"the machine fits: "+said)
+	game.refresh()
+
+## Plays through the game's own clock until something stops it.
+func play(game) -> int:
+	if not game.running: game.toggle_run()
+	var ticks: int=0
+	while game.running and ticks<400:
+		game.accumulator=game.SECONDS_PER_TICK
+		game._process(0.0)
+		ticks+=1
+	return ticks
+
+func finish(game, places: Array) -> Dictionary:
+	Floor.start(game)
+	build(game,places)
+	var stops: int=0
+	while not Floor.over(game.model) and stops<20:
+		play(game)
+		stops+=1
+	check(stops==1,"nothing interrupts the run: %d %s" % [stops,game.status.text])
+	return game.model.s.jobs[0]
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	var shell=game.shell
+	for slot in 4:
+		for path in game.slot_paths(slot): DirAccess.remove_absolute(path)
+	shell.open_title()
+	await settle()
+	var door: Button=shell.menu_box.get_node("SmallFloor")
+	check(door.text=="Design a small floor" and door.is_visible_in_tree() and door in shell.update_tab_order(),"the title offers it, for the keyboard too")
+	door.pressed.emit()
+	await settle()
+	check(not shell.is_open() and game.build_mode and game.model.s.stations.is_empty() and game.model.s.jobs.size()==1,"an empty room with one order, ready to build")
+	var bar: Array=game.hud.bar_tools.filter(func(tool): return tool.is_visible_in_tree() and tool!=game.hud.catalogue_button).map(func(tool): return game.build_tools.find(tool))
+	bar.sort()
+	check(bar==[0,1,2,3],"four machines in the Build bar: %s" % [bar])
+	check(game.build_tools[0].text.begins_with("Cutting $1,800"),"a button names one machine and its price: "+game.build_tools[0].text)
+	var goals: Array=JobTicket.objectives(game.model,-1,Callable(),Callable())
+	check(goals.size()==1 and JobTicket.line(goals[0]).begins_with("[ ] Deliver the order by "),"one goal: %s" % [goals])
+	check(game.simple_prompt.is_visible_in_tree() and game.simple_prompt.text=="Place a machine for: Cutting, Forming, Assembly, Inspection.","one line says what comes next: "+game.simple_prompt.text)
+	game.toggle_run()
+	check(not game.running and game.build_mode,"without its machines the clock does not start")
+	for places in [CORNERS,SPREAD,LINE]:
+		var job: Dictionary=finish(game,places)
+		print("small floor: finished %d, due %d, walked %d, status %s, %s" % [int(job.finished),int(job.due),int(game.model.s.travel),job.status,Floor.result(game.model).replace("\n"," ")])
+		check((int(job.finished)<=int(job.due))==(places==LINE),"only the short path is on time")
+	await the_result(game)
+	await by_hand(game)
+	check(range(4).all(func(slot): return game.read_slot(slot).is_empty()),"nothing was saved")
+	await every_language(game)
+	# Last, because this one is saved as usual.
+	game.shell.launch(1,true)
+	game.set_build_mode(true)
+	await settle()
+	check(game.build_tools[0].text.begins_with("Cutting from $250"),"elsewhere a button is a family again: "+game.build_tools[0].text)
+	game.set_build_mode(false)
+	if failures.is_empty(): print("PASS: small floor %d checks: ACC-6354 ACC-6355" % checks)
+	quit(0 if failures.is_empty() else 1)
+
+## The four machines with the keyboard alone, and a save that the player makes.
+func by_hand(game) -> void:
+	Floor.start(game)
+	await settle()
+	for index in 4:
+		var tool: Button=game.build_tools[Floor.ROUTE[index]]
+		check(tool.is_visible_in_tree() and tool.focus_mode==Control.FOCUS_ALL,"Tab reaches the machine")
+		tool.pressed.emit()
+		game.floor_camera.set_keyboard_floor(true)
+		game.hover=Vector2i(LINE[index][0],LINE[index][1])
+		game.update_placement()
+		var enter:=InputEventKey.new()
+		enter.keycode=KEY_ENTER
+		enter.pressed=true
+		game.floor_camera.handle_floor_cursor(enter)
+		game.refresh()
+		check(game.model.s.stations.size()==index+1,"Enter places machine %d: %s" % [index+1,game.status.text])
+	check(game.simple_prompt.text=="Press Run to start the shift clock.","then the line says Run: "+game.simple_prompt.text)
+	game.restart()
+	check(Floor.on(game.model) and game.model.s.stations.is_empty() and game.save_game(3) and game.read_slot(3).is_empty(),"the game does not save it by itself, also after Restart")
+	build(game,LINE)
+	check(game.save_game(1),"the player can")
+	var kept: Dictionary=game.model.s.duplicate(true)
+	game.shell.start_guide()
+	game.load_game(1)
+	await settle()
+	check(Floor.on(game.model) and game.model.s.stations.size()==4 and game.model.s.jobs[0].due==kept.jobs[0].due,"and gets the same floor back")
+	for path in game.slot_paths(1): DirAccess.remove_absolute(path)
+
+func the_result(game) -> void:
+	await settle()
+	check(game.report_panel.is_visible_in_tree() and game.report_text.text==Floor.result(game.model) and game.report_text.text.contains("on time with"),"the result opens by itself: "+game.report_text.text)
+	check(game.report_text.text.length()<200,"and is no wall of text")
+	var next: Button=game.session_panels.primary_action
+	check(next.visible and next.text=="Next: start your first shift" and next.focus_mode==Control.FOCUS_ALL,"its one big button is the first lesson")
+	game.report_links.get_node("BuildAgain").pressed.emit()
+	await settle()
+	check(Floor.on(game.model) and game.model.s.stations.is_empty() and game.build_mode and not game.report_panel.visible,"it can be built again")
+	Floor.show_result(game)
+	next.pressed.emit()
+	await settle()
+	check(game.shell.guiding() and not Floor.on(game.model),"and the next step starts the first shift")
+	game.shell.open_door("Play")
+	await settle()
+	check(game.shell.menu_box.get_children().any(func(card): return card is Button and card.text.begins_with(Floor.NAME)),"who has a save finds it behind Play")
+
+func every_language(game) -> void:
+	L.select_locale("es")
+	Floor.start(game)
+	await settle()
+	check(Floor.prompt(game).begins_with("Coloca una máquina para: ") and L.t(Floor.NAME)!=Floor.NAME and not Floor.result(game.model).contains("The"),"in Spanish too")
+	L.select_locale("en")

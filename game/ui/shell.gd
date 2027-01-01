@@ -25,6 +25,7 @@ const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const CalmStart=preload("res://game/ui/calm_start.gd")
+const SmallFloor=preload("res://game/ui/small_floor.gd")
 const CoopHost=preload("res://game/coop_host.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const BarrierReport=preload("res://game/ui/barrier_report.gd")
@@ -376,6 +377,7 @@ func open_title() -> void:
 		first.theme_type_variation="AccentButton"
 		first.custom_minimum_size.y=theme.default_font_size+34
 		add_start_here(first)
+		add_action(SmallFloor.NAME,SmallFloor.start.bind(game)).name="SmallFloor"
 	for door in DOORS:
 		var id: String=door[0]
 		var card=add_action(L.t(id)+"
@@ -536,6 +538,7 @@ func open_door(id: String) -> void:
 				_: add_mode("Campaign","Grow a business across shifts.",open_campaign)
 			recommend(menu_box.get_child(-1))
 			add_mode("Casual Factory","Short challenges with a clear goal and stars to earn.",open_casual_start)
+			add_mode(SmallFloor.NAME,"An empty room, four machines and one order.",SmallFloor.start.bind(game))
 			if next!="Campaign": add_mode("Campaign","Grow a business across shifts.",open_campaign)
 			add_mode("Industry Circuit","Run one case in each industry.",open_circuit)
 			var today: Dictionary=Time.get_date_dict_from_system()

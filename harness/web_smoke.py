@@ -155,7 +155,7 @@ def journey(player):
     asked = []
     page.on('request', lambda request: asked.append(request.url) if request.url.startswith('http') else None)
     page.context.set_offline(True)
-    player.keys('Enter', 'Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Enter')  # Enter workshop; first-shift button, Learn, Play; Sandbox practice (#1699: fewer cards at a first launch)
+    player.keys('Enter', 'Tab', 'Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Enter workshop; first-shift button, small floor, Learn, Play; Sandbox practice (#1699: fewer cards at a first launch)
     player.wait(2000)
     first_path = player.export('export-start.json')
     first = json.loads(first_path.read_text(encoding='utf-8'))['current']
@@ -277,7 +277,7 @@ def phone(player):
 def realistic_floor(player):
     page, asked = player.page, []
     page.on('request', lambda request: asked.append(request.url) if 'real-floor-' in request.url else None)
-    to_floor_pictures = ['Tab'] * 4 + ['Enter', 'Enter'] + ['Tab'] * 7  # Learn, Play, Train others, Settings (#1699: the rest waits at a first launch); Display and accessibility
+    to_floor_pictures = ['Tab'] * 5 + ['Enter', 'Enter'] + ['Tab'] * 7  # Small floor, Learn, Play, Train others, Settings (#1699: the rest waits at a first launch); Display and accessibility
     def saved(name, size, text, seconds=20):
         for _ in range(seconds):  # wait_for_function takes a promise for a yes, evaluate waits for its answer
             if page.evaluate(SAVED_JS, [name, size, text]): return
@@ -321,7 +321,7 @@ def preview(player):
     page.screenshot(path=player.out / 'preview-first-screen.png')
     player.keys('Enter')  # Enter workshop
     window_shapes(player, 'preview-title')
-    player.keys('Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Enter')  # Play, Sandbox practice
+    player.keys('Tab', 'Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Play, Sandbox practice
     player.wait(2000)
     window_shapes(player, 'preview-floor')
     return 'the preview is marked on the page and in the game, and no common window shape has black bars'
