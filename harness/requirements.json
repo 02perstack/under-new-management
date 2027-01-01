@@ -35579,5 +35579,100 @@
   "ACC-6567"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6514",
+ "description": "The message line has room for its words (#62)",
+ "acceptance": "floor_clear_tests.gd:message_line at 1440x900, 960x600 and 800x500, in English and Spanish, with normal and large text: a long message shows two whole lines on its plate, and the plate touches no button above it and nothing of the crew below it.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_hud.gd",
+  "game/ui/floor_callouts.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6512",
+ "description": "The words of a floor view share no space with an alert card (#62)",
+ "acceptance": "floor_clear_tests.gd:lens_words in the same windows, languages and text sizes: with two alert cards open, the words of every view are whole and clear of the cards, the machine callouts, the tool rail, the order book and the card of a case.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_hud.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6513",
+ "description": "The name of an area is readable or it is not there (#62)",
+ "acceptance": "floor_clear_tests.gd:area_names in the same windows, languages and text sizes: no name of an area lies under a card, a button, a callout or the words of a view. Beside the card of Your First Shift Away both RECEIVING and DISPATCH find a free place; beside the order book a name without one is left out.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/render/floor_painter.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6515",
+ "description": "The bottom row of the floor stands above the bar of a workshop (#62)",
+ "acceptance": "floor_clear_tests.gd:workshop_bar in the same windows, languages and text sizes: in the first steps, with the order book, the card of a person and Build open, in a preparation and while the controls are locked, the ticket, Alerts, the other buttons, the map, the crew and the message line are above the bar and clear of each other and of the alert cards. The bar shows the time of the workshop, and the countdown or the lock. In a small window it is lower. Without the bar the row goes back down.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/workshop_session_ui.gd",
+  "game/ui/floor_hud.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6516",
+ "description": "Each heading of the oral questions begins with a capital (#62)",
+ "acceptance": "oral_exam_tests.gd:headings: every kind of decision, with and without a detail, in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/oral_exam_ui.gd"
+ ],
+ "tests": [
+  "tests/oral_exam_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6105"
+ ],
+ "next_action": "None."
 }
 ]

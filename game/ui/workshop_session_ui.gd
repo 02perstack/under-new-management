@@ -367,9 +367,17 @@ func _process(_delta: float) -> void:
 func make_room() -> void:
 	game.session_panels.place_board() # it ends where this bar begins
 	game.build_catalogue.offset_bottom=-panel.size.y if one_line else 0.0 # it fills the window
+	lift_floor(panel.size.y)
+
+## #62: the bottom row of the floor stands on the bar: the alerts, the ticket, the map and the crew stay in sight.
+func lift_floor(height: float) -> void:
+	if game.hud.bar_height==height: return
+	game.hud.bar_height=height
+	game.hud.layout(game.hud.compact,game.hud.text_extra)
 
 func _exit_tree() -> void:
 	game.build_catalogue.offset_bottom=0.0
+	lift_floor(0.0)
 
 ## #62: a page that reaches down to this bar owns the place, as it does over the floor's own controls. The time runs on. While nobody can touch
 ## the controls the bar stays, because it is all that can be pressed then.
@@ -380,9 +388,10 @@ func yield_to_page() -> void:
 	if short!=one_line:
 		one_line=short
 		for part in clock.get_parent().get_children(): part.visible=not short or part==clock or part.name=="PauseTimer"
-		task.visible=not short
 		live.refresh()
 		if not expired: show_clock()
+	# In a small window the floor needs the lines: while the team prepares or only looks on, that stands here instead of the step.
+	task.visible=not one_line and not (low() and live.state.visible)
 	panel.visible=live.locked() or live.prep_left>=0 or not pages.any(func(page): return page.get_global_rect().intersects(panel.get_global_rect()))
 
 func _input(event: InputEvent) -> void:
@@ -399,12 +408,16 @@ func advance(msec: int) -> void:
 	show_clock()
 	if left_msec==0: expire()
 
+func low() -> bool: return UiTheme.compact_window(UiTheme.window_pixels(get_window()))
+
 func show_clock() -> void:
 	var seconds: int=ceili(left_msec/1000.0)
 	clock.text=L.f("Workshop %s · %02d:%02d left",[Session.code(pack),seconds/60,seconds%60])
+	if low(): clock.text=L.f("%02d:%02d left",[seconds/60,seconds%60]) # beside the buttons in one row; the code begins the line below
 	if one_line: clock.text=live.countdown()+" · "+L.f("workshop %02d:%02d",[seconds/60,seconds%60])
 	var here: int=ceili(maxi(0,step_left)/1000.0)
 	task.text=L.f("Step %d of %d · %s · %02d:%02d",[step+1,Session.STEPS.size(),L.t(Session.STEPS[step][0]),here/60,here%60])+"\n"+L.t(Session.STEPS[step][2])
+	if low(): task.text=L.f("Workshop %s",[Session.code(pack)])+" · "+task.text.replace("\n"," · ")
 	next_step.disabled=step>=Session.STEPS.size()-1 or expired
 
 func expire() -> void:

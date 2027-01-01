@@ -80,7 +80,7 @@ func collect(node: Node, rects: Array, view: Vector2) -> void:
 			var rect: Rect2=control.get_global_rect()
 			var interactive: bool=control is BaseButton or control is Range or control is LineEdit or control is ItemList
 			var surface: bool=(control is Panel or control is PanelContainer) and rect.size.x<view.x*0.8 and rect.size.y<view.y*0.8
-			if (interactive or surface) and rect.size.x>0 and rect.size.y>0:
+			if (interactive or surface or control==main.overlay_legend) and rect.size.x>0 and rect.size.y>0:
 				rects.append(rect)
 				if interactive: continue
 		if child is CanvasItem and not (child as CanvasItem).visible: continue
@@ -141,6 +141,8 @@ func update() -> void:
 		fit_label(label)
 	avoid=control_rects()
 	if main.foreman.bubble.has_area(): avoid.append(main.foreman.bubble)
+	if main.hud!=null: avoid.append(main.hud.notice_rect) # the whole line: the next message can be longer (#62)
+	if main.hud!=null and main.hud.bar_height>0.0: avoid.append(Rect2(0,900.0-main.hud.bar_height,view.size.x,main.hud.bar_height)) # of a workshop
 	if not show:
 		last={"placed":[],"overflow":[]}
 		redraw_if_moved()

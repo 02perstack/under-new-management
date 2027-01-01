@@ -830,12 +830,16 @@ func set_floor_view(index: int) -> void:
 	main.queue_redraw()
 
 
-## #62: the floor view's one-line explanation on a plate as wide as its text, centred over the floor.
+## #62: the floor view's explanation on a plate as wide as its text, over the middle of the floor where no card stands there.
 func show_legend() -> void:
 	var legend: Label=main.overlay_legend
 	legend.text=main.floor_painter.lens_legend()
 	legend.visible=not legend.text.is_empty()
-	UiTheme.fit_plate(legend,middle(Vector2(720,0)).x)
+	var centre: float=middle(Vector2(720,0)).x
+	if main.hud==null: return UiTheme.fit_plate(legend,centre)
+	var room: Vector2=main.hud.legend_room()
+	UiTheme.fit_plate(legend,centre,room.y-room.x-20.0)
+	legend.position.x=clampf(legend.position.x,room.x,room.y-legend.size.x)
 
 
 func wall_focus_cell():

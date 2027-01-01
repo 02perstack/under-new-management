@@ -17,6 +17,7 @@
     "finance_surface_tests.gd": 240,
     "phone_screen_tests.gd": 240,
     "overlay_tests.gd": 240,
+    "floor_clear_tests.gd": 240,
     "spanish_screens_tests.gd": 240,
     "controller_tests.gd": 30,
     "market_demand_tests.gd": 300,
@@ -175,6 +176,7 @@
     "five_s_tests.gd",
     "floor_3d_tests.gd",
     "floor_art_tests.gd",
+    "floor_clear_tests.gd",
     "floor_feel_tests.gd",
     "floor_handling_tests.gd",
     "floor_look_tests.gd",
@@ -1002,6 +1004,10 @@
     },
     "floor_art_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "floor_clear_tests.gd": {
+      "pattern": "PASS: ACC-6512 to ACC-6515 [^\\n]*, \\d+ checks",
       "count": 1
     },
     "floor_feel_tests.gd": {
