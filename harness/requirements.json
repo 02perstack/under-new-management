@@ -35102,5 +35102,24 @@
   "ACC-6506"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6561",
+ "description": "A change of several machines is one step: undo gives back exactly what was paid, in any order (#1910)",
+ "acceptance": "builder_actions_tests.gd: the credit of two sold machines pays a room, and undo takes the room back first and then the sale. Twelve moves of three machines are twelve steps, and twelve undos give back the money of all of them. One machine, a group, a rack and a sale are undone and redone back and forth, and the machines, the site and the money are right at each step. Without the money an undo changes nothing. A save holds the changed floor and the money, and after loading there is no step to take back. A change of forty single steps is undone at once.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd",
+  "game/ui/placement_tool.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6506"
+ ],
+ "next_action": "None."
 }
 ]

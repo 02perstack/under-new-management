@@ -135,6 +135,7 @@ var crane_lifts: int=0
 const LAYOUT_HISTORY_LIMIT = 32
 var layout_history: Array[Dictionary]=[]
 var layout_redo: Array[Dictionary]=[]
+var layout_joining: bool=false
 const SERVICE_DIRECTIONS = [Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP,Vector2i.RIGHT]
 const Handling=preload("res://game/sim/handling.gd")
 const CraneZones=preload("res://game/sim/crane_zones.gd")
@@ -3745,7 +3746,25 @@ func record_layout(before: Array, cost: float, removed: int=-1) -> void:
 		layout_history.clear()
 	layout_redo.clear()
 	layout_history.append({"minute":s.minute,"before":before,"after":s.stations.duplicate(true),"cost":cost,"removed":removed})
-	if layout_history.size()>LAYOUT_HISTORY_LIMIT: layout_history.pop_front()
+	if layout_history.size()>LAYOUT_HISTORY_LIMIT and not layout_joining: layout_history.pop_front()
+
+## Tries a change of several machines on a copy, then makes it, as one step of the history (#1910). `work` takes the model
+## and returns why it cannot, or "".
+func layout_together(work: Callable) -> String:
+	var refused: String=work.call(copy_model())
+	if not refused.is_empty(): return refused
+	var earlier: Array[Dictionary]=layout_history
+	layout_history=[]
+	layout_joining=true
+	work.call(self)
+	layout_joining=false
+	var steps: Array[Dictionary]=layout_history
+	layout_history=earlier
+	if steps.is_empty(): return ""
+	record_layout(steps[0].before,steps.reduce(func(sum,step): return sum+step.cost,0.0))
+	layout_history.back().steps=steps
+	if steps[0].has("context_before"): layout_history.back().merge({"context_before":steps[0].context_before,"context_after":steps[-1].context_after})
+	return ""
 
 ## Blueprint history includes link and zone topology; unrelated edits invalidate undo.
 func layout_context() -> Dictionary:
@@ -3786,6 +3805,13 @@ func redo_layout() -> String:
 	return "Layout change redone."
 
 func apply_layout_history(edit: Dictionary, forward: bool) -> String:
+	if edit.has("steps"):
+		for model in [copy_model(),self]: # first on a copy: all of the group or none
+			for index in edit.steps.size():
+				var step: Dictionary=edit.steps[index if forward else -1-index]
+				var refused: String=model.apply_layout_history(step if model==self else step.duplicate(true),forward)
+				if not refused.is_empty(): return refused
+		return ""
 	if not routed_tasks().is_empty():
 		return "Wait for the station's current work to finish."
 	var going: Array=range((edit.after if forward else edit.before).size(),s.stations.size()) if edit.removed<0 else ([edit.removed] if forward else [])

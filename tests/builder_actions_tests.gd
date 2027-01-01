@@ -468,6 +468,113 @@ func groups_keep_off() -> void:
 				covered+=int(sample.s.stations.any(func(station): return sample.station_cells(station).any(func(cell): return cell in taken)))
 		check(fits>0 and covered==0,"%s stands on a placed item in %d of %d places." % [held.name,covered,fits])
 
+## What a player can lose with an undo: the machines, what stands on the site, and the money.
+func standing() -> Array: return [game.model.s.stations.duplicate(true),game.model.s.get("site_items",[]).duplicate(true),game.model.s.cash]
+
+func hold(chosen: Array, action: String) -> void:
+	game.cancel_tool()
+	game.selected.items=chosen.map(func(index): return ["stations",index])
+	floor_press(action)
+
+## ACC-6561: a group is one step, so undo gives back exactly what was paid, in any order and however large the group is.
+func group_is_one_step() -> void:
+	fresh_floor()
+	var model=game.model
+	# the credit of two machines pays a room: the room goes first, then the machines come back for their credit
+	set_cash(model,0)
+	var start: Array=standing()
+	hold([0,1],"remove")
+	var sold: Array=standing()
+	check(model.s.stations.size()==start[0].size()-2 and model.s.cash>0,"Two machines are sold: "+game.status.text)
+	var room: String=""
+	for y in model.site_height():
+		for x in model.site_width(): if not room.begins_with("Placed"): room=SitePlacement.place(model,"r12",Vector2i(x,y),0,Vector2i.ONE)
+	check(room.begins_with("Placed") and model.s.cash<sold[2],"The credit pays a room: "+room)
+	var built: Array=standing()
+	for round in 2:
+		floor_press("undo")
+		check(standing()==sold,"The room is undone first: "+game.status.text)
+		floor_press("undo")
+		check(standing()==start,"Then the machines: "+game.status.text)
+		floor_press("redo")
+		check(standing()==sold,"Redo sells the machines: "+game.status.text)
+		floor_press("redo")
+		check(standing()==built,"Redo builds the room: "+game.status.text)
+	# twelve moves of three machines are more single steps than the history holds
+	fresh_floor()
+	model=game.model
+	var home: Array=cells()
+	var seen: Array=[standing()]
+	hold([0,1,2],"move")
+	var spot: Vector2i=floor_spot()
+	var back: Vector2i=home[0]-LayoutTools.Partial.vec(game.pending_paste.stations[0].cell)
+	check(spot.x>=0,"There is room for three.")
+	for turn in 12:
+		hold([0,1,2],"move")
+		enter(spot if turn%2==0 else back)
+		seen.append(standing())
+	check(cells()==home and model.s.cash==seen[0][2]-3600 and model.layout_history.size()==12,"Each of twelve moves is one step, %d: %s" % [model.layout_history.size(),game.status.text])
+	for turn in 12:
+		floor_press("undo")
+		check(standing()==seen[11-turn],"Undo %d gives back what that move cost." % (turn+1))
+	for turn in 12: floor_press("redo")
+	check(standing()==seen[12],"Twelve redos pay for all of them again.")
+	# one machine, a group, a room and a sale, walked back and forth
+	fresh_floor()
+	model=game.model
+	seen=[standing()]
+	hold([2],"move")
+	for y in model.site_height():
+		for x in model.site_width(): if game.moving: enter(Vector2i(x,y))
+	seen.append(standing())
+	hold([0,1],"move")
+	enter(floor_spot())
+	seen.append(standing())
+	for y in model.site_height():
+		for x in model.site_width(): if not room.is_empty() and SitePlacement.place(model,"s00",Vector2i(x,y)).begins_with("Placed"): room=""
+	seen.append(standing())
+	hold([0,1],"remove")
+	seen.append(standing())
+	var costs: Array=seen.map(func(state): return state[2])
+	check(costs[1]==costs[0]-100 and costs[2]==costs[1]-200 and costs[3]<costs[2] and costs[4]>costs[3],"Four changes, each with its price: %s" % [costs])
+	var place: int=4
+	for step in [-1,-1,1,-1,-1,1,1,1,-1,-1,-1,-1,1,1,1,1]:
+		floor_press("undo" if step<0 else "redo")
+		place+=step
+		check(standing()==seen[place],"After %s the floor and the money are those of change %d: %s" % ["undo" if step<0 else "redo",place,game.status.text])
+	# money that is gone: the whole sale stays, not half of it
+	set_cash(model,0)
+	var poor: Array=standing()
+	floor_press("undo")
+	check(standing()==poor and game.status.text.contains("resale credit"),"Undo without the money changes nothing: "+game.status.text)
+	# a save keeps what stands and the money; it never held the steps, so nothing can be taken back twice
+	set_cash(model,3000)
+	var kept: Dictionary=game.parse_save_text(game.portable_save_text())
+	check(not kept.is_empty(),"The save can be read: "+game.save_problem)
+	if not kept.is_empty(): game.restore_save_data(kept)
+	check(game.model!=model and game.model.s.stations.size()==poor[0].size() and game.model.s.cash==3000,"The save holds the changed floor.")
+	for action in ["undo","redo"]:
+		floor_press(action)
+		check(game.status.text.contains("There is no") and game.model.s.cash==3000 and game.model.s.stations.size()==poor[0].size(),"After loading there is no step to %s: %s" % [action,game.status.text])
+	# a group larger than the history
+	fresh_floor()
+	model=game.model
+	start=standing()
+	spot=floor_any(model)
+	check(model.layout_together(func(copy):
+		for turn in 40:
+			var message: String=copy.place(int(copy.s.stations[0].kind),spot if turn%2==0 else home[0],0,0)
+			if not message.begins_with("Layout updated"): return message
+		return "").is_empty() and model.s.cash==start[2]-4000 and model.layout_history.size()==1,"Forty changes in one step.")
+	floor_press("undo")
+	check(model.s.cash==start[2] and cells()==home,"One undo takes all forty back.")
+
+func floor_any(model) -> Vector2i:
+	for y in model.site_height():
+		for x in model.site_width():
+			if model.place(int(model.s.stations[0].kind),Vector2i(x,y),0,0,true).is_empty() and Vector2i(x,y)!=at_floor(0): return Vector2i(x,y)
+	return Vector2i(-1,-1)
+
 ## Each action has a button on the floor too, with the same text and its key.
 func floor_buttons() -> void:
 	fresh_floor()
@@ -577,6 +684,7 @@ func run() -> void:
 	await floor_by_keyboard()
 	floor_refuses()
 	groups_keep_off()
+	group_is_one_step()
 	await floor_buttons()
 	if failures.is_empty(): print("PASS: ACC-6503, ACC-6506 builder actions %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

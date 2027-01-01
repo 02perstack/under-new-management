@@ -20,8 +20,6 @@ var selecting_region: bool=false
 var region_start: Vector2i=Vector2i(-1,-1)
 ## What a click on the floor does while things are chosen for a builder action: "add", "box" (two corners), "take" or "".
 var choosing: String=""
-## Counts the changes that are several layout steps in one, so that one undo takes back all of them (#1910).
-var joined: int=0
 var paste_source: Dictionary={}
 var paste_turns: int=0
 ## #37: the unfinished edit held while the player is out of Build.
@@ -246,18 +244,7 @@ static func machine_plan(model, kind: int, cell: Vector2i, rotation: int, footpr
 
 
 func layout_history_step(forward: bool) -> void:
-	var steps=func(): return main.model.layout_redo if forward else main.model.layout_history
-	var group: int=steps.call().back().get("group",0) if not steps.call().is_empty() else 0
-	var together: Array=steps.call().filter(func(edit): return group!=0 and edit.get("group",0)==group)
-	var due: float=together.reduce(func(sum,edit): return sum+(edit.cost if forward else -edit.cost),0.0)
-	var said: String="Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
-	if together.is_empty() or due<=main.model.s.cash:
-		while true:
-			var left: int=steps.call().size()
-			said=SitePlacement.redo(main.model) if forward else SitePlacement.undo(main.model)
-			# A change of the site, or a refusal, leaves the list of machine steps as it was.
-			if group==0 or steps.call().size()==left or steps.call().is_empty() or steps.call().back().get("group",0)!=group: break
-	main.set_status(said)
+	main.set_status(SitePlacement.redo(main.model) if forward else SitePlacement.undo(main.model))
 	main.selected_station=-1
 	cancel_tool()
 	main.refresh()
@@ -596,23 +583,11 @@ func hold_together(moves: bool, at_home: bool) -> void:
 	begin_paste(blueprint)
 	main.refresh()
 
-## Tries a change of several machines on a copy, then makes it, as one step to undo. Returns why not, or "".
-func together(work: Callable) -> String:
-	var refused: String=work.call(main.model.copy_model())
-	if not refused.is_empty(): return refused
-	var before=main.model.layout_history.back() if not main.model.layout_history.is_empty() else null
-	work.call(main.model)
-	joined+=1
-	for index in range(main.model.layout_history.size()-1,-1,-1):
-		if is_same(main.model.layout_history[index],before): break
-		main.model.layout_history[index].group=joined
-	return ""
-
 func dismantle_together() -> void:
 	var chosen: Array=chosen_machines()
 	chosen.reverse() # the last first, so that the numbers stay right
 	var cash: float=main.model.s.cash
-	var refused: String=together(func(model):
+	var refused: String=main.model.layout_together(func(model):
 		for index in chosen:
 			var name: String=L.dynamic(model.station_name(model.s.stations[index]))
 			var message: String=model.dismantle_station(index)
@@ -641,7 +616,7 @@ func begin_paste(blueprint: Dictionary, part: String="") -> String:
 func paste_at(cell: Vector2i) -> String:
 	var blueprint: Dictionary=main.pending_paste
 	var moves: bool=blueprint.has("move")
-	var error: String=together(func(model): return LayoutTools.move_together(model,blueprint,cell)) if moves else LayoutTools.paste_at(main.model,blueprint,cell)
+	var error: String=main.model.layout_together(func(model): return LayoutTools.move_together(model,blueprint,cell)) if moves else LayoutTools.paste_at(main.model,blueprint,cell)
 	if not error.is_empty():
 		main.refuse(L.dynamic(error))
 		return main.status.text
