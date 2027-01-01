@@ -35883,5 +35883,38 @@
  ],
  "dependencies": [],
  "next_action": "An instructor or employer reads the page and says what is unclear."
+},
+{
+ "id": "ACC-6480",
+ "description": "Four kinds of task are defined, and results by kind and model are shown with the number of cases; fewer than five are called too few (#2166)",
+ "acceptance": "test_task_results.py covers the four kinds, the counts, the floor, unknown values and the refusal of wrong ones.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "implemented",
+ "sources": [
+  "harness/task_results.py",
+  "docs/investment/TASK_RESULTS.md"
+ ],
+ "tests": [
+  "harness/tests/test_task_results.py"
+ ],
+ "dependencies": [],
+ "next_action": "The delivery lead records finished tasks in a private copy."
+},
+{
+ "id": "ACC-6481",
+ "description": "Model, result, repeats and time of finished tasks are recorded (#2166)",
+ "acceptance": "A register holds real finished tasks. It is blank: repeats, time and abandoned work were not recorded for past work.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "open",
+ "sources": [
+  "docs/investment/task-register.csv"
+ ],
+ "tests": [
+  "harness/tests/test_task_results.py"
+ ],
+ "dependencies": [],
+ "next_action": "Needs the delivery lead to record tasks from now on."
 }
 ]

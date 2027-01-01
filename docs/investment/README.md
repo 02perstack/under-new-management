@@ -21,6 +21,7 @@ Nothing here authorises a purchase, a subscription or any spending. Where no bud
 | [actuals-register.csv](actuals-register.csv) | One row per cost, with its evidence |
 | [budget-forecast.csv](budget-forecast.csv) | Per work package: limit, spent, committed, and what is left to do as low, base and high |
 | [decision-log.csv](decision-log.csv) | Continue, pause or reduce, and why |
+| [task-register.csv](task-register.csv) | One row per finished task, for [results by kind of task and model](TASK_RESULTS.md) |
 
 ## Budget, variance and forecast (monthly)
 
