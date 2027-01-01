@@ -23,6 +23,15 @@ func press(name: String) -> void:
 	if button!=null: button.pressed.emit()
 	await settle()
 
+func escape() -> void:
+	for down in [true,false]:
+		var key:=InputEventKey.new()
+		key.keycode=KEY_ESCAPE
+		key.physical_keycode=KEY_ESCAPE
+		key.pressed=down
+		root.push_input(key)
+	await settle()
+
 func link(label: String) -> void:
 	for made in game.report_links.find_children("*","Button",true,false):
 		if made.text.begins_with(label) and not made.is_queued_for_deletion():
@@ -182,11 +191,31 @@ func in_class(exports: Array) -> void:
 	board.find_child("BoardBack",true,false).pressed.emit()
 	await settle()
 	check(not board.visible and game.report_text.text.contains("Alpha"),"Back leads to the team results again")
+	await escape_in_class()
 	board.open()
 	await settle()
 	check(board.moments[0].rows.size()==3 and not board.own_shift and board.grid.visible,"the trainer's own board of the same case uses the teams too")
 	board.hide()
 	for row in dialogs.team_results(): DirAccess.remove_absolute(dialogs.TEAM_DIR+"/"+row.file)
+
+## ACC-6511 (#62): Escape goes up one page at a time, as the button of each page does: moment or lines, board, team results, Train others.
+func escape_in_class() -> void:
+	game.shell.open_title()
+	game.shell.open_learning(func(_game): game.report_dialogs.show_team_results(),"Train others")
+	await settle()
+	await link("Three moments to talk about")
+	for page in ["Talk_0","Lines"]:
+		await press(page)
+		check(not board.mode.is_empty(),page+" is a page of the board")
+		for times in 2:
+			if not board.mode.is_empty(): await escape() # a text field may take the first one
+		check(board.visible and board.mode.is_empty() and not game.shell.is_open(),"Escape on %s goes back to the board" % page)
+		if not board.visible: return
+	await escape()
+	check(not board.visible and game.report_panel.visible and game.report_text.text.contains("Alpha") and not game.shell.is_open(),"Escape on the board goes back to the team results")
+	await escape()
+	check(game.shell.is_open() and not board.visible and not game.report_panel.visible,"and from there to the menu Train others")
+	game.shell.enter_session()
 
 func after_lesson() -> void:
 	board.lines.append({"text":"from the last group","turn":-1})

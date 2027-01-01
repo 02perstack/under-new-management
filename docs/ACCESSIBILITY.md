@@ -27,7 +27,7 @@
 | A Back button on every menu except the title | `tests/back_button_tests.gd` |
 | English and Spanish text, numbers and money ([limits](#partly-covered)) | `tests/localization_tests.gd`, `localization_coverage_tests.gd`, `localization_money_tests.gd` |
 | Theme button text at 4.5:1 contrast in every active state. The colour of the focus ring is at least 3:1 against the cream and sand panels; whether people see it in play is not tested | `tests/theme_contrast_tests.gd` |
-| An open page has the screen, the mouse and the keyboard to itself: Tab stays in it, no key changes the floor behind it, and Escape goes back to the floor with the focus on a control. Ten pages, the build catalogue and six pages for instructors, in four windows, in English and in Spanish with large text | `tests/overlay_tests.gd` |
+| An open page has the screen, the mouse and the keyboard to itself: Tab stays in it, no key changes the floor behind it, and Escape goes back to the floor with the focus on a control. Ten pages, the build catalogue and six pages for instructors, in four windows, in English and in Spanish with large text. The countdown of a team that prepares stays in view beside each of them | `tests/overlay_tests.gd` |
 | A control with the focus can be seen, moving the focus starts nothing, and the name of a button holds the text on it: menus, top bar, Build and five panels | `tests/focus_rules_tests.gd` |
 | Changing a field, a tick, a number or a list opens nothing, starts nothing and keeps the focus in its row: five menu pages, top bar, Build and five panels. A hint stays while the pointer rests and closes with Escape | `tests/input_rules_tests.gd` |
 | A room can be drawn with clicks instead of dragging | `tests/focus_rules_tests.gd` |

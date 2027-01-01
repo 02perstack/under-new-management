@@ -12577,6 +12577,8 @@ const RITUALS={
 	"Pause timer":"Pausar cronómetro",
 	"End session":"Terminar sesión",
 	"Workshop %s · %02d:%02d left":"Taller %s · quedan %02d:%02d",
+	"Prepare: %02d:%02d left":"Preparación: quedan %02d:%02d",
+	"workshop %02d:%02d":"taller %02d:%02d",
 	"Workshop %s · time is up":"Taller %s · se acabó el tiempo",
 	"Time is up":"Se acabó el tiempo",
 	"Minute %d: %d delivered, %d on time, %d orders still open, cash %s.":"Minuto %d: %d entregados, %d a tiempo, %d pedidos abiertos, caja %s.",

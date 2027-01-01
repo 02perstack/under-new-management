@@ -729,7 +729,8 @@ var left_at: int=-BACKING_OUT
 ## Escape on a page under a desk presses that page's own way back (G-189).
 func up_one_page() -> bool:
 	if main.debrief_board.visible:
-		main.debrief_board.find_child("BoardBack",true,false).pressed.emit()
+		var inner: Node=main.debrief_board.talk.get_node_or_null("TalkBack") # a moment or the lines: back to the board first
+		(inner if inner!=null else main.debrief_board.find_child("BoardBack",true,false)).pressed.emit()
 		return true
 	if not main.report_panel.visible: return false
 	for link in main.report_links.get_children():
@@ -785,6 +786,7 @@ func _unhandled_key_input(event) -> void:
 		KEY_EQUAL,KEY_PLUS,KEY_KP_ADD: main.hud.step_speed(1)
 		KEY_MINUS,KEY_KP_SUBTRACT: main.hud.step_speed(-1)
 		KEY_ESCAPE:
+			if main.debrief_board.visible and up_one_page(): return # #62: the history below knows only the pages that the board was opened from
 			if main.inspector_history.back(main) or up_one_page(): return
 			if main.build_catalogue.visible:
 				main.build_catalogue.close()

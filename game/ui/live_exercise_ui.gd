@@ -32,7 +32,7 @@ func _init(bar) -> void:
 	game=bar.game
 
 ## The team's part of the bar: hidden until a preparation begins.
-func build(page: VBoxContainer) -> void:
+func build(page: VBoxContainer, row: Control) -> void:
 	state=Label.new()
 	state.name="HandsOffState"
 	state.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -41,19 +41,23 @@ func build(page: VBoxContainer) -> void:
 	instruct.name="CrewInstructions"
 	instruct.text="Instructions for the crew"
 	instruct.pressed.connect(open_instructions)
-	page.add_child(instruct)
+	row.add_child(instruct)
 	refresh()
 
 func locked() -> bool:
 	return watching and not session.expired and Live.locked(game.model.s)
 
 func refresh() -> void:
-	state.visible=prep_left>=0 or watching
+	state.visible=prep_left>=0 and not session.one_line or watching
 	instruct.visible=prep_left>=0
 	if prep_left>=0:
 		var seconds: int=ceili(prep_left/1000.0)
 		state.text=L.f("Prepare: %02d:%02d left. Then nobody can touch the controls for %d minutes of the shift. The crew works on what you have told it.",[seconds/60,seconds%60,minutes])
 	elif watching: state.text=L.f("Hands off: the crew works alone. The controls come back at minute %d.",[int(Live.data(game.model.s).hands_off[-1].until)])
+
+func countdown() -> String:
+	var seconds: int=ceili(prep_left/1000.0)
+	return L.f("Prepare: %02d:%02d left",[seconds/60,seconds%60])
 
 ## Before the floor's frame. The clock stands still while the team prepares, and runs while the controls are gone.
 func advance(msec: int) -> void:

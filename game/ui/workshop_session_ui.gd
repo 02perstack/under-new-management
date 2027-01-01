@@ -31,6 +31,7 @@ var next_step: Button
 var time_plan: Button
 var clock: Label
 var panel: PanelContainer
+var one_line: bool=false # a page is open while the team prepares
 var live: LiveUi # planned faults and the time without controls
 
 static func open(host, chosen: Dictionary={}) -> void:
@@ -193,7 +194,8 @@ func _ready() -> void:
 	time_plan=button.call("TimePlanButton","Time plan",open_plan)
 	button.call("EndSession","End session",confirm_end)
 	live=LiveUi.new(self)
-	live.build(page)
+	live.build(page,row)
+	panel.resized.connect(make_room)
 	show_clock()
 
 func share(index: int) -> int:
@@ -362,10 +364,26 @@ func _process(_delta: float) -> void:
 	last_msec=now
 	yield_to_page()
 
+func make_room() -> void:
+	game.session_panels.place_board() # it ends where this bar begins
+	game.build_catalogue.offset_bottom=-panel.size.y if one_line else 0.0 # it fills the window
+
+func _exit_tree() -> void:
+	game.build_catalogue.offset_bottom=0.0
+
 ## #62: a page that reaches down to this bar owns the place, as it does over the floor's own controls. The time runs on. While nobody can touch
 ## the controls the bar stays, because it is all that can be pressed then.
+## While the team prepares it stays too, as one line under the page: a deadline that nobody sees is no deadline.
 func yield_to_page() -> void:
-	panel.visible=live.locked() or not (game.hud.dock_panels()+[game.build_catalogue]).any(func(page): return page.visible and page.get_global_rect().intersects(panel.get_global_rect()))
+	var pages: Array=(game.hud.dock_panels()+[game.build_catalogue]).filter(func(page): return page.visible)
+	var short: bool=live.prep_left>=0 and not pages.is_empty()
+	if short!=one_line:
+		one_line=short
+		for part in clock.get_parent().get_children(): part.visible=not short or part==clock or part.name=="PauseTimer"
+		task.visible=not short
+		live.refresh()
+		if not expired: show_clock()
+	panel.visible=live.locked() or live.prep_left>=0 or not pages.any(func(page): return page.get_global_rect().intersects(panel.get_global_rect()))
 
 func _input(event: InputEvent) -> void:
 	live.input(event)
@@ -384,12 +402,15 @@ func advance(msec: int) -> void:
 func show_clock() -> void:
 	var seconds: int=ceili(left_msec/1000.0)
 	clock.text=L.f("Workshop %s · %02d:%02d left",[Session.code(pack),seconds/60,seconds%60])
+	if one_line: clock.text=live.countdown()+" · "+L.f("workshop %02d:%02d",[seconds/60,seconds%60])
 	var here: int=ceili(maxi(0,step_left)/1000.0)
 	task.text=L.f("Step %d of %d · %s · %02d:%02d",[step+1,Session.STEPS.size(),L.t(Session.STEPS[step][0]),here/60,here%60])+"\n"+L.t(Session.STEPS[step][2])
 	next_step.disabled=step>=Session.STEPS.size()-1 or expired
 
 func expire() -> void:
 	expired=true
+	live.prep_left=-1 # nobody can take the controls any more
+	live.refresh()
 	time_plan.disabled=true
 	game.running=false
 	game.refresh()

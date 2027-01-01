@@ -41,6 +41,7 @@ func run() -> void:
 			for dialog in game.find_children("SessionBriefPage","AcceptDialog",true,false): dialog.free()
 			if game.ghost==null: game.fork_baseline(true)
 			await every_overlay("%s %s, a workshop runs:" % [window,"en" if plain else "es large"],["report","business","stock","people","help","save","experiment","board","catalogue"])
+			await preparation("%s %s, a team prepares:" % [window,"en" if plain else "es large"])
 			game.get_node("WorkshopSession").free()
 			game.shell.start_guide()
 			await settle()
@@ -76,6 +77,38 @@ func lens_words(place: String) -> void:
 		for control in game.hud.rail+game.hud.top_buttons+[game.hud.speed_box,game.hud.worker_card,game.hud.minimap,game.hud.camera_box]:
 			if control.is_visible_in_tree(): check(not control.get_global_rect().intersects(plate),"%s: the words of view %d are clear of %s: %s, %s" % [place,view,name_of(control),plate,control.get_global_rect()])
 	game.floor_camera.set_floor_view(1)
+
+## ACC-6510: a team that prepares to take its hands off looks at pages to do so, and the time that is left stays beside every one of them.
+func preparation(place: String) -> void:
+	var session: Node=game.get_node("WorkshopSession")
+	session.live.prepare(30,20)
+	for id in overlays():
+		if id=="products": continue # a case sells none
+		var page: Control=overlays()[id][0]
+		overlays()[id][1].call()
+		await settle(6)
+		var name: String="%s %s" % [place,id]
+		check(page.is_visible_in_tree(),name+": opens")
+		for part in ["SessionClock","PauseTimer","CrewInstructions"]:
+			var control: Control=session.find_child(part,true,false)
+			check(control.is_visible_in_tree() and root.get_visible_rect().encloses(control.get_global_rect()),"%s: %s stays on the screen: %s" % [name,part,control.get_global_rect()])
+		check(session.clock.text.contains(session.live.countdown()) and session.clock.text.contains("19:"),name+": the countdown and the time of the workshop are read: "+session.clock.text)
+		var bar: Rect2=session.panel.get_global_rect()
+		for control in page.find_children("*","BaseButton",true,false):
+			var seen_part: Rect2=in_view(control,page)
+			if control.is_visible_in_tree() and minf(seen_part.size.x,seen_part.size.y)>2.0: check(not seen_part.grow(-1).intersects(bar),"%s: %s %s is clear of the bar %s, page %s" % [name,name_of(control),in_view(control,page),bar,page.get_global_rect()])
+		game.hud.close_panels()
+		game.report_panel.hide()
+		game.build_catalogue.hide()
+		if game.build_mode: game.set_build_mode(false)
+		game.inspector_history.clear()
+		await settle()
+	game.open_people()
+	await settle()
+	session.live.prep_left=1
+	await settle()
+	check(session.live.locked() and session.panel.visible and not game.people_panel.visible and session.live.state.text.contains("20"),place+" at zero the page closes and the bar says who has the controls: "+session.live.state.text)
+	session.live.reveal()
 
 func overlays() -> Dictionary:
 	return {"report":[game.report_panel,game.show_report],"business":[game.business_panel,game.open_business],"stock":[game.inventory_panel,game.open_inventory],"people":[game.people_panel,game.open_people],
