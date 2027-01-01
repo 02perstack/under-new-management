@@ -11,6 +11,7 @@ const ONBOARDING_SHIFTS=1
 const Receipt=preload("res://game/sim/receiving.gd")
 const CrewWellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook=preload("res://game/sim/crew_profile.gd")
+const Chances=preload("res://game/sim/chances.gd")
 const Units=preload("res://game/sim/units.gd")
 const CANDIDATES=[
 	{"name":"Avery","skills":[0,1],"note":"Fabricator who wants to develop as a mentor"},
@@ -423,6 +424,7 @@ static func approve_overtime(model, index: int, minutes: int, for_shift: int=-1)
 	entries.append({"shift":shift,"minutes":minutes})
 	if entries.size()>MAX_OVERTIME_LOG: entries=entries.slice(entries.size()-MAX_OVERTIME_LOG)
 	worker.overtime_log=entries
+	Chances.mark(model,worker,"overtime")
 	var message: String="%s: %dm overtime approved for shift %d." % [worker.name,minutes,shift]
 	model.log_event(message)
 	return message

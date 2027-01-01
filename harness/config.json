@@ -107,6 +107,7 @@
     "casual_progress_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
+    "chances_tests.gd",
     "change_rule_tests.gd",
     "changeover_live_tests.gd",
     "class_folder_tests.gd",
@@ -2752,6 +2753,10 @@
     },
     "painful_scene_tests.gd": {
       "pattern": "PASS: painful_scene \\d+ checks",
+      "count": 1
+    },
+    "chances_tests.gd": {
+      "pattern": "PASS: chances \\d+ checks",
       "count": 1
     }
   }

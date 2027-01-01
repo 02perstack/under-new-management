@@ -7,6 +7,7 @@ extends RefCounted
 ## performance, so more or harsher is not better). No personality or demographic input; morale is
 ## left to crew_wellbeing. Fictional balance numbers.
 
+const Chances=preload("res://game/sim/chances.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="leadership"
 const TOPICS=["performance","attendance","conflict"]
@@ -108,6 +109,7 @@ static func hold(model, index: int, topic: String, approach: String) -> Dictiona
 		rec.commitment={"minute":minute,"kept":-1}
 		if remembers(model): rec.commitment.merge({"shift":int(model.s.business.shift),"until":int(model.s.business.shift)+1})
 	trust_map(model)[str(index)]=rec
+	if approach=="listen_first": Chances.mark(model,worker,"hearing")
 	var why: String="%s (%s, %d earlier talks in %dm): trust %+d, voice %+d, clarity %+d, batch time %+d%%." % [LABEL[approach],topic,recent,RECENT_WINDOW,result[0],result[1],result[2],result[3]]
 	var text: String="%s · %s" % [worker.name,why]
 	model.log_event(text)

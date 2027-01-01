@@ -9,6 +9,7 @@ const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const People=preload("res://game/sim/people.gd")
 const Units=preload("res://game/sim/units.gd")
+const Chances=preload("res://game/sim/chances.gd")
 const Lost=preload("res://game/sim/lost_experience.gd")
 
 static func start(model, index: int) -> String:
@@ -44,6 +45,7 @@ static func start(model, index: int) -> String:
 			mentor.task="Mentoring"
 			model.log_event("%s began supervised %s practice with %s." % [learner.name,model.TYPES[kind],mentor.name])
 			RoomAbilities.note_training(model,learner,PRACTICE_MINUTES)
+			Chances.mark(model,learner,"training")
 			return "%s and %s are assigned to %dm of %s practice. Sign-off follows." % [
 				learner.name,mentor.name,PRACTICE_MINUTES,model.TYPES[kind]]
 	for kind in gaps: if last_chance.has(int(kind)): return "Only %s can show this, and is busy now. Try again in a few minutes." % model.s.workers[last_chance[int(kind)][0]].name

@@ -256,6 +256,7 @@ static func strongest_rapport(model, index: int) -> int:
 
 ## Shift close review: morale changes, notices, kept/broken retention commitments.
 static func close_shift(model) -> void:
+	People.Chances.close_shift(model)
 	if not enabled(model): return
 	ensure(model)
 	var s: Dictionary=model.s

@@ -37395,5 +37395,25 @@
   "ACC-6801"
  ],
  "next_action": "A qualified adviser approves the list, the warnings and the words; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6803",
+ "description": "A worker can see whether chances are shared fairly (#1630)",
+ "acceptance": "Training, a post, overtime and a hearing are recorded for the person who got them, once a shift each; refused actions, passing over somebody with the lead button, hired help and shifts off ill are not counted as a chance or as a shift at work. After sixteen shifts the shift report and the page \"Who got which chance\" show the numbers of that year and what stands out, without a verdict, with last year beside it. An older save loads and the page says how much it has seen; a second site keeps its own crew and is counted out of view. English and Spanish; keys alone in small windows with the largest text.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "game/sim/chances.gd",
+  "game/ui/chances_ui.gd",
+  "game/ui/culture_page.gd"
+ ],
+ "tests": [
+  "tests/chances_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-1275"
+ ],
+ "next_action": "People who have lived unequal chances read the page and help to write the case of criterion 3; open in docs/V1_RELEASE_CHECKLIST.md."
 }
 ]

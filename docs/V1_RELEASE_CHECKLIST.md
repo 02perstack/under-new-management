@@ -75,6 +75,7 @@ Items marked *owner-reported* were reported done on 2026-12-07; **no evidence re
 | [ ] Worker representatives check the case *A copy, please* (#1626, criterion 3) | open | ACC-6800 (implemented) | Training design | needs people who represent workers, and a lawyer for the rule | nobody has checked it; source test: `people_right_tests.gd` |
 | [ ] A qualified adviser on harassment reads the case *After the evening shift*, its warning and the page *Where to find real help* (#1628, criterion 1) | open | ACC-6801 (implemented) | Training design | needs a qualified adviser; the draft was written before one was found | nobody has read it; source test: `hard_scene_tests.gd`. Services in Latin America and other regions are missing, and for 016 in Spain it is open whether harassment at work belongs to it |
 | [ ] A qualified adviser approves the list of painful scenes, their warnings and the words of the way out (#1641, criterion 3) | open | ACC-6802 (implemented) | Training design | needs a qualified adviser, for exposed staff a clinical one | nobody has read it; source test: `painful_scene_tests.gd`. The list is in [ROLE_DAYS.md](ROLE_DAYS.md) |
+| [ ] A case on unequal chances, written with people who have lived it (#1630, criterion 3), who also read the page *Who got which chance* | open | ACC-6803 (implemented) | Training design | needs people who have lived it | no case has been written, and nobody has read the page; source test of the page: `chances_tests.gd` |
 
 ## 4. Other V1 ledger rows still to accept
 

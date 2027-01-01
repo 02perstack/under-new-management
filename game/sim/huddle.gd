@@ -132,6 +132,7 @@ static func hold(model, participants: Array, shared: Array, minutes: int, listen
 			rec.effect=EFFECT_PERCENT
 			rec.batches=EFFECT_BATCHES
 		Talk.trust_map(model)[str(p)]=rec
+		if listen: Talk.Chances.mark(model,worker,"hearing")
 	var record: Dictionary={"id":id,"minute":minute,"minutes":minutes,"participants":people,"shared":chosen,"listened":listen,"actions":actions,
 		"person_minutes":minutes*people.size(),"needed":need}
 	records.append(record)

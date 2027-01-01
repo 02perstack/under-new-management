@@ -205,6 +205,7 @@ const LatePayers=preload("res://game/sim/late_payers.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
 const ForeignOrder=preload("res://game/sim/foreign_order.gd")
 const Insurance=preload("res://game/sim/insurance.gd")
+const Chances=preload("res://game/sim/chances.gd")
 const SmallPurchases=preload("res://game/sim/small_purchases.gd")
 const LosingOrder=preload("res://game/sim/losing_order.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
@@ -3939,6 +3940,7 @@ func train(index: int) -> String:
 	if s.get("friday",false): s.interventions+=300
 	log_event("%s begins 30-minute %s training." % [w.name,TYPES[w.train_kind]])
 	Rooms.note_training(self,w,30)
+	Chances.mark(self,w,"training")
 	return "Training started. This person is unavailable for 30 simulated minutes."
 
 ## PX-045 (sweep): pre-choice comparison of paid course, supervised practice and deferral.
@@ -4714,6 +4716,7 @@ static func systems() -> Array[Dictionary]:
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="shift preparation",valid=func(st): return ShiftPreparation.valid_state(st),advance=func(sim): if sim.s.has(ShiftPreparation.KEY): ShiftPreparation.advance(sim)},
 		{name="thanks",valid=func(st): return Recognition.valid_state(st)},
+		{name="chances",valid=func(st): return Chances.valid_state(st)},
 		{name="speaking up",valid=func(st): return SpokeUp.valid_state(st),advance=func(sim): SpokeUp.advance(sim)},
 		{name="evenings",valid=func(st): return Evenings.valid_state(st),advance=func(sim): Evenings.advance(sim)},
 		{name="harm",valid=func(st): return HarmCheck.valid_state(st),advance=func(sim): HarmCheck.advance(sim)},

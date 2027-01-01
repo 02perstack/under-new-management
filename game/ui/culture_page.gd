@@ -2,6 +2,7 @@ extends "res://game/ui/desk_page.gd"
 ## #125: the CULTURE page: each measure with its counts, opening to the crew events that moved it.
 
 const Culture=preload("res://game/sim/culture.gd")
+const ChancesUi=preload("res://game/ui/chances_ui.gd")
 const TITLES={"commitments":"Promises kept","requests":"Time-off requests granted","absences":"Absences","resignations":"Notices and departures","concerns":"Safety concerns followed through"}
 const KIND_TEXT={"kept":"promise kept","broken":"promise broken","approved":"request approved","declined":"request declined","ignored":"request ignored",
 	"sick":"off ill","notice":"handed in notice","left":"left the company"}
@@ -26,6 +27,7 @@ func open() -> void:
 		link(summary(key),func(): show_measure(key))
 	var waiting: Array=Culture.open_commitments(model())
 	if not waiting.is_empty(): lines.append(L.f("Promises still open: %s",[", ".join(waiting)]))
+	link(L.t(ChancesUi.LINK),func(): ChancesUi.show(main,func(): open())) # a lambda keeps this page alive, a method does not
 	link(L.t("People desk"),back)
 	finish(lines)
 

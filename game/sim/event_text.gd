@@ -62,6 +62,7 @@ const TEMPLATES=[
 	"%s: the retention commitment was not kept. They will leave at shift %d.",
 	"%s handed in notice (%s). Talk to them before shift %d.",
 	"%s will leave after finishing their current assignment.",
+	"A year has ended. The culture page shows who got which chance.",
 	"%s has left the company (%s). Their assignments are released.",
 	"%s asked for %dm away %s for %s.",
 	"%s is unwell and away for the first %dm. Plan cover; nothing is held against them.",
