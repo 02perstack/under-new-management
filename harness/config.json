@@ -578,6 +578,7 @@
     "wall_openings_tests.gd",
     "warehouse_tests.gd",
     "way_out_tests.gd",
+    "week_after_tests.gd",
     "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
     "worked_books_tests.gd",
@@ -1064,6 +1065,10 @@
     },
     "safe_return_tests.gd": {
       "pattern": "PASS: when it is safe to return",
+      "count": 1
+    },
+    "week_after_tests.gd": {
+      "pattern": "PASS: the week after an accident",
       "count": 1
     },
     "headcount_tests.gd": {

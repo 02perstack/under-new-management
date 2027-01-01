@@ -4778,6 +4778,7 @@ static func systems() -> Array[Dictionary]:
 		{name="emergency rehearsal",valid=func(st): return preload("res://game/sim/first_minute.gd").valid_state(st)},
 		{name="emergency headcount",valid=func(st): return preload("res://game/sim/headcount.gd").valid_state(st)},
 		{name="emergency return",valid=func(st): return preload("res://game/sim/safe_return.gd").valid_state(st)},
+		{name="week after",valid=func(st): return preload("res://game/sim/week_after.gd").valid_state(st)},
 		{name="scrap trail",valid=func(st): return preload("res://game/sim/scrap_trail.gd").valid_state(st)},
 		{name="safety recovery",valid=func(st): return preload("res://game/sim/safety_recovery.gd").valid_state(st)},
 		{name="safety psychosocial",valid=func(st): return preload("res://game/sim/safety_psychosocial.gd").valid_state(st)},

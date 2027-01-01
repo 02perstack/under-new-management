@@ -44,6 +44,7 @@ func build(ui, lines: Array) -> void:
 	ui.link(L.t("Practise the first minute"),func(): rehearsal(ui).enter(ui.open,rehearsal(ui).first_minute))
 	ui.link(L.t("Count everybody outside"),func(): rehearsal(ui).enter(ui.open,rehearsal(ui).headcount))
 	ui.link(L.t("Decide when it is safe to return"),func(): rehearsal(ui).enter(ui.open,rehearsal(ui).safe_return))
+	ui.link(L.t("Care for people in the week after"),func(): rehearsal(ui).enter(ui.open,rehearsal(ui).week_after))
 	ui.link(L.t("Choose another drill"),func():
 		scenario+=1
 		ui.open())

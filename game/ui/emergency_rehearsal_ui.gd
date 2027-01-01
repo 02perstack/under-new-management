@@ -1,10 +1,11 @@
 extends "res://game/ui/desk_page.gd"
 ## #1517: the pages of an emergency drill, opened from Safety management, Emergency drills. First the minute after the alarm
-## (#1721), then the count outside (#1724), then the way back to work (#1728). The words are drafts in game/data/emergency_rehearsal.json and every page says so.
+## (#1721), then the count outside (#1724), then the way back to work (#1728) and the week after (#1731). The words are drafts in game/data/emergency_rehearsal.json and every page says so.
 
 const Minute=preload("res://game/sim/first_minute.gd")
 const Count=preload("res://game/sim/headcount.gd")
 const Back=preload("res://game/sim/safe_return.gd")
+const Week=preload("res://game/sim/week_after.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Replay=preload("res://game/ui/emergency_replay.gd")
 const GROUPS={"all":"Say to everybody","one":"Say to one person","phone":"Say on the phone to the fire service"}
@@ -297,3 +298,98 @@ func returned(run: Dictionary, lines: Array) -> void:
 	if found.hurried: lines.append_array(["",L.t("THE CUSTOMER"),"  "+words(t.hurried)])
 	elif not run.replies.is_empty(): lines.append_array(["",L.t("THE CUSTOMER"),"  "+words(t.honest)])
 	lines.append_array(["",L.f("PRACTISE NEXT · %s",words(t.next[found.next])),"",words(t.assumed)]+sources(["restart","wardens"]))
+
+# ---------------------------------------------------------------- the week after (#1731)
+
+var facing: int=-1 # whom you are about to visit
+
+func week_after() -> void:
+	facing=-1
+	week_page()
+
+func week_page() -> void:
+	var t: Dictionary=Week.texts()
+	var run: Dictionary=Minute.data(model()).get("week",{})
+	var step: int=int(run.get("step",0))
+	begin("THE WEEK AFTER","week_after")
+	main.report_text.set_meta("story",true)
+	var lines: Array=[words(Minute.texts().draft),words(t.assumed),""]
+	if run.is_empty() or step==Week.END:
+		if run.is_empty(): lines.append_array([words(t.intro) % L.t("a machine"),"",words(t.parts)]+sources(["support"]))
+		else: month_later(run,lines)
+		var refused: String=Minute.refusal(model())
+		if refused.is_empty(): once(L.t("Start the week") if run.is_empty() else L.t("Live the week again"),"StartWeek",func(): act(Week.start(model()),week_after))
+		else: lines.append_array(["",L.t(refused)])
+	else:
+		lines.append(L.f("EXERCISE · %s",words(t.days[step])))
+		if step in Week.HOURS: an_hour(run,lines)
+		elif step==1: the_question(run,lines)
+		else: the_plan(run,lines)
+	back_link()
+	finish(lines)
+
+func visit_lines(run: Dictionary, step: int) -> Array:
+	var t: Dictionary=Week.texts()
+	var out: Array=[]
+	for at in run.visits.size():
+		var visit: Dictionary=run.visits[at]
+		if int(visit.step)==step: out.append_array(["  "+L.f("You to %s: “%s”",[run.people[int(visit.person)],words(t.say[visit.say])]),"    "+words(t.people[Week.ROLES[int(visit.person)]].reply[Week.reply(run,at)])])
+	return out
+
+func yesterday(run: Dictionary, step: int, lines: Array) -> void:
+	var said: Array=visit_lines(run,step)
+	if not said.is_empty(): lines.append_array(["",L.t("YESTERDAY")]+said)
+
+func part(run: Dictionary, person: int) -> String:
+	return "%s (%s)" % [run.people[person],words(Week.texts().people[Week.ROLES[person]].part)]
+
+func an_hour(run: Dictionary, lines: Array) -> void:
+	var t: Dictionary=Week.texts()
+	var step: int=int(run.step)
+	if step==0: lines.append_array([words(t.intro) % L.dynamic(run.machine),words(t.rule)])
+	else: lines.append(words(t.promise[run.promise].now))
+	lines.append_array(["",L.t("WHAT YOU SEE")])
+	for person in Week.ROLES.size(): lines.append("  %s %s" % [part(run,person),words(t.people[Week.ROLES[person]].seen[str(Week.DAYS[step])])])
+	var said: Array=visit_lines(run,step)
+	if not said.is_empty(): lines.append_array(["",L.t("TODAY")]+said)
+	if facing>=0:
+		heading(L.f("What do you say first to %s?",str(run.people[facing])))
+		for say in Week.SAYS: once(words(t.say[say]),"Say_"+say,func():
+			var person: int=facing
+			facing=-1
+			act(Week.visit(model(),person,say),week_page))
+		once(L.t("Visit somebody else"),"Nobody",week_after)
+		return
+	heading(L.f("Whom do you visit? %d minutes left",Week.minutes_left(run)))
+	for person in Week.ROLES.size():
+		once(L.f("%s · 20 min",part(run,person)),"Visit_%d" % person,func():
+			facing=person
+			week_page()).disabled=Week.visited(run,person,step)
+	once(L.t("End the hour here"),"GoOn",func(): act(Week.go_on(model()),week_after))
+
+func the_question(run: Dictionary, lines: Array) -> void:
+	var t: Dictionary=Week.texts()
+	lines.append(words(t.asked))
+	yesterday(run,0,lines)
+	heading("What do you answer?")
+	for promise in Week.PROMISES: once(words(t.promise[promise].say),"Answer_"+promise,func(): act(Week.answer(model(),promise),week_after))
+
+func the_plan(run: Dictionary, lines: Array) -> void:
+	var t: Dictionary=Week.texts()
+	lines.append(words(t.ordinary))
+	for item in run.plan: lines.append("  "+L.f("In the plan: %s",words(t.plan[item].do)))
+	yesterday(run,2,lines)
+	heading("The plan for next week")
+	for item in Week.PLANS: once(words(t.plan[item].do),"Plan_"+item,func(): act(Week.put_in_plan(model(),item),week_after)).disabled=item in run.plan
+
+func month_later(run: Dictionary, lines: Array) -> void:
+	var t: Dictionary=Week.texts()
+	var found: Dictionary=Week.result(run)
+	lines.append(L.f("A MONTH LATER · %d of %d people had a visit that was about them",[Week.ROLES.size()-found.left.size(),Week.ROLES.size()]))
+	for person in Week.ROLES.size():
+		lines.append("  %s %s" % [part(run,person),words(t.people[Week.ROLES[person]].month["alone" if Week.ROLES[person] in found.left else "heard"])])
+	lines.append_array(["",L.t("WHAT YOU TOLD THE CREW"),"  "+L.f("“%s”",words(t.promise[run.promise].say)),"  "+words(t.promise[run.promise].month)])
+	var other: String="honest" if run.promise=="comfort" else "comfort"
+	lines.append_array([L.t("And if you had said the other sentence:"),"  "+L.f("“%s”",words(t.promise[other].say)),"  "+words(t.promise[other].month),"",L.t("THE FIRST ORDINARY WEEK")])
+	for item in run.plan: lines.append_array(["  "+words(t.plan[item].do),"    "+words(t.plan[item].month)])
+	lines.append_array(["",L.f("TRY NEXT · %s",words(t.next[found.next])),"",L.t("YOUR VISITS")]+visit_lines(run,0)+visit_lines(run,2)+["",words(t.parts)]+sources(["support"]))

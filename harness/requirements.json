@@ -37463,5 +37463,63 @@
   "ACC-6227"
  ],
  "next_action": "Somebody who knows how organisations treat people who report problems, and an employment lawyer, read the fifteen short scenes and the three ends. They are drafts and nobody has reviewed them. Twelve shifts stand for the year that the issue names."
+},
+{
+ "id": "ACC-6706",
+ "description": "A crew leader lives the week after an accident as an exercise (#1731)",
+ "acceptance": "week_after_tests.gd: an hour for three visits on the next morning and again on day 4, the question of the crew on day 2 with a comfortable and an honest answer, two things for the plan of the first ordinary week, and a month later, where both answers are heard again. The page names who had no visit that was about them, and a question about work on a first visit. Moves no work, money, morale or person. Goes on after saving at every step, when people leave and in the next shift; a second site has its own. One press does one thing. English, Spanish and 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/week_after.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/week_after_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6707",
+ "description": "Six people react to the same accident in six ways, and one of them goes quiet (#1731)",
+ "acceptance": "week_after_tests.gd texts() and who_plays(): the one who was hurt, the one who made the mistake, one who works too fast, one who goes quiet, one who is angry and one who is all right each look different on two days and answer every sentence in their own way. The crew at work plays the parts, others fill up where fewer than six are there, and the parts move on with every start. No reaction is called wrong and nothing is diagnosed.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/week_after.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/week_after_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6706"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6708",
+ "description": "An adviser checks what the week after an accident tells a crew leader (#1731)",
+ "acceptance": "The page says that the texts are an unreviewed draft, no medical or psychological advice, and that a real site follows its own plan. Open, because criterion 3 of #1731 asks that an adviser checks the advice, and nobody has.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "open",
+ "sources": [
+  "game/data/emergency_rehearsal.json"
+ ],
+ "tests": [],
+ "dependencies": [
+  "ACC-6706"
+ ],
+ "next_action": "A named person who supports people after accidents reads the week in both languages."
 }
 ]
