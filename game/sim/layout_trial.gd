@@ -6,6 +6,7 @@ const Traffic=preload("res://game/sim/planner_traffic.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const L=preload("res://game/ui/localization.gd")
 const KEPT="user://site_designer_plan.json"
+const TYPED=".typed.txt"  ## Beside the kept plan: a text that is no plan yet, as it was typed.
 const ASIDE="user://earlier_plans"
 ## No test runs longer than this, however long the plan's shift is.
 const LONGEST=480
@@ -142,7 +143,11 @@ static func compare(now: Dictionary, before: Dictionary) -> Array:
 		return {"key":measure[0],"caption":measure[1],"value":int(now[measure[0]]),"change":change,"better":signi(change)*(1 if measure[2] else -1)})
 
 static func keep(plan: String, path: String=KEPT) -> void:
-	if not Scenario.draft_problem(plan).is_empty(): return
+	if not Scenario.draft_problem(plan).is_empty():
+		var typed=FileAccess.open(path+TYPED,FileAccess.WRITE)
+		if typed!=null: typed.store_string(plan)
+		return
+	DirAccess.remove_absolute(path+TYPED)
 	var file=FileAccess.open(path,FileAccess.WRITE)
 	if file!=null: file.store_string(plan)
 
@@ -151,6 +156,10 @@ static func kept(path: String=KEPT) -> String:
 	if not FileAccess.file_exists(path): return ""
 	var plan: String=FileAccess.get_file_as_string(path)
 	return plan if Scenario.draft_problem(plan).is_empty() else ""
+
+## The text as it was last typed while it is no plan that can be opened, or "".
+static func typed_text(path: String=KEPT) -> String:
+	return FileAccess.get_file_as_string(path+TYPED) if FileAccess.file_exists(path+TYPED) else ""
 
 ## A plan that gives way to another one, in a file of its own: its path, or "" when it could not be written.
 ## shortcut: no limit and no clean-up, the player deletes them in the list; give it a limit when lists get long.

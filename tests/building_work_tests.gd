@@ -18,6 +18,7 @@ func run() -> void:
 	await on_the_floor()
 	await a_cancelled_work_says_so()
 	await each_work_is_named()
+	await said_on_a_normal_clock()
 	await things_arrive()
 	await another_site_stands()
 	await the_caption_is_whole()
@@ -253,15 +254,52 @@ func each_work_is_named() -> void:
 			work.merge({"kind":"resize","to":[4,0,40,2],"delta":0,"credit":0},true)
 		var names: Array=[waited.room,other.room]
 		check(names[0]!=names[1],"with names of their own: "+str(names))
+		var stops: Array=[]
 		for frame in 400:
 			if not game.running:
+				if frame>0: stops.append([int(game.model.s.minute),game.status.text])
 				if int(game.model.s.minute)>=int(waited.finish): break
 				game.run_on_to_works(int(waited.finish),int(waited.uid))
 			game._process(0.05)
-		var said: String=game.status.text
+		check(stops.any(func(stop): return stop[0]==int(other.finish) and stop[1].contains(names[1]+" was cancelled")),"the clock stops at the minute the other one is cancelled and says so: "+str(stops))
+		check(stops.filter(func(stop): return stop[1].contains(names[1]+" was cancelled")).size()==1,"and says it once")
+		var said: String=" ".join(PackedStringArray(stops.map(func(stop): return stop[1])))
 		check(said.contains("The building work is ready")!=waited_fails,"what was waited for is ready or not: "+said)
 		check(said.contains(names[1]+" was cancelled") and said.contains(names[0]+" was cancelled")==waited_fails,"and each cancelled work is named: "+said)
 		check(game.model.get_meta("works_cancelled",[]).is_empty(),"and only once")
+		game.queue_free()
+		await settle()
+
+## Who goes on with Run hears of a cancelled work too, and new work in the same room takes no word away.
+func said_on_a_normal_clock() -> void:
+	for way in ["run","after a stop","same room"]:
+		var game=await start_game()
+		Placement.place(game.model,"r10",Vector2i(4,0))
+		Works.start(game.model,uid(game.model),"renovate","r04")
+		var work: Dictionary=Works.works(game.model.s)[0]
+		var room: String=work.room
+		work.merge({"kind":"resize","to":[4,0,40,2],"delta":0,"credit":0},true)
+		if way=="after a stop":
+			game.run_on_to_works(int(work.finish),uid(game.model))
+			game._process(0.05)
+			game.toggle_run()
+			check(not game.running and game.model.s.has(Works.KEY),"the player stops the clock first")
+		if way=="same room": # cancelled while nobody could be told, as in a night
+			game.model.s.minute=int(work.finish)
+			Works.advance(game.model)
+			Works.start(game.model,uid(game.model),"renovate","r04")
+			check(game.model.s.has(Works.KEY),"new work in the same room")
+			game.run_on_to_works(int(Works.works(game.model.s)[0].finish),uid(game.model))
+		var said: Array=[]
+		for frame in 1200:
+			if not game.running:
+				if frame>0: said.append(game.status.text)
+				if not game.model.s.has(Works.KEY): break
+				if way=="same room": game.run_on_to_works(int(Works.works(game.model.s)[0].finish),uid(game.model))
+				else: game.toggle_run()
+			game._process(0.25)
+		check(said.filter(func(text): return text.contains(room+" was cancelled")).size()==1,"%s: the cancelled work is said once: %s" % [way,said])
+		if way=="same room": check(said.back().contains("The building work is ready"),"and the new one is ready: "+str(said))
 		game.queue_free()
 		await settle()
 

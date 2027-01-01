@@ -1006,6 +1006,10 @@ func open_workplace_import(site_setup: bool=false, copy: String="") -> void:
 		content.add_child(editor)
 		editor.setup(input)
 		if kept.is_empty(): editor.known_plan=start_plan
+		var typed: String=LayoutTest.typed_text()
+		if not typed.is_empty():
+			editor.known_plan=input.text # the kept plan stays kept: it needs no second copy
+			editor.open_plan(typed,false,L.t("The text of your plan cannot be read yet. It is here as you left it, under Checks, Edit scenario JSON. Undo edit goes back to a plan that works."))
 		if not copy.is_empty():
 			editor.open_plan(copy,true,L.t("This is a copy. What you change here leaves the gallery as it is."))
 		editor.test.still=main.reduced_motion

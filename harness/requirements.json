@@ -30037,8 +30037,8 @@
   },
   {
     "id": "ACC-5761",
-    "description": "After the lesson the first shift asks one open question: take an extra order that pays well and may make another late, or refuse it (G-024)",
-    "acceptance": "guided_journey_tests.gd: the finished lesson offers the order once, both answers close the question, and the card then says what to press.",
+    "description": "After the lesson the first shift asks one open question: take an extra order that pays well and may make another late, or refuse it (G-024); the goal stays the eight orders it began with",
+    "acceptance": "guided_journey_tests.gd: the finished lesson offers the order once, both answers close the question, and the card then says what to press. hut_lamp_tests.gd: with the extra order taken and eight of nine kept, the guide card shows the goal reached and the end has its success music; a second late order is one too many.",
     "release": "v1",
     "owner": "Guidance",
     "status": "implemented",
@@ -30047,7 +30047,8 @@
       "game/sim/workshop_guide_state.gd"
     ],
     "tests": [
-      "tests/guided_journey_tests.gd"
+      "tests/guided_journey_tests.gd",
+      "tests/hut_lamp_tests.gd"
     ],
     "dependencies": [],
     "next_action": "None."
@@ -36942,7 +36943,7 @@
 {
  "id": "ACC-6528",
  "description": "Nothing that is put down beside building work cancels it, and cancelled work says why (#1943)",
- "acceptance": "building_work_tests.gd:nothing_beside_cancels_the_work: an item whose tile in front lies where the new floor will be, a whole floor from the library and a belt are refused on those tiles. a_cancelled_work_says_so: when the clock runs on to work that cannot finish, it stops with the reason, in English and Spanish. each_work_is_named: with two rooms under works it says whether the one that was waited for is ready and names every cancelled one, also when the clock stopped and was started again in between.",
+ "acceptance": "building_work_tests.gd:nothing_beside_cancels_the_work: an item whose tile in front lies where the new floor will be, a whole floor from the library and a belt are refused on those tiles. a_cancelled_work_says_so: when the clock runs on to work that cannot finish, it stops with the reason, in English and Spanish. each_work_is_named: with two rooms under works the clock stops at the minute one is cancelled and names it, and at the end says whether the one that was waited for is ready. said_on_a_normal_clock: who goes on with Run hears of it too, each cancelled work is said once, and new work in the same room takes no word away.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -36987,7 +36988,7 @@
 {
  "id": "ACC-6530",
  "description": "A builder keeps a gallery of finished places and opens one as a copy (#1948)",
- "acceptance": "place_gallery_tests.gd: a picture taken in photo mode, without the menus, is kept with a name, the date and the results of that moment, in one file of its own under user://gallery. An entry opens as a copy in the site designer: the entry, the saves, the blueprint library and the factory on the floor stay byte for byte the same, and a plan that was left in the designer gives way only after a question and comes back with Undo. A plan that gives way in the designer is also put aside in a file of its own and can be opened again under New plan, after 40 edits, a second copy and a closed designer; when it cannot be written, nothing is replaced. nothing_goes_without_a_word: when its text was broken by hand or is over 64 KiB, its last version that worked is put aside and the designer says so; a browser that stores nothing says so beside the other message; the list, its names for a screen reader and the question before deleting give the time, and files that are no plans are named, not offered. The floors of all training cases, at the start and after 45 minutes, give a plan that can be played with the same machines, crew and belts; who has left the company is not counted and not in the copy. At most 24 entries of 1 MiB; a full gallery says so and deletes nothing. Damaged, foreign, too large and huge-picture files are named and left alone. Deleting asks first. Every question has a title in the language of the game (test_layout.py). Every written file is read back; a browser also looks into its storage and says when the file is not there. Both windows fit at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text.",
+ "acceptance": "place_gallery_tests.gd: a picture taken in photo mode, without the menus, is kept with a name, the date and the results of that moment, in one file of its own under user://gallery. An entry opens as a copy in the site designer: the entry, the saves, the blueprint library and the factory on the floor stay byte for byte the same, and a plan that was left in the designer gives way only after a question and comes back with Undo. A plan that gives way in the designer is also put aside in a file of its own and can be opened again under New plan, after 40 edits, a second copy and a closed designer; when it cannot be written, nothing is replaced. nothing_goes_without_a_word: when its text was broken by hand or is over 64 KiB, its last version that worked is put aside and the designer says so; broken_text_comes_back: with nothing to put aside it says so too, and a designer closed with such a text opens with it again, says where it is, and Undo goes back to a plan that works; a browser that stores nothing says so beside the other message; the list, its names for a screen reader and the question before deleting give the time, and files that are no plans are named, not offered. The floors of all training cases, at the start and after 45 minutes, give a plan that can be played with the same machines, crew and belts; who has left the company is not counted and not in the copy. At most 24 entries of 1 MiB; a full gallery says so and deletes nothing. Damaged, foreign, too large and huge-picture files are named and left alone. Deleting asks first. Every question has a title in the language of the game (test_layout.py). Every written file is read back; a browser also looks into its storage and says when the file is not there. Both windows fit at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",

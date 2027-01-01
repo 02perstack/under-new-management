@@ -1814,8 +1814,7 @@ func onward() -> Dictionary:
 			main.shell.open_campaign()}
 	if main.model.s.get("workshop_guide",{}).get("kind","")!="first_shift" or main.model.s.has("business"): return {}
 	# Who took the extra order has earned it with as many promises kept as the shift began with.
-	var extra: int=maxi(0,main.model.s.jobs.size()-main.shell.GUIDE_DUES.size())
-	return {"label":"Next: The Rush Order","earned":main.model.on_time()>0 and int(Insights.attempt(main.model).late)<=extra and main.model.open_orders()==0,"go":func():
+	return {"label":"Next: The Rush Order","earned":main.model.on_time()>0 and int(Insights.attempt(main.model).late)<=main.shell.extra_orders() and main.model.open_orders()==0,"go":func():
 		main.shell.confirm_discard(L.t("Start The Rush Order?"),func():
 			main.shell.campaign_selection=3
 			main.shell.launch_campaign_selection(),

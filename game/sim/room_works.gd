@@ -316,7 +316,7 @@ static func finish(model, work: Dictionary) -> void:
 	if model.s.get("friday",false): model.s.interventions-=int(work.cost)
 	var notice: String="%s of %s was cancelled: %s Cost returned ($%d)." % [NAMES[work.kind].capitalize(),work.room,failure,int(work.cost)]
 	model.log_event(notice)
-	model.set_meta("works_cancelled",model.get_meta("works_cancelled",[])+[[int(work.uid),notice]]) # for who runs the clock on to this minute
+	model.set_meta("works_cancelled",model.get_meta("works_cancelled",[])+[[int(work.uid),notice,int(model.s.minute)]]) # for who runs the clock on to this minute
 
 
 static func _complete(model, work: Dictionary, item: Dictionary, room: Dictionary) -> String:

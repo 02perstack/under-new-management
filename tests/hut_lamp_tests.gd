@@ -105,6 +105,17 @@ func run() -> void:
 	check(game.model.WorkshopGuideState.valid(bad,480),"the shift itself is good")
 	bad.workshop_guide.lamp="yes"
 	check(not game.model.WorkshopGuideState.valid(bad,480),"a save with another answer is refused")
+	# The extra order makes nine: the goal stays the eight that the shift began with, on the card and in the music.
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		await to_the_box(game,true)
+		play(game,func(): return game.session_ended())
+		shell.update_guide()
+		check(game.model.s.jobs.size()==9 and game.model.on_time()==8,"fixture: eight of nine are kept")
+		check(shell.guide_goal.text==("Goal: 8 orders on time.\nSo far: 8" if locale=="en" else "Meta: 8 pedidos a tiempo.\nDe momento: 8"),"the goal is reached: "+shell.guide_goal.text)
+		check(game.shift_succeeded() and game.report_dialogs.onward().earned,"and the end sounds and reads like it")
+		game.model.s.jobs[1].finished=int(game.model.s.jobs[1].due)+1
+		check(not game.shift_succeeded(),"a second late order is one too many")
 	L.select_locale("es")
 	await to_the_box(game,false)
 	check(shell.guide_text.text.begins_with("Nadie ha pedido esto"),"in Spanish too: "+shell.guide_text.text)
