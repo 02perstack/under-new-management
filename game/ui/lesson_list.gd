@@ -82,7 +82,7 @@ static func badge() -> String: return L.t("Not reviewed: no qualified person has
 ## The same mark on a lesson's own page.
 static func page_badge() -> String: return L.t("Not reviewed: no qualified person has checked this lesson yet.")
 
-## The Learn page reaches the private journal only through these two and daily_habit_ui.gd, so that the menu, which exports things, never reads it.
+## The Learn page reaches the private journal only through these two, daily_habit_ui.gd and same_bench_ui.gd, so that the menu, which exports things, never reads it.
 static func passed_count() -> int: return Journal.read().practised.keys().filter(func(key): return key.ends_with("/"+PASSED)).size()
 
 static func open_journal(game) -> void: JournalUi.open(game)

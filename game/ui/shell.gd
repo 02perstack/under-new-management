@@ -32,6 +32,7 @@ const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
 const LessonList=preload("res://game/ui/lesson_list.gd")
+const SameBenchUi=preload("res://game/ui/same_bench_ui.gd")
 const DailyHabitUi=preload("res://game/ui/daily_habit_ui.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Model=preload("res://game/sim/simulation.gd")
@@ -512,6 +513,7 @@ func open_door(id: String) -> void:
 			add_lesson("Plant hazard lessons","A hazard, what is known about it and three answers. Safety comes first.",[lessons.filter(func(entry): return campaign_progress.has_section_key("lesson_basis",str(entry.id))).size(),lessons.size()],"about 5 minutes each",func(): open_learning(func(_game): hazards.show_list(game)))
 			add_lesson("Safety walk","Look for the hazards on a practice floor, then see what you missed.",[],"about 5 minutes",start_safety_walk)
 			add_lesson("Case files","A problem from the floor, four decisions, then the method behind them.",[MethodCasesUi.Cases.cases().keys().filter(func(id): return MethodCasesUi.Cases.passed(game.model,id)).size(),MethodCasesUi.Cases.cases().size()],"about 5 minutes each",func(): open_learning(MethodCasesUi.show_list))
+			add_lesson("The same bench, ten times","One bench that already works. Each visit hides less obvious waste.",[SameBenchUi.done_count(),10],"about 3 minutes for each visit",func(): open_learning(SameBenchUi.show))
 			add_lesson("Dilemmas","People want something from you that you should perhaps not give. There is no score.",[-1,RoleDay.dilemmas().size()],"about 10 minutes each",func(): open_learning(MethodCasesUi.show_dilemmas))
 			add_lesson("Method modules","A scenario, the work itself, then feedback.",[LessonList.passed_count(),ModulePlayer.Module.list().size()-1],"10 to 30 minutes each",func(): open_learning(ModulePlayer.show_list)) # one file is the example for authors
 			add_lesson("Role days","One working day in one job. You choose, and see what your choices caused.",[days.filter(func(id): return settings.has_section_key(RoleDayUi.SECTION,id)).size(),days.size()],"about 15 minutes each",func(): open_learning(RoleDayUi.show_list))
@@ -986,7 +988,7 @@ func add_action(label: String, action: Callable, disabled: bool=false, into: Con
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
-	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew","Today's situation":"Clock",
+	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","The same bench, ten times":"Batch","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew","Today's situation":"Clock",
 		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Change one rule":"Select","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)

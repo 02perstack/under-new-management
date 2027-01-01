@@ -35719,5 +35719,27 @@
   "ACC-6313"
  ],
  "next_action": "A trainer checks the kind of each answer. Role days and dilemmas have no single wrong choice; method lessons keep their own ideas."
+},
+{
+ "id": "ACC-6315",
+ "description": "One bench is improved ten times, each layer after a measured gain (#1574)",
+ "acceptance": "same_bench_tests.gd: ten layers of waste in English and Spanish, each smaller than the one before, from 150 seconds to 2. Timing uses the spread of standard_work.gd; the next layer opens only when the difference is larger than twice its standard error. Ten pumps prove the first five gains and not the last, 250 prove each, and no timing finds a gain that is not there. A visit that was left goes on at the same place, a change can be put back, and the end lists all ten changes with their gains, doubts and a chart.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/same_bench.gd",
+  "game/ui/same_bench_ui.gd",
+  "game/data/same_bench.json",
+  "game/sim/practice_journal.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/same_bench_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6313"
+ ],
+ "next_action": "Somebody who knows a workbench reads the ten layers; the seconds are invented."
 }
 ]
