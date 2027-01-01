@@ -51,5 +51,22 @@ class OutcomeCostTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, word):
                 self.line(rows, [('W1', '1')])
 
+    def test_a_payment_without_an_allocation_is_no_cost_and_so_gives_no_figure(self):
+        for package in ('W1', ''):
+            line = self.line([cost('subscription_payment', package, cash_outlay='100')], [('W1', '3')])
+            self.assertEqual(line, '| W1 |  | unknown | 3 | no figure is possible: no cost recorded; a subscription payment counts only through an allocation row |')
+
+    def test_a_payment_for_several_packages_has_no_work_package(self):
+        shared = EXAMPLE[:3] + [cost('subscription_payment', '', cash_outlay='100')]
+        self.assertEqual(self.line(shared, [('W1', '3')]), '| W1 | USD | 180.00 | 3 | 60.00 |')
+        with self.assertRaisesRegex(ValueError, 'work_package is empty'):
+            self.line([cost('direct', '')], [])
+
+    def test_a_second_count_and_a_count_without_a_package_are_refused(self):
+        with self.assertRaisesRegex(ValueError, 'once per work package'):
+            self.line(EXAMPLE, [('W1', '3'), ('W1', '3')])
+        with self.assertRaisesRegex(ValueError, 'without a work_package'):
+            self.line(EXAMPLE, [('', '3')])
+
     def test_the_blank_register_has_the_column(self):
         self.assertEqual(BUDGET[BUDGET.index('accepted_outcomes') + 1], 'cost_per_accepted_outcome')
