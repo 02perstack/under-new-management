@@ -121,6 +121,7 @@ func page() -> void:
 	var seen:={}
 	var longest:=0
 	var last: int=Time.get_ticks_msec()
+	var started: int=last
 	while text().contains("Reading file"):
 		seen[text()]=true
 		check(button("Stop reading")!=null,"reading can be stopped")
@@ -129,7 +130,9 @@ func page() -> void:
 		else: print("the finished page took %d ms" % (Time.get_ticks_msec()-last))
 		last=Time.get_ticks_msec()
 	print("signs of life: %d, longest gap %d ms" % [seen.size(),longest])
-	check(seen.size()>=10,"the page counts while it reads: %d" % seen.size())
+	# Ten signs, or one in 200 ms where the computer reads a thousand files in less than two seconds.
+	var wanted: int=clampi((last-started)/200,2,10)
+	check(seen.size()>=wanted,"the page counts while it reads: %d of %d in %d ms" % [seen.size(),wanted,last-started])
 	for said in ["Files read: 1000. Learners: 991.","z bad score.json, z cut off.json, z empty.json","a older.json","z older.json","z again.json","z newer.json","z old version.json","notes.txt","group b",
 		"891 learners assessed, with version 1 of the rubric. The middle half of the class scored from 24 to 74.","100 learners not assessed","this page shows no ranking","Learner 0005 (learne) · The Rush Order: 5/100","Learner 0010 (learne) · The Rush Order: not assessed"]:
 		check(text().contains(said),"missing on the page: "+said+"\n"+text().left(1500))
