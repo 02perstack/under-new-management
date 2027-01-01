@@ -540,6 +540,7 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "terminal_screen_tests.gd",
     "terminal_tests.gd",
     "theme_contrast_tests.gd",
     "three_shifts_tests.gd",
@@ -2293,6 +2294,10 @@
     },
     "teaching_tests.gd": {
       "pattern": "PASS: teaching \\d+ checks: ACC-308 ",
+      "count": 1
+    },
+    "terminal_screen_tests.gd": {
+      "pattern": "PASS: terminal screen \\d+ checks: ACC-6607",
       "count": 1
     },
     "terminal_tests.gd": {

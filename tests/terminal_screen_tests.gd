@@ -1,0 +1,269 @@
+extends "res://tests/test_case.gd"
+## The page of the container terminal (#2222, #2225, #2227): ACC-6607 to ACC-6609.
+const L=preload("res://game/ui/localization.gd")
+const Screen=preload("res://game/ui/terminal_screen.gd")
+const Yard=preload("res://game/sim/terminal/yard.gd")
+const Plays=preload("res://tests/terminal_plays.gd")
+
+var game
+var shell
+
+func settle(frames: int=4) -> void:
+	for frame in frames: await process_frame
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	shell=game.shell
+	every_sentence_has_spanish()
+	await the_way_in()
+	await what_a_place_costs()
+	await by_hand("key")
+	await by_hand("finger")
+	await by_hand("pad")
+	await a_whole_shift()
+	await leave_and_return()
+	await it_fits()
+	game.queue_free()
+	await settle()
+	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609" % checks)
+	quit(0 if failures.is_empty() else 1)
+
+func view(): return shell.menu_box.get_node("Terminal")
+func words() -> String: return "\n".join(shell.find_children("*","Label",true,false).filter(func(l): return l.is_visible_in_tree()).map(func(l): return l.text))
+func bar(caption: String) -> Button: return shell.page_bar.get_children().filter(func(b): return b is Button and b.text==L.t(caption))[0]
+
+func begin(number: int=1):
+	Screen.begin(shell,Yard.Site.read(Screen.FIRST).site,number)
+	await settle()
+	return shell.get_meta(Screen.PLAY)
+
+func every_sentence_has_spanish() -> void:
+	var found:=RegEx.create_from_string("L\\.[tf]\\(\"((?:[^\"\\\\]|\\\\.)+)\"")
+	var said:=RegEx.create_from_string("return \"([A-Z][^\"]+)\"")
+	var keys: Dictionary={}
+	for hit in found.search_all(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")): keys[hit.get_string(1)]=true
+	for file in ["yard.gd","terminal_site.gd"]: for hit in said.search_all(FileAccess.get_file_as_string("res://game/sim/terminal/"+file)): keys[hit.get_string(1)]=true
+	for text in Screen.SHORT.values()+Screen.SHORT.keys()+Screen.MISSED.values(): keys[text]=true
+	for text in RegEx.create_from_string("\\[\"(Trucks bring[\\s\\S]*?)\\]:").search(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")).get_string(1).trim_suffix("\"").split("\",\n\t\t\""): keys[text]=true
+	check(keys.size()>90,"the texts were found: %d" % keys.size())
+	for text in keys: check(L.has_spanish(text),"has Spanish: "+text)
+	L.select_locale("es")
+	check(L.dynamic("Part 3 lies outside the site.")=="La pieza 3 está fuera de la terminal." and L.dynamic("Train B has more containers than places.")=="El tren B tiene más contenedores que sitios.","a sentence about a damaged site is translated with its number")
+	L.select_locale("en")
+
+func the_way_in() -> void:
+	shell.open_door("Play")
+	await settle()
+	var card: Button=shell.menu_box.get_children().filter(func(b): return b is Button and b.text.begins_with("Container terminal"))[0]
+	card.pressed.emit()
+	await settle()
+	check(shell.screen==Screen.START and words().contains("no forecast for a real site") and words().contains("invented"),"the first page says what is invented and that it is training")
+	check(root.gui_get_focus_owner()==bar("Start the shift"),"and stands on its button")
+	shell.back_button.pressed.emit()
+	await settle()
+	check(shell.screen=="door_Play","Back leads to Play")
+	Screen.open(shell)
+	await settle()
+	bar("Start the shift").pressed.emit()
+	await settle()
+	check(shell.screen==Screen.PLAY and shell.message.text=="Time 06:00 · Next departure: train A at 07:10, cut-off 07:05","time and next departure stand above the yard: "+shell.message.text)
+	check(not shell.menu_box.is_ancestor_of(shell.message) and not shell.menu_box.is_ancestor_of(view().said),"and outside what scrolls")
+
+## A yard with known stacks: A1 and B1 on stack 1, the rest as it came is taken away.
+func planted():
+	var yard=await begin()
+	for stack in yard.s.stacks: stack.boxes=[]
+	for box in yard.s.boxes: if box.place>0: box.place=Yard.ROAD
+	for row in [[0,0],[0,6],[1,12],[1,13],[1,7],[2,8]]: # A1 B1 | C1 C2 B2 | B3
+		yard.s.stacks[row[0]].boxes.append(row[1])
+		yard.s.boxes[row[1]].place=yard.s.stacks[row[0]].part
+	view().refresh()
+	await settle()
+	return yard
+
+func what_a_place_costs() -> void:
+	var yard=await planted()
+	var page=view()
+	check(page.piles[0].accessibility_description=="from the top: B1; A1 · on top of it: 1 · leaves before one that stands on it","a screen reader hears what is buried: "+page.piles[0].accessibility_description)
+	check(page.piles[0].boxes[0].on_top==1 and page.piles[0].boxes[0].first and page.piles[0].boxes[1].on_top==0,"A1 is marked with the number on it and the sign that B1 must step aside")
+	check(page.piles[1].boxes[0].on_top==2 and not page.piles[1].boxes[0].first and page.piles[1].boxes[1].on_top==1,"C1 and C2 are buried, and nothing needs to step aside")
+	# The page shows the yard's own count.
+	for i in 5: for one in yard.s.stacks[i].boxes: check(page.piles[i].boxes[yard.s.stacks[i].boxes.find(one)].on_top==yard.lifts(one)-1,"the page shows the count of the yard")
+	var before: String=var_to_str(yard.s)
+	page.piles[2].pressed.emit()
+	check(page.held==8 and page.said.text.begins_with("You chose B3."),"B3 is in the hand")
+	check(page.piles[0].under.text=="7 min\nBuries 2\n! At least +1 lift" and page.piles[0].warns,"before it is put down the page says what it buries: "+page.piles[0].under.text)
+	check(page.piles[3].under.text=="7 min\nBuries none" and not page.piles[3].warns,"an empty stack buries nothing: "+page.piles[3].under.text)
+	check(page.piles[1].under.text=="Full" and page.piles[1].accessibility_description.contains("This stack is full."),"a full one says so")
+	check(page.piles[0].accessibility_description.contains("At least +1 lift") and page.train.accessibility_description.contains("No train on the track"),"and a screen reader hears the same")
+	page.piles[1].pressed.emit()
+	check(page.said.text=="This stack is full." and page.held==8,"a refused place says why")
+	page.train.pressed.emit()
+	check(page.said.text=="No train stands on the track.","the track too: "+page.said.text)
+	page.piles[2].pressed.emit()
+	check(page.held==-1 and var_to_str(yard.s)==before,"looking, choosing and refusals change nothing in the yard")
+	page.piles[4].pressed.emit()
+	check(page.said.text=="This stack is empty.","an empty stack has nothing to choose")
+	page.lanes[0].pressed.emit()
+	check(page.said.text=="This lane is empty.","nor has an empty lane")
+	page.train.pressed.emit()
+	check(page.said.text=="Choose a container first.","the train needs a container")
+	# The hidden arrival times are nowhere on the page.
+	var seen: String=words()
+	for truck in yard.s.trucks: truck.arrives+=600
+	page.refresh()
+	check(words()==seen,"the page does not show when a truck will come")
+
+func press_key(key: int) -> void:
+	for down in [true,false]:
+		var event:=InputEventKey.new()
+		event.keycode=key
+		event.physical_keycode=key
+		event.pressed=down
+		root.push_input(event)
+	await settle(2)
+
+func tap(control: Control, finger: bool) -> void:
+	if shell.menu_scroll.is_ancestor_of(control): shell.menu_scroll.ensure_control_visible(control)
+	await settle(2)
+	for down in [true,false]:
+		if finger:
+			var touch:=InputEventScreenTouch.new()
+			touch.position=control.get_global_rect().get_center()
+			touch.pressed=down
+			root.push_input(touch)
+		var mouse:=InputEventMouseButton.new()
+		if finger: mouse.device=InputEvent.DEVICE_ID_EMULATION
+		mouse.button_index=MOUSE_BUTTON_LEFT
+		mouse.position=control.get_global_rect().get_center()
+		mouse.global_position=mouse.position
+		mouse.pressed=down
+		root.push_input(mouse)
+	await settle(2)
+
+func pad(button: int) -> void:
+	for down in [true,false]:
+		var event:=InputEventJoypadButton.new()
+		event.button_index=button
+		event.pressed=down
+		Input.parse_input_event(event)
+		await settle(2)
+
+## The same lift, B1 from stack 1 to stack 4 and then A1 to stack 5, with each way to play.
+func by_hand(how: String) -> void:
+	var yard=await planted()
+	var page=view()
+	for lift in [[0,3],[0,4]]:
+		match how:
+			"finger":
+				await tap(page.piles[lift[0]],true)
+				await tap(page.piles[lift[1]],false)
+			_:
+				page.piles[lift[0]].grab_focus()
+				await settle(2)
+				if how=="key": await press_key(KEY_ENTER)
+				else: await pad(JOY_BUTTON_A)
+				for step in lift[1]-lift[0]:
+					if how=="key": await press_key(KEY_RIGHT)
+					else: await pad(JOY_BUTTON_DPAD_RIGHT)
+				check(root.gui_get_focus_owner()==page.piles[lift[1]],"%s: the arrows walk along the stacks" % how)
+				if how=="key": await press_key(KEY_ENTER)
+				else: await pad(JOY_BUTTON_A)
+		if lift[1]==3:
+			check(yard.s.cranes[0].box==6 and page.said.text=="A crane takes B1." and page.cranes.text=="Crane 1: B1 to stack 4 until 06:07 · Crane 2: free",how+": the crane has B1: "+page.cranes.text)
+			await tap(page.wait,false)
+	check(yard.s.stacks[3].boxes==[6] and yard.s.log.filter(func(one): return one.reason=="moved").size()>=1 and yard.s.boxes[0].place!=yard.s.stacks[0].part,how+": both were moved")
+
+func a_whole_shift() -> void:
+	var yard=await begin(3)
+	var twin=Yard.new()
+	twin.start(yard.s.site,3)
+	var steps: int=0
+	while shell.screen==Screen.PLAY and steps<400:
+		steps+=1
+		var page=view()
+		# Both yards get the same choices; the page waits by itself while every crane works.
+		while not twin.s.over and not twin.crane_free(): twin.advance_to_next()
+		var choice=Plays.pick(twin,"ahead",RandomNumberGenerator.new())
+		if choice==null:
+			twin.advance_to_next()
+			page.wait.pressed.emit()
+			continue
+		var from: int=twin.s.boxes[choice.box].place
+		twin.act(choice)
+		place(page,yard,from,choice.box).pressed.emit()
+		place(page,yard,choice.to,-1).pressed.emit()
+	await settle()
+	while not twin.s.over: twin.advance_to_next()
+	check(shell.screen==Screen.RESULT and var_to_str(twin.s)==var_to_str(yard.s),"a whole shift on the page is the shift of the rules, after %d steps" % steps)
+	var seen: String=words()
+	var result: Dictionary=yard.result()
+	for text in ["What left","What waited","What missed its train","Train A to Ashmere: left with %d of 6 containers." % result.trains[0].left,"Trucks at the gate: 9.","Extra lifts, from one stack to another: %d." % result.extra,"no forecast for a real site"]: check(seen.contains(text),"the result says: "+text)
+	for one in result.missed: check(seen.contains(yard.s.boxes[one.box].name),"and names each that missed its train")
+	check((result.missed.is_empty())==seen.contains("Nothing. Every container left on its train."),"or says that none did")
+	# A shift in which nobody does anything: every reason has words, and nobody is blamed.
+	yard=await begin(1)
+	var page=view()
+	while shell.screen==Screen.PLAY: page.wait.pressed.emit()
+	check(words().count("could not wait longer and had taken it back")+words().count("still on its truck at the gate")==9 and words().contains("Drivers who could not wait longer and drove back: 9."),"nine drivers left: "+words())
+	check(words().count("Other containers stood on top of")+words().count("stood free and was not loaded")==9,"and nine containers never left the yard")
+	bar("Next shift").pressed.emit()
+	await settle()
+	check(shell.get_meta(Screen.PLAY).s.number==2 and shell.screen==Screen.PLAY,"the next shift brings other trucks")
+
+func place(page, yard, part: int, box: int) -> Button:
+	if part==yard.track: return page.train
+	if part==yard.gate: return page.lanes[yard.waiting().map(func(i): return yard.s.trucks[i].box).find(box)]
+	return page.piles[range(5).filter(func(i): return yard.s.stacks[i].part==part)[0]]
+
+func leave_and_return() -> void:
+	var yard=await begin(4)
+	view().wait.pressed.emit()
+	var before: String=var_to_str(yard.s)
+	shell.back_button.pressed.emit()
+	await settle()
+	check(shell.screen=="door_Play","Back leaves the yard")
+	Screen.open(shell)
+	await settle()
+	check(shell.screen==Screen.PLAY and shell.get_meta(Screen.PLAY)==yard and var_to_str(yard.s)==before,"and the same shift stands there again")
+	var again: Button=view().get_node("../Again") if view().has_node("../Again") else null
+	check(again!=null,"a shift can be started again")
+	again.pressed.emit()
+	await settle()
+	var question: Array=shell.find_children("*","ConfirmationDialog",true,false).filter(func(one): return one.visible)
+	check(question.size()==1 and var_to_str(yard.s)==before,"after a question")
+	question[0].confirmed.emit()
+	await settle()
+	check(shell.get_meta(Screen.PLAY)!=yard and shell.get_meta(Screen.PLAY).s.time==0,"then it begins anew")
+
+func it_fits() -> void:
+	for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(800,600)]:
+		root.size=window
+		for locale in ["en","es"]:
+			for text in [16,24]:
+				shell.settings.set_value("accessibility","locale",locale)
+				shell.settings.set_value("accessibility","menu_text_size",text)
+				shell.apply_settings()
+				var at: String="%s %s %d" % [window,locale,text]
+				var yard=await begin(1)
+				yard.advance(2400) # train A stands there, trucks wait
+				var page=view()
+				page.choose(yard.s.trucks[yard.waiting()[0]].box)
+				await settle(6)
+				var screen:=Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(1)
+				for control in [shell.back_button,shell.message,page.said,page.wait,shell.menu_scroll]: check(screen.encloses(control.get_global_rect()),"%s: %s is on the screen: %s in %s" % [at,control.name,control.get_global_rect(),screen])
+				check(shell.menu_scroll.size.y>=120,"%s: room for the yard: %.0f" % [at,shell.menu_scroll.size.y])
+				check(page.size.x<=shell.menu_scroll.size.x+1,"%s: nothing stands out to the right: %.0f of %.0f" % [at,page.size.x,shell.menu_scroll.size.x])
+				for one in page.lanes+page.piles+[page.train]:
+					check(one.size.y>=44 and one.size.x>=40,"%s: %s can be hit with a finger: %s" % [at,one.name,one.size])
+					var font: Font=one.under.get_theme_font("font")
+					for word in one.under.text.replace("\n"," ").split(" "): check(font.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,one.under.get_theme_font_size("font_size")).x<=one.under.size.x+1,"%s: “%s” fits under %s" % [at,word,one.name])
+				if locale=="es": for text_en in ["Train ","Crane","Buries","Stack","cut-off"]: check(not words().contains(text_en),"%s: no English: %s" % [at,text_en])
+	shell.settings.set_value("accessibility","locale","en")
+	shell.settings.set_value("accessibility","menu_text_size",16)
+	shell.apply_settings()

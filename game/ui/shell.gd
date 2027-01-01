@@ -34,6 +34,7 @@ const BarrierReport=preload("res://game/ui/barrier_report.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
 const MarketYear=preload("res://game/ui/market_year.gd")
+const Terminal=preload("res://game/ui/terminal_screen.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
@@ -549,6 +550,7 @@ func open_door(id: String) -> void:
 			add_mode("Today's challenge",daily_text(today),func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
 			add_mode("Sandbox practice",L.f("A working shop with %s and an extra shift for every order. Three ideas to try.",L.money(1000000)),func(): launch(1,true))
 			add_mode("Market","Sell against three computer rivals.",func(): MarketYear.open(self))
+			add_mode("Container terminal","Place containers, dig them out and load three trains before they leave.",func(): Terminal.open(self))
 			if not OS.has_feature("web"): add_mode("Play together","Two to six players run one factory on your own network.",open_shared_factory)
 		"Train others":
 			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
@@ -788,7 +790,7 @@ func open_pause() -> void:
 func close_menu() -> void:
 	match screen:
 		LANDING: open_title()
-		"campaign","casual_start","market_year","circuit","shared_factory": open_door("Play")
+		"campaign","casual_start","market_year","circuit","shared_factory",Terminal.START,Terminal.PLAY,Terminal.RESULT: open_door("Play")
 		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
 		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()
@@ -893,7 +895,7 @@ func update_menu_layout() -> void:
 	if screen.begins_with("door_"):
 		target_width=minf(690*text_scale,available_width)
 		target_height=minf(520*text_scale,logical_size.y-285)
-	if screen=="market_year":
+	if screen in ["market_year",Terminal.PLAY]:
 		target_width=minf(1000*text_scale,available_width)
 		target_height=minf(620*text_scale,logical_size.y-200)
 	if screen in ["settings","casual_start"]:
@@ -1003,7 +1005,7 @@ func add_action(label: String, action: Callable, disabled: bool=false, into: Con
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
-	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","The same bench, ten times":"Batch","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew","Today's situation":"Clock",
+	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Container terminal":"Batch","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","The same bench, ten times":"Batch","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew","Today's situation":"Clock",
 		"Design a site":"Walls","Gallery of finished places":"Lenses","Scenario packs":"Batch","Make a campaign":"Routes","Change one rule":"Select","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)

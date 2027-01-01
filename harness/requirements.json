@@ -37149,5 +37149,47 @@
  ],
  "dependencies": [],
  "next_action": "CLAUDE.md names no exception yet: the owner reviews that file."
+},
+{
+ "id": "ACC-6607",
+ "description": "One page shows the yard, the cranes, the trucks and the train, with the time and the next departure always in view (#2222)",
+ "acceptance": "terminal_screen_tests.gd: Play, Container terminal leads to a page that says that it is training, no forecast, and what is invented. The time and the next departure stand above what scrolls. Every place is one button: a container is chosen and put down with a mouse, a finger, the arrow keys and Enter, and the D-pad and A, and every button describes its containers from the top down for a screen reader. Looking, choosing and refused places change nothing in the yard; the page shows no hidden arrival time. Nothing stands outside the window at 1440x900, 960x600 and 800x600, in English and Spanish, with standard and extra large menu text. Every sentence of the page and the rules has Spanish. At a first launch the entry waits behind Show everything (calm_start_tests.gd).",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/shell.gd",
+  "game/ui/calm_start.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd",
+  "tests/calm_start_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601",
+  "ACC-6602"
+ ],
+ "next_action": "A native speaker reads the Spanish (#1466). Look at pictures of the page: none was rendered."
+},
+{
+ "id": "ACC-6608",
+ "description": "Before a container is put down, each place shows what it would bury (#2227)",
+ "acceptance": "terminal_screen_tests.gd: with a container chosen, every stack shows the minutes of the crane, how many containers it would bury and, with “!” in the stack and in words, that it costs at least one more lift. A buried container carries a triangle with the number on top of it, and “!” when one of them leaves later; it is also darker. The numbers are the counts of the yard, and a screen reader gets the same words. A full stack or one with a crane at work says so.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6604",
+  "ACC-6607"
+ ],
+ "next_action": "None."
 }
 ]

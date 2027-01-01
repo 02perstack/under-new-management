@@ -958,6 +958,19 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	# What is wrong with the site file of the container terminal (#2223)
+	"The size or the points of this kind of part are missing: %s":"o",
+	"This kind of part does not say where its numbers come from: %s":"o",
+	"A connection point lies outside its part: %s":"o",
+	"A connection point is missing: %s":"o",
+	"Part %d has no known kind or no place.":"n",
+	"Part %d lies outside the site.":"n",
+	"Part %d stands on another part.":"n",
+	"No crane reaches part %d.":"n",
+	"The road or the rail of part %d does not reach the edge of the site.":"n",
+	"Train %s needs an arrival, then a cut-off, then a departure, and the track to itself.":"o",
+	"Train %s has more containers than places.":"o",
+	"The trucks for train %s have no time to arrive.":"o",
 	"Small bet funded: %s.":"t",
 	"Small bet closed: %s.":"t",
 	"Small bet paid out: %s, $%d.":"tn",

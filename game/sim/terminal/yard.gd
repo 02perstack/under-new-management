@@ -101,6 +101,7 @@ func happen(event: Dictionary) -> bool:
 	match event.kind:
 		"lift_ends":
 			var crane: Dictionary=s.cranes[event.who]
+			event.merge({"box":crane.box,"to":crane.to}) # for who reads the news; the crane forgets it now
 			if crane.to==track: s.trains[s.boxes[crane.box].train].boxes.append(crane.box)
 			else: stack_at(crane.to).boxes.append(crane.box)
 			move(crane.box,crane.from,crane.to,"loaded" if crane.to==track else "placed" if crane.from==gate else "moved")
