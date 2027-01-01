@@ -843,8 +843,8 @@ static func paste_plan(model, blueprint: Dictionary, cell: Vector2i) -> Dictiona
 	var detail: String=L.f("%d machines · %d links · %d zones · %s",[preview.machines,preview.links,preview.zones,L.money(preview.cost)])
 	var hint: String=L.f("Placing %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,detail])
 	if int(blueprint.get("version",1))!=2: hint=L.f("Placing %s for %s. Click a floor tile for its corner; Escape cancels.",[blueprint.name,L.money(preview.cost)])
-	var retimed: int=0 if moves else LayoutTools.Partial.retimed(model,blueprint)
-	if retimed>0: hint+=" "+L.f("Machines that get the catalogue's working time: %d.",[retimed])
+	if not moves:
+		for line in LayoutTools.Partial.sold_note(model,blueprint): hint+=" "+L.f(line[0],[line[1]])
 	if moves: hint=L.f("Moving %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,L.money(preview.cost)])
 	if not error.is_empty(): hint+="  "+L.dynamic(error)
 	return {"error":error,"preview":preview,"hint":hint}

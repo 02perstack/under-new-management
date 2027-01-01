@@ -35755,5 +35755,27 @@
   "ACC-6517"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6570",
+ "description": "A bigger output buffer or workpiece limit from the designer is not sold with a machine in a group or a whole floor (#1910)",
+ "acceptance": "builder_actions_tests.gd: a laser cutter with no end to its output buffer and the largest workpiece limit is saved as a group and as a whole floor. Both are sold for the catalogue's price, which is the price shown before, with the catalogue's limits; the preview and the summary name how many machines change, in English and Spanish. The buffer can then be changed on the floor as on any bought machine. Smaller limits stay, the saved group keeps its own, undo and redo bring the same machine and money, a moved machine keeps what it has, and a damaged limit is refused.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/partial_blueprints.gd",
+  "game/planner/layout_tools.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6562",
+  "ACC-6566"
+ ],
+ "next_action": "None."
 }
 ]
