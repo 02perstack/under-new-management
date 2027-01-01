@@ -36629,5 +36629,29 @@
   "ACC-6520"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6529",
+ "description": "What the crew say of a room is true, can be read and ends with its cause (#1945, #1935)",
+ "acceptance": "room_remarks_tests.gd:counted_in_the_room: all nine sentences come with numbers that were counted by hand. Daylight counts windows with the open air behind them, those of the building and those of the builder, and a room of fewer than six tiles is not praised for its space. said_while_it_is_true: a sentence stays nine seconds on any clock, ends when its speaker leaves, the room closes, the site changes or the clock runs on, stands clear of cards and buttons, and is not said where it could not be read. A window of the builder takes the place of the one in the wall picture, and has a frame in 3D, in low walls too.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/room_remarks.gd",
+  "game/sim/planner_rooms.gd",
+  "game/ui/room_voices.gd",
+  "game/ui/wall_view.gd",
+  "game/render/real_art.gd",
+  "game/render/workshop_3d_scene.gd"
+ ],
+ "tests": [
+  "tests/room_remarks_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517",
+  "ACC-6521"
+ ],
+ "next_action": "None."
 }
 ]

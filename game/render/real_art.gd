@@ -4,6 +4,7 @@ extends RefCounted
 ## A machine has a picture for each way it stands (a: length along the view's x, b: along y) and for each condition.
 const FOLDER="res://Art/Real"
 const Batched=preload("res://game/render/batched.gd")
+const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const LIST=FOLDER+"/pictures.json"
 const PERIOD=4.0 # tiles of wall in one picture
 const GROUND=4.0 # tiles of ground in one picture
@@ -226,16 +227,26 @@ static func ground(canvas: CanvasItem, id: String, from: Vector2, to: Vector2, o
 ## The order of the different stretches of outer wall, so that the same one does not come twice in a row.
 const WALLS=["back","back3","back2","back4"]
 
+const BLANK_WALL="back3"     # the one without a window
+const GLASS_FROM=1.2         # where the window of the others begins and ends, in tiles
+const GLASS_TO=2.85
+
+## The stretch of outer wall that begins `done` tiles from the start; where the builder's own window would lie over the one
+## in the picture, it is the stretch without one.
+static func back_strip(done: float, right: bool, middles: Array) -> String:
+	if middles.any(func(at): return at+PlannerRooms.PANE_REACH>done+GLASS_FROM and at-PlannerRooms.PANE_REACH<done+GLASS_TO): return BLANK_WALL
+	return WALLS[(roundi(done/PERIOD)+(0 if right else 2))%WALLS.size()]
+
 ## A wall from `start` to `finish` on screen, `length` tiles long: strips of the repeating picture, each cut at the wall's end.
-static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vector2, length: float, zoom: float, paint: Color=Color.WHITE) -> bool:
+static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vector2, length: float, zoom: float, paint: Color=Color.WHITE, middles: Array=[]) -> bool:
 	var right: bool=finish.x>start.x # along the view's x, else along its y
-	if finish.y<start.y: return wall(canvas,kind,finish,start,length,zoom,paint)
+	if finish.y<start.y: return wall(canvas,kind,finish,start,length,zoom,paint,middles.map(func(at): return length-at))
 	var axis: String="x" if right else "y"
 	if picture("wall_%s_%s" % [kind,axis]).is_empty(): return false
 	var scale: float=0.5*zoom
 	var done: float=0.0
 	while done<length-0.01:
-		var id: String="wall_%s_%s" % [WALLS[(roundi(done/PERIOD)+(0 if right else 2))%WALLS.size()] if kind=="back" else kind,axis]
+		var id: String="wall_%s_%s" % [back_strip(done,right,middles) if kind=="back" else kind,axis]
 		if picture(id).is_empty(): id="wall_%s_%s" % [kind,axis]
 		var rec: Dictionary=picture(id)
 		var tex: Texture2D=texture(id)

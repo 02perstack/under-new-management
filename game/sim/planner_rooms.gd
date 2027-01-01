@@ -91,6 +91,58 @@ static func valid_look(site: Dictionary) -> bool:
 ## What a room's `look` says about its floor or wall, or {}.
 static func finish_of(room: Dictionary, part: String) -> Dictionary: return FINISHES[part].get(room.get("look",{}).get(part,""),{})
 
+## The glass that the building itself has in a stretch of outer wall: [from, to] in tiles from its start, one in every
+## three tiles or so, and none in a stretch of less than three. The drawn floor shows these.
+static func glass_in(length: float) -> Array:
+	var bays: int=floori((length+0.01)/3.0)
+	return range(bays).map(func(bay): return [(bay+0.16)*length/bays,(bay+0.84)*length/bays])
+
+## What a window of the builder covers of a wall, half its width to each side.
+const PANE_REACH=0.34
+
+## The glass of the building that no window of the builder takes the place of. `middles` are theirs, in tiles from the start.
+static func open_glass(length: float, middles: Array) -> Array:
+	return glass_in(length).filter(func(glass): return not middles.any(func(middle): return middle+PANE_REACH>glass[0] and middle-PANE_REACH<glass[1]))
+
+## How many windows let daylight into these tiles (a dictionary): those of the builder and of the building, in walls with
+## the open air behind them. A window between two rooms, or in a wall that stands on the floor, lets none in.
+static func daylight(model, tiles: Dictionary) -> int:
+	var site: Dictionary=model.s.get("site",{})
+	var inner: Dictionary={}
+	for record in site.get("structure",[]): inner[Vector2i(int(record.tile[0]),int(record.tile[1]))]=true
+	var panes: Dictionary={}
+	for pane in site.get("windows",[]): panes[[Vector2i(int(pane[0]),int(pane[1])),DOOR_DIRECTIONS[pane[2]]]]=true
+	var open: Dictionary={model.receiving_cell():true,model.dispatch_cell():true}
+	var wall:=func(cell: Vector2i, side: Vector2i) -> bool: return model.floor_has(cell) and not open.has(cell) and not model.floor_has(cell+side)
+	var found: Dictionary={}
+	for tile in tiles:
+		for side in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
+			if not wall.call(tile,side) or not open_air(model,tile+side,inner): continue
+			if panes.has([tile,side]): found[[tile,side]]=true
+			var along:=Vector2i(absi(side.y),absi(side.x))
+			var start: Vector2i=tile
+			while wall.call(start-along,side): start-=along
+			var length: int=1
+			while wall.call(start+along*length,side): length+=1
+			var middles: Array=range(length).filter(func(step): return panes.has([start+along*step,side])).map(func(step): return step+0.5)
+			var at: int=(tile-start).x+(tile-start).y
+			for glass in open_glass(length,middles):
+				if minf(at+1,glass[1])-maxf(at,glass[0])>0.1: found[[start,side,glass[0]]]=true
+	return found.size()
+
+static func open_air(model, tile: Vector2i, inner: Dictionary) -> bool:
+	var seen: Dictionary={tile:true}
+	var ahead: Array=[tile]
+	while not ahead.is_empty():
+		var at: Vector2i=ahead.pop_back()
+		if model.floor_has(at) or inner.has(at): continue
+		if not Rect2i(0,0,model.site_width(),model.site_height()).has_point(at): return true
+		for side in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
+			if not seen.has(at+side):
+				seen[at+side]=true
+				ahead.append(at+side)
+	return false
+
 ## #1935: windows in outer walls and wall sections, as [x, y, side].
 static func valid_windows(site: Dictionary) -> bool:
 	var windows=site.get("windows",[])

@@ -376,7 +376,7 @@ func the_window_fits() -> void:
 	var free: Array=[Vector2i(0,0),Vector2i(1,0),Vector2i(0,1),Vector2i(1,1)].filter(func(tile): return not game.model.blocked(tile) and not game.model.s.workers.any(func(worker): return game.model.cell_vec(worker.cell)==tile))
 	game.activate_floor_tile(free[0])
 	await settle()
-	check(game.has_node("RoomRemarks") and game.get_node("RoomRemarks").find_children("*","Label",true,false).any(func(label): return label.text.contains("Windows in this room")),"Enter on its floor in Build lists the remarks with their causes")
+	check(game.has_node("RoomRemarks") and game.get_node("RoomRemarks").find_children("*","Label",true,false).any(func(label): return label.text.contains("Windows to the outside")),"Enter on its floor in Build lists the remarks with their causes")
 	game.queue_free()
 	root.size=Vector2i(1440,900)
 	await settle()
