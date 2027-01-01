@@ -43,6 +43,7 @@ static func alerts(game) -> Array[Dictionary]:
 		if not model.worker_incident_active(worker): continue
 		found.append({"category":"Staffing","entity":"person","index":index,"issue":"Unavailable","name":str(worker.name)})
 	for row in Capital.waiting(model): found.append({"category":"Equipment","entity":"project","index":row[0],"issue":row[1],"name":str(model.s.capital.projects[row[0]].id)})
+	for kind in model.ShiftIntent.requests(model): found.append({"category":"Stock","entity":"request","index":kind,"issue":"The crew asks before it orders","name":model.MATERIALS[kind]})
 	var forecast: Dictionary={}
 	for job in model.s.jobs:
 		var issue: String=alert_issue(game,job,forecast)

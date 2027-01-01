@@ -10,6 +10,8 @@ const Record=preload("res://game/sim/learner_record.gd")
 const Results=preload("res://game/sim/hazard_results.gd")
 const Hazards=preload("res://game/ui/plant_hazard_ui.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
+const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
+const CasesUi=preload("res://game/ui/method_cases_ui.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const L=preload("res://game/ui/localization.gd")
 
@@ -62,17 +64,30 @@ func figures() -> void:
 func attempts() -> void:
 	var record: Dictionary={"attempts":[hazard(0,false,1),hazard(0,true,2),hazard(1,true,3)]}
 	var all: Dictionary=Skills.skills(record,{},["case/the_faster_machine","module/x"])
-	check(all.all.tries.map(func(one): return one.state)==["first","again","first","stopped"] and Skills.counted(all.all.tries).size()==2,"every attempt is there, and only the first at a case counts: "+str(all.all.tries))
+	check(all["all/hazard"].tries.map(func(one): return one.state)==["first","again","first"] and Skills.counted(all["all/hazard"].tries).size()==2,"every attempt is there, and only the first at a case counts: "+str(all["all/hazard"].tries))
+	check(all["all/case"].tries.map(func(one): return one.state)==["stopped"] and not all.has("all"),"one answer and four answers are not one measure: hazard lessons and case files stand apart (#1583)")
 	check(all["kind/output_first"].tries.size()==1 and all["kind/output_first"].tries[0].state=="stopped","a case that was stopped is shown with its skills")
-	check(all.size()==15 and all.keys().all(func(skill): return Skills.title(skill).en!="" and Skills.title(skill).es!="" and all[skill].cases>0),"all kinds together, nine kinds and five habits")
+	check(all.size()==16 and all.keys().all(func(skill): return Skills.title(skill).en!="" and Skills.title(skill).es!="" and all[skill].cases>0),"two forms of lesson, nine kinds and five habits")
 	# The curve asks only whether this mistake was made, so an unpassed case stays in it, for the kinds that were not missed too.
 	var unpassed: Dictionary={"attempts":[{"scenario":"case/where_the_week_goes","finished":"2026-12-05T09:00:00","lesson":{"result":"not passed yet, 4 of 8","mistakes":["too_soon"]}},hazard(0,true,6)]}
 	unpassed.attempts[1].hazard.cost_named=false
 	all=Skills.skills(unpassed,{},[])
-	check(all["kind/output_first"].tries.map(func(one): return one.right)==[true] and all["kind/too_soon"].tries.map(func(one): return one.right)==[false] and all.all.tries.map(func(one): return one.right)==[false,true],"no attempt falls out of the curve: "+str(all.all.tries))
+	check(all["kind/output_first"].tries.map(func(one): return one.right)==[true] and all["kind/too_soon"].tries.map(func(one): return one.right)==[false] and all["all/case"].tries.map(func(one): return one.right)==[false] and all["all/hazard"].tries.map(func(one): return one.right)==[true],"no attempt falls out of the curve: "+str(all["all/case"].tries))
 	unpassed.attempts=[unpassed.attempts[0]]
 	unpassed.attempts[0].lesson.mistakes=["other"]
-	check(Skills.skills(unpassed,{},[]).all.tries.map(func(one): return one.right)==[false],"a mistake of no known kind is still no good answer")
+	check(Skills.skills(unpassed,{},[])["all/case"].tries.map(func(one): return one.right)==[false],"a mistake of no known kind is still no good answer")
+	# A failed case file without a named mistake: kept so today when all four answers were half right, and always before the kinds existed.
+	var failed: Dictionary={"scenario":"case/the_faster_machine","finished":"2026-12-05T09:00:00","lesson":{"result":"not passed yet, 4 of 8"}}
+	var passed: Dictionary={"scenario":"case/the_faster_machine","finished":"2026-12-06T09:00:00","lesson":{"result":"passed, 8 of 8","mistakes":[]}}
+	all=Skills.skills({"attempts":[failed,passed]},{},[])
+	check(all["all/case"].tries.map(func(one): return [one.right,one.state])==[[false,"first"],[true,"again"]],"the failed first answer is the first, and the retry does not stand in for it: "+str(all["all/case"].tries))
+	check(all["kind/output_first"].tries.map(func(one): return one.state)==["unsorted","again"],"for one kind nobody knows what it was, so it is shown and not counted: "+str(all["kind/output_first"].tries))
+	failed.lesson.mistakes=[]
+	check(Skills.skills({"attempts":[failed,passed]},{},[])["kind/output_first"].tries.map(func(one): return [one.right,one.state])==[[true,"first"],[true,"again"]],"an empty list says that no such mistake was made")
+	# The clock goes back: the record keeps the order.
+	check(Skills.skills({"attempts":[hazard(0,false,20),hazard(0,true,2),hazard(1,true,3)]},{},[])["all/hazard"].tries.map(func(one): return [one.right,one.state])==[[false,"first"],[true,"again"],[true,"first"]],"the order in the record decides what came first, not the clock")
+	var back: Dictionary={"look-late-bench":{"day":"2026-12-02","pick":0,"first":{"day":"2026-12-20","pick":1}}}
+	check(Skills.skills({"attempts":[]},back,[])["habit/look"].tries.map(func(one): return [one.right,one.state])==[[false,"first"],[true,"again"]],"and for a daily situation the answer that was kept as the first")
 	# A daily habit: a later answer to the same situation never replaces the first.
 	Habit.choose("look")
 	var id: String=Habit.habit("look").situations[0].id
@@ -85,39 +100,80 @@ func attempts() -> void:
 	check(habit.size()==2 and not habit[0].right and habit[0].at=="2026-12-01" and habit[1].state=="again" and habit[1].right,"the first answer of a situation stays: "+str(habit))
 	check(not Journal.valid({"version":1,"notes":[],"practised":{},"habit":{"id":"look","seen":{id:{"day":"2026-12-12","pick":1,"first":{"day":"x","pick":1}}}}}),"a wrong first answer is refused")
 
+func the_chart():
+	var found: Array=game.session_panels.briefing.get_children().filter(func(part): return part is PageChart)
+	return null if found.is_empty() else found[0]
+
+## Whether every attempt and every point left a mark on the chart, and what stands outside the order is under the line of 0 per cent.
+func drawn(points: int=0) -> bool:
+	var chart=the_chart()
+	chart.hits.clear()
+	chart.queue_redraw()
+	await settle()
+	var zero: float=chart.curve_area().end.y
+	for i in chart.data.tries.size():
+		var one: Dictionary=chart.data.tries[i]
+		var outside: bool=one.state in ["stopped","unsorted"]
+		if i>=chart.hits.size() or (chart.hits[i][0].get_center().y>zero+1.0)!=outside: return false
+		if chart.hits[i][0].end.y>chart.size.y: return false
+	return chart.hits.size()==chart.data.tries.size()+points
+
 func screen() -> void:
 	NextCases.show(game)
 	await settle()
 	game.report_links.find_child("SkillCurve",false,false).pressed.emit()
 	await settle()
-	check(game.report_text.text.contains("Too little evidence: 0 different cases") and not game.session_panels.story.visible,"without an attempt there is no chart")
+	check(game.report_text.text.contains("Too little evidence: 0 different cases") and the_chart()==null,"without an attempt there is no chart")
 	var record=Record.new()
 	for i in 4: check(record.add_attempt(hazard(i,i>1,i+1))=="","an answer goes into the record")
 	record.save_record()
+	# A case file answered half right four times, on the screen.
+	var half: String="the_faster_machine"
+	CasesUi.show_case(game,half)
+	for question in CasesUi.Cases.cases()[half].questions:
+		var words: String=L.dynamic(question.options.filter(func(option): return int(option.score)==1)[0].text)
+		game.report_links.get_children().filter(func(b): return b is Button and b.text==words and not b.is_queued_for_deletion())[0].pressed.emit()
+		await settle()
+		var next: Node=game.report_links.find_child("NextQuestion",false,false)
+		if next!=null: next.pressed.emit()
+		await settle()
+	record.load_record()
+	check(record.data.attempts.back().lesson.get("mistakes")==[] and record.data.attempts.back().lesson.result=="not passed yet, 4 of 8","the record says that no answer was a sorted mistake: "+str(record.data.attempts.back().get("lesson")))
 	Place.keep("case/the_faster_machine",{},{"book":{}})
+	Ui.show(game,"all/case")
+	await settle()
+	check(game.report_text.text.contains("Started and not finished") and game.report_text.text.contains("last 8 unfinished lessons") and game.report_text.text.contains("whoever began them"),"an unfinished case is named, and that only eight are remembered: "+game.report_text.text)
+	check(await drawn(),"two attempts at case files are drawn")
 	Ui.show(game)
 	await settle()
 	var page: String=game.report_text.text
-	check(page.contains("Too little evidence: 4 different cases so far") and page.contains("no trend is drawn") and page.contains("So far: 2 of 4 without the mistake (50%); the range that fits is 15% to 85%") and page.contains("have not finished: 1, drawn"),"four cases are too few: "+page)
-	var chart=game.session_panels.story.get_child(0)
-	check(chart.kind=="curve" and chart.data.tries.size()==5 and chart.data.points.is_empty() and chart.legend.size()==3,"the chart shows all five attempts and no point: "+str(chart.legend))
+	check(page.contains("Too little evidence: 4 different cases so far") and page.contains("no trend is drawn") and page.contains("So far: 2 of 4 went well (50%); the range that fits is 15% to 85%") and page.contains("Every hazard lesson asks for one answer"),"four cases are too few: "+page)
+	var titles: Array=range(4).map(func(i): return "2026-12-%02d, %s: %s" % [i+1,JournalUi.subject("hazard/"+str(Hazards.cases()[i].id)),"Went well" if i>1 else "Did not go well"])
+	check(titles.all(func(line): return page.contains(line)) and page.find(titles[0])<page.find(titles[3]),"every attempt is written down with its day and its result: "+page)
+	var chart=the_chart()
+	check(await drawn(),"and drawn")
+	check(chart.kind=="curve" and chart.data.tries.size()==4 and chart.data.points.is_empty() and chart.legend.size()==2,"the chart shows all four attempts and no point: "+str(chart.legend))
+	root.size=Vector2i(1440,900)
+	await settle()
+	Ui.show(game)
+	await settle()
+	check(game.report_scroll.get_global_rect().encloses(the_chart().get_global_rect()) and game.report_scroll.scroll_vertical==0,"at 1440x900 the whole chart is seen without scrolling: %s in %s" % [the_chart().get_global_rect(),game.report_scroll.get_global_rect()])
 	check(page.contains("does not show that the game caused a change") and page.contains("compares you with nobody"),"it claims nothing for the game")
+	check(not page.contains("yours alone") and not page.contains("our attempts"),"and it does not call yours what the next learner sees too: "+page)
 	for i in range(4,12): check(record.add_attempt(hazard(i,true,i+1))=="","an answer goes into the record")
 	record.save_record()
 	Ui.show(game)
 	await settle()
 	page=game.report_text.text
-	chart=game.session_panels.story.get_child(0)
-	check(chart.data.points.size()==2 and page.contains("Cases 1 to 6: 4 of 6 without the mistake") and page.contains("Cases 7 to 12: 6 of 6") and page.contains("No clear change in 12 different cases"),"twelve cases give two points and no claim: "+page)
-	chart.size=Vector2(600,chart.custom_minimum_size.y)
-	chart.queue_redraw()
-	await settle()
+	chart=the_chart()
+	check(chart.data.points.size()==2 and page.contains("Cases 1 to 6: 4 of 6 went well") and page.contains("Cases 7 to 12: 6 of 6") and page.contains("No clear change in 12 different cases"),"twelve cases give two points and no claim: "+page)
+	check(await drawn(2),"twelve attempts and two points are drawn")
 	var kind: Button=game.report_links.get_children().filter(func(b): return b is Button and str(b.name).begins_with("Skill_kind") and not b.is_queued_for_deletion())[0]
 	kind.grab_focus()
 	check(kind.has_focus(),"the keys reach another skill")
 	kind.pressed.emit()
 	await settle()
-	check(game.report_text.text.begins_with("Skill: ") and not game.report_text.text.contains("All kinds"),"another skill opens")
+	check(game.report_text.text.begins_with("Skill: ") and not game.report_text.text.contains("All hazard lessons"),"another skill opens")
 	Ui.show(game,"kind/known_cause")
 	await settle()
 	check(game.report_text.text.contains("The game has only 3 cases for this skill"),"a skill with too few cases says that it cannot have a curve")

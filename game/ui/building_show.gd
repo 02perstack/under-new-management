@@ -4,11 +4,13 @@ extends RefCounted
 ## Any press ends it, and with reduced motion everything stands at once. Works that take minutes are room_works.gd's.
 
 const Works=preload("res://game/sim/room_works.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
+const SiteMarket=preload("res://game/sim/site_market.gd")
 const STEP_MS=600
 
 var main
+## What stood at the last look: the site of which game, how many machines, the names of the rooms, and the steps to redo.
 var known: Dictionary={}
-var known_model: int=0
 ## What is arriving: [kind, tile] of a machine or the name of a room -> when it was bought, in ms.
 var arrivals: Dictionary={}
 
@@ -17,18 +19,18 @@ func _init(host) -> void:
 	main=host
 
 
-## After every change of the floor: what stands now and did not before. Another game or save simply stands there.
+## After every change of the floor: what was bought since. A purchase puts a machine at the end of the list, so one that
+## was moved has not arrived. What an undo brings back, another game, save or site simply stands there.
 func notice() -> void:
-	var now: Dictionary={}
-	for station in main.model.s.stations: now[key_of(station)]=true
-	var rooms: Array=main.model.s.get("site",{}).get("rooms",[]).map(func(room): return str(room.name))
-	var more: bool=rooms.size()>known.keys().filter(func(key): return key is String).size() # a renovated room has a new name only
-	for name in rooms: now[name]=true
-	if known_model==main.model.get_instance_id() and not main.reduced_motion:
-		for key in now:
-			if not known.has(key) and (key is Array or more): arrivals[key]=Time.get_ticks_msec()
+	var model=main.model
+	var now: Dictionary={"place":[model.get_instance_id(),SiteMarket.current(model.s)],"machines":model.s.stations.size(),
+		"rooms":model.s.get("site",{}).get("rooms",[]).map(func(room): return str(room.name)),"undone":model.layout_redo.size()+Placement.redo_stack(model).size()}
+	if known.get("place")!=now.place: arrivals.clear()
+	elif now.undone<=known.undone and not main.reduced_motion:
+		for station in model.s.stations.slice(known.machines): arrivals[key_of(station)]=Time.get_ticks_msec()
+		if now.rooms.size()>known.rooms.size(): # a renovated room has a new name only
+			for name in now.rooms: if name not in known.rooms: arrivals[name]=Time.get_ticks_msec()
 	known=now
-	known_model=main.model.get_instance_id()
 
 
 static func key_of(station: Dictionary) -> Array: return [int(station.kind),int(station.cell[0]),int(station.cell[1])]

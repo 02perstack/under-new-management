@@ -259,11 +259,11 @@ func run() -> void:
 	check(await photo_button(game,"Take the picture") and not game.floor_camera.photo_buttons.visible,"the press on Take the picture hides the buttons before the picture")
 	# Only the press is tested: without a screen nothing is drawn and the next frame never comes. What follows it starts here
 	# with an image made by the test. No picture was ever taken with a finger on a real screen.
-	game.floor_camera.keep_photo(Image.create(8,8,false,Image.FORMAT_RGB8))
+	game.floor_camera.finish_photo(Image.create(8,8,false,Image.FORMAT_RGB8))
 	await settle()
 	check(game.floor_camera.photo_hidden.is_empty() and game.floor_camera.photo_buttons==null and game.play_button.is_visible_in_tree() and game.status.text.begins_with("Photo saved to "),"the image is saved and photo mode ends: "+game.status.text)
 	game.floor_camera.enter_photo_mode()
-	game.floor_camera.keep_photo(null)
+	game.floor_camera.finish_photo(null)
 	check(game.floor_camera.photo_hidden.is_empty() and game.status.text=="The photo could not be saved.","without an image photo mode ends and says so: "+game.status.text)
 	# On a phone the buttons are as large for a finger as the others.
 	root.size=Vector2i(844,390)

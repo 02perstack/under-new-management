@@ -37,7 +37,7 @@ func verify() -> void:
 	assert(editor.grid.get_child(0).modulate.a<1.0)
 	editor.open_underlay_settings()
 	var settings=editor.get_children().filter(func(node): return node is AcceptDialog and node.title=="Plan underlay")[0]
-	var controls=settings.get_child(0)
+	var controls=settings.get_child(0).get_child(0)
 	controls.get_child(1).get_node("span_x").value=9
 	controls.get_child(1).get_node("offset_y").value=2
 	assert(editor.underlay_span.x==9 and editor.underlay_offset.y==2)

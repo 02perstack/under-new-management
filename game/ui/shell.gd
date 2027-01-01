@@ -1,6 +1,7 @@
 extends Control
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
+const EveningUi=preload("res://game/ui/evening_ui.gd")
 const Reviews=preload("res://game/sim/review_register.gd")
 const Company=preload("res://game/sim/company.gd")
 const SiteLook=preload("res://game/sim/site_look.gd")
@@ -10,6 +11,7 @@ const SaveThumbnail=preload("res://game/ui/save_thumbnail.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const TranslationUi=preload("res://game/ui/translation_pack_ui.gd")
 const BrandPack=preload("res://game/ui/brand_pack.gd")
+const GalleryUi=preload("res://game/ui/gallery_ui.gd")
 const WorkshopSession=preload("res://game/ui/workshop_session_ui.gd")
 const FirstSession=preload("res://game/ui/first_session_ui.gd")
 const LiveExercisePage=preload("res://game/ui/live_exercise_page.gd")
@@ -528,6 +530,7 @@ func open_door(id: String) -> void:
 			if not DailyHabitUi.practising(): add_daily_situation()
 			add_action(L.t("My next cases"),func(): open_learning(load("res://game/ui/next_cases_ui.gd").show)).name="NextCases"
 			add_action(L.t("My decisions and rules"),func(): open_learning(load("res://game/ui/own_rules_ui.gd").show)).name="OwnRules"
+			add_action(L.t("A method for somebody else"),func(): open_learning(load("res://game/ui/own_method_ui.gd").show)).name="OwnMethod"
 			add_action(L.t("My practice journal"),LessonList.open_journal.bind(game))
 		"Play":
 			var next: String=recommended()
@@ -558,6 +561,7 @@ func open_door(id: String) -> void:
 			add_mode("Team results (class comparison)","Compare the result files of several teams.",func(): open_learning(func(_game): game.report_dialogs.show_team_results(),"Train others"))
 		"Create":
 			add_mode("Design a site","Set the floor shape, machines and routes.",game.open_site_setup)
+			add_mode("Gallery of finished places","Pictures and results of places you kept. Open one as a copy.",func(): GalleryUi.open(game))
 			add_mode("Scenario packs","Add cases that somebody else made, or remove them.",game.open_workshop_library)
 			add_mode("Make a campaign","Put your own scenarios in an order and play them one after another.",game.open_campaign_builder)
 			add_mode("Change one rule","Change one number of a small factory and see what it does. No lesson and no score.",func(): open_learning(load("res://game/ui/change_rule_ui.gd").open,"Create"))
@@ -1000,7 +1004,7 @@ func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
 	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","The same bench, ten times":"Batch","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew","Today's situation":"Clock",
-		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Change one rule":"Select","Brand pack":"Zones"}
+		"Design a site":"Walls","Gallery of finished places":"Lenses","Scenario packs":"Batch","Make a campaign":"Routes","Change one rule":"Select","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)
 	var colour=UiTheme.PAPER
@@ -1547,6 +1551,9 @@ func open_settings() -> void:
 		settings.set_value("gameplay","reviewed_only",not only)
 		store_settings()
 		open_settings())
+	add_action(L.f("Evenings at home after a shift: %s",L.t("On" if EveningUi.wanted(game) else "Off")),func(): # #1627
+		EveningUi.want(game,not EveningUi.wanted(game))
+		open_settings())
 	var places: Array=LegalBasis.PROFILES.keys().filter(func(id): return id!="generic") # #1541: the first and the last row are no profile
 	add_choice("Where you work (for lessons that rest on law)",["Not said"]+places.map(func(id): return LegalBasis.PROFILES[id].title)+["Another place"],([""]+places+["elsewhere"]).find(LegalBasis.here),func(index: int):
 		settings.set_value("player","place",([""]+places+["elsewhere"])[index])
@@ -1611,6 +1618,9 @@ func open_display_settings() -> void:
 		add_action(DeviceWords.say("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
 			enter_session() # G-218: closing one page only opens the page before it, and photo mode waits for the floor
 			game.floor_camera.enter_photo_mode())
+		add_action("Gallery of finished places",func():
+			enter_session()
+			GalleryUi.open(game))
 	var looks: Array=["3D","Drawn"]
 	if game.floor_camera.RealArt.available(): looks.append("Realistic")
 	elif game.RealDownload.offered(): looks.append("Realistic (about 90 MB to download)")

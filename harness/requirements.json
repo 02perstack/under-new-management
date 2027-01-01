@@ -34130,7 +34130,7 @@
 {
  "id": "ACC-6117",
  "description": "A quick fix can be followed until its harm returns (#1612)",
- "acceptance": "The dilemma \"The quick fix comes back\" has three quick fixes, each with a cost one or two days later. The line that tells the later failure names the first cause with its day. The result draws each closed loop as a ring of four boxes and says how an avoided one was cut.",
+ "acceptance": "The dilemma \"A quick fix\" has three quick fixes, each with a cost one or two days later. The line that tells the later failure names the first cause with its day. The result draws each closed loop as a ring of four boxes and says how an avoided one was cut.",
  "release": "v1",
  "owner": "Training design",
  "status": "implemented",
@@ -36199,7 +36199,7 @@
 {
  "id": "ACC-6316",
  "description": "A finished shift stops at each decision with what could be seen then, and the learner marks a missed clue (#1578)",
- "acceptance": "decision_film_tests.gd: in a running factory a purchase and a changed limit in one minute become one stop, a changed queue rule the next, and neither the opening nor what the floor does by itself becomes one. Each stop holds the cash, the load, the next promise and the open alerts read before the decision; later minutes change nothing in it. The page stops at each decision and says that later events are left out. A marked clue stays in the private journal, can be taken back and stands in the closing list. A saved game keeps the stops, a damaged list is dropped and the save still opens. English and Spanish.",
+ "acceptance": "decision_film_tests.gd: in a running factory a purchase and a changed limit in one minute become one stop, a changed queue rule the next, and neither the opening nor what the floor does by itself becomes one. Each stop holds the cash, the load, the next promise and the open alerts read before the decision; later minutes change nothing in it. The page stops at each decision and says that later events are left out. A marked clue stays in the private journal, can be taken back and stands in the closing list. A saved game keeps the stops, a damaged list is dropped and the save still opens. A decision taken after a save was opened again is its own, with its own marks and reason. Stops, lines and alerts that had no room are named, orders at risk first. One bad entry costs the journal only that entry (practice_journal_tests.gd). A typed reason is kept when the page is left. English and Spanish.",
  "release": "v1",
  "owner": "Learning",
  "status": "implemented",
@@ -36223,7 +36223,7 @@
 {
  "id": "ACC-6317",
  "description": "A learner's decisions are listed with their reasons, and a mistake that came back in three cases becomes a rule of their own that is followed up (#1581)",
- "acceptance": "own_rules_tests.gd: at each stop of a shift the learner can write a reason, and the page My decisions and rules lists the decisions with reasons and missed clues. Two cases are no pattern and three are; two clues of one decision and one lesson twice on a day count once. Lessons count through the kinds of mistake of ACC-6314. A rule closes the pattern. Later decisions where such a clue could be seen ask whether the rule was kept, and for a lesson rule the later cases say whether the mistake returned; a good answer in a case that is known already does not count. Earlier cases never count. A rule is deleted only with a second press. Enter keeps a rule. English and Spanish.",
+ "acceptance": "own_rules_tests.gd: at each stop of a shift the learner can write a reason, and the page My decisions and rules lists the decisions with reasons and missed clues. Two cases are no pattern and three are; two clues of one decision, one alert of a run and one lesson count once. Lessons count through the kinds of mistake of ACC-6314. A rule closes the pattern. Later decisions where such a clue could be seen ask whether the rule was kept, and for a lesson rule the later cases say whether the mistake returned; only the first answer to a lesson or case file counts, and daily situations are left out. A rule belongs to the learner record it was written with: the lessons of the next learner on this computer are not counted for it. Earlier cases never count. A rule is deleted only with a second press. Enter keeps a rule. English and Spanish.",
  "release": "v1",
  "owner": "Learning",
  "status": "implemented",
@@ -36247,7 +36247,7 @@
 {
  "id": "ACC-6318",
  "description": "A learner sees an honest curve of their own progress in one skill (#1583)",
- "acceptance": "skill_curve_tests.gd: the measure is the share of different cases answered without one kind of mistake, the same yes or no in every case; points and orders on time are not used. The chart shows every attempt, also the same case again and a case that was started and not finished, which do not count. A point rests on at least five cases and shows its number and its 95 percent Wilson range. Below ten cases the page says that there is too little evidence and draws no trend. Above, a change is named only when the ranges of the first and last point do not meet, a fall as well as a rise. The page says that it does not show that the game caused a change, and that a skill with fewer than ten cases cannot have a curve. The first answer to a daily situation is kept when it comes again. English and Spanish.",
+ "acceptance": "skill_curve_tests.gd: the measure is the share of different cases that went well, a yes or no. Hazard lessons (one answer) and case files (four answers) are two skills, and the page of each kind of mistake says that it holds both. A failed case file counts as the first answer, in the order of the record; points and orders on time are not used. The chart is whole on the page at 1440x900 and shows every attempt, and the text lists them. The same case again does not count; a case that was not finished, or whose kind of mistake was not kept, stands under the line of 0 percent. A point rests on at least five cases and shows its number and its 95 percent Wilson range. Below ten cases the page says that there is too little evidence and draws no trend. Above, a change is named only when the ranges of the first and last point do not meet, a fall as well as a rise. The page says that it does not show that the game caused a change, and that a skill with fewer than ten cases cannot have a curve. The first answer to a daily situation is kept when it comes again. English and Spanish.",
  "release": "v1",
  "owner": "Learning",
  "status": "implemented",
@@ -36395,7 +36395,7 @@
   "game/sim/role_day.gd"
  ],
  "tests": [
-  "tests/people_truth_tests.gd"
+  "tests/people_friend_tests.gd"
  ],
  "dependencies": [
   "ACC-4260"
@@ -36801,5 +36801,230 @@
   "ACC-6351"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6207",
+ "description": "A supervisor can hear what the crew intends to do (#1618)",
+ "acceptance": "On the days of the team leader, the shift supervisor and the warehouse manager somebody of the crew says \"I intend to\" before every decision, and every answer of the player is a question. Some proposals are bad. Once the player has asked what somebody had seen, done or still needed, later proposals say what was looked at first; the review says how many of the five questions did that. What each answer does, the goals and the winning sets stay as they were. English and Spanish.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/roles/role-days.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/intend_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who leads a crew must review the three days; they stay marked as not checked until then."
+},
+{
+ "id": "ACC-6319",
+ "description": "A learner writes a one-page method, another person follows it step by step, and the stopping points come back to the writer (#1586)",
+ "acceptance": "own_method_tests.gd: the page has a task, what is needed, one step on each line and the result. It can be followed once it has a task, 2 to 12 steps and a result; until then the page says what is missing. The follower sees one step at a time and nothing of the next, writes what is missing, goes on, stops or ends, and is asked at the end whether the result is there. A try that is left goes on at its step. The writer reads each try with the step, its words as they were then and the words of the follower, the newest first, and sees when the page was changed since. Only the learner record that wrote a page can change it; everybody can follow it. Nothing that was typed is cut, refused for its length or lost when a page is left, no old method makes room for a new one, and one bad entry or try in the journal costs only itself. Every control is whole at 800x600 with the largest text in Spanish. English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/own_method.gd",
+  "game/ui/own_method_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/project_panel.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/own_method_tests.gd",
+  "tests/practice_journal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6317"
+ ],
+ "next_action": "Two people try it: one writes, one follows. Both use one computer; a method cannot be sent to another."
+},
+{
+ "id": "ACC-6320",
+ "description": "A learner states an intent before a shift, the crew follows it literally, and each gap is shown with what it led to (#1589)",
+ "acceptance": "shift_intent_tests.gd: Shift plan, State my intent opens one page: purpose, result, which order goes first, what the crew may do alone with three kinds of trouble and with any other, and an amount. Every line can stay empty. The crew repairs, services and orders material only where the page says so, in the name of a lead and up to the amount; asks once in the log and waits where it says ask me first; and does nothing and says nothing where nothing stands. Without an amount a new lead can spend nothing; a lead who was named before keeps the job and the limit. Only the last page given counts. Once the clock runs the page holds until the shift ends, and through an unattended night; then the limits, the queue rule and the leads are as before the page, except what was changed by hand, also after saving and loading. Ask me first stops stock rules and the dispatch lead for the shift, and the request is an alert; an amount limits them. Then it lists each gap once with every trouble and its minutes, the longest first, and each line that worked or did not. The page says when typed changes are not given yet. The crew acts on the choices; the sentences are read back beside the result. The save holds no sentence. What was filled in stays when the page is left. No page is written over: a game finds its own by the time, also in the next shift, and says so when the sentences are not on this computer. Each page can be deleted, pressed twice. A notice above the form says who can read them. A bad entry costs only itself. Every control is whole at 800x600 with the largest text in Spanish. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shift_intent.gd",
+  "game/sim/intent_log.gd",
+  "game/ui/intent_ui.gd",
+  "game/sim/live_exercise.gd",
+  "game/sim/practice_journal.gd",
+  "game/sim/simulation.gd",
+  "game/ui/report_dialogs.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/shift_intent_tests.gd",
+  "tests/practice_journal_tests.gd",
+  "tests/live_exercise_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6101",
+  "ACC-6317"
+ ],
+ "next_action": "A trainer tries whether learners see the link between a gap and its result. The crew cannot read the sentences."
+},
+{
+ "id": "ACC-6250",
+ "description": "A supervisor says what was good and why, in the way the person likes, and a thank-you that landed changes what somebody dares to ask for a week later (#1624)",
+ "acceptance": "recognition_tests.gd: Say thank you opens from the People desk, the shift huddle and a person's own page. It offers only what the shop recorded for this person in this shift or the last one: an order finished in time, help for a colleague, a concern raised, an idea; and the empty words 'good work'. The supervisor adds what it did for somebody, a comparison with the others or nothing, and says it in front of the crew or alone; everybody who hears it stops for two minutes. Each person likes one of the two, set by roster place and never by name, and says so when asked. The page answers with what could be seen, without a figure. Once a shift and never twice for the same work. Five shifts after a thank-you with its reason, said in the way the person likes, the person asks to learn a step they cannot do yet; the page and the morning say so, with the words that led to it. The same run without it, or with one that did not land, brings no wish. A yes starts the usual supervised practice, five minutes shorter; a no closes the wish. What was said is kept with the person, also on a second site. A save from before it loads; a damaged record is refused. Every control is whole at 800x600 with the largest text in Spanish and takes the keyboard. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/recognition.gd",
+  "game/ui/recognition_ui.gd",
+  "game/sim/simulation.gd",
+  "game/ui/people_surface.gd",
+  "game/ui/shift_rituals.gd",
+  "game/ui/hud_panels.gd",
+  "game/ui/campaign_progress_ui.gd"
+ ],
+ "tests": [
+  "tests/recognition_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-420"
+ ],
+ "next_action": "Somebody who leads a crew reads the eight reactions and the two preferences. A crew member cannot thank another one yet."
+},
+{
+ "id": "ACC-6251",
+ "description": "Some shifts end with a short scene at somebody's home that shows what the shift left behind, without a score, and it can be switched off (#1627)",
+ "acceptance": "evenings_tests.gd: six scenes, one each for a talk that went badly, a thank-you that landed, a refused and an approved wish for time away, an exhausted person and overtime. As a campaign shift ends, one is chosen from what really happened to one person in it, and a replay chooses the same; an ordinary shift has none, never two evenings in a row, and the same scene not again within six shifts. It stands under the shift report with what led to it and the note that an AI tool wrote it and nobody has reviewed it. No scene has a figure, names an illness or gives advice, and nothing in the shop follows from it. A button under it and a line in Settings switch the scenes off and on for this computer. Role days have none. A save from before it loads; a damaged entry is refused. No line is cut and the button is whole at 800x600 with the largest text in Spanish. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/data/evening_scenes.json",
+  "game/sim/evenings.gd",
+  "game/ui/evening_ui.gd",
+  "game/sim/simulation.gd",
+  "game/ui/report_dialogs.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/evenings_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6250"
+ ],
+ "next_action": "A person who leads a crew reads the six drafts before anybody calls them reviewed."
+},
+{
+ "id": "ACC-6527",
+ "description": "The Room works window fits every screen and speaks plainly (#1943, #1945)",
+ "acceptance": "room_works_tests.gd:the_window_fits: at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text, the whole window and Close are on the screen and the last button scrolls into sight. Headings keep 4.5 to 1. Running work is named as Resize, Renovation or Demolition under way. The remarks of the crew are listed while a resize runs, and Enter on the floor of a room that came with the site lists them too.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/ui/room_works_ui.gd",
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "tests/room_works_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6520",
+  "ACC-6521"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6528",
+ "description": "Nothing that is put down beside building work cancels it, and cancelled work says why (#1943)",
+ "acceptance": "building_work_tests.gd:nothing_beside_cancels_the_work: an item whose tile in front lies where the new floor will be, a whole floor from the library and a belt are refused on those tiles. a_cancelled_work_says_so: when the clock runs on to work that cannot finish, it stops with the reason, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/room_works.gd",
+  "game/planner/layout_tools.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/building_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6520"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6529",
+ "description": "What the crew say of a room is true, can be read and ends with its cause (#1945, #1935)",
+ "acceptance": "room_remarks_tests.gd:counted_in_the_room: all nine sentences come with numbers that were counted by hand. Daylight counts windows with the open air behind them, those of the building and those of the builder, and a room of fewer than six tiles is not praised for its space. said_while_it_is_true: a sentence stays nine seconds on any clock, ends when its speaker leaves, the room closes, the site changes or the clock runs on, stands clear of cards and buttons, and is not said where it could not be read. A window of the builder takes the place of the one in the wall picture, and has a frame in 3D, in low walls too.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/room_remarks.gd",
+  "game/sim/planner_rooms.gd",
+  "game/ui/room_voices.gd",
+  "game/ui/wall_view.gd",
+  "game/render/real_art.gd",
+  "game/render/workshop_3d_scene.gd"
+ ],
+ "tests": [
+  "tests/room_remarks_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517",
+  "ACC-6521"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6530",
+ "description": "A builder keeps a gallery of finished places and opens one as a copy (#1948)",
+ "acceptance": "place_gallery_tests.gd: a picture taken in photo mode, without the menus, is kept with a name, the date and the results of that moment, in one file of its own under user://gallery. An entry opens as a copy in the site designer: the entry, the saves, the blueprint library and the factory on the floor stay byte for byte the same, and a plan that was left in the designer gives way only after a question and comes back with Undo. The floors of all training cases, at the start and after 45 minutes, give a plan that can be played with the same machines, crew and belts. At most 24 entries of 1 MiB; a full gallery says so and deletes nothing. Damaged, foreign, too large and huge-picture files are named and left alone. Deleting asks first. Every written file is read back; a browser also looks into its storage and says when the file is not there. Both windows fit at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/place_gallery.gd",
+  "game/sim/picture_file.gd",
+  "game/ui/gallery_ui.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/document_exchange.gd",
+  "game/ui/casual_mode.gd"
+ ],
+ "tests": [
+  "tests/place_gallery_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Try a full browser storage in a real browser: that part has not run."
+},
+{
+ "id": "ACC-6531",
+ "description": "A builder traces a drawing in the browser, and nothing is sent (#1953)",
+ "acceptance": "trace_drawing_tests.gd: the browser version opens a PNG or JPEG under the plan through the same picker as its other files. Under 8 MiB and at most 4096 x 4096 pixels hold for a file on the desktop and for the browser alike; the weight is checked before the file is read and the size from its first bytes before it is decoded, and a refused file is neither shown nor stored. A copy that could not be stored is said. A second drawing replaces the one the plan names and Undo brings the first back. The window scrolls and fits at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text. harness/web_smoke.py traced_drawing(): in Chrome a drawing is opened, one over the limit is refused, and no request and no socket leaves the page; the same check then sees a request of its own, so it is not blind. The Godot suite presses the same keys.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_editor.gd",
+  "game/ui/document_exchange.gd",
+  "game/sim/picture_file.gd",
+  "harness/web_smoke.py"
+ ],
+ "tests": [
+  "tests/trace_drawing_tests.gd",
+  "harness/tests/test_web_smoke.py"
+ ],
+ "dependencies": [
+  "ACC-6530"
+ ],
+ "next_action": "Run harness/web_smoke.py on a browser build: traced_drawing has only run against a fake page."
 }
 ]

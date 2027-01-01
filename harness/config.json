@@ -35,8 +35,9 @@
     "dilemma_limits_tests.gd": 240,
     "dilemma_tests.gd": 480,
     "people_case_tests.gd": 240,
+    "people_friend_tests.gd": 360,
     "people_limit_tests.gd": 240,
-    "people_truth_tests.gd": 240,
+    "people_truth_tests.gd": 360,
     "role_day_chiefs_tests.gd": 240,
     "role_day_directors_tests.gd": 240,
     "cash_guard_ui_tests.gd": 240,
@@ -165,6 +166,7 @@
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
     "escape_keys_tests.gd",
+    "evenings_tests.gd",
     "evidence_and_training_modules_tests.gd",
     "executive_desk_tests.gd",
     "experiment_evidence_tests.gd",
@@ -229,6 +231,7 @@
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
     "insurance_tests.gd",
+    "intend_tests.gd",
     "interface_audio_tests.gd",
     "intro_session_tests.gd",
     "inventory_posting_tests.gd",
@@ -323,6 +326,7 @@
     "order_path_tests.gd",
     "organisation_tests.gd",
     "overlay_tests.gd",
+    "own_method_tests.gd",
     "own_rules_tests.gd",
     "own_test_tests.gd",
     "owner_observation_tests.gd",
@@ -336,6 +340,7 @@
     "pass_marks_tests.gd",
     "passed_on_tests.gd",
     "people_case_tests.gd",
+    "people_friend_tests.gd",
     "people_leaving_tests.gd",
     "people_limit_tests.gd",
     "people_surface_tests.gd",
@@ -348,6 +353,7 @@
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "picking_strategy_tests.gd",
+    "place_gallery_tests.gd",
     "plain_words_tests.gd",
     "plan_cash_modules_tests.gd",
     "planned_failure_tests.gd",
@@ -395,6 +401,7 @@
     "real_floor_tests.gd",
     "recall_customers_tests.gd",
     "receiving_tests.gd",
+    "recognition_tests.gd",
     "reference_catalogue_tests.gd",
     "reference_factory_tests.gd",
     "reflection_tests.gd",
@@ -486,6 +493,7 @@
     "shell_navigation_tests.gd",
     "shift_glance_tests.gd",
     "shift_goals_tests.gd",
+    "shift_intent_tests.gd",
     "shift_plan_tests.gd",
     "shift_preparation_tests.gd",
     "shift_problems_tests.gd",
@@ -538,6 +546,7 @@
     "title_doors_tests.gd",
     "touch_tests.gd",
     "tpm_practice_tests.gd",
+    "trace_drawing_tests.gd",
     "trainer_rehearsal_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
@@ -1189,6 +1198,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "intend_tests.gd": {
+      "pattern": "PASS: intend \\d+ checks: ACC-6207",
+      "count": 1
+    },
     "interface_audio_tests.gd": {
       "pattern": "PASS: interface sounds and score journey",
       "count": 1
@@ -1497,6 +1510,10 @@
       "pattern": "PASS: ACC-6508 overlays \\d+ checks",
       "count": 1
     },
+    "own_method_tests.gd": {
+      "pattern": "PASS: \\d+ own method checks",
+      "count": 1
+    },
     "own_rules_tests.gd": {
       "pattern": "PASS: \\d+ own rules checks",
       "count": 1
@@ -1542,6 +1559,10 @@
       "count": 1
     },
     "people_case_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
+      "count": 1
+    },
+    "people_friend_tests.gd": {
       "pattern": "PASS: dilemma \\d+ checks",
       "count": 1
     },
@@ -1755,6 +1776,10 @@
     },
     "recall_customers_tests.gd": {
       "pattern": "PASS: recall customers \\d+ checks",
+      "count": 1
+    },
+    "recognition_tests.gd": {
+      "pattern": "PASS: \\d+ recognition checks",
       "count": 1
     },
     "real_floor_tests.gd": {
@@ -2121,6 +2146,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "shift_intent_tests.gd": {
+      "pattern": "PASS: \\d+ shift intent checks",
+      "count": 1
+    },
     "shift_plan_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -2285,6 +2314,10 @@
       "pattern": "PASS: tpm practice \\d+ checks: ACC-299 ",
       "count": 1
     },
+    "trace_drawing_tests.gd": {
+      "pattern": "PASS: ACC-6531 traced drawing \\d+ checks",
+      "count": 1
+    },
     "trainer_rehearsal_tests.gd": {
       "pattern": "PASS: \\d+ rehearsal checks",
       "count": 1
@@ -2445,6 +2478,10 @@
       "pattern": "PASS: lesson place \\d+ checks: a lesson cut off by a killed game opens at the same decision",
       "count": 1
     },
+    "place_gallery_tests.gd": {
+      "pattern": "PASS: ACC-6530 place gallery \\d+ checks",
+      "count": 1
+    },
     "plain_words_tests.gd": {
       "pattern": "PASS: plain words \\d+ checks: a hard word is explained in the case that uses it",
       "count": 1
@@ -2483,6 +2520,10 @@
     },
     "escape_keys_tests.gd": {
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
+      "count": 1
+    },
+    "evenings_tests.gd": {
+      "pattern": "PASS: \\d+ evening checks",
       "count": 1
     },
     "wiring_chapter_tests.gd": {

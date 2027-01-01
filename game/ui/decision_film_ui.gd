@@ -11,7 +11,7 @@ const Investigation=preload("res://game/ui/investigation.gd")
 
 static func add_link(game) -> void:
 	var count: int=game.decision_film.stops.size()
-	if count>0: game.report_navigation_link(L.f("Stop at each of my decisions (%d)",[count]),game.show_report,func(): show(game))
+	if count>0: game.report_navigation_link(L.f("Stop at each of my decisions (%d)" if Film.gone(game.decision_film.stops)==0 else "Stop at each of my last %d decisions",[count]),game.show_report,func(): show(game))
 
 static func did_text(one) -> String:
 	if one is String: return L.dynamic(one)
@@ -41,10 +41,14 @@ static func show(game, at: int=0) -> void:
 
 static func one(game, stops: Array, at: int) -> void:
 	var stop: Dictionary=stops[at]
-	game.report_text.text="\n\n".join([L.f("Decision %d of %d, at minute %d",[at+1,stops.size(),int(stop.minute)]),
+	var gone: int=Film.gone(stops)
+	var lines: Array=[L.f("Decision %d of %d, at minute %d",[gone+at+1,gone+stops.size(),int(stop.minute)]),
 		L.t("What you decided")+"\n"+"\n".join(stop.did.map(func(line): return "• "+did_text(line))),
-		L.t("Below is what the floor showed just before that. What came later is not here, because you could not know it. Mark each clue that you missed.")])
-	var row: Dictionary=Log.find(game.run_started,int(stop.minute))
+		L.t("The list shows what you could see on the floor just before that. What came later is not in it, because you could not know it. Mark each clue that you missed.")]
+	if stop.has("more"): lines.insert(2,L.f("%d more lines of the shift log had no room here.",[int(stop.more)]))
+	if stop.seen.has("more"): lines.append(L.f("%d more alerts were open and had no room in the list. Orders at risk stand first in it.",[int(stop.seen.more)]))
+	game.report_text.text="\n\n".join(lines)
+	var row: Dictionary=Log.find(game.run_started,stop)
 	for clue in Film.clues(stop):
 		var link: Button=game.report_link("",func(): pass)
 		link.toggle_mode=true
@@ -61,17 +65,20 @@ static func one(game, stops: Array, at: int) -> void:
 	var why: LineEdit=ProjectPanel.add_input(game.report_links,"Reason",L.t("Why did you decide this? One sentence, if you like."))
 	why.max_length=Log.Journal.LIMIT
 	why.text=row.get("reason","")
-	var keep:=func(): game.answer(Log.explain(game.run_started,place(game),stop,why.text),L.t("Saved in your practice journal"))
-	why.text_submitted.connect(func(_text): keep.call())
-	game.report_link(L.t("Save my reason"),keep).name="SaveReason"
+	var run: String=game.run_started # the page may be left because another save opens
+	var where: String=place(game)
+	var keep:=func(text: String): game.answer(Log.explain(run,where,stop,text),L.t("Saved in your practice journal"))
+	why.text_submitted.connect(keep)
+	ProjectPanel.keep_typed(why,keep)
+	game.report_link(L.t("Save my reason"),func(): keep.call(why.text)).name="SaveReason"
 	for rule in Rules.tested(stop,Film.clues(stop)): ask_rule(game,stop,rule)
-	game.report_link(L.t("Next decision") if at+1<stops.size() else L.t("All my decisions in this shift"),func(): show(game,at+1)).name="NextStop"
+	game.report_link(L.t("Next decision") if at+1<stops.size() else L.t("The list of my decisions"),func(): show(game,at+1)).name="NextStop"
 	if at>0: game.report_link(L.t("The decision before"),func(): show(game,at-1)).name="StopBefore"
 
 ## Only the learner can tell whether a rule in their own words was kept.
 static func ask_rule(game, stop: Dictionary, rule: Dictionary) -> void:
 	ProjectPanel.add_label(game.report_links,L.f("Your rule: %s Did you keep it here?",[rule.text]))
-	var given: int=Rules.answer_at(rule,game.run_started,int(stop.minute))
+	var given: int=Rules.answer_at(rule,game.run_started,stop)
 	var buttons: Array=[]
 	for kept in [true,false]:
 		var link: Button=game.report_link(L.t("I kept it") if kept else L.t("I did not keep it"),func(): pass)
@@ -80,14 +87,16 @@ static func ask_rule(game, stop: Dictionary, rule: Dictionary) -> void:
 		link.button_pressed=given>=0 and rule.kept[given].kept==kept
 		link.pressed.connect(func():
 			for other in buttons: other.set_pressed_no_signal(other==link)
-			game.answer(Rules.answer(rule.kind,game.run_started,int(stop.minute),kept),L.t("Saved in your practice journal")))
+			game.answer(Rules.answer(rule.kind,game.run_started,stop,kept),L.t("Saved in your practice journal")))
 		buttons.append(link)
 
 static func summary(game, stops: Array) -> void:
 	var lines: Array=[L.t("Your decisions in this shift and the clues you marked as missed. The marks and your reasons are in your private practice journal on this device.")]
+	if Film.gone(stops)>0: lines.append(L.f("The first %d decisions of this shift are not here: there is room for the last %d.",[Film.gone(stops),Film.MOST]))
+	var rows: Array=Log.rows()
 	for index in stops.size():
 		var stop: Dictionary=stops[index]
-		var missed: Array=Log.find(game.run_started,int(stop.minute)).get("missed",[])
+		var missed: Array=Log.find(game.run_started,stop,rows).get("missed",[])
 		lines.append(L.f("Minute %d: %s",[int(stop.minute),"; ".join(stop.did.map(did_text))])+"\n"+(L.t("No clue marked") if missed.is_empty() else L.f("Clues you missed: %s",["; ".join(missed.map(clue_text))])))
 		game.report_link(L.f("Decision at minute %d",[int(stop.minute)]),func(): show(game,index)).name="Stop%d" % index
 	game.report_link(L.t("My decisions and rules"),func(): game.inspector_history.step(game,"MY DECISIONS",func(): show(game,stops.size()),func(): load("res://game/ui/own_rules_ui.gd").show(game))).name="OwnRules"

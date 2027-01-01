@@ -7,6 +7,7 @@ extends RefCounted
 const Delegation=preload("res://game/sim/delegation.gd")
 const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const Units=preload("res://game/sim/units.gd")
+const ShiftIntent=preload("res://game/sim/shift_intent.gd")
 const ROLE="dock"
 const MAX_BELOW=1000
 const MAX_FIRINGS=12
@@ -39,7 +40,8 @@ static func advance(model) -> void:
 		if int(model.s.supply.stock[kind])>=int(entry.below):
 			entry.waiting=false
 		elif not entry.waiting and Delegation.incoming(model,kind)==0:
-			fire(model,kind,entry)
+			if ShiftIntent.asks(model,"buy"): ShiftIntent.ask(model,kind) # #1589
+			else: fire(model,kind,entry)
 
 static func fire(model, kind: int, entry: Dictionary) -> void:
 	var cost: int=model.material_quote(kind,0)

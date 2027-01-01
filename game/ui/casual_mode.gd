@@ -944,11 +944,12 @@ func open_casual_orders() -> void:
 	dialog.popup_centered(Vector2i(1300 if compact else 800,0)) # as tall as what it says; More details makes it grow
 
 
-func open_site_setup() -> void:
-	open_workplace_import(true)
+## `copy` is a plan to open in place of the one that was left there; Undo brings that one back (#1948).
+func open_site_setup(copy: String="") -> void:
+	open_workplace_import(true,copy)
 
 
-func open_workplace_import(site_setup: bool=false) -> void:
+func open_workplace_import(site_setup: bool=false, copy: String="") -> void:
 	var return_to_title: bool=site_setup and main.shell.is_open() and not main.shell.session_open
 	var scenario_io=ScenarioIo
 	main.running=false
@@ -993,6 +994,9 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		editor.shell=main.shell
 		content.add_child(editor)
 		editor.setup(input)
+		if not copy.is_empty():
+			editor.open_plan(copy)
+			editor.feedback.text=L.t("This is a copy. What you change here leaves the gallery as it is.")
 		editor.test.still=main.reduced_motion
 		var raw=CheckButton.new()
 		raw.name="EditScenarioText"

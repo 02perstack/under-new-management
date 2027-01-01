@@ -21,6 +21,8 @@ const L=preload("res://game/ui/localization.gd")
 
 const KEY="room_works"
 const KINDS=["resize","renovate","demolish"]
+## How a sentence names the work.
+const NAMES={"resize":"resize","renovate":"renovation","demolish":"demolition"}
 const RENOVATION_PERCENT=50
 const BASE_MINUTES={"resize":20,"renovate":30,"demolish":20}
 const MINUTES_PER_TILE=10
@@ -285,10 +287,10 @@ static func start(model, uid: int, kind: String, arg=null) -> String:
 	model.spend(int(work.cost),"site_items")
 	if model.s.get("friday",false): model.s.interventions+=int(work.cost)
 	model.replan_travel()
-	Placement.record(model,before,int(work.cost),kind+" "+str(room.name))
-	model.log_event("Started %s of %s: ready in %d minutes ($%d)." % [kind,room.name,int(offer.minutes),int(work.cost)])
+	Placement.record(model,before,int(work.cost),NAMES[kind]+" "+str(room.name))
+	model.log_event("Started %s of %s: ready in %d minutes ($%d)." % [NAMES[kind],room.name,int(offer.minutes),int(work.cost)])
 	model.set_meta("room_works_done",true)
-	return L.f("Started %s of %s. Ready at minute %d.",[L.t(kind),str(room.name),int(work.finish)])
+	return L.f("Started %s of %s. Ready at minute %d.",[L.t(NAMES[kind]),str(room.name),int(work.finish)])
 
 
 static func succeeded(model) -> bool:
@@ -312,7 +314,9 @@ static func finish(model, work: Dictionary) -> void:
 	if failure.is_empty(): return
 	model.spend(-int(work.cost),"site_items")
 	if model.s.get("friday",false): model.s.interventions-=int(work.cost)
-	model.log_event("%s of %s was cancelled: %s Cost returned ($%d)." % [work.kind.capitalize(),work.room,failure,int(work.cost)])
+	var notice: String="%s of %s was cancelled: %s Cost returned ($%d)." % [NAMES[work.kind].capitalize(),work.room,failure,int(work.cost)]
+	model.log_event(notice)
+	model.set_meta("works_cancelled",notice) # for who runs the clock on to this minute
 
 
 static func _complete(model, work: Dictionary, item: Dictionary, room: Dictionary) -> String:

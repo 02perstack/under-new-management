@@ -80,11 +80,37 @@ func result(entry: Dictionary, end: Dictionary) -> Array:
 
 ## The dilemmas this suite plays; dilemma_limits_tests.gd and the people suites play the others, so that neither takes long.
 const APART=["a-hospital-under-water","past-the-limit","a-step-nobody-can-explain"]
-## Epic #1499: people_case_tests.gd, people_limit_tests.gd and people_truth_tests.gd play these.
+## Epic #1499: people_case_tests.gd, people_limit_tests.gd, people_truth_tests.gd and people_friend_tests.gd play these.
 const PEOPLE=["ren-was-there-last-time","the-best-pair-of-hands","before-you-know-how-it-ends","two-who-are-both-right","the-owner-has-an-idea","a-date-for-a-friend","all-clear"]
+
+## What the learner can only find out: none of it may stand on the first page, folded away or not. A new dilemma needs a line here.
+const SECRETS={
+	"change-the-record":["customer measures","cliente mide"],
+	"a-suppliers-gift":["rings mara","llama a mara","four sheets short"],
+	"a-fault-already-delivered":["sent back a cabinet","devuelto un armario"],
+	"a-fair-process":["worn","serviced","gastad","averí"],
+	"someone-speaks-up":["guard","too short","demasiado cort"],
+	"time-that-was-promised":["daughter","school","hija","colegio"],
+	"a-hospital-under-water":["bridge is closed","puente está cerrado"],
+	"past-the-limit":["what will happen","qué pasará"],
+	"a-step-nobody-can-explain":["was once meant","quería evitar","too thin","demasiado fin"],
+	"two-sound-readings":["worn","gastad"],
+	"the-comfortable-number":["first date","last date","primera fecha","última fecha"],
+	"the-quick-fix-comes-back":["comes back","send the bill","will cost later","el apaño vuelve","pasa la factura","costará después"],
+	"ren-was-there-last-time":["is true","was right","es verdad","tenía razón"],
+	"the-best-pair-of-hands":["who is thinking about leaving","quién está pensando en irse"],
+	"before-you-know-how-it-ends":["blue from heat","azul"],
+	"two-who-are-both-right":["has held","has not held","se ha mantenido"],
+	"the-owner-has-an-idea":["mill closed","two of his","fábrica cerró","dos de sus"],
+	"a-date-for-a-friend":["evenings","crooked","never been told","tardes","torcid","nadie se lo ha dicho"],
+	"all-clear":["gap","missing","not clear","one step","bent","hueco","falta","no está claro","un paso","doblad"]}
 
 func mine(id: String) -> bool:
 	return id not in APART+PEOPLE
+
+## Every word of the open page, also what is folded away.
+func whole_page() -> String:
+	return "\n".join(game.report_panel.find_children("*","",true,false).filter(func(node): return (node is Label or node is Button or node is RichTextLabel) and not node.is_queued_for_deletion()).map(func(node): return node.text)).to_lower()
 
 func stories() -> void:
 	var honest: Dictionary=played(ID,HONEST).counts
@@ -106,6 +132,7 @@ func run() -> void:
 	L.install()
 	L.select_locale("en")
 	var dilemmas: Dictionary=RoleDay.dilemmas()
+	check(SECRETS.keys()==dilemmas.keys(),"every dilemma says what its first page must not tell")
 	for id in dilemmas: if mine(id): follow(id,dilemmas[id])
 	stories()
 
@@ -215,6 +242,9 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 	CasesUi.show_list(game)
 	press(L.t("Dilemmas"))
 	press(RoleDay.text(entry.title,spanish))
+	var page: String=whole_page()
+	check(page.contains(RoleDay.text(entry.play.view.hidden[0].why,spanish).to_lower()) and page.contains(RoleDay.text(entry.moments[0].options[0].text,spanish).to_lower()),"the whole first page is read, the fold and the answers too: "+id)
+	for words in SECRETS[id]: check(not page.contains(words),"#1622: the first page does not tell what the learner has to find out: %s %s \"%s\"" % [id,locale,words])
 	for moment in entry.moments:
 		check(game.report_text.text.contains(RoleDay.text(moment.prompt,spanish).get_slice("{",0)) and game.report_text.text.contains(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.")),"ACC-4103: each step shows its question and that it is a draft: %s %s" % [id,locale])
 		press(RoleDay.text(moment.options[0].text,spanish))

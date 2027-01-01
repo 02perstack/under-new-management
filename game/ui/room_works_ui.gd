@@ -12,6 +12,7 @@ const Voices=preload("res://game/ui/room_voices.gd")
 const LookFields=preload("res://game/ui/look_fields.gd")
 const L=preload("res://game/ui/localization.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 ## Wall button caption, then the change to [x, y, width, height].
 const WALLS=[["West wall out",[-1,0,1,0]],["West wall in",[1,0,-1,0]],["East wall out",[0,0,1,0]],["East wall in",[0,0,-1,0]],
@@ -29,9 +30,7 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.title=L.f("Room works: %s",L.site_name(str(room.name)))
 	dialog.ok_button_text=L.t("Close")
-	var content=VBoxContainer.new()
-	content.custom_minimum_size=Vector2(560,0)
-	dialog.add_child(content)
+	var content: VBoxContainer=page(dialog)
 	var summary=Label.new()
 	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(summary)
@@ -39,7 +38,7 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 	var b: Array=room.bounds
 	summary.text=L.f("%s · %d × %d tiles · %s",[str(Placement.row(str(item.id)).name),int(b[2]),int(b[3]),L.t("closed for works") if room.get("closed",false) else L.t("open")])
 	if not running.is_empty():
-		summary.text+="\n"+L.f("%s under way, ready at minute %d.",[L.t(str(running.kind)),int(running.finish)])
+		summary.text+="\n"+upper_first(L.f("%s under way, ready at minute %d.",[L.t(Works.NAMES[running.kind]),int(running.finish)]))
 		var at: int=Works.stage(running,int(current.call().s.minute))
 		summary.text+="\n"+L.f("Stage %d of 3: %s.",[at+1,L.t(Works.STAGES[running.kind][at])])
 		if run_on.is_valid(): # #1943
@@ -49,7 +48,8 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 				dialog.queue_free()
 				run_on.call(int(running.finish)))
 			content.add_child(skip)
-		DialogFit.present(parent,dialog)
+		if not room.get("closed",false): crew_says(content,current.call(),room) # nobody is in a closed room
+		DialogFit.present(parent,dialog,Vector2i(620,440))
 		return dialog
 	var held: Dictionary={"target":b.duplicate()}
 	var preview=Label.new()
@@ -69,8 +69,7 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 			dialog.queue_free()
 			pull.call())
 		content.add_child(on_floor)
-	var grid=GridContainer.new()
-	grid.columns=4
+	var grid=HFlowContainer.new()
 	content.add_child(grid)
 	for wall in WALLS:
 		var button=Button.new()
@@ -127,26 +126,59 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 		finish(current.call(),dialog,Works.start(current.call(),uid,"demolish"),done)
 	)
 	content.add_child(demolish)
-	content.add_child(section(L.t("What the crew say about this room"))) # #1945
-	var said=Label.new()
-	said.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var remarks: Array=Remarks.remarks(current.call(),room)
-	said.text=L.t("Nothing stands out: they neither miss nor praise anything.") if remarks.is_empty() else "\n".join(PackedStringArray(remarks.map(func(remark): return Voices.sentence(remark)+" "+Voices.why(remark))))
-	content.add_child(said)
+	crew_says(content,current.call(),room)
 	var flags: Array[String]=Works.misfits(current.call())
 	if not flags.is_empty():
 		var flag_label=Label.new()
 		flag_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		flag_label.text=L.t("Equipment that does not fit:")+"\n"+"\n".join(PackedStringArray(flags))
 		content.add_child(flag_label)
+	DialogFit.present(parent,dialog,Vector2i(620,820))
+	return dialog
+
+
+## The page of a dialog: it scrolls, so Close stays on the screen however long it is (#1943).
+static func page(dialog: AcceptDialog) -> VBoxContainer:
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(560,360)
+	scroll.follow_focus=true
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	dialog.add_child(scroll)
+	var content=VBoxContainer.new()
+	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
+	return content
+
+
+## #1945: every remark with its cause, for who cannot press the sentence on the floor.
+static func crew_says(content: Control, model, room: Dictionary) -> void:
+	content.add_child(section(L.t("What the crew say about this room")))
+	var said=Label.new()
+	said.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var remarks: Array=Remarks.remarks(model,room)
+	said.text=L.t("Nothing stands out: they neither miss nor praise anything.") if remarks.is_empty() else "\n".join(PackedStringArray(remarks.map(func(remark): return Voices.sentence(remark)+" "+Voices.why(remark))))
+	content.add_child(said)
+
+
+## A room that came with the site has no works, but the crew speak of it too.
+static func open_remarks(parent: Node, model, room: Dictionary) -> AcceptDialog:
+	var dialog=AcceptDialog.new()
+	dialog.name="RoomRemarks"
+	dialog.title=L.site_name(str(room.name))
+	dialog.ok_button_text=L.t("Close")
+	dialog.confirmed.connect(dialog.queue_free)
+	crew_says(page(dialog),model,room)
 	DialogFit.present(parent,dialog)
 	return dialog
+
+
+static func upper_first(text: String) -> String: return text.left(1).to_upper()+text.substr(1)
 
 
 static func section(text: String) -> Label:
 	var label=Label.new()
 	label.text=text
-	label.add_theme_color_override("font_color",Color("e8c35a"))
+	label.add_theme_color_override("font_color",UiTheme.TANGERINE_DARK)
 	return label
 
 

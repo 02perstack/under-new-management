@@ -680,6 +680,10 @@ func bought_with_catalogue_limits() -> void:
 	game.cancel_tool()
 	# less than the catalogue sells costs nothing and stays
 	var small: Dictionary=group.duplicate(true)
+	var kept=LayoutTools.Model.new()
+	kept.s.stations[0].merge({"output_buffer":2,"max_workpiece":{"kg":10,"cm":20}},true)
+	var floor_plan: Dictionary=LayoutTools.from_model(kept,"Small")
+	check(floor_plan.stations[0].get("output_buffer")==2 and floor_plan.stations[0].get("max_workpiece")=={"kg":10,"cm":20} and LayoutTools.valid_blueprint(JSON.parse_string(JSON.stringify(floor_plan))),"A saved whole floor keeps a smaller buffer and limit: %s" % [floor_plan.stations[0]])
 	small.stations[0].merge({"output_buffer":1,"max_workpiece":{"kg":10,"cm":2000}},true)
 	var less: Dictionary=LayoutTools.Partial.sold(small.stations[0])
 	check(int(less.output_buffer)==mini(1,buffer) and less.max_workpiece=={"kg":10,"cm":sold.cm},"A smaller limit stays: %s" % [less])

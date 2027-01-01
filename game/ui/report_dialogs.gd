@@ -19,6 +19,7 @@ const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L = preload("res://game/ui/localization.gd")
 const FileVersion=preload("res://game/sim/file_version.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
+const EveningUi=preload("res://game/ui/evening_ui.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
 const GhostPromiseReview = preload("res://game/ui/ghost_promise_review.gd")
@@ -153,6 +154,9 @@ func investigate(entity: String, index: int) -> void:
 		return
 	if entity=="traveler":
 		inspect_order(index)
+		return
+	if entity=="request": # #1589: the page of intent says "Ask me first"
+		main.open_inventory()
 		return
 	if entity=="project":
 		main.finance_surface.show_capital()
@@ -1958,6 +1962,7 @@ func show_report() -> void:
 			report_navigation_link(L.f("Compare changed delivery promises (%d)",[count]),show_report,func(): GhostPromiseReview.show_review(main))
 	if not main.model.s.get("event_history",[]).is_empty(): report_navigation_link("Open shift event log",show_report,show_shift_event_log)
 	DecisionFilmUi.add_link(main)
+	if Model.ShiftIntent.of_shift(main.model): report_navigation_link("What came of my intent",show_report,func(): main.IntentUi.show(main))
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
@@ -2023,6 +2028,7 @@ func show_report() -> void:
 		else: main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
 		if not failed: ShiftProblemCard.show(main)
 		Farewell.report(main)
+		EveningUi.report(main)
 	fold_tools()
 	var not_offered: String=ReplayQuestion.why_not(main)
 	if not not_offered.is_empty(): lines.append(not_offered)

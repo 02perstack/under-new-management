@@ -175,10 +175,14 @@ static func window_middles(site: Dictionary) -> Array:
 	return records.map(func(record): return Vector2(int(record[0]),int(record[1]))+Vector2(PlannerRooms.DOOR_DIRECTIONS[record[2]])*0.5)
 
 
+## Where the builder's windows stand in a wall, in tiles from its start.
+static func middles(segment: Dictionary) -> Array: return segment.get("panes",[]).map(func(pane): return segment.a.distance_to(pane))
+
+
 ## Glass with a frame at full height, a light strip on a low wall, and a mark on an outline.
 func draw_panes(canvas: CanvasItem, iso: Callable, zoom: float, segment: Dictionary, lift: float) -> void:
 	for pane in segment.get("panes",[]):
-		var reach: Vector2=(segment.b-segment.a).normalized()*0.34
+		var reach: Vector2=(segment.b-segment.a).normalized()*PlannerRooms.PANE_REACH
 		var left: Vector2=iso.call(pane-reach)
 		var right: Vector2=iso.call(pane+reach)
 		if lift<FULL_HEIGHT:
@@ -243,7 +247,7 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		if RealArt.covers(canvas):
 			var kind: String="room" if segment.kind=="room" else "out" if front else "back"
 			if lift<FULL_HEIGHT: kind="roomstub" if segment.kind=="room" else "stub"
-			if RealArt.wall(canvas,kind,start,finish,segment.a.distance_to(segment.b),zoom,segment.get("paint",Color.WHITE)):
+			if RealArt.wall(canvas,kind,start,finish,segment.a.distance_to(segment.b),zoom,segment.get("paint",Color.WHITE),middles(segment)):
 				draw_panes(canvas,iso,zoom,segment,lift)
 				continue
 		var up=Vector2(0,-lift)*zoom
@@ -264,9 +268,9 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 				var foot=start.lerp(finish,float(post)/bays)
 				Batched.line(canvas,foot,foot+up,Color("285353"),maxf(2.0,5.0*zoom),true)
 				Batched.line(canvas,foot+up*0.02,foot+up*0.24,Color("163a3d"),maxf(3.0,7.0*zoom),true)
-			for bay in bays:
-				var left=start.lerp(finish,(bay+0.16)/bays)
-				var right=start.lerp(finish,(bay+0.84)/bays)
+			for glass in PlannerRooms.open_glass(length,middles(segment)): # a window of the builder takes the place of this one
+				var left=start.lerp(finish,glass[0]/length)
+				var right=start.lerp(finish,glass[1]/length)
 				var sill=up*0.32
 				var lintel=up*0.79
 				Batched.polygon(canvas,PackedVector2Array([left+sill,right+sill,right+lintel,left+lintel]),GLASS)
@@ -279,7 +283,7 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 				Batched.line(canvas,left+up*0.27,right+up*0.27,Color("845432"),maxf(1.0,3.0*zoom),true)
 				Batched.line(canvas,left+sill,right+sill,Color("fff0cb"),maxf(1.0,2.0*zoom),true)
 			Batched.line(canvas,start+up*0.11,finish+up*0.11,Color("326961"),maxf(2.0,4.0*zoom),true)
-		elif lift>=FULL_HEIGHT and not front and length>=3.0:
+		elif lift>=FULL_HEIGHT and not front and length>=3.0 and not middles(segment).any(func(at): return at+PlannerRooms.PANE_REACH>length*0.25 and at-PlannerRooms.PANE_REACH<length*0.46):
 			var pane_start=start.lerp(finish,0.25)+up*0.35
 			var pane_end=start.lerp(finish,0.46)+up*0.35
 			Batched.polygon(canvas,PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42]),GLASS)
