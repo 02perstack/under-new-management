@@ -35751,5 +35751,24 @@
   "ACC-4260"
  ],
  "next_action": "A person who leads a shift must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6204",
+ "description": "A supervisor can settle a dispute between two equal leaders (#1610)",
+ "acceptance": "In the dilemma \"Two who are both right\" Ren wants long runs and Jules wants small loads, and both have good reasons. Three decisions are made in one meeting with Ren, Jules and Sam in the room, and nobody there can give an order. A week later the page says whether the agreement held, and a last decision decides what is left of it two weeks after that. No single choice spoils the agreement; proposals alone, with the old quarrel left out, do not hold.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who leads a department must review the case; it stays a draft until then."
 }
 ]

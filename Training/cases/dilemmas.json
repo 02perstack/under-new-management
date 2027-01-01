@@ -10657,6 +10657,937 @@
      }
     }
    ]
+  },
+  "two-who-are-both-right": {
+   "issue": 1610,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Two who are both right",
+    "es": "Dos que tienen razón"
+   },
+   "question": {
+    "en": "Two leaders of the same rank want opposite things, and both have good reasons. You have no power over either of them. How do they reach an agreement that still holds on Wednesday?",
+    "es": "Dos responsables del mismo rango quieren cosas opuestas, y los dos tienen buenos motivos. Tú no mandas sobre ninguno. ¿Cómo llegan a un acuerdo que el miércoles siga en pie?"
+   },
+   "play": {
+    "length": 659,
+    "overnight": true,
+    "measures": [
+     "kept",
+     "bank",
+     "heard",
+     "agreement_held",
+     "agreement_now",
+     "second_talk",
+     "voice_1",
+     "voice_2",
+     "voice_3"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 2500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Two who are both right",
+      "owner": "Shift lead"
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 205,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 206,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 425,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 426,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 4,
+      "at": 1
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 2,
+      "at": 219,
+      "if": [
+       {
+        "fact": "deal",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 1,
+      "at": 219,
+      "if": [
+       {
+        "fact": "deal",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 3,
+      "at": 219,
+      "if": [
+       {
+        "fact": "deal",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 222,
+      "after": {
+       "en": "A week later, Monday. On Wednesday there was an urgent order, as there always is. Jules rang Ren before he moved anything, and Ren put it in after the second load. The page with the agreement has two new lines in two different hands.",
+       "es": "Una semana después, lunes. El miércoles hubo un pedido urgente, como siempre. Jules llamó a Ren antes de mover nada, y Ren lo metió después de la segunda carga. La hoja del acuerdo tiene dos líneas nuevas, con dos letras distintas."
+      },
+      "if": [
+       {
+        "fact": "agreement_held",
+        "at_least": 1
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 222,
+      "after": {
+       "en": "A week later, Monday. On Wednesday there was an urgent order, as there always is. Jules pushed it in without a word, and Ren ran it last. Since then each of them has told his own people that the other one broke his word. This morning Assembly is set up for an order that nobody has brought.",
+       "es": "Una semana después, lunes. El miércoles hubo un pedido urgente, como siempre. Jules lo metió sin decir nada, y Ren lo dejó para el final. Desde entonces cada uno cuenta a los suyos que el otro faltó a su palabra. Esta mañana montaje está preparado para un pedido que nadie ha traído."
+      },
+      "if": [
+       {
+        "fact": "agreement_held",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 70,
+      "at": 223,
+      "if": [
+       {
+        "fact": "agreement_held",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 260,
+      "at": 224,
+      "if": [
+       {
+        "fact": "deal",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 442,
+      "after": {
+       "en": "Two weeks later. The change times have moved by half an hour. Ren and Jules did that between them, and forgot to tell you.",
+       "es": "Dos semanas después. Las horas de cambio se han movido media hora. Lo hicieron Ren y Jules entre ellos, y se les olvidó decírtelo."
+      },
+      "if": [
+       {
+        "fact": "agreement_now",
+        "at_least": 1
+       },
+       {
+        "fact": "second_talk",
+        "at_least": 1
+       }
+      ]
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 25,
+      "at": 442,
+      "after": {
+       "en": "Two weeks later. Mara's rule is kept to the letter. Every question between the two now goes to her, and today three of them lie on her desk.",
+       "es": "Dos semanas después. La regla de Mara se cumple al pie de la letra. Toda duda entre los dos pasa ahora por ella, y hoy tiene tres en la mesa."
+      },
+      "if": [
+       {
+        "fact": "second_talk",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 900,
+      "at": 442,
+      "after": {
+       "en": "Two weeks later. Jules has rented a shelf and keeps six finished cabinets of his own on it, so that he does not have to ask Ren. The shelf and the double work cost $900.",
+       "es": "Dos semanas después. Jules ha alquilado una estantería y guarda en ella seis armarios terminados, para no tener que pedirle nada a Ren. La estantería y el trabajo doble cuestan 900 $."
+      },
+      "if": [
+       {
+        "fact": "agreement_now",
+        "at_least": 0,
+        "at_most": 0
+       },
+       {
+        "fact": "second_talk",
+        "at_least": 3
+       }
+      ]
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 60,
+      "at": 443,
+      "if": [
+       {
+        "fact": "agreement_now",
+        "at_least": 0,
+        "at_most": 0
+       },
+       {
+        "fact": "second_talk",
+        "at_least": 3
+       }
+      ]
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "private",
+       "why": {
+        "en": "What each of them tells his own people.",
+        "es": "Lo que cada uno cuenta a los suyos."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 30,
+     "prompt": {
+      "en": "Monday, half past eight, the small meeting room. Ren leads Assembly, Jules leads dispatch. They have the same rank. Both report to Mara, who is away until Thursday, and she has asked you to chair. You cannot give either of them an order, and they cannot give one to each other. Ren: \"Twice a day I change the machine for you. That is four hours a week in which nobody builds anything, and after every change the first cabinet is crooked.\" Jules: \"And three customers are waiting for one cabinet each while you finish your run. They were promised a day.\" Sam, who does the changes, looks at the table.",
+      "es": "Lunes, las ocho y media, la sala pequeña. Ren dirige montaje; Jules, expedición. Tienen el mismo rango. Los dos dependen de Mara, que no vuelve hasta el jueves y te ha pedido que lleves la reunión. Tú no puedes dar órdenes a ninguno, y ellos tampoco pueden dárselas entre sí. Ren: «Dos veces al día cambio la máquina por ti. Son cuatro horas a la semana en las que nadie monta nada, y después de cada cambio el primer armario sale torcido». Jules: «Y tres clientes esperan un armario cada uno mientras tú terminas tu serie. Se les prometió un día». Sam, que hace los cambios, mira la mesa."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask each to say what the other one needs, until the other one says: yes, that is it",
+        "es": "Pedir a cada uno que diga qué necesita el otro, hasta que el otro diga: sí, eso es"
+       },
+       "after": {
+        "en": "Jules needs three attempts. \"You are afraid of the crooked first one.\" Ren: \"Yes. That one comes back to me.\" It takes a quarter of an hour, and the coffee goes cold.",
+        "es": "Jules necesita tres intentos. «Te da miedo el primero, el torcido». Ren: «Sí. Ese me vuelve a mí». Se va un cuarto de hora, y el café se enfría."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "heard",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Put the figures on the wall first: hours of changing, and orders past their day",
+        "es": "Poner primero las cifras en la pared: horas de cambios y pedidos fuera de fecha"
+       },
+       "after": {
+        "en": "Four hours and five orders. Nobody can say any more that the other one is exaggerating. Both look for a mistake in the other column.",
+        "es": "Cuatro horas y cinco pedidos. Ya nadie puede decir que el otro exagera. Los dos buscan un error en la columna del otro."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "heard",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "specific_gentle",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Go straight to proposals: the room is booked for half an hour",
+        "es": "Ir directamente a las propuestas: la sala está reservada media hora"
+       },
+       "after": {
+        "en": "Each has one ready, and it is the one he came with.",
+        "es": "Cada uno tiene una preparada, y es la misma con la que entró."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "heard",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "vague_praise",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "vague_praise",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 45,
+     "prompt": {
+      "en": "A quarter to nine. Then both say that they will surely manage it, and both reach for their jackets. Everybody in the room knows something that nobody says: last month the two shook hands on the same thing, and it lasted three days. Sam looks at you for a moment.",
+      "es": "Las nueve menos cuarto. Entonces los dos dicen que seguro que se arreglan, y los dos cogen la chaqueta. Toda la sala sabe algo que nadie dice: el mes pasado se dieron la mano por lo mismo, y duró tres días. Sam te mira un momento."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Say it yourself: \"Last month it lasted three days. What happened on the fourth?\"",
+        "es": "Decirlo tú: «El mes pasado duró tres días. ¿Qué pasó el cuarto?»"
+       },
+       "after": {
+        "en": "For a while nobody speaks. Then both begin at once: an urgent order. Jules had pushed it in, and Ren had run it last. Neither had told the other why.",
+        "es": "Durante un rato no habla nadie. Luego empiezan los dos a la vez: un pedido urgente. Jules lo había metido, y Ren lo había dejado para el final. Ninguno le había dicho al otro por qué."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "unsaid",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "specific_firm",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "specific_firm",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Sam, who was at the machine on the fourth day",
+        "es": "Preguntar a Sam, que estaba en la máquina el cuarto día"
+       },
+       "after": {
+        "en": "All eyes go to Sam.",
+        "es": "Todas las miradas van a Sam."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "unsaid",
+         "value": 1,
+         "if": [
+          {
+           "fact": "heard",
+           "at_least": 1,
+           "at_most": 1
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "listen_first",
+         "told": true,
+         "if": [
+          {
+           "fact": "heard",
+           "at_least": 1,
+           "at_most": 1
+          }
+         ]
+        },
+        {
+         "do": "note",
+         "key": "unsaid",
+         "value": 2,
+         "if": [
+          {
+           "fact": "heard",
+           "at_least": 2
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful",
+         "told": true,
+         "if": [
+          {
+           "fact": "heard",
+           "at_least": 2
+          }
+         ]
+        }
+       ],
+       "also": [
+        {
+         "fact": "heard",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "\"An urgent order,\" says Sam. \"You pushed it in, and you ran it last. I changed the machine five times that day.\" Nobody contradicts.",
+         "es": "«Un pedido urgente», dice Sam. «Tú lo metiste y tú lo dejaste para el final. Ese día cambié la máquina cinco veces». Nadie lo discute."
+        },
+        {
+         "fact": "heard",
+         "at_least": 2,
+         "en": "Both are still angry, and both are looking. \"I don't remember,\" says Sam.",
+         "es": "Los dos siguen enfadados, y los dos miran. «No me acuerdo», dice Sam."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it: two people are trying to make peace, and you can ask each of them later",
+        "es": "Dejarlo: dos personas intentan hacer las paces, y luego puedes preguntar a cada una"
+       },
+       "after": {
+        "en": "The air in the room gets lighter. In the corridor Ren tells you his half of the story, and after lunch Jules tells you the other half. They do not hear each other's.",
+        "es": "El ambiente se relaja. En el pasillo Ren te cuenta su mitad de la historia, y después de comer Jules te cuenta la otra. Ninguno oye la del otro."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "unsaid",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "vague_praise",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "vague_praise",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 60,
+     "prompt": {
+      "en": "Nine o'clock. Three proposals are on the board, and each asks something of both. What do you put to them?",
+      "es": "Las nueve. En la pizarra hay tres propuestas, y cada una les pide algo a los dos. ¿Cuál les planteas?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Two fixed change times a day, and one urgent order a day, which Jules names to Ren first",
+        "es": "Dos horas fijas de cambio al día, y un pedido urgente al día, que Jules le anuncia antes a Ren"
+       },
+       "after": {
+        "en": "Ren loses an hour a week, and Jules has to choose between his customers. Both write the same two times on their hands.",
+        "es": "Ren pierde una hora a la semana, y Jules tiene que elegir entre sus clientes. Los dos se apuntan las mismas dos horas en la mano."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "deal",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "One week in Ren's way, one in Jules's, and both count the same things",
+        "es": "Una semana a la manera de Ren, otra a la de Jules, y los dos cuentan lo mismo"
+       },
+       "after": {
+        "en": "\"And then the figures decide?\" Then we talk about the figures, you say. In Ren's week small customers will wait, and that will cost something.",
+        "es": "«¿Y luego deciden las cifras?» Luego hablamos de las cifras, dices. En la semana de Ren los clientes pequeños esperarán, y eso costará algo."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "deal",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Divide it: long runs for the three big customers, small loads for the rest",
+        "es": "Repartirlo: series largas para los tres clientes grandes, cargas pequeñas para el resto"
+       },
+       "after": {
+        "en": "Each gets his own part, and neither has to ask the other any more. Sam counts the changes in silence: there are not many fewer.",
+        "es": "Cada uno tiene su parte, y ninguno tiene que preguntar al otro. Sam cuenta los cambios en silencio: no son muchos menos."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "deal",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 250,
+     "prompt": {
+      "en": "It is half past eight. In the meeting you said that you would come and look after a week. What do you do?",
+      "es": "Son las ocho y media. En la reunión dijiste que pasarías a mirar al cabo de una semana. ¿Qué haces?"
+     },
+     "also": [
+      {
+       "fact": "agreement_held",
+       "at_least": 1,
+       "en": "So far the agreement has held.",
+       "es": "De momento el acuerdo se ha cumplido."
+      },
+      {
+       "fact": "agreement_held",
+       "at_least": 0,
+       "at_most": 0,
+       "en": "The agreement has not held.",
+       "es": "El acuerdo no se ha cumplido."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Sit down with both again for a quarter of an hour: what did the week teach, and what do we change?",
+        "es": "Sentarte otra vez un cuarto de hora con los dos: qué ha enseñado la semana y qué cambiamos"
+       },
+       "after": {
+        "en": "Both are there, and so is Sam.",
+        "es": "Están los dos, y también Sam."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "second talk",
+         "value": 1
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 15
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "listen_first",
+         "told": true
+        }
+       ],
+       "also": [
+        {
+         "fact": "agreement_held",
+         "at_least": 1,
+         "en": "They change one line. You hardly say anything.",
+         "es": "Cambian una línea. Tú apenas hablas."
+        },
+        {
+         "fact": "agreement_held",
+         "at_least": 0,
+         "at_most": 0,
+         "en": "This time the urgent order is the first thing on the table, and it gets a rule of its own: one call, before anything is moved.",
+         "es": "Esta vez el pedido urgente es lo primero que se pone en la mesa, y tiene su propia regla: una llamada, antes de mover nada."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Mara to decide: she is back, and she may give both an order",
+        "es": "Pedirle a Mara que decida: ha vuelto, y puede dar órdenes a los dos"
+       },
+       "after": {
+        "en": "Mara listens for five minutes and decides in one. It is a sound rule. Ren and Jules leave by different doors.",
+        "es": "Mara escucha cinco minutos y decide en uno. Es una regla razonable. Ren y Jules salen por puertas distintas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "second talk",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave them to it: they are both leaders, and it is their agreement",
+        "es": "Dejarlo en sus manos: los dos dirigen, y el acuerdo es suyo"
+       },
+       "after": {
+        "en": "You say hello, look at the page on the wall, and go.",
+        "es": "Saludas, miras la hoja de la pared y te vas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "second talk",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "vague_praise",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "vague_praise",
+         "told": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Three weeks have passed since the meeting, and of three of its Mondays you played the day. {kept} orders left on time, and there is ${bank} in the bank. Readiness to speak up: Jules {voice_1}, Ren {voice_2}, Sam {voice_3}. It began at 50 out of 100. They are figures in a game, not measures of real people.",
+    "es": "Han pasado tres semanas desde la reunión; has jugado tres de los lunes. {kept} pedidos salieron a tiempo, y en el banco hay {bank} $. Disposición a hablar: Jules {voice_1}, Ren {voice_2}, Sam {voice_3}. Empezó en 50 sobre 100. Son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "agreement_held",
+     "at_least": 1,
+     "en": "The agreement held through its first week.",
+     "es": "El acuerdo aguantó la primera semana."
+    },
+    {
+     "fact": "agreement_held",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "The agreement broke on the first Wednesday.",
+     "es": "El acuerdo se rompió el primer miércoles."
+    },
+    {
+     "fact": "agreement_now",
+     "at_least": 1,
+     "en": "It is still alive, and it belongs to the two of them.",
+     "es": "Sigue vivo, y es de los dos."
+    },
+    {
+     "fact": "second_talk",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Now there is an order instead of an agreement. That can be right when time is short. It lasts as long as Mara is there.",
+     "es": "Ahora hay una orden en lugar de un acuerdo. Puede estar bien cuando falta tiempo. Dura mientras esté Mara."
+    },
+    {
+     "fact": "kept",
+     "at_least": 0,
+     "en": "In this story an agreement holds when two of three things are there: both had felt heard or had the same figures before them; the broken promise of last month was spoken about in the room; and the agreement said what happens with an urgent order. That is a rule of the game, not a law.\n\nThere is no score here. Ren wanted quality, Jules wanted to keep a promise, and the firm needs both. What does everybody in your own meetings know and nobody say?",
+     "es": "En esta historia un acuerdo aguanta cuando se dan dos de estas tres cosas: los dos se sintieron escuchados o tenían delante las mismas cifras; se habló en la sala de la promesa rota del mes pasado; y el acuerdo decía qué pasa con un pedido urgente. Es una regla del juego, no una ley.\n\nAquí no hay puntos. Ren quería calidad, Jules quería cumplir una promesa, y la empresa necesita las dos cosas. ¿Qué sabe todo el mundo en tus propias reuniones y nadie dice?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Let each say what the other needs",
+      "es": "Que cada uno diga qué necesita el otro"
+     },
+     "gain": {
+      "en": "The quarrel becomes smaller than it looked.",
+      "es": "La pelea se hace más pequeña de lo que parecía."
+     },
+     "cost": {
+      "en": "It takes time, and it feels slow to people in a hurry.",
+      "es": "Lleva tiempo, y a quien tiene prisa se le hace lento."
+     }
+    },
+    {
+     "choice": {
+      "en": "Say what nobody says",
+      "es": "Decir lo que nadie dice"
+     },
+     "gain": {
+      "en": "The cause of the last failure gets into the new agreement.",
+      "es": "La causa del último fracaso entra en el nuevo acuerdo."
+     },
+     "cost": {
+      "en": "The peace in the room is gone for a while, and you were the one.",
+      "es": "La paz de la sala se rompe un rato, y has sido tú."
+     }
+    },
+    {
+     "choice": {
+      "en": "Divide the field",
+      "es": "Repartir el terreno"
+     },
+     "gain": {
+      "en": "Nobody has to give way today.",
+      "es": "Hoy nadie tiene que ceder."
+     },
+     "cost": {
+      "en": "They meet again at the same machine, without a rule for it.",
+      "es": "Se vuelven a encontrar en la misma máquina, sin una regla para eso."
+     }
+    },
+    {
+     "choice": {
+      "en": "Let the manager decide",
+      "es": "Que decida la jefa"
+     },
+     "gain": {
+      "en": "It is clear the same hour, and the customers feel it.",
+      "es": "Queda claro en la misma hora, y los clientes lo notan."
+     },
+     "cost": {
+      "en": "The next question goes to her as well.",
+      "es": "La siguiente duda también va a ella."
+     }
+    },
+    {
+     "choice": {
+      "en": "Leave them to it",
+      "es": "Dejarlo en sus manos"
+     },
+     "gain": {
+      "en": "You show that you trust them, and an agreement that holds grows.",
+      "es": "Muestras que confías en ellos, y un acuerdo que aguanta crece."
+     },
+     "cost": {
+      "en": "One that has broken does not mend itself.",
+      "es": "Uno que se ha roto no se arregla solo."
+     }
+    }
+   ]
   }
  }
 }

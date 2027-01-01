@@ -388,6 +388,12 @@ static func measures() -> Dictionary:
 		"third_reply":func(m): return _noted(m,"third reply"),
 		"line_drawn":func(m): return _noted(m,"line drawn"),
 		"van_sent":func(m): return _noted(m,"van sent"),
+		"heard":func(m): return _noted(m,"heard"),
+		"unsaid":func(m): return _noted(m,"unsaid"),
+		"deal":func(m): return _noted(m,"deal"),
+		"second_talk":func(m): return _noted(m,"second talk"),
+		"agreement_held":func(m): return int(int(_noted(m,"heard")<3)+int(_noted(m,"unsaid")==1)+int(_noted(m,"deal")==1)>=2), # #1610: both were heard, the last failure was spoken about, the urgent order has a rule
+		"agreement_now":func(m): return int(_noted(m,"second talk")==1 or _noted(m,"second talk")==3 and int(measures()["agreement_held"].call(m))==1),
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),

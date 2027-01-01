@@ -1,5 +1,5 @@
 extends "res://tests/dilemma_tests.gd"
-## Epic #1499: people who push back. A veteran who is partly right (#1602). A colleague whose work is the best and who drives others away (#1603). Helpers who leave an instruction (#1606). They pass every check of the dilemmas, and these on
+## Epic #1499: people who push back. A veteran who is partly right (#1602). A colleague whose work is the best and who drives others away (#1603). Helpers who leave an instruction (#1606). Two leaders of one rank (#1610). They pass every check of the dilemmas, and these on
 ## what each choice leads to. Each has more than one road that a fair leader could defend.
 
 func mine(id: String) -> bool:
@@ -10,6 +10,7 @@ func stories() -> void:
 	veteran()
 	star()
 	helper()
+	equals()
 
 var known: Dictionary={}
 func ends(id: String, picks: Array) -> Dictionary: # each road is played once
@@ -89,3 +90,22 @@ func helper() -> void:
 	for first in 3: check(ends(CASE,[first,1,0]).van_sent==1,"ACC-6203: a first answer can be mended: %d" % first)
 	check(RoleDay.play(CASE,[0,0,0]).debrief.contains("a weak reason and a good result") and RoleDay.play(CASE,[1,0,0]).debrief.contains("followed you to the letter, and it did harm"),"ACC-6203: reason and result stand side by side")
 	check(RoleDay.play(CASE,[0,0,0]).debrief.contains("stopping a machine because of a danger is always allowed"),"ACC-6203: nobody learns that safety rules may be left")
+
+## #1610 (ACC-6204): two leaders of one rank in one room. A week later the page says whether the agreement held.
+func equals() -> void:
+	const CASE="two-who-are-both-right"
+	var prompt: String=RoleDay.play(CASE,[]).prompt
+	for words in ["Ren: ","Jules: ","Sam, who does the changes","You cannot give either of them an order","crooked","promised a day"]: check(prompt.contains(words),"ACC-6204: both aims are sound, and everybody is in the room: "+words)
+	check(range(3).all(func(at): return int(RoleDay.dilemmas()[CASE].moments[at].at)<=60),"ACC-6204: the meeting is one scene of half an hour")
+	check(tells(CASE,[0,1],"You pushed it in, and you ran it last") and tells(CASE,[2,1],"I don't remember") and ends(CASE,[2,1,0,0]).voice_3<ends(CASE,[0,1,0,0]).voice_3,"ACC-6204: Sam speaks when both have calmed down, and pays for it otherwise")
+	var held: Array=[]
+	for picks in all_roads(CASE):
+		var end: Dictionary=ends(CASE,picks)
+		if picks[3]==0: held.append([picks,end.agreement_held])
+		var page: String=RoleDay.play(CASE,picks.slice(0,3)).prompt
+		check(page.contains("has held" if end.agreement_held==1 else "has not held"),"ACC-6204: the week later is checked on the page: "+str(picks))
+		check(end.agreement_now==int(picks[3]==0 or (picks[3]==2 and end.agreement_held==1)),"ACC-6204: and what is done then decides: %s %s" % [picks,end])
+	for at in 3: for option in 3: check(held.any(func(row): return row[0][at]==option and row[1]==1),"ACC-6204: no single choice spoils the agreement: %d %d" % [at,option])
+	check(held.any(func(row): return row[1]==0) and not held.any(func(row): return row[0][0]==2 and row[0][1]==2 and row[1]==1),"ACC-6204: proposals alone, with the old quarrel left out, do not hold")
+	check(ends(CASE,[2,2,0,0]).kept<ends(CASE,[0,0,0,0]).kept,"ACC-6204: a broken week costs orders: %s %s" % [ends(CASE,[2,2,0,0]),ends(CASE,[0,0,0,0])])
+	check(ends(CASE,[2,2,0,2]).bank<ends(CASE,[2,2,0,0]).bank and ends(CASE,[0,0,0,1]).voice_1<ends(CASE,[0,0,0,0]).voice_1,"ACC-6204: looking away costs money, and an order from above costs openness")
