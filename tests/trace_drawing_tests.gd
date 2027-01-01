@@ -11,7 +11,7 @@ const KEYS={"Enter":KEY_ENTER,"Tab":KEY_TAB,"Shift+Tab":KEY_TAB}
 
 func run() -> void:
 	L.install()
-	for name in ["a drawing.png","photo.png","trace_test.png"]: DirAccess.remove_absolute(Editor.UNDERLAY_DIR+name)
+	for name in ["a drawing.png","a drawing_2.png","photo.png","second.png","trace_test.png","n".repeat(116)+".png","n".repeat(100)+"_2.png"]: DirAccess.remove_absolute(Editor.UNDERLAY_DIR+name)
 	await the_same_limits()
 	chosen_in_a_browser()
 	await found_with_the_keys_of_the_browser_test()
@@ -63,11 +63,22 @@ func the_same_limits() -> void:
 	var first: PackedByteArray=drawing().save_png_to_buffer()
 	check(editor.use_underlay("a drawing.png",first).is_empty(),"a drawing is loaded")
 	editor.store_underlay()
-	check(editor.use_underlay("photo.png",drawing(300,300).save_png_to_buffer()).is_empty() and editor.underlay.get_width()==300 and editor.underlay_file=="photo.png","a second one replaces it: "+editor.underlay_file)
+	check(editor.use_underlay("second.png",drawing(300,300).save_png_to_buffer()).is_empty() and editor.underlay.get_width()==300 and editor.underlay_file=="second.png","a second one replaces it: "+editor.underlay_file)
 	var saved: Dictionary=JSON.parse_string(source.text).site.underlay
-	check(saved.image=="photo.png" and int(saved.width_tenths)==int(saved.depth_tenths) and FileAccess.get_file_as_bytes(Editor.UNDERLAY_DIR+"a drawing.png")==first,"the plan names it in its own shape, and the file of the first is as it was: "+str(saved))
+	check(saved.image=="second.png" and int(saved.width_tenths)==int(saved.depth_tenths) and FileAccess.get_file_as_bytes(Editor.UNDERLAY_DIR+"a drawing.png")==first,"the plan names it in its own shape, and the file of the first is as it was: "+str(saved))
 	editor.undo_button.pressed.emit()
 	check(editor.underlay.get_width()==600 and editor.underlay_file=="a drawing.png","Undo brings the first one back")
+	# Two different drawings with one name: each keeps its own file, and the same one again needs no second.
+	var other: PackedByteArray=drawing(500,500).save_png_to_buffer()
+	check(editor.use_underlay("a drawing.png",other).is_empty() and editor.underlay_file=="a drawing_2.png" and editor.underlay.get_width()==500,"another drawing with the same name gets a free one: "+editor.underlay_file)
+	check(FileAccess.get_file_as_bytes(Editor.UNDERLAY_DIR+"a drawing.png")==first and FileAccess.get_file_as_bytes(Editor.UNDERLAY_DIR+"a drawing_2.png")==other,"and both files are there")
+	check(JSON.parse_string(source.text).site.underlay.image=="a drawing_2.png","the plan names the second")
+	editor.undo_button.pressed.emit()
+	check(editor.underlay.get_size()==Vector2(600,400) and JSON.parse_string(source.text).site.underlay.image=="a drawing.png","Undo shows the first picture in its own shape")
+	for row in [[first,"a drawing.png"],[other,"a drawing_2.png"]]: check(editor.use_underlay("a drawing.png",row[0]).is_empty() and editor.underlay_file==row[1],"the same drawing again uses its file: "+editor.underlay_file)
+	check(not FileAccess.file_exists(Editor.UNDERLAY_DIR+"a drawing_3.png"),"and no third one is written")
+	var long_name: String="n".repeat(116)+".png"
+	for bytes in [first,other]: check(editor.use_underlay(long_name,bytes).is_empty() and Units.valid_underlay(JSON.parse_string(source.text).site) and JSON.parse_string(source.text).site.underlay.image==editor.underlay_file,"a plan can hold the free name too: %d" % editor.underlay_file.length())
 	DirAccess.make_dir_recursive_absolute(Editor.UNDERLAY_DIR+"blocked.png")
 	check(editor.use_underlay("blocked.png",png).is_empty() and editor.feedback.text.contains("could not be stored"),"a copy that could not be written is said: "+editor.feedback.text)
 	DirAccess.remove_absolute(Editor.UNDERLAY_DIR+"blocked.png")

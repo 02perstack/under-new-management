@@ -1056,6 +1056,7 @@ func use_underlay(file_name: String, bytes: PackedByteArray, redraw: bool=true, 
 	underlay=ImageTexture.create_from_image(drawing.image)
 	var kept_name: String=file_name.get_file().validate_filename()
 	if kept_name.length()>120: kept_name=kept_name.get_basename().left(100)+"."+kept_name.get_extension().left(10) # the longest name a plan may hold
+	if store: kept_name=free_name(kept_name,bytes)
 	underlay_file=kept_name
 	var draft: Dictionary=read_draft() if store else {}
 	if not draft.is_empty() and draft.site.has("underlay") and Units.valid_underlay(draft.site):
@@ -1066,12 +1067,22 @@ func use_underlay(file_name: String, bytes: PackedByteArray, redraw: bool=true, 
 	if redraw: draw_grid()
 	if store:
 		DirAccess.make_dir_recursive_absolute(UNDERLAY_DIR)
-		var copy=FileAccess.open(UNDERLAY_DIR+kept_name,FileAccess.WRITE)
-		if copy==null or not copy.store_buffer(bytes): drawing_kept(false)
+		var there: bool=FileAccess.file_exists(UNDERLAY_DIR+kept_name) # then it is this very drawing
+		var copy=null if there else FileAccess.open(UNDERLAY_DIR+kept_name,FileAccess.WRITE)
+		if not there and (copy==null or not copy.store_buffer(bytes)): drawing_kept(false)
 		else:
-			copy.close()
+			if copy!=null: copy.close()
 			Exchange.when_kept(get_tree(),UNDERLAY_DIR+kept_name,drawing_kept)
 	return ""
+
+## The name under which this drawing can be kept: plans name their drawing, so a file with another picture is never replaced.
+func free_name(wanted: String, bytes: PackedByteArray) -> String:
+	var found: String=wanted
+	var number: int=2
+	while FileAccess.file_exists(UNDERLAY_DIR+found) and FileAccess.get_file_as_bytes(UNDERLAY_DIR+found)!=bytes:
+		found="%s_%d.%s" % [wanted.get_basename().left(100),number,wanted.get_extension().left(10)]
+		number+=1
+	return found
 
 func drawing_kept(stays: bool) -> void:
 	if not stays: feedback.text=Sound.refused(self,"The drawing is in use now, but it could not be stored. Load it again next time.")
