@@ -278,7 +278,7 @@ func floor_marks() -> void:
 # ------------------------------------------------------------------ ACC-6062
 
 ## Every English text of the game that names a colour. Each names the thing too, or the colour is the subject itself.
-const COLOUR_TEXTS=["%s is not red-tagged.","Colour of the floor","Red-tag %s before disposing of it.","Red-tagged %s (%d crew minutes).","Sign colour · %s","Company colour","Company colour: signs, vehicles and clothing",
+const COLOUR_TEXTS=["%s is not red-tagged.","Colour of the floor","Red-tag %s before disposing of it.","Red-tagged %s (%d crew minutes).","Sign colour · %s","Company colour","No company colour","Company colour: signs, vehicles and clothing",
 	"Blue tiles","Grey carpet","Green epoxy","Sage green","Sky blue", # the finishes a builder chooses from
 	"Sort: red-tag %s","Teal","Top green","Top yellow",
 	"In 3D, the emergency route is the strip of floor inside a painted outline (green).",
