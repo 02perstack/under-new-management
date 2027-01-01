@@ -61,7 +61,9 @@ func marking() -> void:
 	check(kept().attempts[0].follow_up=={"date":"2027-01-20","purpose":"The limit in a new shop"},str(kept().attempts[0]))
 	game.report_dialogs.show_cohort_view()
 	press("Follow-up some weeks later")
-	check(text().contains("Invited: 1. Came back: 1. Stopped before the end: 0. Did not come back: 0.") and text().contains("Mean score at the follow-up: 70") and text().contains("Stopped means that somebody opened a follow-up case") and text().contains("The same learners before: 50"),text())
+	check(text().contains("Invited: 1. Came back: 1. Stopped before the end: 0. Did not come back: 0.") and text().contains("Learners with an assessed follow-up: 1. Those who also have an earlier score: 1.") and text().contains("Stopped means that somebody opened a follow-up case"),text())
+	check(text().contains("Scores from fewer than 10 learners are never shown here"),text())
+	for hidden in ["70","50","Mean score","Measurement"]: check(not text().contains(hidden),"one learner can be picked out by "+hidden+": "+text())
 	check(text().contains("1 of them had met the case before"),"the same case twice is not a new one: "+text())
 	game.report_dialogs.show_run_scoring()
 	press("Follow-up attempt: 2027-01-20")
@@ -74,6 +76,12 @@ func opening() -> void:
 	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/short-delivery.json")).is_empty(),"the case starts")
 	check(kept().get("opened",{}).keys()==["The short delivery"] and Record.is_day(kept().opened["The short delivery"]),"an opened case is in the record: "+str(kept().get("opened")))
 
+## Ten learners for each record, all with the same results, because a smaller group is never shown.
+func tens(records: Array) -> Array:
+	var out: Array=[]
+	for i in 10: out.append_array(records.map(func(r): return r.merged({"learner_id":"%s-%d" % [r.learner_id,i]},true)))
+	return out
+
 ## #1531: what lasted and what faded, in words, for the people who have both scores.
 func fading() -> void:
 	var marked:=func(id: String, level: float, extra: Dictionary) -> Dictionary:
@@ -84,12 +92,13 @@ func fading() -> void:
 	var records: Array=[{"version":1,"learner_id":"a","display_name":"","attempts":[attempt("a1",60.0).merged(marked.call("a1",1.0,{})),
 		attempt("a2",50.0,"2027-01-20").merged(marked.call("a2",1.0,{"measurement":0.0})).merged({"scenario":"Repair depot","follow_up":{"date":"2027-01-20","purpose":"x"}},true)]},
 		{"version":1,"learner_id":"b","display_name":"","attempts":[attempt("b1",30.0,"2027-01-20").merged({"scenario":"Repair depot","follow_up":{"date":"2027-01-20","purpose":"x"}},true)]}]
+	records=tens(records)
 	TrialUi.show_follow_up(game,records,func(): pass)
-	check(text().contains("1 of them also have an earlier score: 60 before and 50 at the follow-up.") and not text().contains("The same learners before"),text())
+	check(text().contains("10 of them also have an earlier score: 60 before and 50 at the follow-up.") and not text().contains("The same learners before"),text())
 	check(text().find("Measurement: 1 before, 0 at the follow-up")>0 and text().find("Measurement: 1 before")<text().find("Execution: 1 before, 1 at the follow-up"),"what faded most comes first: "+text())
 	speak("es")
 	TrialUi.show_follow_up(game,records,func(): pass)
-	for english in ["earlier score","before","follow-up","Measurement"]: check(not text().contains(english),"no English: "+english)
+	for english in ["earlier score","Scores from","before","follow-up","Measurement"]: check(not text().contains(english),"no English: "+english)
 	speak("en")
 
 func questions() -> void:

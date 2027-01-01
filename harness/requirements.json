@@ -34331,5 +34331,27 @@
   "ACC-3056"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6303",
+ "description": "The follow-up page never shows the scores of fewer than 10 learners (#1531)",
+ "acceptance": "cohort_view_tests.gd: with 1 or 9 learners no mean and no criterion is given, with 10 they are, and two means are never given together when their difference would be the scores of 1 to 9 learners. fair_trial_tests.gd: with one learner the page shows how many came back and no score, and says why.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cohort_view.gd",
+  "game/ui/trial_ui.gd",
+  "docs/trial/README.md"
+ ],
+ "tests": [
+  "tests/cohort_view_tests.gd",
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
 }
 ]

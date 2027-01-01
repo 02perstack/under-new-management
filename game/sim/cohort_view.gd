@@ -76,6 +76,7 @@ static func by_period(view: Dictionary) -> Dictionary:
 ## `before` and `after_paired` are means over the `paired` learners who also have a score from before it, so the same people are compared;
 ## `criteria` does the same for each criterion, what faded most first. `before_missing` is the first mean of those without an assessed
 ## follow-up, because the people who stay away may differ. `familiar` learners had met their follow-up case before.
+## A mean is null when it comes from fewer than MIN_GROUP learners, or when it and a mean already shown would give away so few.
 static func follow_up(records: Array) -> Dictionary:
 	var learners:={}
 	var opened:={}
@@ -112,9 +113,17 @@ static func follow_up(records: Array) -> Dictionary:
 		sums.after_paired.append(float(after.process_score))
 		var pair: Array=[_levels(before),_levels(after)]
 		if not {} in pair: levels.append(pair)
-	for key in sums: if not sums[key].is_empty(): out[key]=mean(sums[key])
-	out.criteria_from=levels.size()
-	if not levels.is_empty():
+	# The learners with criteria are among the paired, and those among the assessed: the difference of two shown means is a group too.
+	var shown: Array=[]
+	var large:=func(size: int) -> bool:
+		if size<MIN_GROUP or shown.any(func(other): return other!=size and absi(other-size)<MIN_GROUP): return false
+		shown.append(size)
+		return true
+	if large.call(out.paired): for key in ["before","after_paired"]: out[key]=mean(sums[key])
+	if large.call(out.assessed): out.after=mean(sums.after)
+	if sums.before_missing.size()>=MIN_GROUP: out.before_missing=mean(sums.before_missing)
+	if large.call(levels.size()):
+		out.criteria_from=levels.size()
 		out.criteria=RunRubric.CRITERIA.map(func(c): return {"criterion":c,"before":mean(levels.map(func(pair): return float(pair[0][c]))),"after":mean(levels.map(func(pair): return float(pair[1][c])))})
 		out.criteria.sort_custom(func(x,y): return x.criterion<y.criterion if x.after-x.before==y.after-y.before else x.after-x.before<y.after-y.before)
 	return out

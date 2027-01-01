@@ -91,12 +91,14 @@ static func show_follow_up(game, records: Array, back: Callable) -> void:
 	var lines: Array=[L.f("Invited: %d. Came back: %d. Stopped before the end: %d. Did not come back: %d.",[seen.invited,seen.returned,seen.stopped,seen.missing]),
 		L.t("Invited means every learner with an attempt in this list. Learners whose record you never received are not counted, so add them yourself."),
 		L.t("Stopped means that somebody opened a follow-up case, on or after the day the first learner took it, and did not finish it.")]
-	if seen.after==null: lines.append(L.t("No follow-up has been assessed yet. After a run of a new but similar case, turn on Trainer controls and mark it under Score this run on the shift report."))
+	if seen.assessed==0: lines.append(L.t("No follow-up has been assessed yet. After a run of a new but similar case, turn on Trainer controls and mark it under Score this run on the shift report."))
 	else:
-		lines.append(L.f("Mean score at the follow-up: %s, from %d learners.",[points(seen.after),seen.assessed]))
+		lines.append(L.f("Learners with an assessed follow-up: %d. Those who also have an earlier score: %d.",[seen.assessed,seen.paired]))
+		lines.append(L.f("Scores from fewer than %d learners are never shown here, and no two figures that would give away so few, so that nobody can be picked out.",[CohortView.MIN_GROUP]))
+		if seen.after!=null: lines.append(L.f("Mean score at the follow-up: %s, from %d learners.",[points(seen.after),seen.assessed]))
 		if seen.familiar>0: lines.append(L.f("%d of them had met the case before, so their scores may show memory and not the skill.",[seen.familiar]))
-		if seen.paired==seen.assessed: lines.append(L.f("The same learners before: %s.",points(seen.before)))
-		elif seen.paired>0: lines.append(L.f("%d of them also have an earlier score: %s before and %s at the follow-up.",[seen.paired,points(seen.before),points(seen.after_paired)]))
+		if seen.before!=null and seen.paired==seen.assessed: lines.append(L.f("The same learners before: %s.",points(seen.before)))
+		elif seen.before!=null: lines.append(L.f("%d of them also have an earlier score: %s before and %s at the follow-up.",[seen.paired,points(seen.before),points(seen.after_paired)]))
 		if seen.criteria_from>0: lines.append(L.f("What lasted and what faded, from %d learners with both assessments. Each criterion goes from 0 to 2, and what faded most comes first.",[seen.criteria_from])+"\n"+
 			"\n".join(seen.criteria.map(func(row): return L.f("%s: %s before, %s at the follow-up",[L.t(game.report_dialogs.LEVEL_WORDS[row.criterion][0]),points(row.before),points(row.after)]))))
 		if seen.before_missing!=null: lines.append(L.f("Learners without an assessed follow-up scored %s before. If that differs, the people who came back are not typical.",points(seen.before_missing)))
