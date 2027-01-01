@@ -13,7 +13,9 @@ const L=preload("res://game/ui/localization.gd")
 func run() -> void:
 	stages_follow_the_plan()
 	area_is_closed()
+	nothing_beside_cancels_the_work()
 	await on_the_floor()
+	await a_cancelled_work_says_so()
 	await things_arrive()
 	if failures.is_empty(): print("PASS: ACC-6520 building work %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
@@ -87,6 +89,29 @@ func area_is_closed() -> void:
 	Works.start(model,uid(model),"demolish")
 	check(Placement.machine_blocker(model,Vector2i(5,0),0,Vector2i.ONE).contains("Building work goes on there"),"nothing goes into a room that comes down")
 
+## ACC-6528: what is put down beside the works never cancels them, by no way in.
+func nothing_beside_cancels_the_work() -> void:
+	var model=site()
+	Works.start(model,uid(model),"resize",[4,0,5,2])
+	# the rack stands outside, the tile people pick from lies where the room will be
+	var said: String=Placement.check(model,"s04",Vector2i(9,0),1)
+	check(Placement.access_tile(Vector2i(9,0),Placement.footprint("s04",1),1)==Vector2i(8,0) and said.contains("Building work goes on there"),"a rack that is used from the new floor is refused: "+said)
+	while model.s.has(Works.KEY): model.tick()
+	check(model.s.site.rooms[0].bounds.map(func(part): return int(part))==[4,0,5,2],"and the room gets its size")
+	# a whole floor from the library
+	var bare=site()
+	bare.s.stations.clear()
+	Works.start(bare,uid(bare),"resize",[4,0,5,2])
+	var plan: Dictionary={"version":1,"name":"Plan","stations":[{"kind":0,"cell":[7,0],"rotation":0}]}
+	said=LayoutTools.apply_to(bare,plan)
+	check(said.contains("Building work goes on there") and bare.s.stations.is_empty(),"a whole floor keeps off too: "+said)
+	plan.stations[0].cell=[1,3]
+	said=LayoutTools.apply_to(bare,plan)
+	check(said.is_empty(),"and stands beside them: "+said)
+	# belts that were pasted with a group
+	check(Placement.belt_blocker(bare,[{"route":[[6,1],[7,1],[8,1],[9,1]]}]).contains("Building work goes on there"),"no belt is laid over them")
+	check(Placement.belt_blocker(bare,[{"route":[[6,4],[7,4],[8,4]]}]).is_empty(),"one beside them is")
+
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
 
@@ -140,6 +165,30 @@ func on_the_floor() -> void:
 			L.select_locale("en")
 	game.queue_free()
 	await settle()
+
+func a_cancelled_work_says_so() -> void:
+	for locale in ["en","es"]:
+		var game=await start_game()
+		L.select_locale(locale)
+		Placement.place(game.model,"r10",Vector2i(4,0))
+		Works.start(game.model,uid(game.model),"resize",[4,0,5,2])
+		# an old save may hold a rack whose tile in front lies on the new floor
+		var works: Array=game.model.s[Works.KEY]
+		game.model.s.erase(Works.KEY)
+		Placement.place(game.model,"s04",Vector2i(9,0),1)
+		check(Placement.succeeded(game.model),"a rack stands beside")
+		game.model.s[Works.KEY]=works
+		game.run_on_to_works(int(Works.works(game.model.s)[0].finish))
+		for frame in 400:
+			if not game.running: break
+			game._process(0.05)
+			if not game.running and game.model.s.has(Works.KEY): game.run_on_to_works(int(Works.works(game.model.s)[0].finish))
+		check(not game.model.s.has(Works.KEY) and game.model.s.site.rooms[0].bounds.map(func(part): return int(part))==[4,0,3,2],"the work ends without the new walls")
+		var want: Array=["was cancelled","is in the way"] if locale=="en" else ["Obra cancelada, redimensionado","estorba"]
+		check(want.all(func(part): return game.status.text.contains(part)) and not game.status.text.contains(L.t("The building work is ready.")),"and the clock stops with the reason: "+game.status.text)
+		L.select_locale("en")
+		game.queue_free()
+		await settle()
 
 func things_arrive() -> void:
 	var game=await start_game()

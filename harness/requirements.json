@@ -36588,5 +36588,46 @@
   "ACC-6519"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6527",
+ "description": "The Room works window fits every screen and speaks plainly (#1943, #1945)",
+ "acceptance": "room_works_tests.gd:the_window_fits: at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text, the whole window and Close are on the screen and the last button scrolls into sight. Headings keep 4.5 to 1. Running work is named as Resize, Renovation or Demolition under way. The remarks of the crew are listed while a resize runs, and Enter on the floor of a room that came with the site lists them too.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/ui/room_works_ui.gd",
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "tests/room_works_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6520",
+  "ACC-6521"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6528",
+ "description": "Nothing that is put down beside building work cancels it, and cancelled work says why (#1943)",
+ "acceptance": "building_work_tests.gd:nothing_beside_cancels_the_work: an item whose tile in front lies where the new floor will be, a whole floor from the library and a belt are refused on those tiles. a_cancelled_work_says_so: when the clock runs on to work that cannot finish, it stops with the reason, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/room_works.gd",
+  "game/planner/layout_tools.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/building_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6520"
+ ],
+ "next_action": "None."
 }
 ]

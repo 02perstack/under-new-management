@@ -12,6 +12,7 @@ const SitePlacement = preload("res://game/sim/site_placement.gd")
 const UsedParts = preload("res://game/ui/used_parts.gd")
 const Builder = preload("res://game/ui/builder_actions.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
+const RoomAbilities = preload("res://game/sim/room_abilities.gd")
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
 const DEFAULT_ZOOM = 1.25
 const RealArt=preload("res://game/render/real_art.gd")
@@ -603,6 +604,9 @@ func activate_floor_tile(cell: Vector2i) -> void:
 				set_keyboard_floor(false,false)
 				main.hud_panels.focus_station(main.selected_station)
 			else: main.set_floor_drawer("machine",false)
+		elif main.keyboard_floor and main.build_mode and not RoomAbilities.room_at(main.model.s,[cell.x,cell.y]).is_empty():
+			main.placement_tool.RoomWorksUi.open_remarks(main,main.model,RoomAbilities.room_at(main.model.s,[cell.x,cell.y])) # #1945
+			return
 		else:
 			# #299: a click on empty floor clears the inspector, as in other management games.
 			if main.active_drawer=="machine": main.set_floor_drawer("",false)
