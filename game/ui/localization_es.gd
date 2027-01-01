@@ -3339,7 +3339,6 @@ const UI={
 	" Review its package in Shipping after applying the timeline.":" Revisa su paquete en Expedición después de aplicar la cronología.",
 	"Update selected event":"Actualizar el evento elegido",
 	"Belts & handoffs":"Cintas y traspasos",
-	" Local image selection is available in the desktop build.":" La selección de imágenes locales está disponible en la versión de escritorio.",
 	" Example game parameters.":" Parámetros de juego de ejemplo.",
 	" Reset a one-way tile or leave a return route.":" Restablece una casilla de sentido único o deja un camino de vuelta.",
 	"\nOther scenario inputs also changed. Compare with care.":"\nTambién han cambiado otros datos del escenario. Compara con cuidado.",
@@ -15801,5 +15800,6 @@ const MODELS={
 	"The picture is too large to keep.":"La foto es demasiado grande para guardarla.",
 	"The place could not be written. Free some disk space, then try again.":"No se ha podido escribir el lugar. Libera espacio en el disco y vuelve a intentarlo.",
 	"The gallery holds %d places and is full. Delete one to make room; nothing is deleted for you.":"La galería tiene %d lugares y está llena. Borra uno para hacer sitio; el juego no borra nada por ti.",
+	"The drawing is in use now, but it could not be stored. Load it again next time.":"El dibujo se ve ahora, pero no se ha podido guardar. Vuelve a cargarlo la próxima vez.",
 	"The browser file picker is unavailable.":"El selector de archivos del navegador no está disponible.",
 }

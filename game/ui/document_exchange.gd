@@ -46,7 +46,7 @@ static func when_kept(tree: SceneTree, path: String, answer: Callable) -> void:
 	var held: Array=[]
 	held.append(JavaScriptBridge.create_callback(func(said: Array):
 		held.clear()
-		answer.call(said[0]==true)))
+		if answer.is_valid(): answer.call(said[0]==true))) # the page that asked may be closed
 	JavaScriptBridge.get_interface("window").unmKept("/"+path.trim_prefix("user://"),held[0])
 
 const KEPT_JS="""window.unmKept = function (name, answer) {

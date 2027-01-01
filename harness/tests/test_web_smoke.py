@@ -48,5 +48,22 @@ class WebSmokeTests(unittest.TestCase):
         browser.made[-1].new_page.return_value.screenshot.assert_called_once()
         browser.made[-1].close.assert_not_called()
 
+    def traced(self, *leaks):
+        """Runs the drawing check on a fake page that sends `leaks` while the drawing is opened, and then the one request of the check itself."""
+        player, heard = MagicMock(), {}
+        player.page.context.on.side_effect = lambda event, hear: heard.update({event: hear})
+        player.choose_file.side_effect = lambda path: [heard['request'](MagicMock(url=url)) for url in leaks]
+        def evaluate(script, arg=None):
+            if 'fetch(' in script: heard['request'](MagicMock(url='http://127.0.0.1/index.html?seen'))
+            return bool(arg) and 'too-large' not in arg[0]
+        player.page.evaluate.side_effect = evaluate
+        with tempfile.TemporaryDirectory() as temp:
+            player.out = Path(temp)
+            return web_smoke.traced_drawing(player)
+
+    def test_a_drawing_that_is_sent_somewhere_fails_the_check(self):
+        self.assertIn('no request leaves', self.traced('blob:http://127.0.0.1/1'))
+        with self.assertRaisesRegex(AssertionError, 'example.org'): self.traced('https://example.org/upload')
+
 
 if __name__ == '__main__': unittest.main()

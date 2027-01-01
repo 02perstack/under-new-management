@@ -346,6 +346,7 @@
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "picking_strategy_tests.gd",
+    "place_gallery_tests.gd",
     "plain_words_tests.gd",
     "plan_cash_modules_tests.gd",
     "planned_failure_tests.gd",
@@ -428,7 +429,6 @@
     "room_abilities_tests.gd",
     "room_look_tests.gd",
     "room_remarks_tests.gd",
-    "place_gallery_tests.gd",
     "room_works_tests.gd",
     "route_model_tests.gd",
     "route_wait_tests.gd",
@@ -536,6 +536,7 @@
     "title_doors_tests.gd",
     "touch_tests.gd",
     "tpm_practice_tests.gd",
+    "trace_drawing_tests.gd",
     "trainer_rehearsal_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
@@ -1883,10 +1884,6 @@
       "pattern": "PASS: ACC-6519 room look \\d+ checks",
       "count": 1
     },
-    "place_gallery_tests.gd": {
-      "pattern": "PASS: ACC-6530 place gallery \\d+ checks",
-      "count": 1
-    },
     "room_remarks_tests.gd": {
       "pattern": "PASS: ACC-6521 room remarks \\d+ checks",
       "count": 1
@@ -2279,6 +2276,10 @@
       "pattern": "PASS: tpm practice \\d+ checks: ACC-299 ",
       "count": 1
     },
+    "trace_drawing_tests.gd": {
+      "pattern": "PASS: ACC-6531 traced drawing \\d+ checks",
+      "count": 1
+    },
     "trainer_rehearsal_tests.gd": {
       "pattern": "PASS: \\d+ rehearsal checks",
       "count": 1
@@ -2433,6 +2434,10 @@
     },
     "lesson_place_tests.gd": {
       "pattern": "PASS: lesson place \\d+ checks: a lesson cut off by a killed game opens at the same decision",
+      "count": 1
+    },
+    "place_gallery_tests.gd": {
+      "pattern": "PASS: ACC-6530 place gallery \\d+ checks",
       "count": 1
     },
     "plain_words_tests.gd": {
