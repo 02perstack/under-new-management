@@ -35971,7 +35971,7 @@
 {
  "id": "ACC-6485",
  "description": "#2181 criterion 1: every pop-up menu and question works with the controller's A and B",
- "acceptance": "controller_tests.gd, with simulated input: in every pop-up menu that the game has built, B closes it and changes nothing and A picks the row in focus once; in a question with a menu of its own the shoulder buttons move on, A presses and B says no. Menus built later are steered by the same place, where each window enters the game.",
+ "acceptance": "controller_tests.gd, with simulated input: in every pop-up menu that the game has built when it starts, also in windows that wait closed as Blueprints does, B closes it and changes nothing and A picks the row in focus once; in a question with a menu of its own the shoulder buttons move on, A presses and B says no. Menus built later are steered by the same place, where each window enters the game.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -36009,8 +36009,8 @@
 },
 {
  "id": "ACC-6487",
- "description": "#2182 criterion 1: what still needs a right click, a wheel, a resting pointer or a held key is listed, and photo mode no longer traps a finger",
- "acceptance": "test_input_ways.py: every source file that uses one of them is in the list in ACCESSIBILITY.md with its second way. touch_tests.gd: in photo mode a finger gets a button to take the picture and one to leave; with a mouse or keys nothing is added.",
+ "description": "#2182 criterion 1: what still needs a right click, a wheel, a resting or dragged pointer or a held key is listed, and photo mode no longer traps a finger",
+ "acceptance": "test_input_ways.py: every source file that uses one of them is named in ACCESSIBILITY.md with its second way or as not possible; a new use in a file already named is not noticed. touch_tests.gd: in photo mode a finger gets a button to take the picture and one to leave, 44 pixels high at 844 x 390; with a mouse or keys nothing is added. Only the press on them is tested: a test without a screen takes no picture, and what follows is tested with an image made by the test.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -36025,7 +36025,7 @@
  "dependencies": [
   "ACC-5831"
  ],
- "next_action": "Open in the list: hints, erasing tiles of a room, typing, the file window of the system and changing a key."
+ "next_action": "Open in the list: hints, erasing tiles of a room, typing, the file window of the system, changing a key and the instructor's panel; with a controller also the size of a room and pointing at a 3D model."
 },
 {
  "id": "ACC-6488",
@@ -36045,6 +36045,89 @@
   "ACC-5831"
  ],
  "next_action": "After the launch: a person plays a shift on a real tablet and the device is recorded (#2182 criteria 3 and 4)."
+},
+{
+ "id": "ACC-6489",
+ "description": "#2182: a finger sees what it is about to buy",
+ "acceptance": "touch_tests.gd, with simulated input: with a machine, a copy, a move or an item of the site in hand, the first tap on a tile shows it there with its price and whether it fits and buys nothing; the second tap on the same tile places it; a tap on another tile shows it there; a tool taken up afresh is shown afresh. One click of the mouse places it, as before.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_camera.gd",
+  "game/ui/placement_tool.gd"
+ ],
+ "tests": [
+  "tests/touch_tests.gd",
+  "tests/device_shift_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6487"
+ ],
+ "next_action": "Not tried on a real touch screen."
+},
+{
+ "id": "ACC-6490",
+ "description": "#2181, #2182: a prompt names what the input in use has",
+ "acceptance": "touch_tests.gd: every line in device_words.gd for a finger or a controller names no key and no click and has Spanish text; the prompts of the floor cursor, a machine in hand and the choice of an area change with the input used last, and with keys and a mouse they read as before.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/device_words.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/shell.gd",
+  "game/ui/foreman_guide.gd",
+  "game/ui/workshop_3d.gd"
+ ],
+ "tests": [
+  "tests/touch_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4364"
+ ],
+ "next_action": "The names of keys on buttons, as in Run [Space], stay. The Spanish lines are not reviewed."
+},
+{
+ "id": "ACC-6491",
+ "description": "#2181, #2182: the 3D view moves without keys, and the session's bar answers a controller",
+ "acceptance": "touch_tests.gd, with simulated input: in the 3D view two fingers move and zoom the floor and do not turn it, one finger turns it, and the right stick moves it. live_exercise_tests.gd: while the controls are taken away no controller button reaches the game, a shoulder button goes to the session's bar and A presses its button.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/workshop_3d.gd",
+  "game/ui/live_exercise_ui.gd"
+ ],
+ "tests": [
+  "tests/touch_tests.gd",
+  "tests/live_exercise_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6487"
+ ],
+ "next_action": "Only the first controller moves the 3D view. The instructor's panel still needs a keyboard."
+},
+{
+ "id": "ACC-6492",
+ "description": "The place where a learner stopped is not offered to the next learner on the computer",
+ "acceptance": "learner_record_tests.gd: after New learner on this computer the Learn page does not offer to go on, and the file with the places is kept aside under a code made from the earlier learner's id.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/lesson_place.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6050",
+  "ACC-6406"
+ ],
+ "next_action": "None."
 },
 {
  "id": "ACC-6313",

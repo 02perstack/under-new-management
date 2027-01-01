@@ -45,6 +45,11 @@ const WORDS={
 	"Floor cursor: arrows move, Enter inspects, Tab returns to controls.":{"touch":"Floor cursor: tap a tile to look at it.","pad":"Floor cursor: the D-pad moves, A inspects, the shoulder buttons return to the controls."},
 	"Floor cursor closed. Tab moves through controls.":{"touch":"Floor cursor closed.","pad":"Floor cursor closed. The shoulder buttons move through the controls."},
 	"Photo mode: hide the interface and pause (Enter saves, Escape leaves)":{"touch":"Photo mode: hide the interface and pause (two buttons take the picture and leave)","pad":"Photo mode: hide the interface and pause (A saves, B leaves)"},
+	# the 3D view
+	"Live 3D picture of your floor · drag to turn · wheel to zoom · arrows or W A S D to move. Buildings and plants outside are scenery.":{"touch":"Live 3D picture of your floor · one finger turns it · two fingers move and zoom it. Buildings and plants outside are scenery.","pad":"Live 3D picture of your floor · Turn left, Turn right and Zoom in on the bar · the right stick moves. Buildings and plants outside are scenery."},
+	"Pick a model · drag to turn · wheel to zoom. Drafts: nobody has reviewed their technical accuracy.":{"touch":"Pick a model · one finger turns it · two fingers zoom. Drafts: nobody has reviewed their technical accuracy.","pad":"Pick a model · Turn left, Turn right and Zoom in on the bar. Drafts: nobody has reviewed their technical accuracy."},
+	"Example model: %s · drag to turn · wheel to zoom · arrows or W A S D to move. Drafts: nobody has reviewed their technical accuracy.":{"touch":"Example model: %s · one finger turns it · two fingers move and zoom it. Drafts: nobody has reviewed their technical accuracy.","pad":"Example model: %s · Turn left, Turn right and Zoom in on the bar · the right stick moves. Drafts: nobody has reviewed their technical accuracy."},
+	"Where is the danger? Click on the model.":{"touch":"Where is the danger? Tap the model.","pad":"Where is the danger? Look for it, then press “Show the danger”."},
 	# the guided first shift
 	"1 / 4   Look at a machine\nClick a machine on the floor to see how it is doing.":{"touch":"1 / 4   Look at a machine\nTap a machine on the floor to see how it is doing.",
 		"pad":"1 / 4   Look at a machine\nPress Y, go to a machine with the D-pad and press A to see how it is doing."},

@@ -59,11 +59,10 @@ func photo_button(game, text: String) -> bool:
 
 ## #545: a prompt names what the input in use has, in both languages.
 func words(game) -> void:
-	var key:=RegEx.create_from_string("(?i)\\b(click|enter|escape|tab|shift|ctrl|delete|right-click|arrows)\\b|\\bR\\b|\\[")
 	for text in Words.WORDS:
 		for hand in Words.WORDS[text]:
 			var line: String=Words.WORDS[text][hand]
-			check(key.search(line.get_slice("\n",1) if line.contains("\n") else line)==null,"%s names a key or the mouse: %s" % [hand,line])
+			check(key_free(line),"%s names a key or the mouse: %s" % [hand,line])
 			check(line.count("%")<=text.count("%"),"%s has more to fill in than its original" % line)
 			L.select_locale("es")
 			check(L.t(line)!=line or line.begins_with(" "),"in Spanish: "+line)
@@ -83,8 +82,52 @@ func words(game) -> void:
 		camera.set_keyboard_floor(false)
 	check(said.keys[0]=="Floor cursor: arrows move, Enter inspects, Tab returns to controls." and said.keys[2].contains("Escape cancels"),"keys and mouse read what they read before: %s" % [said.keys])
 	check(said.pad[0].contains("D-pad") and said.pad[2].contains("B cancels") and said.touch[2].contains("tap a tile"),"a controller and a finger read their own: %s %s" % [said.pad,said.touch])
-	for hand in ["touch","pad"]: for line in said[hand]: check(key.search(line)==null,"%s: %s" % [hand,line])
+	for hand in ["touch","pad"]: for line in said[hand]: check(key_free(line),"%s: %s" % [hand,line])
 	game.floor_3d.using="touch"
+
+## The 3D view turned with one finger and with its buttons, but moved with keys only.
+func overview(game) -> void:
+	var view=preload("res://game/ui/workshop_3d.gd").open(game)
+	await settle()
+	check(key_free(view.note.text) and view.note.text.contains("two fingers"),"the note names fingers: "+view.note.text)
+	view.turn(-view.yaw) # looking north, so right on the screen is right on the floor
+	var left: Vector2=view.size*0.5
+	var right: Vector2=left+Vector2(100,0)
+	var from: Vector3=view.aim
+	var span: float=view.span
+	var yaw: float=view.yaw
+	finger(0,left,true)
+	finger(1,right,true)
+	for step in 10:
+		slide(0,left+Vector2(5*step,0),left+Vector2(5*step+5,0))
+		slide(1,right+Vector2(5*step,0),right+Vector2(5*step+5,0))
+	check(absf((from.x-view.aim.x)/(50.0*view.span/view.size.y)-1.0)<0.05 and absf(view.aim.z-from.z)<0.01 and absf(view.span-span)<0.01,"two fingers move the floor with them: %s" % (view.aim-from))
+	check(view.yaw==yaw,"and do not turn it")
+	slide(1,right+Vector2(50,0),right+Vector2(150,0))
+	check(absf(view.span-span*0.5)<0.01,"twice as far apart shows it twice as large: %.2f of %.2f" % [view.span,span])
+	finger(1,right+Vector2(150,0),false)
+	slide(0,left+Vector2(50,0),left+Vector2(90,0))
+	check(view.yaw!=yaw,"one finger turns it, as before")
+	finger(0,left+Vector2(90,0),false)
+	# The right stick of a controller moves it too.
+	from=view.aim
+	for push in [1.0,0.0]:
+		var stick:=InputEventJoypadMotion.new()
+		stick.axis=JOY_AXIS_RIGHT_X
+		stick.axis_value=push
+		Input.parse_input_event(stick)
+		Input.flush_buffered_events()
+		if push>0.0: view.slide(0.1)
+	check(view.aim.distance_to(from)>0.1,"the right stick moves it: %s" % (view.aim-from))
+	from=view.aim
+	view.slide(0.1)
+	check(view.aim==from,"and lets go")
+	view.close()
+	await settle()
+	game.floor_3d.using="touch"
+
+static func key_free(line: String) -> bool:
+	return RegEx.create_from_string("(?i)\\b(click|enter|escape|tab|shift|ctrl|delete|right-click|arrows|wheel)\\b|\\bR\\b|\\[").search(line)==null
 
 func run() -> void:
 	L.install()
@@ -234,6 +277,7 @@ func run() -> void:
 	root.size=Vector2i(1440,900)
 	await settle()
 	words(game)
+	await overview(game)
 	game.floor_3d.using="keys"
 	game.floor_camera.enter_photo_mode()
 	check(game.floor_camera.photo_buttons==null,"with a mouse or keys photo mode shows no buttons")

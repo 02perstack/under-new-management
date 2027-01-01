@@ -1,11 +1,11 @@
-"""#2182: every use of a right click, a wheel, a resting pointer or a held key is in the list of what still needs a mouse."""
+"""#2182: every use of a right click, a wheel, a resting or dragged pointer or a held key is in the list of what still needs a mouse."""
 import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MOUSE_ONLY = re.compile(r'MOUSE_BUTTON_(MASK_)?(RIGHT|MIDDLE)|MOUSE_BUTTON_WHEEL|\.mouse_entered|\bis_hovered\(|get_(local|global)_mouse_position|'
-                        r'InputEventMouseButton.*shift_pressed|event\.ctrl_pressed\)$')
+                        r'InputEventMouseMotion|\bInput\.is_(physical_)?key_pressed|\bevent\.(shift|ctrl|alt)_pressed')
 
 
 def mouse_only(text):
@@ -21,7 +21,8 @@ class InputWaysTests(unittest.TestCase):
         self.assertEqual(sorted(named - used), [], 'the list names a file that no longer needs a mouse')
 
     def test_the_search_finds_what_it_should(self):
-        for line in ('if event.button_index==MOUSE_BUTTON_RIGHT:', 'button.mouse_entered.connect(show)', 'if tile.is_hovered():'):
+        for line in ('if event.button_index==MOUSE_BUTTON_RIGHT:', 'button.mouse_entered.connect(show)', 'if tile.is_hovered():',
+                     'if Input.is_key_pressed(KEY_ALT):', 'if event is InputEventMouseMotion:', 'if event.pressed and event.shift_pressed and event.keycode==KEY_F8:'):
             self.assertTrue(mouse_only(line), line)
         self.assertFalse(mouse_only('if event.button_index==MOUSE_BUTTON_LEFT:'))
 

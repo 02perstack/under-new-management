@@ -65,11 +65,17 @@ func run() -> void:
 	quit(1 if not failures.is_empty() else 0)
 
 var tried: int=0
+var windows: Dictionary={}
 
 ## #2181 criterion 1: in every pop-up menu the game has built, B closes and changes nothing, and A picks the row in focus once.
 func menus(game) -> void:
 	for menu in root.find_children("*","PopupMenu",true,false):
-		if menu.get_parent().get_window()!=root: continue # a menu of a closed dialog: question() opens one
+		# A menu in a window that is built and waits, as Blueprints does: the window opens for it.
+		var window: Window=menu.get_parent().get_window()
+		if window!=root:
+			if window==game.blueprint_panel: window.open_blueprints()
+			else: window.popup_centered()
+			await settle()
 		var label: String="%s in %s" % [menu.get_parent().name,menu.get_parent().get_parent().name]
 		# A menu that is filled when it opens has no row yet.
 		if menu.item_count==0: menu.add_item("One")
@@ -97,7 +103,12 @@ func menus(game) -> void:
 		menu.hide()
 		menu.id_pressed.disconnect(note)
 		for link in held: link[0].connect(link[1])
+		if window!=root:
+			check(window.visible,"the window stays when its menu closes: "+label)
+			window.hide()
+			windows[window]=true
 		tried+=1
+	check(windows.has(game.blueprint_panel),"the menu of the Blueprints window was tried")
 	check(tried>=5,"the menus of the game were found: %d" % tried)
 	await settle()
 

@@ -2,7 +2,7 @@
 
 **For players with access needs and the people who support them.** What the game supports today, what proves it and what is missing.
 
-**In short:** the main steps of a shift can be played with the keyboard alone, but not comfortably yet: Space does not always run the shift, and the focus is hard to see. Text in the menus and on the desks can grow to 150%, not more. Motion can be reduced, sounds have captions and keys can be changed. Screen readers, physical controllers and touch have not been tried, and there is no colour-blind mode.
+**In short:** the main steps of a shift can be played with the keyboard alone, but not comfortably yet: Space does not always run the shift, and the focus is hard to see. Text in the menus and on the desks can grow to 150%, not more. Motion can be reduced, sounds have captions and keys can be changed. No recorded test of a screen reader, a physical controller or a touch screen exists, and there is no colour-blind mode.
 
 "Tested" means an automated suite in `tests/` checks it headless, with injected input and measured text sizes. No person who relies on assistive technology has reviewed the game. Nothing here claims conformance with any standard. The [rule-by-rule report](ACCESSIBILITY_REPORT.md) compares the game with WCAG 2.2 and shows where it fails.
 
@@ -88,7 +88,7 @@ No session with disabled players has been held. The [plan for such sessions](ACC
 
 ## Partly covered
 
-- **Controller and touch:** with simulated input only. `tests/controller_tests.gd` opens every pop-up menu on the floor and one question: A picks, B closes. `tests/device_shift_tests.gd` plays the guided first shift from the title to the last delivery, saves it and loads it, once with controller buttons and once with one finger. **No person has tried a real controller or a real touch screen**, so the V1 claim stays keyboard and mouse ([known limitations](KNOWN_LIMITATIONS.md)). [What still needs a mouse or a keyboard](#what-still-needs-a-mouse-or-a-keyboard) is listed below.
+- **Controller and touch:** with simulated input only. `tests/controller_tests.gd` opens every pop-up menu on the floor and one question: A picks, B closes. `tests/device_shift_tests.gd` plays the guided first shift from the title to the last delivery, saves it and loads it, once with controller buttons and once with one finger. Prompts for placing, the floor cursor, photo mode, the 3D view and the first shift name what a finger or a controller has; the names of keys on buttons, as in **Run [Space]**, stay. The owner reported a check of touch and a controller on 2026-12-07 **without a record of the device or the result**, so it proves nothing. Criteria 3 and 4 of #2181 and #2182 stay open until a named person, a device and a date are written down. The V1 claim stays keyboard and mouse ([known limitations](KNOWN_LIMITATIONS.md)). [What still needs a mouse or a keyboard](#what-still-needs-a-mouse-or-a-keyboard) is listed below.
 - **Spanish:** `localization_coverage_tests.gd` reads the source and fails when on-screen text has no Spanish entry. It also compares the main screens in both languages, but leaves out the text of the shift report, the status of materials and the crew notes, so English can still appear there. The game's own note in Settings says that reports and order lists are in English; nobody has gone through every screen to settle it ([#1004](https://github.com/02perstack/under-new-management/issues/1004)). The owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md), has not verified it yet.
 
 ## What still needs a mouse or a keyboard
@@ -104,12 +104,20 @@ Read from the source for [#2181](https://github.com/02perstack/under-new-managem
 | Type a name, a number or a search | Only with an on-screen keyboard of the system, which nobody has tried; the browser version opens none | No |
 | Choose a file in the window of the system | Not tried | No |
 | Change a key under **Controls and shortcuts** | No | No |
+| Change the size of a room or area before it is placed, or move a wall of a room that stands (drag, or **[** and **]**) | Yes: by dragging | No: a room gets its usual size, and a wall stays where it is |
+| Open the instructor's panel of a workshop session (Shift+F8, `game/ui/live_exercise_ui.gd`), also to give the controls back early | No | No |
+| Point at the danger on a 3D model in a hazard lesson | Yes: a tap | No: **Show the danger** shows it |
 
-**Every other use of the right button, the wheel, a resting pointer or a held key** has a second way:
+**Every other use of the right button, the wheel, a resting or dragged pointer or a held key that was found in the source** has a second way:
 
 | Mouse or held key | Second way | Source |
 |---|---|---|
 | Right click turns what you place | **Rotate** | `game/ui/floor_camera.gd` |
+| The pointer over a tile shows what you place there and whether it fits | A finger's first tap shows it, a second tap on the same tile places it; the floor cursor shows it under itself | `game/ui/floor_camera.gd` |
+| Holding Shift while placing keeps the same machine, item, room or copy in hand | Take it again: its picture on the shelf of **Build**, or **Copy** under **Blueprints** | `game/ui/floor_camera.gd`, `game/ui/placement_tool.gd` |
+| Shift goes back through the things that share a tile | Going on leads round to the first again | `game/ui/floor_camera.gd` |
+| Dragging the floor moves it | One finger; the floor cursor takes the view along | `game/ui/floor_camera.gd` |
+| Holding Alt shows the numbers of a large crew on the floor | A tap on a person, or a choice in **Crew**, shows that person's number, one at a time | `game/render/floor_painter.gd` |
 | Wheel, middle button | **+** and **−**; two fingers on the floor | `game/ui/floor_camera.gd`, `game/planner/site_editor.gd` |
 | Shift and click adds to the selection | **Select several**, on the running floor under **Blueprints** | `game/ui/floor_camera.gd`, `game/planner/site_plan.gd` |
 | Ctrl and drag copies a machine | **Copy** under **Blueprints** | `game/ui/floor_camera.gd` |
@@ -119,14 +127,16 @@ Read from the source for [#2181](https://github.com/02perstack/under-new-managem
 | Resting on a word explains it | Pressing the word | `game/ui/glossary.gd` |
 | Resting on a place, page or card lights it up | Nothing is lost: pressing it works | `game/render/campaign_map_art.gd`, `game/ui/build_catalogue_ui.gd`, `game/ui/catalogue_print.gd` |
 | Wheel turns the pages of the catalogue | The page buttons | `game/ui/build_catalogue_ui.gd` |
-| Right button or wheel in the 3D views | One finger or **Turn left** and **Zoom in**; in first person the walking pad or the sticks | `game/ui/workshop_3d.gd`, `game/ui/floor_3d.gd` |
+| Dragging in the site designer draws, moves a machine, or brings a card to the plan | A finger drags too; with a controller choose the card, then A on the tile | `game/planner/site_plan.gd`, `game/planner/site_editor.gd` |
+| Dragging, right button or wheel in the 3D views | One finger or **Turn left** and **Zoom in**; in first person the walking pad or the sticks | `game/ui/workshop_3d.gd`, `game/ui/floor_3d.gd` |
+| Holding an arrow key or W A S D moves the 3D view | Two fingers, or the right stick of the first controller; in first person the walking pad or the left stick | `game/ui/workshop_3d.gd`, `game/ui/floor_3d.gd` |
 
-`harness/tests/test_input_ways.py` fails when a source file starts to use one of these and is not in the table.
+`harness/tests/test_input_ways.py` fails when a source file starts to use one of these and is not named here. It looks at files, not at each use: a new use in a file that is already named is not noticed.
 
 ## Gaps (not built or not verified)
 
 - **Screen reader:** the status line is a polite live region, the keyboard floor cursor names what is under it, and a floor reader lists every machine with its tile and state. Nobody has tried it with a real screen reader, so nothing is claimed ([#231](https://github.com/02perstack/under-new-management/issues/231)).
-- **Physical controller and touch screen:** no person has tried one. Which controller or tablet was used will be written here.
+- **Physical controller and touch screen:** the owner reported a check on 2026-12-07 without a record of the device or the result. No record exists of a person who tried one. The person, the device and the date will be written here.
 - **Colour-blind or high-contrast mode:** neither exists; the only contrast setting is for the floor grid. Colour always has [a second sign](#colour-is-never-alone). Theme buttons and the lines of the charts are checked for contrast; floor colours are not.
 - **Sound:** no review of the captions with deaf or hard-of-hearing players has been done.
 - **Text sizes above 24 px (150%),** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.
