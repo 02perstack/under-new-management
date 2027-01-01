@@ -1579,8 +1579,8 @@ func open_display_settings() -> void:
 		add_choice("Colour of the floor",["Warm workshop","Cool workshop","Stone workshop"],int(game.model.s.get("factory_finish",0)),func(index: int):
 			game.model.set_factory_finish(index)
 			game.queue_redraw())
-		add_choice("Company colour: signs, vehicles and clothing",Company.SIGNS.map(func(sign): return sign[0]),Company.SIGNS.find_custom(func(sign): return sign[1]==Company.colour_of(game.model.s)),func(index: int):
-			SiteLook.set_colour(game.model,index)
+		add_choice("Company colour: signs, vehicles and clothing",["No company colour"]+Company.SIGNS.map(func(sign): return sign[0]),SiteLook.colour_index(game.model.s)+1,func(index: int):
+			SiteLook.set_colour(game.model,index-1)
 			game.queue_redraw())
 		add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
 			enter_session() # G-218: closing one page only opens the page before it, and photo mode waits for the floor

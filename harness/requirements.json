@@ -35903,5 +35903,25 @@
   "ACC-6522"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6526",
+ "description": "The company colour can be seen not to be chosen, chosen from the first colour on, and taken back (#1940)",
+ "acceptance": "room_look_tests.gd:on_the_floor: in Room works and in the settings of the factory the picker begins with No company colour, in English and Spanish, and stands there until a colour is chosen. The first colour can be chosen, and No company colour takes the choice back as one step of the site history.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/ui/look_fields.gd",
+  "game/ui/shell.gd",
+  "game/sim/site_look.gd"
+ ],
+ "tests": [
+  "tests/room_look_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6519"
+ ],
+ "next_action": "None."
 }
 ]

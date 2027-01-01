@@ -22,11 +22,16 @@ static func set_room(model, room: Dictionary, part: String, id: String) -> bool:
 	return true
 
 
+static func colour_index(state: Dictionary) -> int: return int(state.site.look.colour) if Company.chosen(state) else -1
+
+
+## -1 takes the choice back.
 static func set_colour(model, index: int) -> bool:
-	if index<0 or index>=Company.SIGNS.size(): return false
-	if Company.chosen(model.s) and int(model.s.site.look.colour)==index: return true
+	if index< -1 or index>=Company.SIGNS.size(): return false
+	if colour_index(model.s)==index: return true
 	var before: Dictionary=Placement.snapshot(model.s)
 	Placement.ensure_site(model)
-	model.s.site.look={"colour":index}
+	if index<0: model.s.site.erase("look")
+	else: model.s.site.look={"colour":index}
 	Placement.record(model,before,0,"Company colour")
 	return true

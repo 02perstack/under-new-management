@@ -7404,6 +7404,7 @@ const PLACE={
 	"Look: free, and it changes nothing else":"Aspecto: gratis, y no cambia nada más",
 	"Floor of the room":"Suelo de la sala",
 	"Walls of the room":"Paredes de la sala",
+	"No company colour":"Sin color de empresa",
 	"As its kind of room has it":"Como corresponde a su tipo de sala",
 	"Company colour: signs, vehicles and clothing":"Color de la empresa: carteles, vehículos y ropa",
 	"Warm vinyl":"Vinilo cálido",

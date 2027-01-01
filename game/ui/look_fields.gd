@@ -5,6 +5,7 @@ const SiteLook=preload("res://game/sim/site_look.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const Company=preload("res://game/sim/company.gd")
 const L=preload("res://game/ui/localization.gd")
+const NO_COLOUR="No company colour"
 
 
 static func picker(box: Control, caption: String, rows: Array, chosen: int, pick: Callable) -> OptionButton:
@@ -37,6 +38,6 @@ static func room(box: Control, current: Callable, find_room: Callable, shown: Ca
 
 
 static func colour(box: Control, current: Callable, shown: Callable) -> void:
-	picker(box,"Company colour: signs, vehicles and clothing",Company.SIGNS,Company.SIGNS.find_custom(func(sign): return sign[1]==Company.colour_of(current.call().s)),func(index: int):
-		SiteLook.set_colour(current.call(),index)
+	picker(box,"Company colour: signs, vehicles and clothing",[[NO_COLOUR,Color("f1dcbc")]]+Company.SIGNS,SiteLook.colour_index(current.call().s)+1,func(index: int):
+		SiteLook.set_colour(current.call(),index-1)
 		shown.call())
