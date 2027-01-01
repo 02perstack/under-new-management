@@ -4,11 +4,14 @@ extends "res://tests/test_case.gd"
 const L=preload("res://game/ui/localization.gd")
 const Floor=preload("res://game/ui/small_floor_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
 ## Where Cutting, Forming, Assembly and Inspection stand.
 const CORNERS=[[10,1],[1,1],[10,6],[3,6]]
 const SPREAD=[[3,2],[8,2],[3,6],[9,6]]
 const LINE=[[3,3],[5,3],[7,3],[9,3]]
+## Minutes until the order is delivered; docs/planning/first-hour-screens.md names the same two.
+const TOOK={SPREAD:97,LINE:75}
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
@@ -68,9 +71,14 @@ func run() -> void:
 	for places in [CORNERS,SPREAD,LINE]:
 		var job: Dictionary=finish(game,places)
 		print("small floor: finished %d, due %d, walked %d, status %s, %s" % [int(job.finished),int(job.due),int(game.model.s.travel),job.status,Floor.result(game.model).replace("\n"," ")])
+		check(not TOOK.has(places) or int(job.finished)==TOOK[places],"the page names this time: %d" % int(job.finished))
 		check((int(job.finished)<=int(job.due))==(places==LINE),"only the short path is on time")
 	await the_result(game)
 	await by_hand(game)
+	await out_of_money(game)
+	var record=LearnerRecord.new()
+	record.load_record()
+	check(not LearnerRecord.last_opened([record.data]).has(Floor.NAME),"and it stands in no record")
 	check(range(4).all(func(slot): return game.read_slot(slot).is_empty()),"nothing was saved")
 	await every_language(game)
 	# Last, because this one is saved as usual.
@@ -81,6 +89,34 @@ func run() -> void:
 	game.set_build_mode(false)
 	if failures.is_empty(): print("PASS: small floor %d checks: ACC-6354 ACC-6355" % checks)
 	quit(0 if failures.is_empty() else 1)
+
+## ACC-6357: a player who bought too much gets the money back with what is on the screen.
+func out_of_money(game) -> void:
+	Floor.start(game)
+	await settle()
+	for bought in [[3,Vector2i(5,3)],[3,Vector2i(7,6)],[3,Vector2i(9,6)],[0,Vector2i(3,3)]]:
+		check(game.model.place(bought[0],bought[1]).begins_with("Layout updated"),"three Forming machines and one Cutting machine fit")
+	game.refresh()
+	game.build_tools[1].pressed.emit()
+	game.floor_camera.set_keyboard_floor(true)
+	game.hover=Vector2i(7,3)
+	game.update_placement()
+	check(game.placement_error.contains("Press Undo") and not game.build_hint.text.contains("customer payments"),"the preview names a way out: "+game.build_hint.text)
+	var enter:=InputEventKey.new()
+	enter.keycode=KEY_ENTER
+	enter.pressed=true
+	game.floor_camera.handle_floor_cursor(enter)
+	check(game.status.text.contains("Press Undo") and not game.status.text.contains("customer payments"),"so does the refusal: "+game.status.text)
+	var undo: Button=game.hud.rail_button("Undo")
+	for left in [3,2,1]:
+		await settle()
+		check(undo.is_visible_in_tree() and not undo.disabled,"Undo can be seen and pressed")
+		undo.pressed.emit()
+		check(game.model.s.stations.size()==left,"it takes one machine back: "+game.status.text)
+	for kind in [0,1,2]: check(game.model.place(kind,[Vector2i(3,3),Vector2i(7,3),Vector2i(9,3)][kind]).begins_with("Layout updated"),"the money is back")
+	game.refresh()
+	play(game)
+	check(int(game.model.s.jobs[0].finished)==TOOK[LINE],"and the floor runs as if nothing had happened")
 
 ## The four machines with the keyboard alone, and a save that the player makes.
 func by_hand(game) -> void:

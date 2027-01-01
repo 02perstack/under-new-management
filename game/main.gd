@@ -409,7 +409,10 @@ func layout_game_menu() -> void:
 	var developer=menu.get_node_or_null("DebugMenu")
 	if developer!=null: menu.add_submenu_node_item("Debug menu",developer)
 
-func name_menu_entry(id: int, text: String) -> void: game_menu.get_popup().set_item_text(game_menu.get_popup().get_item_index(id),text)
+## The simple interface may have left the entry out; refresh() names it again when it is back.
+func name_menu_entry(id: int, text: String) -> void:
+	var index: int=game_menu.get_popup().get_item_index(id)
+	if index>=0: game_menu.get_popup().set_item_text(index,text)
 
 const GAME_MENU_TIPS={19:"Type an action's name to see its cost and why it is unavailable. Key: K.",18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
 	10:"Release, dispatch and assignment rules with the capacity plan.",11:"The constraint stage and timed flow through the floor.",
@@ -1422,7 +1425,8 @@ func refresh() -> void:
 	building_show.notice()
 	var next_order: int=next_scheduled_order()
 	layout_game_menu()
-	game_menu.get_popup().set_item_disabled(game_menu.get_popup().get_item_index(7),running or next_order<0)
+	var advance_at: int=game_menu.get_popup().get_item_index(7) # -1 on a first shift, which Godot reads as the last entry
+	if advance_at>=0: game_menu.get_popup().set_item_disabled(advance_at,running or next_order<0)
 	var order_clock: int=next_order+Model.OPENING_CLOCK_MINUTE
 	name_menu_entry(7,L.t("Advance to next scheduled order") if next_order<0
 		else L.f("Advance to next scheduled order (%s)",L.clock_time(order_clock%Model.MINUTES_PER_DAY/60,order_clock%60)))
@@ -2938,7 +2942,8 @@ func open_workshop_library(): return casual_mode.open_workshop_library()
 
 func open_campaign_builder() -> void: casual_mode.open_campaign_builder()
 
-func start_workplace_case(source: String) -> String:
+## `noted` is false for the small floor, which leaves no record (#1702).
+func start_workplace_case(source: String, noted: bool=true) -> String:
 	var result: Dictionary=ScenarioIo.parse(source)
 	if result.has("error"): return result.error
 	reset_shift(false)
@@ -2947,7 +2952,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	var record_note: String=LearnerRecord.note_opened(str(model.s.workplace.name)) # #1782
+	var record_note: String=LearnerRecord.note_opened(str(model.s.workplace.name)) if noted else "" # #1782
 	set_status(L.f("Welcome to %s.",L.dynamic(L.t(model.s.workplace.name))) if record_note.is_empty() else record_note)
 	if shell.is_open(): shell.enter_session()
 	refresh()

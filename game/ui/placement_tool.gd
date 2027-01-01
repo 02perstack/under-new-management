@@ -14,6 +14,7 @@ const RoomWorksUi = preload("res://game/ui/room_works_ui.gd")
 const RoomWorks = preload("res://game/sim/room_works.gd")
 const Openings = preload("res://game/sim/wall_openings.gd")
 const L = preload("res://game/ui/localization.gd")
+const SmallFloor = preload("res://game/ui/small_floor_ui.gd")
 const UsedParts = preload("res://game/ui/used_parts.gd")
 const Builder = preload("res://game/ui/builder_actions.gd")
 const Words = preload("res://game/ui/device_words.gd")
@@ -335,7 +336,7 @@ static func machine_plan(model, kind: int, cell: Vector2i, rotation: int, footpr
 	if model.floor_has(cell):
 		preview=SitePlacement.machine_preview(model,kind,cell,rotation,footprint,moving,price,str(template[0]) if not template.is_empty() else "")
 		findings=SitePlacement.overlay_findings(model,preview)
-	return {"error":error,"preview":preview,"findings":findings}
+	return {"error":SmallFloor.said(model,error),"preview":preview,"findings":findings}
 
 
 func layout_history_step(forward: bool) -> void:

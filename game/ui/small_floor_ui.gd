@@ -6,7 +6,7 @@ const L=preload("res://game/ui/localization.gd")
 const Model=preload("res://game/sim/simulation.gd")
 
 static func start(game) -> void:
-	var error: String=game.start_workplace_case(JSON.stringify(source()))
+	var error: String=game.start_workplace_case(JSON.stringify(source()),false)
 	if not error.is_empty(): return game.refuse(error)
 	empty(game.model)
 	game.ghost=null
@@ -18,6 +18,10 @@ static func prompt(game) -> String:
 	var left: Array=missing(game.model)
 	if not left.is_empty(): return L.f("Place a machine for: %s.",[", ".join(left.map(func(kind): return L.t(Model.TYPES[kind])))])
 	return L.t("Watch the floor. Pause any time to plan." if game.running else "Press Run to start the shift clock.")
+
+## No customer pays before the order is delivered, so the usual advice to wait for payments is wrong here.
+static func said(model, message: String) -> String:
+	return "Not enough cash for this. Press Undo to take a machine back and get its full price." if on(model) and message.begins_with("Insufficient cash") else message
 
 ## What happened, in facts: why it took that long is for the player to find out.
 static func result(model) -> String:

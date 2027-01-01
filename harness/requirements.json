@@ -36782,7 +36782,7 @@
 {
  "id": "ACC-6355",
  "description": "On the small floor the player's layout decides the result, and nothing is saved by itself (#1702)",
- "acceptance": "small_floor_tests.gd: machines in the corners and machines far apart deliver late, a short path delivers on time. A machine is placed with the keyboard alone. No save slot changes, a save made by hand opens as the same floor, and the first shift after it is saved as usual.",
+ "acceptance": "small_floor_tests.gd: machines in the corners and machines far apart deliver late (the far one after 97 minutes), a short path delivers on time (after 75). A machine is placed with the keyboard alone. No save slot changes, a save made by hand opens as the same floor, and the first shift after it is saved as usual.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37026,5 +37026,48 @@
   "ACC-6530"
  ],
  "next_action": "Run harness/web_smoke.py on a browser build: traced_drawing has only run against a fake page."
+},
+{
+ "id": "ACC-6356",
+ "description": "Leaving an entry out of the Menu never changes another entry, and Find an action still finds it (#1699)",
+ "acceptance": "calm_start_tests.gd:the_menu: on a new player's first shift, on the small floor, with the full interface and in the next game every entry of the Menu is checked by name and by whether it can be used, in English and, on the first shift, in Spanish. Find an action lists Friday Rush and the next scheduled order also where the Menu leaves them out.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd",
+  "game/ui/simple_mode.gd",
+  "game/ui/action_search.gd"
+ ],
+ "tests": [
+  "tests/calm_start_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6353"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6357",
+ "description": "On the small floor a player who bought too much gets the money back, and nothing is noted in the learner record (#1702)",
+ "acceptance": "small_floor_tests.gd:out_of_money: after three Forming machines and one Cutting machine there is no money for Assembly. The preview and the refusal name Undo, which stands on the floor, and three presses give the money back; the finished floor then delivers after the same 75 minutes. Opening the floor writes nothing into the learner record.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/small_floor_ui.gd",
+  "game/ui/simple_mode.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/floor_camera.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/small_floor_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6354",
+  "ACC-6355"
+ ],
+ "next_action": "None."
 }
 ]

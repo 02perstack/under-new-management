@@ -9,6 +9,7 @@ const Batched=preload("res://game/render/batched.gd")
 
 const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
+const SmallFloor=preload("res://game/ui/small_floor_ui.gd")
 const UsedParts = preload("res://game/ui/used_parts.gd")
 const Builder = preload("res://game/ui/builder_actions.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
@@ -583,7 +584,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			if main.shell.guiding() and main.shell.guide_step<4: message="Moved. Shorter walks should help." # G-021: the Ghost is explained at the comparison
 			if main.keyboard_floor: message+=Words.of(" Enter inspects the placed machine. Tab returns to tools.")
 			main.set_status(main.placement_tool.with_detour(message,walks))
-		else: main.refuse(message)
+		else: main.refuse(SmallFloor.said(main.model,message))
 		main.refresh()
 	elif main.walking:
 		for index in main.model.s.workers.size():
