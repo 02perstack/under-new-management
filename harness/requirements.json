@@ -35738,5 +35738,21 @@
  ],
  "dependencies": [],
  "next_action": "Needs a person or the owner; see docs/REGRESSION_EVIDENCE.md."
+},
+{
+ "id": "ACC-6424",
+ "description": "Functions that grew and files changed most are listed and compared with the release before (#2160)",
+ "acceptance": "test_growth.py: lines and branch words before and now for grown functions, commits per file beside the same number of commits before.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "implemented",
+ "sources": [
+  "harness/growth.py"
+ ],
+ "tests": [
+  "harness/tests/test_growth.py"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]
