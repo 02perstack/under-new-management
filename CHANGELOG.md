@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Saves, sites and people who leave:** a save with two deliveries in one minute loads, and so does a very old one with material on the road. Carts and the wear of the floor stay at their own site. Somebody under notice who finished a practice really leaves, and nobody waits for a promise to a person who is gone.
 - **Design a small floor:** an empty room, four machines and one order, before any lesson. Build, press Run and see whether the order is on time. On the title for a new player, and on the Play page.
 - **A calmer start:** at a first launch each menu page shows only what the first hour needs, and **Show everything** brings the rest back for good. The floor of the first shift has the simple interface. Players who have the game already see no change, and **Settings, Menu pages** switches it.
 - **One link to a lesson:** on a website, `?lesson=machine-guarding` behind the address of the game opens that lesson in place of the title screen. Its last page offers one next step, and a link never touches a saved game.

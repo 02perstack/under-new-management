@@ -37329,5 +37329,105 @@
   "ACC-6227"
  ],
  "next_action": "Somebody who knows how organisations treat people who report problems, and an employment lawyer, read the fifteen short scenes and the three ends. They are drafts and nobody has reviewed them. Twelve shifts stand for the year that the issue names."
+},
+{
+ "id": "ACC-6850",
+ "description": "Every key of the state and of a person has a decided home: one for each site, one for the business, or short-lived.",
+ "acceptance": "every_feature_tests.gd: the keys the sources write and the keys a played campaign holds are compared with FLOOR_KEYS and the tables of the suite; a business record may not name a person, a machine or a tile of one floor.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_market.gd"
+ ],
+ "tests": [
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6851",
+ "description": "A save in the middle of any feature loads and goes on exactly as the game that was not saved.",
+ "acceptance": "every_feature_tests.gd: each feature is saved, loaded and played on beside the original, and the states are equal; also at five minutes of a shift.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/handover.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6852",
+ "description": "An older save without a record that came later loads and goes on.",
+ "acceptance": "every_feature_tests.gd: each key that the first public save did not have is taken away, and the game loads and plays a shift on.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/ledger.gd"
+ ],
+ "tests": [
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6853",
+ "description": "With a second site nothing is lost, nothing exists twice, and what is open falls due out of view as it does in view.",
+ "acceptance": "every_feature_tests.gd: each feature goes there and back unchanged, and two shifts out of view are compared with two shifts in view.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_market.gd"
+ ],
+ "tests": [
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6854",
+ "description": "Somebody who is ill, has the day off or leaves in the middle of a feature breaks nothing, and nothing open waits for somebody who is gone.",
+ "acceptance": "every_feature_tests.gd: each feature that names a person is played on for each of the three.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/crew_wellbeing.gd",
+  "game/sim/week_promises.gd",
+  "game/sim/difficult_conversation.gd"
+ ],
+ "tests": [
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6855",
+ "description": "A firm of a class market gets the same result with and without the stories of the crew.",
+ "acceptance": "every_feature_tests.gd: the same firm is played with and without them, and no such record may appear.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd",
+  "game/sim/market.gd"
+ ],
+ "tests": [
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]

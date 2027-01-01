@@ -52,6 +52,10 @@ python -m harness suite NAME
 
 For many suites, `python -m harness quick NAME...` or `python -m harness quick --changed` is several times faster. It is never evidence for a pull request; see the [harness README](../harness/README.md).
 
+### Every feature is in the shared fault test
+
+`tests/every_feature_tests.gd` tries the same faults on every feature: a save in the middle, an older save, a second site, somebody who is ill, has the day off or has left, and a class market. A new feature registers itself with one line in `features()` of that suite (the person it names, what brings it into play, whom it still waits for) and puts its key in one table: `FLOOR_KEYS` in `game/sim/site_market.gd` when each site has its own, otherwise a table in the suite. Until it does, the suite fails and says what to decide. Never add a new key to `NOT_PLAYED`.
+
 ## Where things are
 
 | Folder | Holds |

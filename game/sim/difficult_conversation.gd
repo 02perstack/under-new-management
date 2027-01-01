@@ -44,8 +44,11 @@ static func advance(model) -> void:
 	for key in trust_map(model).keys():
 		var commitment: Dictionary=trust_map(model)[key].get("commitment",{})
 		if int(commitment.get("kept",1))!=-1: continue
+		if model.s.workers[int(key)].has("departed"): # nobody waits for it any more
+			trust_map(model)[key].erase("commitment")
+			continue
 		if not commitment.has("until"): commitment.until=int(model.s.business.shift)+1
-		if model.shift_ended() and due_now(model,int(key)) and not model.s.workers[int(key)].has("departed"): follow_through(model,int(key),false)
+		if model.shift_ended() and due_now(model,int(key)): follow_through(model,int(key),false)
 
 ## What this person says about a promise without being asked.
 static func notes(model, index: int) -> Array[String]:
