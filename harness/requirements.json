@@ -35618,5 +35618,23 @@
   "ACC-6508"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6513",
+ "description": "The name of an area is readable or it is not there (#62)",
+ "acceptance": "floor_clear_tests.gd:area_names in the same windows, languages and text sizes: no name of an area lies under a card, a button, a callout or the words of a view. Beside the card of Your First Shift Away both RECEIVING and DISPATCH find a free place; beside the order book a name without one is left out.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/render/floor_painter.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
 }
 ]
