@@ -35,6 +35,7 @@
     "dilemma_limits_tests.gd": 240,
     "dilemma_tests.gd": 480,
     "people_case_tests.gd": 240,
+    "people_friend_tests.gd": 240,
     "people_limit_tests.gd": 240,
     "people_truth_tests.gd": 240,
     "role_day_chiefs_tests.gd": 240,
@@ -334,6 +335,7 @@
     "pass_marks_tests.gd",
     "passed_on_tests.gd",
     "people_case_tests.gd",
+    "people_friend_tests.gd",
     "people_leaving_tests.gd",
     "people_limit_tests.gd",
     "people_surface_tests.gd",
@@ -1535,6 +1537,10 @@
       "count": 1
     },
     "people_case_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
+      "count": 1
+    },
+    "people_friend_tests.gd": {
       "pattern": "PASS: dilemma \\d+ checks",
       "count": 1
     },

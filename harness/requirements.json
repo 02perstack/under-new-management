@@ -36312,7 +36312,7 @@
   "game/sim/role_day.gd"
  ],
  "tests": [
-  "tests/people_truth_tests.gd"
+  "tests/people_friend_tests.gd"
  ],
  "dependencies": [
   "ACC-4260"
