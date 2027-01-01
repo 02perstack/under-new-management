@@ -97,4 +97,13 @@ Compared 37263e8b with 4ee07861: 105 commits, 96 game or harness scripts changed
 
 `python -m harness.flake` runs `warehouse_tests`, `finance_tests`, `ledger_tests` and `save_recovery_tests` ten times one after another and then ten times two at a time, each worker in its own copy. It records the source digest, engine, system and processor count, keeps the first failure of each suite with its log, and repeats nothing to turn a failure green.
 
-**Not run to the end.** One run, of `warehouse_tests`, passed; the pilot was then stopped because other work on the same computer held the slots for Godot and 80 runs would not have finished. So **no suite is known to be reliable or unreliable**. Run it on an idle computer. Its times include waiting for a free slot when a runner waits.
+**Run** on 31 December 2026 (commit 25e5d94a, Godot 4.7.2, Windows 11, 12 processors, no other test running). All 80 runs passed, so there is no first failure to keep.
+
+| Suite | One after another | Side by side | Seconds, one after another (middle, longest) | Seconds, side by side |
+|---|---|---|---|---|
+| `warehouse_tests` | 10 of 10 | 10 of 10 | 17, 20 | 21, 23 |
+| `finance_tests` | 10 of 10 | 10 of 10 | 10, 13 | 12, 14 |
+| `ledger_tests` | 10 of 10 | 10 of 10 | 7, 8 | 8, 10 |
+| `save_recovery_tests` | 10 of 10 | 10 of 10 | 23, 25 | 26, 36 |
+
+**What this shows:** none of the four is known to be unreliable, and running two at a time does not make them fail. **What it does not show:** a suite that fails once in ten runs would still pass twenty times in a row about one time in eight. The other suites, GitHub's computers and more than two at a time were not tried.
