@@ -312,6 +312,7 @@ static func window_lines(model, window: Dictionary) -> Array:
 	for row in result.rows:
 		match row.result:
 			"worked": lines.append(L.f("Worked, %d times: %s",[int(row.times),told(model,row)]))
+			"refused" when int(row.times)>0: lines.append(L.f("Worked, %d times, but not for everything: %s. %s",[int(row.times),told(model,row),L.dynamic(str(row.note))]))
 			"refused": lines.append(L.f("Did not work: %s. %s",[told(model,row),L.dynamic(str(row.note))]))
 			_: lines.append(L.f("Not needed: %s",[told(model,row)]))
 	for seen in result.missing: lines.append(L.f("Missing: nobody was told what to do about this from minute %d to %d: %s",[int(seen.first),int(seen.last),L.dynamic(str(seen.text))]))

@@ -213,10 +213,12 @@ static func look(model, window: Dictionary) -> void:
 static func carry_out(model, row: Dictionary, seen: Dictionary, target: int) -> void:
 	if row.id=="service" and not model.station_available(model.s.stations[target]):
 		row.note="Wait until the station is idle." # asked again at the next look
+		seen.wait=row.note
 		return
 	var part: bool=row.id=="repair" and int(model.s.supply.get("spares",0))==0
 	if part and int(model.s.supply.get("spare_due",0))>0:
 		row.note="A spare part is already on order." # repaired once it is here
+		seen.wait=row.note
 		return
 	var done: Dictionary=Delegation.act(model,INSTRUCTIONS[row.id].role,"spare_part" if part else INSTRUCTIONS[row.id].action,target)
 	if done.ok and part: row.note="A spare part is already on order."
@@ -224,12 +226,16 @@ static func carry_out(model, row: Dictionary, seen: Dictionary, target: int) -> 
 	else:
 		row.note=str(done.record.reason)
 		seen.again=int(model.s.minute)+RETRY
+	if done.ok and not part: seen.erase("wait")
+	else: seen.wait=row.note
 
 ## What came of the instructions in this window. {"rows": what was told, with "result" worked | refused | unused, "missing": trouble that
 ## lasted and that nobody had been told to answer}.
 static func review(model, window: Dictionary) -> Dictionary:
 	var told: Array=window.given.map(func(row): return INSTRUCTIONS[row.id].answers if row.kind=="order" else "")
 	var rows: Array=[]
+	var end: int=mini(int(window.until),int(model.s.minute))
+	var last_look: int=end-(end-int(window.from))%LOOK
 	for given in window.given:
 		var row: Dictionary=given.duplicate()
 		if row.kind=="rule":
@@ -237,7 +243,10 @@ static func review(model, window: Dictionary) -> Dictionary:
 				if int(firing.minute)<int(window.from) or int(firing.minute)>int(window.until): continue
 				if firing.result=="ordered": row.times+=1
 				else: row.note=str(firing.note)
-		row.result="worked" if int(row.times)>0 else "refused" if not str(row.note).is_empty() else "unused"
+		else: # one machine repaired does not answer for another that still waits (#1584)
+			for seen in window.seen.values(): if seen.kind==INSTRUCTIONS[row.id].answers and seen.has("wait") and int(seen.last)>=last_look: row.waiting=seen.wait
+		if row.has("waiting"): row.note=row.waiting
+		row.result="refused" if row.has("waiting") else "worked" if int(row.times)>0 else "refused" if not str(row.note).is_empty() else "unused"
 		rows.append(row)
 	var missing: Array=window.seen.values().filter(func(seen): return int(seen.last)-int(seen.first)>=MISSED_AFTER and not seen.kind in told)
 	missing.sort_custom(func(a,b): return int(a.first)<int(b.first))
@@ -279,4 +288,4 @@ static func valid_window(row, state: Dictionary) -> bool:
 	if not row is Dictionary or not Units.whole(row.get("from"),0,int(state.minute)) or not Units.whole(row.get("until"),int(row.from),2147483647) or not row.get("given") is Array or not row.get("seen") is Dictionary: return false
 	if row.given.size()>40 or not row.given.all(func(given): return given is Dictionary and given.get("id") is String and (given.get("kind")=="rule" or (given.get("kind")=="order" and INSTRUCTIONS.has(given.id))) \
 		and Units.whole(given.get("times"),0,1000) and given.get("note") is String and given.note.length()<=400): return false
-	return row.seen.size()<=400 and row.seen.values().all(func(seen): return seen is Dictionary and seen.get("kind") in Daily.KINDS+["power"] and seen.get("text") is String and Units.whole(seen.get("first"),0,int(state.minute)) and Units.whole(seen.get("last"),0,int(state.minute)) and Units.whole(seen.get("again",0),0,2147483647))
+	return row.seen.size()<=400 and row.seen.values().all(func(seen): return seen is Dictionary and seen.get("kind") in Daily.KINDS+["power"] and seen.get("text") is String and Units.whole(seen.get("first"),0,int(state.minute)) and Units.whole(seen.get("last"),0,int(state.minute)) and Units.whole(seen.get("again",0),0,2147483647) and seen.get("wait","") is String and str(seen.get("wait","")).length()<=400)

@@ -136,6 +136,15 @@ func waits(pair: Array) -> void:
 	var row: Dictionary=Live.review(ordered,ordered.s[Live.KEY].hands_off[0]).rows[0]
 	check(ordered.s.stations[0].broken and int(ordered.s.supply.spare_due)>0 and row.result=="refused" and row.note=="A spare part is already on order.","a machine that still waits for its part was not repaired, and why: %s" % [row])
 	check(int(ordered.s.delegation.roles.floor.spent)==ordered.SPARE_COST and ordered.s.delegation.audit.any(func(entry): return entry.action=="spare_part" and entry.result=="done"),"the lead paid for the part from the limit, on the record")
+	# One spare, two broken machines: the first is repaired and the second is left waiting.
+	var two=left_alone(pair,500,"repair",func(model):
+		if int(model.s.minute)==int(model.s[Live.KEY].hands_off[0].from):
+			model.s.supply.spares=1
+			for index in 2: model.fail_station(index))
+	row=Live.review(two,two.s[Live.KEY].hands_off[0]).rows[0]
+	check(int(row.times)==1 and two.s.stations.any(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0),"one of two machines was repaired: %s" % [row])
+	check(row.result=="refused" and row.note=="A spare part is already on order.","the instruction did not work for the one that still waits: %s" % [row])
+	check("\n".join(LiveUi.window_lines(two,two.s[Live.KEY].hands_off[0])).contains("Worked, 1 times, but not for everything: "),"the review says both: %s" % [LiveUi.window_lines(two,two.s[Live.KEY].hands_off[0])])
 	for limit in [-1,0]:
 		var poor=left_alone(pair,limit,"repair",breaks)
 		row=Live.review(poor,poor.s[Live.KEY].hands_off[0]).rows[0]

@@ -13181,6 +13181,7 @@ const CLASSROOM={
 	"Order %s below a stock level":"Pedir %s por debajo de un nivel de existencias",
 	"Without controls from minute %d to %d.":"Sin controles del minuto %d al %d.",
 	"Worked, %d times: %s":"Funcionó, %d veces: %s",
+	"Worked, %d times, but not for everything: %s. %s":"Funcionó, %d veces, pero no para todo: %s. %s",
 	"Did not work: %s. %s":"No funcionó: %s. %s",
 	"Not needed: %s":"No hizo falta: %s",
 	"Missing: nobody was told what to do about this from minute %d to %d: %s":"Faltaba: nadie tenía instrucciones sobre esto entre el minuto %d y el %d: %s",
