@@ -2943,6 +2943,10 @@ func mode() -> String: return str(s.get("mode","training"))
 func is_workplace() -> bool: return mode()=="workplace"
 func is_sandbox() -> bool: return mode()=="sandbox"
 func is_campaign() -> bool: return mode()=="campaign"
+## Whether the stories of the crew run here: tiredness that shows, promises, standards, who spoke up, who is missed. Not on a day
+## written for a role, in a Casual Factory or in a firm of a class market: each was measured without them, and a market firm has nobody to answer.
+func crew_lives_on() -> bool:
+	return is_campaign() and not s.business.has("authored_day") and not s.business.has("market_firm") and not s.get("casual_factory",false)
 ## Campaign or sandbox: a business with its own finance, products and shifts.
 func is_business() -> bool: return mode() in ["campaign","sandbox"]
 

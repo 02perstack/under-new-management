@@ -23,7 +23,7 @@ const KNACKS=[
 	"touch the grounding strap before every board"]
 
 static func on(model) -> bool:
-	return model.is_campaign() and not model.s.business.has("authored_day") and not model.s.get("casual_factory",false)
+	return model.crew_lives_on()
 
 ## The name of somebody here who learned this process beside the person who leaves, or "". The name is kept with the learner from the
 ## sign-off (supervised_practice.gd); an older save knows it from the career of the person who leaves.

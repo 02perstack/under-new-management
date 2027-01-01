@@ -18,7 +18,7 @@ const NOTES={
 	"avoid":"%s saw you coming and turned to another job."}
 
 static func on(model) -> bool:
-	return model.is_campaign() and not model.s.business.has("authored_day") and not model.s.get("casual_factory",false)
+	return model.crew_lives_on()
 
 static func since(model, worker: Dictionary) -> int:
 	return maxi(int(worker.wellbeing[KEY].since),model.shift_start())

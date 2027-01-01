@@ -21560,7 +21560,7 @@
     "description": "Market orders fall due at a pace a shop can meet without a player on the floor, so on-time delivery tells firms apart (#129)",
     "release": "v1",
     "owner": "Market",
-    "acceptance": "market_demand_tests.gd: orders fall due one every 45 minutes from minute 86, urgent ones 20 minutes sooner; after 40 shifts the best firm is at least 30% on time and 20 points above the worst. market_save_tests.gd: a market saved under rules 2 opens, keeps its due times and plays on under rules 3.",
+    "acceptance": "market_demand_tests.gd: orders fall due one every 45 minutes from minute 86, urgent ones 20 minutes sooner; after 40 shifts the best firm is at least 30% on time and 20 points above the worst. The firms run without the campaign's stories of the crew (#1616, #1620, #1623, #1631, #1636). market_save_tests.gd: a market saved under rules 2 opens, keeps its due times and plays on under rules 3.",
     "status": "implemented",
     "sources": [
       "game/sim/market.gd"

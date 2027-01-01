@@ -18,7 +18,7 @@ const GOES=8
 const CAUSE="passed over after speaking up"
 
 static func on(model) -> bool:
-	return model.is_campaign() and not model.s.business.has("authored_day") and not model.s.get("casual_factory",false)
+	return model.crew_lives_on()
 
 ## The roster place of the person whose story is going on, or -1.
 static func followed(model) -> int:
