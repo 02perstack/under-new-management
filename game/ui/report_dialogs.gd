@@ -1269,6 +1269,7 @@ func show_learner_record() -> void:
 	report_link(L.t("Export learner record"),export_learner_record)
 	report_link(L.t("Take part in a study (optional)"),func(): TrialUi.open_study(main))
 	report_link(L.t("Completion record"),func(): show_completion_record(record.data,show_learner_record))
+	report_link(L.t("My next cases"),func(): main.inspector_history.step(main,"LEARNER RECORD",show_learner_record,func(): preload("res://game/ui/next_cases_ui.gd").show(main)))
 	report_link(L.t("My practice journal"),func(): preload("res://game/ui/practice_journal_ui.gd").open(main))
 	report_link(L.t("Cohort and course view (instructor)"),show_cohort_view)
 	report_link(L.t("Curriculum tracks"),show_curriculum)

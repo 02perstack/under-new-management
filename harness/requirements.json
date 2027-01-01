@@ -35696,5 +35696,28 @@
   "ACC-4280"
  ],
  "next_action": "A trainer agrees or changes the five habits and reads the situations."
+},
+{
+ "id": "ACC-6314",
+ "description": "The next three cases test the learner's own kinds of mistake in another form (#1572)",
+ "acceptance": "mistake_kinds_tests.gd: every indefensible hazard answer, every case file answer without a point and every wrong answer of a daily situation has one of nine kinds, and each kind can be met in at least two cases. The record keeps the kinds of a finished case file. Up to three cases are suggested, the open kinds in turn, never the case of the mistake itself, and a later case of the kind that goes well takes one mistake away. Each suggestion says its reason in one line, in English and Spanish, and the lists of all cases stand below.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/mistake_kinds.gd",
+  "game/ui/next_cases_ui.gd",
+  "game/data/shared_ideas.json",
+  "game/sim/learner_record.gd",
+  "game/ui/method_cases_ui.gd"
+ ],
+ "tests": [
+  "tests/mistake_kinds_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6160",
+  "ACC-6313"
+ ],
+ "next_action": "A trainer checks the kind of each answer. Role days and dilemmas have no single wrong choice; method lessons keep their own ideas."
 }
 ]

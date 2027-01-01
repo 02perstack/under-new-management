@@ -38,6 +38,7 @@ These work in the current source build and have automated tests. None has been t
 | One request, three levels | One customer request, decided as supervisor, plant manager and chief executive | **Train others → One request, three levels** |
 | Case files | Eight problems, four decisions each. The game names the method only after the learner passes | **Learn → Case files** |
 | Daily situation | The learner picks one of five habits, such as looking before acting, and meets one short situation a day. Ten for each habit, then they come again. A missed day costs nothing. A draft: no trainer has agreed the five habits yet | **Learn → Today's situation** |
+| Next cases | Three cases that test the kinds of mistake a learner made in hazard lessons, case files and daily situations, each with its reason in one line. The learner can choose any other case. An AI tool sorted the answers into nine kinds; no trainer has checked that | **Learn → My next cases** |
 | One-page debrief | A printable summary of a shift | The shift report |
 | [Debrief board](CLASSROOM.md#start-the-discussion-after-a-shift) | Three moments to talk about, and one line from everybody without names | The shift report, or the end of a timed workshop |
 | Class market | Teams run competing firms from a browser on your network | [Classroom guide](CLASSROOM.md) |

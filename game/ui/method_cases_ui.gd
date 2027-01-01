@@ -13,6 +13,7 @@ const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const Lessons=preload("res://game/ui/lesson_list.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
+const Mistakes=preload("res://game/sim/mistake_kinds.gd")
 
 static func status(model, id: String) -> String:
 	if Cases.passed(model,id): return L.t("passed")
@@ -120,7 +121,8 @@ static func show_case(game, id: String, told: bool=false) -> void:
 			var choice: int=index
 			game.report_link(L.dynamic(next.options[index].text),func():
 				var said: String=Cases.answer(game.model,id,choice)
-				if said.is_empty() and Cases.finished(game.model,id): said=LearnerRecord.keep_lesson("case",id,str(data.title),"%s, %d of 8" % ["passed" if Cases.passed(game.model,id) else "not passed yet",Cases.total(game.model,id)])
+				var mistakes: Array=Mistakes.of_answers(id,Cases.answers(game.model,id))
+				if said.is_empty() and Cases.finished(game.model,id): said=LearnerRecord.keep_lesson("case",id,str(data.title),"%s, %d of 8" % ["passed" if Cases.passed(game.model,id) else "not passed yet",Cases.total(game.model,id)],{} if mistakes.is_empty() else {"mistakes":mistakes})
 				if Cases.finished(game.model,id): Place.drop("case/"+id)
 				elif said.is_empty(): said=Place.keep("case/"+id,data,{"book":game.model.s[Cases.KEY][id]})
 				game.set_status(L.t(said))

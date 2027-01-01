@@ -68,5 +68,21 @@
    },
    "answers": ["near-miss-learning:blame-and-close", "bullying-report:quiet-fix"]
   }
- ]
+ ],
+ "kinds_note": "#1572: three more kinds of mistake, and the kind of every answer without a point in Training/cases/method-cases.json, as case:question:option. Written by an AI tool; no trainer has checked the choice.",
+ "kinds": [
+  {"id": "output_first", "title": {"en": "More speed or more work is the answer", "es": "La solución es más velocidad o más trabajo"}, "explain": {"en": "One step sets the pace, and care needs its time. More work in another place only waits, or comes back.", "es": "Un paso marca el ritmo, y el cuidado necesita su tiempo. Más trabajo en otro sitio solo espera, o vuelve."}},
+  {"id": "known_cause", "title": {"en": "I already know what the reason is", "es": "Ya sé cuál es el motivo"}, "explain": {"en": "A guess, a price or the loudest complaint is not a measurement. Go and look first.", "es": "Una suposición, un precio o la queja más fuerte no son una medición. Primero ve a mirar."}},
+  {"id": "too_soon", "title": {"en": "It looks good, so it worked", "es": "Tiene buen aspecto, así que funcionó"}, "explain": {"en": "One good figure, or a task marked as done, is no proof. Say before what you expect, and look again later.", "es": "Una buena cifra, o una tarea marcada como hecha, no es una prueba. Di antes qué esperas y vuelve a mirar más tarde."}}
+ ],
+ "cases": {
+  "the_faster_machine:0:2": "output_first", "the_faster_machine:1:2": "known_cause", "the_faster_machine:2:2": "output_first", "the_faster_machine:3:0": "known_cause",
+  "where_the_week_goes:0:0": "output_first", "where_the_week_goes:1:1": "taken_on_trust", "where_the_week_goes:2:1": "output_first", "where_the_week_goes:3:0": "too_soon",
+  "the_machine_that_keeps_stopping:0:1": "too_soon", "the_machine_that_keeps_stopping:1:0": "known_cause", "the_machine_that_keeps_stopping:2:1": "output_first", "the_machine_that_keeps_stopping:3:1": "output_first",
+  "the_gain_that_vanished:0:0": "too_soon", "the_gain_that_vanished:1:2": "too_soon", "the_gain_that_vanished:2:2": "too_soon", "the_gain_that_vanished:3:1": "too_soon",
+  "the_late_kit_meeting:0:0": "the_person", "the_late_kit_meeting:1:1": "known_cause", "the_late_kit_meeting:2:1": "care_is_enough", "the_late_kit_meeting:3:0": "too_soon",
+  "the_customer_return:0:2": "after_the_work", "the_customer_return:1:0": "the_person", "the_customer_return:2:2": "care_is_enough", "the_customer_return:3:0": "too_soon",
+  "the_trial_that_proved_nothing:0:1": "too_soon", "the_trial_that_proved_nothing:1:1": "too_soon", "the_trial_that_proved_nothing:2:0": "too_soon", "the_trial_that_proved_nothing:3:1": "too_soon",
+  "seventy_to_ninety:0:0": "too_soon", "seventy_to_ninety:1:1": "too_soon", "seventy_to_ninety:2:1": "output_first", "seventy_to_ninety:3:0": "too_soon"
+ }
 }
