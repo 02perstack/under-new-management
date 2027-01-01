@@ -519,6 +519,7 @@ static func valid(state: Dictionary) -> bool:
 			if not leave is Array: return false
 			for interval in leave:
 				if not interval is Array or interval.size()!=2 or not Units.whole(interval[0],0,2147483647) or not Units.whole(interval[1],int(interval[0])+1,2147483647): return false
+		if not LostExperience.valid_learned(worker): return false
 		if worker.has("departed"):
 			var gone=worker.departed
 			if not gone is Dictionary or not Units.whole(gone.get("minute"),0,int(state.minute)) or not Units.whole(gone.get("shift"),1,MAX_COUNTER) or not gone.get("cause") is String: return false

@@ -6,8 +6,11 @@ const Lost=preload("res://game/sim/lost_experience.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
 const People=preload("res://game/sim/people.gd")
+const Sites=preload("res://game/sim/site_market.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Validation=preload("res://game/sim/save_validation.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
+const CampaignProgress=preload("res://game/ui/campaign_progress_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 const Routine=preload("res://game/sim/economy_balance.gd")
 const KIND=1
@@ -17,6 +20,11 @@ func run() -> void:
 	L.select_locale("en")
 	money()
 	beside()
+	often()
+	both()
+	hardly()
+	newcomers()
+	sites()
 	elsewhere()
 	saves()
 	campaign()
@@ -90,8 +98,106 @@ func beside() -> void:
 	Practice.sign_off(model,0,1)
 	check(KIND in model.s.workers[0].skills and Lost.only(model,1).is_empty() and Farewell.only_line(model,model.s.workers[1])=="","signed off, it stays in the shop")
 	Wellbeing.depart(model,1)
-	check(int(gap(model).of)==Lost.SHARED and int(gap(model).peer)==0,"and the gap is short")
+	check(int(gap(model).of)==Lost.SHARED and gap(model).to==model.s.workers[0].name,"and the gap is short")
 	check(Farewell.words_for(model,model.s.workers[1]).contains(Lost.KNACKS[KIND]) and Farewell.words_for(model,model.s.workers[1]).contains(model.s.workers[0].name+" learned it beside them"),"the goodbye says what was passed on, and to whom: "+Farewell.words_for(model,model.s.workers[1]))
+
+func idle(model) -> void:
+	for job in model.s.jobs: job.status="Delivered"
+	for worker in model.s.workers: worker.merge({"job":-1,"station":-1,"path":[],"task":"Available","training":0},true)
+	for station in model.s.stations: station.busy=-1
+
+func practise(model, learner: int) -> void:
+	Practice.start(model,learner)
+	while int(model.s.workers[learner].get("practice",{}).get("remaining",0))>0: Practice.advance(model)
+	var mentor: int=int(model.s.workers[learner].get("practice",{}).get("mentor",-1))
+	if mentor>=0: Practice.sign_off(model,learner,mentor)
+
+## The one under notice teaches, also when somebody with a course is free first, and also for the second time in their life.
+func often() -> void:
+	var model=shop()
+	idle(model)
+	Wellbeing.remember(model,model.s.workers[1],"coached",KIND,3) # years ago, and that person has moved on
+	model.s.workers[3].departed={"minute":0,"shift":1,"cause":"left the company"}
+	model.s.workers[0].skills.append(KIND)
+	Wellbeing.remember(model,model.s.workers[0],"qualified",KIND)
+	give_notice(model)
+	Practice.start(model,2)
+	check(model.s.workers[2].get("practice",{}).get("mentor",-1)==1,"not the first who is free, but the one who knows it")
+	while int(model.s.workers[2].get("practice",{}).get("remaining",0))>0: Practice.advance(model)
+	Practice.sign_off(model,2,1)
+	check(Lost.only(model,1).is_empty() and Lost.learner(model,1,KIND)==model.s.workers[2].name,"and it counts, although it was not the first time")
+	Wellbeing.depart(model,1)
+	check(int(gap(model).of)==Lost.SHARED,"the advice holds what it says")
+	var busy=shop()
+	idle(busy)
+	give_notice(busy)
+	busy.s.workers[0].skills.append(KIND)
+	Wellbeing.remember(busy,busy.s.workers[0],"qualified",KIND)
+	busy.s.workers[1].break_until=int(busy.s.minute)+15
+	check(Practice.start(busy,2).contains("Only %s can show this" % busy.s.workers[1].name) and not busy.s.workers[2].has("practice"),"while that person is busy the answer says so")
+
+func both() -> void:
+	var model=shop()
+	idle(model)
+	model.s.workers[0].skills.append(KIND)
+	check(Lost.only(model,1).is_empty(),"two know it")
+	give_notice(model)
+	check(Lost.only(model,1).is_empty(),"one of them stays")
+	model.s.workers[0].wellbeing.notice={"given_shift":1,"leave_shift":2,"cause":"finished exhausted"}
+	check(Lost.only(model,1)==[KIND] and KIND in Lost.only(model,0),"when both are under notice, both pages say what would be lost")
+	practise(model,2)
+	check(KIND in model.s.workers[2].skills and Lost.only(model,1).is_empty() and KIND not in Lost.only(model,0),"one learner beside either of them is enough")
+	var late=shop()
+	late.s.workers[0].skills.append(KIND)
+	Wellbeing.depart(late,1)
+	Wellbeing.depart(late,0)
+	check(int(gap(late).of)==Lost.SHARED and int(late.s.workers[0].departed.gap[str(KIND)].of)==Lost.ALONE,"the last one who knew it leaves the long gap")
+
+func hardly() -> void:
+	var model=shop()
+	Wellbeing.remember(model,model.s.workers[1],"qualified",KIND)
+	give_notice(model)
+	check(Lost.only(model,1).is_empty(),"somebody who learned it this week has no experience to lose")
+	Wellbeing.depart(model,1)
+	check(not model.s.workers[1].departed.gap.has(str(KIND)) and extra(model)==0,"and leaves no gap in it")
+
+func newcomers() -> void:
+	var model=shop()
+	give_notice(model)
+	Wellbeing.depart(model,1)
+	model.s.business.shift=3
+	model.s.workers[2].merge({"skills":[KIND],"onboarding":{"until_shift":3}},true) # joined the day after
+	model.s.workers[3].merge({"skills":[KIND],"temporary":true},true)
+	var said: Array=Lost.notes(model)
+	check(said.size()==1 and not said[0].begins_with(model.s.workers[2].name) and not said[0].begins_with(model.s.workers[3].name) and said[0].contains("They keep asking me how Jules did Assembly"),"who never met Jules does not miss Jules: %s" % [said])
+	L.select_locale("es")
+	check(said.all(func(line): return L.dynamic(line)!=line),"in Spanish too: "+L.dynamic(said[0]))
+	L.select_locale("en")
+
+func sites() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	set_cash(model,90000)
+	model.tick()
+	var last: int=model.s.workers.size()-1
+	for at in last: model.s.workers[at].skills=[0,KIND,2] if at==1 else [0,2]
+	model.s.workers[last].skills=[0]
+	idle(model)
+	give_notice(model)
+	practise(model,last)
+	Wellbeing.depart(model,1)
+	check(gap(model).to==model.s.workers[last].name,"the one who learned it is the one who will be sent: %s" % [gap(model)])
+	var opened: String=Sites.open_site(model,"canal")
+	check(opened.contains("Opened") and Wellbeing.valid(model.s),"a second site still opens: "+opened)
+	gap(model).run=int(model.s.business.shift)
+	var before: int=int(gap(model).left)
+	var away: String=Sites.switch(model,"canal")
+	check(away.contains("Now running") and model.s.workers.size()==1,"the other site is in view: "+away)
+	Lost.close_shift(model)
+	var back: String=Sites.switch(model,"hq")
+	check(back.contains("Now running"),"and back: "+back)
+	if not back.contains("Now running"): return
+	check(int(gap(model).left)==before-1,"the gap on the site out of view closes with the work done there")
 
 func elsewhere() -> void:
 	var day=shop()
@@ -112,7 +218,7 @@ func saves() -> void:
 	var old: Dictionary=state.duplicate(true)
 	old.workers[1].departed.erase("gap")
 	check(Wellbeing.valid(old),"a save from before it loads")
-	for change in [["left",13],["left",-1],["of",7],["run",9],["run","x"],["peer",99],["peer",-2]]:
+	for change in [["left",13],["left",-1],["of",7],["run",9],["run","x"],["to",3],["to","x".repeat(101)]]:
 		var broken: Dictionary=state.duplicate(true)
 		broken.workers[1].departed.gap[str(KIND)][change[0]]=change[1]
 		check(not Wellbeing.valid(broken),"a damaged gap is refused: %s" % [change])
@@ -120,6 +226,10 @@ func saves() -> void:
 		var broken: Dictionary=state.duplicate(true)
 		broken.workers[1].departed.gap[key]=broken.workers[1].departed.gap[str(KIND)]
 		check(not Wellbeing.valid(broken),"an unknown process is refused: "+key)
+	for learned in [3,{"9":"Jules"},{"1":4},{"x":"Jules"},{"1":"x".repeat(101)}]:
+		var broken: Dictionary=state.duplicate(true)
+		broken.workers[0].learned=learned
+		check(not Wellbeing.valid(broken),"a damaged note on who showed it is refused: %s" % [learned])
 
 ## Sixteen real shifts of a shop that buys material and serves its machines. Two days after Jules, somebody else has the course.
 func played() -> Dictionary:
@@ -162,6 +272,22 @@ func campaign() -> void:
 	for lines in run.said.values(): for line in lines: check(L.dynamic(line)!=line and not L.dynamic(line).contains("Assembly"),"in Spanish too: "+L.dynamic(line))
 	L.select_locale("en")
 
+## A notice as it really comes: the shift closes, the person resigns, and there is one shift to do something about it.
+func notice_played(game) -> void:
+	var model=game.model
+	var who: Dictionary=model.s.workers[1]
+	who.wellbeing.erase("notice")
+	while not model.shift_ended(): model.tick()
+	for worker in model.s.workers: worker.wellbeing.merge({"morale":90,"fatigue":0},true)
+	who.wellbeing.merge({"morale":0,"fatigue":900},true)
+	model.next_business_shift()
+	check(who.wellbeing.has("notice") and not who.has("departed"),"the notice comes at the close of a shift")
+	check(Farewell.only_line(model,who).contains("Supervised practice beside"),"in the shift that is left the advice stands: "+Farewell.only_line(model,who))
+	check(CampaignProgress.about(game,1).contains("Supervised practice beside"),"on the morning page")
+	check(Investigation.person_card(game,1).evidence.any(func(line): return line.contains("Supervised practice beside")),"and on the card of the alert")
+	while not model.shift_ended(): model.tick()
+	check(not Farewell.only_line(model,who).contains("practice") and Farewell.only_line(model,who).contains("It goes with "+who.name),"in the evening it is too late for advice, and the page says what goes: "+Farewell.only_line(model,who))
+
 func screens() -> void:
 	var game: Node=load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -180,6 +306,7 @@ func screens() -> void:
 		await process_frame
 		check(game.report_text.text.contains("Nobody else here really knows this work: Assembly" if lang=="en" else "Nadie más conoce de verdad este trabajo"),"the person's page says what would be lost, while there is time: "+game.report_text.text)
 	L.select_locale("en")
+	notice_played(game)
 	Wellbeing.depart(model,1)
 	Farewell.show(game,model,int(model.s.minute))
 	await process_frame

@@ -5,6 +5,7 @@ extends RefCounted
 ## its template and no hand-written regex. Saved logs keep plain English text and translate the same way.
 
 const TEMPLATES=[
+	"Only %s can show this, and is busy now. Try again in a few minutes.",
 	"Something small happens to %s, who spoke up in shift %d.",
 	"%s goes as well again as it did with %s. It took %d shifts.",
 	"The announced service of %s has begun. The machine is back at %s.",
@@ -979,6 +980,7 @@ const MESSAGES={
 	"%s: Who does the work of %s now? Nobody here can do %s.":"oot",
 	"%s: %s has been gone for %d shifts, and still nobody here can do %s.":"oont",
 	"%s: Who does the work of %s now? We can share it, but something will be left undone.":"oo",
+	"%s: They keep asking me how %s did %s, and I do not know.":"oot",
 	"%s: I do %s now, and I keep wondering how %s did it. It takes longer.":"oto",
 	"%s: Now I see what %s always did in %s: %s. Nobody had asked.":"oott",
 	"%s: I still look up when the door opens, as if %s were late.":"oo",

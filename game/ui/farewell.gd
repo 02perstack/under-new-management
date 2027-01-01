@@ -8,17 +8,20 @@ const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const LONG_RUN=5
 const Lost=Wellbeing.LostExperience
 
-## Before somebody under notice goes: what nobody else has mastered, and the one way to keep it here. "" when nothing would be lost.
+## Before somebody under notice goes: what nobody else has mastered and, while there is a shift left for it, the one way to keep it here. "" when nothing would be lost.
 static func only_line(model, worker: Dictionary) -> String:
 	if worker.has("departed") or not worker.get("wellbeing",{}).has("notice"): return ""
 	var kinds: Array=Lost.only(model,model.s.workers.find(worker))
 	if kinds.is_empty(): return ""
-	return L.f("Nobody else here really knows this work: %s. If %s goes, it takes longer for about %d shifts, and no course or new hire shortens that. Supervised practice beside %s, signed off in time, keeps it here.",[", ".join(kinds.map(func(kind): return L.t(model.TYPES[int(kind)]))),worker.name,Lost.ALONE,worker.name])
+	var work: String=", ".join(kinds.map(func(kind): return L.t(model.TYPES[int(kind)])))
+	if model.shift_ended() and int(worker.wellbeing.notice.leave_shift)-int(model.s.business.get("shift",1))<=1:
+		return L.f("Nobody else here really knows this work: %s. It goes with %s, and takes longer for about %d shifts.",[work,worker.name,Lost.ALONE])
+	return L.f("Nobody else here really knows this work: %s. If %s goes, it takes longer for about %d shifts, and no course or new hire shortens that. Supervised practice beside %s, signed off in time, keeps it here.",[work,worker.name,Lost.ALONE,worker.name])
 
 ## What is still missing after somebody went, and how it comes back.
 static func gap_lines(model) -> Array:
 	var lines: Array=[]
-	for worker in Lost.gone(model):
+	for worker in Lost.gone(model.s.workers):
 		for key in worker.departed.gap:
 			var left: int=int(worker.departed.gap[key].left)
 			if left>0: lines.append(L.f("Since %s left, %s takes about %d%% longer. It gets better after each shift in which somebody does this work: %d more to go.",[worker.name,L.t(model.TYPES[int(key)]),Lost.percent(left),left]))
@@ -102,6 +105,6 @@ static func words_for(model, worker: Dictionary) -> String:
 		lines.append(L.f("They could run %s. Others on your crew can too." if others else "They could run %s. Nobody else on your crew can.",[L.t(model.TYPES[int(skill)])]))
 		var gap: Dictionary=worker.departed.get("gap",{}).get(str(int(skill)),{})
 		if gap.is_empty(): continue
-		if int(gap.peer)>=0: lines.append(L.f("%s learned it beside them, also this: %s.",[model.s.workers[int(gap.peer)].name,L.t(Lost.KNACKS[int(skill)])]))
+		if gap.get("to","")!="": lines.append(L.f("%s learned it beside them, also this: %s.",[gap.to,L.t(Lost.KNACKS[int(skill)])]))
 		elif int(gap.of)==Lost.ALONE: lines.append(L.f("Nobody asked how they did it. That will be missing for about %d shifts of this work, and money does not bring it back.",[Lost.ALONE]))
 	return "\n".join(lines)
