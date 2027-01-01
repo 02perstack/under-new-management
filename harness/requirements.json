@@ -35741,5 +35741,29 @@
   "ACC-6313"
  ],
  "next_action": "Somebody who knows a workbench reads the ten layers; the seconds are invented."
+},
+{
+ "id": "ACC-6316",
+ "description": "A finished shift stops at each decision with what could be seen then, and the learner marks a missed clue (#1578)",
+ "acceptance": "decision_film_tests.gd: in a running factory a purchase and a changed limit in one minute become one stop, a changed queue rule the next, and neither the opening nor what the floor does by itself becomes one. Each stop holds the cash, the load, the next promise and the open alerts read before the decision; later minutes change nothing in it. The page stops at each decision and says that later events are left out. A marked clue stays in the private journal, can be taken back and stands in the closing list. A saved game keeps the stops, a damaged list is dropped and the save still opens. English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/decision_film.gd",
+  "game/sim/decision_log.gd",
+  "game/ui/decision_film_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/alert_inbox.gd",
+  "game/ui/report_dialogs.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/decision_film_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6313"
+ ],
+ "next_action": "A trainer tries whether the clues of a stop are the ones a learner needs. The floor itself is not drawn as it stood; the page lists what it showed."
 }
 ]

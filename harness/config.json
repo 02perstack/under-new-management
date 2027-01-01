@@ -135,6 +135,7 @@
     "data_modules_tests.gd",
     "debrief_board_tests.gd",
     "debrief_talk_tests.gd",
+    "decision_film_tests.gd",
     "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
     "delivery_request_tests.gd",
@@ -860,6 +861,10 @@
     },
     "debrief_talk_tests.gd": {
       "pattern": "PASS: \\d+ debrief talk checks",
+      "count": 1
+    },
+    "decision_film_tests.gd": {
+      "pattern": "PASS: \\d+ decision film checks",
       "count": 1
     },
     "decision_moment_ui_tests.gd": {

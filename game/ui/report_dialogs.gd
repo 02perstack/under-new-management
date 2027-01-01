@@ -7,6 +7,7 @@ extends RefCounted
 
 const OrderPath=preload("res://game/ui/order_path.gd")
 const SessionDebrief=preload("res://game/ui/session_debrief.gd")
+const DecisionFilmUi=preload("res://game/ui/decision_film_ui.gd")
 const LiveExercise=preload("res://game/sim/live_exercise.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Explain=preload("res://game/ui/explain.gd")
@@ -1954,6 +1955,7 @@ func show_report() -> void:
 			lines.insert(1,"%d delivery %s compared with Ghost. Start with %s." % [count,"promise changed" if count==1 else "promises changed",first.name])
 			report_navigation_link(L.f("Compare changed delivery promises (%d)",[count]),show_report,func(): GhostPromiseReview.show_review(main))
 	if not main.model.s.get("event_history",[]).is_empty(): report_navigation_link("Open shift event log",show_report,show_shift_event_log)
+	DecisionFilmUi.add_link(main)
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)

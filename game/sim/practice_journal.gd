@@ -6,10 +6,12 @@ extends RefCounted
 ## Data: {"version": 1, "notes": [{"about": "module/<id>", "text", "written": day, "changed"?: day}], "practised": {"<module>/<scenario>": day},
 ##   "tries"?: {"<module>/<scenario>": [the first try of the latest day, and of the practice day before it: {"day", "metrics"}]},
 ##   "habit"?: {"id", "seen": {"<situation>": {"day", "pick"}}} (daily_habit.gd),
-##   "bench"?: {"done", "pick", "units", "tries"}} (same_bench.gd)
+##   "bench"?: {"done", "pick", "units", "tries"} (same_bench.gd),
+##   "decisions"?: [a decision of a shift with the clues the learner missed]} (decision_log.gd)
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Units=preload("res://game/sim/units.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Film=preload("res://game/sim/decision_film.gd")
 const PATH="user://practice_journal.json"
 const VERSION=1
 const LIMIT=280
@@ -38,6 +40,9 @@ static func valid(data) -> bool:
 	if not bench is Dictionary or not bench.get("done") is Array or bench.done.size()>10 or not Units.whole(bench.get("pick"),-1,2) or not Units.whole(bench.get("tries"),0,1000000): return false
 	if not Units.whole(bench.get("units"),0,250) or int(bench.units) not in [0,10,50,250]: return false
 	if not bench.done.all(func(row): return row is Dictionary and Units.whole(row.get("units"),10,250) and ["before","after","doubt"].all(func(key): return row.get(key) is float)): return false
+	var decisions=data.get("decisions",[])
+	if not decisions is Array or not decisions.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and ["run","case"].all(func(key): return row.get(key) is String) and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) \
+		and Film.valid_did(row.get("did")) and row.get("missed") is Array and row.missed.all(Film.valid_clue)): return false
 	return data.practised.values().all(is_day)
 
 ## A journal that cannot be read is renamed, never overwritten, and an empty one starts.
