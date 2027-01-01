@@ -691,6 +691,28 @@ func redo_keeps_off() -> void:
 	floor_press("redo")
 	check(standing()==after and overlaps().is_empty(),"The machine does not come back on the rack: "+game.status.text)
 
+## ACC-6568: the belts of a pasted group keep off placed items and dock doors, and leave their access tiles open.
+func belts_keep_off() -> void:
+	fresh_floor()
+	var model=game.model
+	var held: Dictionary={"version":2,"partial":true,"name":"Linked pair","size":[6,2],"stations":[{"kind":0,"cell":[0,0],"rotation":0},{"kind":1,"cell":[5,0],"rotation":0}],
+		"links":[{"from":[0,1],"to":[5,1],"minutes":1,"capacity":1,"buffer":1,"source":0,"target":1,"route":range(6).map(func(x): return [x,1])}],"zones":{},"aisle_rules":[]}
+	check(LayoutTools.valid_blueprint(held),"The pair is a blueprint.")
+	check(SitePlacement.place(model,"s00",Vector2i(4,4)).begins_with("Placed") and SitePlacement.place(model,"y00",Vector2i(5,0)).begins_with("Placed"),"A rack and a dock door stand on the floor.")
+	var taken: Dictionary=SitePlacement.layer_tiles(model.s,["object","door"])
+	var faces: Array=model.s.site_items.filter(func(item): return item.id=="s00").map(func(item): return SitePlacement.access_tile(model.cell_vec(item.cell),LayoutTools.Partial.vec(item.size),int(item.rotation)))
+	var fits: int=0
+	var crossed: int=0
+	for turns in 4:
+		var turned: Dictionary=LayoutTools.Partial.rotate(held,turns)
+		for y in model.site_height():
+			for x in model.site_width():
+				var sample=model.copy_model()
+				if not LayoutTools.paste_at(sample,turned,Vector2i(x,y)).is_empty(): continue
+				fits+=1
+				if sample.belt_occupancy().keys().any(func(cell): return taken.has(cell) or cell in faces): crossed+=1
+	check(fits>0 and crossed==0,"A belt crosses a placed item or its access tile in %d of %d places." % [crossed,fits])
+
 ## The mouse on the floor: the button goes down and up on one tile.
 func floor_click(cell: Vector2i) -> void:
 	game.floor_camera.set_keyboard_floor(false)
@@ -916,6 +938,7 @@ func run() -> void:
 	bought_at_catalogue_pace()
 	whole_floor_price()
 	redo_keeps_off()
+	belts_keep_off()
 	copied_room()
 	await floor_buttons()
 	await own_keys()

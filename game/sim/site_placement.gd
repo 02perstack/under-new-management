@@ -473,17 +473,30 @@ static func leveller_door(_model, cells: Array, doors: Dictionary) -> String:
 			if doors.has(tile+step): return str(doors[tile+step])
 	return ""
 
+## Tiles that placed items, dock doors and parked units keep clear of machines and belts.
+static func taken_tiles(model) -> Dictionary:
+	var taken: Dictionary=layer_tiles(model.s,["object","wall","unit","door","floor"])
+	taken.merge(door_tiles(model))
+	for unit in model.s.get("fleet",{}).get("units",[]): taken[model.cell_vec(unit.cell)]=true
+	return taken
+
+## The same rule for belts that were just laid (#1910): off what is placed, and every placed item still in reach.
+static func belt_blocker(model, links: Array) -> String:
+	var taken: Dictionary=taken_tiles(model)
+	for link in links:
+		for tile in link.get("route",[]).slice(1,-1):
+			if taken.has(model.cell_vec(tile)): return L.t("A placed item is there; dismantle or move it first.")
+	return "" if items(model.s).is_empty() else clearance_error(model,obstacles(model.s))
+
 ## Extra rule for machines placed through the Build screen: keep off placed obstacles, walls, doors,
 ## parked units and floor markings, and keep placed items reachable.
 static func machine_blocker(model, cell: Vector2i, rotation: int, dims: Vector2i, move_index: int=-1) -> String:
 	var candidate: Dictionary={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dims.x,dims.y]}
 	if move_index>=0: candidate=model.s.stations[move_index].merged({"cell":[cell.x,cell.y],"rotation":rotation},true)
 	var cells: Array=model.station_cells(candidate)
-	var taken: Dictionary=layer_tiles(model.s,["object","wall","unit","door","floor"])
-	var doors: Dictionary=door_tiles(model)
-	for unit in model.s.get("fleet",{}).get("units",[]): taken[model.cell_vec(unit.cell)]=true
+	var taken: Dictionary=taken_tiles(model)
 	for tile in cells:
-		if taken.has(tile) or doors.has(tile): return L.t("A placed item is there; dismantle or move it first.")
+		if taken.has(tile): return L.t("A placed item is there; dismantle or move it first.")
 	if items(model.s).is_empty(): return ""
 	var blocked: Dictionary=obstacles(model.s)
 	for tile in cells: blocked[tile]=true

@@ -35241,5 +35241,24 @@
   "ACC-6561"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6568",
+ "description": "The belts of a pasted group keep off placed items and dock doors (#1910)",
+ "acceptance": "builder_actions_tests.gd: two machines with a drawn belt are pasted at every tile of a floor with a rack and a dock door, in four directions; no belt lies on the rack, on its access tile or on the door, and the group still fits elsewhere.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/partial_blueprints.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6560"
+ ],
+ "next_action": "None."
 }
 ]
