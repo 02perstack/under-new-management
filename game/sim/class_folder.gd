@@ -5,7 +5,6 @@ extends RefCounted
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
 const FileVersion=preload("res://game/sim/file_version.gd")
-const Exchange=preload("res://game/ui/document_exchange.gd")
 const MAX_BYTES=4194304
 
 var folder: String
@@ -39,7 +38,8 @@ func read_next() -> void:
 	var name: String=files[at]
 	at+=1
 	if name.get_extension().to_lower()!="json": return _list("other",name)
-	var text: String=Exchange.read_text(folder.path_join(name),MAX_BYTES).get("text","")
+	var file=FileAccess.open(folder.path_join(name),FileAccess.READ)
+	var text: String="" if file==null or file.get_length()>MAX_BYTES else file.get_buffer(file.get_length()).get_string_from_utf8().trim_prefix("\uFEFF")
 	var parsed=LearnerRecord.quiet_parse(text)
 	if not parsed is Dictionary or not LearnerRecord.validate(parsed).is_empty():
 		return _list({FileVersion.NEWER:"newer_version",FileVersion.OLDER:"older_version"}.get(FileVersion.unmarked(parsed),"damaged"),name)
