@@ -34347,7 +34347,7 @@
 {
  "id": "ACC-6507",
  "description": "Faults a second reader found in the building actions of the site designer are repaired (#1888, #1891, #1898)",
- "acceptance": "builder_actions_tests.gd: a wall or column over an area of an opened plan takes the tile out of the area with its aisle rule, and the plan still starts. A test of the layout ends a move, so the next click moves nothing.",
+ "acceptance": "builder_actions_tests.gd: a wall or column over an area of an opened plan takes the tile out of the area with its aisle rule, and the plan still starts. A test of the layout ends a move, so the next click moves nothing. The right button during a drag puts one machine or a group back, and letting go then changes nothing. A slip of one tile on the second corner of a two-click box keeps the selection and moves nothing. Names of chosen people give way to each other.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",

@@ -419,7 +419,7 @@ func draw_names() -> void:
 		if busy: words+=" · "+L.t("Working")
 		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if busy else UiTheme.CREAM,true)
 	for id in selected.items:
-		if id[0]=="workers" and id[1]<items(draft,"workers").size(): plate(iso(corner(draft.workers[id[1]])+shift)+Vector2(0,14)*zoom,str(draft.workers[id[1]].get("name","")))
+		if id[0]=="workers" and id[1]<items(draft,"workers").size(): plate(iso(corner(draft.workers[id[1]])+shift)+Vector2(0,14)*zoom,str(draft.workers[id[1]].get("name","")),UiTheme.CREAM,true)
 	if floor_or_wall(marked): diamond(marked,Color("f4bb61",0.35),Color("c9503c"),4.0)
 	for index in get_child_count():
 		var tile: Button=get_child(index)

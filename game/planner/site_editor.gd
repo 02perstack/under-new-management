@@ -196,6 +196,8 @@ func use_tool(key: String) -> void:
 	brush.select(brush_index("copy" if key.begins_with("saved:") else key))
 	measure_start=Vector2i(-1,-1)
 	moving=false
+	grab=SitePlan.NOWHERE # a drag that goes on from here moves nothing
+	grid.shift=Vector2i.ZERO
 	stop_choosing()
 	if key!="copy": grid.ghost=held_item(key)
 	grid.ghost_kind="workers" if key=="person" else "stations"
@@ -2662,8 +2664,10 @@ func point_at(cell: Vector2i, point: Vector2, phase: String) -> void:
 			if found.is_empty() and grid.selected.has("zones",cell): found=["zones",cell]
 			if choosing.is_empty() and found in grid.selected.items and (grid.selected.items.size()>1 or found[0]=="zones"): pressed_on=found
 			else:
+				var closes_box: bool=choosing=="box" and box_from!=SitePlan.NOWHERE
 				choose(found if found.is_empty() or found[0]!="zones" else [],cell)
-				if found.is_empty() and choosing.is_empty(): box_from=cell
+				if closes_box: grab=SitePlan.NOWHERE # the pointer may slip on the second corner
+				elif found.is_empty() and choosing.is_empty(): box_from=cell
 			return
 		stroke_floor="#" if grid.floor_has(cell) else "."
 		if grid.floor_or_wall(cell): edit_tile(cell)

@@ -486,6 +486,40 @@ func test_ends_move() -> void:
 	editor.point_at(Vector2i(4,5),editor.grid.iso(Vector2(4,5)),"release")
 	check(source.text==before,"A click after the test moves nothing.")
 
+## ACC-6507: the right button during a drag puts everything back, also when the mouse goes on.
+func cancelling() -> void:
+	for what in [[["stations",0]],[["stations",0],["stations",1]]]:
+		fresh()
+		var before: String=source.text
+		editor.select(what)
+		for step in [[Vector2i(2,1),"press"],[Vector2i(3,2),"drag"],[Vector2i(3,2),"cancel"],[Vector2i(3,3),"drag"],[Vector2i(3,3),"release"]]:
+			editor.point_at(step[0],editor.grid.iso(Vector2(step[0])),step[1])
+			if step[1]=="cancel": check(editor.grid.shift==Vector2i.ZERO,"The right button puts what is dragged back.")
+		check(source.text==before,"After the right button, letting go moves nothing (%d selected)." % what.size())
+
+## ACC-6507: the pointer may slip a tile on the second corner of the box.
+func slipping() -> void:
+	for corner in [Vector2i(5,1),Vector2i(8,4)]:
+		fresh()
+		var before: String=source.text
+		editor.act("box")
+		await drag([Vector2i(1,0)])
+		await drag([corner,corner+Vector2i(0,1)])
+		check(source.text==before and chosen().has(["stations",0]) and chosen().has(["stations",1]),"A slip on the second corner %s moves nothing and keeps the selection: %s" % [corner,chosen()])
+
+## ACC-6507: names of chosen people give way to each other.
+func crowd() -> void:
+	fresh()
+	var draft: Dictionary=plan()
+	draft.workers=range(8).map(func(index): return draft.workers[0].merged({"name":"Alexandra %d" % index,"skills":[0,1,2],"x":2+index%4,"y":5+int(index/4.0)},true))
+	editor.open_plan(JSON.stringify(draft,"\t"))
+	editor.select(range(8).map(func(index): return ["workers",index]))
+	for frame in 3: await process_frame
+	var plates: Array=editor.grid.plates
+	check(plates.size()>8,"The names are drawn: %d" % plates.size())
+	for index in plates.size():
+		for other in index: check(not plates[index].grow(-1.0).intersects(plates[other].grow(-1.0)),"Names %d and %d do not cover each other." % [other,index])
+
 func run() -> void:
 	root.size=Vector2i(1440,900)
 	source=TextEdit.new()
@@ -502,7 +536,10 @@ func run() -> void:
 	refusing()
 	wall_over_area()
 	test_ends_move()
+	cancelling()
 	await buttons()
+	await slipping()
+	await crowd()
 	fresh()
 	editor.use_tool("wall")
 	await drag([Vector2i(8,3),Vector2i(8,4)],true)
