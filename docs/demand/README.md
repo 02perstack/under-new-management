@@ -6,13 +6,23 @@ A way to find out whether the game and workshop solve a problem people have. **N
 
 Owner decision, 11 December 2026: nothing is paid. The game and any workshop are free. Do not ask about price or willingness to pay.
 
+**Nobody has been interviewed.** Every table here is empty.
+
+Channel the owner has authorised: none. Before the first contact, the owner writes here who may be approached, how and by whom, with the date.
+
+## Who to hear
+
+Ask what trainers, plants and colleges find hard today. The segments below cover them: instructors and training providers (trainers), manufacturing managers and supervisors (plants), and lecturers or programme leads at colleges.
+
 ## Hypothesis to test (no evidence yet)
 
 Operations training for new supervisors, team leaders and people entering manufacturing, run free by employers or training providers, first as a facilitated workshop.
 
-Name three people separately: the **adopter** (chooses to run it), the **learner** and the **facilitator**. Interview segments, 3 to 5 people each to start: entertainment players, manufacturing managers, supervisors and learning leads, instructors, training providers.
+Name three people separately: the **adopter** (chooses to run it), the **learner** and the **facilitator**. Interview segments, 3 to 5 people each to start: entertainment players, manufacturing managers, supervisors and learning leads, instructors, training providers, colleges.
 
 ## Interview protocol
+
+Where possible two people hold the interview: one asks, and one who hopes the idea is wrong takes notes and fills the `disconfirming_evidence` column.
 
 Read the [consent note](consent.md) first. Ask about the person's own recent experience before showing anything. Do not suggest the answer.
 
@@ -30,6 +40,8 @@ Then show the game, labelled a development preview.
 9. What would have to be true for you to run it, and to run it again?
 10. What do you use now, and what, if anything, would this do better?
 11. Would you recommend it to someone? Who, or why not?
+
+Praise for the game is not demand. Write it down as praise, and do not count it in the problem table.
 
 ## After a session
 

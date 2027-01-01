@@ -35786,5 +35786,21 @@
  ],
  "dependencies": [],
  "next_action": "Run it again for a suite that fails once without a change to its code."
+},
+{
+ "id": "ACC-6460",
+ "description": "Customer problems are learned through structured discovery, summarised without names (#1525)",
+ "acceptance": "test_demand_documents.py covers the checked questions, consent note and empty problem table. Still open: the owner authorises a channel and people are heard.",
+ "release": "v1",
+ "owner": "Product",
+ "status": "open",
+ "sources": [
+  "docs/demand/README.md"
+ ],
+ "tests": [
+  "harness/tests/test_demand_documents.py"
+ ],
+ "dependencies": [],
+ "next_action": "The owner authorises a channel; a person holds the interviews and fills the problem table."
 }
 ]
