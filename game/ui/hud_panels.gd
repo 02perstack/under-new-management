@@ -352,6 +352,7 @@ func talk_to_worker(index: int) -> void:
 	main.report_text.text+="\n\n"+L.dynamic(People.development_summary(main.model,worker))+"\n\n"+L.dynamic(CrewLook.summary(worker))
 	var wellbeing: String=Wellbeing.summary(main.model,worker)
 	if not wellbeing.is_empty(): main.report_text.text+="\n\n"+L.dynamic(wellbeing)
+	for note in Wellbeing.TiredSigns.notes(worker): main.report_text.text+="\n\n"+L.dynamic(note)
 	var notice: Dictionary=worker.get("wellbeing",{}).get("notice",{})
 	var request: Dictionary=worker.get("wellbeing",{}).get("request",{})
 	if not request.is_empty() and request.status=="pending" and not main.model.shift_ended():

@@ -37026,5 +37026,26 @@
   "ACC-6530"
  ],
  "next_action": "Run harness/web_smoke.py on a browser build: traced_drawing has only run against a fake page."
+},
+{
+ "id": "ACC-6226",
+ "description": "A supervisor can see tiredness in how people behave, before any batch takes longer, and the report of every shift offers the player a place to stop (#1616)",
+ "acceptance": "tired_signs_tests.gd: in a campaign a person on a long stretch of work shows three signs one after the other, all below the level from which batches take longer: short answers, a tool left behind twice, and avoiding the supervisor. They stand on the People desk and the person's own page as what was seen, without a figure, an illness or advice, and the talk with this person begins and answers shortly and can name the sign. A talk that helped or a break since the sign is noticing; vague praise, a hard talk or an earlier talk is not. Forty-five minutes of a shift without it end in a step left out: ten minutes of work done again, in the log and in the order's trace, once a shift at most, and the person says so. A replay is the same to the last minute. Role days have none. A save from before it loads; a damaged record is refused. Under the report of a finished shift, and not before, stands that this is a good place to stop, with a button that saves and returns to the title. Whole at 800x600 with the largest text. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/tired_signs.gd",
+  "game/sim/crew_wellbeing.gd",
+  "game/ui/floor_talk.gd",
+  "game/ui/natural_stop.gd"
+ ],
+ "tests": [
+  "tests/tired_signs_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6251"
+ ],
+ "next_action": "Somebody who leads a crew reads the three signs and says whether people show tiredness like this. The person's page still shows the figure beside them."
 }
 ]

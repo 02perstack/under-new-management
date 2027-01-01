@@ -543,6 +543,7 @@
     "theme_contrast_tests.gd",
     "three_shifts_tests.gd",
     "time_control_tests.gd",
+    "tired_signs_tests.gd",
     "title_doors_tests.gd",
     "touch_tests.gd",
     "tpm_practice_tests.gd",
@@ -2520,6 +2521,10 @@
     },
     "escape_keys_tests.gd": {
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
+      "count": 1
+    },
+    "tired_signs_tests.gd": {
+      "pattern": "PASS: \\d+ checks of tired signs",
       "count": 1
     },
     "evenings_tests.gd": {

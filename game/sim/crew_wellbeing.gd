@@ -10,6 +10,7 @@ const Culture=preload("res://game/sim/culture.gd")
 const Projects=preload("res://game/sim/project_record.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
+const TiredSigns=preload("res://game/sim/tired_signs.gd")
 ## Living crew model: fatigue, ambitions, morale, working rapport, notice and retention.
 ## Requirements: HC-04, PX-048, PX-049, MF-037 (fatigue/retention), with customer memory for PX-058.
 ## All values are integers so saves, Ghost copies and replays stay deterministic.
@@ -117,6 +118,7 @@ static func advance(model) -> void:
 		if worker.get("heavy",false) and worker.task=="Carrying": delta*=2
 		var before: int=state.fatigue
 		state.fatigue=clampi(before+delta,0,FATIGUE_MAX)
+		TiredSigns.follow(model,worker)
 		if state.fatigue>=EXHAUSTED and worker.job<0 and worker.training==0 and worker.task=="Available" \
 				and worker.get("break_until",0)<=s.minute and model.within_worker_calendar(worker) and not model.shift_ended():
 			worker.break_until=s.minute+SELF_BREAK
@@ -145,6 +147,7 @@ static func processing_adjustment(model, index: int, job: Dictionary) -> int:
 		var added: int=maxi(1,ceili(base*penalty/100.0))
 		minutes+=added
 		model.trace_order(job,"%s is %s (fatigue %d%%): +%dm processing." % [worker.name,fatigue_label(worker.wellbeing.fatigue).to_lower(),worker.wellbeing.fatigue/10,added])
+	minutes+=TiredSigns.mistake(model,index,job)
 	minutes+=Teaching.extra_minutes(model,index,base)+DifficultConversation.extra_minutes(model,index,base)   # #107/#106 delayed effects
 	var previous: int=int(job.get("last_operator",-1))
 	if previous>=0 and previous!=index and previous<model.s.workers.size() and rapport(model,previous,index)>=RAPPORT_FAMILIAR and base>1:
@@ -441,6 +444,7 @@ static func observations(model) -> Array[String]:
 	for worker in model.s.workers:
 		if departed(worker): continue
 		var state: Dictionary=worker.wellbeing
+		notes.append_array(TiredSigns.notes(worker))
 		var request: Dictionary=state.get("request",{})
 		if not request.is_empty() and request.status=="pending":
 			notes.append("%s: could I have %dm–%dm away for %s?" % [worker.name,int(request.start),int(request.end),request.text])
@@ -484,6 +488,7 @@ static func valid(state: Dictionary) -> bool:
 			if not record is Dictionary: return false
 			if not Units.whole(record.get("fatigue"),0,FATIGUE_MAX) or not Units.whole(record.get("morale"),0,100): return false
 			if not valid_ambition(record.get("ambition")) or not record.get("served") is bool or not Units.whole(record.get("unserved_shifts",0),0,1000000): return false
+			if not TiredSigns.valid(record,int(state.minute)): return false
 			if record.has("leaving") and not record.leaving is bool: return false
 			if record.has("career") and not valid_career(record.career,state,worker): return false
 			if record.has("last_review"):

@@ -8,6 +8,7 @@ const Talk=preload("res://game/sim/difficult_conversation.gd")
 const Conversation=preload("res://game/sim/conversation.gd")
 const People=preload("res://game/sim/people.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const Signs=preload("res://game/sim/tired_signs.gd")
 
 const SUBJECT={"performance":"the work","attendance":"hours and absence","conflict":"working with {peer}"}
 ## What can be named: [the fact, what a firm sentence asks for, the step to agree, what this person says about it].
@@ -16,6 +17,9 @@ const FACTS={
 	"material":["Order {order} cannot start because its material is missing.","I want to hear that from you, not find out by chance.","you tell me as soon as material is missing, and I chase the delivery","I can't work with what isn't here. I thought you knew."],
 	"waiting":["Order {order} is waiting for {stage}, and that is one of your jobs.","It has to go next.","order {order} goes next, and you call me if anything holds it up","There is always something else in between. Nobody told me which order comes first."],
 	"tired":["Your batches are taking {percent}% longer at the moment.","That cannot go on for the rest of the shift.","you take a break before the next batch, and you tell me when you need another","I can't keep this up. I need a break before the next batch."],
+	"short":["You answer with one word today, and I am not used to that from you.","I want us to talk before something goes wrong.","you take a break before the next batch, and you tell me when you need another","Is it that plain? It has been a long stretch."],
+	"step":["You have gone back twice for a tool that was left behind.","I want us to talk before something goes wrong.","you take a break before the next batch, and you tell me when you need another","Is it that plain? It has been a long stretch."],
+	"avoid":["You turned to another job when you saw me coming.","I want us to talk before something goes wrong.","you take a break before the next batch, and you tell me when you need another","Is it that plain? It has been a long stretch."],
 	"steady":["Nothing in your area is stuck or came back, and we should keep it that way.","I'm counting on you for that.","you tell me as soon as an order gets stuck, not at the end of the shift","It's going fine. I would just like to know earlier what comes next."],
 	"pending":["You asked for {minutes} minutes away this shift, and I still owe you an answer.","We have to settle that today.","you tell me how much time you really need, and I find out who can cover for you","I need that time, and nobody has said yes or no."],
 	"approved":["You have {minutes} minutes away this shift.","Your work has to be covered while you are gone.","you hand your work over before you go, and you tell me who takes it","I know it comes at a bad moment. I just don't know who to hand over to."],
@@ -71,6 +75,7 @@ static func facts(model, index: int, topic: String) -> Dictionary:
 				if hit.is_empty(): continue
 				out.merge({"kind":kind,"order":"%02d" % (int(hit[0].id)+1),"stage":L.t(model.TYPES[int(hit[0].stage)])},true)
 				break
+			if not Signs.seen(worker).is_empty(): out.kind=Signs.seen(worker).back() # seen before any batch takes longer (#1616)
 			var slower: int=Wellbeing.fatigue_penalty_percent(int(health.get("fatigue",0)))
 			if slower>0: out.merge({"kind":"tired","percent":slower},true) # tiredness is the likelier cause, so it is named first
 		"attendance":
@@ -109,14 +114,16 @@ static func task(model, index: int, topic: String) -> Dictionary:
 	var heard:=Talk.will_raise_problem(model,index)
 	var view: String="{view}" if heard else "Everything's fine. Really."
 	var view_why: String="You asked an open question, and {name} told you something you could not see on the board." if heard else "The question was good. But {name} does not tell you about problems at the moment. That takes trust."
+	var seen: Array=Signs.seen(model.s.workers[index])
+	var curt: bool=not seen.is_empty() # a tired person answers shortly (#1616)
 	var drop: String="Oh, forget it, it isn't that important. You're doing fine."
 	var press: String="I don't want to hear excuses, {name}. Pull yourself together, or we will have a very different talk."
 	var turns: Array=[
 		{"id":"start","ask":say("{name} looks up at you. How do you begin?",f),"options":[
 			open.call("ask","{name}, how do you see it yourself: what gets in your way?" if topic!="conflict" else "{name}, how do you see it yourself: how is it going with {peer}?",["asked"],view,view_why),
-			open.call("gentle","Have you got a minute, {name}? {fact} I'd like to talk it through with you.",["fact"],"Sure. What do you have in mind?","You said what it is about, in a way {name} can check."),
-			open.call("firm","{name}, I'll be plain. {fact} {want}",["fact","firm"],"All right. What do you need from me?" if trust>=40 else "I'm doing what I can.","You said what it is about and what you expect."),
-			open.call("praise","{name}! Nothing bad, don't worry. You're doing fine, really. Maybe keep an eye on things a little.",["praised"],"Thanks. Is something wrong?","{name} notices that there is something, and does not learn what."),
+			open.call("gentle","Have you got a minute, {name}? {fact} I'd like to talk it through with you.",["fact"],"What?" if curt else "Sure. What do you have in mind?","You said what it is about, in a way {name} can check."),
+			open.call("firm","{name}, I'll be plain. {fact} {want}",["fact","firm"],"Fine." if curt else "All right. What do you need from me?" if trust>=40 else "I'm doing what I can.","You said what it is about and what you expect."),
+			open.call("praise","{name}! Nothing bad, don't worry. You're doing fine, really. Maybe keep an eye on things a little.",["praised"],"Hm." if curt else "Thanks. Is something wrong?","{name} notices that there is something, and does not learn what."),
 			close.call("judge","forceful",JUDGE[topic],[],check)]},
 		{"id":"named","if":{"has":["fact"],"not":["closed"]},"ask":L.t("What do you say now?"),"options":[
 			open.call("view","Before I decide anything: how do you see it?",["asked"],view,view_why),
@@ -138,7 +145,7 @@ static func task(model, index: int, topic: String) -> Dictionary:
 	for i in turns.size():
 		var lines: Array=turns[i].options
 		for step in (index+rec.talks.size()*2+Talk.TOPICS.find(topic)+i)%lines.size(): lines.append(lines.pop_front())
-	var hello: String="Again? I'm in the middle of my work." if recent>=2 else "Is there something else?" if recent==1 else "You wanted to talk to me?" if trust>=40 else "What have I done now?"
+	var hello: String="Again? I'm in the middle of my work." if recent>=2 else "Is there something else?" if recent==1 else "Not now. I want to get this done." if "avoid" in seen else "Yes?" if curt else "You wanted to talk to me?" if trust>=40 else "What have I done now?"
 	return {"who":f.name,"person":model.s.workers[index],"start":{"trust":trust,"voice":int(rec.voice),"clarity":int(rec.clarity)},"recent":recent,"topic":topic,"open":L.t(hello),"turns":turns,"after":[],"goals":[
 		{"id":"fact","if":{"has":["fact"]},"text":L.t("You named something that can be checked."),"why":say("{name} still does not know what exactly you mean.",f)},
 		{"id":"view","if":{"has":["asked"]},"text":L.t("You heard the other side."),"why":say("You never asked how {name} sees it.",f)},

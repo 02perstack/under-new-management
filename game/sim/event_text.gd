@@ -53,6 +53,7 @@ const TEMPLATES=[
 	"%s took a %dm recovery break after a long stretch of work.",
 	"%s is tired. New batches will take 15%% longer until they rest.",
 	"%s is exhausted. New batches will take 30%% longer.",
+	"%s left out a step and did part of the work again: %d minutes more.",
 	"%s and %s now hand work over smoothly.",
 	"%s withdrew their notice. The commitment was kept.",
 	"%s: the retention commitment was not kept. They will leave at shift %d.",
@@ -966,6 +967,12 @@ const MESSAGES={
 	# The crew follows a written intent (#1589)
 	"The crew asks you first, as your page says: %s":"t",
 	"Order more %s?":"t",
+	# Tiredness in how somebody behaves (#1616)
+	"%s answers with one word today. That is unusual.":"o",
+	"%s has gone back twice for a tool that was left behind.":"o",
+	"%s saw you coming and turned to another job.":"o",
+	"%s: I left out a step. I have not been myself for an hour, and I did not say so.":"o",
+	"%s left out a step and did part of the work again: +%dm processing.":"on",
 	# Thanks for good work (#1624)
 	"You thanked %s in front of the crew.":"o",
 	"You thanked %s in private.":"o",
