@@ -100,7 +100,7 @@ static func show_follow_up(game, records: Array, back: Callable) -> void:
 		if seen.familiar>0: lines.append(L.f("%d of them had met the case before, so their scores may show memory and not the skill.",[seen.familiar]))
 		if seen.before!=null and seen.paired==seen.assessed: lines.append(L.f("The same learners before: %s.",points(seen.before)))
 		elif seen.before!=null: lines.append(L.f("%d of them also have an earlier score: %s before and %s at the follow-up.",[seen.paired,points(seen.before),points(seen.after_paired)]))
-		if seen.criteria_from>0: lines.append(L.f("What lasted and what faded, from %d learners with both assessments. Each criterion goes from 0 to 2, and what faded most comes first.",[seen.criteria_from])+"\n"+
+		if seen.criteria_from>0: lines.append(L.f("What lasted and what faded, from %d learners with both assessments. Each criterion goes from 0 to 2.",[seen.criteria_from])+" "+L.t("What faded most comes first." if seen.criteria[0].after<seen.criteria[0].before else "No criterion fell, and the one that rose least comes first.")+"\n"+
 			"\n".join(seen.criteria.map(func(row): return L.f("%s: %s before, %s at the follow-up",[L.t(game.report_dialogs.LEVEL_WORDS[row.criterion][0]),points(row.before),points(row.after)]))))
 		if seen.before_missing!=null: lines.append(L.f("Learners without an assessed follow-up scored %s before. If that differs, the people who came back are not typical.",points(seen.before_missing)))
 		lines.append(L.t("The cases differ, so a small change in the score says little. A learner who did not come back is never counted as zero."))

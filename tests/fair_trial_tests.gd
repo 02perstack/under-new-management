@@ -68,6 +68,15 @@ func marking() -> void:
 	game.report_dialogs.show_run_scoring()
 	press("Follow-up attempt: 2027-01-20")
 	check(dialog("FollowUp").find_children("*","Label",true,false).any(func(label): return label.text.begins_with("This learner had met this case before")),"the trainer is told while marking")
+	dialog("FollowUp").hide()
+	dialog("FollowUp").free()
+	speak("es")
+	TrialUi.mark_follow_up(game,record,record.data.attempts[0],func(): pass)
+	check(dialog("FollowUp").find_children("*","Label",true,false).any(func(label): return label.text.begins_with("Este alumno ya conocía este caso")),"and in Spanish")
+	dialog("FollowUp").hide()
+	dialog("FollowUp").free()
+	speak("en")
+	press("Follow-up attempt: 2027-01-20")
 	await answer("FollowUp",{"Purpose":""})
 	check(kept().attempts[0].follow_up==null,"an empty purpose takes the mark away")
 
@@ -114,10 +123,25 @@ func fading() -> void:
 	TrialUi.show_follow_up(game,records,func(): pass)
 	check(text().contains("10 of them also have an earlier score: 60 before and 50 at the follow-up.") and not text().contains("The same learners before"),text())
 	check(text().contains("Came back: 21.") and text().contains("1 of those who came back finished a follow-up case, but the run is not marked"),text())
+	check(text().contains("What faded most comes first.") and not text().contains("No criterion fell"),text())
 	check(text().find("Measurement: 1 before, 0 at the follow-up")>0 and text().find("Measurement: 1 before")<text().find("Execution: 1 before, 1 at the follow-up"),"what faded most comes first: "+text())
 	speak("es")
 	TrialUi.show_follow_up(game,records,func(): pass)
-	for english in ["earlier score","Scores from","came back","before","follow-up","Measurement"]: check(not text().contains(english),"no English: "+english)
+	for english in ["earlier score","Scores from","came back","faded","before","follow-up","Measurement"]: check(not text().contains(english),"no English: "+english)
+	speak("en")
+
+## #1531: when nothing faded, the page does not say that something did.
+func rising() -> void:
+	for gain in [0.0,1.0]:
+		var learner: Dictionary={"version":1,"learner_id":"a","display_name":"","attempts":[attempt("a1",50.0),attempt("a2",60.0,"2027-01-20").merged({"scenario":"Repair depot","follow_up":{"date":"2027-01-20","purpose":"x"}},true)]}
+		for i in 2:
+			var levels:={}
+			for c in Rubric.CRITERIA: levels[c]=1.0+i*gain
+			learner.attempts[i].assessments=[{"levels":levels,"total":50.0,"assessed":9.0}]
+		TrialUi.show_follow_up(game,tens([learner]),func(): pass)
+		check(text().contains("No criterion fell, and the one that rose least comes first.") and not text().contains("faded most"),text())
+	speak("es")
+	check(L.t("No criterion fell, and the one that rose least comes first.").begins_with("Ningún criterio bajó"),"and in Spanish")
 	speak("en")
 
 func questions() -> void:
@@ -208,7 +232,9 @@ func key(code: Key, shift: bool=false) -> void:
 
 ## Tab goes through each dialog and comes round again, and Escape closes it. The problem report has the same kind of text box.
 func keyboard() -> void:
-	for row in [["AboutYou",func(): TrialUi.edit_about(game,func(): pass),4],["StudyFile",func(): TrialUi.open_study(game),3],["ProblemReport",game.shell.open_problem_report,3]]:
+	var record=Record.new()
+	record.add_attempt(attempt("k1",50.0))
+	for row in [["FollowUp",func(): TrialUi.mark_follow_up(game,record,record.data.attempts[0],func(): pass),4],["AboutYou",func(): TrialUi.edit_about(game,func(): pass),4],["StudyFile",func(): TrialUi.open_study(game),3],["ProblemReport",game.shell.open_problem_report,3]]:
 		row[1].call()
 		await process_frame
 		await process_frame
@@ -234,6 +260,7 @@ func run() -> void:
 	opening()
 	resuming()
 	fading()
+	rising()
 	await questions()
 	await grouped()
 	await study()
