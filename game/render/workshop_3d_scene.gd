@@ -356,6 +356,7 @@ static func surroundings(model) -> Array:
 		placed.append([id,Transform3D(Basis.from_scale(Vector3(fit,1,fit)),spot(cell,size,lift))])
 	var floors: Dictionary={}
 	var blue: Dictionary={}
+	var raised: Dictionary={} # the model of a room brings a grey slab, up to 48 mm high: a chosen floor lies on it
 	var zones: Dictionary=Zones.tiles(site)
 	for cell in zones: if ZONE_FLOORS.has(zones[cell]): floors[cell]=ZONE_FLOORS[zones[cell]]
 	for room in site.get("rooms",[]):
@@ -375,6 +376,7 @@ static func surroundings(model) -> Array:
 		var turned: bool=bounds.size.y>bounds.size.x
 		var room_size: Vector2=(Vector2(bounds.size.y,bounds.size.x) if turned else bounds.size)*size*0.96
 		var scale: float=fitted(kind,room_size)
+		if not chosen.is_empty(): for cell in cells: raised[cell]=true
 		placed.append([kind,Transform3D(Basis(Vector3.UP,PI*0.5 if turned else 0.0).scaled(Vector3.ONE*scale),spot(bounds.get_center()-Vector2(0.5,0.5),size,0.01))])
 	for station in model.s.stations: # G-065: the clean floor round a wiring bench
 		if not SectorArt.wiring_area(model,station): continue
@@ -384,7 +386,7 @@ static func surroundings(model) -> Array:
 					var near: Vector2i=model.cell_vec(tile)+Vector2i(x,y)
 					if model.floor_has(near) and not floors.has(near): floors[near]="cleanroom"
 	for cell in floors:
-		lay.call("kit_floor_"+floors[cell],Vector2(cell),0.004)
+		lay.call("kit_floor_"+floors[cell],Vector2(cell),0.055 if raised.has(cell) else 0.004)
 		if blue.has(cell) and floors[cell]=="tile": placed.back().append("blue")
 	var bay: Rect2=Rect2(SectorArt.CraneBay.bay(model.s)) # G-065
 	if bay.has_area():

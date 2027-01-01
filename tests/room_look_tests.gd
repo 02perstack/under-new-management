@@ -22,8 +22,50 @@ func run() -> void:
 	saved_with_the_site()
 	changes_nothing_else()
 	await on_the_floor()
+	chosen_floors_lie_on_top()
 	if failures.is_empty(): print("PASS: ACC-6519 room look %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
+
+## How high the widest flat surface of a model near the ground lies.
+func floor_height(piece: Array) -> float:
+	var shape: Node3D=Scene3D.make(piece[0])
+	var areas: Dictionary={}
+	for part in shape.find_children("*","MeshInstance3D",true,false):
+		var at: Transform3D=part.transform
+		var above: Node=part.get_parent()
+		while above!=shape and above is Node3D:
+			at=above.transform*at
+			above=above.get_parent()
+		at=piece[1]*shape.transform*at if part!=shape else piece[1]*at
+		for index in part.mesh.get_surface_count():
+			var arrays: Array=part.mesh.surface_get_arrays(index)
+			if arrays[Mesh.ARRAY_INDEX]==null: continue
+			for corner in range(0,arrays[Mesh.ARRAY_INDEX].size(),3):
+				var points: Array=range(3).map(func(step): return at*arrays[Mesh.ARRAY_VERTEX][arrays[Mesh.ARRAY_INDEX][corner+step]])
+				var across: Vector3=(points[2]-points[0]).cross(points[1]-points[0])
+				if across.y>0.0 and across.normalized().y>0.99 and points[0].y<0.5:
+					var height: float=snappedf(points[0].y,0.001)
+					areas[height]=areas.get(height,0.0)+across.length()
+	shape.free()
+	return areas.keys().reduce(func(best,height): return height if areas[height]>areas[best] else best)
+
+## ACC-6529: the model of a room has a slab of its own; a floor that was chosen lies on it, in every kind of room.
+func chosen_floors_lie_on_top() -> void:
+	var model=Model.new()
+	set_cash(model,60000)
+	Placement.place(model,"r10",Vector2i(4,0))
+	for kind in Scene3D.ROOM_FLOORS:
+		model.s.site.rooms[0].kind=kind
+		for finish in PlannerRooms.FINISHES.floor:
+			model.s.site.rooms[0].look={"floor":finish}
+			var pieces: Array=Scene3D.surroundings(model)
+			var room: Array=pieces.filter(func(piece): return piece[0]==kind)
+			var tiles: Array=pieces.filter(func(piece): return piece[0]=="kit_floor_"+PlannerRooms.FINISHES.floor[finish].model)
+			check(room.size()==1 and tiles.size()>0,"%s stands with its floor" % kind)
+			if room.is_empty() or tiles.is_empty(): continue
+			var gap: float=floor_height(tiles[0])-floor_height(room[0])
+			check(gap>0.003 and gap<0.05,"%s in %s lies on the slab: %.3f m" % [finish,kind,gap])
+	Scene3D.unload()
 
 func luminance(color: Color) -> float:
 	var channel=func(value: float): return value/12.92 if value<=0.03928 else pow((value+0.055)/1.055,2.4)
