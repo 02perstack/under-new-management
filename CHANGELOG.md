@@ -21,6 +21,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Some customers in a campaign now pay late: one forgot, one has no money, one is testing you. On the finance desk you choose a reminder, a visit, instalments or a stop, and see what it does to your cash and to the customer's next price.
 - An administrator can switch off shared play and web links for every user of a computer with one file beside the game. The game says so and still offers everything for one player.
 - An open page now has the screen to itself: no note, lens text, tutorial card or workshop bar lies over it, and no key changes the floor behind it. Escape leaves the debrief board by its Back button, one page at a time, instead of opening the pause menu. The time a team has to prepare stays in view.
+- While a workshop runs, the alerts, the order ticket, the map and the crew stand above its bar, which is lower in a small window. Alert cards no longer cover the words of a floor view, the name of an area is readable or left out, and a long message in large text shows both its lines.
 - Before a class market, a shared factory or a class save host opens, the game explains what others on the network can read. Join codes no longer appear in the log.
 - Every package holds a list of its parts, checksums and a script that finds changed, missing or added files without the internet.
 - The title screen says which version you have and whether it is a release, beside the menu. In the smallest window, Load game, Settings and Quit are no longer cut off when you have a save.

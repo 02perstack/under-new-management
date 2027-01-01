@@ -145,10 +145,15 @@ func place() -> void:
 	if stack.theme!=words:
 		stack.theme=words
 		stack.reset_size()
+	# The bar of a workshop lifts the camera buttons towards the notices, so those take fewer, longer lines.
+	var wide: float=420.0 if main.hud.compact and main.hud.bar_height>0.0 else STACK_RECT.size.x
+	if stack.custom_minimum_size.x!=wide:
+		stack.custom_minimum_size.x=wide
+		stack.reset_size()
+	elif stack.size.y>stack.get_combined_minimum_size().y: stack.reset_size() # a wrapped line knows its height a frame after its width
 	var card: Control=main.hud.worker_card
 	var x: float=STACK_RECT.position.x+main.extra_width if words==null else 1420.0+main.extra_width-stack.size.x
 	if card.visible: x=minf(x,card.position.x-stack.size.x-10.0)
-	if stack.position.x!=x: stack.position.x=x
 	# #1223: a resize moves the top strip and its speed buttons without changing the alerts.
 	var y: float=main.hud.strip_under+68.0
 	if main.hud.speed_box.visible: y=maxf(y,main.hud.speed_box.get_global_rect().end.y+8.0)
@@ -156,6 +161,7 @@ func place() -> void:
 	var words_of_view: Rect2=main.overlay_legend.get_global_rect()
 	if main.overlay_legend.visible and words_of_view.end.x>x: y=maxf(y,words_of_view.end.y+8.0)
 	if stack.position.y!=y: stack.position.y=y
+	if stack.position.x!=x: stack.position.x=x
 
 func toast_row(group: Array) -> Control:
 	var entry: Dictionary=group[0]

@@ -12578,6 +12578,7 @@ const RITUALS={
 	"End session":"Terminar sesión",
 	"Workshop %s · %02d:%02d left":"Taller %s · quedan %02d:%02d",
 	"Prepare: %02d:%02d left":"Preparación: quedan %02d:%02d",
+	"%02d:%02d left":"quedan %02d:%02d","Workshop %s":"Taller %s",
 	"workshop %02d:%02d":"taller %02d:%02d",
 	"Workshop %s · time is up":"Taller %s · se acabó el tiempo",
 	"Time is up":"Se acabó el tiempo",

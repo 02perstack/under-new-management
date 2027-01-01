@@ -317,6 +317,7 @@ var caption_until_ms: int=0
 var captions_shown: Array=[]  ## {"cue","text","kind","ms","until"}: what the HUD showed and when
 var compact: bool=false
 var least_text: int=0  ## #62: the font size a small window draws at 11 pixels; 0 at full size
+var bar_height: float=0.0 # of the bar of a running workshop, which the bottom row stands on (#62)
 var text_extra: int=0
 var focus_signature: String=""
 var top_buttons: Array[Button]=[]  ## #68: the icon buttons on the right of the top strip
@@ -1210,12 +1211,13 @@ func layout(is_compact: bool, extra: int) -> void:
 	host.overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	host.floor_camera.show_legend()
 	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
+	var bottom: float=886.0 if bar_height==0.0 else 892.0-bar_height
 	# Left floor-tool rail.
 	var rail_top: float=overlay_top
 	# A compact rail shows icons only, square, and names each tool on hover.
 	var rail_size: Vector2=Vector2.ONE*maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else Vector2(60,58)
 	# The whole rail fits above the bottom edge, even in the smallest window.
-	if compact: rail_size=Vector2.ONE*maxf(44.0,minf(rail_size.x,floorf((886.0-rail_top)/rail.size())-6.0))
+	if compact: rail_size=Vector2.ONE*maxf(44.0,minf(rail_size.x,floorf((bottom-rail_top)/rail.size())-6.0))
 	# #62: the order book starts at 98, so a widened rail moves towards the edge instead of under it.
 	var rail_left: float=clampf(92.0-rail_size.x,2.0,20.0)
 	# #326: everything on the left starts clear of the rail, which a small window widens.
@@ -1236,7 +1238,6 @@ func layout(is_compact: bool, extra: int) -> void:
 		glyph.offset_top=-side*0.5 if compact else 6.0
 		glyph.offset_bottom=side*0.5 if compact else 28.0
 	# Bottom: walls and camera, crew bar, mini-map, status line.
-	var bottom: float=886.0
 	walls_caption.add_theme_font_size_override("font_size",caption)
 	for button in wall_buttons+camera_buttons:
 		button.add_theme_font_size_override("font_size",body-1 if button in wall_buttons else body+4)
@@ -1379,7 +1380,7 @@ func layout_order_book(left: float, top: float, bottom: float, extra: int) -> vo
 	host.orders_drawer[4].modulate.a=0.0 if compact else 1.0  # its caption gives its place to the list
 	host.order_box.add_theme_constant_override("separation",6 if compact else 10)
 	host.order_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
-	if not compact:
+	if not compact and bar_height==0.0:
 		# Larger floor text makes the first row of buttons taller, so it moves up off the second.
 		var over: float=maxf(0.0,maxf(host.cap_button.get_rect().end.y,host.policy_button.get_rect().end.y)+2.0-host.release_rule_button.position.y)
 		for button in [host.cap_button,host.policy_button]: button.position.y-=over

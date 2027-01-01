@@ -142,6 +142,7 @@ func update() -> void:
 	avoid=control_rects()
 	if main.foreman.bubble.has_area(): avoid.append(main.foreman.bubble)
 	if main.hud!=null: avoid.append(main.hud.notice_rect) # the whole line: the next message can be longer (#62)
+	if main.hud!=null and main.hud.bar_height>0.0: avoid.append(Rect2(0,900.0-main.hud.bar_height,view.size.x,main.hud.bar_height)) # of a workshop
 	if not show:
 		last={"placed":[],"overflow":[]}
 		redraw_if_moved()
