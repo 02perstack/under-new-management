@@ -210,6 +210,7 @@ static func hand_over(model, kinds: Array=CARRIES) -> void:
 			if model.ShiftIntent.asks(model,"buy"): # #1589
 				model.ShiftIntent.ask(model,kind)
 				continue
+		elif model.ShiftIntent.asks(model,model.ShiftIntent.line_for(action.kind)): continue # the page tells the learner itself, and no spare is bought
 		if action.kind=="breakdown" and int(model.s.supply.get("spares",0))==0 and int(model.s.supply.get("spare_due",0))==0: model.buy_spare()
 		carry_out(model,action.id)
 

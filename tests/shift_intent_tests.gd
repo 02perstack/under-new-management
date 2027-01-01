@@ -212,6 +212,44 @@ func low(told: Dictionary, limit: int, lead: bool) -> Model:
 	check(Intent.give(model,told,limit,"")=="","the page is given")
 	return model
 
+## "Ask me first" for a repair or a service stops what a daily meeting handed over as well, in this shift or in an earlier one.
+func meeting_work() -> void:
+	for line in ["repair","service"]:
+		for earlier in [false,true]:
+			for ask in [false,true]:
+				var name: String="%s, earlier shift %s, ask %s" % [line,earlier,ask]
+				var model=business()
+				model.s.release_paused=true
+				model.s.supply.spares=1
+				if line=="repair": model.fail_station(0)
+				else: model.s.stations[0].wear=model.SERVICE_INTERVAL+5
+				var told: Dictionary={line:"ask"} if ask else {}
+				if not earlier: check(Intent.give(model,told,-1,"")=="",name+": the page is given")
+				model.s.workers[0].role="maintenance"
+				Daily.set_limit(model,5000)
+				if earlier: model.s.stations[0].busy=0 # nobody can start on it, so the work stays open
+				Daily.hold_meeting(model)
+				if earlier:
+					model.s.stations[0].busy=-1
+					for action in model.s.business.daily_actions: action.erase("done_at")
+					model.s.stations[0].service_left=0
+					model.s.supply.spares=1
+					if line=="repair": model.s.stations[0].broken=true
+					else: model.s.stations[0].wear=model.SERVICE_INTERVAL+5
+					model.s.minute=model.shift_limit()
+					model.next_business_shift()
+					model.s.release_paused=true
+					check(Intent.give(model,told,-1,"")=="",name+": the page is given")
+				var work: Array=model.s.business.daily_actions.filter(func(action): return action.kind==("breakdown" if line=="repair" else "service_due") and action.get("auto",false))
+				check(work.size()==1,name+": the meeting handed the work over: "+str(model.s.business.daily_actions))
+				if work.is_empty(): continue
+				for minute in 60: model.tick()
+				check(work[0].has("done_at")!=ask,"%s: ask me first stops it, nothing written does not: %s" % [name,work[0]])
+				if not ask: continue
+				check(Intent.review(model).any(func(row): return row.line==line and row.cause=="ask"),name+": afterwards the page says that they waited: "+str(Intent.review(model)))
+				Daily.carry_out(model,work[0].id)
+				check(work[0].has("done_at"),name+": the player can still say yes on the page of the meeting")
+
 func asking() -> void:
 	for lead in [false,true]:
 		var free=low({},-1,lead)
@@ -254,6 +292,7 @@ func asking() -> void:
 		after.s.erase(Intent.KEY)
 		for minute in 7: after.tick()
 		check(bought(after)>0,"and without the page the owner goes on")
+	meeting_work()
 	var later=low({"buy":"ask"},-1,false)
 	to_end(later)
 	check(Intent.requests(later).is_empty() and bought(later)==0,"the request ends with the shift")
