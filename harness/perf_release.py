@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 from . import perf_report
-from .core import ROOT, now
+from .core import PROFILE_KEYS, ROOT, TEMP_KEYS, now
 from .release import TEMPLATE_VERSION, sha256_file
 
 PRESETS = {'web': ('Web', 'index.html'), 'windows': ('Windows Desktop', 'UnderNewManagement.exe')}
@@ -103,7 +103,8 @@ def run_web(build):
 
 def run_windows(build, work, headless):
     env = dict(os.environ)
-    for key in ('APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP'):
+    # game/automation_profile.gd refuses to run unless every profile root is set under harness/runtime.
+    for key in PROFILE_KEYS + TEMP_KEYS:
         (work / 'profile' / key).mkdir(parents=True, exist_ok=True)
         env[key] = str(work / 'profile' / key)
     proc = subprocess.Popen([str(build / 'UnderNewManagement.exe'), *(['--headless'] if headless else [])], cwd=build, env=env,
@@ -111,6 +112,12 @@ def run_windows(build, work, headless):
     out, _ = proc.communicate(timeout=1800)
     peak = windows_peak(proc)
     return out.splitlines(), {'process_memory': peak} if peak else {}
+
+
+def build_dir(work):
+    """Where the game is exported: beside the work folder, because an exported game takes the folder two
+    above its own for harness/runtime (game/automation_profile.gd)."""
+    return work.with_name(work.name + '-build')
 
 
 def windows_peak(proc):
@@ -145,8 +152,8 @@ def main(argv=None):
     parser.add_argument('--sizes', type=Path, help='the real export folder whose pack and engine sizes to report')
     args = parser.parse_args(argv)
     work = ROOT / 'harness/runtime/perf-release' / args.target
-    shutil.rmtree(work, ignore_errors=True)
-    source, build = work / 'src', work / 'build'
+    source, build = work / 'src', build_dir(work)
+    for folder in (work, build): shutil.rmtree(folder, ignore_errors=True)
     build.mkdir(parents=True)
     stage(source)
     env = dict(os.environ)

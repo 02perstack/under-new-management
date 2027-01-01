@@ -41,6 +41,23 @@ The aim, approved by the owner on 19 December 2026 ([#1023](https://github.com/0
 - A save from a newer format is refused, not downgraded. Saves are not promised to open in older versions.
 - Not checked on a release package: opening a save made by an earlier published build, because none has been published.
 
+## Which files work with this version
+| File | Version this game reads |
+|---|---|
+| Save | 1, holding a factory in format 4 (formats before it are upgraded) |
+| Scenario | 1 |
+| Layout | 1 |
+| Scenario pack | 1 to 2 |
+| Assessed role day | 1 |
+| Session pack | 1 |
+| Brand pack | 1 |
+| Translation pack | 1 |
+| Comparison export | 1 |
+| Team result | 1 |
+| Learner record | 1 |
+
+A file with a higher number was made by a newer game: update the game and open it again. A file with a lower number that is not listed here still opens in the version that made it; saving it again there does not help, because that version writes the same number. In both cases the file is not changed. The game also keeps files for itself (practice notes, blueprints, the pack library, class and market sessions); they are not meant to be moved between versions, and a newer one is not promised to open.
+
 ## How the packages are made
 - The Web page now says so when a game file fails to load, and when the browser blocks storage.
 - The game files do not contain the project's `docs/` folder or test saves.

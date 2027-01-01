@@ -98,6 +98,7 @@ func about() -> void:
 func run() -> void:
 	follow_up()
 	about()
+	older_export()
 	completion_record()
 	transfer_evidence()
 	var path="user://learner_record_test.json"
@@ -187,6 +188,7 @@ func run() -> void:
 	var named=Record.new()
 	named.load_record()
 	assert(named.data.display_name=="Sam")
+	await next_learner(game,press)
 	assert(press.call("Cohort and course view (instructor)") and press.call("Import a learner record"))
 	close_files.call()
 	# #33: the assessor marks the scored run as a transfer attempt and back
@@ -218,3 +220,86 @@ func run() -> void:
 	DirAccess.remove_absolute("user://learner_record.json")
 	print("PASS: learner record persists, separates, imports once and quarantines corrupt files")
 	quit(0)
+
+## ACC-6408: an older export, or one from before files carried a time, never takes a result out of the cohort.
+func older_export() -> void:
+	var folder="user://cohort_older"
+	var kept=func() -> Dictionary: return Record.quiet_parse(FileAccess.get_file_as_string(folder+"/"+DirAccess.get_files_at(folder)[0]))
+	for stamped in [true,false]:
+		var sam=Record.new()
+		sam.set_display_name("Sam")
+		sam.add_attempt(attempt("one"))
+		if stamped: sam.data.saved="2026-12-08T10:00:00"
+		var old: String=sam.export_text()
+		sam.data.attempts[0].merge({"process_score":70.0,"assessments":[{"at":"2026-12-09T10:00:00"}]},true)
+		sam.set_display_name("Sam B")
+		sam.add_attempt(attempt("two"))
+		if stamped: sam.data.saved="2026-12-09T10:00:00"
+		for text in [sam.export_text(),old]: assert(Record.add_to_cohort(text,folder))
+		assert(DirAccess.get_files_at(folder).size()==1 and kept.call().attempts.size()==2,"the newer attempt stays")
+		assert(kept.call().attempts[0].process_score==70.0 and kept.call().display_name=="Sam B","and so do the newer assessment and name")
+		sam.data.attempts.remove_at(0)
+		sam.add_attempt(attempt("three"))
+		sam.data.attempts[-1].finished="2026-12-10T10:00:00"
+		if stamped: sam.data.saved="2026-12-10T10:00:00"
+		assert(Record.add_to_cohort(sam.export_text(),folder) and kept.call().attempts.size()==3,"a newer export adds and removes nothing")
+		for f in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder+"/"+f)
+	DirAccess.remove_absolute(folder)
+	assert(Record.validate({"version":1,"learner_id":"x","display_name":"","attempts":[],"saved":5})=="bad saved time")
+
+## ACC-6406: two learners on one computer. Each has an id and runs of their own, and both exports stay apart in a cohort.
+func next_learner(game, press: Callable) -> void:
+	var first=Record.new()
+	first.load_record()
+	assert(first.add_attempt(attempt("first-run"))=="" and first.save_record())
+	var ask=func(answer: String):
+		game.report_dialogs.show_learner_record()
+		assert(press.call("New learner on this computer"))
+		var question=game.shell.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Start a record for a new learner?" and not node.is_queued_for_deletion())[0]
+		question.hide()
+		question.emit_signal(answer)
+	ask.call("canceled")
+	await process_frame
+	var second=Record.new()
+	second.load_record()
+	assert(second.data.learner_id==first.data.learner_id and second.data.attempts.size()==first.data.attempts.size(),"nothing changes without a yes")
+	ask.call("confirmed")
+	await process_frame
+	var naming=game.get_node("LearnerName")
+	assert(naming.find_child("Name",true,false).text=="","the name of the learner before is not offered")
+	naming.find_child("Name",true,false).text="Alex"
+	naming.confirmed.emit()
+	naming.hide()
+	await process_frame
+	second=Record.new()
+	second.load_record()
+	assert(second.data.display_name=="Alex" and second.data.attempts.is_empty() and second.data.learner_id!=first.data.learner_id)
+	assert(game.report_dialogs.recorded_attempt=="")
+	var here: Array=game.report_dialogs.cohort_records().map(func(record): return record.display_name)
+	assert(here.has("Alex") and here.has("Sam"),"the first record is kept on this computer")
+	# ACC-6409: the run of the learner before can still be scored, and the scores reach that learner's record only.
+	game.report_dialogs.recorded_attempt="first-run"
+	game.report_dialogs.show_run_scoring()
+	assert(game.report_text.text.contains("earlier learner on this computer: Sam"))
+	assert(press.call("Problem identification: not scored"))
+	assert(press.call("Save this assessment to the learner record\n8 not scored"))
+	var sure=game.shell.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Save this assessment?" and not node.is_queued_for_deletion())[0]
+	sure.hide()
+	sure.confirmed.emit()
+	await process_frame
+	var before=Record.holding("first-run")
+	assert(before.data.learner_id==first.data.learner_id and before.data.attempts[0].assessments.size()==1)
+	second.load_record()
+	assert(second.data.attempts.is_empty() and second.data.display_name=="Alex","the new learner's record is untouched")
+	game.report_dialogs.recorded_attempt="nowhere"
+	game.report_dialogs.show_run_scoring()
+	assert(game.status.text.contains("not on this computer"),"without a record nobody is asked to score")
+	game.report_dialogs.recorded_attempt=""
+	game.report_dialogs.rubric_levels={}
+	game.report_dialogs.show_learner_record()
+	var folder="user://cohort_two_learners"
+	assert(Record.add_to_cohort(first.export_text(),folder) and Record.add_to_cohort(second.export_text(),folder))
+	assert(DirAccess.get_files_at(folder).size()==2,"the second export does not replace the first")
+	for f in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder+"/"+f)
+	DirAccess.remove_absolute(folder)
+	DirAccess.remove_absolute("user://cohort/"+first.data.learner_id.sha256_text()+".json")

@@ -34546,5 +34546,279 @@
   "ACC-6503"
  ],
  "next_action": "A person should try the right button and the two-click box with a real mouse."
+},
+{
+ "id": "ACC-6400",
+ "description": "The record of a version says what changed in it and where to report a fault (#1545)",
+ "acceptance": "test_release_gates.py: the record holds the entries of its own version from the changelog, or says that the version has no section yet and lists the unreleased entries; it gives the public address for faults and the private one for security problems, the same two that the support guide and the security policy give, and it promises no answer time.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "harness/release_record.py",
+  "docs/MAINTENANCE.md"
+ ],
+ "tests": [
+  "harness/tests/test_release_gates.py"
+ ],
+ "dependencies": [
+  "ACC-5993"
+ ],
+ "next_action": "The owner approves the support promise (#1791). No version has been released."
+},
+{
+ "id": "ACC-6401",
+ "description": "The supervised route for an assessed result works by the buttons its guide names, a correction included (#1548, #1797)",
+ "acceptance": "run_record_tests.gd: every button that the route in docs/CLASSROOM.md names for scoring, saving, correcting and exporting is in the game; a run that is scored again keeps the first assessment, counts the latest one, and the exported record holds both with their levels and times, without the name of an assessor, as the guide says.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "docs/CLASSROOM.md",
+  "game/ui/report_dialogs.gd",
+  "game/sim/learner_record.gd"
+ ],
+ "tests": [
+  "tests/run_record_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5995"
+ ],
+ "next_action": "Somebody who has not used the game tries the route with learners (#1797). No assessment specialist has reviewed it."
+},
+{
+ "id": "ACC-6402",
+ "description": "Two more rules of the accessibility report are tested, and the report cannot be carried over to a new version unread (#1564, #1804, #1806)",
+ "acceptance": "input_rules_tests.gd: on five menu pages, the top bar, Build and five panels, changing a list, a tick, a number or a text opens nothing, starts nothing and keeps the focus in its row, also when the page is built again (3.2.2); a hint stays while the pointer rests and closes with Escape, and it closes when the pointer moves onto it, which the report counts as a failure (1.4.13). test_accessibility_report.py: the first page names the version of project.godot and a date, so a new version number fails until the report is made again; README.md and docs/ACCESSIBILITY.md link it.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "docs/ACCESSIBILITY_REPORT.md",
+  "docs/ACCESSIBILITY.md",
+  "docs/MAINTENANCE.md"
+ ],
+ "tests": [
+  "tests/input_rules_tests.gd",
+  "harness/tests/test_accessibility_report.py"
+ ],
+ "dependencies": [
+  "ACC-5997"
+ ],
+ "next_action": "The owner confirms the standard (#1800); disabled players test the game and the flash rule 2.3.1 is measured on a frozen version (#1804)."
+},
+{
+ "id": "ACC-6403",
+ "description": "The parts list of a candidate is compared with its packages, and names menu pictures, fonts, tools and what is not known.",
+ "acceptance": "The build stops when a package holds a font, picture or sound the list does not name, or when a checksum differs; each font's version and hash match the font file; unknown versions say NOASSERTION.",
+ "release": "v1",
+ "owner": "Integrator",
+ "status": "implemented",
+ "sources": [
+  "harness/sbom.py",
+  "harness/release.py",
+  "THIRD_PARTY_NOTICES.md",
+  "docs/MAINTENANCE.md"
+ ],
+ "tests": [
+  "harness/tests/test_sbom.py",
+  "harness/tests/test_integrator_scripts.py"
+ ],
+ "next_action": "The maintainer runs the comparison on the first real candidate and reads what stays unknown."
+},
+{
+ "id": "ACC-6404",
+ "description": "A maintainer can assess known warnings for the exact versions in a candidate, with the date, an answer to each and what could not be checked.",
+ "acceptance": "docs/MAINTENANCE.md lists the engine, its libraries and every tool with version, answers each warning found and names what was not checked; a new tool or engine version without an entry fails a test.",
+ "release": "v1",
+ "owner": "Integrator",
+ "status": "implemented",
+ "sources": [
+  "docs/MAINTENANCE.md",
+  "harness/sbom.py"
+ ],
+ "tests": [
+  "harness/tests/test_sbom.py"
+ ],
+ "next_action": "The maintainer checks the answers and repeats the lookup on the first real candidate."
+},
+{
+ "id": "ACC-6405",
+ "description": "A maintainer can explain which files work with a release, and a file of another version is refused with what to do next.",
+ "acceptance": "docs/RELEASE_NOTES.md lists the version of each file a player opens; an older and a newer number of each are refused in English and Spanish with a way forward, and the table's numbers equal the game's.",
+ "release": "v1",
+ "owner": "Integrator",
+ "status": "implemented",
+ "sources": [
+  "game/sim/file_version.gd",
+  "game/main.gd",
+  "game/sim/save_validation.gd",
+  "docs/RELEASE_NOTES.md"
+ ],
+ "tests": [
+  "tests/file_version_tests.gd"
+ ],
+ "next_action": "The maintainer opens a file from another version on a release package and reads the advice."
+},
+{
+ "id": "ACC-6406",
+ "description": "Learners who share a computer each have a learner record with an id and runs of their own.",
+ "acceptance": "New learner on this computer asks first, keeps the record shown in the cohort folder, starts an empty one with a new id and asks for a name; the exports of two learners stay two files in a cohort. docs/CLASSROOM.md names the button.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd",
+  "game/ui/report_dialogs.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "next_action": "A trainer tries it with two learners on one computer. The practice journal is still shared on a computer."
+},
+{
+ "id": "ACC-6083",
+ "description": "A season links cases into one story, shares its clues out among the players and holds the makers' answers to ideas (#1719)",
+ "acceptance": "season_tests.gd: the story stands before and after each case; each of three players sees only their own clues and one person alone sees all; a question is refused unless two players have clues, its answers are not readable in the file, and the right one opens a piece of the story; the report shows what the makers answered and saves an idea to a file without sending it; a later part with the same identifier goes on where the player stands; the campaign builder writes and edits all of it, in English and Spanish.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/season.gd",
+  "game/ui/season_ui.gd",
+  "game/sim/player_campaign.gd",
+  "game/ui/player_campaign_ui.gd",
+  "Training/library/who-was-here.json",
+  "docs/SHARED_CASES.md"
+ ],
+ "tests": [
+  "tests/season_tests.gd",
+  "tests/player_campaign_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person writes and publishes a real season with players who answer. The one in the library is an invented example."
+},
+{
+ "id": "ACC-6134",
+ "description": "The owner sells one order in another currency and chooses who carries the risk of the rate (#1747)",
+ "acceptance": "Between shift 2 and shift 8 of a campaign a customer abroad offers one order in crowns, paid two shifts after delivery. The rate moves every shift and is the same after a reload. Three ways to share the risk, the firm, half each or the customer, have three prices and are compared at three rates before the signature, and at the real rate after the payment. The invoice takes its new value at the payment and the difference is revenue in the ledger and in the result of the shift; cash, ledger and result agree after a reload, a late delivery and a return. Without a signature no order and no money changes. If nobody signs, a rival abroad has the customer. Older saves load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/foreign_order.gd",
+  "game/sim/cash_calendar.gd",
+  "game/sim/simulation.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/foreign_order_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Country, firms and rates are invented; a player must say whether the three ways are understood."
+},
+{
+ "id": "ACC-6407",
+ "description": "An owner finds a small pattern in the slips of small purchases, separates three duties and asks before accusing (#1744)",
+ "acceptance": "In a campaign or sandbox business the owner can open a book of small purchases; until then no money changes. One person orders, receives and pays. Honest mistakes go both ways; from the fourth shift one kind is mostly too dear and never too cheap. Behind it is a person with at least two of the three duties, or a supplier's new price list. The owner compares the papers, asks the supplier, gives each duty to somebody and reads what can still go wrong. A question in private brings the reason and the money back; an accusation hurts the whole crew, and an innocent person most. Cash, ledger, expenses and the result of the shift agree, also after a reload. The page is marked as a draft, in English and Spanish, by mouse and keyboard.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/small_purchases.gd",
+  "game/sim/simulation.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/small_purchases_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A named person who knows fraud prevention and staff talks checks the draft; the figures and the reasons are invented."
+},
+{
+ "id": "ACC-6408",
+ "description": "An older export never takes results out of a cohort (#1548)",
+ "acceptance": "learner_record_tests.gd: whichever of two files of one learner is imported last, every attempt stays and the newer file decides the name and the assessments, also for files from before a record carried the time of its last change.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None. The newer file is told by the clock of the computer that wrote it."
+},
+{
+ "id": "ACC-6409",
+ "description": "A run of the learner before can still be scored after New learner on this computer (#1548)",
+ "acceptance": "learner_record_tests.gd: scoring a run of an earlier learner names that learner, saves into their record in the cohort folder and leaves the new learner's record untouched; without a record on this computer the page says so before anybody scores.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer tries it with two learners on one computer."
+},
+{
+ "id": "ACC-6410",
+ "description": "Opening the question of a season does not change its clues (#1719)",
+ "acceptance": "season_tests.gd: somebody who plays alone opens the question in the second and the third case, sees every earlier clue, goes back and reads the same report as before.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/season.gd"
+ ],
+ "tests": [
+  "tests/season_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6411",
+ "description": "An answer to a season's question belongs to one playing of the case (#1719)",
+ "acceptance": "season_tests.gd: after one player has answered, another player and a replay at the same computer find the question open and the solution hidden; the answer is saved with the shift, and a damaged mark is refused.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/ui/season_ui.gd",
+  "game/sim/player_campaign.gd"
+ ],
+ "tests": [
+  "tests/season_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6412",
+ "description": "A season in another order still tells about the case that is being played (#1719)",
+ "acceptance": "season_tests.gd: while a shift of the second case is open, a file with another order is installed; the story, the clue, the question and the earlier clues stay those of the cases that were played, and a case that left the file has no story.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/player_campaign.gd",
+  "game/ui/season_ui.gd"
+ ],
+ "tests": [
+  "tests/season_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]

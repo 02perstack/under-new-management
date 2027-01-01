@@ -159,6 +159,7 @@
     "factory_edit_tests.gd",
     "failure_costs_tests.gd",
     "fair_trial_tests.gd",
+    "file_version_tests.gd",
     "finance_module_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
@@ -179,6 +180,7 @@
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
     "focus_rules_tests.gd",
+    "foreign_order_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
@@ -207,6 +209,7 @@
     "improvement_modules_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
+    "input_rules_tests.gd",
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
     "insurance_tests.gd",
@@ -444,6 +447,7 @@
     "scorm_tests.gd",
     "scrap_trail_tests.gd",
     "screen_reader_tests.gd",
+    "season_tests.gd",
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
@@ -472,6 +476,7 @@
     "skills_matrix_tests.gd",
     "slow_change_tests.gd",
     "small_bets_tests.gd",
+    "small_purchases_tests.gd",
     "soundscape_trace_tests.gd",
     "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
@@ -1119,6 +1124,10 @@
     "industry_tests.gd": {
       "pattern": "(?:packaging-changeover|plastics-tooling|assurance-release):",
       "count": 3
+    },
+    "input_rules_tests.gd": {
+      "pattern": "PASS: input rules \\d+ checks: ACC-6402",
+      "count": 1
     },
     "inspector_card_tests.gd": {
       "pattern": "PASS: a worker and a machine fill the same inspector card",
@@ -1896,6 +1905,10 @@
       "pattern": "PASS: save and file faults",
       "count": 1
     },
+    "file_version_tests.gd": {
+      "pattern": "PASS: file versions",
+      "count": 1
+    },
     "save_format_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1970,6 +1983,10 @@
     },
     "screen_reader_tests.gd": {
       "pattern": "PASS: screen reader text: \\d+ focusable controls named",
+      "count": 1
+    },
+    "season_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "sector_floor_tests.gd": {
@@ -2066,6 +2083,10 @@
     },
     "small_bets_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "small_purchases_tests.gd": {
+      "pattern": "PASS: small purchases \\d+ checks",
       "count": 1
     },
     "soundscape_trace_tests.gd": {
@@ -2482,6 +2503,10 @@
     },
     "uncertain_case_tests.gd": {
       "pattern": "PASS: uncertain case \\d+ checks: ACC-6111 ACC-6115 ACC-6117",
+      "count": 1
+    },
+    "foreign_order_tests.gd": {
+      "pattern": "PASS: foreign order \\d+ checks",
       "count": 1
     }
   }

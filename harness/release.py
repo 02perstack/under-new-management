@@ -356,6 +356,9 @@ def execute(p):
     zip_tree(p.evidence_members(), p.zips['Evidence'])
     write_manifest(p, commit, digest, version)
     sbom.write(p.sbom, p.root, version, commit, {p.zips[k].name: sha256_file(p.zips[k]) for k in ('Source', 'Windows', 'Web')}, TEMPLATE_VERSION)
+    packed = [n.removesuffix('.import') for pck in sorted(p.work.glob('**/*.pck')) for n in pck_files(pck.read_bytes()) if n.endswith('.import')]
+    differences = sbom.compare(json.loads(p.sbom.read_text(encoding='utf-8')), json.loads(p.manifest.read_text(encoding='utf-8')), packed)
+    if differences: raise ValueError('The parts list and the packages differ: ' + '; '.join(differences[:10]))
     with open(p.record, 'x', encoding='utf-8', newline='') as f: f.write(release_record.text(p.root, json.loads(p.manifest.read_text(encoding='utf-8'))))
     print('checksums verified:', write_checksums([*p.zips.values(), p.manifest, p.sbom, p.record], p.sums))
 

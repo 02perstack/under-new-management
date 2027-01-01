@@ -6,6 +6,7 @@ const L=preload("res://game/ui/localization.gd")
 const Rule=preload("res://game/sim/change_rule.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 const MACHINES=["Cutting machine","Assembly bench","Inspection table"]
 const MINUTES_OF=["cutting","assembly","inspection"]
 const DID=[["work","It works on an order"],["fetch","It is reserved: a person brings an order"],["stopped","It stands still"],["people","An order waits for a person"],["empty","No order waits for it"]]
@@ -48,7 +49,8 @@ static func reaction(before: Dictionary, after: Dictionary) -> String:
 static func show_rule(game, id: String, value: int, focus: bool=false) -> void:
 	var before: Dictionary=Rule.run()
 	var after: Dictionary=Rule.run(id,value) if changed(id,value) else before
-	begin(game,mark(id,value)+"\n"+(reaction(before,after) if changed(id,value) else L.t("Choose another number and watch what happens."))+"\n\n"+L.t("Everything else in the shift stays the same, so every difference comes from this one number."))
+	var lead: String=mark(id,value)+" "+(reaction(before,after) if changed(id,value) else L.t("Choose another number and watch what happens."))
+	begin(game,lead+"\n\n"+L.t("Everything else in the shift stays the same, so every difference comes from this one number."))
 	var pick:=OptionButton.new()
 	pick.name="RuleValue"
 	pick.accessibility_name=L.t(Rule.RULES[id].name)
@@ -57,6 +59,8 @@ static func show_rule(game, id: String, value: int, focus: bool=false) -> void:
 		pick.set_item_metadata(pick.item_count-1,each)
 		if each==value: pick.select(pick.item_count-1)
 	pick.item_selected.connect(func(index): show_rule(game,id,int(pick.get_item_metadata(index)),true))
+	game.session_panels.note(game.session_panels.briefing,lead,UiTheme.CREAM)
+	game.session_panels.report_lead=lead # the page says it above the figures, so the text below does not say it again
 	var choice:=HFlowContainer.new() # above the figures, so that a small window shows the number and what it does together
 	game.session_panels.briefing.add_child(choice)
 	ProjectPanel.add_label(choice,L.t(Rule.RULES[id].name))

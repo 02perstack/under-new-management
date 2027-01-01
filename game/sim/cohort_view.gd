@@ -3,6 +3,7 @@ extends RefCounted
 ## (LearnerRecord.data, e.g. read from exported files). Only assessed attempts carry a process score; null is never zero.
 ## Attempts are identified by (learner_id, attempt_id), so importing the same file twice changes nothing. Not a certificate.
 const Units=preload("res://game/sim/units.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const POLICIES=["latest","best","first"]
 const RULE_FILE="res://Training/course-rule.json"
 ## #1016: per-level pass marks (draft, docs/PASS_MARKS.md). They replace the rule file's min_score.
@@ -195,7 +196,10 @@ static func team_export(model, ghost) -> String:
 static func team_result(text: String) -> Dictionary:
 	if text.to_utf8_buffer().size()>GhostVariants.MAX_BYTES: return {"error":"The file is too large."}
 	var parser=JSON.new()
-	if parser.parse(text)!=OK or not parser.data is Dictionary or not Units.whole(parser.data.get("format_version"),1,1):
+	var read:=parser.parse(text)
+	var wrong_version: String=FileVersion.refusal(parser.data.get("format_version")) if read==OK and parser.data is Dictionary else ""
+	if not wrong_version.is_empty(): return {"error":wrong_version}
+	if read!=OK or not parser.data is Dictionary or not Units.whole(parser.data.get("format_version"),1,1):
 		return {"error":"This is not a comparison export."}
 	var data: Dictionary=SaveValidation.normalize(parser.data)
 	if data.get("record_type")!="shift_snapshot": return {"error":"This is a Ghost trial. Export the shift's comparison instead."}

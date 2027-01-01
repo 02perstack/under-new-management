@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Units=preload("res://game/sim/units.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
@@ -101,6 +102,8 @@ static func read_comparison(source: String) -> Dictionary:
 	var parser=JSON.new()
 	if parser.parse(source)!=OK: return {"error":"Expected an Under New Management comparison export."}
 	var data=parser.data
+	var wrong_version: String=FileVersion.refusal(data.get("format_version")) if data is Dictionary else ""
+	if not wrong_version.is_empty(): return {"error":wrong_version}
 	if not data is Dictionary or not Units.whole(data.get("format_version"),1,1): return {"error":"Expected an Under New Management comparison export."}
 	var stale: bool=Experiment.is_stale(data)
 	data=SaveValidation.normalize(data)

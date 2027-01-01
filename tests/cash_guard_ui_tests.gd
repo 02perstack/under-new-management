@@ -3,11 +3,13 @@ extends "res://tests/finance_surface_tests.gd"
 ## the supported windows in English and Spanish, and leads back to the desk.
 const Ledger=preload("res://game/sim/ledger.gd")
 const Losing=preload("res://game/sim/losing_order.gd")
+const Foreign=preload("res://game/sim/foreign_order.gd")
 const Late=preload("res://game/sim/late_payers.gd")
+const Purchases=preload("res://game/sim/small_purchases.gd")
 
 const SIZES=[Vector2i(960,600),Vector2i(1440,900),Vector2i(1920,1080)]
 ## [desk link, page title]
-const PAGES=[["Late customers","LATE CUSTOMERS"],["The next six weeks","THE NEXT SIX WEEKS"],["Price and true cost","PRICE AND TRUE COST"],["Insurance","INSURANCE"]]
+const PAGES=[["Late customers","LATE CUSTOMERS"],["The next six weeks","THE NEXT SIX WEEKS"],["Price and true cost","PRICE AND TRUE COST"],["Insurance","INSURANCE"],["An order from abroad","AN ORDER FROM ABROAD"],["Small purchases","SMALL PURCHASES"]]
 
 func run() -> void:
 	L.install()
@@ -22,6 +24,8 @@ func run() -> void:
 	await calendar(game)
 	await prices(game)
 	await cover(game)
+	await abroad(game)
+	await purchases(game)
 	await late(game)
 	await every_page(game)
 	game.queue_free()
@@ -117,6 +121,53 @@ func cover(game) -> void:
 	check(page(game).contains("Fire · cost $24,000 · the insurer paid $20,000"),"what happened is listed: "+page(game))
 	set_cash(game.model,20000)
 	game.model.s.business.erase("insurance")
+
+func abroad(game) -> void:
+	var model=game.model
+	var before: Dictionary=model.s.duplicate(true)
+	await desk(game)
+	check(await click_link(game,"An order from abroad") and page(game).contains("from shift 2 to shift 8"),"before shift 2 the page says when the order comes: "+page(game))
+	model.s.business.shift=2
+	game.finance_surface.guard().show_abroad()
+	await settle()
+	check(page(game).contains("The crown falls by 15% · You $") and page(game).contains("The crown rises by 15%") and page(game).contains("Halvorsen Verk"),"three ways at three rates are compared before the signature: "+page(game))
+	check(await keyboard_link(game,"Sign: Half each: half in crowns, half in dollars") and page(game).contains("SIGNED in shift 2"),"signed by keyboard: "+page(game))
+	model.s.business.shift=3
+	Foreign.next_shift(model)
+	var job: Dictionary=model.s.jobs.back()
+	game.finance_surface.guard().show_abroad()
+	check(page(game).contains("today it is worth $") and page(game).contains("It is not delivered yet."),"the page follows the value of the order: "+page(game))
+	model.deliver_order(job)
+	model.s.business.shift=5
+	model.s.minute=int(job.payment_due)
+	model.advance_logistics()
+	game.finance_surface.guard().show_abroad()
+	check(page(game).contains("PAID at ") and page(game).contains("The three ways at the rate that came:") and page(game).contains("(your choice)"),"after the payment the three ways are compared at the real rate: "+page(game))
+	model.s=before # the clock of this check ran past the shift
+
+func purchases(game) -> void:
+	var model=game.model
+	var before: Dictionary=model.s.duplicate(true)
+	model.s.class_seed=preload("res://tests/small_purchases_tests.gd").seed_for("taken")
+	await desk(game)
+	check(await click_link(game,"Small purchases") and page(game).begins_with("Draft: nobody who does this work has reviewed it."),"the page is a draft and says so: "+page(game))
+	check(await click_link(game,"Open a book of small purchases") and page(game).contains("Ordering: Mara") and page(game).contains("Mara can pay for something that never came"),"one person has the three duties, and the page says what that allows: "+page(game))
+	for shift in range(2,11):
+		model.s.business.shift=shift
+		Purchases.next_shift(model)
+	game.finance_surface.guard().show_purchases()
+	await settle()
+	check(page(game).contains("SLIPS OF SHIFT 10") and page(game).contains("paid by Mara") and not page(game).contains("ALWAYS ONE WAY") and find_link(game,"Accuse Mara in front of the crew")==null,"the slips look ordinary, and nobody is under suspicion: "+page(game))
+	check(await keyboard_link(game,"Slips of another shift") and page(game).contains("SLIPS OF SHIFT 9"),"older slips open by keyboard")
+	check(await keyboard_link(game,"Compare order, delivery note and payment") and page(game).count("ALWAYS ONE WAY")==1 and page(game).contains("a reason to ask, not a proof"),"side by side one kind is always too dear: "+page(game))
+	check(await keyboard_link(game,"Ordering: give it to Jules") and page(game).contains("Mara can sign for more than came and pay it."),"two people share three duties, and a gap is left: "+page(game))
+	check(await keyboard_link(game,"Ask the supplier for its copy") and page(game).contains("The difference arose in the firm."),"the supplier is asked: "+page(game))
+	check(await keyboard_link(game,"Ask Mara alone how the slips came about") and page(game).contains("Mara took it. A wage that came nine days late was there first.") and page(game).contains("Paid back: $0."),"the talk finds the wage behind it: "+page(game))
+	L.select_locale("es")
+	game.finance_surface.guard().show_purchases()
+	check(page(game).contains("Lo cogió Mara") and page(game).contains("QUÉ PUEDE SALIR MAL") and not page(game).contains("Ordering"),"the page reads in Spanish: "+page(game))
+	L.select_locale("en")
+	model.s=before
 
 func late(game) -> void:
 	await desk(game)

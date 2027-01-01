@@ -6,11 +6,12 @@
 |---|---|
 | Version | build20-dev, a development preview, commit `938e19b6ab` |
 | Date | 28 December 2026. The changes of [#1511](https://github.com/02perstack/under-new-management/issues/1511) of the same day are included |
+| Tested later | 1.4.13 and 3.2.2, on 31 December 2026, on commit `37263e8b66`. The other rules were not tested again on that commit |
 | Standard | WCAG 2.2, levels A and AA (proposed, see [below](#which-standard-and-why)) |
 | Edition | The Windows game. The browser edition is the same program, drawn on one canvas. |
 | Who | A self-assessment by an AI tool (Claude Code) for the project. **No disabled person and no accessibility specialist has tested the game.** |
 
-**Result: the game does not conform.** Of 55 rules it supports 7, partly supports 28 and does not support 3. 3 were not tested and 14 do not apply. This is not a certificate and not a claim of conformance.
+**Result: the game does not conform.** Of 55 rules it supports 7, partly supports 29 and does not support 4. 1 was not tested and 14 do not apply. This is not a certificate and not a claim of conformance.
 
 **What will stop people most:** text grows to 150% and not to 200%, no screen reader has been tried, and the focus is hard to see.
 
@@ -47,7 +48,7 @@
 | 1.4.10 Reflow | AA | Partly supports | Menus and dialogs scroll down in a window of 960 × 600. Tables and the floor need both directions. The narrow width that the rule names was not tried. | A | [#62](https://github.com/02perstack/under-new-management/issues/62) |
 | 1.4.11 Non-text contrast | AA | Partly supports | The focus ring has at least 3:1 on the panels. So have the lines of the charts on their paper. Icons and floor marks were not measured. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 1.4.12 Text spacing | AA | Not applicable | Written for pages whose text style a reader can change. The game has no such page. | R | – |
-| 1.4.13 Content on hover or focus | AA | **Not tested** | Hints appear on hover. Nobody has checked that they can be dismissed and stay while pointed at. | – | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 1.4.13 Content on hover or focus | AA | **Does not support** | A hint closes as soon as the pointer leaves its button, so nobody can point at the hint itself, for example to read it with a magnifier. The engine (Godot) closes the hint before the game hears of the movement, so a repair needs hints of the game's own in place of the engine's. The rest holds: it stays while the pointer rests, and Escape closes it. The same Escape also closes the desk under it. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 2.1.1 Keyboard | A | Partly supports | The core loop, the catalogue and the crew panels work by keyboard alone. Not every desk was tried, and Space does not always run the shift. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 2.1.2 No keyboard trap | A | Supports | Tab leaves every text box; before this version some kept it. Tested dialogs go round and close with Escape. | A | – |
 | 2.1.4 Character key shortcuts | A | Partly supports | Keys can be changed in the settings. Whether that holds for every single-key shortcut was not checked. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
@@ -71,7 +72,7 @@
 | 3.1.1 Language of page | A | Partly supports | English or Spanish is a setting. Whether a screen reader is told which one was not tried. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 3.1.2 Language of parts | AA | **Does not support** | Foreign words, such as Japanese method names, are not marked as another language. | R | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | 3.2.1 On focus | A | Partly supports | On the menus, the top bar, Build and five panels, moving the focus changes neither the factory nor the screen. In the catalogue it shows the card and its page. Dialogs and lessons were not checked. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
-| 3.2.2 On input | A | **Not tested** | Nobody has checked every field and choice. | – | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| 3.2.2 On input | A | Partly supports | On five menu pages (title, Play, Settings, Display and Pause), the top bar, Build and five panels, changing a field, a tick, a number or a list opens nothing, starts nothing and keeps the focus in the same row, also when the page is built again. Other menu pages, dialogs, the site planner and the lessons were not checked. | A | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | 3.2.3 Consistent navigation | AA | Not applicable | Written for sets of pages. | W | – |
 | 3.2.4 Consistent identification | AA | Not applicable | Written for sets of pages. | W | – |
 | 3.2.6 Consistent help | A | Not applicable | Written for sets of pages. | W | – |

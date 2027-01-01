@@ -16,6 +16,7 @@ const ReplayQuestion=preload("res://game/ui/replay_question.gd")
 const ShiftProblemCard=preload("res://game/ui/shift_problem_card.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L = preload("res://game/ui/localization.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
@@ -1176,16 +1177,21 @@ const LEVEL_WORDS={
 ## #142: the assessor rates the nine criteria (tap to cycle not assessed, 0, 1, 2) and saves; process and outcome stay apart.
 ## shortcut: levels only, no evidence text per criterion; add a text field when assessors need to cite evidence on screen.
 func show_run_scoring() -> void:
+	# After New learner on this computer, the run on screen may belong to the learner before.
+	var record=LearnerRecord.holding(recorded_attempt)
+	if record==null:
+		main.refuse("The learner record with this run is not on this computer, so the run cannot be scored.")
+		return
+	var earlier: bool=record.path!=LearnerRecord.new().path
 	clear_report_links()
 	main.session_panels.set_report_style("RUN SCORING")
-	var record=LearnerRecord.new()
-	record.load_record()
 	var run: Dictionary={"process":{},"outcome":{}}
 	for c in rubric_levels: run.process[c]={"level":rubric_levels[c],"evidence":""}
 	for a in record.data.attempts:
 		if a.attempt_id==recorded_attempt and a.outcome_score!=null: run.outcome={"on_time":a.outcome_score,"orders":100}
 	var result: Dictionary=RunRubric.score(run)
 	var lines: Array[String]=[L.t("Rate how the learner reasoned, from evidence you saw. The game outcome below is separate and is never mixed in."),L.t("Press a criterion to go from not scored to 0, 1 and 2.")]
+	if earlier: lines.push_front(L.f("This run belongs to an earlier learner on this computer: %s. The scores go to that record.",[record.data.display_name if not record.data.display_name.is_empty() else str(record.data.learner_id).left(6)]))
 	for c in RunRubric.CRITERIA:
 		var criterion: String=c
 		var words: Array=LEVEL_WORDS[c]
@@ -1215,7 +1221,8 @@ func show_run_scoring() -> void:
 	var save: Callable=func():
 		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
 		main.answer(problem,L.t("Assessment saved."))
-		show_learner_record()
+		if earlier: show_cohort_view()
+		else: show_learner_record()
 	report_link(L.t("Save this assessment to the learner record")+("" if open==0 else "\n"+L.f("%d not scored",[open])),func():
 		if open==0: save.call()
 		else: main.shell.confirm_discard(L.t("Save this assessment?"),save,L.f("%d of %d criteria are not scored. Without them there is no process score. You can come back and finish it.",[open,RunRubric.CRITERIA.size()])))
@@ -1256,6 +1263,7 @@ func show_learner_record() -> void:
 		if not TeachingNotes.problem(f,n).is_empty(): continue
 		lines.append("\n%s\n%s\n%s\n%s" % [L.t(n.title),L.f("Objectives: %s","; ".join(n.learning_objectives.map(func(text): return L.t(text)))),L.f("Prerequisite: %s",L.t(n.prerequisite)),L.f("Cannot claim: %s",L.t(n.assessment_cannot_claim))])
 	report_link(L.t("Set learner name"),edit_learner_name)
+	report_link(L.t("New learner on this computer"),start_next_learner)
 	report_link(L.t("Questions about you (optional)"),func(): TrialUi.edit_about(main,show_learner_record))
 	report_link(L.t("Export learner record"),export_learner_record)
 	report_link(L.t("Take part in a study (optional)"),func(): TrialUi.open_study(main))
@@ -1291,6 +1299,20 @@ func edit_learner_name() -> void:
 	popup_work_dialog(dialog)
 
 
+## ACC-6406: every learner on a shared computer has a record and an id of their own.
+func start_next_learner() -> void:
+	main.shell.confirm_discard(L.t("Start a record for a new learner?"),func():
+		var record=LearnerRecord.new()
+		record.load_record()
+		if not record.start_next_learner():
+			main.refuse("Could not save the learner record.")
+			return
+		recorded_attempt=""
+		rubric_levels={}
+		show_learner_record()
+		edit_learner_name(),L.t("The record shown now is kept in the cohort view on this computer, and nothing is deleted. The new learner starts with an empty one. Saved games and the practice journal stay as they are, so start a new game for the new learner."))
+
+
 func export_learner_record() -> void:
 	var record=LearnerRecord.new()
 	record.load_record()
@@ -1306,7 +1328,9 @@ func import_cohort_record() -> void:
 	DocumentExchange.open_json(main,4194304,func(result: Dictionary):
 		if result.has("error"): main.refuse(result.error)
 		elif LearnerRecord.add_to_cohort(result.text): main.set_status(L.t("Learner record added to the cohort."))
-		else: main.refuse("That file is not a valid learner record.")
+		else:
+			var wrong_version: String=FileVersion.unmarked(LearnerRecord.quiet_parse(result.text))
+			main.refuse("That file is not a valid learner record." if wrong_version.is_empty() else wrong_version)
 		show_cohort_view())
 
 

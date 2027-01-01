@@ -12,6 +12,7 @@ Every case is one file in [Training/library](../Training/library). In the game t
 | Case | Setting | Minutes | Licence | Maintainer | Checked by |
 |---|---|---|---|---|---|
 | Shelves for the reading room | An invented small workshop makes shelves for a town library. The order that the reading room opens with came in after two large ones, and its promise is the first to run out. The three machines stand far apart. | 25 | MIT | The project, as an example | nobody yet |
+| Who was here in the night? | An invented workshop finds its saw warm three Mondays in a row. One story in three shifts, with clues for up to three players. It is about getting ready before the machine has to stop. | 75 | MIT | The project, as an example | nobody yet |
 <!-- list -->
 
 ## Make a case ready
@@ -20,6 +21,18 @@ Every case is one file in [Training/library](../Training/library). In the game t
 2. In the library, choose **Share a case**. Say where it happens and what it is about, how many minutes it takes, its licence and who looks after it.
 3. If others wrote it with you, first read [Write a case with the people it is about](WRITING_TOGETHER.md). Name only people who agreed to the words.
 4. Choose **Check and save**. The game says what is wrong, or saves one file. Anybody adds that file with **Import scenario pack**.
+
+## Tell one story over several cases
+
+A campaign becomes a **season** when you give it a story. In **Make a campaign**, choose a scenario and then **Story and clues**.
+
+- **One story.** Write what players read before and after each case.
+- **Clues that need several players.** Give each player, up to four, another clue. After the shift the game shows a player only their own, so they have to talk to each other. Somebody who plays alone sees every clue. The game sends nothing between players.
+- **A question.** It is accepted only when at least two players have had a clue. Players may try as often as they like, and the season goes on without the answer. The answers are not readable in the file at a glance, but somebody who wants to find them out can.
+- **Room for ideas.** Players write an idea in the report and save it as a text file, which they send you themselves. Under **The season** you say where they can send it, and what you answered to earlier ideas.
+- **The next part.** To go on after some weeks, add scenarios at the end with **Edit campaign** and share the file again. Players who import it keep their place.
+
+"Who was here in the night?" is an invented example with three cases.
 
 ## What the check finds
 

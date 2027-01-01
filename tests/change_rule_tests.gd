@@ -84,6 +84,7 @@ func screens() -> void:
 	pick.item_selected.emit(at)
 	await process_frame
 	await process_frame
+	check(game.session_panels.briefing.get_children().filter(func(node): return node is Label and not node.is_queued_for_deletion())[0].text.begins_with(Page.mark("assembly",60)),"the mark stands above the figures")
 	check(game.report_text.text.begins_with(L.f("CHANGED RULE. %s: %d instead of %d. Do not compare this result with a shift under the usual rules, your own or anybody else's.",[L.t("Minutes to assemble one order"),60,14])),"a new number is run at once and marked: "+game.report_text.text)
 	var before: Dictionary=Rule.run()
 	var after: Dictionary=Rule.run("assembly",60)

@@ -196,7 +196,9 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const LatePayers=preload("res://game/sim/late_payers.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
+const ForeignOrder=preload("res://game/sim/foreign_order.gd")
 const Insurance=preload("res://game/sim/insurance.gd")
+const SmallPurchases=preload("res://game/sim/small_purchases.gd")
 const LosingOrder=preload("res://game/sim/losing_order.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const CHANGEOVER_TIME=3
@@ -1247,6 +1249,7 @@ func advance_logistics() -> void:
 		elif job.status=="Ready to dispatch" and SiteMarket.takes(s,job) and not job.has("outbound_handed") and held_material_lots(job).is_empty() and not PublicCrisis.dispatch_waits(s,job) and not CraneBay.waits(s,job) and (next_job.is_empty() or job.due<next_job.due):
 			next_job=job
 		if job.status=="Delivered" and job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at") and job.payment_due<=s.minute and not LatePayers.holds(self,job):
+			ForeignOrder.settle(self,job)
 			var owed: int=LatePayers.owed(job)
 			job.paid_at=s.minute
 			s.finance.receivables-=owed
@@ -1994,6 +1997,7 @@ func next_business_shift() -> String:
 	begin_shift_finances()
 	WageTax.next_shift(self,closing_wages)
 	Insurance.next_shift(self)
+	SmallPurchases.next_shift(self)
 	business.demand_level=demand_level()
 	var orders: int=demand_orders(business.demand_level)
 	if business.demand_level=="leaving": log_f("Customers are leaving: %d orders this shift, and each one that is late costs you %s.",[orders,dollars(leaving_credit())])
@@ -2015,6 +2019,7 @@ func next_business_shift() -> String:
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
 	LosingOrder.next_shift(self)
+	ForeignOrder.next_shift(self)
 	MarketPlan.next_shift(self)
 	MessageDesk.open_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
@@ -4641,7 +4646,9 @@ static func systems() -> Array[Dictionary]:
 		{name="small bets",valid=func(st): return SmallBets.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
 		{name="financing",valid=func(st): return Financing.valid_state(st),advance=func(sim): if sim.s.has(Financing.KEY): Financing.advance(sim)},
+		{name="foreign order",valid=func(st): return ForeignOrder.valid_state(st)},
 		{name="insurance",valid=func(st): return Insurance.valid_state(st)},
+		{name="small purchases",valid=func(st): return SmallPurchases.valid_state(st)},
 		{name="large order",valid=func(st): return LosingOrder.valid_state(st)},
 		{name="wage tax",valid=func(st): return WageTax.valid_state(st)},
 		{name="late payer",valid=func(st): return LatePayers.valid_state(st)},

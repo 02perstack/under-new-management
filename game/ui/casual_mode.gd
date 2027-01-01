@@ -105,7 +105,7 @@ func open_workshop_library(campaign: String="", use: Callable=Callable()) -> Con
 	var cases: Array=built_in_cases()
 	var installed: Array=ContentPack.load_installed().packs.map(func(pack): return pack.id)
 	var packs: Array=CaseLibrary.available()
-	for entry in ContentPack.scenarios(packs):
+	for entry in ContentPack.scenarios(packs.filter(func(pack): return not pack.has("season"))): # a case of a season is half a story on its own
 		cases.append([entry.name,"",L.f("Imported data-only case from %s",[entry.pack_id]),JSON.stringify(entry.scenario),entry.pack_id])
 	# #207: a campaign is one entry; its scenarios are also listed above, to play on their own.
 	for pack in packs:

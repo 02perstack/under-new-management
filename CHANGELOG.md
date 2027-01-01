@@ -6,6 +6,8 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- Several learners can share a computer: **New learner on this computer** on the learner record keeps the record shown and starts an empty one, so exports no longer replace each other.
+- **A season:** a campaign can tell one story over several cases. Each player finds other clues, a question needs the clues of several players, and the makers can answer ideas in the next part. The library holds one invented example, "Who was here in the night?".
 - The workshop scenario library shows shared cases with their setting, length, licence and maintainer, and says when nobody has checked them. **Share a case** checks a case of your own and saves it to a file. The rules are a draft, so the library takes no cases from outside yet.
 - For contributors: one short page takes you through a first change, and the longer rules have a page of their own. A red check says what to do, and one command runs one test suite.
 - For contributors: `python -m harness quick --changed` runs every test that names a changed file in a few shared Godot runs, and a new push to a pull request stops the checks it replaces.
@@ -13,6 +15,8 @@ What will be in the next version. From here on, entries are grouped by version; 
 - A calendar on the finance desk shows money in and out for six weeks and names the first bad day. See what happens if one payment comes later, and switch on a wage tax if you want one (its rate is invented).
 - The finance desk sets the true cost of every offer beside its price. Now and then a store wants a very large order at a price below that cost: take it, or refuse it and follow the rival who took it.
 - Insurance: choose which rare losses to cover, see which one would end the firm, and compare ten years with and without cover. Nothing happens before your first decision. The figures are invented.
+- Small purchases: open the book, share ordering, receiving and paying between people, compare the papers and find out why one kind is always too dear. It may be a person, or only a price list. A draft that nobody who does this work has checked; the figures are invented.
+- One order from abroad is paid in crowns, two shifts after delivery, and the rate moves until then. Choose who carries the risk: you, the customer, or half each. Country, firms and rates are invented.
 - Some customers in a campaign now pay late: one forgot, one has no money, one is testing you. On the finance desk you choose a reminder, a visit, instalments or a stop, and see what it does to your cash and to the customer's next price.
 - An administrator can switch off shared play and web links for every user of a computer with one file beside the game. The game says so and still offers everything for one player.
 - Before a class market, a shared factory or a class save host opens, the game explains what others on the network can read. Join codes no longer appear in the log.
