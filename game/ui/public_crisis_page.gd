@@ -6,6 +6,7 @@ const Crisis=preload("res://game/sim/public_crisis.gd")
 const Recall=preload("res://game/sim/recall_notice.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const People=preload("res://game/sim/people.gd")
+const Manual=preload("res://game/sim/manual_work.gd")
 const Neighbours=preload("res://game/sim/neighbours.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const DRAFT="Draft: nobody who does this work has reviewed it. Fictional game rules, not legal or professional advice."
@@ -49,6 +50,7 @@ func open() -> void:
 func open_alert(index: int) -> void:
 	var said: Array=Crisis.statements(s())
 	if index>=0 and index<said.size(): show_topic(said[index].kind,int(said[index].ref))
+	elif index==Crisis.MANUAL_PAGE: show_manual()
 	else: show_records()
 
 # ---------------------------------------------------------------- records system outage
@@ -58,7 +60,9 @@ func show_records() -> void:
 	var lines: Array=[headed(L.t("RECORDS SYSTEM OUTAGE · orders, lots and labels cannot be looked up")),L.t(DRAFT),""]
 	lines.append(L.t("Stop: no order starts and none ships. Work already on the floor goes on."))
 	lines.append(L.f("Paper: orders start one at a time and finished orders ship, at %s a minute. Each start and each shipment leaves a slip. Afterwards somebody leaves the floor for %d minutes a slip to enter them, and an order started on paper cannot ship before that.",[L.money(Maintenance.FALLBACK_COST),Crisis.SLIP_MINUTES]))
+	lines.append(L.f("Somebody who is sure of the paper way needs %d minutes a slip, and while such a person is at work an order can start every minute.",[Manual.SLIP_MINUTES.sure]))
 	lines.append("")
+	if s().has("business"): link(L.t("Work without the system"),show_manual)
 	var found: Array=Crisis.outages(s())
 	if found.is_empty(): lines.append(L.t("The records system is working."))
 	if found.all(func(event): return event.state=="recovered"):
@@ -80,7 +84,7 @@ func show_records() -> void:
 			for index in ([who]+range(s().workers.size()).filter(func(i): return i!=who)):
 				if index<0 or s().workers[index].has("departed") or not Safety.present(model(),index): continue
 				var by: int=index
-				link(L.f("%s enters the slips (%d minutes away from the floor)",[worker_name(by),slips.size()*Crisis.SLIP_MINUTES]),func(): act(Crisis.enter_slips(model(),id,by),show_records))
+				link(L.f("%s enters the slips (%d minutes away from the floor)",[worker_name(by),slips.size()*Manual.slip_minutes(model(),by)]),func(): act(Crisis.enter_slips(model(),id,by),show_records))
 		elif Crisis.caught_up(s(),event):
 			var boss: int=main.operations_desk.person(func(index): return Safety.has_authority(model(),index))
 			link(L.f("Outage %d: check the records and close it (%s)",[id,worker_name(boss)]),func(): act(Maintenance.recover(model(),id,boss),show_records))
@@ -106,6 +110,43 @@ func compare(lines: Array) -> void:
 		lines.append("  "+L.f("%s: %d orders started, %d delivered, %d of them on time, cash %s",[L.t("Stop starting and shipping" if answer=="shift_work" else "Work on paper"),int(row.released),int(row.completed),int(row.on_time),L.signed_money(roundi(row.cash))]))
 	main.report_text.text="\n".join(lines)
 	main.report_dialogs.open_detail_report()
+
+# ---------------------------------------------------------------- practice without the system (#1734)
+
+func show_manual() -> void:
+	begin("WORK WITHOUT THE SYSTEM","crisis_manual")
+	var lines: Array=[L.t("WORK WITHOUT THE SYSTEM · the paper way, kept alive by practice"),
+		L.f("Nobody keeps what they never use. After a practice a person is sure of the paper way for %d shifts, then slow for %d more, and then it is forgotten.",[Manual.SURE_SHIFTS,Manual.SURE_SHIFTS]),
+		L.f("Minutes to enter a paper slip: sure %d, slow %d, otherwise %d.",[Manual.SLIP_MINUTES.sure,Manual.SLIP_MINUTES.slow,Manual.SLIP_MINUTES.never]),""]
+	for index in s().workers.size():
+		var worker: Dictionary=s().workers[index]
+		if worker.has("departed"): continue
+		var gone: int=Manual.since(model(),worker)
+		var text: String=L.t("never practised")
+		match Manual.level(model(),worker):
+			"sure": text=L.t("sure, last shift of it") if gone==Manual.SURE_SHIFTS-1 else L.f("sure, for %d more shifts",Manual.SURE_SHIFTS-1-gone)
+			"slow": text=L.f("slow, practised %d shifts ago",gone)
+			"forgotten": text=L.f("forgotten, practised %d shifts ago",gone)
+		lines.append("  • "+worker_name(index)+": "+text)
+	lines.append("")
+	lines.append(L.f("At work with nothing to do: %d of %d. %s",[Manual.idle(model()).size(),Manual.at_work(model()).size(),L.t("It is quiet." if Manual.quiet(model()) else "It is not quiet.")]))
+	var no: String=Manual.refusal(model())
+	var people: int=Manual.learners(model()).size()
+	if not no.is_empty(): lines.append(L.t(no))
+	else: link(L.f("Practise now with one person who is free (%d minutes)",Manual.PRACTICE_MINUTES) if people==1 else L.f("Practise now with the %d people who are free (%d minutes)",[people,Manual.PRACTICE_MINUTES]),func(): act(Manual.practise(model()),show_manual))
+	if Manual.armed(model()):
+		lines.append(L.t("The system will stop once, on a busy day. Nobody hears when."))
+		link(L.t("Do not stop the system"),func(): act(Manual.arm(model(),false),show_manual))
+	else: link(L.f("Stop the system for %d minutes on a busy day, without a warning",Manual.STOP_MINUTES),func(): act(Manual.arm(model(),true),show_manual))
+	var last: Dictionary=s().get(Manual.KEY,{}).get("last",{})
+	if not last.is_empty():
+		lines.append("")
+		lines.append(L.f("LAST STOP · shift %d, minute %d · at work and sure of the paper way: %d of %d",[int(last.shift),int(last.minute),int(last.sure),int(last.crew)]))
+		var event: Dictionary=Crisis.find_event(s(),int(last.id))
+		if not event.is_empty(): lines.append("  "+L.f("Paper slips: %d · cost %s",[event.get("slips",[]).size(),L.money(int(event.cost))]))
+	link(L.t("Records system outage"),show_records)
+	link(L.t("Business continuity"),main.operations_desk.show_continuity).set_meta("way_back",true)
+	finish(lines)
 
 # ---------------------------------------------------------------- questions
 

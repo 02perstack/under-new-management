@@ -49,6 +49,7 @@ const ActivityCosting=preload("res://game/sim/activity_costing.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
 const TurnaroundPlan=preload("res://game/sim/turnaround_plan.gd")
 const PublicCrisis=preload("res://game/sim/public_crisis.gd")
+const ManualWork=preload("res://game/sim/manual_work.gd")
 const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
 const SmallBets=preload("res://game/sim/small_bets.gd")
 const RiskRegister=preload("res://game/sim/risk_register.gd")
@@ -4719,6 +4720,7 @@ static func systems() -> Array[Dictionary]:
 		{name="harm",valid=func(st): return HarmCheck.valid_state(st),advance=func(sim): HarmCheck.advance(sim)},
 		{name="crew standards",valid=func(st): return CrewStandards.valid_state(st),advance=func(sim): CrewStandards.advance(sim)},
 		{name="week promises",valid=func(st): return WeekPromises.valid_state(st),advance=func(sim): if sim.s.has(WeekPromises.KEY): WeekPromises.advance(sim)},
+		{name="manual work",valid=func(st): return ManualWork.valid_state(st),advance=func(sim): if sim.s.has(ManualWork.KEY): ManualWork.advance(sim)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="utility interruption",valid=func(st): return UtilityInterruption.valid_state(st)},
 		{name="equipment",valid=func(st): return Equipment.valid_state(st),advance=func(sim): if sim.s.has(Equipment.KEY): Equipment.advance(sim)},

@@ -37644,5 +37644,66 @@
   "ACC-6750"
  ],
  "next_action": "Needs a named person; see docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6753",
+ "description": "The paper way of working fades when nobody uses it (#1734)",
+ "acceptance": "manual_work_tests.gd fades(): sure for 5 shifts after a practice, slow for 5 more, then forgotten. A sure person enters paper slips in 2 minutes instead of 4 and lets an order start every minute of a records outage; a crew that never practised works as before. When nobody is sure any more, the alert inbox says so.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/manual_work.gd",
+  "game/sim/public_crisis.gd",
+  "game/sim/maintenance.gd"
+ ],
+ "tests": [
+  "tests/manual_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4400"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6754",
+ "description": "A supervisor can let free people practise the paper way on a quiet day (#1734)",
+ "acceptance": "manual_work_tests.gd practice(), screen(): offered when at least half of the people at work have nothing to do; ten real minutes off the floor; who is away, busy, in training or has left is not counted, and nobody practises twice in a shift.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/manual_work.gd",
+  "game/ui/public_crisis_page.gd",
+  "game/ui/operations_desk.gd"
+ ],
+ "tests": [
+  "tests/manual_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6753"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6755",
+ "description": "A supervisor can let the system stop once on a busy day, without a warning (#1734)",
+ "acceptance": "manual_work_tests.gd busy_day(), saves(): only when asked for, only in a busy minute with an hour left in the shift; the page then shows how many at work were sure. Saves in the middle, older saves and a second site are covered.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/manual_work.gd",
+  "game/ui/public_crisis_page.gd",
+  "game/sim/simulation.gd",
+  "game/sim/site_market.gd"
+ ],
+ "tests": [
+  "tests/manual_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6753"
+ ],
+ "next_action": "Nobody has played it yet."
 }
 ]

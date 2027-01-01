@@ -296,6 +296,7 @@
     "maintenance_modules_tests.gd",
     "maintenance_tests.gd",
     "management_rows_tests.gd",
+    "manual_work_tests.gd",
     "market_course_tests.gd",
     "market_demand_tests.gd",
     "market_late_pay_tests.gd",
@@ -2767,6 +2768,10 @@
     },
     "tired_signs_tests.gd": {
       "pattern": "PASS: \\d+ checks of tired signs",
+      "count": 1
+    },
+    "manual_work_tests.gd": {
+      "pattern": "PASS: work without the system",
       "count": 1
     }
   }

@@ -653,7 +653,7 @@ static func release_blocked(model) -> bool:
 	if shutdown_active(model.s): return true
 	for event in model.s[CONTINUITY].events:
 		if event.state!="active": continue
-		if event.kind=="systems": return event.response!="manual_fallback" or int(model.s.minute)%2==1
+		if event.kind=="systems": return event.response!="manual_fallback" or (int(model.s.minute)%2==1 and PublicCrisis.Manual.sure(model).is_empty())
 	return false
 
 ## Hook from advance_logistics(): dispatch under a transport disruption.

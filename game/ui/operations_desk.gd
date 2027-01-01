@@ -1067,6 +1067,7 @@ func show_continuity() -> void:
 	link(L.f("Compare the three responses over %dm",COMPARE_MINUTES),func():
 		last_result=response_comparison(kind,plan)
 		show_continuity())
+	if s().has("business"): link(L.t("Work without the system"),func(): crisis.show_manual())
 	var events: Array=s().get(Maintenance.CONTINUITY,{}).get("events",[])
 	lines.append("")
 	if events.is_empty(): lines.append(L.t("No disruptions recorded."))
