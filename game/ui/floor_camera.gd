@@ -645,8 +645,7 @@ func _input(event) -> void:
 		main.queue_redraw()
 		return
 	if event is InputEventKey and event.pressed and not main.shell.is_open() and not main.floor_3d.eyes:
-		var has_overlay: bool=[main.report_panel,main.people_panel,main.inventory_panel,main.business_panel,main.help_panel,main.product_panel,main.experiment_panel,main.save_panel,main.build_catalogue,main.blueprint_panel].any(func(panel): return panel.visible)
-		if has_overlay: return
+		if main.floor_3d.reading(): return # #62: one rule says which pages own the screen
 		if main.shell.event_key(event)==main.shell.floor_shortcut() and not event.echo:
 			set_keyboard_floor(not main.keyboard_floor)
 			main.get_viewport().set_input_as_handled()
@@ -658,7 +657,7 @@ func _input(event) -> void:
 func runs_the_clock(event: InputEventKey) -> bool:
 	if main.shell.is_open() or main.floor_3d.eyes or photo_hidden.size()>0 or event.ctrl_pressed or event.alt_pressed: return false
 	if main.shell.event_key(event)!=main.shell.shortcut("run"): return false
-	if main.blueprint_panel.visible or main.build_catalogue.visible or main.hud==null or main.hud.desk_open(): return false
+	if main.hud==null or main.floor_3d.reading(): return false
 	var focused: Control=main.get_viewport().gui_get_focus_owner()
 	return not (focused is LineEdit or focused is TextEdit)
 
@@ -729,6 +728,9 @@ var left_at: int=-BACKING_OUT
 
 ## Escape on a page under a desk presses that page's own way back (G-189).
 func up_one_page() -> bool:
+	if main.debrief_board.visible:
+		main.debrief_board.find_child("BoardBack",true,false).pressed.emit()
+		return true
 	if not main.report_panel.visible: return false
 	for link in main.report_links.get_children():
 		if link is Button and link.is_visible_in_tree() and not link.disabled and not link.is_queued_for_deletion() and SessionPanels.way_back(link):
@@ -736,6 +738,9 @@ func up_one_page() -> bool:
 			return true
 	return false
 
+
+## #62: while a page has the screen, these keys still act: the clock and its speed, other pages, and the way back. No key changes the floor behind it.
+const PAGE_KEYS=[KEY_ESCAPE,KEY_SPACE,KEY_EQUAL,KEY_PLUS,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT,KEY_K,KEY_B,KEY_P,KEY_O,KEY_U]
 
 func _unhandled_key_input(event) -> void:
 	if not event.pressed or event.echo: return
@@ -749,6 +754,7 @@ func _unhandled_key_input(event) -> void:
 		return
 	var pressed: int=main.shell.event_key(event)
 	if event.ctrl_pressed and pressed in [KEY_C,KEY_V]:
+		if main.floor_3d.reading(): return
 		if pressed==KEY_C:
 			if not main.placement_tool.act("copy"): main.placement_tool.copy_selected()
 		else: main.placement_tool.begin_paste(main.clipboard)
@@ -762,6 +768,7 @@ func _unhandled_key_input(event) -> void:
 			break
 	if key==pressed and key in main.shell.SHORTCUTS.values():
 		if not main.shell.SHORTCUTS.keys().any(func(action): return action!="floor" and main.shell.shortcut(action)==key): return
+	if main.floor_3d.reading() and key not in PAGE_KEYS: return
 	var action: String=Builder.action_of(key,event.ctrl_pressed,event.shift_pressed)
 	if not action.is_empty() and main.placement_tool.act(action):
 		main.queue_redraw()
@@ -787,9 +794,10 @@ func _unhandled_key_input(event) -> void:
 			if main.build_catalogue.visible:
 				main.build_catalogue.close()
 				return
-			var had_overlay: bool=main.save_panel.visible or main.help_panel.visible or main.report_panel.visible or main.business_panel.visible or main.inventory_panel.visible or main.experiment_panel.visible or main.people_panel.visible or main.product_panel.visible or not main.active_drawer.is_empty() or main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty() or main.placement_tool.selecting_region or not main.placement_tool.choosing.is_empty() or main.selected.items.size()>1 or main.selected_worker>=0
+			var had_overlay: bool=main.hud.desk_open() or not main.active_drawer.is_empty() or main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty() or main.placement_tool.selecting_region or not main.placement_tool.choosing.is_empty() or main.selected.items.size()>1 or main.selected_worker>=0
 			if main.selected_worker>=0: main.select_worker(-1)
-			for overlay in [main.save_panel,main.help_panel,main.report_panel,main.business_panel,main.inventory_panel,main.experiment_panel,main.people_panel,main.product_panel]: overlay.hide()
+			var building: bool=main.build_mode
+			main.hud.close_panels()
 			main.placement_tool.cancel_by_player()
 			main.set_floor_drawer("",false)
 			main.selected_station=-1
@@ -798,7 +806,7 @@ func _unhandled_key_input(event) -> void:
 			elif main.build_mode: main.set_build_mode(false)
 			elif Time.get_ticks_msec()-left_at>=BACKING_OUT: main.shell.open_pause()
 			# #42: after the panels' own focus restore, a keyboard close never leaves focus nowhere; Run is the fallback.
-			if had_overlay and not main.keyboard_floor: (func(): if main.get_viewport().gui_get_focus_owner()==null and main.play_button.is_visible_in_tree(): main.play_button.grab_focus()).call_deferred()
+			if (had_overlay or building) and not main.keyboard_floor: (func(): if main.get_viewport().gui_get_focus_owner()==null and main.play_button.is_visible_in_tree(): main.play_button.grab_focus()).call_deferred()
 		KEY_BRACKETLEFT: main.placement_tool.resize_site_tool(Vector2i(0,-1) if event.shift_pressed else Vector2i(-1,0))
 		KEY_BRACKETRIGHT: main.placement_tool.resize_site_tool(Vector2i(0,1) if event.shift_pressed else Vector2i(1,0))
 		KEY_LEFT: main.pan.x+=30

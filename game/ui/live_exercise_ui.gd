@@ -84,6 +84,7 @@ func take_controls() -> void:
 		window.close_requested.emit()
 	game.hud.close_panels()
 	game.report_panel.hide()
+	game.build_catalogue.hide()
 	watching=true
 	game.running=true
 

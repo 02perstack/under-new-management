@@ -360,6 +360,12 @@ func _process(_delta: float) -> void:
 	var now: int=Time.get_ticks_msec()
 	advance(now-last_msec)
 	last_msec=now
+	yield_to_page()
+
+## #62: a page that reaches down to this bar owns the place, as it does over the floor's own controls. The time runs on. While nobody can touch
+## the controls the bar stays, because it is all that can be pressed then.
+func yield_to_page() -> void:
+	panel.visible=live.locked() or not (game.hud.dock_panels()+[game.build_catalogue]).any(func(page): return page.visible and page.get_global_rect().intersects(panel.get_global_rect()))
 
 func _input(event: InputEvent) -> void:
 	live.input(event)
@@ -414,7 +420,7 @@ func confirm_end() -> void:
 	dialog.theme=panel.theme
 	add_child(dialog)
 	dialog.confirmed.connect(func():
-		show_board()
-		queue_free())
+		queue_free()
+		show_board()) # after it, so the board takes the place of this bar
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()

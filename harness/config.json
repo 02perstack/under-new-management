@@ -16,6 +16,7 @@
     "godot-import": 300,
     "finance_surface_tests.gd": 240,
     "phone_screen_tests.gd": 240,
+    "overlay_tests.gd": 240,
     "spanish_screens_tests.gd": 240,
     "controller_tests.gd": 30,
     "market_demand_tests.gd": 300,
@@ -306,6 +307,7 @@
     "order_allocation_tests.gd",
     "order_path_tests.gd",
     "organisation_tests.gd",
+    "overlay_tests.gd",
     "own_test_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
@@ -1443,6 +1445,10 @@
     },
     "organisation_tests.gd": {
       "pattern": "PASS: [0-9]+ organisation checks",
+      "count": 1
+    },
+    "overlay_tests.gd": {
+      "pattern": "PASS: ACC-6508 overlays \\d+ checks",
       "count": 1
     },
     "own_test_tests.gd": {

@@ -1285,7 +1285,7 @@ func point_at_repair(interrupt: bool=true, without_part: bool=false) -> void:
 	for index in model.s.stations.size():
 		var station: Dictionary=model.s.stations[index]
 		if not station.get("broken",false) or int(station.get("service_left",0))>0: continue
-		if interrupt or not (moving or build_kind>=0 or placement_tool.site_tool_active() or session_panels.panels().any(func(panel): return panel.visible)):
+		if interrupt or not (moving or build_kind>=0 or placement_tool.site_tool_active() or hud.desk_open()):
 			selected_station=index
 			set_floor_drawer("machine",false)
 			refresh()
