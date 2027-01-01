@@ -507,6 +507,7 @@ func place_sign(sign: Rect2, caption: String, size: int, ink: Color) -> void:
 	if sign.has_area(): add_sign(sign,caption,size,ink)
 
 func add_sign(sign: Rect2, caption: String, size: int, ink: Color) -> void:
+	if Company.chosen(main.model.s): ink=Company.SIGN_TEXT # #1940: on a plate in the company colour
 	dock_labels.append(sign)
 	dock_signs.append([sign,sign.position+Vector2(3,3+main.font.get_ascent(size)),caption,size,ink])
 
@@ -563,7 +564,7 @@ func draw_room_names(walls: Array, wall_focus) -> void:
 func draw_dock_signs() -> void:
 	place_name_plates()
 	for entry in dock_signs:
-		main.draw_rect(entry[0],UiTheme.CREAM)
+		main.draw_rect(entry[0],Company.colour_of(main.model.s) if Company.chosen(main.model.s) else UiTheme.CREAM)
 		Batched.rect(main,entry[0],UiTheme.TEAL_DARK,false,1.0)
 		main.draw_string(main.font,entry[1],entry[2],HORIZONTAL_ALIGNMENT_LEFT,-1,entry[3],entry[4])
 
@@ -777,7 +778,7 @@ func draw_floor_objects() -> void:
 			if w.task in ["Training","Mentoring"] and not taking_steps:
 				step=floori(Time.get_ticks_msec()/340.0)
 			if not main.floor_3d.on and not draw_real_worker(w,obj.index,p,taking_steps): CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
-				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion and (w.task not in ["Training","Mentoring"] or Practice.present(main.model,w))))
+				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion and (w.task not in ["Training","Mentoring"] or Practice.present(main.model,w))).merged(crew_cloth()))
 			# #73: a carried batch shows the same product label as one standing on the floor.
 			if w.task=="Carrying" and int(w.job)>=0:
 				var look: Dictionary=product_look(main.model.s.jobs[w.job])
@@ -785,6 +786,9 @@ func draw_floor_objects() -> void:
 			for skill in w.skills.size() if not RealArt.on or obj.index==main.selected_worker else 0:
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
 			draw_crew_markers(main.font,p,obj.index)
+
+## #1940: clothing in the company colour, when the builder chose one.
+func crew_cloth() -> Dictionary: return {"cloth":Company.colour_of(main.model.s)} if Company.chosen(main.model.s) else {}
 
 ## What the picture shows a worker doing: their task, or their duty between two tasks, or how tired they are.
 func real_task(w: Dictionary) -> String:
@@ -803,7 +807,7 @@ func draw_real_worker(w: Dictionary, index: int, p: Vector2, moving: bool) -> bo
 	var look: Dictionary=CrewLook.appearance(w)
 	var still: bool=main.reduced_motion or not main.running
 	return RealArt.person(main,p,main.zoom,CrewLook.look_key(w),look,RealArt.frame_name(real_task(w),moving,heading,0 if still else Time.get_ticks_msec()+index*170),
-		heading.x<0.0,{"skin":Color(CrewLook.SKIN[int(look.skin)]),"hair":Color(CrewLook.HAIR[int(look.hair_colour)])})
+		heading.x<0.0,{"skin":Color(CrewLook.SKIN[int(look.skin)]),"hair":Color(CrewLook.HAIR[int(look.hair_colour)])}.merged({"cloth":Company.colour_of(main.model.s).lerp(Color.WHITE,0.35)} if Company.chosen(main.model.s) else {}))
 
 ## The owner, overhead walls, daylight, selection, tracked order, badges, overlays and placement preview.
 func draw_overlays(walls: Array, wall_focus) -> void:

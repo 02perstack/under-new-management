@@ -412,6 +412,7 @@
     "role_day_tests.gd",
     "role_day_versions_tests.gd",
     "room_abilities_tests.gd",
+    "room_look_tests.gd",
     "room_works_tests.gd",
     "route_model_tests.gd",
     "route_wait_tests.gd",
@@ -1829,6 +1830,10 @@
     },
     "room_abilities_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "room_look_tests.gd": {
+      "pattern": "PASS: ACC-6519 room look \\d+ checks",
       "count": 1
     },
     "room_works_tests.gd": {

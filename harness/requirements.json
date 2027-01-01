@@ -35725,5 +35725,35 @@
   "ACC-6517"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6519",
+ "description": "A builder chooses the floor and walls of a room and one company colour (#1940)",
+ "acceptance": "room_look_tests.gd: five floors, five wall colours and the six company colours are chosen in Room works, the company colour in the settings of the factory too. Ink keeps 4.5:1 on the average colour of each floor picture and on each wall, the words of a sign keep 4.5:1 on each company colour. Signs, vehicles and clothing wear the company colour in the drawn, the realistic and the 3D floor. The look is saved with the site and with a layout, an unknown finish is refused, old signs keep their colour, undo takes each choice back in order with what was built, and three hours with and without a look are the same.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_look.gd",
+  "game/sim/planner_rooms.gd",
+  "game/sim/company.gd",
+  "game/ui/look_fields.gd",
+  "game/ui/room_works_ui.gd",
+  "game/ui/shell.gd",
+  "game/ui/wall_view.gd",
+  "game/render/floor_art.gd",
+  "game/render/crew_look.gd",
+  "game/render/vehicle_art.gd",
+  "game/render/real_art.gd",
+  "game/render/workshop_3d_scene.gd",
+  "game/render/floor_painter.gd"
+ ],
+ "tests": [
+  "tests/room_look_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517"
+ ],
+ "next_action": "None."
 }
 ]

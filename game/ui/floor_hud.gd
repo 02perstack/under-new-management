@@ -225,8 +225,8 @@ class CrewPortrait extends Control:
 		if int(state.get("morale",65))>=80 or state.get("served",false): return 2
 		return 1 if int(state.get("morale",65))>=60 else 0
 
-	func present(person: Dictionary) -> void:
-		var next=Look.figure_mesh(person,"stand",{},2.3)
+	func present(person: Dictionary, worn: Dictionary={}) -> void:
+		var next=Look.figure_mesh(person,"stand",worn,2.3)
 		var mood:=mood_for(person)
 		if next==portrait_mesh and expression==mood: return
 		expression=mood
@@ -1582,7 +1582,7 @@ func sync_worker_card() -> void:
 	var fatigue: int=int(wellbeing.get("fatigue",0))
 	var energy: int=100-roundi(100.0*fatigue/Wellbeing.FATIGUE_MAX)
 	var state: String=worker_state(worker)
-	crew_portrait.present(worker)
+	crew_portrait.present(worker,host.floor_painter.crew_cloth())
 	worker_name.text=str(worker.name)
 	var skills: Array=[]
 	for skill in worker.get("skills",[]): skills.append(L.t(Catalogue.STAGE_NAMES[clampi(int(skill),0,Catalogue.STAGE_NAMES.size()-1)]))

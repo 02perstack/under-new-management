@@ -2,6 +2,8 @@ extends Control
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
 const Reviews=preload("res://game/sim/review_register.gd")
+const Company=preload("res://game/sim/company.gd")
+const SiteLook=preload("res://game/sim/site_look.gd")
 const CompanyFields=preload("res://game/ui/company_fields.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const SaveThumbnail=preload("res://game/ui/save_thumbnail.gd")
@@ -1576,6 +1578,9 @@ func open_display_settings() -> void:
 		add_settings_section("This factory")
 		add_choice("Colour of the floor",["Warm workshop","Cool workshop","Stone workshop"],int(game.model.s.get("factory_finish",0)),func(index: int):
 			game.model.set_factory_finish(index)
+			game.queue_redraw())
+		add_choice("Company colour: signs, vehicles and clothing",Company.SIGNS.map(func(sign): return sign[0]),Company.SIGNS.find_custom(func(sign): return sign[1]==Company.colour_of(game.model.s)),func(index: int):
+			SiteLook.set_colour(game.model,index)
 			game.queue_redraw())
 		add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
 			enter_session() # G-218: closing one page only opens the page before it, and photo mode waits for the floor

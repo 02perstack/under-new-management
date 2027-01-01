@@ -150,7 +150,9 @@ func segments(model) -> Array:
 				edges.append([edge[0],edge[1]])
 		var sides: Array=merge(edges,"room",str(room.get("name","")))
 		var id: int=result.size() # unique per room, even when two rooms share a name
-		for side in sides: side.room=id
+		for side in sides:
+			side.room=id
+			if room.get("look",{}).has("wall"): side.paint=PlannerRooms.finish_of(room,"wall").colour
 		result.append_array(sides)
 	# #1935: the windows a builder put in, as the middle of each pane on its wall.
 	var panes: Array=window_middles(model.s.get("site",{}))
@@ -233,7 +235,7 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		if RealArt.covers(canvas):
 			var kind: String="room" if segment.kind=="room" else "out" if front else "back"
 			if lift<FULL_HEIGHT: kind="roomstub" if segment.kind=="room" else "stub"
-			if RealArt.wall(canvas,kind,start,finish,segment.a.distance_to(segment.b),zoom):
+			if RealArt.wall(canvas,kind,start,finish,segment.a.distance_to(segment.b),zoom,segment.get("paint",Color.WHITE)):
 				draw_panes(canvas,iso,zoom,segment,lift)
 				continue
 		var up=Vector2(0,-lift)*zoom
@@ -241,6 +243,7 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		var room: bool=segment.kind=="room"
 		var face: Color=(ROOM_FACE if room else WALL_FACE) if absf(turned.y)>0.5 else (ROOM_SIDE if room else WALL_SIDE)
 		Batched.polygon(canvas,PackedVector2Array([start,finish,finish+up,start+up]),face)
+		if segment.has("paint"): Batched.polygon(canvas,PackedVector2Array([start,finish,finish+up,start+up]),segment.paint.darkened(0.08*absf(turned.x)))
 		var length: float=segment.a.distance_to(segment.b)
 		if lift>=FULL_HEIGHT and not room:
 			for index in range(1,roundi(length)):

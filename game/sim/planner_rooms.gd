@@ -4,6 +4,27 @@ const Zones=preload("res://game/sim/planner_zones.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const SiteAreas=preload("res://game/sim/site_areas.gd")
 
+const Company=preload("res://game/sim/company.gd")
+
+## #1940: the finishes a builder chooses from, saved by id in `room.look`. `art` is the picture of the drawn and realistic
+## floor, `model` that of the 3D floor; `colour` is the swatch of a floor and the paint of a wall. Ink keeps 4.5:1 on each.
+const FINISHES={
+	"floor":{
+		"vinyl":{"name":"Warm vinyl","art":"floor_vinyl_warm","model":"plywood","colour":Color("e8d7ba")},
+		"tile":{"name":"Blue tiles","art":"floor_tile_blue","model":"tile","colour":Color("bfd3df")},
+		"carpet":{"name":"Grey carpet","art":"floor_carpet_grey","model":"office","colour":Color("a9adae")},
+		"epoxy":{"name":"Green epoxy","art":"floor_epoxy_green","model":"epoxy","colour":Color("a9c7a5")},
+		"white":{"name":"White laboratory floor","art":"floor_lab_white","model":"cleanroom","colour":Color("eef1f0")},
+	},
+	"wall":{
+		"white":{"name":"White","colour":Color("f5f2ea")},
+		"sage":{"name":"Sage green","colour":Color("c6d5b4")},
+		"sky":{"name":"Sky blue","colour":Color("bfd8e3")},
+		"rose":{"name":"Rose","colour":Color("ebc4b8")},
+		"sand":{"name":"Sand","colour":Color("dcc592")},
+	},
+}
+
 const DOOR_DIRECTIONS={"west":Vector2i.LEFT,"east":Vector2i.RIGHT,"north":Vector2i.UP,"south":Vector2i.DOWN}
 
 ## A room's tiles: the painted set when it has one, else its whole `bounds` rectangle.
@@ -59,6 +80,18 @@ static func valid_openings(room: Dictionary, site: Dictionary, key: String) -> b
 		if not cell in own or outside in own or not extent.has_point(outside): return false
 	return true
 
+static func valid_look(site: Dictionary) -> bool:
+	if site.has("look") and (not site.look is Dictionary or site.look.keys()!=["colour"] or not Zones.coordinate(site.look.colour,Company.SIGNS.size())): return false
+	for room in site.get("rooms",[]):
+		if not room is Dictionary or not room.has("look"): continue
+		if not room.look is Dictionary or room.look.is_empty(): return false
+		for part in room.look:
+			if not FINISHES.has(part) or not room.look[part] is String or not FINISHES[part].has(room.look[part]): return false
+	return true
+
+## What a room's `look` says about its floor or wall, or {}.
+static func finish_of(room: Dictionary, part: String) -> Dictionary: return FINISHES[part].get(room.get("look",{}).get(part,""),{})
+
 ## #1935: windows in outer walls and wall sections, as [x, y, side].
 static func valid_windows(site: Dictionary) -> bool:
 	var windows=site.get("windows",[])
@@ -92,6 +125,7 @@ static func parse(site: Dictionary) -> Dictionary:
 	var records=site.get("rooms",[])
 	var room_tiles: Dictionary={}
 	if not records is Array or records.size()>16: return {"error":"Author at most 16 work rooms."}
+	if not valid_look(site): return {"error":"The look of the site names a finish or colour that does not exist."}
 	if not valid_windows(site): return {"error":"Windows in outer walls need a tile inside the site and a side."}
 	if records.is_empty(): return {"tiles":room_tiles}
 	var names: Dictionary={}

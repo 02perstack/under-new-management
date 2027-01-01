@@ -556,6 +556,7 @@ static func apply_site(model, site) -> String:
 	if rooms.has("error"): return rooms.error
 	if site.has("rooms") and not site.rooms.is_empty(): model.s.site.rooms=site.rooms.duplicate(true)
 	if not site.get("windows",[]).is_empty(): model.s.site.windows=site.windows.duplicate(true)
+	if site.has("look"): model.s.site.look=site.look.duplicate()
 	if site.has("tile_cm"):
 		if not Units.whole(site.tile_cm,25,500): return "Tile size must be a whole number from 25 to 500 cm."
 		model.s.site.tile_cm=int(site.tile_cm)

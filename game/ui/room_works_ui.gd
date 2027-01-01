@@ -7,6 +7,7 @@ extends RefCounted
 
 const Works=preload("res://game/sim/room_works.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
+const LookFields=preload("res://game/ui/look_fields.gd")
 const L=preload("res://game/ui/localization.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 
@@ -15,7 +16,7 @@ const WALLS=[["West wall out",[-1,0,1,0]],["West wall in",[1,0,-1,0]],["East wal
 	["North wall out",[0,-1,0,1]],["North wall in",[0,1,0,-1]],["South wall out",[0,0,0,1]],["South wall in",[0,0,0,-1]]]
 
 
-static func open(parent: Node, current: Callable, uid: int, done: Callable, pull: Callable=Callable()) -> AcceptDialog:
+static func open(parent: Node, current: Callable, uid: int, done: Callable, pull: Callable=Callable(), repaint: Callable=func(): pass) -> AcceptDialog:
 	var item: Dictionary=Works.room_item(current.call().s,uid)
 	var room: Dictionary=Works.room_of(current.call().s,item)
 	if room.is_empty(): return null
@@ -77,6 +78,9 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 	)
 	content.add_child(start)
 	refresh.call()
+	content.add_child(section(L.t("Look: free, and it changes nothing else")))
+	LookFields.room(content,current,func(): return Works.room_of(current.call().s,Works.room_item(current.call().s,uid)),repaint)
+	LookFields.colour(content,current,repaint)
 	content.add_child(section(L.t("Renovate: change what the room is for")))
 	var picker=OptionButton.new()
 	var types: Array[String]=Works.renovation_types(item)

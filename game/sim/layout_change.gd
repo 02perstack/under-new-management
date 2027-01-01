@@ -26,9 +26,17 @@ static func pieces(old: Dictionary, new: Dictionary) -> Array:
 		if was<0: added.append({"kind":"add","from":{},"to":station})
 		else: moved.append({"kind":"move","from":left.pop_at(was),"to":station})
 	var found: Array=added+moved+left.map(func(station): return {"kind":"remove","from":station,"to":{}})
-	if ["width","height","mask","structure","rooms","windows","terrain","receiving","dispatch"].any(func(key): return old.site.get(key)!=new.site.get(key)) or old.get("links",[])!=new.get("links",[]):
+	if ["width","height","mask","structure","rooms","windows","terrain","receiving","dispatch"].any(func(key): return plain(old.site,key)!=plain(new.site,key)) or old.get("links",[])!=new.get("links",[]):
 		found.append({"kind":"building"})
 	return found
+
+## Paint closes no floor (#1940).
+static func plain(site: Dictionary, key: String):
+	if key!="rooms" or not site.get(key) is Array: return site.get(key)
+	return site.rooms.map(func(room):
+		var bare: Dictionary=room.duplicate()
+		bare.erase("look")
+		return bare)
 
 static func spot(station: Dictionary) -> Array: return [int(station.x),int(station.y),int(station.get("rotation",0))]
 

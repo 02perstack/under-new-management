@@ -49,7 +49,9 @@ func open_room_works(uid: int) -> void:
 		main.set_status(said)
 		if began: main.workshop_audio.play_cue("placement")
 		main.refresh()
-		main.queue_redraw(),begin_pull.bind(uid))
+		main.queue_redraw(),begin_pull.bind(uid),func():
+		main.refresh()
+		main.queue_redraw())
 
 
 ## #1936: the room whose walls are being pulled: {"uid", "from", "to"} as [x, y, width, height]; {} when none is. The
