@@ -26,7 +26,7 @@ static func pieces(old: Dictionary, new: Dictionary) -> Array:
 		if was<0: added.append({"kind":"add","from":{},"to":station})
 		else: moved.append({"kind":"move","from":left.pop_at(was),"to":station})
 	var found: Array=added+moved+left.map(func(station): return {"kind":"remove","from":station,"to":{}})
-	if ["width","height","mask","structure","rooms","terrain","receiving","dispatch"].any(func(key): return old.site.get(key)!=new.site.get(key)) or old.get("links",[])!=new.get("links",[]):
+	if ["width","height","mask","structure","rooms","windows","terrain","receiving","dispatch"].any(func(key): return old.site.get(key)!=new.site.get(key)) or old.get("links",[])!=new.get("links",[]):
 		found.append({"kind":"building"})
 	return found
 

@@ -684,10 +684,12 @@ static func apply(model, item: Dictionary) -> String:
 			if site.get("mask",[]).is_empty():
 				site.mask=[]
 				for y in int(site.height): site.mask.append(".".repeat(int(site.width)))
+			var doors: Array=section_doors(item)
 			for tile in item_cells(item):
 				var line: String=site.mask[tile.y]
-				site.mask[tile.y]=line.substr(0,tile.x)+"#"+line.substr(tile.x+1)
-				Structure.set_tile(site,tile,"wall")
+				var open: bool=tile in doors
+				site.mask[tile.y]=line.substr(0,tile.x)+("." if open else "#")+line.substr(tile.x+1)
+				Structure.set_tile(site,tile,"door" if open else "wall")
 			if Structure.parse(site).has("error") or Zones.parse(site).has("error"): return L.t("That wall does not fit the site plan.")
 	return ""
 
@@ -695,6 +697,17 @@ static func apply(model, item: Dictionary) -> String:
 static func refresh(model) -> void:
 	refresh_shipping(model)
 	refresh_marks(model)
+	# #1935: a window in an outer wall or a wall section goes with its wall.
+	var site: Dictionary=model.s.get("site",{})
+	if not site.has("windows"): return
+	site.windows=site.windows.filter(func(window):
+		var cell:=Vector2i(int(window[0]),int(window[1]))
+		return model.floor_has(cell) and not model.floor_has(cell+PlannerRooms.DOOR_DIRECTIONS[window[2]]))
+	if site.windows.is_empty(): site.erase("windows")
+
+## #1935: the tiles of a wall section that are doors.
+static func section_doors(item: Dictionary) -> Array:
+	return item.get("doors",[]).map(func(tile): return Vector2i(int(tile[0]),int(tile[1])))
 
 static func refresh_shipping(model) -> void:
 	var shipping=model.s.get("shipping")
@@ -866,7 +879,7 @@ static func unapply(model, item: Dictionary) -> void:
 				var line: String=site.mask[tile.y]
 				site.mask[tile.y]=line.substr(0,tile.x)+"."+line.substr(tile.x+1)
 				Structure.set_tile(site,tile,"")
-			if site.mask.all(func(line): return not "#" in line): site.erase("mask")
+			if site.mask.all(func(line): return not "#" in line) and not items(model.s).any(func(other): return other!=item and other.has("doors")): site.erase("mask")
 
 static func drop_empty_fleet(model) -> void:
 	var fleet=model.s.get("fleet")
@@ -942,12 +955,18 @@ static func move(model, uid: int, cell: Vector2i, rotation: int=-1) -> String:
 		"room":
 			for room in model.s.site.rooms:
 				if str(room.name)==str(item.link):
+					PlannerRooms.carry_openings(room,Rect2i(cell,dims),model.s.site)
 					room.bounds=[cell.x,cell.y,dims.x,dims.y]
 					if not shifted.is_empty():
 						room.tiles=shifted.map(func(t): return [t.x,t.y])
 						item.tiles=room.tiles.duplicate(true)
 		"wall":
 			unapply(model,item)
+			if item.has("doors"): # the doors turn and move with their section
+				var turned: bool=dims.x!=int(item.size[0])
+				item.doors=section_doors(item).map(func(tile):
+					var offset: Vector2i=tile-model.cell_vec(item.cell)
+					return [cell.x+(offset.y if turned else offset.x),cell.y+(offset.x if turned else offset.y)])
 	item.cell=[cell.x,cell.y]
 	item.rotation=posmod(rotation,4)
 	item.size=[dims.x,dims.y]
@@ -1017,6 +1036,10 @@ static func valid(state) -> bool:
 		if not Units.whole(item.get("rotation"),0,3) or not Units.whole(item.get("cost"),1,10000000): return false
 		if item.has("link") and (not item.link is String or item.link.length()>60): return false
 		if item.has("tiles") and (item.effect!="room" or not PlannerRooms.valid_tiles({"tiles":item.tiles,"bounds":[cell[0],cell[1],size[0],size[1]]})): return false
+		if item.has("doors"):
+			if item.effect!="wall" or not item.doors is Array or item.doors.is_empty(): return false
+			for tile in item.doors:
+				if not tile is Array or tile.size()!=2 or not Units.whole(tile[0],cell[0],int(cell[0])+int(size[0])-1) or not Units.whole(tile[1],cell[1],int(cell[1])+int(size[1])-1): return false
 		if not linked(state,item): return false
 	return true
 
@@ -1035,10 +1058,11 @@ static func linked(state: Dictionary, item: Dictionary) -> bool:
 		"wall":
 			var mask=state.get("site",{}).get("mask",[])
 			if not mask is Array: return false
+			var doors: Array=section_doors(item)
 			for y in int(item.size[1]):
 				for x in int(item.size[0]):
 					var row_y: int=int(item.cell[1])+y
-					if row_y>=mask.size() or not mask[row_y] is String or int(item.cell[0])+x>=mask[row_y].length() or mask[row_y][int(item.cell[0])+x]!="#": return false
+					if row_y>=mask.size() or not mask[row_y] is String or int(item.cell[0])+x>=mask[row_y].length() or mask[row_y][int(item.cell[0])+x]!=("." if Vector2i(int(item.cell[0])+x,row_y) in doors else "#"): return false
 			return true
 	return true
 

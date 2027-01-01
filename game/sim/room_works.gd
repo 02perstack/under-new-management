@@ -142,7 +142,9 @@ static func quote(model, uid: int, kind: String, arg=null) -> Dictionary:
 			if error.is_empty():
 				var copy: Dictionary=model.s.site.duplicate(true)
 				for entry in copy.rooms:
-					if str(entry.name)==str(room.name): entry.bounds=[target.position.x,target.position.y,target.size.x,target.size.y]
+					if str(entry.name)!=str(room.name): continue
+					PlannerRooms.carry_openings(entry,target,copy)
+					entry.bounds=[target.position.x,target.position.y,target.size.x,target.size.y]
 				if PlannerRooms.parse(copy).has("error"): error=L.t("That room does not fit the site plan.")
 			if not error.is_empty():
 				result.error=error
@@ -276,9 +278,12 @@ static func _complete(model, work: Dictionary, item: Dictionary, room: Dictionar
 				var cut: Array=names(cut_by(model,rect_of(room.bounds),target),["machines","stock","items"])
 				if not cut.is_empty(): error=L.f("%s is in the way.",", ".join(PackedStringArray(cut)))
 			if error.is_empty():
+				var old: Dictionary=room.duplicate(true)
+				PlannerRooms.carry_openings(room,target,model.s.site)
 				room.bounds=work.to.duplicate()
 				if PlannerRooms.parse(model.s.site).has("error"):
-					room.bounds=_old_bounds(item)
+					room.clear()
+					room.merge(old)
 					error=L.t("That room does not fit the site plan.")
 			if not error.is_empty(): return error
 			item.cell=[int(work.to[0]),int(work.to[1])]
@@ -305,10 +310,6 @@ static func _complete(model, work: Dictionary, item: Dictionary, room: Dictionar
 			model.log_event("%s was demolished; the floor is open again." % name)
 	model.replan_travel()
 	return ""
-
-
-static func _old_bounds(item: Dictionary) -> Array:
-	return [int(item.cell[0]),int(item.cell[1]),int(item.size[0]),int(item.size[1])]
 
 
 static func _credit(model, credit: int) -> void:

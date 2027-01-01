@@ -945,6 +945,12 @@ func open_equipment_templates() -> void:
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.popup_centered()
 
+## What the Work rooms form has no field for stays: the kind of a room, and its shape, doors and windows while its walls stand.
+static func keep_unshown(old: Dictionary, room: Dictionary) -> void:
+	var stands: bool=range(4).all(func(side): return int(old.bounds[side])==int(room.bounds[side]))
+	for key in old:
+		if not room.has(key) and key!="purpose" and (stands or key not in ["tiles","doors","windows"]): room[key]=old[key]
+
 func open_work_rooms() -> void:
 	var dialog: ConfirmationDialog=tool_dialog("Work rooms","Save room")
 	var body: VBoxContainer=dialog.get_child(0)
@@ -1023,6 +1029,7 @@ func open_work_rooms() -> void:
 			"capacity":int(inputs.room_capacity.value),"access":"lead" if access.selected==1 else "qualified"}
 		if access.selected==2: room.purpose="break"
 		if access.selected==3: room.purpose="office"
+		if picker.selected>0: keep_unshown(records[picker.selected-1],room)
 		if picker.selected==0: updated.append(room)
 		else: updated[picker.selected-1]=room
 		save_rooms.call(updated)

@@ -14,6 +14,7 @@ This is not a release. Only a [development preview for browsers](https://02perst
 **Build and create**
 - Build on the floor from a picture shelf or a mail-order catalogue, and draw rooms by dragging.
 - Production routing: draw which operations must finish before which, and build new work orders that way.
+- Put doors and windows into walls: **Build → Draw room** ends with a door and a window. Click a floor tile beside a wall; **R** or a right click chooses the next wall. People use a new door at once. A second click on a door walls it up, after a warning; the only way out of a room stays. A door to the yard is still a dock door.
 - A site designer, scenario packs and a brand pack.
 - While a machine follows the mouse in the site designer, arrows show where its work comes from and goes to, and one line estimates how many steps an order gains or loses.
 - The site designer and the running floor have the same building keys. On the running floor you can now select several machines with **A**, **L** or **Shift** and a click, and move, turn, copy or remove them as one step, at the usual price of each. In the designer **L** now selects a box (it was **B**).

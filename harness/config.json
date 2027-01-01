@@ -529,6 +529,7 @@
     "ux_faults_tests.gd",
     "value_stream_tests.gd",
     "vehicles_tests.gd",
+    "wall_openings_tests.gd",
     "warehouse_tests.gd",
     "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
@@ -2248,6 +2249,10 @@
     },
     "vehicles_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "wall_openings_tests.gd": {
+      "pattern": "PASS: ACC-6517 wall openings \\d+ checks",
       "count": 1
     },
     "warehouse_tests.gd": {

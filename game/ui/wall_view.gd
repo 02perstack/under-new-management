@@ -152,7 +152,35 @@ func segments(model) -> Array:
 		var id: int=result.size() # unique per room, even when two rooms share a name
 		for side in sides: side.room=id
 		result.append_array(sides)
+	# #1935: the windows a builder put in, as the middle of each pane on its wall.
+	var panes: Array=window_middles(model.s.get("site",{}))
+	if not panes.is_empty():
+		for segment in result: segment.panes=panes.filter(func(pane): return is_equal_approx(segment.a.distance_to(pane)+pane.distance_to(segment.b),segment.a.distance_to(segment.b)))
 	return result
+
+
+static func window_middles(site: Dictionary) -> Array:
+	var records: Array=site.get("windows",[]).duplicate()
+	for room in site.get("rooms",[]): records.append_array(room.get("windows",[]))
+	return records.map(func(record): return Vector2(int(record[0]),int(record[1]))+Vector2(PlannerRooms.DOOR_DIRECTIONS[record[2]])*0.5)
+
+
+## Glass with a frame at full height, a light strip on a low wall, and a mark on an outline.
+func draw_panes(canvas: CanvasItem, iso: Callable, zoom: float, segment: Dictionary, lift: float) -> void:
+	for pane in segment.get("panes",[]):
+		var reach: Vector2=(segment.b-segment.a).normalized()*0.34
+		var left: Vector2=iso.call(pane-reach)
+		var right: Vector2=iso.call(pane+reach)
+		if lift<FULL_HEIGHT:
+			var top:=Vector2(0,-lift)*zoom
+			Batched.line(canvas,left+top,right+top,INK,maxf(4.0,7.0*zoom),true)
+			Batched.line(canvas,left+top,right+top,GLASS,maxf(2.0,4.0*zoom),true)
+			continue
+		var sill:=Vector2(0,-lift*0.34)*zoom
+		var lintel:=Vector2(0,-lift*0.8)*zoom
+		Batched.polygon(canvas,PackedVector2Array([left+sill,right+sill,right+lintel,left+lintel]),GLASS)
+		Batched.polyline(canvas,PackedVector2Array([left+sill,right+sill,right+lintel,left+lintel,left+sill]),INK,maxf(1.5,2.4*zoom),true)
+		Batched.line(canvas,(left+right)*0.5+sill,(left+right)*0.5+lintel,INK,maxf(1.0,1.6*zoom),true)
 
 
 static func merge(edges: Array, kind: String, label: String) -> Array:
@@ -200,11 +228,14 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		if lift<=0.0:
 			Batched.line(canvas,start,finish,INK,maxf(2.0,4.0*zoom),true)
 			Batched.line(canvas,start,finish,CAP,maxf(1.0,1.6*zoom),true)
+			draw_panes(canvas,iso,zoom,segment,lift)
 			continue
 		if RealArt.covers(canvas):
 			var kind: String="room" if segment.kind=="room" else "out" if front else "back"
 			if lift<FULL_HEIGHT: kind="roomstub" if segment.kind=="room" else "stub"
-			if RealArt.wall(canvas,kind,start,finish,segment.a.distance_to(segment.b),zoom): continue
+			if RealArt.wall(canvas,kind,start,finish,segment.a.distance_to(segment.b),zoom):
+				draw_panes(canvas,iso,zoom,segment,lift)
+				continue
 		var up=Vector2(0,-lift)*zoom
 		var turned=turn_vector(segment.normal)
 		var room: bool=segment.kind=="room"
@@ -246,6 +277,7 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 		Batched.line(canvas,start+up,finish+up,INK,maxf(3.0,6.0*zoom),true)
 		Batched.line(canvas,start+up,finish+up,CAP,maxf(1.5,3.2*zoom),true)
 		Batched.line(canvas,start,finish,INK,maxf(1.5,2.5*zoom),true)
+		draw_panes(canvas,iso,zoom,segment,lift)
 
 
 ## One sign per room: its longest back wall standing at full height (a doorway splits a wall in pieces).

@@ -46,8 +46,8 @@ static func valid_tiles(room: Dictionary) -> bool:
 		seen[cell]=true
 	return true
 
-static func valid_doors(room: Dictionary, site: Dictionary) -> bool:
-	var doors=room.get("doors",[])
+static func valid_openings(room: Dictionary, site: Dictionary, key: String) -> bool:
+	var doors=room.get(key,[])
 	if not doors is Array or doors.size()>64: return false
 	var b: Array=room.bounds
 	var own: Array=cells(room)
@@ -59,10 +59,40 @@ static func valid_doors(room: Dictionary, site: Dictionary) -> bool:
 		if not cell in own or outside in own or not extent.has_point(outside): return false
 	return true
 
+## #1935: windows in outer walls and wall sections, as [x, y, side].
+static func valid_windows(site: Dictionary) -> bool:
+	var windows=site.get("windows",[])
+	if not windows is Array or windows.size()>256: return false
+	for window in windows:
+		if not window is Array or window.size()!=3 or not Zones.coordinate(window[0],site.width) or not Zones.coordinate(window[1],site.height) \
+			or not window[2] is String or not DOOR_DIRECTIONS.has(window[2]): return false
+	return true
+
+## Doors and windows go along when a room gets new bounds: with the whole room when it only moves, and with their wall
+## when that is pulled. One that would open off the site is left out. Call it before the new bounds are written.
+static func carry_openings(room: Dictionary, to: Rect2i, site: Dictionary) -> void:
+	var from:=Rect2i(int(room.bounds[0]),int(room.bounds[1]),int(room.bounds[2]),int(room.bounds[3]))
+	for key in ["doors","windows"]:
+		if not room.has(key): continue
+		var kept: Array=[]
+		for record in room[key]:
+			var cell:=Vector2i(int(record[0]),int(record[1]))
+			var side: Vector2i=DOOR_DIRECTIONS[record[2]]
+			if from.size==to.size: cell+=to.position-from.position
+			else:
+				if side.x!=0: cell.x=to.position.x if side.x<0 else to.end.x-1
+				if side.y!=0: cell.y=to.position.y if side.y<0 else to.end.y-1
+				cell=cell.clamp(to.position,to.end-Vector2i.ONE)
+			var moved: Array=[cell.x,cell.y,record[2]]
+			if Rect2i(0,0,int(site.width),int(site.height)).has_point(cell+side) and moved not in kept: kept.append(moved)
+		if kept.is_empty(): room.erase(key)
+		else: room[key]=kept
+
 static func parse(site: Dictionary) -> Dictionary:
 	var records=site.get("rooms",[])
 	var room_tiles: Dictionary={}
 	if not records is Array or records.size()>16: return {"error":"Author at most 16 work rooms."}
+	if not valid_windows(site): return {"error":"Windows in outer walls need a tile inside the site and a side."}
 	if records.is_empty(): return {"tiles":room_tiles}
 	var names: Dictionary={}
 	var occupied: Dictionary={}
@@ -88,7 +118,8 @@ static func parse(site: Dictionary) -> Dictionary:
 		if not Zones.coordinate(bounds[2],site.width-bounds[0]+1) or bounds[2]==0 or not Zones.coordinate(bounds[3],site.height-bounds[1]+1) or bounds[3]==0:
 			return {"error":"The work room must fit within the site."}
 		if not valid_tiles(room): return {"error":"The work room's painted tiles must lie inside its bounds."}
-		if not valid_doors(room,site): return {"error":"Room doors must open across the room perimeter onto the site."}
+		if not valid_openings(room,site,"doors"): return {"error":"Room doors must open across the room perimeter onto the site."}
+		if not valid_openings(room,site,"windows"): return {"error":"Room windows must stand in the walls of the room."}
 		var floor_count=0
 		for cell in cells(room):
 			if occupied.has(cell): return {"error":"Work rooms may not overlap."}

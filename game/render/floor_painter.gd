@@ -13,6 +13,7 @@ const UiTheme = preload("res://game/ui/ui_theme.gd")
 const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
 const RoomWorks = preload("res://game/sim/room_works.gd")
+const Openings = preload("res://game/sim/wall_openings.gd")
 const FloorArt = preload("res://game/render/floor_art.gd")
 const FLOOR_INK = UiTheme.FLOOR_INK
 const FLOOR_GOLD = UiTheme.FLOOR_GOLD
@@ -89,7 +90,7 @@ func _init(host) -> void:
 
 func wall_segments() -> Array:
 	var site: Dictionary=main.model.s.get("site",{})
-	var key: int=hash([main.model.site_width(),main.model.site_height(),site.get("mask",[]),site.get("rooms",[]),
+	var key: int=hash([main.model.site_width(),main.model.site_height(),site.get("mask",[]),site.get("rooms",[]),site.get("windows",[]),
 		main.model.receiving_cell(),main.model.dispatch_cell()])
 	if key!=wall_cache_key or wall_cache.is_empty():
 		wall_cache=main.wall_view.segments(main.model)
@@ -1318,6 +1319,10 @@ func draw_site_preview() -> void:
 		var access: Vector2i=SitePlacement.access_tile(main.hover,dims,main.placement_rotation)
 		diamond(main.floor_camera.iso(Vector2(access)),Color(color,0.1),color)
 		access_label(main.floor_camera.iso(Vector2(access)),color)
+	if Openings.KINDS.has(id):
+		var side:=Vector2(SitePlacement.SERVICE[main.placement_rotation%4])*0.5
+		var along:=Vector2(side.y,side.x)*0.72
+		for stroke in [[UiTheme.INK,9.0],[color,5.0]]: Batched.line(main,main.floor_camera.iso(Vector2(main.hover)+side-along),main.floor_camera.iso(Vector2(main.hover)+side+along),stroke[0],stroke[1],true)
 	var ghost_tint: Color=Color(1,1,1,0.55)
 	if id=="h07": FloorArt.draw_runway(main,main.hover,dims,main.zoom,ghost_tint)
 	elif SitePlacement.layer(id) in ["object","floor"]: FloorArt.draw_placed(main,{"id":id,"cell":main.hover,"size":dims,"rotation":main.placement_rotation},main.zoom,ghost_tint)

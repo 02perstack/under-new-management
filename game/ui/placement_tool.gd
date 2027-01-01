@@ -11,6 +11,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const RefusalAdvice = preload("res://game/ui/refusal_advice.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
 const RoomWorksUi = preload("res://game/ui/room_works_ui.gd")
+const Openings = preload("res://game/sim/wall_openings.gd")
 const L = preload("res://game/ui/localization.gd")
 const UsedParts = preload("res://game/ui/used_parts.gd")
 const Builder = preload("res://game/ui/builder_actions.gd")
@@ -178,6 +179,7 @@ func cancel_tool() -> void:
 	copied=[]
 	if main.hud!=null and main.hud.shelf!=null: main.hud.shelf.family=-1
 	region_start=Vector2i(-1,-1)
+	sure=[]
 	paste_source={}
 	paste_turns=0
 	main.build_kind=-1
@@ -296,6 +298,10 @@ func begin_site_build(id: String) -> void:
 	main.selected_item=-1
 	main.selected_station=-1
 	update_placement()
+	if Openings.KINDS.has(id):
+		main.build_hint.text=L.t("Click a floor tile beside a wall. R or a right click chooses the next wall.")
+		main.refresh()
+		return
 	var dims: Vector2i=SitePlacement.footprint(id,0,main.site_size)
 	main.build_hint.text=L.f(SitePlacement.TEXT.placing,[L.row_text(SitePlacement.row(id),"name"),dims.x,dims.y,
 		L.money(SitePlacement.price(id,dims)),OS.get_keycode_string(main.shell.floor_shortcut())])
@@ -307,6 +313,14 @@ func update_site_placement() -> void:
 	var id: String=site_tool_id()
 	if id.is_empty():
 		cancel_tool()
+		return
+	if Openings.KINDS.has(id):
+		main.placement_rotation=Openings.turn_to_wall(main.model,main.hover,main.placement_rotation)
+		if sure!=[main.hover,main.placement_rotation]: sure=[]
+		var found: Dictionary=Openings.offer(main.model,id,main.hover,main.placement_rotation)
+		main.placement_error=found.error
+		say(opening_text(id,found))
+		main.queue_redraw()
 		return
 	var plan: Dictionary=site_plan(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving,copied_at(main.hover))
 	main.placement_error=plan.error
@@ -330,7 +344,44 @@ static func site_plan(model, id: String, cell: Vector2i, rotation: int, size: Ve
 	return {"error":error,"message":message}
 
 
+## The door that a second click walls up, as [tile, rotation] (#1935).
+var sure: Array=[]
+
+
+func opening_text(id: String, found: Dictionary) -> String:
+	if not found.error.is_empty(): return L.f("Blocked: %s",found.error)
+	if not found.closes: return L.f("Fits. %s.","%s · %s" % [L.t(Openings.KINDS[id].name),L.money(found.cost)])+" "+L.t("R or a right click chooses the next wall.")
+	if found.warning.is_empty(): return L.f("Click to wall up this window for %s.",L.money(found.cost))
+	return found.warning+" "+L.f("Click again to wall it up for %s." if not sure.is_empty() else "Click twice to wall it up for %s.",L.money(found.cost))
+
+
+## A door or window keeps its tool in hand, so several go in one after another.
+func place_opening(cell: Vector2i) -> void:
+	var id: String=main.site_build_id
+	main.placement_rotation=Openings.turn_to_wall(main.model,cell,main.placement_rotation)
+	var found: Dictionary=Openings.offer(main.model,id,cell,main.placement_rotation)
+	if not found.warning.is_empty() and sure!=[cell,main.placement_rotation]:
+		sure=[cell,main.placement_rotation]
+		main.refuse(opening_text(id,found))
+		say(opening_text(id,found))
+		return
+	sure=[]
+	var walks: Dictionary=SitePlacement.walks(main.model)
+	var message: String=Openings.place(main.model,id,cell,main.placement_rotation)
+	if SitePlacement.succeeded(main.model):
+		main.workshop_audio.play_cue("placement")
+		main.floor_camera.pop_cost(cell,found.cost)
+		main.set_status(with_detour(message,walks))
+		say(message)
+	else: main.refuse(message)
+	main.refresh()
+	main.queue_redraw()
+
+
 func place_site_item(cell: Vector2i) -> void:
+	if Openings.KINDS.has(main.site_build_id):
+		place_opening(cell)
+		return
 	var message: String
 	var cash: float=main.model.s.cash
 	var walks: Dictionary=SitePlacement.walks(main.model)

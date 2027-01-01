@@ -525,7 +525,7 @@ static func walls(model) -> Array:
 	var size: float=tile_m(model)
 	var found: Array=[]
 	var view=WallView.new()
-	for wall in view.segments(model): found.append([wall.a*size,wall.b*size,wall.normal,wall.kind=="building"])
+	for wall in view.segments(model): found.append([wall.a*size,wall.b*size,wall.normal,wall.kind=="building",wall.get("panes",[]).map(func(pane): return pane*size)])
 	return found
 
 
@@ -671,6 +671,10 @@ func add_wall(wall: Array) -> void:
 	var middle: Vector2=(a+b)*0.5
 	var holder:=Node3D.new()
 	shell.add_child(holder)
+	for pane in wall[4]: # #1935: the builder's own windows stand out of the wall on both sides
+		var wide: float=tile*0.68
+		var deep: float=0.5 if wall[3] else 0.2
+		box(holder,Vector3(pane.x,1.55,pane.y),Vector3(wide if along_x else deep,1.0,deep if along_x else wide),flat("builder_glass",Color("9fcfd0"),0.15))
 	if not wall[3]:
 		shell_walls.append([holder,Vector2.ZERO,false]) # G-044: goes with Walls down, never for the camera's sake
 		box(holder,Vector3(middle.x,ROOM_HEIGHT*0.5,middle.y),Vector3(run if along_x else 0.12,ROOM_HEIGHT,0.12 if along_x else run),finish_cached("block",3.2))
