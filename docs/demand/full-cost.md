@@ -12,7 +12,7 @@
 | Deal with a fault or a question | Organiser | 0 | 1 | No one is on call | |
 | Attend | Learner | 1.25 | 1.5 | Each learner, no travel | |
 
-**Range for the first session with four learners: 9.25 to 16.5 person-hours**, calculated as the organiser's rows (4.25 to 10.5) plus four times the learner's row (5 to 6). To put money on it, multiply each person's hours by what an hour of their time costs you. No rate is suggested here.
+Range for the first session with four learners: **9.25 to 16.5 person-hours**, calculated as the organiser's rows (4.25 to 10.5) plus four times the learner's row (5 to 6). To put money on it, multiply each person's hours by what an hour of their time costs you. No rate is suggested here.
 
 A later session drops most of the reading. Nothing above includes travel, buying or lending computers, writing your own case, an approval of software by your organisation, or the time of a person who checks the safety content against your site.
 
