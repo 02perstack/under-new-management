@@ -37112,5 +37112,24 @@
   "ACC-6358"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6360",
+ "description": "The first hour is drawn scene by scene, with a feeling and a reason for each scene (#1705)",
+ "acceptance": "docs/planning/first-hour-storyboard.md has fifteen scenes as the game is now, with the hook, the first win and the setback, and names the scenes without a purpose. first_hour_words_tests.gd:storyboard fails when a scene has no feeling or reason or when one of its buttons is no longer on the screen. For a new player the comparison of the first shift no longer opens with a row of zeros. The feelings are an intention: no new player has been watched.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "docs/planning/first-hour-storyboard.md",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/first_hour_words_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6358"
+ ],
+ "next_action": "Watch new players go through the scenes."
 }
 ]

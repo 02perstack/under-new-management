@@ -7,7 +7,7 @@ const Words=preload("res://game/ui/first_hour_words.gd")
 const Calm=preload("res://game/ui/calm_start.gd")
 const PAGE="res://docs/planning/first-hour-screens.md"
 var names: Array=[] # the technical names of one language, in small letters
-var seen: Dictionary={}
+var words: String="" # everything read in one language
 
 func settle(frames: int=4) -> void:
 	for frame in frames: await process_frame
@@ -18,7 +18,7 @@ func listed(column: int) -> Array:
 	return Array(table.split("\n")).slice(2).map(func(row): return row.split("|")[column+1].strip_edges().to_lower()).filter(func(name): return name!="-")
 
 ## Every word that can be read now, hints included. `allowed` are the names that the player has earned.
-func read(where: String, allowed: Array=[]) -> String:
+func read(where: String, allowed: Array=[]) -> void:
 	await settle()
 	var all: Array=[]
 	for node in root.find_children("*","Control",true,false):
@@ -31,8 +31,7 @@ func read(where: String, allowed: Array=[]) -> String:
 			for name in names:
 				if not name in allowed and line.to_lower().contains(name): check(false,"%s: \"%s\" stands in: %s" % [where,name,line.left(300)])
 	check(all.size()>5,"%s: there is something to read" % where)
-	seen[where]=all.size()
-	return "\n".join(all)
+	words+="\n".join(all)+"\n"
 
 func play(game, until: Callable) -> void:
 	for tick in 600:
@@ -55,11 +54,13 @@ func run() -> void:
 	for lang in ["en","es"]:
 		L.select_locale(lang)
 		names=listed(0)+listed(1) if lang=="es" else listed(0)
+		words=""
 		await the_hour(game,lang)
+		if lang=="en": storyboard()
 	await who_knows_the_game(game)
 	for slot in 4:
 		for path in game.slot_paths(slot): DirAccess.remove_absolute(path)
-	if failures.is_empty(): print("PASS: first hour words %d checks: ACC-6358 ACC-6359" % checks)
+	if failures.is_empty(): print("PASS: first hour words %d checks: ACC-6358 ACC-6359 ACC-6360" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func the_hour(game, lang: String) -> void:
@@ -101,6 +102,7 @@ func the_hour(game, lang: String) -> void:
 	await read("first shift, step 4",["ghost"])
 	game.show_report()
 	await read("first shift, comparison",["ghost"])
+	check(not game.session_panels.comparison.is_visible_in_tree() and not game.session_panels.report_totals.is_visible_in_tree() and game.report_text.is_visible_in_tree() and game.report_text.text.begins_with(shell.assembly_gain()),"no row of zeros stands above the saving")
 	check(Words.names(game)=="","no name before the shift has gone well")
 	game.report_panel.hide()
 	shell._process(0.0)
@@ -108,6 +110,7 @@ func the_hour(game, lang: String) -> void:
 	play(game,func(): return game.session_ended())
 	shell.open_end_report()
 	var first: Array=Words.NAMES.first_shift.map(func(row): return row[1])
+	check(game.session_panels.comparison.is_visible_in_tree() and game.session_panels.report_totals.is_visible_in_tree(),"at the end the figures are there")
 	await the_names(game,first,["ghost"])
 	await all_figures(game)
 	shell.campaign_selection=3
@@ -126,6 +129,16 @@ func the_hour(game, lang: String) -> void:
 	game.model.s.jobs[0].merge({"status":"Delivered","finished":int(game.model.s.jobs[0].due)},true)
 	game.show_report()
 	await the_names(game,Words.NAMES.rush_order.map(func(row): return row[1]),known)
+
+## ACC-6360 (#1705): the storyboard tells the game as it is. Every scene has a feeling and a reason, and its buttons exist.
+func storyboard() -> void:
+	var table: String=FileAccess.get_file_as_string("res://docs/planning/first-hour-storyboard.md").get_slice("## The scenes",1).get_slice("\n\n",1)
+	var scenes: Array=Array(table.split("\n")).slice(2).map(func(row): return Array(row.split("|")).map(func(cell): return cell.strip_edges()))
+	check(scenes.size()==15,"fifteen scenes: %d" % scenes.size())
+	var bold:=RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
+	for scene in scenes:
+		check(scene.size()==7 and scene.slice(2,6).all(func(cell): return cell!=""),"scene %s says what happens, the feeling and the reason" % scene[1])
+		for found in bold.search_all(scene[3]): check(("\n"+words).contains("\n"+found.get_string(1)+"\n"),"scene %s: the button %s is on the screen" % [scene[1],found.get_string(1)])
 
 func earned(keys: Array) -> Array:
 	return keys.map(func(key): return L.t(key).to_lower())+keys.map(func(key): return L.t(key).to_lower().get_slice(" ghost",0).trim_suffix(" against the").trim_suffix(" con el"))

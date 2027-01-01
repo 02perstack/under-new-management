@@ -2043,6 +2043,9 @@ func show_report() -> void:
 	if not FirstHourWords.kind(main).is_empty(): # #1711: a new player reads the result first, and the rest on request
 		main.report_text.set_meta("whole",main.report_text.text)
 		main.report_text.text=FirstHourWords.report(main,lines[0] if lead==1 else "")
+		if not main.session_ended() and main.model.s.completed==0: # #1705: a page of zeros above the one line that matters
+			main.session_panels.comparison.hide()
+			main.session_panels.report_totals.hide()
 	main.refresh()
 	main.session_panels.open_report()
 

@@ -1,6 +1,6 @@
 # What a new player sees in the first hour
 
-**For maintainers.** This page counts what stands on each main page, says what waits for a new player (#1699), and describes the small floor that stands before any lesson (#1702). No new player has been watched with it yet, so the choice of what waits is a guess.
+**For maintainers.** The [storyboard](first-hour-storyboard.md) tells the same hour scene by scene. This page counts what stands on each main page, says what waits for a new player (#1699), and describes the small floor that stands before any lesson (#1702). No new player has been watched with it yet, so the choice of what waits is a guess.
 
 ## The count
 
