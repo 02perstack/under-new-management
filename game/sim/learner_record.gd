@@ -52,7 +52,9 @@ func load_record() -> String:
 	data=_fresh()
 	return "Record could not be read (%s) and was kept as %s; starting a new record." % [problem,aside.get_file()]
 
-func save_record() -> bool:
+## `at` is the moment of the last change. A copy keeps the moment of its original, so the newer of two copies can be told.
+func save_record(at: String=Time.get_datetime_string_from_system()) -> bool:
+	data.saved=at
 	var tmp: String=path+".tmp"
 	var file=FileAccess.open(tmp,FileAccess.WRITE)
 	if file==null: return false
@@ -133,19 +135,33 @@ func update_attempt(attempt_id: String, changes: Dictionary) -> String:
 		return "" if save_record() else "could not save"
 	return "no such attempt"
 
-## Instructor side: keeps an exported record in the cohort folder, one file per learner, so a newer export replaces it.
+## The moment of the last change. Files from before `saved` was written have only the days of their attempts and assessments.
+static func changed_at(record: Dictionary) -> String:
+	var moments: Array=[str(record.get("saved",""))]
+	for a in record.attempts:
+		moments.append(str(a.get("finished","")))
+		var rated=a.get("assessments")
+		if rated is Array and not rated.is_empty() and rated[-1] is Dictionary: moments.append(str(rated[-1].get("at","")))
+	return moments.max()
+
+## Instructor side: keeps an exported record in the cohort folder, one file per learner. The newer of two files decides, and
+## attempts that only the older one has are added to it, so no order of importing loses a result.
 static func add_to_cohort(text: String, folder: String="user://cohort") -> bool:
 	var parsed=quiet_parse(text)
 	if not parsed is Dictionary or not validate(parsed).is_empty(): return false
 	if DirAccess.make_dir_recursive_absolute(folder)!=OK: return false
 	var copy=new(folder.path_join(parsed.learner_id.sha256_text()+".json")) # hashed: the id comes from the file
-	copy.data=parsed
-	return copy.save_record()
+	copy.load_record()
+	var kept: Dictionary=copy.data
+	var newer: bool=kept.learner_id!=parsed.learner_id or changed_at(parsed)>=changed_at(kept)
+	if newer: copy.data=parsed
+	for a in (kept if newer else parsed).attempts: copy.add_attempt(a) # refuses the ones that are there
+	return copy.save_record(changed_at(copy.data))
 
 ## The next learner on a shared computer (ACC-6406): this record moves to the cohort folder, so nothing is lost, and an empty
 ## one with an id of its own starts. Without the copy nothing changes.
 func start_next_learner(folder: String="user://cohort") -> bool:
-	if FileAccess.file_exists(path) and not add_to_cohort(export_text(),folder): return false
+	if FileAccess.file_exists(path) and not (save_record() and add_to_cohort(export_text(),folder)): return false
 	data=_fresh()
 	return save_record()
 
@@ -165,6 +181,7 @@ static func validate(d: Dictionary) -> String:
 	if not Units.whole(d.get("version"),VERSION,VERSION): return "unsupported version"
 	if not d.get("learner_id","") is String or d.get("learner_id","").is_empty(): return "missing learner_id"
 	if not d.get("display_name",null) is String or d.get("display_name","").length()>NAME_MAX: return "bad display_name"
+	if not d.get("saved","") is String: return "bad saved time"
 	if not d.get("attempts",null) is Array: return "attempts must be a list"
 	var about=d.get("about",{})
 	if not about is Dictionary or not about.get("first_language","") is String or about.get("first_language","").length()>LANGUAGE_MAX or not about.get("years_in_job",YEARS[0]) in YEARS: return "bad answers about the learner"

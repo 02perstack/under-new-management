@@ -98,6 +98,7 @@ func about() -> void:
 func run() -> void:
 	follow_up()
 	about()
+	older_export()
 	completion_record()
 	transfer_evidence()
 	var path="user://learner_record_test.json"
@@ -219,6 +220,32 @@ func run() -> void:
 	DirAccess.remove_absolute("user://learner_record.json")
 	print("PASS: learner record persists, separates, imports once and quarantines corrupt files")
 	quit(0)
+
+## ACC-6408: an older export, or one from before files carried a time, never takes a result out of the cohort.
+func older_export() -> void:
+	var folder="user://cohort_older"
+	var kept=func() -> Dictionary: return Record.quiet_parse(FileAccess.get_file_as_string(folder+"/"+DirAccess.get_files_at(folder)[0]))
+	for stamped in [true,false]:
+		var sam=Record.new()
+		sam.set_display_name("Sam")
+		sam.add_attempt(attempt("one"))
+		if stamped: sam.data.saved="2026-12-08T10:00:00"
+		var old: String=sam.export_text()
+		sam.data.attempts[0].merge({"process_score":70.0,"assessments":[{"at":"2026-12-09T10:00:00"}]},true)
+		sam.set_display_name("Sam B")
+		sam.add_attempt(attempt("two"))
+		if stamped: sam.data.saved="2026-12-09T10:00:00"
+		for text in [sam.export_text(),old]: assert(Record.add_to_cohort(text,folder))
+		assert(DirAccess.get_files_at(folder).size()==1 and kept.call().attempts.size()==2,"the newer attempt stays")
+		assert(kept.call().attempts[0].process_score==70.0 and kept.call().display_name=="Sam B","and so do the newer assessment and name")
+		sam.data.attempts.remove_at(0)
+		sam.add_attempt(attempt("three"))
+		sam.data.attempts[-1].finished="2026-12-10T10:00:00"
+		if stamped: sam.data.saved="2026-12-10T10:00:00"
+		assert(Record.add_to_cohort(sam.export_text(),folder) and kept.call().attempts.size()==3,"a newer export adds and removes nothing")
+		for f in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder+"/"+f)
+	DirAccess.remove_absolute(folder)
+	assert(Record.validate({"version":1,"learner_id":"x","display_name":"","attempts":[],"saved":5})=="bad saved time")
 
 ## ACC-6406: two learners on one computer. Each has an id and runs of their own, and both exports stay apart in a cohort.
 func next_learner(game, press: Callable) -> void:

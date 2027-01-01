@@ -34391,5 +34391,21 @@
  ],
  "dependencies": [],
  "next_action": "A named person who knows fraud prevention and staff talks checks the draft; the figures and the reasons are invented."
+},
+{
+ "id": "ACC-6408",
+ "description": "An older export never takes results out of a cohort (#1548)",
+ "acceptance": "learner_record_tests.gd: whichever of two files of one learner is imported last, every attempt stays and the newer file decides the name and the assessments, also for files from before a record carried the time of its last change.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None. The newer file is told by the clock of the computer that wrote it."
 }
 ]
