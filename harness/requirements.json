@@ -37215,5 +37215,49 @@
   "ACC-6700"
  ],
  "next_action": "A qualified person must check the texts and the assumptions. Nobody has played it yet."
+},
+{
+ "id": "ACC-6702",
+ "description": "After an evacuation a crew leader counts people who are not on the roster too (#1724)",
+ "acceptance": "headcount_tests.gd: the crew at work, every contractor who is signed in, a visitor, a lorry driver, a visitor of yesterday and one of the crew in the washroom. People on leave are marked as away; who left the company is not there. Where the leader stands decides what they see. Questions cost seconds, a name can be taken back, and nobody can name a person they have not heard of. Goes on after saving and loading. English, Spanish and 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6703",
+ "description": "The count is compared with who is really inside, and each gap is traced to the morning list (#1724)",
+ "acceptance": "headcount_tests.gd the_gaps() and mended_list(): missed people and names of people who are not inside stand beside the truth, each with its cause. The page shows what the list of the morning did not know. Three habits (drivers sign in, visitors sign out, who leaves the floor says so) change the next list, never a count that is under way. Three public sources with their links are on the page.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the texts. Nobody has played it yet."
 }
 ]

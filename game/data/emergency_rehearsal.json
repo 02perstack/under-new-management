@@ -268,5 +268,234 @@
     "es": "Todos estaban fuera y la llamada tuvo sus tres datos. Repítelo a otra hora, con otra gente en la planta."
    }
   }
+ },
+ "sources": {
+  "account": {
+   "title": "OSHA, 29 CFR 1910.38 Emergency action plans",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.38",
+   "checked": "2026-12-21",
+   "claim": {
+    "en": "A plan that this United States rule asks for has a way to account for all employees after an evacuation.",
+    "es": "Un plan de los que exige esta norma de Estados Unidos incluye una forma de saber dónde están todos los empleados después de una evacuación."
+   }
+  },
+  "everyone": {
+   "title": "SafeWork NSW, Emergency plans",
+   "url": "https://www.safework.nsw.gov.au/safety-starts-here/physical-safety-at-work-the-basics/emergency-plans",
+   "checked": "2026-12-21",
+   "claim": {
+    "en": "Emergency planning covers everyone at the site, visitors and short-term contractors too.",
+    "es": "La planificación de emergencias abarca a todas las personas del centro, también visitantes y contratistas por poco tiempo."
+   }
+  },
+  "wardens": {
+   "title": "University of Washington, Evacuation Warden Responsibilities",
+   "url": "https://www.ehs.washington.edu/system/files/resources/Evacuation_Warden_Focus_Sheet.pdf",
+   "checked": "2026-12-21",
+   "claim": {
+    "en": "Wardens use the lists they have to see who may still be inside, report missing people, and do not take a silenced alarm for an all-clear.",
+    "es": "Los encargados de evacuación usan las listas que tienen para ver quién puede seguir dentro, comunican quién falta y no toman una alarma silenciada por un permiso para volver."
+   }
+  }
+ },
+ "count": {
+  "title": {
+   "en": "Is everybody here?",
+   "es": "¿Están todos?"
+  },
+  "intro": {
+   "en": "This is a drill. The building is empty, or so it seems. You have the list that was written this morning. Choose where you stand, call the names, ask about the ones who do not answer, and tell the fire service who is still inside. Inside means anywhere on the site except the assembly point, the yard too. Nobody has to hurry here: each step says what it costs.",
+   "es": "Esto es un simulacro. El edificio está vacío, o eso parece. Tienes la lista que se escribió esta mañana. Elige dónde te pones, llama a cada uno por su nombre, pregunta por quienes no contestan y di a los bomberos quién sigue dentro. Dentro es cualquier lugar del centro que no sea el punto de reunión, también el patio. Aquí no hay prisa: cada paso dice lo que cuesta."
+  },
+  "assumed": {
+   "en": "The visitor, the driver and where everybody is are made up for the drill. The seconds are assumptions.",
+   "es": "El visitante, el conductor y el lugar donde está cada uno son inventados para el simulacro. Los segundos son supuestos."
+  },
+  "stand": {
+   "door": {
+    "do": {
+     "en": "Stand at the door of the building",
+     "es": "Ponerte en la puerta del edificio"
+    },
+    "saw": {
+     "en": "From the door you saw who came out. %s did not. You cannot see the yard or the faces at the assembly point.",
+     "es": "Desde la puerta has visto quién salía. %s no ha salido. No ves el patio ni las caras en el punto de reunión."
+    },
+    "all": {
+     "en": "From the door you saw the whole crew come out. You cannot see the yard or the faces at the assembly point.",
+     "es": "Desde la puerta has visto salir a todo el equipo. No ves el patio ni las caras en el punto de reunión."
+    }
+   },
+   "gate": {
+    "do": {
+     "en": "Stand at the gate to the street",
+     "es": "Ponerte en la entrada de la calle"
+    },
+    "saw": {
+     "en": "From the gate you see a delivery lorry in the yard, and somebody is in the cab. You cannot see the door of the building or the faces at the assembly point.",
+     "es": "Desde la entrada ves un camión de reparto en el patio y hay alguien en la cabina. No ves la puerta del edificio ni las caras en el punto de reunión."
+    }
+   },
+   "point": {
+    "do": {
+     "en": "Stand at the assembly point",
+     "es": "Ponerte en el punto de reunión"
+    },
+    "saw": {
+     "en": "At the assembly point you see faces. %s, a visitor, stands among the people from next door. You cannot see the door of the building or the yard.",
+     "es": "En el punto de reunión ves las caras. %s, un visitante, está entre la gente de la empresa de al lado. No ves la puerta del edificio ni el patio."
+    }
+   }
+  },
+  "roles": {
+   "crew": {
+    "en": "crew",
+    "es": "equipo"
+   },
+   "washroom": {
+    "en": "crew",
+    "es": "equipo"
+   },
+   "contractor": {
+    "en": "contractor",
+    "es": "contratista"
+   },
+   "visitor": {
+    "en": "visitor, signed in today",
+    "es": "visitante, entrada de hoy"
+   },
+   "driver": {
+    "en": "lorry driver",
+    "es": "conductor del camión"
+   },
+   "ghost": {
+    "en": "visitor, signed in yesterday",
+    "es": "visitante, entrada de ayer"
+   }
+  },
+  "asked": {
+   "washroom": {
+    "en": "Somebody thinks that %s went to the washroom just before the alarm.",
+    "es": "Alguien cree que %s fue al baño justo antes de la alarma."
+   },
+   "told": {
+    "en": "%s said so before leaving the bench: in the washroom.",
+    "es": "%s lo dijo antes de dejar el puesto: está en el baño."
+   },
+   "visitor": {
+    "en": "%s is here, among the people from next door, and did not know that the names were being called.",
+    "es": "%s está aquí, entre la gente de la empresa de al lado, y no sabía que se estaba pasando lista."
+   },
+   "driver": {
+    "en": "The lorry of %s is still in the yard. Somebody is in the cab.",
+    "es": "El camión de %s sigue en el patio. Hay alguien en la cabina."
+   },
+   "ghost": {
+    "en": "Nobody has seen %s today. The line on the list is from yesterday.",
+    "es": "Nadie ha visto hoy a %s. La línea de la lista es de ayer."
+   },
+   "others": {
+    "en": "Somebody remembers a lorry in the yard. Its driver, %s, is not on your list.",
+    "es": "Alguien se acuerda de un camión en el patio. Su conductor, %s, no está en tu lista."
+   },
+   "none": {
+    "en": "Nobody can think of anybody else.",
+    "es": "A nadie se le ocurre nadie más."
+   }
+  },
+  "why": {
+   "washroom_missed": {
+    "en": "The name was on the list and got no answer. The count was handed over all the same.",
+    "es": "El nombre estaba en la lista y nadie contestó. Aun así, se entregó el recuento."
+   },
+   "driver_missed": {
+    "en": "Drivers do not sign in here. Nobody wrote the name down this morning, so nobody called it.",
+    "es": "Aquí los conductores no firman al entrar. Esta mañana nadie apuntó el nombre, así que nadie lo llamó."
+   },
+   "driver_listed": {
+    "en": "The name was on the list this time, and got no answer. The count was handed over all the same.",
+    "es": "Esta vez el nombre estaba en la lista y nadie contestó. Aun así, se entregó el recuento."
+   },
+   "ghost_named": {
+    "en": "Signed in yesterday and never signed out. People would now go in and look for somebody who is at home.",
+    "es": "Firmó ayer al entrar y nunca al salir. Ahora alguien entraría a buscar a una persona que está en su casa."
+   },
+   "here_named": {
+    "en": "Was outside all the time. People would now go in and look for somebody who is safe.",
+    "es": "Estaba fuera todo el tiempo. Ahora alguien entraría a buscar a una persona que está a salvo."
+   },
+   "right": {
+    "en": "Inside, and you said so.",
+    "es": "Dentro, y lo has dicho."
+   }
+  },
+  "habits": {
+   "drivers": {
+    "do": {
+     "en": "From tomorrow: drivers sign in at the gate too",
+     "es": "Desde mañana: los conductores también firman en la entrada"
+    },
+    "on": {
+     "en": "drivers sign in at the gate",
+     "es": "los conductores firman en la entrada"
+    }
+   },
+   "leaving": {
+    "do": {
+     "en": "From tomorrow: visitors sign out, and somebody checks the list in the evening",
+     "es": "Desde mañana: los visitantes firman al salir y alguien repasa la lista por la tarde"
+    },
+    "on": {
+     "en": "visitors sign out",
+     "es": "los visitantes firman al salir"
+    }
+   },
+   "telling": {
+    "do": {
+     "en": "From tomorrow: who leaves the floor tells a neighbour",
+     "es": "Desde mañana: quien deja la planta se lo dice a alguien"
+    },
+    "on": {
+     "en": "who leaves the floor says so",
+     "es": "quien deja la planta lo dice"
+    }
+   }
+  },
+  "gap": {
+   "drivers": {
+    "en": "%s, the driver, was on the site and not on the list.",
+    "es": "%s, que conduce el camión, estaba en el centro y no en la lista."
+   },
+   "leaving": {
+    "en": "%s was on the list and not on the site.",
+    "es": "%s estaba en la lista y no en el centro."
+   },
+   "telling": {
+    "en": "%s had left the floor, and the list could not say so.",
+    "es": "%s había dejado la planta, y la lista no podía decirlo."
+   }
+  },
+  "next": {
+   "driver": {
+    "en": "Ask who is here and not on the list. The list knows only who was written down.",
+    "es": "Pregunta quién está aquí y no en la lista. La lista solo conoce a quien se apuntó."
+   },
+   "washroom": {
+    "en": "A name without an answer is missing until somebody has seen the person.",
+    "es": "Un nombre sin respuesta falta hasta que alguien haya visto a la persona."
+   },
+   "named": {
+    "en": "Ask who saw somebody last before you name them as inside.",
+    "es": "Antes de decir que alguien está dentro, pregunta quién lo vio por última vez."
+   },
+   "list": {
+    "en": "The count was right because you asked. Now mend the morning list, so that the next count needs fewer questions.",
+    "es": "El recuento fue correcto porque preguntaste. Ahora arregla la lista de la mañana para que el próximo necesite menos preguntas."
+   },
+   "good": {
+    "en": "The list was right this morning, and so was the count. Try it with other people on the floor.",
+    "es": "La lista de esta mañana estaba bien, y el recuento también. Repítelo con otra gente en la planta."
+   }
+  }
  }
 }

@@ -1,8 +1,9 @@
 extends "res://game/ui/desk_page.gd"
 ## #1517: the pages of an emergency drill, opened from Safety management, Emergency drills. First the minute after the alarm
-## (#1721). The words are drafts in game/data/emergency_rehearsal.json and every page says so.
+## (#1721), then the count outside (#1724). The words are drafts in game/data/emergency_rehearsal.json and every page says so.
 
 const Minute=preload("res://game/sim/first_minute.gd")
+const Count=preload("res://game/sim/headcount.gd")
 const Replay=preload("res://game/ui/emergency_replay.gd")
 const GROUPS={"all":"Say to everybody","one":"Say to one person","phone":"Say on the phone to the fire service"}
 const DRILLS="SAFETY MANAGEMENT"
@@ -115,3 +116,80 @@ func after(run: Dictionary, lines: Array) -> void:
 	link(L.t("Play the minute"),func(): replay.play(main.reduced_motion)).name="PlayMinute"
 	link(L.t("5 seconds back"),func(): replay.step(-5)).name="StepBack"
 	link(L.t("5 seconds on"),func(): replay.step(5)).name="StepOn"
+
+# ---------------------------------------------------------------- is everybody here? (#1724)
+
+func sources(ids: Array) -> Array:
+	var all: Dictionary=Minute.texts().sources
+	return ["",L.t("PUBLIC SOURCES BEHIND THIS DRILL")]+ids.map(func(id): return "• %s %s (%s)" % [words(all[id].claim),all[id].title,all[id].url])
+
+func headcount() -> void:
+	var t: Dictionary=Count.texts()
+	var run: Dictionary=Minute.data(model()).get("count",{})
+	begin("IS EVERYBODY HERE?","headcount")
+	main.report_text.set_meta("story",true)
+	var lines: Array=[words(Minute.texts().draft),""]
+	if run.is_empty(): lines.append_array([words(t.intro),"",words(t.assumed)]+sources(["account","everyone","wardens"]))
+	elif run.closed: counted(run,lines)
+	elif run.stand=="": choose_place(run,lines)
+	else: counting(run,lines)
+	if run.is_empty() or run.closed:
+		once(L.t("Start the headcount") if run.is_empty() else L.t("Hold the headcount again"),"StartCount",func(): act(Count.start(model()),headcount))
+		heading("The list of the morning")
+		for habit in Count.HABITS:
+			var on: bool=habit in Count.habits(model())
+			link(L.f("Undo from tomorrow: %s",words(t.habits[habit].on)) if on else words(t.habits[habit].do),func(): act(Count.set_habit(model(),habit,not on),headcount)).name="Habit_"+habit
+	back_link()
+	finish(lines)
+
+func this_morning(run: Dictionary) -> String:
+	return L.t("The list is written as always.") if run.habits.is_empty() else L.f("New on this list: %s.",", ".join(run.habits.map(func(habit): return words(Count.texts().habits[habit].on))))
+
+func choose_place(run: Dictionary, lines: Array) -> void:
+	lines.append_array([words(Count.texts().intro),"",this_morning(run),L.t("You can stand in one place only.")])
+	for place in Count.STANDS: once(words(Count.texts().stand[place].do),"Stand_"+place,func(): act(Count.stand(model(),place),headcount))
+
+func counting(run: Dictionary, lines: Array) -> void:
+	var t: Dictionary=Count.texts()
+	lines.append(L.f("HEADCOUNT · %d names on the list · %d seconds so far",[range(run.people.size()).filter(func(index): return Count.listed(run,index)).size(),Count.seconds(run)]))
+	lines.append(this_morning(run))
+	if not run.away.is_empty(): lines.append(L.f("Marked as away today: %s",", ".join(run.away)))
+	lines.append(seen(run))
+	lines.append_array(["",L.t("THE NAMES")])
+	for index in run.people.size():
+		var one: Dictionary=run.people[index]
+		if not Count.known(run,index): continue
+		var what: Array=Count.knowledge(run,index)
+		var state: String=L.t("answers") if Count.answers(run,index) else L.t("no answer") if what.is_empty() else words(t.asked[what[0]]) % str(what[1])
+		lines.append("  %s%s (%s): %s" % [L.t("STILL INSIDE? ") if Count.is_named(run,index) else "",one.name,words(t.roles[one.role]),state])
+	if Count.was_asked(run,Count.OTHERS) and Count.listed(run,Count.role_at(run,"driver")): lines.append("  "+words(t.asked.none))
+	heading("Ask, 10 seconds each")
+	for index in run.people.size():
+		if not Count.listed(run,index) or Count.answers(run,index): continue
+		once(L.f("Who saw %s last?",str(run.people[index].name)),"Ask_%d" % index,func(): act(Count.ask(model(),index),headcount)).disabled=Count.was_asked(run,index)
+	once(L.t("Who is here or on the site and not on my list?"),"Ask_others",func(): act(Count.ask(model(),Count.OTHERS),headcount)).disabled=Count.was_asked(run,Count.OTHERS)
+	heading("The message to the fire service")
+	for index in run.people.size():
+		if not Count.known(run,index) or Count.answers(run,index): continue
+		once(L.f("Take %s off the message" if Count.is_named(run,index) else "Name %s as still inside",str(run.people[index].name)),"Name_%d" % index,func(): act(Count.name_inside(model(),index),headcount))
+	once(L.f("Hand over the count: %d still inside",run.named.size()),"HandOver",func(): act(Count.finish(model()),headcount))
+
+func seen(run: Dictionary) -> String:
+	var text: Dictionary=Count.texts().stand[run.stand]
+	var who: int=Count.role_at(run,"washroom" if run.stand=="door" else "visitor")
+	if run.stand=="door" and who<0: return words(text.all)
+	return words(text.saw) % str(run.people[who].name) if words(text.saw).contains("%s") else words(text.saw)
+
+func counted(run: Dictionary, lines: Array) -> void:
+	var t: Dictionary=Count.texts()
+	var found: Dictionary=Count.result(run)
+	lines.append(L.f("THE COUNT · you said %d still inside · really inside: %d · %d seconds",[run.named.size(),found.inside,found.seconds]))
+	lines.append(L.f("The list had %d names. %d people were on the site.",[found.on_list,found.on_site]))
+	lines.append(seen(run))
+	lines.append_array(["",L.t("YOUR COUNT AND WHO WAS REALLY INSIDE")])
+	for line in found.lines:
+		lines.append("  %s %s: %s" % [L.t("Right ·") if line.right else L.t("Wrong ·"),run.people[line.index].name,words(t.why[line.why])])
+	lines.append_array(["",L.t("WHAT THE MORNING LIST DID TO THE COUNT")])
+	if found.gaps.is_empty(): lines.append("  "+L.t("Nothing was missing on the list."))
+	for gap in found.gaps: lines.append("  "+words(t.gap[gap[0]]) % str(gap[1]))
+	lines.append_array(["",L.f("PRACTISE NEXT · %s",words(t.next[found.next])),"",words(t.assumed)]+sources(["account","everyone","wardens"]))

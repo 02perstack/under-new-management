@@ -219,6 +219,7 @@
     "handover_tests.gd",
     "hazard_results_tests.gd",
     "hazard_review_tests.gd",
+    "headcount_tests.gd",
     "heijunka_tests.gd",
     "hire_between_shifts_tests.gd",
     "hiring_page_tests.gd",
@@ -1047,6 +1048,10 @@
     },
     "first_minute_tests.gd": {
       "pattern": "PASS: the first minute of an emergency",
+      "count": 1
+    },
+    "headcount_tests.gd": {
+      "pattern": "PASS: the count after an evacuation",
       "count": 1
     },
     "first_delivery_feedback_tests.gd": {
