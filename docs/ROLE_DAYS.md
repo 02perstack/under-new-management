@@ -96,6 +96,7 @@ So bold options win less often than chance, and the best course of 18 of the 42 
 **People who push back (epic #1499).** These dilemmas last weeks or months, and each of those is played as one of its days. They describe what people do and never name a kind of personality. An AI tool wrote them and nobody has reviewed them. `tests/people_case_tests.gd` plays every road through them.
 
 - *Ren was there last time* (#1602): an objection that is partly right. The decision `sides` moves each person one or two steps towards a change or away from it, from -2 to 2, and is kept as a note of the day; the facts `new_way` and `old_way` name who stands where. `batch_minutes` with `station` and `each` makes the work longer for every person at the machine who does not use the new way, so the last month measures what has lasted.
+- *The best pair of hands* (#1603): the fastest worker drives others away. `away` with `free` lets somebody finish the batch in hand before they leave for good. An employment lawyer and a people adviser must read this case before anybody teaches with it.
 
 **Results that arrive later (#1558).** A goal with `later`, the reason in both languages, is not told at the end of the day: "Not known yet". The player may write what they expect. The result comes when the role days are opened on another day, once by itself and afterwards from the start page of the day. `problems()` refuses to withhold a danger, or a result that a decision of the same day depends on. In a career every result is told at once, because the next job needs it.
 

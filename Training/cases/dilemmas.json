@@ -8623,6 +8623,1189 @@
      }
     }
    ]
+  },
+  "the-best-pair-of-hands": {
+   "issue": 1603,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "The best pair of hands",
+    "es": "Las mejores manos"
+   },
+   "question": {
+    "en": "One colleague does the best work and drives the others away. What do you say, what do you change, and what are you ready to pay for it?",
+    "es": "Una persona hace el mejor trabajo y espanta a las demás. ¿Qué le dices, qué cambias y cuánto pagarías por ello?"
+   },
+   "play": {
+    "length": 1099,
+    "overnight": true,
+    "measures": [
+     "sent",
+     "kept",
+     "bank",
+     "crew_here",
+     "voice_1",
+     "extra_minutes",
+     "limit_set",
+     "star_gone",
+     "sam_left",
+     "voice_2",
+     "voice_3"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 2500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "The best pair of hands",
+      "owner": "Shift lead"
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 205,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 206,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 425,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 426,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 645,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 646,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 885,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 885,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 885,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 865,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 866,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "do": "note",
+      "key": "sam left",
+      "value": 1,
+      "at": 442,
+      "after": {
+       "en": "Fourth week. Sam has signed for the other building and starts there today. \"It is not the work,\" Sam says. Ren now does every inspection.",
+       "es": "Cuarta semana. Sam ha firmado para la otra nave y empieza allí hoy. «No es el trabajo», dice Sam. Ahora todas las inspecciones las hace Ren."
+      },
+      "if": [
+       {
+        "fact": "voice_3",
+        "at_most": 39
+       }
+      ]
+     },
+     {
+      "do": "away",
+      "worker": 3,
+      "start": 443,
+      "end": 3000,
+      "free": true,
+      "wait": 60,
+      "at": 443,
+      "if": [
+       {
+        "fact": "sam_left",
+        "at_least": 1
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 444,
+      "after": {
+       "en": "Fourth week. Sam is still here. In Mara's calendar there is a talk with Sam that has been crossed out.",
+       "es": "Cuarta semana. Sam sigue aquí. En la agenda de Mara hay una charla con Sam que está tachada."
+      },
+      "if": [
+       {
+        "fact": "sam_left",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 662,
+      "after": {
+       "en": "Sixth week. Before Jules reaches for somebody's tool, he asks. Twice he forgot, and noticed it himself.",
+       "es": "Sexta semana. Antes de coger la herramienta de otra persona, Jules pregunta. Dos veces se le olvidó, y se dio cuenta solo."
+      },
+      "if": [
+       {
+        "fact": "day_home",
+        "at_least": 1
+       },
+       {
+        "fact": "limit_set",
+        "at_least": 1,
+        "at_most": 2
+       },
+       {
+        "fact": "star_gone",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "note",
+      "key": "silent",
+      "value": 1,
+      "at": 662,
+      "after": {
+       "en": "Sixth week. Jules works fast and talks to nobody, not even when he sees a mistake coming.",
+       "es": "Sexta semana. Jules trabaja deprisa y no habla con nadie, tampoco cuando ve venir un error."
+      },
+      "if": [
+       {
+        "fact": "day_home",
+        "at_least": 1
+       },
+       {
+        "fact": "limit_set",
+        "at_least": 3
+       },
+       {
+        "fact": "star_gone",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 662,
+      "after": {
+       "en": "Sixth week. Jules's first fixture is on the bench. It saves everybody two minutes, and it is the first thing of his that the others may use.",
+       "es": "Sexta semana. El primer útil de Jules está en el banco. Les ahorra dos minutos a todos, y es lo primero suyo que los demás pueden usar."
+      },
+      "if": [
+       {
+        "fact": "star_gone",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 6,
+      "at": 663,
+      "if": [
+       {
+        "fact": "star_gone",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 662,
+      "after": {
+       "en": "Sixth week. Jules's place is empty. In the first days two people looked there before they asked each other.",
+       "es": "Sexta semana. El sitio de Jules está vacío. Los primeros días dos personas miraron hacia allí antes de preguntarse entre ellas."
+      },
+      "if": [
+       {
+        "fact": "star_gone",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 0,
+      "at": 664,
+      "if": [
+       {
+        "fact": "day_home",
+        "at_least": 1
+       },
+       {
+        "fact": "new_place",
+        "at_least": 2
+       }
+      ]
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 3,
+      "at": 664,
+      "if": [
+       {
+        "fact": "day_home",
+        "at_least": 1
+       },
+       {
+        "fact": "new_place",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 884,
+      "after": {
+       "en": "Eighth week. Ren has given notice. \"Eleven years,\" he says, \"and you asked about the cabinets.\" Today he is at the other building for his first talk.",
+       "es": "Octava semana. Ren ha presentado la baja. «Once años», dice, «y tú preguntaste por los armarios». Hoy está en la otra nave, en su primera entrevista."
+      },
+      "if": [
+       {
+        "fact": "voice_2",
+        "at_most": 35
+       }
+      ]
+     },
+     {
+      "do": "away",
+      "worker": 2,
+      "start": 885,
+      "end": 3000,
+      "free": true,
+      "wait": 60,
+      "at": 885,
+      "if": [
+       {
+        "fact": "voice_2",
+        "at_most": 35
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 886,
+      "after": {
+       "en": "Eighth week. Ren has shown Sam the last cabinet of the day from beginning to end, and nobody took anything out of anybody's hand.",
+       "es": "Octava semana. Ren le ha enseñado a Sam el último armario del día de principio a fin, y nadie le ha quitado nada de las manos a nadie."
+      },
+      "if": [
+       {
+        "fact": "voice_2",
+        "at_least": 50
+       },
+       {
+        "fact": "sam_left",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 5,
+      "at": 887,
+      "if": [
+       {
+        "fact": "star_gone",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "shared_steps",
+        "at_least": 1
+       }
+      ]
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "cash",
+      "crew_today"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      },
+      "crew_today": {
+       "en": "At work today",
+       "es": "Hoy en el trabajo"
+      }
+     },
+     "hidden": [
+      {
+       "id": "thinking",
+       "why": {
+        "en": "Who is thinking about leaving. Nobody has to tell you that.",
+        "es": "Quién está pensando en irse. Nadie tiene que decírtelo."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 25,
+     "prompt": {
+      "en": "First week, Monday, almost half past eight. You lead the shift. Jules builds a cabinet in half the time that others need, and half of this month's orders hang on him. This morning he took the screwdriver out of Sam's hand: \"Leave it, I'll do it myself.\" He does that often, and always when others are watching. Sam has asked Mara about a place in the other building. Ren takes his break at another time now. \"By summer I'll be sitting on your chair,\" Jules said to you last week. He may be right: Mara has talked to him about it.",
+      "es": "Primera semana, lunes, casi las ocho y media. Tú llevas el turno. Jules monta un armario en la mitad de tiempo que los demás, y de él depende la mitad de los pedidos del mes. Esta mañana le ha quitado a Sam el destornillador de la mano: «Deja, ya lo hago yo». Lo hace a menudo, y siempre cuando hay gente mirando. Sam le ha preguntado a Mara por un puesto en la otra nave. Ren hace ahora el descanso a otra hora. «En verano estaré sentado en tu silla», te dijo Jules la semana pasada. Puede que tenga razón: Mara ha hablado con él de eso."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Talk to Jules today: what you saw, what has to stop, and when you will look again",
+        "es": "Hablar hoy con Jules: qué has visto, qué tiene que acabar y cuándo volverás a mirarlo"
+       },
+       "after": {
+        "en": "\"I do it because it is faster.\" It is, you say, and it stops. Jules looks at the clock. You both write down the same Friday.",
+        "es": "«Lo hago porque es más rápido». Lo es, le dices, y se acabó. Jules mira el reloj. Los dos apuntáis el mismo viernes."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "limit set",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_firm",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Sam and Ren first what it is like, and talk to Jules in the afternoon",
+        "es": "Preguntar antes a Sam y a Ren cómo lo viven, y hablar con Jules por la tarde"
+       },
+       "after": {
+        "en": "It takes an hour. Sam can name four days. Ren says: \"I no longer say when I have a better idea.\" In the afternoon Jules hears it without names, and knows them all the same.",
+        "es": "Te lleva una hora. Sam recuerda cuatro días concretos. Ren dice: «Cuando tengo una idea mejor, ya no la digo». Por la tarde Jules lo oye sin nombres, y los adivina."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "limit set",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 50
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true,
+         "in": 60
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say nothing yet: first the month's orders, then the tone",
+        "es": "No decir nada todavía: primero los pedidos del mes, luego las formas"
+       },
+       "after": {
+        "en": "The morning goes well. Sam saw that you saw it.",
+        "es": "La mañana va bien. Sam vio que tú lo habías visto."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "limit set",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 245,
+     "prompt": {
+      "en": "Second week, twenty-five past eight. Mara wants to give Jules more to do. \"Somebody like that gets bored, and then he goes to the others across the road.\" She is not wrong.",
+      "es": "Segunda semana, las ocho y veinticinco. Mara quiere darle más trabajo a Jules. «Alguien así se aburre, y entonces se va con los de enfrente». No le falta razón."
+     },
+     "also": [
+      {
+       "fact": "limit_set",
+       "at_least": 1,
+       "at_most": 2,
+       "en": "On Friday you looked at it together: it had happened once instead of every day.",
+       "es": "El viernes lo mirasteis juntos: había pasado una vez, y no cada día."
+      },
+      {
+       "fact": "limit_set",
+       "at_least": 3,
+       "en": "Since last week it has happened every day.",
+       "es": "Desde la semana pasada ha pasado todos los días."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Change the work: he builds the difficult cabinets on his own, the others the rest",
+        "es": "Cambiar el trabajo: él monta solo los armarios difíciles, y los demás el resto"
+       },
+       "after": {
+        "en": "Jules gets what he likes best. The others get the machine without him, and need three minutes longer for every cabinet.",
+        "es": "Jules se queda con lo que más le gusta. Los demás se quedan con la máquina sin él, y tardan tres minutos más por armario."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "new place",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Keep him where he is, and say what follows next time: home for the day",
+        "es": "Dejarlo donde está, y decirle qué pasará la próxima vez: a casa ese día"
+       },
+       "after": {
+        "en": "\"Because of a screwdriver?\" Because of Sam, you say. He nods, but not as if he agreed.",
+        "es": "«¿Por un destornillador?» Por Sam, le dices. Asiente, pero no como si estuviera de acuerdo."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "new place",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_firm",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Put him in charge of Assembly: whoever carries responsibility grows into it",
+        "es": "Ponerlo al frente de montaje: con la responsabilidad se crece"
+       },
+       "after": {
+        "en": "Jules is really pleased, and comes half an hour earlier. His first list says who is too slow.",
+        "es": "Jules se alegra de verdad, y llega media hora antes. Su primera lista dice quién va demasiado lento."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "new place",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 485,
+     "prompt": {
+      "en": "Fourth week, a quarter to nine. In front of a customer, Jules takes a door away from Ren and hangs it himself. It is hung perfectly, in two minutes. Ren puts down his tool and goes out. Jules says: \"What? It is right now.\"",
+      "es": "Cuarta semana, las nueve menos cuarto. Delante de un cliente, Jules le quita a Ren una puerta y la cuelga él. Queda perfecta, en dos minutos. Ren deja la herramienta y sale. Jules dice: «¿Qué? Ahora está bien»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Send him home for today, with pay, and talk tomorrow about what he needs to stay",
+        "es": "Mandarlo a casa por hoy, con sueldo, y hablar mañana de qué necesita para quedarse"
+       },
+       "after": {
+        "en": "Assembly loses its fastest pair of hands for the whole day.",
+        "es": "Montaje pierde todo el día las manos más rápidas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "day home",
+         "value": 1
+        },
+        {
+         "do": "away",
+         "worker": 1,
+         "start": 486,
+         "end": 660,
+         "free": true,
+         "wait": 60,
+         "in": 1
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 6
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_firm",
+         "told": true,
+         "if": [
+          {
+           "fact": "limit_set",
+           "at_least": 1,
+           "at_most": 2
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true,
+         "if": [
+          {
+           "fact": "limit_set",
+           "at_least": 3
+          }
+         ]
+        }
+       ],
+       "also": [
+        {
+         "fact": "limit_set",
+         "at_least": 1,
+         "at_most": 2,
+         "en": "He knew that this was the line. Next morning he asks what Ren said.",
+         "es": "Sabía que ahí estaba el límite. A la mañana siguiente pregunta qué ha dicho Ren."
+        },
+        {
+         "fact": "limit_set",
+         "at_least": 3,
+         "en": "\"You have watched this for weeks, and today it is a reason?\" He is right about that.",
+         "es": "«Lo llevas viendo semanas, ¿y hoy es un motivo?» En eso tiene razón."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Offer him another job for good: he builds fixtures and has nobody beside him",
+        "es": "Ofrecerle otro puesto para siempre: fabricar útiles, sin nadie al lado"
+       },
+       "after": {
+        "en": "He thinks about it for a night. \"And your chair?\" Not this way, you say. He takes the job, and a tool set for $1,200. The others need four minutes longer for a cabinet, because he was the one who was quick.",
+        "es": "Se lo piensa una noche. «¿Y tu silla?» Por este camino, no, le dices. Acepta, con un juego de herramientas de 1200 $. Los demás tardan cuatro minutos más por armario, porque el rápido era él."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "star gone",
+         "value": 2
+        },
+        {
+         "do": "pay",
+         "amount": 1200
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 8
+        },
+        {
+         "do": "away",
+         "worker": 1,
+         "start": 486,
+         "end": 3000,
+         "free": true,
+         "wait": 60,
+         "in": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Agree a parting: a date, two months' pay and a reference that tells the truth",
+        "es": "Acordar la salida: una fecha, dos meses de sueldo y una carta que diga la verdad"
+       },
+       "after": {
+        "en": "Mara and the adviser for people sit with you. Jules is hurt, and reads the reference twice: the fastest assembler we have had; left by agreement. $3,400 leave the account, and every cabinet takes nine minutes longer.",
+        "es": "Mara y la asesora de personal están contigo. A Jules le duele, y lee la carta dos veces: el montador más rápido que hemos tenido; se va de común acuerdo. Salen 3400 $ de la cuenta, y cada armario tarda nueve minutos más."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "star gone",
+         "value": 1
+        },
+        {
+         "do": "pay",
+         "amount": 3400
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 9
+        },
+        {
+         "do": "away",
+         "worker": 1,
+         "start": 486,
+         "end": 3000,
+         "free": true,
+         "wait": 60,
+         "in": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 710,
+     "prompt": {
+      "en": "Sixth week, ten to nine. Mara puts two pages side by side: cabinets a week, and the names of those who have asked her about another place. \"Did the best one cost us the others? Or is that only how it looks?\" She wants to know what happens now with the team.",
+      "es": "Sexta semana, las nueve menos diez. Mara pone dos hojas juntas: los armarios por semana y los nombres de quienes le han preguntado por otro puesto. «¿El mejor nos ha costado a los demás? ¿O solo lo parece?» Quiere saber qué pasa ahora con el equipo."
+     },
+     "also": [
+      {
+       "fact": "sent",
+       "at_least": 0,
+       "en": "{sent} orders have left so far.",
+       "es": "Hasta ahora han salido {sent} pedidos."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "An hour a week in which everybody teaches one step that they do best",
+        "es": "Una hora a la semana en la que cada uno enseña el paso que mejor hace"
+       },
+       "after": {
+        "en": "The hour costs work, every week. Ren shows a step that he had kept to himself since winter.",
+        "es": "Esa hora cuesta trabajo, cada semana. Ren enseña un paso que se guardaba desde el invierno."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "shared steps",
+         "value": 1
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 60
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true,
+         "if": [
+          {
+           "fact": "sam_left",
+           "at_least": 0,
+           "at_most": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "A bonus for whoever builds the most cabinets",
+        "es": "Una prima para quien monte más armarios"
+       },
+       "after": {
+        "en": "$900 a month. On Friday two people argue about who may have the easy orders.",
+        "es": "900 $ al mes. El viernes dos personas discuten por quién se queda los pedidos fáciles."
+       },
+       "do": [
+        {
+         "do": "pay",
+         "amount": 900
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true,
+         "if": [
+          {
+           "fact": "star_gone",
+           "at_least": 0,
+           "at_most": 0
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask the crew what should happen the next time somebody treats a colleague like that",
+        "es": "Preguntar al equipo qué debe pasar la próxima vez que alguien trate así a un compañero"
+       },
+       "after": {
+        "en": "Three sentences go on the wall. The second is: say it the same day, and to the person. Mara asks what it has to do with cabinets.",
+        "es": "Tres frases van a la pared. La segunda es: dilo el mismo día, y a la persona. Mara pregunta qué tiene que ver eso con los armarios."
+       },
+       "do": [
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 20
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true,
+         "if": [
+          {
+           "fact": "star_gone",
+           "at_least": 0,
+           "at_most": 0
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Eight weeks have passed, and of five of them you played one day. {sent} orders have left, {kept} of them on time. There is ${bank} in the bank. {crew_here} of four people are still at their places at Assembly and Inspection. Readiness to speak up: Ren {voice_2}, Sam {voice_3}. It began at 50 out of 100. They are figures in a game, not measures of real people.",
+    "es": "Han pasado ocho semanas; de cinco de ellas has jugado un día. Han salido {sent} pedidos, {kept} de ellos a tiempo. En el banco hay {bank} $. De cuatro personas, {crew_here} siguen en su puesto en el taller. Disposición a hablar: Ren {voice_2}, Sam {voice_3}. Empezó en 50 sobre 100. Son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "star_gone",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Jules is still at the machine, and the workshop still hangs on him.",
+     "es": "Jules sigue en la máquina, y el taller sigue dependiendo de él."
+    },
+    {
+     "fact": "star_gone",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Jules has gone. The workshop is slower, and nobody can say for certain that there was no other way.",
+     "es": "Jules se ha ido. El taller va más lento, y nadie puede asegurar que no hubiera otro camino."
+    },
+    {
+     "fact": "star_gone",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Jules builds fixtures in a room of his own. You have kept what he knows, and lost the speed.",
+     "es": "Jules fabrica útiles en una sala para él. Has conservado lo que sabe y has perdido la velocidad."
+    },
+    {
+     "fact": "sam_left",
+     "at_least": 1,
+     "en": "Sam has gone. Sam's name was never on the page with the cabinets.",
+     "es": "Sam se ha ido. Su nombre nunca estuvo en la hoja de los armarios."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "You spoke about what Jules did: a tool taken from a hand, a door in front of a customer. Why he does it is not in this story, because you do not need to know it, and it is not yours to guess. That he wanted your job was no offence either.\n\nThere is no score here. No employment lawyer and no people adviser has checked this case; the rules for sending somebody home or agreeing a parting differ from country to country. What would you have needed to hear in Sam's place, and in which week?",
+     "es": "Has hablado de lo que Jules hizo: una herramienta quitada de la mano, una puerta delante de un cliente. Por qué lo hace no está en esta historia, porque no necesitas saberlo y no te toca adivinarlo. Que quisiera tu puesto tampoco era una falta.\n\nAquí no hay puntos. Ningún abogado laboralista ni asesor de personal ha revisado este caso; las reglas para mandar a alguien a casa o acordar una salida cambian de un país a otro. En el lugar de Sam, ¿qué habrías necesitado oír, y en qué semana?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Set a limit early",
+      "es": "Poner un límite pronto"
+     },
+     "gain": {
+      "en": "He knows where the line is, and a later step is fair.",
+      "es": "Él sabe dónde está la línea, y un paso posterior es justo."
+     },
+     "cost": {
+      "en": "You risk the month's best worker over something that looks small.",
+      "es": "Arriesgas al mejor del mes por algo que parece pequeño."
+     }
+    },
+    {
+     "choice": {
+      "en": "Wait for the orders",
+      "es": "Esperar por los pedidos"
+     },
+     "gain": {
+      "en": "The figures of the first weeks are the best.",
+      "es": "Las cifras de las primeras semanas son las mejores."
+     },
+     "cost": {
+      "en": "The others learn what you let pass, and the quiet ones go first.",
+      "es": "Los demás aprenden lo que dejas pasar, y quienes callan se van primero."
+     }
+    },
+    {
+     "choice": {
+      "en": "Give him other work",
+      "es": "Darle otro trabajo"
+     },
+     "gain": {
+      "en": "His skill stays in the building, and nobody has to stand beside him.",
+      "es": "Su habilidad se queda en la casa, y nadie tiene que estar a su lado."
+     },
+     "cost": {
+      "en": "It can look like a reward, and the speed is gone.",
+      "es": "Puede parecer un premio, y la velocidad se pierde."
+     }
+    },
+    {
+     "choice": {
+      "en": "Part with him",
+      "es": "Despedirte de él"
+     },
+     "gain": {
+      "en": "The others can breathe, and learn his work.",
+      "es": "Los demás respiran, y aprenden su trabajo."
+     },
+     "cost": {
+      "en": "Money, weeks of slow work, and a person who loses a place he was good at.",
+      "es": "Dinero, semanas lentas y una persona que pierde un puesto que hacía bien."
+     }
+    }
+   ]
   }
  }
 }

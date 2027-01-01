@@ -218,6 +218,7 @@ static func facts() -> Dictionary:
 		"time_agreed":func(m): return _names(m,func(w): return w.has("personal_leave")),
 		"kept":func(m): return str(_kept(m)),
 		"new_way":func(m): return ", ".join([1,2,3].filter(func(i): return _side(m,i)>0).map(func(i): return m.s.workers[i].name)),
+		"crew_today":func(m): return _names(m,func(w): return not m.worker_incident_active(w)),
 		"old_way":func(m): return ", ".join([1,2,3].filter(func(i): return _side(m,i)<0).map(func(i): return m.s.workers[i].name)),
 		"readings":func(m): return " · ".join(m.s.stations.map(func(st): return "%d" % int(st.get("wear",0)))),
 		"orders_waiting":func(m): return str(_lot_orders(m).filter(func(job): return int(job.finished)<0 and m.s.supply.lots[0].get("held",false)).size()),
@@ -376,6 +377,13 @@ static func measures() -> Dictionary:
 		"books_taken":func(m): return _noted(m,"books taken"),
 		"follow_up":func(m): return _noted(m,"follow up"),
 		"sheet_owner":func(m): return _noted(m,"sheet owner"),
+		"limit_set":func(m): return _noted(m,"limit set"),
+		"new_place":func(m): return _noted(m,"new place"),
+		"day_home":func(m): return _noted(m,"day home"),
+		"star_gone":func(m): return _noted(m,"star gone"),
+		"sam_left":func(m): return _noted(m,"sam left"),
+		"shared_steps":func(m): return _noted(m,"shared steps"),
+		"crew_here":func(m): return m.s.workers.filter(func(w): return not w.has("departed") and not m.worker_incident_active(w)).size(),
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),
@@ -1170,7 +1178,9 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			if int(d.kind) not in model.s.workers[int(d.worker)].skills: model.train(int(d.worker))
 			return {"ok":People.start_development_goal(model,int(d.worker),int(d.kind)).contains("set a goal"),"text":""}
 		"away":
-			# Someone is away for reasons of their own, and nothing is held against them.
+			# Someone is away for reasons of their own, and nothing is held against them. With `free` the batch in hand is finished first,
+			# so that nobody who leaves for good takes it along.
+			if d.get("free",false) and not _stand_by(model,[d.worker]): return {"ok":false,"text":""}
 			model.s.workers[int(d.worker)].get_or_add("incident_absences",[]).append([int(d.start),int(d.end)])
 			return _empty_ok("")
 		"invest": return _empty_ok(Strategy.apply(model,str(d.option)))

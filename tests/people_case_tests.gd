@@ -1,5 +1,5 @@
 extends "res://tests/dilemma_tests.gd"
-## Epic #1499: people who push back. A veteran who is partly right (#1602). They pass every check of the dilemmas, and these on
+## Epic #1499: people who push back. A veteran who is partly right (#1602). A colleague whose work is the best and who drives others away (#1603). They pass every check of the dilemmas, and these on
 ## what each choice leads to. Each has more than one road that a fair leader could defend.
 
 func mine(id: String) -> bool:
@@ -8,6 +8,12 @@ func mine(id: String) -> bool:
 func stories() -> void:
 	check(PEOPLE.all(func(id): return RoleDay.dilemmas().has(id)),"#1499: every case is in the file")
 	veteran()
+	star()
+
+var known: Dictionary={}
+func ends(id: String, picks: Array) -> Dictionary: # each road is played once
+	if not known.has([id,picks]): known[[id,picks]]=super(id,picks)
+	return known[[id,picks]]
 
 func tells(id: String, picks: Array, words: String) -> bool:
 	return RoleDay.play(id,picks).log.any(func(line): return line.contains(words))
@@ -43,3 +49,25 @@ func veteran() -> void:
 	for first in 3: check(lasting.keys().any(func(picks): return picks[0]==first and lasting[picks]>=2),"ACC-6201: every beginning can still be mended: %d" % first)
 	check(lasting.keys().all(func(picks): return picks[2]!=1 or picks[3]==0 or lasting[picks]<3),"ACC-6201: whoever stops in the fourth month keeps everybody only if Ren takes it over")
 	check(ends(CASE,[0,0,2,0]).trust_2<ends(CASE,[0,0,0,0]).trust_2-10,"ACC-6201: taking the notebooks away costs Ren's trust")
+
+## #1603 (ACC-6202): the fastest at the machine drives others away. Limits, other work and a parting each cost something real, and the team is
+## followed for eight weeks.
+func star() -> void:
+	const CASE="the-best-pair-of-hands"
+	var fast: Dictionary=ends(CASE,[0,1,0,2])
+	var parted: Dictionary=ends(CASE,[0,1,2,2])
+	var moved: Dictionary=ends(CASE,[0,1,1,2])
+	check(parted.sent<fast.sent and parted.bank<fast.bank,"ACC-6202: the others cannot do what Jules does, and a parting costs money: %s %s" % [parted,fast])
+	check(moved.bank<fast.bank and moved.crew_here==3 and parted.crew_here==3 and fast.crew_here==4,"ACC-6202: another job takes him from the machine: %s %s" % [moved,fast])
+	check(fast.voice_1<ends(CASE,[0,0,0,2]).voice_1 or fast.voice_1<ends(CASE,[1,0,0,2]).voice_1,"ACC-6202: a limit costs something as well: "+str(fast))
+	check(ends(CASE,[2,1,0,2]).sam_left==1 and ends(CASE,[0,1,0,2]).sam_left==0 and ends(CASE,[0,2,0,2]).sam_left==1,"ACC-6202: who waits, or puts Jules in charge, loses Sam in the fourth week")
+	check(seen(CASE,[2,2],"crew_today")=="Mara, Jules, Ren" and seen(CASE,[0,1],"crew_today")=="Mara, Jules, Ren, Sam","ACC-6202: the page shows who is still there")
+	check(ends(CASE,[2,0,0,1]).crew_here<3,"ACC-6202: a bonus for the fastest costs Ren as well: "+str(ends(CASE,[2,0,0,1])))
+	check(tells(CASE,[2,0,0,0],"You have watched this for weeks") and tells(CASE,[0,0,0,0],"He knew that this was the line"),"ACC-6202: sending somebody home is fair only after a limit was said")
+	check(RoleDay.play(CASE,[2,0,0,0]).log.any(func(line): return line.begins_with("Sixth week. Jules works fast")) and RoleDay.play(CASE,[0,0,0,0]).log.any(func(line): return line.begins_with("Sixth week. Before Jules reaches")),"ACC-6202: the same day at home ends differently")
+	check(ends(CASE,[1,1,2,0]).extra_minutes<ends(CASE,[1,1,2,2]).extra_minutes,"ACC-6202: what the others teach each other shows at the machine")
+	for week in ["Fourth week","Sixth week"]: for picks in [[0,1,0,0],[0,1,1,0],[0,1,2,0]]: check(tells(CASE,picks,week),"ACC-6202: the team is followed: %s %s" % [week,picks])
+	for third in 3: check(all_roads(CASE).any(func(picks): return picks[2]==third and ends(CASE,picks).voice_2>=60 and ends(CASE,picks).sam_left==0),"ACC-6202: every path can be walked decently: %d" % third)
+	var words: String=JSON.stringify(RoleDay.dilemmas()[CASE]).to_lower()
+	for label in ["narciss","psychopath","toxic","personality","personalidad"]: check(not words.contains(label),"ACC-6202: nobody is given a diagnosis: "+label)
+	check(RoleDay.play(CASE,[0,0,0,0]).debrief.contains("No employment lawyer and no people adviser has checked this case"),"ACC-6202: it says that no expert has checked it")

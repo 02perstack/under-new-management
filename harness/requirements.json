@@ -35713,5 +35713,24 @@
   "ACC-4260"
  ],
  "next_action": "A person who leads a shift must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6202",
+ "description": "A supervisor can manage a brilliant colleague who harms the team (#1603)",
+ "acceptance": "In the dilemma \"The best pair of hands\" nobody at Assembly is as fast as Jules, and Sam and Ren pay for it. A limit, other work and a parting are on offer; each costs orders, money or openness, and each can be walked without losing Sam. The team is followed to the eighth week: who waits or puts Jules in charge loses Sam, and a bonus for the fastest can cost Ren too. Sending him home is fair only after a limit was said. No text names a kind of personality, and the end says that no employment lawyer or people adviser has checked it.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "An employment lawyer and a people adviser must review the case before anybody teaches with it; it stays a draft until then."
 }
 ]
