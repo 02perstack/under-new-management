@@ -112,7 +112,13 @@ func follow_up_fairly() -> void:
 	seen=Cohort.follow_up(tens([stopped,one,early]))
 	assert([seen.invited,seen.returned,seen.stopped,seen.missing]==[30,10,10,10],"opened with the class and not finished is stopped; opened before the first follow-up is not: "+str(seen))
 	stopped.attempts.append(att("s2","Repair depot",null,"2027-01-21T09:30:00"))
-	assert(Cohort.follow_up(tens([stopped,one])).stopped==0,"a finished case was not stopped")
+	stopped.attempts.append(att("s3","The fit check",90.0,"2027-02-10T09:00:00"))
+	for score in [null,75.0]:
+		stopped.attempts[1].process_score=score
+		seen=Cohort.follow_up(tens([stopped,one]))
+		assert([seen.returned,seen.stopped,seen.missing,seen.unmarked]==[20,0,0,10],"a follow-up that was finished and not marked came back: "+str(seen))
+		assert(seen.before_missing==50.0 and seen.after==80.0,"its score is not a score from before, nor is a later one: "+str(seen))
+	stopped.attempts.pop_back()
 	stopped.attempts.pop_back()
 	var latest: Dictionary=rec("latest",[later.call("l1",60.0,"2027-02-01")])
 	assert(Cohort.follow_up(tens([stopped,one,latest])).stopped==10 and Cohort.follow_up(tens([stopped,latest,one])).stopped==10,"the class began on the first day that anybody took the case, whatever the order of the files")

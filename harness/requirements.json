@@ -34353,5 +34353,26 @@
   "ACC-5963"
  ],
  "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6304",
+ "description": "A learner who finished the follow-up case counts as come back, also without the trainer's mark (#1531)",
+ "acceptance": "cohort_view_tests.gd: a case finished on or after the first day of the follow-up counts as come back and never as missing, its score and later ones are not used as a score from before. fair_trial_tests.gd: the page says how many runs still need the mark, in English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cohort_view.gd",
+  "game/ui/trial_ui.gd"
+ ],
+ "tests": [
+  "tests/cohort_view_tests.gd",
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
 }
 ]

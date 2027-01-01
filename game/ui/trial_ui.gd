@@ -91,6 +91,7 @@ static func show_follow_up(game, records: Array, back: Callable) -> void:
 	var lines: Array=[L.f("Invited: %d. Came back: %d. Stopped before the end: %d. Did not come back: %d.",[seen.invited,seen.returned,seen.stopped,seen.missing]),
 		L.t("Invited means every learner with an attempt in this list. Learners whose record you never received are not counted, so add them yourself."),
 		L.t("Stopped means that somebody opened a follow-up case, on or after the day the first learner took it, and did not finish it.")]
+	if seen.unmarked>0: lines.append(L.f("%d of those who came back finished a follow-up case, but the run is not marked as a follow-up, so its score is not used. Mark it under Score this run.",[seen.unmarked]))
 	if seen.assessed==0: lines.append(L.t("No follow-up has been assessed yet. After a run of a new but similar case, turn on Trainer controls and mark it under Score this run on the shift report."))
 	else:
 		lines.append(L.f("Learners with an assessed follow-up: %d. Those who also have an earlier score: %d.",[seen.assessed,seen.paired]))

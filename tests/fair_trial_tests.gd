@@ -93,12 +93,14 @@ func fading() -> void:
 		attempt("a2",50.0,"2027-01-20").merged(marked.call("a2",1.0,{"measurement":0.0})).merged({"scenario":"Repair depot","follow_up":{"date":"2027-01-20","purpose":"x"}},true)]},
 		{"version":1,"learner_id":"b","display_name":"","attempts":[attempt("b1",30.0,"2027-01-20").merged({"scenario":"Repair depot","follow_up":{"date":"2027-01-20","purpose":"x"}},true)]}]
 	records=tens(records)
+	records.append({"version":1,"learner_id":"c","display_name":"","attempts":[attempt("c1",null,"2027-01-21").merged({"scenario":"Repair depot"},true)]})
 	TrialUi.show_follow_up(game,records,func(): pass)
 	check(text().contains("10 of them also have an earlier score: 60 before and 50 at the follow-up.") and not text().contains("The same learners before"),text())
+	check(text().contains("Came back: 21.") and text().contains("1 of those who came back finished a follow-up case, but the run is not marked"),text())
 	check(text().find("Measurement: 1 before, 0 at the follow-up")>0 and text().find("Measurement: 1 before")<text().find("Execution: 1 before, 1 at the follow-up"),"what faded most comes first: "+text())
 	speak("es")
 	TrialUi.show_follow_up(game,records,func(): pass)
-	for english in ["earlier score","Scores from","before","follow-up","Measurement"]: check(not text().contains(english),"no English: "+english)
+	for english in ["earlier score","Scores from","came back","before","follow-up","Measurement"]: check(not text().contains(english),"no English: "+english)
 	speak("en")
 
 func questions() -> void:
