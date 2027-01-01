@@ -30,7 +30,7 @@ static func of_shift(model, opening: Dictionary) -> Array:
 			"Bought a machine": detail=state.stations.slice(opening.stations.size()).map(func(station): return model.station_name(station))
 			"Upgraded a machine": detail=Track.upgraded(opening,state).map(func(station): return model.station_name(station))
 			"Hired someone": detail=state.workers.slice(opening.workers.size()).map(func(worker): return str(worker.name))
-			"Trained someone": detail=range(opening.workers.size()).filter(func(index): return int(state.workers[index].get("training",0))>int(opening.workers[index].get("training",0)) or state.workers[index].skills.size()>opening.workers[index].skills.size()).map(func(index): return str(state.workers[index].name))
+			"Trained someone": detail=Track.trained(opening,state).map(func(index): return str(state.workers[index].name))
 			"Bought material": detail=[model.dollars(int(state.supply.get("spend",0))-int(opening.supply.get("spend",0)))]
 		return {"kind":kind,"detail":", ".join(detail).left(MAX_TEXT)})
 

@@ -36,12 +36,18 @@ static func did(opening: Dictionary, state: Dictionary) -> Array:
 	if state.stations.size()>opening.stations.size(): out.append(DID[0])
 	if not upgraded(opening,state).is_empty(): out.append(DID[1])
 	if state.workers.size()>opening.workers.size(): out.append(DID[2])
-	for i in opening.workers.size():
-		if int(state.workers[i].get("training",0))>int(opening.workers[i].get("training",0)) or state.workers[i].skills.size()>opening.workers[i].skills.size():
-			out.append(DID[3])
-			break
+	if not trained(opening,state).is_empty(): out.append(DID[3])
 	if int(state.supply.get("spend",0))>int(opening.supply.get("spend",0)): out.append(DID[4])
 	return out if not out.is_empty() else [DID[5]]
+
+## The places in the crew of the people who began to learn since the opening. A course that was running then belongs to whoever began it (#1575).
+static func trained(opening: Dictionary, state: Dictionary) -> Array:
+	return range(opening.workers.size()).filter(func(index):
+		var old: Dictionary=opening.workers[index]
+		var now: Dictionary=state.workers[index]
+		var on_course: bool=int(old.get("training",0))>0
+		var same: bool=on_course and int(now.get("train_kind",-1))==int(old.get("train_kind",-1))
+		return int(now.get("training",0))>(int(old.training) if same else 0) or now.skills.any(func(skill): return skill not in old.skills and not (on_course and int(skill)==int(old.get("train_kind",-1)))))
 
 ## The machines that were upgraded since the opening. A machine has no number of its own: one that stayed is known by its place, one that
 ## was moved by its kind.
