@@ -1956,6 +1956,7 @@ func show_report() -> void:
 			report_navigation_link(L.f("Compare changed delivery promises (%d)",[count]),show_report,func(): GhostPromiseReview.show_review(main))
 	if not main.model.s.get("event_history",[]).is_empty(): report_navigation_link("Open shift event log",show_report,show_shift_event_log)
 	DecisionFilmUi.add_link(main)
+	if Model.ShiftIntent.of_shift(main.model): report_navigation_link("What came of my intent",show_report,func(): main.IntentUi.show(main))
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)

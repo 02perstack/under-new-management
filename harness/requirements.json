@@ -36611,5 +36611,33 @@
   "ACC-6317"
  ],
  "next_action": "Two people try it: one writes, one follows. Both use one computer; a method cannot be sent to another."
+},
+{
+ "id": "ACC-6320",
+ "description": "A learner states an intent before a shift, the crew follows it literally, and each gap is shown with what it led to (#1589)",
+ "acceptance": "shift_intent_tests.gd: Shift plan, State my intent opens one page: purpose, result, which order goes first, what the crew may do alone with three kinds of trouble and with any other, and an amount. Every line can stay empty. The crew repairs, services and orders material only where the page says so, in the name of a lead and up to the amount; asks once in the log and waits where it says ask me first; and does nothing and says nothing where nothing stands. Without an amount a new lead can spend nothing; a lead who was named before keeps the job and the limit. Once the clock runs the page holds until the shift ends. Then it lists each gap with the trouble and its minutes, the longest first, and each line that worked or did not. The crew acts on the choices; the sentences are read back beside the result. The save holds no sentence. What was filled in stays when the page is left, no page makes room for another, and a bad entry costs only itself. Every control is whole at 800x600 with the largest text in Spanish. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/shift_intent.gd",
+  "game/sim/intent_log.gd",
+  "game/ui/intent_ui.gd",
+  "game/sim/live_exercise.gd",
+  "game/sim/practice_journal.gd",
+  "game/sim/simulation.gd",
+  "game/ui/report_dialogs.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/shift_intent_tests.gd",
+  "tests/practice_journal_tests.gd",
+  "tests/live_exercise_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6101",
+  "ACC-6317"
+ ],
+ "next_action": "A trainer tries whether learners see the link between a gap and its result. The crew cannot read the sentences."
 }
 ]

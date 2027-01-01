@@ -9,7 +9,8 @@ extends RefCounted
 ##   "bench"?: {"done", "pick", "units", "tries"} (same_bench.gd),
 ##   "decisions"?: [a decision of a shift with the reason and the missed clues] (decision_log.gd),
 ##   "rules"?: [the rules the learner wrote against a mistake that came back] (own_rules.gd),
-##   "methods"?: [a one-page method with the tries of those who followed it]} (own_method.gd)
+##   "methods"?: [a one-page method with the tries of those who followed it] (own_method.gd),
+##   "intents"?: [the page of intent that a learner wrote before a shift]} (intent_log.gd)
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Units=preload("res://game/sim/units.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -52,7 +53,13 @@ static func valid(data) -> bool:
 		and rule.kept.all(func(row): return row is Dictionary and row.get("run") is String and row.get("at","") is String and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) and row.get("kept") is bool)): return false
 	var methods=data.get("methods",[])
 	if not methods is Array or not methods.all(valid_method): return false
+	var intents=data.get("intents",[])
+	if not intents is Array or not intents.all(valid_intent): return false
 	return data.practised.values().all(is_day)
+
+static func valid_intent(row) -> bool:
+	return row is Dictionary and ["by","run","at","purpose","result","amount","first"].all(func(key): return row.get(key) is String) and Units.whole(row.get("shift"),1,2147483647) \
+		and row.get("told") is Dictionary and row.told.values().all(func(how): return how is String)
 
 static func valid_page(row) -> bool:
 	return row is Dictionary and ["at","task","need","result"].all(func(key): return row.get(key) is String) and row.get("steps") is Array and row.steps.all(func(step): return step is String)
@@ -70,9 +77,9 @@ static func fresh() -> Dictionary:
 ## The journal without the entries that cannot be read: one bad entry must not cost a person all their notes.
 static func repaired(data: Dictionary) -> Dictionary:
 	var out: Dictionary=data.merged(fresh(),true)
-	for key in ["tries","habit","bench","decisions","rules","methods"]: out.erase(key)
+	for key in ["tries","habit","bench","decisions","rules","methods","intents"]: out.erase(key)
 	var fits=func(key: String, value) -> bool: return valid(fresh().merged({key:value},true))
-	for key in ["notes","decisions","rules","methods"]:
+	for key in ["notes","decisions","rules","methods","intents"]:
 		if not data.get(key) is Array: continue
 		out[key]=[]
 		for entry in data[key]:

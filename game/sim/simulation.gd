@@ -70,6 +70,7 @@ const CraneBay=preload("res://game/sim/crane_bay.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const LiveExercise=preload("res://game/sim/live_exercise.gd")
+const ShiftIntent=preload("res://game/sim/shift_intent.gd")
 const WeeklyReview=preload("res://game/sim/weekly_review.gd")
 const PassedOn=preload("res://game/sim/passed_on.gd")
 const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
@@ -4724,6 +4725,7 @@ static func systems() -> Array[Dictionary]:
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="live exercise",valid=func(st): return LiveExercise.valid_state(st),advance=func(sim): if sim.s.has(LiveExercise.KEY): LiveExercise.advance(sim)},
+		{name="intent",valid=func(st): return ShiftIntent.valid_state(st),advance=func(sim): if sim.s.has(ShiftIntent.KEY): ShiftIntent.advance(sim)},
 		{name="weekly review",valid=func(st): return WeeklyReview.valid_state(st)},
 		{name="shift from another learner",valid=func(st): return PassedOn.valid_state(st),advance=func(sim): if sim.s.has(PassedOn.KEY): PassedOn.advance(sim)},
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},

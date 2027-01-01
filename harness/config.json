@@ -485,6 +485,7 @@
     "shell_navigation_tests.gd",
     "shift_glance_tests.gd",
     "shift_goals_tests.gd",
+    "shift_intent_tests.gd",
     "shift_plan_tests.gd",
     "shift_preparation_tests.gd",
     "shift_problems_tests.gd",
@@ -2117,6 +2118,10 @@
     },
     "shift_goals_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "shift_intent_tests.gd": {
+      "pattern": "PASS: \\d+ shift intent checks",
       "count": 1
     },
     "shift_plan_tests.gd": {
