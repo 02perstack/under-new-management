@@ -994,9 +994,9 @@ func open_workplace_import(site_setup: bool=false, copy: String="") -> void:
 		editor.shell=main.shell
 		content.add_child(editor)
 		editor.setup(input)
+		if kept.is_empty(): editor.known_plan=start_plan
 		if not copy.is_empty():
-			editor.open_plan(copy)
-			editor.feedback.text=L.t("This is a copy. What you change here leaves the gallery as it is.")
+			if editor.open_plan(copy): editor.feedback.text=L.t("This is a copy. What you change here leaves the gallery as it is.")
 		editor.test.still=main.reduced_motion
 		var raw=CheckButton.new()
 		raw.name="EditScenarioText"
