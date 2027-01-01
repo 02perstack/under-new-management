@@ -19,6 +19,7 @@ func run() -> void:
 	steps_back()
 	counting()
 	limits()
+	slow_screen()
 	flat_floor()
 	pictures()
 	same_shop()
@@ -167,6 +168,18 @@ func limits() -> void:
 	Engine.max_fps=30
 	check(detail.most()==30.0,"the player's frame limit counts")
 	Engine.max_fps=before
+
+## A browser does not tell the game how fast its screen is, so 30 a second on a screen of 30 looks like a slow computer.
+func slow_screen() -> void:
+	with_3d(true)
+	judge_often(200,30.0)
+	check(detail.level==0,"a screen of 30 pictures a second gets all its detail back, because no step made it faster: step %d" % detail.level)
+	judge_often(1,24.0)
+	check(detail.level==1,"and loses a step when it really gets slower")
+	detail.reset()
+	for time in 200: detail.judge(20.0 if detail.level<2 else 30.0,60.0)
+	check(detail.level==2,"the steps that did help stay away: step %d" % detail.level)
+	detail.reset()
 
 func flat_floor() -> void:
 	with_3d(false)

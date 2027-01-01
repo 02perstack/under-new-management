@@ -28,6 +28,7 @@ var began_ms: int=-1
 var last_ms: int=0
 var pictures: int=0
 var longest: int=0       # the longest wait for a picture in this count
+var reached: Dictionary={} # speed -> the most pictures a second with every step gone, where that was still slow
 var site=null             # the model being watched
 var site_size: int=0
 var speed: int=0         # the speed being watched
@@ -46,6 +47,7 @@ func reset() -> void:
 	level=0
 	gave_back=false
 	final=false
+	reached={}
 	began_ms=-1
 	calm=0
 	main.floor_3d.apply_detail(step())
@@ -82,7 +84,8 @@ func watch(now_ms: int) -> void:
 	began_ms=-1
 	judge(pace,most())
 
-## The most pictures a second this computer is asked to show: the player's own limit or the screen's.
+## The most pictures a second this computer is asked to show: the player's own limit or the screen's. A browser does not
+## tell Godot the screen's (the answer there is always -1), so judge() finds a slow screen by what it reaches.
 func most() -> float:
 	var limits: Array=[60.0]
 	if Engine.max_fps>0: limits.append(float(Engine.max_fps))
@@ -90,8 +93,12 @@ func most() -> float:
 	return limits.min()
 
 ## One limit for both ways. What stops the detail from going to and fro is `final`: a step that had to go twice stays away.
+## Where even the last step is slow, a slower screen or the rules set the pace: what the computer reaches there becomes
+## the limit, and every step that made no difference comes back.
 func judge(pace: float, limit: float) -> void:
-	if pace<minf(TARGET*EARLY,limit*0.85):
+	if pace>=TARGET*EARLY: reached.erase(speed)
+	elif level==STEPS.size()-1: reached[speed]=maxf(pace,reached.get(speed,0.0))
+	if pace<minf(TARGET*EARLY,minf(limit,reached.get(speed,INF))*0.85):
 		if gave_back: final=true
 		if level<STEPS.size()-1: move(FLAT_FROM if level<FLAT_FROM and not main.floor_3d.on else level+1)
 	elif level==0 or final: calm=0

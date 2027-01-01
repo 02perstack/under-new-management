@@ -35123,5 +35123,24 @@
   "ACC-6308"
  ],
  "next_action": "Measure in a real browser with harness.perf_release; no gain in speed is claimed before that."
+},
+{
+ "id": "ACC-6310",
+ "description": "Detail that made no difference comes back, so a screen of 30 frames a second keeps the full floor (#1698)",
+ "acceptance": "Godot cannot tell a browser game how fast the screen is. When the floor is still slow with every step gone, the most frames a second it reached there become the limit for that speed, and the steps return one by one as long as the floor stays at 85% of it. At a steady 30 all steps return and stay; where two steps made it faster, those two stay away; a real slowdown afterwards takes a step again.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Try it on a real screen of 30 frames a second or with a browser's battery saver; only the rule was tested."
 }
 ]
