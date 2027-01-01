@@ -12098,7 +12098,7 @@ const RITUALS={
 	"THE TALK: %s had these papers in hand. That is a reason to ask, not a proof.":"LA CONVERSACIÓN: %s tuvo estos papeles en la mano. Eso es un motivo para preguntar, no una prueba.",
 	"Ask %s alone how the slips came about":"Preguntar a %s a solas cómo surgieron los recibos",
 	"Accuse %s in front of the crew":"Acusar a %s delante del equipo",
-	"WHAT IT WAS, after %d shifts: %s in all. In a year it would have been about %s.":"QUÉ ERA, tras %d turnos: %s en total. En un año habrían sido unos %s.",
+	"WHAT IT WAS, after %d shifts: %s in all. In a game year of %d shifts it would have been about %s.":"QUÉ ERA, tras %d turnos: %s en total. En un año de juego de %d turnos habrían sido unos %s.",
 	"%s took it. A wage that came nine days late was there first.":"Lo cogió %s. Antes hubo un sueldo que llegó con nueve días de retraso.",
 	"Both are true: it was wrong, and the firm had a part in it. A wage on time and a word in private cost less than a theft.":"Las dos cosas son ciertas: estuvo mal, y la empresa tuvo su parte. Un sueldo a tiempo y una palabra en privado cuestan menos que un robo.",
 	"A new price list of the supplier. %s did nothing wrong.":"Una nueva lista de precios del proveedor. %s no hizo nada malo.",

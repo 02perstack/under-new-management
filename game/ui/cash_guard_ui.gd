@@ -369,7 +369,7 @@ func questions(book: Dictionary, lines: Array) -> void:
 
 func purchases_end(book: Dictionary, lines: Array) -> void:
 	var shifts: int=maxi(1,int(book.ended)-int(book.since))
-	lines.append(L.f("WHAT IT WAS, after %d shifts: %s in all. In a year it would have been about %s.",[shifts,L.money(int(book.extra)),L.money(roundi(int(book.extra)*Purchases.YEAR/float(shifts)))]))
+	lines.append(L.f("WHAT IT WAS, after %d shifts: %s in all. In a game year of %d shifts it would have been about %s.",[shifts,L.money(int(book.extra)),Purchases.YEAR,L.money(roundi(int(book.extra)*Purchases.YEAR/float(shifts)))]))
 	match book.end:
 		"told":
 			lines.append("  "+L.f("%s took it. A wage that came nine days late was there first.",[book.person]))
