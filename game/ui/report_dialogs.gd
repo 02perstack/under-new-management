@@ -159,6 +159,9 @@ func investigate(entity: String, index: int) -> void:
 	if entity=="request": # #1589: the page of intent says "Ask me first"
 		main.open_inventory()
 		return
+	if entity=="standard": # #1636
+		preload("res://game/ui/standards_ui.gd").open(main)
+		return
 	if entity=="project":
 		main.finance_surface.show_capital()
 		return

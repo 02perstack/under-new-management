@@ -132,6 +132,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
+    "crew_standards_tests.gd",
     "crew_switch_tests.gd",
     "crew_wellbeing_tests.gd",
     "culture_tests.gd",
@@ -2526,6 +2527,10 @@
     },
     "escape_keys_tests.gd": {
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
+      "count": 1
+    },
+    "crew_standards_tests.gd": {
+      "pattern": "PASS: \\d+ crew standards checks",
       "count": 1
     },
     "harm_check_tests.gd": {
