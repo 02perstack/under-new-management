@@ -37007,11 +37007,11 @@
 },
 {
  "id": "ACC-6531",
- "description": "A builder traces a drawing in the browser, and nothing is sent (#1953)",
- "acceptance": "trace_drawing_tests.gd: the browser version opens a PNG or JPEG under the plan through the same picker as its other files. Under 8 MiB and at most 4096 x 4096 pixels hold for a file on the desktop and for the browser alike; the weight is checked before the file is read and the size from its first bytes before it is decoded, and a refused file is neither shown nor stored. A copy that could not be stored is said. A second drawing replaces the one the plan names and Undo brings the first back. Another drawing with the same file name gets a free name (scan_2.png), so no file that a plan names is overwritten; the same drawing again uses its file. The window scrolls and fits at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text. harness/web_smoke.py traced_drawing(): in Chrome a drawing is opened, one over the limit is refused, and no request and no socket leaves the page; the same check then sees a request of its own, so it is not blind. The Godot suite presses the same keys.",
+ "description": "A builder traces a drawing in the browser, and the page sends it nowhere (#1953)",
+ "acceptance": "trace_drawing_tests.gd: the browser version opens a PNG or JPEG under the plan through the same picker as its other files. Under 8 MiB and at most 4096 x 4096 pixels hold for a file on the desktop and for the browser alike; the weight is checked before the file is read and the size from its first bytes before it is decoded, and a refused file is neither shown nor stored. A copy that could not be stored is said. A second drawing replaces the one the plan names and Undo brings the first back. Another drawing with the same file name gets a free name (scan_2.png), so no file that a plan names is overwritten; the same drawing again uses its file. The window scrolls and fits at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text. harness/web_smoke.py traced_drawing(): in Chrome a drawing is opened, one over the limit is refused, and no request, no socket and no message over an open socket leaves the page until 8 seconds after it is stored; the same check then sees a request and a socket of its own, so it is not blind. The Godot suite presses the same keys. Still open, criterion 3 of #1953: traced_drawing() has not run in a browser, so that nothing is sent, and that the picker opens there at all, is not proven.",
  "release": "v1",
  "owner": "Simulation",
- "status": "implemented",
+ "status": "open",
  "sources": [
   "game/planner/site_editor.gd",
   "game/ui/document_exchange.gd",
@@ -37025,6 +37025,6 @@
  "dependencies": [
   "ACC-6530"
  ],
- "next_action": "Run harness/web_smoke.py on a browser build: traced_drawing has only run against a fake page."
+ "next_action": "Run harness/web_smoke.py with a browser build on GitHub first; when traced-drawing passes there, name the run here, set the row to implemented and say in the release notes that the page sends a drawing nowhere."
 }
 ]
