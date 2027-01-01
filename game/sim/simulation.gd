@@ -2833,7 +2833,8 @@ func workplace_stages() -> Array:
 
 ## Roles and overhead-crane layout data carried by imported workshops.
 static func valid_workshop_layout(state: Dictionary) -> bool:
-	for worker in state.get("workers",[]):
+	var workers=state.get("workers")
+	for worker in workers if workers is Array else []:
 		if worker is Dictionary and worker.has("role") and (not worker.role is String or worker.role not in WORKER_ROLES): return false
 	var workplace=state.get("workplace",{})
 	if not workplace is Dictionary or not workplace.has("overhead_cranes"): return true
@@ -2892,6 +2893,8 @@ static func migrate_state(state):
 	if not state is Dictionary: return state
 	var format=state.get("save_format",0)
 	if not (format is int or format is float) or int(format)>SAVE_FORMAT: return state
+	# The journal needs both as numbers, and the validator refuses a save without them.
+	for key in ["cash","minute"]: if not (state.get(key) is int or state.get(key) is float): return state
 	if not state.has("stage_count"):
 		var jobs=state.get("jobs")
 		for job in jobs if jobs is Array else []:

@@ -525,6 +525,7 @@ const TEMPLATES=[
 	"%s reorder breach mark is true or false.",
 	"%s reorder needs a point and a quantity.",
 	"%s: method_id (for example MA12) missing",
+	"%s: %s holds the wrong kind of data",
 	"%s: no concepts are listed for this case",
 	"%s: the revised assembly setup is ready.",
 	"A gate sits before a stage from 1 to %d.",

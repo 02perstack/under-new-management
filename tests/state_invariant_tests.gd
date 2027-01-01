@@ -60,9 +60,10 @@ func generated_cases() -> void:
 	for number in CASES:
 		var steps: Array=[]
 		for i in STEPS: steps.append([OPS[random.randi_range(0,OPS.size()-1)],random.randi_range(-1,9),random.randi_range(0,5000)])
-		var fault: String=run_case(steps,took,refused)
-		if fault.is_empty(): continue
-		check(false,"seed %d, case %d, smallest failing case %s: %s" % [SEED,number,str(shrink(steps)),fault])
+		if run_case(steps,took,refused).is_empty(): continue
+		# The small case may break another rule than the long one did, so its own fault is printed.
+		var small: Array=shrink(steps,fault_of)
+		check(false,"seed %d, case %d, smallest failing case %s: %s" % [SEED,number,str(small),fault_of(small)])
 		return
 	for op in ["buy","hold","scrap","upgrade","train","post"]:
 		check(took.has(op) and refused.has(op),"the generated cases both do and refuse '%s'" % op)
@@ -71,13 +72,18 @@ func generated_cases() -> void:
 	check(JSON.stringify(state_after(again))==JSON.stringify(state_after(again)),"the same steps give the same state")
 	# The search itself: a unit that vanishes among other steps is found and cut down to that one step.
 	var planted: Array=[["buy",0,0],["tick",3,0],["leak",0,0],["upgrade",1,0]]
-	check(not run_case(planted,{},{}).is_empty() and shrink(planted)==[["leak",0,0]],"a vanishing unit is found and shrunk: "+str(shrink(planted)))
+	check(not run_case(planted,{},{}).is_empty() and shrink(planted,fault_of)==[["leak",0,0]],"a vanishing unit is found and shrunk: "+str(shrink(planted,fault_of)))
+	# "open" only matters while "shut" is there, so it can go only after "shut" has gone.
+	var door: Callable=func(steps: Array): return "it leaks" if "leak" in steps and ("open" in steps or not "shut" in steps) else ""
+	check(shrink(["shut","open","leak"],door)==["leak"],"a step that became needless is dropped too: "+str(shrink(["shut","open","leak"],door)))
 
 func state_after(steps: Array) -> Dictionary:
 	var model=Model.new()
 	model.s=base.duplicate(true)
 	for step in steps: apply(model,step)
 	return model.s
+
+func fault_of(steps: Array) -> String: return run_case(steps,{},{})
 
 ## The first broken rule of a run, or "".
 func run_case(steps: Array,took: Dictionary,refused: Dictionary) -> String:
@@ -137,13 +143,14 @@ func apply(model,step: Array) -> bool:
 			model.s.supply.stock[0]-=1
 	return true
 
-## Drops one step at a time while the run still fails.
-func shrink(steps: Array) -> Array:
+## Drops one step at a time while the run still fails, and starts again until no step can go.
+func shrink(steps: Array,find: Callable) -> Array:
 	var small: Array=steps.duplicate(true)
-	var i: int=small.size()-1
-	while i>=0:
-		var trial: Array=small.duplicate(true)
-		trial.remove_at(i)
-		if not run_case(trial,{},{}).is_empty(): small=trial
-		i-=1
+	while true:
+		var before: int=small.size()
+		for i in range(before-1,-1,-1):
+			var trial: Array=small.duplicate(true)
+			trial.remove_at(i)
+			if not find.call(trial).is_empty(): small=trial
+		if small.size()==before: break
 	return small

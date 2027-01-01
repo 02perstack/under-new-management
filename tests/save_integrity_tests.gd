@@ -17,6 +17,8 @@ const Module=preload("res://game/sim/method_module.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Record=preload("res://game/sim/learner_record.gd")
 const PassedUi=preload("res://game/ui/passed_on_ui.gd")
+const BrandPack=preload("res://game/ui/brand_pack.gd")
+const TranslationPack=preload("res://game/ui/translation_pack.gd")
 ## #2157: at most this many damages for one kind of file, and no reading may take longer.
 const DAMAGES=32
 const SLOWEST_MS=2000
@@ -39,6 +41,7 @@ func run() -> void:
 	build4_save_loads_through_the_slot()
 	tampered_legacy_save_is_rejected_by_the_slot()
 	null_containers_are_rejected_before_migration_fails()
+	damaged_older_saves_are_refused_in_words()
 	fixed_damages_to_saves()
 	a_damaged_order_is_named()
 	fixed_damages_to_shared_files()
@@ -301,6 +304,22 @@ func null_containers_are_rejected_before_migration_fails() -> void:
 	for state in cases:
 		check(game.parse_save_text(envelope(state)).is_empty(),"parse_save_text rejects "+JSON.stringify(state))
 
+## An older save gets its journal before it is checked, so a damaged amount or section must not stop that step.
+func damaged_older_saves_are_refused_in_words() -> void:
+	for path in [R67,BUILD4,"res://fixtures/format2-sandbox-save.json"]:
+		var good: Dictionary=fixture(path)
+		check(good.current.has("finance") and not good.current.has("ledger"),path+" is older than the journal")
+		for damage in [["cash",[]],["cash","many"],["cash",null],["cash",{"damaged":true}],["minute",[]],["minute",null],["finance",[]],["finance",null],["finance","x"],["finance/receivables",{"damaged":true}],["finance/receivables",null],["supply",[]],["workers",null]]:
+			for journal in [false,true]:
+				var raw: Dictionary=good.duplicate(true)
+				if journal: Model.Ledger.open(raw.current) # the first journals held no stock, and get it when they are opened
+				var keys: PackedStringArray=damage[0].split("/")
+				if keys.size()>1: raw.current[keys[0]][keys[1]]=damage[1]
+				else: raw.current[keys[0]]=damage[1]
+				var label: String="%s with %s %s" % [path.get_file(),damage[0],str(damage[1])]
+				check(game.parse_save_text(JSON.stringify(raw)).is_empty(),label+" is refused")
+				check(game.save_problem.length()>10,label+" is refused in words: "+game.save_problem)
+
 ## #2157: the same fixed damages on every computer. Cut text, other roots, and each needed part taken away or
 ## given another type, until there are 32.
 func damages(good: Dictionary, needed: Array) -> Array:
@@ -382,7 +401,7 @@ func fixed_damages_to_shared_files() -> void:
 		["scenario pack",pack,["format","version","id","name","scenarios"],Pack.parse],
 		["session pack",Session.prepared(0),["format","version","id","name","objectives","minutes"],Session.parse],
 		["role day",{"format":DayPack.FORMAT,"version":1,"id":"production-operator","goals_shown":false,"day":day},["format","version","id","day"],DayPack.parse],
-		["method module",JSON.parse_string(FileAccess.get_file_as_string("res://Training/modules/fi4-break-even.json")),["id","kind"],Module.parse],
+		["method module",JSON.parse_string(FileAccess.get_file_as_string("res://Training/modules/fi4-break-even.json")),["id","kind","method_id","review","outcomes","sources","scope","scenarios","follow_up_case"],Module.parse],
 		["layout",JSON.parse_string(str(Layout.export_layout(scenario).get("text","{}"))),["format","version"],Layout.decode],
 	]
 	for kind in kinds:
@@ -393,9 +412,31 @@ func fixed_damages_to_shared_files() -> void:
 			var label: String="the %s with %s" % [kind[0],case[0]]
 			var result: Dictionary=timed(reader,case[1],label)
 			check(str(result.get("error","")).length()>10,"%s is refused in words: %s" % [label,str(result).left(120)])
-	var record: Dictionary=Record.new().data
-	check(Record.validate(record)=="","the untouched learner record is valid")
-	for case in damages(record,["version"]):
-		var json:=JSON.new()
-		var found=json.data if json.parse(case[1])==OK else null
-		if found is Dictionary: check(not str(Record.validate(found)).is_empty(),"the learner record with %s is refused" % case[0])
+	var module: Dictionary=kinds[4][1]
+	for part in Module.PARTS:
+		for wrong in [null,true,"x"]:
+			var file: Dictionary=module.duplicate(true)
+			file[part]=wrong
+			check(str(Module.parse(JSON.stringify(file)).get("error","")).contains(part),"a lesson whose %s is %s is refused by name" % [part,str(wrong)])
+	module=module.duplicate(true)
+	module.method_id=true
+	check(Module.parse(JSON.stringify(module)).has("error"),"a lesson whose method_id is not text is refused")
+	for reader in [BrandPack.parse,TranslationPack.parse]:
+		check(str(reader.call('{"format":{"damaged":true}}').get("error","")).length()>10,"a format that is not text is refused in words")
+	fixed_damages_to_the_learner_record()
+
+## The record is a file of the game's own: it is not opened but put aside whole, with a note that says so.
+func fixed_damages_to_the_learner_record() -> void:
+	var record=Record.new()
+	record.path="user://damaged-learner-record.json"
+	check(Record.validate(record.data)=="","the untouched learner record is valid")
+	for case in damages(record.data.duplicate(true),["version","learner_id","display_name","attempts"]):
+		var label: String="the learner record with "+case[0]
+		var file:=FileAccess.open(record.path,FileAccess.WRITE)
+		file.store_string(case[1])
+		file.close()
+		var note: String=timed(func(_text): return record.load_record(),case[1],label)
+		check(note.begins_with("Record could not be read ("),label+" is refused in words: "+note)
+		var aside: String="user://"+note.get_slice(" was kept as ",1).get_slice(";",0)
+		check(FileAccess.file_exists(aside) and FileAccess.get_file_as_bytes(aside)==case[1].to_utf8_buffer(),label+" is kept as it was")
+		if FileAccess.file_exists(aside): DirAccess.remove_absolute(aside)

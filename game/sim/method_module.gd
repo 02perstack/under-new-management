@@ -23,6 +23,9 @@ const FREE_CRITERIA=["filled","total","group_total","balance","route","load","se
 const DIR="res://Training/modules/"
 const LINE_FACTS={"wait":"Minutes waiting in queues, for each order","through":"Minutes to pass the whole line","wip":"Orders in the line, on average"}
 const KINDS=["method_module","framework_example"]
+## What each part of a lesson file must be, where it is there. The checks after this one and the pages rely on it.
+const PARTS={"review":TYPE_DICTIONARY,"outcomes":TYPE_ARRAY,"sources":TYPE_ARRAY,"scope":TYPE_DICTIONARY,"scenarios":TYPE_ARRAY,"follow_up_case":TYPE_DICTIONARY,
+	"misconceptions":TYPE_ARRAY,"instructor":TYPE_DICTIONARY,"disagreements":TYPE_ARRAY,"registers":TYPE_DICTIONARY,"words":TYPE_ARRAY}
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
 const BLOOM=["apply","analyse","evaluate","create"]
 const TASKS=["register","calculation","chart","decision","diagram","talk"]
@@ -957,11 +960,13 @@ static func try_setting(trial: Dictionary, index: int) -> Dictionary:
 static func module_issue(m: Dictionary) -> String:
 	var id: String=str(m.get("id",""))
 	if id=="" or not m.get("id") is String: return "module: id missing"
+	for part in PARTS:
+		if m.has(part) and typeof(m[part])!=PARTS[part]: return "%s: %s holds the wrong kind of data" % [id,part]
 	var kind: String=str(m.get("kind",""))
 	if not kind in KINDS: return "%s: kind must be method_module or framework_example" % id
 	if not Text.has_english(m.get("title","")): return "%s: title missing" % id
 	if not str(m.get("tier","")) in TIERS: return "%s: tier must be A, B or C" % id
-	if kind=="method_module" and not str(m.get("method_id","")).is_valid_identifier(): return "%s: method_id (for example MA12) missing" % id
+	if kind=="method_module" and (not m.get("method_id") is String or not m.method_id.is_valid_identifier()): return "%s: method_id (for example MA12) missing" % id
 	var review: Dictionary=m.get("review",{})
 	if not str(review.get("state","")) in ["draft","reviewed"]: return "%s: review.state must be draft or reviewed" % id
 	if m.has("place") and not LegalBasis.place_problem(m).is_empty(): return "%s: %s" % [id,LegalBasis.place_problem(m)]

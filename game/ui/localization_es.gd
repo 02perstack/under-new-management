@@ -1335,6 +1335,7 @@ const UI={
 	"%s: title missing":"%s: falta el título",
 	"%s: tier must be A, B or C":"%s: tier debe ser A, B o C",
 	"%s: method_id (for example MA12) missing":"%s: falta method_id (por ejemplo, MA12)",
+	"%s: %s holds the wrong kind of data":"%s: %s contiene un tipo de dato incorrecto",
 	"%s: review.state must be draft or reviewed":"%s: review.state debe ser draft o reviewed",
 	"%s: a module is labelled reviewed only with a named reviewer and a date":"%s: un módulo solo se etiqueta como revisado con un revisor identificado y una fecha",
 	"%s: a draft names no reviewer or date":"%s: un borrador no nombra revisor ni fecha",

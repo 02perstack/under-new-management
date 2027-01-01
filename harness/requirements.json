@@ -35694,7 +35694,7 @@
 {
  "id": "ACC-6422",
  "description": "Damaged saves and shared files are refused in words, in time, and the last good save is untouched (#2157)",
- "acceptance": "save_integrity_tests.gd: at most 32 fixed damages for each kind of file; a format field that is not text, jobs that are not a list and a module id that is not text are refused without a script error.",
+ "acceptance": "save_integrity_tests.gd: at most 32 fixed damages for each kind of file; a format field that is not text, jobs that are not a list, a damaged amount in an older save and a lesson part of the wrong kind are refused without a script error.",
  "release": "v1",
  "owner": "Harness",
  "status": "implemented",
