@@ -13642,6 +13642,707 @@
      }
     }
    ]
+  },
+  "all-clear": {
+   "issue": 1622,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "All clear?",
+    "es": "¿Todo claro?"
+   },
+   "question": {
+    "en": "Three people say that they have understood the new clamp, and one step is missing for two of them. How do you find out, and what do you say, so that the next person tells you without being asked?",
+    "es": "Tres personas dicen que han entendido la nueva mordaza, y a dos les falta un paso. ¿Cómo lo averiguas, y qué dices, para que la próxima persona te lo cuente sin que preguntes?"
+   },
+   "play": {
+    "length": 439,
+    "overnight": true,
+    "measures": [
+     "kept",
+     "bank",
+     "gap_check",
+     "gap_reply",
+     "gap_next",
+     "admitted",
+     "bent_frames",
+     "speaks_up",
+     "voice_1",
+     "voice_3"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 2500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "All clear?",
+      "owner": "Shift lead"
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 205,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 206,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 2,
+      "at": 1
+     },
+     {
+      "do": "pay",
+      "amount": 180,
+      "if": [
+       {
+        "fact": "gap_check",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 120,
+      "after": {
+       "en": "Ten o'clock. Two frames are bent: $180. Sam had the right words, and turned the lock too far.",
+       "es": "Las diez. Hay dos marcos doblados: 180 $. Sam tenía bien la frase, y giró demasiado el cierre."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "gap_check",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 120,
+      "after": {
+       "en": "Ten o'clock. Sam has practised step four on a scrap frame, and the orders run.",
+       "es": "Las diez. Sam ha practicado el paso cuatro con un marco de desecho, y los pedidos avanzan."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 360,
+      "if": [
+       {
+        "fact": "gap_check",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 120,
+      "after": {
+       "en": "Ten o'clock. Behind the machine Ren finds four bent frames: $360. Sam had put them there.",
+       "es": "Las diez. Detrás de la máquina Ren encuentra cuatro marcos doblados: 360 $. Los había puesto ahí Sam."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 450,
+      "if": [
+       {
+        "fact": "gap_next",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "admitted",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 330,
+      "after": {
+       "en": "Ten to ten. Five frames are bent: $450. Jules had not measured. \"I said clear,\" he says. \"After yesterday, what else should I have said?\"",
+       "es": "Las diez menos diez. Hay cinco marcos doblados: 450 $. Jules no había medido. «Dije que claro», explica. «Después de lo de ayer, ¿qué iba a decir?»"
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "speaks_up",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 400,
+      "after": {
+       "en": "Eleven o'clock. Ren explains the new cleaning plan. \"All clear?\" Three people nod at once.",
+       "es": "Las once. Ren explica el nuevo plan de limpieza. «¿Todo claro?» Tres personas asienten a la vez."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "speaks_up",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 400,
+      "after": {
+       "en": "Eleven o'clock. Ren explains the new cleaning plan. \"All clear?\" After a pause one person says: \"Almost.\"",
+       "es": "Las once. Ren explica el nuevo plan de limpieza. «¿Todo claro?» Tras una pausa alguien dice: «Casi»."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "speaks_up",
+        "at_least": 2
+       }
+      ],
+      "at": 400,
+      "after": {
+       "en": "Eleven o'clock. Ren explains the new cleaning plan. \"All clear?\" Two people say: \"Not yet.\" Nobody turns round to look at them.",
+       "es": "Las once. Ren explica el nuevo plan de limpieza. «¿Todo claro?» Dos personas dicen: «Todavía no». Nadie se vuelve a mirarlas."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "gap",
+       "why": {
+        "en": "Which step is not clear, and to whom.",
+        "es": "Qué paso no está claro, y a quién."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 30,
+     "prompt": {
+      "en": "Monday, half past eight. The new clamp at Assembly has five steps. The maker's fitter has shown them once to Sam, Jules and Ren, and has left again. \"All clear?\" he asked, and three people said: \"All clear.\" Now Sam is to work with it alone, and the first order is waiting.",
+      "es": "Lunes, las ocho y media. La nueva mordaza de montaje tiene cinco pasos. El técnico del fabricante se los ha enseñado una vez a Sam, a Jules y a Ren, y se ha ido. «¿Todo claro?», preguntó, y tres personas dijeron: «Todo claro». Ahora Sam va a trabajar con ella a solas, y el primer pedido espera."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask Sam to go through the five steps with you, in words",
+        "es": "Pedirle a Sam que te cuente los cinco pasos con sus palabras"
+       },
+       "after": {
+        "en": "All five come in the right order, step four too: turn the lock back a quarter before it opens, or the frame bends. It takes five minutes, and the order starts.",
+        "es": "Salen los cinco en su orden, también el cuatro: girar el cierre un cuarto hacia atrás antes de que se abra, o el marco se dobla. Son cinco minutos, y el pedido empieza."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gap check",
+         "value": 1
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 5
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Let Sam build one frame while you stand beside it and say nothing at all",
+        "es": "Dejar que Sam monte un marco mientras miras a su lado, sin decir nada"
+       },
+       "after": {
+        "en": "Before step four the hand stops. The lock must turn back a quarter before it opens, or the frame bends. \"I know the sentence,\" says Sam. \"I don't know where a quarter ends.\" The order starts fifteen minutes late.",
+        "es": "Antes del paso cuatro la mano se para. El cierre tiene que girar un cuarto hacia atrás antes de abrirse, o el marco se dobla. «La frase me la sé», dice Sam. «No sé dónde acaba un cuarto». El pedido empieza quince minutos tarde."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gap check",
+         "value": 2
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 15
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Start the order, and tell Sam to come at any time with any question",
+        "es": "Empezar el pedido, y decirle a Sam que venga con cualquier duda"
+       },
+       "after": {
+        "en": "\"Will do,\" says Sam. The order starts on time.",
+        "es": "«Hecho», dice Sam. El pedido empieza a su hora."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gap check",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 150,
+     "prompt": {
+      "en": "Half past ten. Sam stands in front of you, ears glowing. \"This morning I said clear because everybody was waiting. One step was not clear.\" Jules and Ren are at the next machine and hear every word. Tomorrow both of them start on the same clamp.",
+      "es": "Las diez y media. Sam está delante de ti, con las orejas ardiendo. «Esta mañana dije que claro porque todo el mundo esperaba. Un paso no lo estaba». Jules y Ren están en la máquina de al lado y lo oyen todo. Mañana empiezan los dos con la misma mordaza."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask what made it hard to say that this morning, and listen to the end",
+        "es": "Preguntar qué hizo difícil decirlo esta mañana, y escuchar hasta el final"
+       },
+       "after": {
+        "en": "\"Jules had already said clear.\" At the next machine Jules puts down his cup. \"Step two,\" he says. \"The measuring. I nodded as well.\"",
+        "es": "«Jules ya había dicho que claro». En la máquina de al lado Jules deja la taza. «El paso dos», dice. «Lo de medir. Yo también asentí»."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gap reply",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say it so that all three hear: \"clear\" has to mean clear, and a bent frame costs $90",
+        "es": "Decirlo para que lo oigan los tres: «claro» tiene que significar claro, y un marco doblado cuesta 90 $"
+       },
+       "after": {
+        "en": "Sam nods. It is a fair sentence. At the next machine nobody says anything.",
+        "es": "Sam asiente. Es una frase justa. En la máquina de al lado nadie dice nada."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gap reply",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Show step four once more and let Sam do it three times, without a word about the nod",
+        "es": "Enseñar otra vez el paso cuatro y que Sam lo haga tres veces, sin una palabra sobre lo de asentir"
+       },
+       "after": {
+        "en": "The third time the hand finds the place. Later Jules comes past. \"Could you look over my shoulder tomorrow? Just in case.\" He does not say why.",
+        "es": "A la tercera la mano encuentra el sitio. Más tarde pasa Jules. «¿Puedes mirarme por encima del hombro mañana? Por si acaso». No dice por qué."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gap reply",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 250,
+     "prompt": {
+      "en": "Tuesday, half past eight. Jules and Ren are standing at the clamp, and two orders are waiting. How do they begin?",
+      "es": "Martes, las ocho y media. Jules y Ren están ante la mordaza, y dos pedidos esperan. ¿Cómo empiezan?"
+     },
+     "also": [
+      {
+       "fact": "admitted",
+       "at_least": 0,
+       "at_most": 0,
+       "en": "\"All clear,\" both have just said again.",
+       "es": "«Todo claro», acaban de repetir los dos."
+      },
+      {
+       "fact": "admitted",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "Jules has asked you to look over his shoulder, just in case.",
+       "es": "Jules te ha pedido que le mires por encima del hombro, por si acaso."
+      },
+      {
+       "fact": "admitted",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "Jules has said that step two, the measuring, is not clear to him.",
+       "es": "Jules ha dicho que el paso dos, lo de medir, no lo tiene claro."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Let both begin, and look at each first frame together before the second one is built",
+        "es": "Que empiecen los dos, y mirar juntos cada primer marco antes de montar el segundo"
+       },
+       "after": {
+        "en": "Ren's first frame is good. Looking costs ten minutes.",
+        "es": "El primer marco de Ren está bien. Mirarlos cuesta diez minutos."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gap next",
+         "value": 1
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 10
+        },
+        {
+         "do": "pay",
+         "amount": 90,
+         "if": [
+          {
+           "fact": "admitted",
+           "at_least": 0,
+           "at_most": 0
+          }
+         ]
+        }
+       ],
+       "also": [
+        {
+         "fact": "admitted",
+         "at_least": 0,
+         "at_most": 0,
+         "en": "Jules's is bent: $90. \"Step two,\" he says at last. \"I never understood the measuring.\"",
+         "es": "El de Jules está doblado: 90 $. «El paso dos», dice por fin. «Nunca entendí lo de medir»."
+        },
+        {
+         "fact": "admitted",
+         "at_least": 1,
+         "at_most": 2,
+         "en": "So is Jules's: you went through step two with him first.",
+         "es": "El de Jules también: antes habéis repasado juntos el paso dos."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "A practical check for all, you first: one frame each, and the others watch",
+        "es": "Una prueba práctica para todos, tú primero: un marco cada uno, y los demás miran"
+       },
+       "after": {
+        "en": "You forget step three yourself, and Ren laughs until you laugh as well. At step two Jules slows down and asks. Twenty-five minutes, and no frame is bent.",
+        "es": "A ti se te olvida el paso tres, y Ren se ríe hasta que te ríes también. En el paso dos Jules va más despacio y pregunta. Veinticinco minutos, y ningún marco doblado."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gap next",
+         "value": 2
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 25
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Help whoever asks for it, and let the others begin",
+        "es": "Ayudar a quien lo pida, y que los demás empiecen"
+       },
+       "after": {
+        "en": "Ren starts at once, and it goes well.",
+        "es": "Ren empieza enseguida, y le sale bien."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gap next",
+         "value": 3
+        }
+       ],
+       "also": [
+        {
+         "fact": "admitted",
+         "at_least": 0,
+         "at_most": 0,
+         "en": "Jules has not asked for anything. He starts as well.",
+         "es": "Jules no ha pedido nada. Empieza también."
+        },
+        {
+         "fact": "admitted",
+         "at_least": 1,
+         "at_most": 2,
+         "en": "You go through step two with Jules, and then he starts.",
+         "es": "Repasas con Jules el paso dos, y entonces empieza."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Two days with the new clamp. Bent frames: {bent_frames}, at $90 each. {kept} orders left on time on these two days. Readiness to speak up: Jules {voice_1}, Sam {voice_3}. It began at 50 out of 100. They are figures in a game, not measures of real people.",
+    "es": "Dos días con la nueva mordaza. Marcos doblados: {bent_frames}, a 90 $ cada uno. En estos dos días {kept} pedidos salieron a tiempo. Disposición a hablar: Jules {voice_1}, Sam {voice_3}. Empezó en 50 sobre 100. Son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "gap_check",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Sam could say step four and could not do it. Words show what somebody remembers, and a frame shows what somebody can do.",
+     "es": "Sam sabía decir el paso cuatro y no sabía hacerlo. Las palabras enseñan lo que alguien recuerda; un marco, lo que sabe hacer."
+    },
+    {
+     "fact": "gap_check",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "One frame under your eyes found the gap before it cost anything but fifteen minutes.",
+     "es": "Un marco bajo tu mirada encontró el hueco antes de que costara más que quince minutos."
+    },
+    {
+     "fact": "gap_check",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "Sam did not come with a question. The invitation was meant well, and nobody likes to be the first to need it.",
+     "es": "Sam no vino con ninguna duda. La invitación era sincera, y a nadie le gusta estrenarla."
+    },
+    {
+     "fact": "admitted",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "What you said to Sam was true, and Jules drew his own lesson from it: better to keep quiet.",
+     "es": "Lo que le dijiste a Sam era verdad, y Jules sacó su propia lección: mejor callar."
+    },
+    {
+     "fact": "admitted",
+     "at_least": 1,
+     "at_most": 2,
+     "en": "How you answered Sam was heard at the next machine, and Jules came with his own gap.",
+     "es": "Cómo le respondiste a Sam se oyó en la máquina de al lado, y Jules vino con su propio hueco."
+    },
+    {
+     "fact": "kept",
+     "at_least": 0,
+     "en": "Two of three people had a gap, each a different one, and all three said the same two words. Nobody lied to harm you.\n\nThere is no score here. What question could you ask instead of \"All clear?\", so that \"no\" is an easy answer?",
+     "es": "Dos de tres personas tenían un hueco, cada una el suyo, y las tres dijeron las mismas dos palabras. Nadie mintió para hacerte daño.\n\nAquí no hay puntos. ¿Qué podrías preguntar en lugar de «¿Todo claro?», para que «no» sea una respuesta fácil?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Let somebody explain it",
+      "es": "Que alguien lo explique"
+     },
+     "gain": {
+      "en": "It is quick, and you hear what was remembered.",
+      "es": "Es rápido, y oyes qué se ha quedado."
+     },
+     "cost": {
+      "en": "Hands can still fail where words do not.",
+      "es": "Las manos pueden fallar donde las palabras no."
+     }
+    },
+    {
+     "choice": {
+      "en": "Watch one piece",
+      "es": "Mirar una pieza"
+     },
+     "gain": {
+      "en": "The gap shows before it costs anything.",
+      "es": "El hueco se ve antes de que cueste nada."
+     },
+     "cost": {
+      "en": "The order waits, and some people feel tested.",
+      "es": "El pedido espera, y hay quien se siente a examen."
+     }
+    },
+    {
+     "choice": {
+      "en": "Say what a mistake costs",
+      "es": "Decir cuánto cuesta un error"
+     },
+     "gain": {
+      "en": "The standard is clear to everybody.",
+      "es": "El listón queda claro para todos."
+     },
+     "cost": {
+      "en": "The next mistake is hidden better.",
+      "es": "El próximo error se esconde mejor."
+     }
+    },
+    {
+     "choice": {
+      "en": "Check everybody, yourself too",
+      "es": "Comprobarlo con todos, tú también"
+     },
+     "gain": {
+      "en": "Not knowing becomes normal for a few minutes.",
+      "es": "No saber se vuelve normal durante unos minutos."
+     },
+     "cost": {
+      "en": "It costs the time of everybody, those who can do it as well.",
+      "es": "Cuesta el tiempo de todos, también de quienes ya saben."
+     }
+    }
+   ]
   }
  }
 }

@@ -407,6 +407,12 @@ static func measures() -> Dictionary:
 		"job_end":func(m): return _noted(m,"job end"),
 		"team_word":func(m): return _noted(m,"team word"),
 		"jules_now":func(m): return [0,[0,4,2,1][_noted(m,"date set")],2,3][_noted(m,"job end")], # #1617: 1 makes the list, 2 cuts metal, 3 has gone, 4 still open because the first date came too late
+		"gap_check":func(m): return _noted(m,"gap check"),
+		"gap_reply":func(m): return _noted(m,"gap reply"),
+		"gap_next":func(m): return _noted(m,"gap next"),
+		"admitted":func(m): return [0,2,0,1][_noted(m,"gap reply")], # #1622: how openly Jules names his own gap after he has heard the answer to Sam
+		"bent_frames":func(m): return [0,2,0,4][_noted(m,"gap check")]+([0,1,0,5][_noted(m,"gap next")] if measures()["admitted"].call(m)==0 else 0),
+		"speaks_up":func(m): return int(measures()["admitted"].call(m))+int(_noted(m,"gap next")==2),
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),

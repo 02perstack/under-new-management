@@ -35808,5 +35808,24 @@
   "ACC-4260"
  ],
  "next_action": "An employment lawyer and a people adviser must review the case before anybody teaches with it; it stays a draft until then."
+},
+{
+ "id": "ACC-6208",
+ "description": "A supervisor can find a gap that a trainee hides (#1622)",
+ "acceptance": "In the dilemma \"All clear?\" three people say that they have understood a new clamp, and two of them each have one gap. Hearing the steps in words finds nothing; watching one piece of work before Sam works alone does. The answer to Sam decides whether Jules names his own gap, and a practical check for everybody, the supervisor first, makes that easier. At the end the bent frames are counted and the next new thing shows who speaks up.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_truth_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who trains new colleagues must review the case; it stays a draft until then."
 }
 ]

@@ -1,7 +1,8 @@
 extends "res://tests/people_case_tests.gd"
-## Epic #1499: what is hard to say. An owner who does not like to hear no (#1613). A friend who does not reach the standard (#1617). They pass every check of the dilemmas, and these: every
+## Epic #1499: what is hard to say. An owner who does not like to hear no (#1613). A friend who does not reach the standard (#1617). People who nod although
+## one step is not clear (#1622). They pass every check of the dilemmas, and these: every
 ## road is walked, and each sentence that states what the learner did, or what came of it, stands exactly on the roads where it is true.
-const SAID=["the-owner-has-an-idea","a-date-for-a-friend"]
+const SAID=["the-owner-has-an-idea","a-date-for-a-friend","all-clear"]
 
 func mine(id: String) -> bool:
 	return id in SAID
@@ -9,6 +10,7 @@ func mine(id: String) -> bool:
 func stories() -> void:
 	owner()
 	friend()
+	nodding()
 
 ## The sentences of a case and when they are true; `counts` are the figures at the end of the road.
 func true_on_every_road(id: String, row: String, sentences: Dictionary) -> void:
@@ -104,3 +106,29 @@ func friend() -> void:
 	check(played(CASE,[0,0,0,0]).debrief.contains("No employment lawyer and no people adviser has checked this case"),"ACC-6206: it says that no expert has checked it")
 	no_pattern(CASE,"ACC-6206",func(c): return c.jules_now<4 and c.date_set>1 and c.sam_told!=2 and c.team_word!=3)
 	for third in 3: check(all_roads(CASE).any(func(picks): return picks[2]==third and ends(CASE,picks).voice_2>50 and ends(CASE,picks).voice_3>50),"ACC-6206: help, another job and a parting can each be done decently: %d" % third)
+
+## #1622 (ACC-6208): three people say that all is clear, and two of them have a gap. A piece of work shows it, and the answer decides who speaks next.
+func nodding() -> void:
+	const CASE="all-clear"
+	true_on_every_road(CASE,"ACC-6208",{
+		"Two frames are bent: $180":func(c): return c.gap_check==1,
+		"I don't know where a quarter ends":func(c): return c.gap_check==2,
+		"Ren finds four bent frames: $360":func(c): return c.gap_check==3,
+		"I nodded as well":func(c): return c.gap_reply==1,
+		"both have just said again":func(c): return c.gap_reply==2,
+		"Just in case.\" He does not say why":func(c): return c.gap_reply==3,
+		"Jules's is bent: $90":func(c): return c.gap_reply==2 and c.gap_next==1,
+		"Five frames are bent: $450":func(c): return c.gap_reply==2 and c.gap_next==3,
+		"no frame is bent":func(c): return c.gap_next==2,
+		"You go through step two with Jules":func(c): return c.gap_reply!=2 and c.gap_next==3,
+		"Three people nod at once":func(c): return c.speaks_up==0,
+		"Two people say: \"Not yet.\"":func(c): return c.speaks_up>=2})
+	sums(CASE,"ACC-6208",[])
+	for picks in all_roads(CASE):
+		var paid: int=0
+		for line in played(CASE,picks).log: for sum in [["Two frames are bent",2],["four bent frames",4],["Jules's is bent",1],["Five frames are bent",5]]: if line.contains(sum[0]): paid+=sum[1]
+		check(paid==ends(CASE,picks).bent_frames,"ACC-6208: the end counts the frames that were bent on the way: "+str(picks))
+	check(not played(CASE,[]).prompt.contains("gap") and played(CASE,[]).view.hidden.size()==1,"ACC-6208: the page does not say that somebody has a gap to hide")
+	for after in 3: check(ends(CASE,[after,0,0]).speaks_up>ends(CASE,[after,1,0]).speaks_up and ends(CASE,[after,0,0]).voice_1>ends(CASE,[after,1,0]).voice_1,"ACC-6208: the answer to one person changes what the next one admits: %d" % after)
+	check(ends(CASE,[1,1,1]).speaks_up>ends(CASE,[1,1,2]).speaks_up,"ACC-6208: a check for everybody mends a part of it")
+	no_pattern(CASE,"ACC-6208",func(c): return c.gap_check==2 and c.speaks_up>=2)
