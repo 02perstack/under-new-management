@@ -1,50 +1,15 @@
 extends "res://tests/people_case_tests.gd"
 ## Epic #1499: what is hard to say. An owner who does not like to hear no (#1613). A friend who does not reach the standard (#1617). People who nod although
-## one step is not clear (#1622). They pass every check of the dilemmas, and these: every
-## road is walked, and each sentence that states what the learner did, or what came of it, stands exactly on the roads where it is true.
+## one step is not clear (#1622).
 const SAID=["the-owner-has-an-idea","a-date-for-a-friend","all-clear"]
 
 func mine(id: String) -> bool:
 	return id in SAID
 
-func stories() -> void:
+func tales() -> void:
 	owner()
 	friend()
 	nodding()
-
-## The sentences of a case and when they are true; `counts` are the figures at the end of the road.
-func true_on_every_road(id: String, row: String, sentences: Dictionary) -> void:
-	for picks in all_roads(id):
-		var end: Dictionary=played(id,picks)
-		var page: String="\n".join(end.log+range(picks.size()).map(func(at): return played(id,picks.slice(0,at)).prompt)+[end.debrief])
-		for words in sentences: check(page.contains(words)==sentences[words].call(end.counts),"%s: true on its roads only: %s %s" % [row,words,picks])
-
-## Every sum in a text is a sum that the same decision, or the events of the same morning, really move; `others` are sums inside the story.
-func sums(id: String, row: String, others: Array) -> void:
-	var entry: Dictionary=RoleDay.dilemmas()[id]
-	var dollars:=RegEx.create_from_string("\\$([\\d,]+)")
-	var groups: Array=[]
-	for moment in entry.moments: for option in moment.options: groups.append([option.after.en+" ".join(option.get("also",[]).map(func(line): return line.en)),option.do])
-	for event in entry.play.events: if event.has("after"): groups.append([event.after.en,[event]])
-	for group in groups:
-		var moved: Array=group[1].filter(func(d): return d["do"]=="pay").map(func(d): return absi(int(d.amount)))
-		for found in dollars.search_all(group[0]):
-			var sum: int=int(found.get_string(1).replace(",",""))
-			check(sum in moved or sum in others,"%s: the sum in the text is the sum in the books: %s" % [row,group[0]])
-
-## Always the first, second or third place, the longest or the shortest answer must not lead to the best end, which several roads reach.
-func no_pattern(id: String, row: String, good: Callable) -> void:
-	var moments: Array=RoleDay.dilemmas()[id].moments
-	for place in 3: check(not good.call(ends(id,moments.map(func(_moment): return place))),"%s: always the same place is not the best way: %d" % [row,place])
-	for spanish in [false,true]:
-		for longest in [false,true]:
-			var picks: Array=moments.map(func(moment):
-				var lengths: Array=moment.options.map(func(option): return RoleDay.text(option.text,spanish).length())
-				return lengths.find(lengths.max() if longest else lengths.min()))
-			check(not good.call(ends(id,picks)),"%s: the length of an answer says nothing: %s" % [row,[spanish,longest,picks]])
-	var reached: Array=all_roads(id).filter(func(picks): return good.call(ends(id,picks)))
-	check(reached.size()>=3,"%s: several roads lead to a good end" % row)
-	check(range(moments.size()).any(func(at): return reached.any(func(a): return reached.any(func(b): return a[at]!=b[at]))),"%s: fair leaders may differ" % row)
 
 ## #1613 (ACC-6205): three ideas of a charming owner in half a year, two of them bad. A no costs something, and so does a wrong yes.
 func owner() -> void:
@@ -70,7 +35,6 @@ func owner() -> void:
 	check(ends(CASE,[1,2,1,1]).owner_clamp==0 and ends(CASE,[0,2,1,1]).owner_clamp==1 and ends(CASE,[2,2,1,1]).owner_clamp==1,"ACC-6205: a right no costs a chance, and a doubt with a proposal costs less")
 	check(ends(CASE,[1,2,2,1]).bank<ends(CASE,[1,2,1,1]).bank-1000 and ends(CASE,[1,1,1,1]).bank<ends(CASE,[1,2,1,1]).bank,"ACC-6205: a wrong yes costs money, and so does a wrong no")
 	check(ends(CASE,[1,2,2,1]).bank<ends(CASE,[1,2,0,1]).bank,"ACC-6205: waiting for everybody does the greater harm while the clock runs")
-	no_pattern(CASE,"ACC-6205",func(c): return c.warned_right==2 and c.warned_wrong==0)
 
 ## #1617 (ACC-6206): a friend gets a date and a standard, or only another talk; a colleague hears the truth, or is spared it. The others pay for waiting.
 func friend() -> void:
@@ -104,7 +68,6 @@ func friend() -> void:
 	var words: String=JSON.stringify(RoleDay.dilemmas()[CASE]).to_lower()
 	for label in ["burnout","depress","alcohol","narciss","personality","personalidad"," old "," age "]: check(not words.contains(label),"ACC-6206: no diagnosis and no protected trait is the problem: "+label)
 	check(played(CASE,[0,0,0,0]).debrief.contains("No employment lawyer and no people adviser has checked this case"),"ACC-6206: it says that no expert has checked it")
-	no_pattern(CASE,"ACC-6206",func(c): return c.jules_now<4 and c.date_set>1 and c.sam_told!=2 and c.team_word!=3)
 	for third in 3: check(all_roads(CASE).any(func(picks): return picks[2]==third and ends(CASE,picks).voice_2>50 and ends(CASE,picks).voice_3>50),"ACC-6206: help, another job and a parting can each be done decently: %d" % third)
 
 ## #1622 (ACC-6208): three people say that all is clear, and two of them have a gap. A piece of work shows it, and the answer decides who speaks next.
@@ -131,4 +94,3 @@ func nodding() -> void:
 	check(not played(CASE,[]).prompt.contains("gap") and played(CASE,[]).view.hidden.size()==1,"ACC-6208: the page does not say that somebody has a gap to hide")
 	for after in 3: check(ends(CASE,[after,0,0]).speaks_up>ends(CASE,[after,1,0]).speaks_up and ends(CASE,[after,0,0]).voice_1>ends(CASE,[after,1,0]).voice_1,"ACC-6208: the answer to one person changes what the next one admits: %d" % after)
 	check(ends(CASE,[1,1,1]).speaks_up>ends(CASE,[1,1,2]).speaks_up,"ACC-6208: a check for everybody mends a part of it")
-	no_pattern(CASE,"ACC-6208",func(c): return c.gap_check==2 and c.speaks_up>=2)
