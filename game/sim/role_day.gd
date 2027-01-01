@@ -1604,7 +1604,7 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 			if station>=0 and minute>=int(role.play.get("hazard_at",0)) and not open.any(func(r): return r.has("restart")):
 				var worker: int=int(model.s.stations[station].busy)
 				if open.any(func(r): return r.stopped): held+=1
-				elif worker>=0 and model.s.workers[worker].task=="Processing":
+				elif worker>=0 and model.s.workers[worker].task=="Processing" and HarmCheck.works(model,model.s.workers[worker]):
 					exposed+=1
 					if watched and open.is_empty(): HarmCheck.note(model,worker,"exposed",station) # a reported danger is counted by the floor itself
 			if bool(role.play.get("bench_search",false)): _search_slows_bench(model)

@@ -24,11 +24,15 @@ static func note(model, who: int, kind: String, station: int=-1, hazard: String=
 	held.append(fresh)
 	if held.size()>ROWS: held.pop_front()
 
+## Somebody who went home, is ill, on leave or on a break keeps the task that waits for them, and so does somebody whose machine is stopped.
+static func works(model, worker: Dictionary) -> bool:
+	return model.within_worker_calendar(worker) and (int(worker.job)<0 or int(worker.station)<0 or not model.station_outage_active(model.s.stations[int(worker.station)]))
+
 ## Every minute, after the crew has worked.
 static func advance(model) -> void:
 	for index in model.s.workers.size():
 		var worker: Dictionary=model.s.workers[index]
-		if int(worker.get("wellbeing",{}).get("fatigue",0))<Wellbeing.EXHAUSTED or worker.has("departed"): continue
+		if int(worker.get("wellbeing",{}).get("fatigue",0))<Wellbeing.EXHAUSTED or not works(model,worker): continue
 		if worker.task in AT_WORK or worker.task==Wellbeing.VEHICLE_DUTY or worker.task in Wellbeing.HANDLING_DUTIES:
 			note(model,index,"worn",-1,"",int(worker.job))
 	for case in model.s.get("delegation",{}).get("cases",[]):

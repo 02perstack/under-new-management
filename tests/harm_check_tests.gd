@@ -20,6 +20,8 @@ func run() -> void:
 	L.install()
 	L.select_locale("en")
 	floor_counts()
+	away()
+	again()
 	saves()
 	texts()
 	scenarios()
@@ -58,7 +60,7 @@ func watch(model, minutes: int, name: String) -> void:
 			if int(report.get("exposed",0))>int(before.get(report.id,0)): beside["%d %s" % [report.station,report.hazard]]=true
 			before[report.id]=int(report.get("exposed",0))
 		seen+=beside.size()
-		for worker in model.s.workers: worn+=int(not worker.has("departed") and int(worker.get("wellbeing",{}).get("fatigue",0))>=800 and (worker.task in ["To pickup","Carrying","Processing","Resuming"] or str(worker.task).to_lower().ends_with("duty")))
+		for worker in model.s.workers: worn+=int(model.within_worker_calendar(worker) and not (int(worker.job)>=0 and int(worker.station)>=0 and model.station_outage_active(model.s.stations[int(worker.station)])) and int(worker.get("wellbeing",{}).get("fatigue",0))>=800 and (worker.task in ["To pickup","Carrying","Processing","Resuming"] or str(worker.task).to_lower().ends_with("duty")))
 	var total=func(kind: String) -> int: return rows(model,kind).reduce(func(sum,row): return sum+int(row.minutes),0)
 	check(total.call("worn")==worn,"%s: every exhausted minute of work has a name: %d, not %d" % [name,total.call("worn"),worn])
 	check(total.call("exposed")==seen,"%s: every exposed minute has a name: %d, not %d" % [name,total.call("exposed"),seen])
@@ -95,6 +97,47 @@ func floor_counts() -> void:
 	later.s.harm=[sample()]
 	later.s.business.shift=2
 	check(Harm.found(later,2).is_empty() and Harm.found(later).size()==1,"yesterday's harm is not in today's report, and a day over several shifts keeps all of it")
+
+## ACC-6252: nobody is named for minutes in which they were not there, or in which the machine stood still.
+func away() -> void:
+	for how in ["ill","on leave","on a break","gone","stopped machine"]:
+		var model=shop()
+		Safety.report(model,1,0,"Guard fault","The cover is loose","concern",false)
+		for minute in 200:
+			if int(model.s.stations[0].busy)>=0 and model.s.workers[int(model.s.stations[0].busy)].task=="Processing": break
+			model.tick()
+		var who: int=int(model.s.stations[0].busy)
+		var worker: Dictionary=model.s.workers[who]
+		check(who>=0 and int(worker.remaining)>2,"somebody works at the open danger")
+		worker.wellbeing.fatigue=1000
+		var now: int=int(model.s.minute)
+		match how:
+			"ill": worker.incident_absences=[[now+1,now+200]]
+			"on leave": worker.personal_leave=[[now+1,now+200]]
+			"on a break": worker.weekly_breaks=[[now+1+Model.OPENING_CLOCK_MINUTE,now+200+Model.OPENING_CLOCK_MINUTE]]
+			"gone": worker.availability=[[0,now+1]]
+			"stopped machine": model.s.stations[0].outages=[[now+1,now+200]]
+		var named: Array=rows(model,"exposed")+rows(model,"worn").filter(func(row): return row.who==worker.name)
+		var counted: int=int(Safety.reports(model.s)[0].get("exposed",0))
+		for minute in 10:
+			model.tick()
+			worker.wellbeing.fatigue=1000
+		check(worker.task=="Processing","%s: the work waits for them: %s" % [how,worker.task])
+		check(rows(model,"exposed")+rows(model,"worn").filter(func(row): return row.who==worker.name)==named and int(Safety.reports(model.s)[0].get("exposed",0))==counted,"%s: no minute is counted: %s" % [how,model.s.get("harm")])
+
+## A danger that was made safe and then reported again is open again.
+func again() -> void:
+	for after in [false,true]:
+		var model=shop()
+		check(Safety.configure(model,[{"station":0,"minute":5,"hazard":"Guard fault","control_minutes":5}]).is_empty(),"an incident")
+		for minute in 9: model.tick()
+		if not after: Safety.report(model,1,0,"Guard fault","The cover is loose","concern",false)
+		for minute in 3: model.tick()
+		check(model.close_safety_incident(0,"Cover fixed and tested").contains("controlled") or model.s.safety_incidents[0].has("controlled_at"),"it is made safe")
+		model.tick()
+		if after: Safety.report(model,1,0,"Guard fault","The cover is loose again","concern",false)
+		for minute in 60: model.tick()
+		check(rows(model,"exposed").is_empty()!=after,"reported %s it was made safe: %s" % ["after" if after else "before",model.s.get("harm")])
 
 func sample() -> Dictionary: return {"shift":1,"who":"Ren","kind":"worn","minutes":9,"station":"","hazard":"","order":3}
 
