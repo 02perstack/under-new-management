@@ -35866,5 +35866,22 @@
  ],
  "dependencies": [],
  "next_action": "The owner finds a volunteer after launch; the volunteer agrees the consent and the definition."
+},
+{
+ "id": "ACC-6465",
+ "description": "A page on who should not use the game, linked beside the first download, with the limit repeated on every completion record (#1542)",
+ "acceptance": "test_demand_documents.py covers the page and both links; learner_record_tests.gd covers the limit on the record and certificate in English and Spanish.",
+ "release": "v1",
+ "owner": "Product",
+ "status": "implemented",
+ "sources": [
+  "docs/WHO_IT_IS_NOT_FOR.md"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd",
+  "harness/tests/test_demand_documents.py"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor or employer reads the page and says what is unclear."
 }
 ]

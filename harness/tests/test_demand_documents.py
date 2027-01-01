@@ -51,6 +51,13 @@ class DemandDocumentsTests(unittest.TestCase):
         diary = page.split('## The diary')[1].split('##')[0]
         self.assertEqual([line for line in diary.splitlines() if line.startswith('|')][2:], ['| | | | | | | |'] * 3)
 
+    def test_who_should_not_use_it_is_linked_beside_the_download(self):
+        page = read('docs/WHO_IT_IS_NOT_FOR.md')
+        for need in ('not a certificate', 'engineering course', 'combat training', 'proof of calm in danger', '## Who gains most', '## Use something else'):
+            self.assertIn(need, page)
+        self.assertIn('(docs/WHO_IT_IS_NOT_FOR.md)', read('README.md').split('## One decision')[0])
+        self.assertIn('(WHO_IT_IS_NOT_FOR.md)', read('docs/LAUNCH_GUIDE.md').split('## Web build')[0])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -209,6 +209,7 @@ const UI={
 	"Concepts practised":"Conceptos practicados",
 	"Hazard lessons answered":"Lecciones de peligros respondidas",
 	"This is a completion record. It is not proof of accreditation or competence.":"Esto es un registro de lo terminado. No demuestra ninguna acreditación ni competencia.",
+	"The game certifies nobody. It is not an engineering course, combat training or proof of calm in danger.":"El juego no certifica a nadie. No es un curso de ingeniería, ni instrucción de combate, ni demuestra que mantengas la calma ante un peligro.",
 	"The pass mark is a proposal awaiting course-owner agreement. This is not an accreditation or proof of competence.":"La nota para aprobar es una propuesta pendiente de que la acepte quien dirige el curso. Esto no es una acreditación ni demuestra competencia.",
 	"price cutter":"quien baja precios",
 	"quality leader":"líder en calidad",

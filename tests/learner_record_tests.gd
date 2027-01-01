@@ -24,6 +24,9 @@ func completion_record() -> void:
 	assert(page.text.contains("2 completed attempts of 1 different cases. 1 incomplete"),page.text)
 	assert(page.text.contains("completed 2026-12-08: game result 40/100, assessed score 80/100") and page.text.contains("assessed score not assessed"))
 	assert(not page.text.contains("Unfinished case") and page.text.contains("not proof of accreditation or competence"))
+	assert(page.text.contains("certifies nobody") and page.html.contains("combat training or proof of calm in danger"),"#1542: the limit on every completion record")
+	var award: Dictionary=Record.certificate({"learner_id":"abc","display_name":"Sam"},"basic",80.0,{"min_score":60,"mandatory_cases":["The Rush Order"]})
+	assert(award.text.contains("proof of calm in danger") and award.html.contains("proof of calm in danger"),"#1542")
 	assert(not Record.concepts("The Rush Order").is_empty() and page.text.contains(Record.concepts("The Rush Order")[0]))
 	assert(Record.concepts("No such case").is_empty())
 	assert(page.html.contains("Sam &lt;b&gt;") and not page.html.contains("Sam <b>") and page.html.contains("80/100"))
@@ -35,7 +38,7 @@ func completion_record() -> void:
 	L.select_locale("es")
 	page=Record.completion_record({"learner_id":"abc","display_name":"Sam <b>","attempts":[done,second,left,lesson]})
 	assert(page.html.contains('lang="es"') and page.html.contains("Sam &lt;b&gt;") and page.html.contains("El pedido urgente") and page.html.contains("Lin (Día de un puesto)"),page.html)
-	for english in ["Completion record","Case version","Game result","Assessed score","completed attempts","Lessons finished","Role day","not assessed","Concepts practised","3 of 4","Protect a premium promise"]:
+	for english in ["Completion record","Case version","Game result","Assessed score","completed attempts","Lessons finished","Role day","not assessed","Concepts practised","3 of 4","Protect a premium promise","certifies nobody","calm in danger"]:
 		assert(not page.html.contains(english),"#1004: no English on the printed record: "+english)
 	assert(page.html.contains("Protege una promesa") and page.html.contains("3 de 4") and page.html.contains("Casos distintos: 1."),page.html)
 	L.select_locale("en")

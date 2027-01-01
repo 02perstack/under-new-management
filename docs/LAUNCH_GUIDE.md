@@ -6,6 +6,8 @@ Version: build20-dev (a development preview, not a release).
 
 **No download is published yet.** The Windows and web steps below apply once a release is on the project's GitHub releases page. To play now, [run the game from source](../README.md#play-it).
 
+Before you download, read [who should not use the game](WHO_IT_IS_NOT_FOR.md).
+
 ## Windows build
 1. Download the ZIP and its checksum file from the releases page.
 2. Check the download. In PowerShell, run `Get-FileHash <zip> -Algorithm SHA256` and compare the result with the SHA-256 value in the checksum file. If they differ, delete the ZIP and download it again.

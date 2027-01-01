@@ -24,6 +24,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Release notes](RELEASE_NOTES.md) | What is in the current source build |
 | [Play together](PLAY_TOGETHER.md) | How two to six players run one factory on their own network |
 | [Known limitations](KNOWN_LIMITATIONS.md) | What is unfinished, slow or not checked |
+| [Who should not use it](WHO_IT_IS_NOT_FOR.md) | What the game does not show, who gains most and what to use instead |
 | [Accessibility](ACCESSIBILITY.md) | What is supported, what proves it and what is missing |
 | [Sessions with disabled players](ACCESS_SESSIONS.md) | Who to invite, what everybody tries, what is written down. A draft; none was held |
 | [Accessibility report](ACCESSIBILITY_REPORT.md) | WCAG 2.2 rule by rule, with the failures. A self-assessment |
