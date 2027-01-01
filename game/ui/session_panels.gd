@@ -1371,6 +1371,9 @@ func layout_all() -> void:
 
 func place_board() -> void:
 	if host.hud!=null: host.debrief_board.top=host.hud.strip_under+8.0
+	# #62: the last step of a workshop talks at this board, so the bar with the time stays in view below it.
+	var workshop: Node=host.get_node_or_null("WorkshopSession")
+	host.debrief_board.bottom=0.0 if workshop==null or workshop.is_queued_for_deletion() else workshop.panel.get_global_rect().position.y-8.0
 	if host.debrief_board.visible: host.debrief_board.place()
 
 func layout_panel(panel: PanelContainer) -> void:

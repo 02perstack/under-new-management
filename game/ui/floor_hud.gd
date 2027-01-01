@@ -562,6 +562,7 @@ func install_docking() -> void:
 	for panel in dock_panels():
 		panel.mouse_force_pass_scroll_events=false # G-016: a list at its end does not zoom the floor behind it
 		panel.visibility_changed.connect(dock.bind(panel))
+		panel.visibility_changed.connect(host.queue_redraw) # #62: a paused floor too takes its machine callouts off the page
 		# #62: at once, so focus can go back to the control the desk stood on.
 		panel.visibility_changed.connect(func(): if not panel.visible: yield_to_desk())
 
@@ -1783,6 +1784,7 @@ func sync() -> void:
 	if change_marker==null:
 		change_marker=ChangeMarker.new(func(): return host.model,host.iso)
 		host.ui.add_child(change_marker)
+		host.ui.move_child(change_marker,0) # #62: a note on the floor, so pages cover it
 	change_marker.sync()
 	sync_cash_slip()
 	ontime_caption.text=L.t("ON TIME") if compact else L.f("ON TIME · %d OPEN",host.model.open_orders())
@@ -2409,6 +2411,10 @@ var yielded: Array[Control]=[]
 
 func yield_to_desk() -> void:
 	var desks: Array=(dock_panels()+[worker_card]).filter(func(panel: Control) -> bool: return panel!=null and panel.visible)
+	# An alert count hangs over the edge of its rail button, the note of a delivery stands on the floor and the
+	# words of a lens above it: a page would cut them in half.
+	for mark in rail.map(host.hud_panels.alert_badge)+[change_marker,host.overlay_legend]:
+		if mark!=null: mark.modulate.a=0.0 if desks.any(func(desk): return desk.get_global_rect().intersects(mark.get_global_rect())) else 1.0
 	if desks.is_empty() and yielded.is_empty(): return
 	var under: Array[Control]=[]
 	# Back returns to an order book under the report, so the book stays open and only leaves the screen.
@@ -2658,8 +2664,7 @@ func collect(parent: Node) -> Array:
 func collect_into(parent: Node, found: Array[Control], skip: Array[Control]) -> void:
 	for child in parent.get_children():
 		if not child is Control: continue
-		if child is PanelContainer and host.session_panels!=null and child in host.session_panels.panels(): continue
-		if child==host.build_catalogue or child==host.help_panel or child==host.product_panel or child==host.experiment_panel or child==host.save_panel: continue
+		if child==host.build_catalogue or child in dock_panels(): continue
 		if focusable(child) and not skip.has(child): found.append(child)
 		collect_into(child,found,skip)
 

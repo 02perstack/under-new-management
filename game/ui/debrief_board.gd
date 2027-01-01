@@ -26,6 +26,8 @@ var scroll: ScrollContainer
 var base_font: int=16
 var fullscreen: bool=false
 var top: float=96.0 # just under the floor's top strip
+var bottom: float=0.0 # where a running workshop's bar begins, 0 without one
+const LEAST_ROOM=420.0 # with less than this the board covers that bar
 var full_button: Button
 var data: Dictionary={}
 ## Epic #1522: the talk above the comparison (debrief_talk.gd).
@@ -167,7 +169,7 @@ func place() -> void:
 		var width: float=minf(logical.x-48.0,900.0*text_scale())
 		var wanted: float=get_combined_minimum_size().y+content.get_combined_minimum_size().y+8.0
 		position=Vector2((logical.x-width)*0.5,top)
-		size=Vector2(width,minf(logical.y-position.y-24.0,wanted))
+		size=Vector2(width,minf((bottom if bottom-position.y>=LEAST_ROOM else logical.y-24.0)-position.y,wanted))
 
 ## The canvas shrinks with a small window; the board's words shrink less, as on the report pages.
 func text_scale() -> float:

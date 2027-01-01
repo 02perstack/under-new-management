@@ -35422,5 +35422,50 @@
   "ACC-6505"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6508",
+ "description": "Every page has the screen and the input to itself, by one rule for all of them (#62)",
+ "acceptance": "overlay_tests.gd at 1440x900, 960x600, 800x600 and 844x390, in English and in Spanish with large text, on a fresh campaign with a Ghost, a broken machine and a lens on: the report, Business, stock, crew, Finance, field guide, save, Products, experiment and debrief pages, the build catalogue, and the pages for a live exercise, oral questions, a class folder, a season, a challenge and earlier tests. The mouse meets only the page, each button in view answers at its middle and is not cut at the side, words and buttons do not cover each other, no part of the floor is drawn over the page or cut by it, no key changes the floor behind it, Tab stays in it, and Escape brings back the same floor controls with the focus on one of them. The same for a part of the pages while a workshop, the first-shift guide or a walk runs: at 1440x900 and 800x600, in both languages.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_hud.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/session_panels.gd",
+  "game/ui/debrief_board.gd",
+  "game/ui/workshop_session_ui.gd",
+  "game/ui/live_exercise_ui.gd",
+  "game/ui/workshop_guide.gd",
+  "game/ui/shell.gd",
+  "game/ui/floor_signals.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/overlay_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-1975",
+  "ACC-3682"
+ ],
+ "next_action": "Screenshots at the supported sizes (criterion 4 of #62) are not taken. The mouse is moved by the test; nobody has tried a real one."
+},
+{
+ "id": "ACC-6509",
+ "description": "The line that explains a view of the floor is whole on its plate in every window (#62)",
+ "acceptance": "overlay_tests.gd:lens_words: at the same four sizes, in English and in Spanish with large text, the words of each of the five views are on the screen with every line shown, and clear of the tool rail, top strip, speed buttons, map and camera buttons.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/ui_theme.gd",
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "tests/overlay_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]
