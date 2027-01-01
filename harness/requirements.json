@@ -35128,5 +35128,42 @@
  ],
  "dependencies": [],
  "next_action": "None."
+},
+{
+ "id": "ACC-6510",
+ "description": "The time that a team has to prepare stays in view beside every page (#62)",
+ "acceptance": "overlay_tests.gd:preparation at 1440x900 and 800x600, in English and in Spanish with large text: while a team prepares to take its hands off, each page that a workshop can open leaves one line of the workshop's bar on the screen, with the countdown, the time of the workshop, Pause timer and the instructions for the crew. No button of the page lies under it. At zero the page closes and the bar says when the controls come back.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/workshop_session_ui.gd",
+  "game/ui/live_exercise_ui.gd"
+ ],
+ "tests": [
+  "tests/overlay_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6511",
+ "description": "Escape goes up one page at a time from the debrief board (#62)",
+ "acceptance": "debrief_talk_tests.gd:escape_in_class: with sent keys, Escape on a moment and on the lines goes back to the board, then to the team results, then to the menu Train others.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "tests/debrief_talk_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
 }
 ]
