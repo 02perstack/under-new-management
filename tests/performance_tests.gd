@@ -79,9 +79,12 @@ func run() -> void:
 		perf.frames=[]
 		# Paused first: it shows the pace the display allows. Then each step of detail (#1698), and last the game choosing it.
 		var rows: Array=[[0,0]]+range(game.detail.STEPS.size()).map(func(step): return [1,step])+[[60,0],[1,BY_ITSELF]]
+		var look: int=game.floor_camera.floor_look()
+		game.floor_camera.set_floor_look(0) # the browser's first floor, and the only one that has every step
 		for row in rows:
 			game.restore_save_data({"current":Scenario.parse(FileAccess.get_file_as_string(PATH)).model.s,"ghost":null,"opening_shift":{},"guide_progress":{}})
 			await measure_frames(game,row[0],row[1])
+		game.floor_camera.set_floor_look(look)
 		game.restore_save_data({"current":Scenario.parse(FileAccess.get_file_as_string(PATH)).model.s,"ghost":null,"opening_shift":{},"guide_progress":{}})
 		model=game.model
 	perf.workers=model.s.workers.size()
