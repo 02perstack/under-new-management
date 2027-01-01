@@ -34347,18 +34347,20 @@
 {
  "id": "ACC-6507",
  "description": "Faults a second reader found in the building actions of the site designer are repaired (#1888, #1891, #1898)",
- "acceptance": "builder_actions_tests.gd: a wall or column over an area of an opened plan takes the tile out of the area with its aisle rule, and the plan still starts. A test of the layout ends a move, so the next click moves nothing. The right button during a drag puts one machine or a group back, and letting go then changes nothing. A slip of one tile on the second corner of a two-click box keeps the selection and moves nothing. Names of chosen people give way to each other.",
+ "acceptance": "builder_actions_tests.gd: a wall or column over an area of an opened plan takes the tile out of the area with its aisle rule, and the plan still starts. A test of the layout ends a move, so the next click moves nothing. The right button during a drag puts one machine or a group back, and letting go then changes nothing. A slip of one tile on the second corner of a two-click box keeps the selection and moves nothing. Names of chosen people give way to each other. site_editor_speed_tests.gd: letting go after a stroke or a click takes at most 200 ms on every size of plan, and the faster check of walking access gives the same answer for every tile, with and without a one-way aisle.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
  "sources": [
   "game/sim/planner_zones.gd",
+  "game/sim/scenario_preflight.gd",
   "game/planner/layout_trial_panel.gd",
   "game/planner/site_editor.gd",
   "game/planner/site_plan.gd"
  ],
  "tests": [
-  "tests/builder_actions_tests.gd"
+  "tests/builder_actions_tests.gd",
+  "tests/site_editor_speed_tests.gd"
  ],
  "dependencies": [
   "ACC-6503"

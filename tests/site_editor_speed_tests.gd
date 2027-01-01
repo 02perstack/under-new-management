@@ -7,6 +7,9 @@ const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 ## The most that one painted tile may take, as the middle of all painted tiles.
 const TILE_MS=16.0
+## The most that letting go may take, which is also the wait after a single click.
+const END_MS=200.0
+const Checks=preload("res://game/sim/scenario_preflight.gd")
 
 var editor: Editor
 var source: TextEdit
@@ -54,6 +57,30 @@ func speed() -> void:
 		ends.sort()
 		print("Painting, %s site of %d x %d: %.1f ms for one tile, %.1f ms to end a stroke (middle of %d and %d)" % [size[0],size[1],size[1],tiles[tiles.size()/2],ends[ends.size()/2],tiles.size(),ends.size()])
 		check(tiles[tiles.size()/2]<=TILE_MS,"One painted tile on the %s site takes at most %d ms: %.1f" % [size[0],TILE_MS,tiles[tiles.size()/2]])
+		check(ends[ends.size()/2]<=END_MS,"Letting go on the %s site takes at most %d ms: %.1f" % [size[0],END_MS,ends[ends.size()/2]])
+
+## The one search for the whole floor gives the same answer as a way there and a way back for each tile.
+func same_reach() -> void:
+	for one_way in [false,true]:
+		var draft: Dictionary=JSON.parse_string(site(12,4,4))
+		for y in 12: if y!=6: draft.site.mask[y]=draft.site.mask[y].left(8)+"#"+draft.site.mask[y].substr(9)
+		draft.site.zones={"aisle":[[8,6]]}
+		if one_way: draft.site.aisle_rules=[{"tile":[8,6],"direction":"east","width":1}]
+		draft.site.dispatch=[1,11]
+		var result: Dictionary=Scenario.parse(JSON.stringify(draft))
+		check(result.has("model"),"The plan is read: "+str(result.get("error","")))
+		if not result.has("model"): continue
+		var model=result.model
+		var ways: Dictionary=model.path_context()
+		ways.single=false
+		var entry: Vector2i=model.receiving_cell()
+		var beyond: int=0
+		for index in 144:
+			var cell=Vector2i(index%12,int(index/12.0))
+			var both: bool=not model.blocked(cell) and (cell==entry or not model.path_between(entry,cell).is_empty() and not model.path_between(cell,entry).is_empty())
+			check(Checks.reachable(model,cell,ways)==both,"Tile %s is reached as before (one way: %s)." % [cell,one_way])
+			if both and cell.x>8: beyond+=1
+		check((beyond==0)==one_way,"A one-way aisle cuts off the other side: %d tiles" % beyond)
 
 ## #1904: the estimate follows a machine over the plan as quickly as a painted tile.
 func looking_ahead() -> void:
@@ -149,6 +176,7 @@ func run() -> void:
 	for frame in 4: await process_frame
 	await speed()
 	await looking_ahead()
+	same_reach()
 	strokes()
 	endings()
 	if failures.is_empty(): print("PASS: ACC-6500 painting on the plan %d checks" % checks)
