@@ -14,11 +14,22 @@ func run() -> void:
 	for kind in Exam.KINDS:
 		check(Exam.QUESTIONS[kind].size()==3 and Exam.QUESTIONS[kind].all(func(question): return question.ends_with("?") or question.ends_with(".")),"three questions for: "+kind)
 		for question in Exam.QUESTIONS[kind]: check(L.has_spanish(question),"in Spanish: "+question)
+	headings()
 	decisions()
 	judgement()
 	await screen()
 	if failures.is_empty(): print("PASS: a finished case prints its decisions with three questions each, and the judgement is kept with its reason.")
 	quit(0 if failures.is_empty() else 1)
+
+## ACC-6516 (#62): each heading of the list begins with a capital, also where the same words stand inside a sentence elsewhere.
+func headings() -> void:
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		for kind in Exam.KINDS:
+			for detail in ["","Ren"]:
+				var head: String=Ui.words({"kind":kind,"detail":detail})
+				check(head[0]==head[0].to_upper() and head.to_lower().begins_with(L.t(kind).to_lower()),"%s: the heading begins with a capital: %s" % [locale,head])
+	L.select_locale("en")
 
 func decisions() -> void:
 	var model=ScenarioIo.parse(FileAccess.get_file_as_string("res://Training/rush-order.json")).model

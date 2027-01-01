@@ -29,7 +29,8 @@ static func begin(game, text: String) -> void:
 	game.report_text.text=text
 
 static func words(decision: Dictionary) -> String:
-	return L.t(decision.kind)+("" if str(decision.detail).is_empty() else ": "+L.dynamic(str(decision.detail)))
+	var kind: String=L.t(decision.kind) # in Spanish the same words also stand inside a sentence, without a capital
+	return kind[0].to_upper()+kind.substr(1)+("" if str(decision.detail).is_empty() else ": "+L.dynamic(str(decision.detail)))
 
 static func attempt_of(id: String) -> Dictionary:
 	var record=Record.new()

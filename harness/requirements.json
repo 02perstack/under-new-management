@@ -35656,5 +35656,23 @@
   "ACC-6508"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6516",
+ "description": "Each heading of the oral questions begins with a capital (#62)",
+ "acceptance": "oral_exam_tests.gd:headings: every kind of decision, with and without a detail, in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/oral_exam_ui.gd"
+ ],
+ "tests": [
+  "tests/oral_exam_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6105"
+ ],
+ "next_action": "None."
 }
 ]
