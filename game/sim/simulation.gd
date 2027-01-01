@@ -952,6 +952,7 @@ func start_night() -> String:
 		if index in crew or s.workers[index].has("departed"): continue
 		s.workers[index].night_off=true
 		log_event("%s goes home for the night after the job in hand." % s.workers[index].name)
+	for site in SiteMarket.data(s).get("parked",{}).values(): for worker in site.floor.workers: if not worker.has("departed"): worker.night_off=true # nobody leads a night there
 	log_event("The floor runs unattended until the morning.")
 	return ""
 
@@ -4015,6 +4016,7 @@ func tick() -> void:
 	advance_site_systems()
 	if s.get("business",{}).has("night") and s.minute==int(s.business.night.until):
 		for worker in s.workers: worker.erase("night_off")
+		for site in SiteMarket.data(s).get("parked",{}).values(): for worker in site.floor.workers: worker.erase("night_off")
 		log_event("The unattended night is over. The morning report is ready.")
 	if check_every_minute:
 		var problem: String=state_problem()
@@ -4285,7 +4287,9 @@ func release_work() -> void:
 			if feeds_constraint: constraint.active+=1
 			job.status="Waiting"
 			job.started=s.minute
-			if s.has(SiteMarket.KEY): job.site=SiteMarket.current(s)
+			if s.has(SiteMarket.KEY):
+				job.site=SiteMarket.current(s)
+				job.cell=[receiving_cell().x,receiving_cell().y] # written while another site was in view, it stood at that site's door
 			trace_order(job,"Released to production.")
 			issue_material(job)
 			Parts.consume(self,job)

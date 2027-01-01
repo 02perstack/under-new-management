@@ -164,7 +164,7 @@ static func said_text(sim, row: Dictionary, told: int) -> String:
 		"first": return L.f("%s goes first.",[order(told)])
 		"limit": return L.f("We work on %d orders at once, no more.",[told])
 		"who":
-			if told<0: return L.f("Whoever is free runs %s.",[step])
+			if told==-1: return L.f("Whoever is free runs %s.",[step])
 			return L.f("I run %s.",[step]) if told==int(row.who) else L.f("%s runs %s.",[person(sim,told),step])
 		"after":
 			if told==-2: return L.t("Nobody waits for my work.")
@@ -176,7 +176,7 @@ static func repeat_row(sim, row: Dictionary) -> String:
 	var text: String=said_text(sim,row,int(row.value))
 	if row.heard=="wrong": text=said_text(sim,row,int(row.other))+" "+L.f("The plan says: %s",[text])
 	elif row.heard=="open": text=L.t("Nobody told me when we stop.") if row.key=="stop" else L.f("Nobody told me who runs %s.",[L.t(sim.TYPES[int(row.step)])])
-	elif row.heard=="mended" and row.key=="who" and int(row.value)<0: text=said_text(sim,row,sim.preferred_worker(int(row.step)))
+	elif row.heard=="mended" and row.key=="who" and int(row.value)==-1: text=said_text(sim,row,sim.preferred_worker(int(row.step)))
 	return "  [%s] %s" % [L.t(HEARD[row.heard]),text]
 
 static func repeat_line(sim, record: Dictionary) -> String:

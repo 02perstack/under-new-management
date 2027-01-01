@@ -71,6 +71,7 @@ static func open_jobs(model) -> Array:
 # ---------------------------------------------------------------- the failure imagined first (#1717)
 
 const ASK_MINUTES=4
+const ELSEWHERE=-3 ## the plan named somebody who works at another site now; -1 is nobody
 const REASONS=["machine","away","material","late","rework"]
 ## Known: it is so already. Guessed: a number points to it. Hoped: nothing points to it, and nothing stands against it.
 const SURE=["known","guessed","hoped"]
@@ -589,6 +590,7 @@ static func drop_worker(state: Dictionary, index: int) -> void:
 	for record in kept.get("repeats",[]):
 		record.people=record.people.filter(func(at): return int(at)!=index)
 		record.said=record.said.filter(func(row): return int(row.who)!=index)
+		for row in record.said: if row.key=="who" and int(row.value)==index: row.value=ELSEWHERE
 	if kept.has("repeats"): kept.repeats=kept.repeats.filter(func(record): return not record.people.is_empty())
 	if kept.get("spare",{}).get("kind","")=="person" and int(kept.spare.ref)==index: kept.spare.merge({"ref":-1,"on":false},true)
 
@@ -621,7 +623,7 @@ static func valid_repeat(record: Dictionary, state: Dictionary, crew_size: int) 
 	if not record.get("people") is Array or record.people.size() not in [1,2] or not record.people.all(func(at): return Units.whole(at,0,crew_size-1)) or not Units.whole(record.get("minutes"),0,100): return false
 	if not record.get("corrected") is String or (record.corrected!="" and record.corrected not in POINTS) or not record.get("said") is Array or record.said.size()>2*POINTS.size(): return false
 	return record.said.all(func(row): return row is Dictionary and Units.whole(row.get("who"),0,crew_size-1) and row.get("key") in POINTS and row.get("heard") in HEARD and Units.whole(row.get("step"),0,100) \
-		and Units.whole(row.get("value"),-1,state.jobs.size()-1 if row.key=="first" else 100) and Units.whole(row.get("other"),-2,maxi(state.jobs.size(),100)))
+		and Units.whole(row.get("value"),ELSEWHERE if row.key=="who" else -1,state.jobs.size()-1 if row.key=="first" else 100) and Units.whole(row.get("other"),-2,maxi(state.jobs.size(),100)))
 
 static func valid_spare(plan, state: Dictionary, crew_size: int) -> bool:
 	if not plan is Dictionary: return false
