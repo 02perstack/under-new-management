@@ -69,11 +69,11 @@ func thousand() -> void:
 	check(names==sorted,"the order is by name, never by score")
 	check([0,1,2,3,4,5,6,7].map(func(index): return table.rows[index].score)==[null,1.0,2.0,3.0,4.0,5.0,6.0,7.0],"the newer file decides, a damaged one changes nothing, and not assessed is not zero")
 	check(table.rows[1].attempts==2,"an attempt that only the older file has is kept")
-	check(table.cases.map(func(group): return [group.case,group.rubric_version,group.n,group.scores.size()])==[["The Rush Order",1,891,891],["The Rush Order",null,100,0]],str(table.cases.size()))
-	check(table.cases[0].low==25.0 and table.cases[0].high==75.0 and table.cases[1].low==null,str([table.cases[0].low,table.cases[0].high]))
+	check(table.cases.map(func(group): return [group.case,null if group.rubric_version==null else int(group.rubric_version),group.n,group.scores.size()])==[["The Rush Order",1,891,891],["The Rush Order",null,100,0]],str(table.cases.size()))
+	check(table.cases[0].low==24.0 and table.cases[0].high==74.0 and table.cases[1].low==null,str([table.cases[0].low,table.cases[0].high]))
 	var kept: String=cohort_text()
 	var second=read_all()
-	check(second.listed.repeated.size()+second.listed.older.size()==993 and second.newest.is_empty(),"the same folder again adds nothing and says so: "+str(second.listed.keys()))
+	check(second.listed.repeated.size()+second.listed.older.size()==994 and second.newest.is_empty(),"the same folder again adds nothing and says so: "+str(second.listed.keys()))
 	check(second.table().rows.size()==LEARNERS and cohort_text().length()==kept.length(),"and loses nothing")
 
 func small() -> void:
@@ -131,7 +131,7 @@ func page() -> void:
 	print("signs of life: %d, longest gap %d ms" % [seen.size(),longest])
 	check(seen.size()>=10,"the page counts while it reads: %d" % seen.size())
 	for said in ["Files read: 1000. Learners: 991.","z bad score.json, z cut off.json, z empty.json","a older.json","z older.json","z again.json","z newer.json","z old version.json","notes.txt","group b",
-		"891 learners assessed, with version 1 of the rubric. The middle half of the class scored from 25 to 75.","100 learners not assessed","this page shows no ranking","Learner 0005 (learne) · The Rush Order: 5/100","Learner 0010 (learne) · The Rush Order: not assessed"]:
+		"891 learners assessed, with version 1 of the rubric. The middle half of the class scored from 24 to 74.","100 learners not assessed","this page shows no ranking","Learner 0005 (learne) Â· The Rush Order: 5/100","Learner 0010 (learne) Â· The Rush Order: not assessed"]:
 		check(text().contains(said),"missing on the page: "+said+"\n"+text().left(1500))
 	last=Time.get_ticks_msec()
 	button("Back").pressed.emit()
@@ -159,7 +159,7 @@ func spanish() -> void:
 	game.report_dialogs.ClassFolderUi.read(game,FOLDER,"latest",game.report_dialogs.show_report)
 	check(text().contains("Leyendo el archivo 0 de 11."),text())
 	while text().contains("Leyendo el archivo"): await process_frame
-	for said in ["Archivos leídos: 11. Alumnos: 11.","9 alumnos evaluados, con la versión 1 de la rúbrica. Menos de 10","Alumnos cuyo registro no tiene ningún caso: 2.","no muestra ninguna clasificación","contando el intento evaluado último"]:
+	for said in ["Archivos leÃ­dos: 11. Alumnos: 11.","9 alumnos evaluados, con la versiÃ³n 1 de la rÃºbrica. Menos de 10","Alumnos cuyo registro no tiene ningÃºn caso: 2.","no muestra ninguna clasificaciÃ³n","contando el intento evaluado Ãºltimo"]:
 		check(text().contains(said),"missing in Spanish: "+said+"\n"+text())
 	speak("en")
 

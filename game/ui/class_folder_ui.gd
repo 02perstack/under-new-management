@@ -25,7 +25,9 @@ static func choose(game, policy: String, back: Callable) -> void:
 static func read(game, folder: String, policy: String, back: Callable) -> void:
 	var reading=ClassFolder.new()
 	var problem: String=reading.open(folder)
-	if not problem.is_empty(): return game.refuse(problem)
+	if not problem.is_empty():
+		game.refuse(problem)
+		return
 	TrialUi.begin(game,L.t("Results of a folder"))
 	var stop: Button=game.report_link(L.t("Stop reading"),reading.stop)
 	var progress=func() -> String: return L.f("Folder: %s",[folder])+"\n\n"+L.f("Reading file %d of %d.",[reading.at,reading.files.size()])
