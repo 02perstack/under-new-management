@@ -2322,6 +2322,7 @@ func resize_site() -> void:
 	Zones.crop(site)
 	Structure.crop(site)
 	Terrain.crop(site)
+	Rooms.crop_openings(site)
 	var terrain_result=Terrain.parse(site)
 	if terrain_result.has("error"):
 		feedback.text=Sound.refused(self,Localization.dynamic(terrain_result.error))

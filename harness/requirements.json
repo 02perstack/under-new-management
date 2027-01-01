@@ -35678,7 +35678,7 @@
 {
  "id": "ACC-6517",
  "description": "A builder puts doors and windows into walls that stand (#1935)",
- "acceptance": "wall_openings_tests.gd: a door goes into a room wall, a wall two rooms share or a wall section for its price and the walk uses it at once; a window goes into those and into outer walls, is drawn in both floors and lets nobody through. The only door of a room, and one that people or machines depend on, stays and the message says why; any other door is walled up only by a second click after a warning that counts the people inside and names the longer walk. Each step is undone and redone with its money. Doors and windows are in saves and layouts, go along when a room or section is moved, turned or resized, and a broken record is refused. The tool works from the picture shelf with mouse, keys, the Rotate button and in Spanish.",
+ "acceptance": "wall_openings_tests.gd: a door goes into a room wall, a wall two rooms share or a wall section for its price and the walk uses it at once; a window goes into those and into outer walls, is drawn in both floors and lets nobody through. The only door of a room, and one that people or machines depend on, stays and the message says why; any other door is walled up only by a second click after a warning that counts the people inside and names the longer walk. Each step is undone and redone with its money. Doors and windows are in saves and layouts, go along when a room or section is moved, turned or resized, and a broken record is refused. The tool works from the picture shelf with mouse, keys, the Rotate button and in Spanish. site_plan_tests.gd: a plan with a window record that cannot be drawn shows every room and every other window in the designer, and a narrower site leaves out the windows it cuts off.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -35691,11 +35691,13 @@
   "game/ui/build_shelf.gd",
   "game/ui/wall_view.gd",
   "game/render/workshop_3d_scene.gd",
-  "game/planner/site_editor.gd"
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
  ],
  "tests": [
   "tests/wall_openings_tests.gd",
-  "tests/build_shelf_tests.gd"
+  "tests/build_shelf_tests.gd",
+  "tests/site_plan_tests.gd"
  ],
  "dependencies": [
   "ACC-6506"

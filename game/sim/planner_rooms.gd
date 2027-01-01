@@ -121,6 +121,23 @@ static func carry_openings(room: Dictionary, to: Rect2i, site: Dictionary) -> vo
 		if kept.is_empty(): room.erase(key)
 		else: room[key]=kept
 
+## Leaves out the windows that no longer stand in a wall when the site got another size, and the doors and windows of a
+## room that would open off it. What cannot be read stays for the checks to name.
+static func crop_openings(site: Dictionary) -> void:
+	if site.has("windows") and valid_windows(site.merged({"width":100,"height":100},true)):
+		var mask: Array=site.get("mask",[])
+		var floor:=func(cell: Vector2i): return Rect2i(0,0,int(site.width),int(site.height)).has_point(cell) and (mask.is_empty() or mask[cell.y][cell.x]==".")
+		site.windows=site.windows.filter(func(window):
+			var cell:=Vector2i(int(window[0]),int(window[1]))
+			return floor.call(cell) and not floor.call(cell+DOOR_DIRECTIONS[window[2]]))
+		if site.windows.is_empty(): site.erase("windows")
+	for room in site.get("rooms",[]) if site.get("rooms") is Array else []:
+		if not room is Dictionary or not room.get("bounds") is Array or room.bounds.size()!=4: continue
+		for key in ["doors","windows"]:
+			if not room.has(key) or valid_openings(room,site,key) or not valid_openings(room,site.merged({"width":100,"height":100},true),key): continue
+			room[key]=room[key].filter(func(record): return valid_openings(room.merged({key:[record]},true),site,key))
+			if room[key].is_empty(): room.erase(key)
+
 static func parse(site: Dictionary) -> Dictionary:
 	var records=site.get("rooms",[])
 	var room_tiles: Dictionary={}
