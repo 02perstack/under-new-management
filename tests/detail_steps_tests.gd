@@ -23,6 +23,7 @@ func run() -> void:
 	guide_arrow()
 	flat_floor()
 	pictures()
+	the_real_floor()
 	same_shop()
 	await setting()
 	await most_expensive()
@@ -221,21 +222,67 @@ func pictures() -> void:
 	check(detail.due(0,0),"without a screen every picture is due, so tests see each one")
 	detail.reset()
 
-## The same shift at every step of detail ends in the same state.
+## What is really drawn: the 3D floor with its models, and the game's own _process with the real clock.
+func the_real_floor() -> void:
+	var floor_3d=game.floor_3d
+	floor_3d.on=false
+	floor_3d.set_on(true)
+	floor_3d.load_some(INF)
+	check(floor_3d.on and floor_3d.view!=null,"the 3D floor is loaded and shown")
+	game.paced=true
+	game.running=true
+	game.speed=1
+	detail.automatic=false
+	var full: float=0.0
+	for step in detail.STEPS.size():
+		detail.move(step)
+		game._process(0.0)
+		if step==0: full=floor_3d.size.x
+		var wanted: Dictionary=detail.STEPS[step]
+		check((floor_3d.view.msaa_3d!=Viewport.MSAA_DISABLED)==wanted.edges,"step %d: the soft edges" % step)
+		check(floor_3d.scene.sun.shadow_enabled==wanted.shadows,"step %d: the shadows" % step)
+		check(is_equal_approx(floor_3d.size.x,full*wanted.size) and absf(floor_3d.view.size.x-full*wanted.size)<=1.0,"step %d: the size of the picture, %s of %s" % [step,floor_3d.view.size.x,full])
+		check(is_equal_approx(floor_3d.size.x*floor_3d.scale.x,game.size.x),"step %d: it still fills the window" % step)
+	# The people of the last step, with the arrow of the first shift: no picture between two, and one when it is due.
+	game.foreman.animating=true
+	for due in [false,true]:
+		game.floor_drawn_ms=0 if due else Time.get_ticks_msec()+60000
+		floor_3d.view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		game._process(0.0)
+		check((floor_3d.view.render_target_update_mode==SubViewport.UPDATE_ONCE)==due,"step 5 with the arrow: a new 3D picture only when it is due, %s" % due)
+	game.foreman.animating=false
+	detail.automatic=true
+	detail.reset()
+	var until: int=Time.get_ticks_msec()+10000
+	while detail.level==0 and Time.get_ticks_msec()<until:
+		OS.delay_msec(70)
+		game._process(0.0)
+	check(detail.level==1 and floor_3d.view.msaa_3d==Viewport.MSAA_DISABLED,"a game that really runs slowly loses its soft edges by itself")
+	game.running=false
+	game.paced=false
+	detail.reset()
+
+## The same shift at every step of detail ends in the same state, with the 3D floor and the pace of a real window.
 func same_shop() -> void:
 	var results: Dictionary={}
+	check(game.floor_3d.on,"played on the 3D floor, where every step differs")
+	game.paced=true
+	detail.automatic=false
 	for step in detail.STEPS.size():
 		restore(Large.workshop().s)
 		game.speed=4
 		game.accumulator=0.0
+		detail.move(step)
 		while game.model.s.minute<30:
 			game.running=true
-			detail.level=step
 			game._process(game.SECONDS_PER_TICK/4.0)
+		check(detail.level==step,"step %d for the whole time" % step)
 		game.running=false
 		results[JSON.stringify(game.model.s)]=true
 	check(results.size()==1,"30 minutes at every step of detail give one and the same state: %d" % results.size())
-	detail.reset()
+	game.paced=false
+	detail.set_automatic(true)
+	game.floor_3d.set_on(false)
 
 func setting() -> void:
 	detail.level=2

@@ -35160,5 +35160,25 @@
   "ACC-6308"
  ],
  "next_action": "Look at it once on the 3D floor while the detail is at step 4 or 5."
+},
+{
+ "id": "ACC-6312",
+ "description": "The steps of detail are proven on the real 3D floor and in the running game (#1698)",
+ "acceptance": "With the 3D floor and its models loaded, every step sets the soft edges, the shadows and the size that the table in docs/PERFORMANCE.md names, and the picture still fills the window. The game's own frame, run slowly against the real clock, loses the first step by itself. 30 minutes at every step on the 3D floor, paced as in a window, end in one and the same state.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "game/ui/floor_3d.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Compare pictures of steps 0, 2 and 3; the test runs without a screen and sees no picture."
 }
 ]
