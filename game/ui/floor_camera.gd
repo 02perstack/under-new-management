@@ -9,6 +9,8 @@ const Batched=preload("res://game/render/batched.gd")
 
 const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
+const UsedParts = preload("res://game/ui/used_parts.gd")
+const Builder = preload("res://game/ui/builder_actions.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
 const DEFAULT_ZOOM = 1.25
@@ -158,6 +160,7 @@ func update_view_labels() -> void:
 func save_view_settings() -> void:
 	update_view_labels()
 	var settings=ConfigFile.new()
+	settings.load(VIEW_SETTINGS_PATH) # the parts used last are kept there too
 	settings.set_value("view","reduced_motion",main.reduced_motion)
 	settings.set_value("view","strong_grid",main.strong_grid)
 	settings.set_value("view","floor_3d",main.floor_3d.wanted)
@@ -317,11 +320,15 @@ func _gui_input(event) -> void:
 			if main.placement_tool.drawable():
 				start_area(pressed_cell,event.ctrl_pressed)
 				return
+			if event.shift_pressed and adds_here(pressed_cell):
+				main.placement_tool.add_at(pressed_cell)
+				main.refresh()
+				return
 			pick_backwards=event.shift_pressed
 			activate_floor_tile(pressed_cell)
 			pick_backwards=false
 			drag_copy=event.ctrl_pressed
-			drag_station=main.selected_station if main.build_mode and not main.moving and main.build_kind<0 and not main.placement_tool.site_tool_active() and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and main.selected_station>=0 and pressed_cell in main.model.station_cells(main.model.s.stations[main.selected_station]) else -1
+			drag_station=main.selected_station if main.build_mode and main.placement_tool.choosing.is_empty() and not main.moving and main.build_kind<0 and not main.placement_tool.site_tool_active() and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and main.selected_station>=0 and pressed_cell in main.model.station_cells(main.model.s.stations[main.selected_station]) else -1
 			drag_origin=pressed_cell
 			pan_press=event.position if drag_station<0 else Vector2.INF
 
@@ -360,6 +367,11 @@ func finish_area() -> void:
 	area_start=NO_CELL
 	if main.placement_tool.drawable(): main.placement_tool.paint(Rect2i(main.hover,main.site_size),erasing)
 
+
+## Shift and a click or Enter add a machine to the selection while building. Where several things share the tile, Shift
+## steps back through them instead.
+func adds_here(cell: Vector2i) -> bool:
+	return main.build_mode and not main.placement_tool.hands_full() and station_on(cell)>=0 and stacked_objects(cell).size()<2
 
 func station_on(cell: Vector2i) -> int:
 	for index in main.model.s.stations.size():
@@ -502,6 +514,9 @@ func activate_floor_tile(cell: Vector2i) -> void:
 	if main.placement_tool.selecting_region:
 		main.placement_tool.select_region_corner(cell)
 		return
+	if not main.placement_tool.choosing.is_empty():
+		main.placement_tool.choose(cell)
+		return
 	if not main.pending_paste.is_empty():
 		main.placement_tool.paste_at(cell)
 		return
@@ -520,6 +535,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 		var message: String=main.model.place(main.build_kind if main.build_kind>=0 else main.model.s.stations[main.selected_station].kind,cell,main.selected_station if main.moving else -1,main.placement_rotation,false,Vector2i.ONE if main.moving else main.build_footprint,template_price)
 		if message.begins_with("Layout updated"):
 			if not main.moving and not main.pending_template.is_empty(): main.placement_tool.apply_catalogue_template(main.pending_template)
+			if not main.moving: UsedParts.add(str(main.pending_template[0]) if not main.pending_template.is_empty() else "kind%d" % main.build_kind)
 			main.workshop_audio.play_cue("placement")
 			pop_cost(cell,cash-float(main.model.s.cash))
 			# Shift keeps the same machine in hand for the next one.
@@ -682,7 +698,10 @@ func handle_floor_cursor(event: InputEventKey) -> bool:
 	if event.echo: return false
 	match event.keycode:
 		KEY_ENTER,KEY_KP_ENTER:
-			if main.model.floor_has(main.hover): activate_floor_tile(main.hover)
+			if event.shift_pressed and adds_here(main.hover):
+				main.placement_tool.add_at(main.hover)
+				main.refresh()
+			elif main.model.floor_has(main.hover): activate_floor_tile(main.hover)
 			else: main.set_status("This tile is outside the factory floor.")
 		KEY_TAB:
 			set_keyboard_floor(false)
@@ -730,7 +749,8 @@ func _unhandled_key_input(event) -> void:
 		return
 	var pressed: int=main.shell.event_key(event)
 	if event.ctrl_pressed and pressed in [KEY_C,KEY_V]:
-		if pressed==KEY_C: main.placement_tool.copy_selected()
+		if pressed==KEY_C:
+			if not main.placement_tool.act("copy"): main.placement_tool.copy_selected()
 		else: main.placement_tool.begin_paste(main.clipboard)
 		main.queue_redraw()
 		return
@@ -742,6 +762,10 @@ func _unhandled_key_input(event) -> void:
 			break
 	if key==pressed and key in main.shell.SHORTCUTS.values():
 		if not main.shell.SHORTCUTS.keys().any(func(action): return action!="floor" and main.shell.shortcut(action)==key): return
+	var action: String=Builder.action_of(key,event.ctrl_pressed,event.shift_pressed)
+	if not action.is_empty() and main.placement_tool.act(action):
+		main.queue_redraw()
+		return
 	match key:
 		KEY_V: toggle_routes()
 		KEY_G: main.floor_painter.toggle_ghost()
@@ -749,21 +773,6 @@ func _unhandled_key_input(event) -> void:
 			pick_backwards=event.shift_pressed
 			if main.model.floor_has(pick_cell): pick_next(pick_cell)
 			pick_backwards=false
-		KEY_R:
-			rotate_tool()
-			if not main.pending_paste.is_empty(): return
-		KEY_Z:
-			if event.ctrl_pressed:
-				main.set_status(SitePlacement.redo(main.model) if event.shift_pressed else SitePlacement.undo(main.model))
-				main.selected_station=-1
-				main.placement_tool.cancel_tool()
-				main.refresh()
-		KEY_Y:
-			if event.ctrl_pressed:
-				main.set_status(SitePlacement.redo(main.model))
-				main.selected_station=-1
-				main.placement_tool.cancel_tool()
-				main.refresh()
 		KEY_SPACE: main.press_run()
 		# #68: the top strip's buttons have keys.
 		KEY_K: if not event.ctrl_pressed and not main.shell.guiding(): ActionSearch.open(main)
@@ -778,7 +787,7 @@ func _unhandled_key_input(event) -> void:
 			if main.build_catalogue.visible:
 				main.build_catalogue.close()
 				return
-			var had_overlay: bool=main.save_panel.visible or main.help_panel.visible or main.report_panel.visible or main.business_panel.visible or main.inventory_panel.visible or main.experiment_panel.visible or main.people_panel.visible or main.product_panel.visible or not main.active_drawer.is_empty() or main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty() or main.placement_tool.selecting_region or main.selected_worker>=0
+			var had_overlay: bool=main.save_panel.visible or main.help_panel.visible or main.report_panel.visible or main.business_panel.visible or main.inventory_panel.visible or main.experiment_panel.visible or main.people_panel.visible or main.product_panel.visible or not main.active_drawer.is_empty() or main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty() or main.placement_tool.selecting_region or not main.placement_tool.choosing.is_empty() or main.selected.items.size()>1 or main.selected_worker>=0
 			if main.selected_worker>=0: main.select_worker(-1)
 			for overlay in [main.save_panel,main.help_panel,main.report_panel,main.business_panel,main.inventory_panel,main.experiment_panel,main.people_panel,main.product_panel]: overlay.hide()
 			main.placement_tool.cancel_by_player()
@@ -792,10 +801,6 @@ func _unhandled_key_input(event) -> void:
 			if had_overlay and not main.keyboard_floor: (func(): if main.get_viewport().gui_get_focus_owner()==null and main.play_button.is_visible_in_tree(): main.play_button.grab_focus()).call_deferred()
 		KEY_BRACKETLEFT: main.placement_tool.resize_site_tool(Vector2i(0,-1) if event.shift_pressed else Vector2i(-1,0))
 		KEY_BRACKETRIGHT: main.placement_tool.resize_site_tool(Vector2i(0,1) if event.shift_pressed else Vector2i(1,0))
-		KEY_DELETE:
-			if main.selected_item>=0 and main.build_mode: main.placement_tool.dismantle_selected()
-		KEY_M:
-			if main.selected_item>=0 and main.build_mode: main.placement_tool.begin_site_move()
 		KEY_LEFT: main.pan.x+=30
 		KEY_RIGHT: main.pan.x-=30
 		KEY_UP: main.pan.y+=20

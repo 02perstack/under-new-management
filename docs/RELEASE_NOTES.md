@@ -15,6 +15,9 @@ This is not a release. Only a [development preview for browsers](https://02perst
 - Build on the floor from a picture shelf or a mail-order catalogue, and draw rooms by dragging.
 - Production routing: draw which operations must finish before which, and build new work orders that way.
 - A site designer, scenario packs and a brand pack.
+- While a machine follows the mouse in the site designer, arrows show where its work comes from and goes to, and one line estimates how many steps an order gains or loses.
+- The site designer and the running floor have the same building keys. On the running floor you can now select several machines with **A**, **L** or **Shift** and a click, and move, turn, copy or remove them as one step, at the usual price of each. In the designer **L** now selects a box (it was **B**).
+- **I** picks up a copy of what is under the mouse, in the site designer and on the running floor. The parts you placed last stand first on the shelf. Groups you save in one builder are on the shelf of the other, as pictures.
 - After **Test this layout** in the site designer, **Look closer before you build** runs the plan through ten bad days of your choice, such as a blocked walkway or a double order, and names the first one that breaks it. **Walk one shift** follows one worker at eye height in the 3D floor and lists the three places that are hardest on them: out of sight, blind corners, long reaches and walking. It compares places in the game and is not a safety or ergonomic assessment. **What the crew says** puts what each person of the game likes and fears beside the figures of two versions, and prices the change now, on the drawing, and later, day by day on the finished floor. **Print one sheet** saves the plan as one A4 page for somebody who has never seen the game, with the open questions and what the model leaves out.
 
 **Learn (drafts that no subject expert has reviewed)**

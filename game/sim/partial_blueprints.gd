@@ -32,11 +32,14 @@ static func service(station: Dictionary) -> Vector2i:
 			if Model.shape_filled(station,inward+along*step): return vec(station.cell)+offset+along*step
 	return vec(station.cell)+offset
 
-static func capture(model, name: String, area: Rect2i) -> Dictionary:
+## `only` keeps these machines by their place in the list, with the links between them and no zones.
+static func capture(model, name: String, area: Rect2i, only: Array=[]) -> Dictionary:
 	if area.size.x<1 or area.size.y<1 or area.position.x<0 or area.position.y<0 or area.end.x>model.site_width() or area.end.y>model.site_height(): return {}
 	var result={"version":2,"partial":true,"name":name.strip_edges(),"size":pair(area.size),"stations":[],"links":[],"zones":{},"aisle_rules":[]}
 	var endpoints: Dictionary={}
-	for station in model.s.stations:
+	for index in model.s.stations.size():
+		if not only.is_empty() and index not in only: continue
+		var station: Dictionary=model.s.stations[index]
 		var bounds=Rect2i(model.cell_vec(station.cell),model.footprint_size(station))
 		if not area.encloses(bounds): continue
 		var design={"kind":int(station.kind),"cell":pair(bounds.position-area.position),"rotation":int(station.get("rotation",0))}
@@ -56,6 +59,7 @@ static func capture(model, name: String, area: Rect2i) -> Dictionary:
 			for tile in link.route: design.route.append(pair(vec(tile)-area.position))
 			design.buffer=int(link.get("buffer",1))
 		result.links.append(design)
+	if not only.is_empty(): return result if validate(result) else {}
 	for kind in model.s.get("site",{}).get("zones",{}):
 		var tiles: Array=[]
 		for tile in model.s.site.zones[kind]:

@@ -6,6 +6,7 @@ const Partial=preload("res://game/sim/partial_blueprints.gd")
 const L=preload("res://game/ui/localization.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
+const Builder=preload("res://game/ui/builder_actions.gd")
 const BLUEPRINT_PATH="user://factory_blueprint.json"
 const LIBRARY_PATH="user://factory_blueprints.json"
 const LIBRARY_LIMIT=32
@@ -19,6 +20,7 @@ var captured_region: Dictionary={}
 var save_region_button: Button
 var paste_button: Button
 var return_focus: WeakRef
+var edits:=HFlowContainer.new()
 
 func _init(owner_game: Control) -> void:
 	game=owner_game
@@ -34,6 +36,16 @@ func _init(owner_game: Control) -> void:
 	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	summary.custom_minimum_size=Vector2(420,80)
 	content.add_child(summary)
+	# #1910: every action that works on the floor by a key has a button here too.
+	content.add_child(edits)
+	for action in Builder.ACTIONS:
+		var edit=Button.new()
+		edit.name="Edit_"+action
+		edit.text=L.t(Builder.ACTIONS[action].text)
+		edit.pressed.connect(func():
+			hide()
+			game.placement_tool.act(action,true))
+		edits.add_child(edit)
 	selector=OptionButton.new()
 	selector.item_selected.connect(select_blueprint)
 	content.add_child(selector)
@@ -91,6 +103,10 @@ func open_blueprints() -> void:
 	game.refresh()
 	blueprints=load_library()
 	refresh_selector(0)
+	for edit in edits.get_children():
+		var action: String=edit.name.trim_prefix("Edit_")
+		edit.disabled=action in Builder.ON_SELECTION and game.selected.items.is_empty()
+		edit.tooltip_text=L.f("Key: %s",[Builder.key_text(action,game.placement_tool.own_key(action))])
 	popup_centered(Vector2i(560,540))
 	DialogFit.settle(weakref(self))
 	blueprint_name.grab_focus.call_deferred()
@@ -138,7 +154,7 @@ func paste_saved() -> void:
 	var saved=selected_blueprint()
 	if saved.is_empty() or not bool(saved.get("partial",false)): return
 	hide()
-	game.placement_tool.begin_paste(saved)
+	game.placement_tool.begin_paste(saved,"saved:"+saved.name)
 
 func refresh_selector(index: int) -> void:
 	selector.clear()
@@ -235,9 +251,11 @@ static func read_library(path: String):
 		if valid_blueprint(blueprint): upsert(library,blueprint)
 	return library
 
-# Keeps the last readable library as .backup, so one damaged write never loses every blueprint.
+# Keeps the last readable library as .backup, so one damaged write never loses every blueprint. A file that cannot be
+# read stays as it is under the name .damaged.
 static func write_library(library: Array, path: String=LIBRARY_PATH) -> bool:
-	if read_library(path)!=null and DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(path+".backup"))!=OK:
+	var kept: String=path+(".damaged" if read_library(path)==null else ".backup")
+	if FileAccess.file_exists(path) and DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(kept))!=OK:
 		return false
 	var temporary=path+".pending"
 	var file=FileAccess.open(temporary,FileAccess.WRITE)
@@ -248,6 +266,12 @@ static func write_library(library: Array, path: String=LIBRARY_PATH) -> bool:
 	file.close()
 	if error!=OK: return false
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))==OK
+
+## Adds one blueprint to the library on disk. Returns why not, or "".
+static func keep(blueprint: Dictionary) -> String:
+	var library: Array=load_library()
+	if upsert(library,blueprint)<0: return "Library is full. Reuse a name to replace an existing blueprint."
+	return "" if write_library(library) else "Could not save the library. Existing blueprints were retained."
 
 static func from_model(model, item_name: String) -> Dictionary:
 	var stations: Array=[]
@@ -319,11 +343,13 @@ static func from_region(model, item_name: String, area: Rect2i) -> Dictionary:
 		stations.append(design)
 	return {"version":1,"name":item_name,"stations":stations,"partial":true}
 
-## HF-23 copy: one machine as a single-station partial blueprint.
+## HF-23 copy: one machine as a single-station partial blueprint, which R can turn.
 static func copy_station(model, index: int) -> Dictionary:
 	if index<0 or index>=model.s.stations.size(): return {}
-	var cell: Vector2i=model.cell_vec(model.s.stations[index].cell)
-	return from_region(model,str(model.s.stations[index].get("name",model.TYPES[int(model.s.stations[index].kind)])),Rect2i(cell,Vector2i.ONE))
+	var station: Dictionary=model.s.stations[index]
+	var copy: Dictionary=from_region(model,str(station.get("name",model.TYPES[int(station.kind)])).left(48),Rect2i(model.cell_vec(station.cell),Vector2i.ONE))
+	copy.merge({"version":2,"size":Partial.pair(model.footprint_size(station)),"links":[],"zones":{},"aisle_rules":[]},true)
+	return copy
 
 ## Total charged for pasting a blueprint: each machine's own price (catalogue cost or base price).
 static func paste_cost(model, blueprint: Dictionary) -> int:
@@ -353,6 +379,27 @@ static func paste_at(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 	model.record_layout(before,before_cash-model.s.cash)
 	model.replan_travel()
 	model.log_event("Placed %s (%d machines)." % [blueprint.name,blueprint.stations.size()])
+	return ""
+
+## #1910: moves the machines of a blueprint that carries their places in the list as "move", each at the usual price of a
+## move. Returns which one cannot stand there and why, or "". Some may have moved then: try it on a copy first.
+## shortcut: they move one after another, so two that trade places are refused, move them over a free tile first.
+static func move_together(model, blueprint: Dictionary, anchor: Vector2i) -> String:
+	var waiting: Array=range(blueprint.move.size())
+	while not waiting.is_empty():
+		var refused: String=""
+		var left: Array=[]
+		for at in waiting:
+			var design: Dictionary=blueprint.stations[at]
+			var station: Dictionary=model.s.stations[blueprint.move[at]]
+			var cell: Vector2i=anchor+Partial.vec(design.cell)
+			if cell==model.cell_vec(station.cell) and int(design.rotation)==int(station.get("rotation",0)): continue
+			var message: String=model.place(int(station.kind),cell,blueprint.move[at],int(design.rotation))
+			if message.begins_with("Layout updated"): continue
+			if refused.is_empty(): refused=L.f("%s: %s",[L.dynamic(model.station_name(station)),L.dynamic(message)])
+			left.append(at)
+		if left.size()==waiting.size(): return refused
+		waiting=left
 	return ""
 
 ## PX-032: editable starter cells. Each is a partial blueprint of base machines (kinds 0-3: cutting,

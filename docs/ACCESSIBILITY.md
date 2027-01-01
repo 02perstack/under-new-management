@@ -14,6 +14,10 @@
 | Remapping keys | `tests/keyboard_journey_tests.gd` |
 | Focus moves into dialogs and tab cycles stay inside them | `tests/keyboard_journey_tests.gd` |
 | Tab leaves every text box, so the keyboard is never stuck | `tests/accessibility_combined_tests.gd` |
+| Several things are selected and changed without a drag, with the same keys in the site designer and in Build on the running floor: **A** (then **Enter** on each) or **Shift+Enter** adds what is on the tile in use, **L** selects between two corners, then **R** turns, **M** moves, **Ctrl+C** copies and **Delete** removes them; **Ctrl+Z** and **Ctrl+Y** undo and redo. Each has a button too: beside the plan in the designer, in the **Blueprints** window on the floor. On the running floor a group holds machines only | `tests/builder_actions_tests.gd` |
+| **I** picks up a copy of what is on the tile in use, in the site designer and on the running floor; the designer has a button for it too. Each saved group is a picture with its name as text | `tests/builder_repeat_tests.gd` |
+| The plan in the site designer grows to 300% with **+** and **-**, the wheel or two buttons, follows the arrow keys, and shows whole again with **Home** | `tests/site_plan_tests.gd` |
+| The note about a tile in the site designer stands away from the pointer, also with text of 150% | `tests/site_plan_tests.gd` |
 | Largest menu text (24 px, from 16, 20 or 24), large floor text and reduced motion on together: no clipped buttons or labels on the title, the floor, Build and the shift report, in English | `tests/accessibility_combined_tests.gd` |
 | The same screens in the smallest and largest supported window (960 × 600, 1920 × 1200 and 1920 × 1080) | `tests/accessibility_combined_tests.gd` |
 | The report, business, materials, crew and experiment panels grow with the menu text, and nothing on them is cut off at the largest size (960 × 600 and 1440 × 900). The captions under key figures grow by two points only | `tests/accessibility_combined_tests.gd` |

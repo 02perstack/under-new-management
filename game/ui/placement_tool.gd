@@ -12,10 +12,16 @@ const RefusalAdvice = preload("res://game/ui/refusal_advice.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
 const RoomWorksUi = preload("res://game/ui/room_works_ui.gd")
 const L = preload("res://game/ui/localization.gd")
+const UsedParts = preload("res://game/ui/used_parts.gd")
+const Builder = preload("res://game/ui/builder_actions.gd")
 
 var main
 var selecting_region: bool=false
 var region_start: Vector2i=Vector2i(-1,-1)
+## What a click on the floor does while things are chosen for a builder action: "add", "box" (two corners), "take" or "".
+var choosing: String=""
+## Counts the changes that are several layout steps in one, so that one undo takes back all of them (#1910).
+var joined: int=0
 var paste_source: Dictionary={}
 var paste_turns: int=0
 ## #37: the unfinished edit held while the player is out of Build.
@@ -63,6 +69,7 @@ func set_build_mode(enabled: bool, checkpoint: bool=true) -> void:
 	elif not enabled: paused_clock=false
 	main.build_mode=enabled
 	cancel_tool()
+	if not enabled and main.selected.items.size()>1: main.selected_station=-1
 	if enabled:
 		if main.hud!=null: main.hud.close_panels()
 		main.running=false
@@ -89,6 +96,7 @@ var paused_clock: bool=false
 
 func keep_plan() -> void:
 	planned={}
+	if paste_source.has("move"): return
 	if main.build_kind<0 and not main.moving and not site_tool_active() and main.pending_paste.is_empty(): return
 	for field in PLAN_FIELDS: planned[field]=main.get(field)
 	planned.merge({"model":main.model,"station":main.selected_station,"paste_source":paste_source,"paste_turns":paste_turns})
@@ -118,6 +126,9 @@ func begin_build(kind: int) -> void:
 func dismantle_selected() -> void:
 	main.running=false
 	cancel_tool()
+	if main.selected.items.size()>1:
+		dismantle_together()
+		return
 	if main.selected_item>=0 and main.selected_station<0:
 		var chosen: int=SitePlacement.find(main.model.s,main.selected_item)
 		if chosen>=0 and main.model.s.site_items[chosen].effect=="room":
@@ -161,6 +172,7 @@ func begin_move() -> void:
 
 func cancel_tool() -> void:
 	selecting_region=false
+	choosing=""
 	painted.clear()
 	if main.hud!=null and main.hud.shelf!=null: main.hud.shelf.family=-1
 	region_start=Vector2i(-1,-1)
@@ -234,7 +246,18 @@ static func machine_plan(model, kind: int, cell: Vector2i, rotation: int, footpr
 
 
 func layout_history_step(forward: bool) -> void:
-	main.set_status(SitePlacement.redo(main.model) if forward else SitePlacement.undo(main.model))
+	var steps=func(): return main.model.layout_redo if forward else main.model.layout_history
+	var group: int=steps.call().back().get("group",0) if not steps.call().is_empty() else 0
+	var together: Array=steps.call().filter(func(edit): return group!=0 and edit.get("group",0)==group)
+	var due: float=together.reduce(func(sum,edit): return sum+(edit.cost if forward else -edit.cost),0.0)
+	var said: String="Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
+	if together.is_empty() or due<=main.model.s.cash:
+		while true:
+			var left: int=steps.call().size()
+			said=SitePlacement.redo(main.model) if forward else SitePlacement.undo(main.model)
+			# A change of the site, or a refusal, leaves the list of machine steps as it was.
+			if group==0 or steps.call().size()==left or steps.call().is_empty() or steps.call().back().get("group",0)!=group: break
+	main.set_status(said)
 	main.selected_station=-1
 	cancel_tool()
 	main.refresh()
@@ -462,27 +485,172 @@ func copy_selected() -> String:
 	main.clipboard=LayoutTools.copy_station(main.model,main.selected_station)
 	return main.set_status_text(L.f("Copied %s. Ctrl+V pastes it at a floor tile.",main.clipboard.name))
 
+## #1901: a copy of what is under the pointer or the floor cursor, in the hand: a machine, or an item or room of the site.
+func take_copy() -> String:
+	for index in main.model.s.stations.size():
+		if main.hover not in main.model.station_cells(main.model.s.stations[index]): continue
+		main.clipboard=LayoutTools.copy_station(main.model,index)
+		return begin_paste(main.clipboard,UsedParts.of(main.model.s.stations[index]))
+	var found: int=SitePlacement.find(main.model.s,SitePlacement.item_at(main.model.s,main.hover))
+	if found<0: return main.set_status_text(L.t("Nothing stands there to copy."))
+	return take_item(main.model.s.site_items[found])
+
+func take_item(item: Dictionary) -> String:
+	begin_site_build(str(item.id))
+	main.site_size=Vector2i(int(item.size[0]),int(item.size[1]))
+	main.placement_rotation=int(item.rotation)
+	update_placement()
+	return main.build_hint.text
+
+# ---------------------------------------------------------------- The builder actions on the floor (#1910)
+
+## Something is in the hand, or a rectangle is being drawn.
+func hands_full() -> bool: return main.build_kind>=0 or main.moving or site_tool_active() or not main.pending_paste.is_empty() or selecting_region
+
+## The key the player chose for an action on the Controls page, or 0 when it has none there.
+func own_key(action: String) -> int:
+	var name: String={"turn":"rotate","move":"move","remove":"dismantle"}.get(action,"")
+	return main.shell.shortcut(name) if not name.is_empty() else 0
+
+## Carries out one action of builder_actions.gd. `pressed` means a button, so nothing is under the pointer yet.
+## Returns whether there was something to do.
+func act(action: String, pressed: bool=false) -> bool:
+	if action in ["undo","redo"]:
+		layout_history_step(action=="redo")
+		return true
+	if action=="turn" and hands_full():
+		main.floor_camera.rotate_tool()
+		return true
+	if not main.build_mode and pressed: set_build_mode(true)
+	if not main.build_mode: return false
+	if action in Builder.ON_PLAN:
+		var on: bool=choosing!=action
+		cancel_tool()
+		if action=="take" and not pressed: take_copy()
+		elif on and action=="box": begin_region_capture()
+		elif on: main.build_hint.text=L.t("Choose things one by one. A second click takes one out again." if action=="add" else "Choose what to copy.")
+		if on and (action!="take" or pressed): choosing=action
+		main.refresh()
+		return true
+	if hands_full() or main.selected.items.is_empty(): return false
+	var station: int=main.selected_station
+	var item: int=SitePlacement.find(main.model.s,main.selected_item)
+	match action:
+		"move","turn":
+			if station>=0:
+				if action=="turn": main.hover=main.model.cell_vec(main.model.s.stations[station].cell)
+				begin_move()
+			elif item>=0:
+				if action=="turn": main.hover=main.model.cell_vec(main.model.s.site_items[item].cell)
+				begin_site_move()
+			else: hold_together(true,action=="turn")
+			if action=="turn" and hands_full(): main.floor_camera.rotate_tool()
+		"copy":
+			if station>=0:
+				copy_selected()
+				begin_paste(main.clipboard,UsedParts.of(main.model.s.stations[station]))
+			elif item>=0: take_item(main.model.s.site_items[item])
+			else: hold_together(false,false)
+		"remove": dismantle_selected()
+	return true
+
+## A click or Enter on a tile while things are chosen one by one.
+func choose(cell: Vector2i) -> void:
+	main.hover=cell
+	if choosing=="take": take_copy()
+	else: add_at(cell)
+	main.refresh()
+
+## Adds the machine on this tile to what is selected, or takes it out.
+func add_at(cell: Vector2i) -> void:
+	var index: int=main.floor_camera.station_on(cell)
+	if index<0:
+		main.refuse("Only machines can be selected together on the running floor. Click a room or another item alone.")
+		return
+	main.selected_item=-1
+	main.selected.toggle([["stations",index]])
+	say_selected()
+
+func say_selected() -> void:
+	main.set_status(L.f("Selected: %d",[main.selected.items.size()]))
+	main.queue_redraw()
+
+func chosen_machines() -> Array:
+	var indices: Array=main.selected.items.map(func(pair): return pair[1])
+	indices.sort()
+	return indices
+
+## The selected machines in the hand, as a copy with the links between them or to be moved.
+func hold_together(moves: bool, at_home: bool) -> void:
+	var chosen: Array=chosen_machines()
+	var area=Rect2i(main.model.service_cell(chosen[0]),Vector2i.ONE)
+	for index in chosen: for cell in main.model.station_cells(main.model.s.stations[index])+[main.model.service_cell(index)]: area=area.merge(Rect2i(cell,Vector2i.ONE))
+	var names: String=", ".join(chosen.map(func(index): return L.dynamic(main.model.station_name(main.model.s.stations[index]))))
+	var blueprint: Dictionary=LayoutTools.Partial.capture(main.model,names.left(48),area,chosen)
+	if blueprint.is_empty():
+		main.refuse("These machines cannot be held together. Choose fewer.")
+		return
+	if moves: blueprint.merge({"move":chosen,"links":[]},true)
+	else: main.clipboard=blueprint
+	if at_home: main.hover=area.position
+	begin_paste(blueprint)
+	main.refresh()
+
+## Tries a change of several machines on a copy, then makes it, as one step to undo. Returns why not, or "".
+func together(work: Callable) -> String:
+	var refused: String=work.call(main.model.copy_model())
+	if not refused.is_empty(): return refused
+	var before=main.model.layout_history.back() if not main.model.layout_history.is_empty() else null
+	work.call(main.model)
+	joined+=1
+	for index in range(main.model.layout_history.size()-1,-1,-1):
+		if is_same(main.model.layout_history[index],before): break
+		main.model.layout_history[index].group=joined
+	return ""
+
+func dismantle_together() -> void:
+	var chosen: Array=chosen_machines()
+	chosen.reverse() # the last first, so that the numbers stay right
+	var cash: float=main.model.s.cash
+	var refused: String=together(func(model):
+		for index in chosen:
+			var name: String=L.dynamic(model.station_name(model.s.stations[index]))
+			var message: String=model.dismantle_station(index)
+			if not message.begins_with("Dismantled"): return L.f("%s: %s",[name,L.dynamic(message)])
+		return "")
+	if refused.is_empty():
+		main.selected_station=-1
+		main.set_status(L.f("Machines removed: %d. Resale credit: %s. Ctrl+Z brings them back.",[chosen.size(),L.money(int(main.model.s.cash-cash))]))
+	else: main.refuse(refused)
+	main.refresh()
+
+
 ## Ctrl+V or a starter cell: the next floor click (or Enter) places this blueprint with its corner there.
-func begin_paste(blueprint: Dictionary) -> String:
+func begin_paste(blueprint: Dictionary, part: String="") -> String:
 	if blueprint.is_empty() or not LayoutTools.valid_blueprint(blueprint): return main.set_status_text(L.t("Copy a machine or choose a starter cell first."))
 	if not main.build_mode: set_build_mode(true)
 	cancel_tool()
 	main.running=false
 	main.walking=false
 	paste_source=blueprint.duplicate(true)
-	main.pending_paste=blueprint.duplicate(true)
+	if not part.is_empty(): paste_source.part=part # what the shelf calls it once it stands
+	main.pending_paste=paste_source.duplicate(true)
 	update_paste_preview()
 	return main.status.text
 
 func paste_at(cell: Vector2i) -> String:
 	var blueprint: Dictionary=main.pending_paste
-	var error: String=LayoutTools.paste_at(main.model,blueprint,cell)
+	var moves: bool=blueprint.has("move")
+	var error: String=together(func(model): return LayoutTools.move_together(model,blueprint,cell)) if moves else LayoutTools.paste_at(main.model,blueprint,cell)
 	if not error.is_empty():
 		main.refuse(L.dynamic(error))
 		return main.status.text
-	cancel_tool()
+	if blueprint.has("part"): UsedParts.add(blueprint.part)
+	if Input.is_key_pressed(KEY_SHIFT) and not moves: update_paste_preview() # keeps it in hand, as for a machine from the shelf
+	else: cancel_tool()
 	main.workshop_audio.play_cue("placement")
 	main.refresh()
+	if moves: return main.set_status_text(L.f("Moved %s. Ctrl+Z undoes the whole move.",blueprint.name))
 	return main.set_status_text(L.f("Placed %s. Ctrl+Z undoes the whole paste.",blueprint.name))
 
 func begin_starter(id: String) -> String:
@@ -520,6 +688,14 @@ func select_region_corner(cell: Vector2i) -> void:
 		main.queue_redraw()
 		return
 	var area=region_area()
+	if choosing=="box":
+		cancel_tool()
+		main.selected_item=-1
+		main.selected.items=range(main.model.s.stations.size()).filter(func(index): return main.model.station_cells(main.model.s.stations[index]).any(area.has_point)).map(func(index): return ["stations",index])
+		if main.selected.items.is_empty(): main.set_status(L.t("Nothing stands in that box."))
+		else: say_selected()
+		main.refresh()
+		return
 	cancel_tool()
 	if main.keyboard_floor: main.floor_camera.set_keyboard_floor(false,false)
 	main.blueprint_panel.receive_region(area)
@@ -547,11 +723,13 @@ func update_paste_preview() -> void:
 
 ## Pastes into a copy, so the preview refuses exactly what the paste would.
 static func paste_plan(model, blueprint: Dictionary, cell: Vector2i) -> Dictionary:
-	var error: String=LayoutTools.paste_at(model.copy_model(),blueprint,cell)
-	var preview: Dictionary={"cost":LayoutTools.paste_cost(model,blueprint),"machines":blueprint.stations.size(),"links":blueprint.get("links",[]).size(),"zones":blueprint.get("zones",[]).size()}
+	var moves: bool=blueprint.has("move")
+	var error: String=LayoutTools.move_together(model.copy_model(),blueprint,cell) if moves else LayoutTools.paste_at(model.copy_model(),blueprint,cell)
+	var preview: Dictionary={"cost":SitePlacement.MOVE_COST*blueprint.move.size() if moves else LayoutTools.paste_cost(model,blueprint),"machines":blueprint.stations.size(),"links":blueprint.get("links",[]).size(),"zones":blueprint.get("zones",[]).size()}
 	var detail: String=L.f("%d machines · %d links · %d zones · %s",[preview.machines,preview.links,preview.zones,L.money(preview.cost)])
 	var hint: String=L.f("Placing %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,detail])
 	if int(blueprint.get("version",1))!=2: hint=L.f("Placing %s for %s. Click a floor tile for its corner; Escape cancels.",[blueprint.name,L.money(preview.cost)])
+	if moves: hint=L.f("Moving %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,L.money(preview.cost)])
 	if not error.is_empty(): hint+="  "+L.dynamic(error)
 	return {"error":error,"preview":preview,"hint":hint}
 
@@ -562,6 +740,12 @@ func draw_area(area: Rect2i, color: Color) -> void:
 	Batched.polyline(main,points,color,2.0,true)
 
 func draw_blueprint_overlay() -> void:
+	if main.selected.items.size()>1:
+		for index in chosen_machines():
+			if index>=main.model.s.stations.size(): continue
+			for cell in main.model.station_cells(main.model.s.stations[index]):
+				main.diamond(main.iso(Vector2(cell)),Color(UiTheme.FLOOR_GOLD,0.35),UiTheme.FLOOR_GOLD)
+				main.floor_painter.mark_tile(main.iso(Vector2(cell)),"tick",UiTheme.FLOOR_GOLD)
 	if selecting_region and main.model.floor_has(main.hover):
 		draw_area(region_area(),UiTheme.FLOOR_GOLD)
 		return
