@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## The page of the container terminal (#2222, #2225, #2227): ACC-6607 to ACC-6609.
+## The page of the container terminal (#2222, #2225, #2227, #2230): ACC-6607 to ACC-6609 and ACC-6612.
 const L=preload("res://game/ui/localization.gd")
 const Screen=preload("res://game/ui/terminal_screen.gd")
 const Yard=preload("res://game/sim/terminal/yard.gd")
@@ -25,13 +25,14 @@ func run() -> void:
 	await by_hand("key")
 	await by_hand("finger")
 	await by_hand("pad")
+	await drivers_who_wait()
 	await a_whole_shift()
 	await leave_and_return()
 	await with_the_keys_of_the_browser_test()
 	await it_fits()
 	game.queue_free()
 	await settle()
-	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609" % checks)
+	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func view(): return shell.menu_box.get_node("Terminal")
@@ -80,11 +81,13 @@ func planted():
 	var yard=await begin()
 	for stack in yard.s.stacks: stack.boxes=[]
 	for box in yard.s.boxes: if box.place>0: box.place=Yard.ROAD
+	yard.s.events=yard.s.events.filter(func(event): return event.kind!="truck_in" or not yard.s.trucks[event.who].collects)
 	for row in [[0,0],[0,6],[1,12],[1,13],[1,7],[2,8]]: # A1 B1 | C1 C2 B2 | B3
 		yard.s.stacks[row[0]].boxes.append(row[1])
 		yard.s.boxes[row[1]].place=yard.s.stacks[row[0]].part
 	view().refresh()
 	await settle()
+	check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(view().wait.get_global_rect()),"a new page stands on the screen")
 	return yard
 
 func what_a_place_costs() -> void:
@@ -98,8 +101,8 @@ func what_a_place_costs() -> void:
 	var before: String=var_to_str(yard.s)
 	page.piles[2].pressed.emit()
 	check(page.held==8 and page.said.text.begins_with("You chose B3."),"B3 is in the hand")
-	check(page.piles[0].under.text=="7 min\nBuries 2\n! At least +1 lift" and page.piles[0].warns,"before it is put down the page says what it buries: "+page.piles[0].under.text)
-	check(page.piles[3].under.text=="7 min\nBuries none" and not page.piles[3].warns,"an empty stack buries nothing: "+page.piles[3].under.text)
+	check(page.piles[0].under.text=="6 min\nBuries 2\n! At least +1 lift" and page.piles[0].warns=="!","before it is put down the page says what it buries: "+page.piles[0].under.text)
+	check(page.piles[3].under.text=="6 min\nBuries none" and page.piles[3].warns=="","an empty stack buries nothing: "+page.piles[3].under.text)
 	check(page.piles[1].under.text=="Full" and page.piles[1].accessibility_description.contains("This stack is full."),"a full one says so")
 	check(page.piles[0].accessibility_description.contains("At least +1 lift") and page.train.accessibility_description.contains("No train on the track"),"and a screen reader hears the same")
 	page.piles[1].pressed.emit()
@@ -177,9 +180,90 @@ func by_hand(how: String) -> void:
 				if how=="key": await press_key(KEY_ENTER)
 				else: await pad(JOY_BUTTON_A)
 		if lift[1]==3:
-			check(yard.s.cranes[0].box==6 and page.said.text=="A crane takes B1." and page.cranes.text=="Crane 1: B1 to stack 4 until 06:07 · Crane 2: free",how+": the crane has B1: "+page.cranes.text)
+			check(yard.s.cranes[0].box==6 and page.said.text=="A crane takes B1." and page.cranes.text=="Crane 1: B1 to stack 4 until 06:06 · Crane 2: free",how+": the crane has B1: "+page.cranes.text)
 			await tap(page.wait,false)
-	check(yard.s.stacks[3].boxes==[6] and yard.s.log.filter(func(one): return one.reason=="moved").size()>=1 and yard.s.boxes[0].place!=yard.s.stacks[0].part,how+": both were moved")
+	check(yard.s.stacks[3].boxes==[6] and yard.s.log.filter(func(one): return one.reason=="moved").size()>=1 and yard.s.boxes[0].place!=yard.s.stacks[0].part,how+": both were moved: %s, %s, %s" % [page.said.text,page.headline(),yard.s.stacks])
+
+## The planted yard with R1 under B3 on stack 3 and R2 on stack 4. Drivers come for both in the same second, then a truck brings A4.
+func planted_drivers():
+	var yard=await planted()
+	for row in [[2,18],[3,19]]:
+		yard.s.stacks[row[0]].boxes.push_front(row[1])
+		yard.s.boxes[row[1]].place=yard.s.stacks[row[0]].part
+	yard.s.events=yard.s.events.filter(func(event): return event.kind!="truck_in")
+	for call in [[18,60],[19,60],[3,120]]:
+		for i in yard.s.trucks.size(): if yard.s.trucks[i].box==call[0]: Yard.Events.add(yard.s.events,call[1],"truck_in",i)
+	view().refresh()
+	await settle()
+	return yard
+
+func drivers_who_wait() -> void:
+	var yard=await planted_drivers()
+	var page=view()
+	check(page.nobody.visible and page.waiters.get_child_count()==0 and words().contains("No driver is waiting."),"nobody waits yet")
+	check(page.piles[2].accessibility_description.contains("R1 · on top of it: 1 · a driver may ask for it at any time"),"R1 may be wanted, and that is said: "+page.piles[2].accessibility_description)
+	page.piles[0].pressed.emit()
+	check(page.piles[3].under.text=="7 min\nBuries 1\n? By road: 1" and page.piles[3].warns=="?","what nobody can know has a sign of its own: "+page.piles[3].under.text)
+	page.piles[0].pressed.emit()
+	page.wait.pressed.emit()
+	page.wait.pressed.emit()
+	await settle()
+	check(yard.s.time==120 and page.said.text=="06:02 A truck brings A4.","the third truck is here: "+page.said.text)
+	var lines: Array=page.waiters.get_children().map(func(line): return line.text)
+	check(lines==["Collects R1 · it stands on stack 3 · on top of it: 1 · here for 1 min · waits until 06:41","Collects R2 · it stands on stack 4 · here for 1 min · waits until 06:41","Brings A4 · here for 0 min · waits until 06:42 · behind the gate"],"who waits, for what and for how long: %s" % [lines])
+	check(not page.nobody.visible and page.waiters.get_child(0).accessibility_name==lines[0],"a screen reader hears the same")
+	check(page.lanes[0].accessibility_description=="Collects R1 · waits until 06:41" and page.lanes[0].boxes[0].awaited,"the lane shows what the driver wants: "+page.lanes[0].accessibility_description)
+	check(page.piles[2].boxes[0].first and page.piles[2].boxes[0].called and page.piles[2].accessibility_description.contains("its driver is here"),"and the container shows that its driver is here")
+	check(words().contains("Extra lifts that this yard still costs, at least: 2."),"B1 over A1 and B3 over R1")
+	# The keyboard alone: down the list, and the second driver gets the container.
+	var before: String=var_to_str(yard.s)
+	page.waiters.get_child(0).grab_focus()
+	await press_key(KEY_ENTER)
+	check(page.said.text=="R1 is buried on stack 3. Lifts until it hangs on the crane: 2." and var_to_str(yard.s)==before,"a buried one says how deep: "+page.said.text)
+	await press_key(KEY_DOWN)
+	check(root.gui_get_focus_owner()==page.waiters.get_child(1),"the arrows walk along the list")
+	await press_key(KEY_ENTER)
+	check(page.held==19 and page.lanes[1].under.text=="7 min to hand it over" and page.said.text.contains("the lane of its driver"),"R2 is chosen: %s, %s" % [page.lanes[1].under.text,page.said.text])
+	page.lanes[0].pressed.emit()
+	check(page.said.text=="This driver has come for R1." and page.held==19,"the other driver does not want it")
+	page.train.pressed.emit()
+	check(page.said.text=="This container leaves by road, with its driver." and var_to_str(yard.s)==before,"nor does a train take it")
+	await press_key(KEY_ENTER)
+	check(yard.s.cranes[0].box==19 and page.cranes.text.begins_with("Crane 1: R2 to its driver until 06:0"),"a second press hands it over: "+page.cranes.text)
+	# The other crane digs, with a finger; then a press on the lane does both.
+	await tap(page.piles[2],true)
+	await tap(page.piles[4],false)
+	check(page.said.text.contains("B3 stands on stack 5."),"dug out: "+page.said.text)
+	page.wait.pressed.emit()
+	check(yard.s.boxes[19].place==Yard.AWAY and page.said.text.contains("R2 leaves with its driver."),"R2 is away: "+page.said.text)
+	await tap(page.lanes[0],true)
+	await tap(page.lanes[0],false)
+	while yard.s.boxes[18].place!=Yard.AWAY and yard.s.time<4000: page.wait.pressed.emit()
+	check(yard.result().road.left==2 and page.waiters.get_children().filter(func(line): return line.visible).size()<=1,"both drivers are served")
+	# A full yard: the page says that R1 cannot be reached, and no place offers a sign that it cannot keep.
+	yard=await planted_drivers()
+	page=view()
+	yard.advance(60)
+	for stack in yard.s.stacks: while stack.boxes.size()<3: stack.boxes.append(9)
+	page.refresh()
+	page.press_truck(yard.waiting()[0])
+	check(page.said.text.contains("too little room to reach it"),"a full yard: "+page.said.text)
+	page.held=8
+	page.refresh()
+	check(page.piles.all(func(pile): return pile.warns==""),"a full stack carries no warning, because it is refused anyway")
+	# Nobody is served: the drivers leave, and the words blame nobody.
+	yard=await planted_drivers()
+	page=view()
+	page.lanes[0].grab_focus()
+	while yard.result().empty<2: page.wait.pressed.emit()
+	check(words().contains("The driver who came for R") and yard.s.boxes[18].missed=="missed_driver","who leaves with empty hands is in the news: "+page.said.text)
+	L.select_locale("es")
+	page.refresh()
+	yard.act({"box":8,"to":yard.s.stacks[4].part})
+	check(page.crane_text(0)=="Grúa 1: B3 a la pila 5 hasta las "+page.clock(yard,yard.s.cranes[0].until),"Spanish: "+page.crane_text(0))
+	yard.s.cranes[0].to=yard.track
+	check(page.crane_text(0).contains("B3 al tren hasta las"),"Spanish: "+page.crane_text(0))
+	L.select_locale("en")
 
 func a_whole_shift() -> void:
 	var yard=await begin(3)
@@ -199,17 +283,17 @@ func a_whole_shift() -> void:
 		var from: int=twin.s.boxes[choice.box].place
 		twin.act(choice)
 		place(page,yard,from,choice.box).pressed.emit()
-		place(page,yard,choice.to,-1).pressed.emit()
+		place(page,yard,choice.to,choice.box).pressed.emit()
 	await settle()
 	while not twin.s.over: twin.advance_to_next()
 	check(shell.screen==Screen.RESULT and var_to_str(twin.s)==var_to_str(yard.s),"a whole shift on the page is the shift of the rules, after %d steps" % steps)
 	var seen: String=words()
 	var result: Dictionary=yard.result()
-	for text in ["What left","What waited","What missed its train","Train A to Ashmere: left with %d of 6 containers." % result.trains[0].left,"Trucks at the gate: 9.","Extra lifts, from one stack to another: %d." % result.extra,"no forecast for a real site"]: check(seen.contains(text),"the result says: "+text)
+	for text in ["What left","What waited","What was not away on time","By road: %d of 4 containers left with their drivers." % result.road.left,"Train A to Ashmere: left with %d of 6 containers." % result.trains[0].left,"Trucks at the gate: 13.","Extra lifts, from one stack to another: %d." % result.extra,"no forecast for a real site"]: check(seen.contains(text),"the result says: "+text)
 	for one in result.missed: check(seen.contains(yard.s.boxes[one.box].name),"and names each that missed its train")
-	check((result.missed.is_empty())==seen.contains("Nothing. Every container left on its train."),"or says that none did")
+	check((result.missed.is_empty())==seen.contains("Nothing. Every container left on time."),"or says that none did")
 	# Shift 3 played by this plan, to the second: another computer or a change of the rules would show here.
-	check([result.missed.map(func(one): return yard.s.boxes[one.box].name),result.waited,result.longest,result.extra]==[["A4","B1","C2"],945,485,3],"the numbers of shift 3: %s" % [[result.missed.map(func(one): return yard.s.boxes[one.box].name),result.waited,result.longest,result.extra]])
+	check([result.missed.map(func(one): return yard.s.boxes[one.box].name),result.waited,result.longest,result.extra]==[["A2","A3"],2885,798,10],"the numbers of shift 3: %s" % [[result.missed.map(func(one): return yard.s.boxes[one.box].name),result.waited,result.longest,result.extra]])
 	# A shift in which nobody does anything: every reason has words, and nobody is blamed.
 	yard=await begin(1)
 	var page=view()

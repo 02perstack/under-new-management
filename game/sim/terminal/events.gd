@@ -5,7 +5,7 @@ extends RefCounted
 
 ## What goes first when two things happen in the same second. A lift that ends at the cut-off still counts, and the
 ## shift ends after everything else.
-const ORDER=["lift_ends","train_in","truck_in","driver_leaves","train_out","shift_ends"]
+const ORDER=["lift_ends","train_in","truck_in","driver_leaves","cut_off","train_out","shift_ends"]
 
 static func later(a: Dictionary, b: Dictionary) -> bool:
 	if a.time!=b.time: return a.time>b.time

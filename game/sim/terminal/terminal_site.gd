@@ -117,6 +117,14 @@ static func shift_problem(site: Dictionary) -> String:
 		if not is_whole(train.get("boxes"),1,wagons) or not is_whole(train.get("in_yard"),0,train.boxes): return "Train %s has more containers than places." % train.letter
 		if train.boxes>train.in_yard and train.cutoff-shift.trucks_until_before_cutoff<shift.trucks_from: return "The trucks for train %s have no time to arrive." % train.letter
 		standing+=train.in_yard
+	var road=shift.get("road")
+	if not road is Dictionary or not road.get("letter") is String or road.letter.length()!=1 or road.letter<"A" or road.letter>"Z" or letters.has(road.letter) or not is_whole(road.get("boxes"),0,1000): return "The containers that leave by road need a letter of their own and a number."
+	if not is_whole(road.get("from"),0,shift.lasts) or not is_whole(road.get("until"),road.from,shift.lasts) or not is_list(road.get("busy"),0,24): return "The times of the drivers who collect are missing or wrong."
+	var last: int=road.from
+	for hour in road.busy:
+		if not is_whole(hour.get("from"),last,road.until) or not is_whole(hour.get("until"),hour.from+1,road.until) or not is_whole(hour.get("times"),1,100): return "The busy hours need an order, and a number that says how many times busier they are."
+		last=hour.until
+	standing+=road.boxes
 	if standing>of_kind(site,"stack").size()*site.kinds.stack.high: return "More containers stand in the yard than it has places."
 	return ""
 

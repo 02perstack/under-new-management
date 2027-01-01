@@ -6,7 +6,8 @@ extends RefCounted
 ## A container is always in exactly one place, a whole number: the number of a part of the site (gate, stack, track or the
 ## crane that holds it) or one of these three.
 const ROAD=-1 # on its way here; nobody in the yard knows when it comes
-const AWAY=0 # left on its train
+const AWAY=0 # left on its train, or with the driver who came for it
+const NO_TRAIN=-1 # for the road: a driver without a booking comes for it (#2229)
 const BACK=-2 # the driver took it back
 
 const Draws=preload("res://game/sim/draws.gd")
@@ -14,7 +15,7 @@ const Events=preload("res://game/sim/terminal/events.gd")
 const Site=preload("res://game/sim/terminal/terminal_site.gd")
 
 ## Why a container changed its place, or missed its train. The screen has the words.
-const REASONS=["truck_in","placed","moved","loaded","train_out","driver_left","missed_road","missed_gate","missed_back","missed_crane","missed_buried","missed_free"]
+const REASONS=["truck_in","placed","moved","loaded","train_out","driver_left","called","handed","missed_road","missed_gate","missed_back","missed_crane","missed_buried","missed_free","missed_driver","missed_shift"]
 
 var s: Dictionary={}
 ## What the site says about its parts, kept apart from the state: kind and points by part number.
@@ -38,12 +39,19 @@ func start(site: Dictionary, number: int) -> String:
 		var index: int=s.trains.size()
 		s.trains.append({"letter":train.letter,"state":"coming","boxes":[]})
 		Events.add(s.events,train.arrives,"train_in",index)
+		Events.add(s.events,train.cutoff,"cut_off",index)
 		Events.add(s.events,train.leaves,"train_out",index)
 		for i in train.boxes:
 			var box: int=s.boxes.size()
 			s.boxes.append({"name":"%s%d" % [train.letter,i+1],"train":index,"place":ROAD,"missed":""})
 			if i<train.in_yard: standing.append(box)
-			else: s.trucks.append({"box":box,"arrives":arrival(train,s.boxes[box].name),"came":-1,"left":-1})
+			else: s.trucks.append({"box":box,"arrives":arrival(train,s.boxes[box].name),"came":-1,"left":-1,"collects":false})
+	# What goes by road stands here from the start. Which driver comes when, nobody in the yard knows.
+	for i in site.shift.road.boxes:
+		var box: int=s.boxes.size()
+		s.boxes.append({"name":"%s%d" % [site.shift.road.letter,i+1],"train":NO_TRAIN,"place":ROAD,"missed":""})
+		standing.append(box)
+		s.trucks.append({"box":box,"arrives":call_time(site.shift.road,s.boxes[box].name),"came":-1,"left":-1,"collects":true})
 	# Who came first stands at the bottom. Which stack each took is luck too.
 	standing.sort_custom(func(a,b): return luck("yard order",a)<luck("yard order",b) if luck("yard order",a)!=luck("yard order",b) else a<b)
 	for box in standing:
@@ -72,6 +80,20 @@ func luck(purpose: String, box: int) -> float: return Draws.unit(s.number,"termi
 func arrival(train: Dictionary, name: String) -> int:
 	var first: int=s.site.shift.trucks_from
 	return first+int(Draws.unit(s.number,"terminal truck",name,0)*(train.cutoff-s.site.shift.trucks_until_before_cutoff-first+1))
+
+## When the driver for this container comes: each second of a busy hour weighs as often as the site says.
+func call_time(road: Dictionary, name: String) -> int:
+	var all: int=road.until-road.from+1
+	for hour in road.busy: all+=(hour.until-hour.from)*(hour.times-1)
+	var left: int=int(Draws.unit(s.number,"terminal driver",name,0)*all)
+	var at: int=road.from
+	for hour in road.busy: # in order, and none touches the next
+		if left<hour.from-at: break
+		left-=hour.from-at
+		if left<(hour.until-hour.from)*hour.times: return hour.from+left/int(hour.times)
+		left-=(hour.until-hour.from)*hour.times
+		at=hour.until
+	return at+left
 
 func high() -> int: return s.site.kinds.stack.high
 
@@ -104,31 +126,40 @@ func happen(event: Dictionary) -> bool:
 		"lift_ends":
 			var crane: Dictionary=s.cranes[event.who]
 			event.merge({"box":crane.box,"to":crane.to}) # for who reads the news; the crane forgets it now
-			if crane.to==track: s.trains[s.boxes[crane.box].train].boxes.append(crane.box)
-			else: stack_at(crane.to).boxes.append(crane.box)
-			move(crane.box,crane.from,crane.to,"loaded" if crane.to==track else "placed" if crane.from==gate else "moved")
+			if crane.to==gate:
+				s.trucks[driver_for(crane.box)].left=s.time
+				move(crane.box,crane.from,AWAY,"handed")
+			else:
+				if crane.to==track: s.trains[s.boxes[crane.box].train].boxes.append(crane.box)
+				else: stack_at(crane.to).boxes.append(crane.box)
+				move(crane.box,crane.from,crane.to,"loaded" if crane.to==track else "placed" if crane.from==gate else "moved")
 			crane.box=-1
 		"train_in": s.trains[event.who].state="here"
 		"truck_in":
 			var truck: Dictionary=s.trucks[event.who]
 			truck.came=s.time
-			move(truck.box,ROAD,gate,"truck_in")
+			if truck.collects: note(truck.box,at_rest(truck.box),at_rest(truck.box),"called")
+			else: move(truck.box,ROAD,gate,"truck_in")
 			Events.add(s.events,s.time+s.site.work.patience_seconds,"driver_leaves",event.who)
 		"driver_leaves":
 			var truck: Dictionary=s.trucks[event.who]
-			if truck.left>=0: return false
+			if truck.left>=0 or s.cranes.any(func(crane): return crane.box==truck.box and crane.to==gate): return false
 			truck.left=s.time
-			move(truck.box,gate,BACK,"driver_left")
+			if truck.collects: miss(truck.box,"missed_driver")
+			else: move(truck.box,gate,BACK,"driver_left")
+		"cut_off": # what is not on the train now has missed it, for the reason of this second and not of the departure
+			for box in s.boxes.size(): if s.boxes[box].train==event.who and s.boxes[box].place!=track: miss(box,why_missed(box))
 		"train_out":
 			s.trains[event.who].state="gone"
-			for box in s.boxes.size():
-				if s.boxes[box].train!=event.who: continue
-				if s.boxes[box].place==track: move(box,track,AWAY,"train_out")
-				else:
-					s.boxes[box].missed=why_missed(box)
-					note(box,at_rest(box),at_rest(box),s.boxes[box].missed)
-		"shift_ends": s.over=true
+			for box in s.trains[event.who].boxes: move(box,track,AWAY,"train_out")
+		"shift_ends":
+			s.over=true
+			for i in waiting(): if s.trucks[i].collects: miss(s.trucks[i].box,"missed_shift")
 	return true
+
+func miss(box: int, why: String) -> void:
+	s.boxes[box].missed=why
+	note(box,at_rest(box),at_rest(box),why)
 
 func move(box: int, from: int, to: int, reason: String) -> void:
 	s.boxes[box].place=to
@@ -152,7 +183,7 @@ func why_missed(box: int) -> String:
 
 # ------------------------------------------------------------------ the choices
 
-## The trucks at the gate that still hold their container, the longest wait first. The first ones stand in the lanes.
+## The trucks at the gate whose driver still waits, the longest wait first. The first ones stand in the lanes.
 func waiting() -> Array:
 	var here: Array=range(s.trucks.size()).filter(func(i): return s.trucks[i].came>=0 and s.trucks[i].left<0)
 	here.sort_custom(func(a,b): return s.trucks[a].came<s.trucks[b].came if s.trucks[a].came!=s.trucks[b].came else a<b)
@@ -160,6 +191,11 @@ func waiting() -> Array:
 
 func in_lane(box: int) -> bool:
 	return waiting().slice(0,s.site.kinds.gate.lanes).any(func(i): return s.trucks[i].box==box)
+
+## The truck whose driver is here to collect this container, or -1.
+func driver_for(box: int) -> int:
+	for i in s.trucks.size(): if s.trucks[i].collects and s.trucks[i].box==box and s.trucks[i].came>=0 and s.trucks[i].left<0: return i
+	return -1
 
 func working_at(part: int) -> bool:
 	return kinds.get(part)=="stack" and s.cranes.any(func(crane): return crane.box>=0 and part in [crane.from,crane.to])
@@ -200,18 +236,22 @@ func pick_problem(box: int) -> String:
 	if over(box)>0: return "Other containers stand on top of this one."
 	return ""
 
-## Why this choice is refused, or an empty text. A choice is {box, to}: a container and the number of a stack or the track.
+## Why this choice is refused, or an empty text. A choice is {box, to}: a container and the number of a stack, the track or the gate.
 func problem(choice) -> String:
-	if not choice is Dictionary or not choice.get("box") is int or not choice.get("to") is int or choice.box<0 or choice.box>=s.boxes.size() or not kinds.get(choice.to) in ["stack","track"]: return "This choice does not exist."
+	if not choice is Dictionary or not choice.get("box") is int or not choice.get("to") is int or choice.box<0 or choice.box>=s.boxes.size() or not kinds.get(choice.to) in ["stack","track","gate"]: return "This choice does not exist."
 	var refusal: String=pick_problem(choice.box)
 	return refusal if not refusal.is_empty() else goal_problem(choice.box,choice.to)
 
-## Why a container that can be picked up cannot go to this stack or to the track, or an empty text.
+## Why a container that can be picked up cannot go to this stack, the track or its driver at the gate, or an empty text.
 func goal_problem(index: int, to: int) -> String:
 	var box: Dictionary=s.boxes[index]
 	if box.place==to: return "The container stands there already."
 	var ends: int=s.time+lift_seconds(box.place,to)
-	if to==track:
+	if to==gate:
+		if driver_for(index)<0: return "No driver is here for this container."
+		if not in_lane(index): return "The driver for this container still waits behind the gate."
+	elif to==track:
+		if box.train==NO_TRAIN: return "This container leaves by road, with its driver."
 		var here: int=train_here()
 		if here<0: return "No train stands on the track."
 		if here!=box.train: return "The train on the track goes somewhere else."
@@ -230,7 +270,7 @@ func choices() -> Array:
 	for stack in s.stacks: if not stack.boxes.is_empty(): tops.append(stack.boxes.back())
 	for box in tops:
 		if not pick_problem(box).is_empty(): continue
-		for to in s.stacks.map(func(stack): return stack.part)+[track]:
+		for to in s.stacks.map(func(stack): return stack.part)+[track,gate]:
 			if goal_problem(box,to).is_empty(): out.append({"box":box,"to":to})
 	return out
 
@@ -265,17 +305,23 @@ func lifts(box: int) -> int:
 	return on_top+1 if on_top<=room else -1
 
 ## Does the train of `below` leave before that of `above`, as far as the timetable says? What has missed its train waits for nothing.
+## A container for the road is wanted from the moment its driver is here; before that nobody can say.
 func goes_first(below: int, above: int) -> bool:
 	if not s.boxes[below].missed.is_empty(): return false
+	if s.boxes[below].train==NO_TRAIN and driver_for(below)<0: return false
 	if not s.boxes[above].missed.is_empty(): return true
+	if s.boxes[above].train==NO_TRAIN: return false
+	if s.boxes[below].train==NO_TRAIN: return s.trains[s.boxes[above].train].state!="here"
 	return s.site.shift.trains[s.boxes[below].train].leaves<s.site.shift.trains[s.boxes[above].train].leaves
 
 ## What this container would bury on this stack, from the timetable alone: {"under": how many containers, "first": how many of
-## them leave before it, "extra": the lifts it costs at least, because it must step aside for them}.
+## them leave before it, "maybe": how many a driver
+## may ask for at any time, "extra": the lifts it costs at least, because it must step aside for them}.
 func buries(box: int, part: int) -> Dictionary:
 	var under: Array=stack_at(part).boxes.filter(func(one): return one!=box)
 	var first: int=under.filter(func(one): return goes_first(one,box)).size()
-	return {"under":under.size(),"first":first,"extra":mini(first,1)}
+	var maybe: int=under.filter(func(one): return s.boxes[one].train==NO_TRAIN and s.boxes[one].missed.is_empty() and driver_for(one)<0).size()
+	return {"under":under.size(),"first":first,"maybe":maybe,"extra":mini(first,1)}
 
 ## The least number of extra lifts the whole yard still costs: one for each container that stands over one that leaves before it.
 func extra_lifts() -> int:
@@ -287,13 +333,13 @@ func extra_lifts() -> int:
 
 # ------------------------------------------------------------------ the result
 
-## What left, what waited and what missed its train. Only whole numbers and the numbers of containers.
+## What left, what waited and what missed its train or its driver. Only whole numbers and the numbers of containers.
 func result() -> Dictionary:
-	var out: Dictionary={"trains":[],"missed":[],"in_yard":0,"trucks":0,"back":0,"waited":0,"longest":0,"extra":0}
+	var out: Dictionary={"trains":[],"missed":[],"in_yard":0,"trucks":0,"back":0,"waited":0,"longest":0,"extra":0,"road":{"all":s.site.shift.road.boxes,"left":0},"empty":0}
 	for train in s.trains: out.trains.append({"letter":train.letter,"left":train.boxes.size() if train.state=="gone" else 0,"all":0})
 	for i in s.boxes.size():
 		var box: Dictionary=s.boxes[i]
-		out.trains[box.train].all+=1
+		if box.train!=NO_TRAIN: out.trains[box.train].all+=1
 		if not box.missed.is_empty(): out.missed.append({"box":i,"reason":box.missed})
 		if kinds.get(box.place,"") in ["stack","gate","crane"]: out.in_yard+=1
 	for truck in s.trucks:
@@ -305,4 +351,6 @@ func result() -> Dictionary:
 	for entry in s.log:
 		if entry.reason=="moved": out.extra+=1
 		if entry.reason=="driver_left": out.back+=1
+		if entry.reason=="handed": out.road.left+=1
+		if entry.reason=="missed_driver": out.empty+=1
 	return out

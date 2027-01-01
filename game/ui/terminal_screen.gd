@@ -1,5 +1,5 @@
 extends VBoxContainer
-## #2222, #2225, #2227: one shift of the container terminal on one page of the menu. The rules live in
+## #2222, #2225, #2227, #2230: one shift of the container terminal on one page of the menu. The rules live in
 ## game/sim/terminal/yard.gd; this page reads its state and sends choices. Time stands still while the player thinks.
 ## Every place is one button: press it to choose its container, then press where it should go. That is the same for a
 ## mouse, a finger, the keyboard and a controller.
@@ -21,15 +21,20 @@ const MISSED={
 	"missed_back":"The driver of %s could not wait longer and had taken it back.",
 	"missed_crane":"%s was hanging on a crane.",
 	"missed_buried":"Other containers stood on top of %s.",
-	"missed_free":"%s stood free and was not loaded before the cut-off."}
+	"missed_free":"%s stood free and was not loaded before the cut-off.",
+	"missed_driver":"The driver who came for %s could not wait longer and left without it.",
+	"missed_shift":"The driver who came for %s was still waiting when the shift ended."}
 
 var shell
 var yard
 var held: int=-1
+var called: Array=[] # the containers whose drivers are here
 var lanes: Array=[]
 var piles: Array=[]
 var train: Place
-var queue: Label
+var waiters: VBoxContainer
+var nobody: Label
+var costs: Label
 var cranes: Label
 var timetable: Array=[]
 var said: Label
@@ -50,11 +55,12 @@ static func open(host) -> void:
 	add_line(host.menu_box,text_of(read.site.title),true)
 	add_line(host.menu_box,text_of(read.site.basis))
 	for line in ["Trucks bring containers for three trains. The letter of a container is the letter of its train.",
+		"Containers with the letter %s leave by road. A driver comes for each of them without a booking, and nobody knows when.",
 		"Give each container a place, and load each train before its cut-off. You know which containers are booked, but not when their trucks come.",
 		"A crane takes only the top container of a stack. What you put down in a near place may have to step aside later.",
-		"A driver waits %d minutes at most, then drives back with the container.",
+		"A driver waits %d minutes at most, then leaves.",
 		"Time stands still while you think. It goes on when both cranes are at work, or when you press “Wait for the next event”."]:
-		add_line(host.menu_box,L.f(line,[int(read.site.work.patience_seconds)/60]) if line.contains("%d") else L.t(line))
+		add_line(host.menu_box,L.f(line,[int(read.site.work.patience_seconds)/60]) if line.contains("%d") else L.f(line,[read.site.shift.road.letter]) if line.contains("%s") else L.t(line))
 	host.add_action(L.t("Start the shift"),func(): begin(host,read.site,1),false,host.page_bar).theme_type_variation="AccentButton"
 
 static func begin(host, site: Dictionary, number: int) -> void:
@@ -88,13 +94,15 @@ static func show_result(host) -> void:
 	host.page_scroll[RESULT]=0
 	add_line(host.menu_box,L.t("What left"),true)
 	for i in result.trains.size(): add_line(host.menu_box,train_name(done,i)+": "+L.f("left with %d of %d containers.",[result.trains[i].left,result.trains[i].all]))
+	if result.road.all>0: add_line(host.menu_box,L.f("By road: %d of %d containers left with their drivers.",[result.road.left,result.road.all]))
 	add_line(host.menu_box,L.t("What waited"),true)
 	if result.trucks>0: add_line(host.menu_box,L.f("Trucks at the gate: %d. They waited %d minutes on average, and the longest wait was %d minutes.",[result.trucks,roundi(result.waited/60.0/result.trucks),roundi(result.longest/60.0)]))
 	if result.back>0: add_line(host.menu_box,L.f("Drivers who could not wait longer and drove back: %d.",[result.back]))
+	if result.empty>0: add_line(host.menu_box,L.f("Drivers who could not wait longer and left without their container: %d.",[result.empty]))
 	add_line(host.menu_box,L.f("Containers still in the yard: %d.",[result.in_yard]))
 	add_line(host.menu_box,L.f("Extra lifts, from one stack to another: %d.",[result.extra]))
-	add_line(host.menu_box,L.t("What missed its train"),true)
-	if result.missed.is_empty(): add_line(host.menu_box,L.t("Nothing. Every container left on its train."))
+	add_line(host.menu_box,L.t("What was not away on time"),true)
+	if result.missed.is_empty(): add_line(host.menu_box,L.t("Nothing. Every container left on time."))
 	for one in result.missed: add_line(host.menu_box,L.f(MISSED[one.reason],[done.s.boxes[one.box].name]))
 	host.add_action(L.t("Play the same shift again"),func(): begin(host,done.s.site,done.s.number),false,host.page_bar)
 	host.add_action(L.t("Next shift"),func(): begin(host,done.s.site,done.s.number+1),false,host.page_bar).theme_type_variation="AccentButton"
@@ -113,18 +121,24 @@ func setup(host, of_yard) -> void:
 	train=add_place(ends,"Train",yard.s.site.shift.trains.map(func(row): return row.boxes).max(),func(): press_place(yard.track))
 	train.sideways=true
 	train.column.size_flags_stretch_ratio=3
-	queue=add_line(self,"")
 	var row:=HFlowContainer.new()
 	row.name="Stacks"
 	add_child(row)
 	for stack in yard.s.stacks: piles.append(add_place(row,"Stack%d" % (piles.size()+1),yard.high(),press_stack.bind(piles.size())))
-	add_line(self,L.t("A triangle and a number: so many containers stand on top. “!”: one of them leaves later and must step aside. A line through the name: it missed its train."))
+	add_line(self,L.t("A triangle and a number: so many containers stand on top. “!”: one of them must step aside for it. “?”: a driver may ask for it at any time. A dot: its driver is here. A line through the name: it was not away on time."))
+	costs=add_line(self,"")
+	add_line(self,L.t("Who is waiting"),true)
+	nobody=add_line(self,L.t("No driver is waiting."))
+	waiters=VBoxContainer.new()
+	waiters.name="Waiting"
+	add_child(waiters)
 	cranes=add_line(self,"")
-	for i in yard.s.trains.size(): timetable.append(add_line(self,""))
+	for i in yard.s.trains.size()+1: timetable.append(add_line(self,"")) # the last one is the road
 	shell.add_action(L.t("Start this shift again"),func(): shell.confirm_discard("Start this shift again?",func(): begin(shell,yard.s.site,yard.s.number),"What you did in this shift is lost.",["Start again","Go on"])).name="Again"
 	add_line(shell.menu_box,L.t("Leave this page and come back as you like. Closing the game ends the shift: it is not saved yet."))
 	said=add_line(shell.page_bar,L.t("Choose a container, then the place where it should go."))
 	said.name="Said"
+	said.custom_minimum_size.x=300 # a new line as narrow as one letter would push the whole page off the screen for good
 	said.accessibility_live=AccessibilityServer.LIVE_POLITE
 	wait=shell.add_action(L.t("Wait for the next event"),pass_time,false,shell.page_bar)
 	wait.name="Wait"
@@ -156,14 +170,25 @@ static func minutes(seconds: int) -> int: return ceili(seconds/60.0)
 
 func name_of(box: int) -> String: return yard.s.boxes[box].name
 func stack_number(part: int) -> int: return yard.stack_index[part]+1
-func stack_name(part: int) -> String: return L.f("Stack %d",[stack_number(part)])
 
 # ------------------------------------------------------------------ what the player does
 
 func press_lane(index: int) -> void:
 	var here: Array=yard.waiting()
 	if index>=here.size(): return say(L.t("This lane is empty."))
-	choose(yard.s.trucks[here[index]].box)
+	press_truck(here[index])
+
+## A driver who brings a container shows it; one who collects gets the chosen container, or shows which one it is.
+func press_truck(index: int) -> void:
+	var truck: Dictionary=yard.s.trucks[index]
+	var name: String=name_of(truck.box)
+	if not truck.collects: return choose(truck.box)
+	if held==truck.box: return press_place(yard.gate)
+	if held>=0: return say(L.f("This driver has come for %s.",[name]))
+	if yard.over(truck.box)==0: return choose(truck.box)
+	var part: int=yard.s.boxes[truck.box].place
+	var lifts: int=yard.lifts(truck.box)
+	say(L.f("%s is buried on stack %d, and the other stacks have too little room to reach it.",[name,stack_number(part)]) if lifts<0 else L.f("%s is buried on stack %d. Lifts until it hangs on the crane: %d.",[name,stack_number(part),lifts]))
 
 func press_stack(index: int) -> void:
 	var stack: Dictionary=yard.s.stacks[index]
@@ -180,7 +205,7 @@ func choose(box: int) -> void:
 	var refusal: String=yard.pick_problem(box)
 	if not refusal.is_empty(): return say(L.t(refusal))
 	held=box
-	say(L.f("You chose %s. Choose a stack or the train, or press %s again to leave it where it is.",[name_of(box),name_of(box)]))
+	say(L.f("You chose %s. Choose a stack or the lane of its driver, or press %s again to leave it where it is." if yard.s.boxes[box].train==Yard.NO_TRAIN else "You chose %s. Choose a stack or the train, or press %s again to leave it where it is.",[name_of(box),name_of(box)]))
 	refresh()
 
 func press_place(part: int) -> void:
@@ -210,10 +235,12 @@ func news_of(event: Dictionary) -> String:
 	match event.kind:
 		"lift_ends":
 			if event.to==yard.track: return L.f("%s is on its train.",[name_of(event.box)])
+			if event.to==yard.gate: return L.f("%s leaves with its driver.",[name_of(event.box)])
 			return L.f("%s stands on stack %d.",[name_of(event.box),stack_number(event.to)])
-		"truck_in": return L.f("A truck brings %s.",[name_of(yard.s.trucks[event.who].box)])
-		"driver_leaves": return L.f("The driver of %s could not wait longer and drove back with it.",[name_of(yard.s.trucks[event.who].box)])
+		"truck_in": return L.f("A driver has come for %s." if yard.s.trucks[event.who].collects else "A truck brings %s.",[name_of(yard.s.trucks[event.who].box)])
+		"driver_leaves": return L.f(MISSED.missed_driver if yard.s.trucks[event.who].collects else "The driver of %s could not wait longer and drove back with it.",[name_of(yard.s.trucks[event.who].box)])
 		"train_in": return L.f("Train %s is on the track.",[yard.s.trains[event.who].letter])
+		"cut_off": return L.f("Cut-off for train %s: %d of %d containers are loaded.",[yard.s.trains[event.who].letter,yard.s.trains[event.who].boxes.size(),yard.s.site.shift.trains[event.who].boxes])
 		"train_out": return L.f("Train %s left with %d of %d containers.",[yard.s.trains[event.who].letter,yard.s.trains[event.who].boxes.size(),yard.s.site.shift.trains[event.who].boxes])
 	return L.t("The shift is over.")
 
@@ -224,13 +251,14 @@ func refresh() -> void:
 	shell.message.text=headline()
 	var here: Array=yard.waiting()
 	for i in lanes.size(): show_lane(lanes[i],i,here)
-	var behind: Array=here.slice(lanes.size()).map(func(i): return name_of(yard.s.trucks[i].box))
-	queue.text=L.f("Behind the gate: %s.",[", ".join(behind)])
-	queue.visible=not behind.is_empty()
+	show_waiting(here)
 	show_train()
+	called=here.filter(func(i): return yard.s.trucks[i].collects).map(func(i): return yard.s.trucks[i].box)
 	for i in piles.size(): show_stack(piles[i],yard.s.stacks[i],i)
+	costs.text=L.f("Extra lifts that this yard still costs, at least: %d.",[yard.extra_lifts()])
 	cranes.text=" · ".join(range(yard.s.cranes.size()).map(crane_text))
-	for i in timetable.size(): timetable[i].text=train_text(i)
+	for i in yard.s.trains.size(): timetable[i].text=train_text(i)
+	timetable.back().text=road_text()
 	shell.update_menu_layout()
 
 func headline() -> String:
@@ -244,7 +272,17 @@ func headline() -> String:
 func crane_text(index: int) -> String:
 	var crane: Dictionary=yard.s.cranes[index]
 	if crane.box<0: return L.f("Crane %d: free",[index+1])
-	return L.f("Crane %d: %s to %s until %s",[index+1,name_of(crane.box),L.t("the train") if crane.to==yard.track else stack_name(crane.to).to_lower(),clock(yard,crane.until)])
+	if crane.to==yard.track: return L.f("Crane %d: %s to the train until %s",[index+1,name_of(crane.box),clock(yard,crane.until)])
+	if crane.to==yard.gate: return L.f("Crane %d: %s to its driver until %s",[index+1,name_of(crane.box),clock(yard,crane.until)])
+	return L.f("Crane %d: %s to stack %d until %s",[index+1,name_of(crane.box),stack_number(crane.to),clock(yard,crane.until)])
+
+func road_text() -> String:
+	var road: Dictionary=yard.s.site.shift.road
+	if road.boxes==0: return ""
+	var own: Array=yard.s.boxes.filter(func(box): return box.train==Yard.NO_TRAIN)
+	var text: String=L.f("By road: %d of %d containers left with their drivers.",[own.filter(func(box): return box.place==Yard.AWAY).size(),road.boxes])
+	for hour in road.busy: text+=" "+L.f("Many of these drivers come between %s and %s.",[clock(yard,hour.from),clock(yard,hour.until)])
+	return text
 
 func train_text(index: int) -> String:
 	var row: Dictionary=yard.s.site.shift.trains[index]
@@ -261,13 +299,16 @@ func train_text(index: int) -> String:
 
 ## What a box looks like: its name, the train that gives it its colour, and its signs.
 func look(box: int, on_top: int=0, first: bool=false) -> Dictionary:
-	return {"name":name_of(box),"train":yard.s.boxes[box].train,"on_top":on_top,"first":first,"held":box==held,"missed":not yard.s.boxes[box].missed.is_empty()}
+	return {"name":name_of(box),"train":yard.s.boxes[box].train,"on_top":on_top,"first":first,"held":box==held,"missed":not yard.s.boxes[box].missed.is_empty(),
+		"called":box in called,"maybe":on_top>0 and yard.s.boxes[box].train==Yard.NO_TRAIN and yard.s.boxes[box].missed.is_empty() and not box in called,"awaited":false}
 
 func said_box(one: Dictionary) -> String:
 	var signs: Array=[one.name]
 	if one.on_top>0: signs.append(L.f("on top of it: %d",[one.on_top]))
+	if one.called: signs.append(L.t("its driver is here"))
 	if one.first: signs.append(L.t("leaves before one that stands on it"))
-	if one.missed: signs.append(L.t("missed its train"))
+	if one.maybe: signs.append(L.t("a driver may ask for it at any time"))
+	if one.missed: signs.append(L.t("was not away on time"))
 	return " · ".join(signs)
 
 func show_lane(place: Place, index: int, here: Array) -> void:
@@ -276,7 +317,51 @@ func show_lane(place: Place, index: int, here: Array) -> void:
 	var truck: Dictionary=yard.s.trucks[here[index]]
 	var until: String=L.f("waits until %s",[clock(yard,truck.came+yard.s.site.work.patience_seconds)])
 	var one: Dictionary=look(truck.box)
+	if truck.collects:
+		one.awaited=true # drawn as an empty place with the name of what should stand there
+		one.held=false
+		var refusal: String=yard.goal_problem(truck.box,yard.gate) if held==truck.box else ""
+		var offer: String=L.t("Collects")+"\n"+until
+		if held==truck.box: offer=L.f("%d min to hand it over",[minutes(yard.lift_seconds(yard.s.boxes[held].place,yard.gate))]) if refusal.is_empty() else L.t(refusal)
+		return place.show_boxes([one],offer,caption,L.f("Collects %s",[one.name])+" · "+until+(" · "+offer if held==truck.box else ""))
 	place.show_boxes([one],L.t("Chosen") if one.held else until,caption,said_box(one)+" · "+until+(" · "+L.t("Chosen") if one.held else ""))
+
+## Everybody who waits, the longest wait first. Pressing a line does the same as pressing the truck in its lane.
+func show_waiting(here: Array) -> void:
+	nobody.visible=here.is_empty()
+	while waiters.get_child_count()<here.size():
+		var line:=Button.new()
+		line.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size.y=44
+		line.pressed.connect(press_waiter.bind(waiters.get_child_count()))
+		waiters.add_child(line)
+	for i in waiters.get_child_count():
+		var line: Button=waiters.get_child(i)
+		if i>=here.size():
+			if line.has_focus(): wait.grab_focus()
+			line.hide()
+			continue
+		line.show()
+		line.text=waiting_text(here[i],i)
+		UiTheme.set_accessible(line,line.text,"")
+
+func press_waiter(index: int) -> void:
+	var here: Array=yard.waiting()
+	if index<here.size(): press_truck(here[index])
+
+func waiting_text(index: int, order: int) -> String:
+	var truck: Dictionary=yard.s.trucks[index]
+	var box: Dictionary=yard.s.boxes[truck.box]
+	var parts: Array=[L.f("Collects %s" if truck.collects else "Brings %s",[box.name])]
+	if truck.collects:
+		if yard.stack_index.has(box.place): parts.append(L.f("it stands on stack %d",[stack_number(box.place)]))
+		else: parts.append(L.t("it hangs on a crane"))
+		if yard.over(truck.box)>0: parts.append(L.f("on top of it: %d",[yard.over(truck.box)]))
+	parts.append(L.f("here for %d min",[(yard.s.time-truck.came)/60]))
+	parts.append(L.f("waits until %s",[clock(yard,truck.came+yard.s.site.work.patience_seconds)]))
+	if order>=lanes.size(): parts.append(L.t("behind the gate"))
+	return " · ".join(parts)
 
 func show_train() -> void:
 	var now: int=yard.train_here()
@@ -295,7 +380,7 @@ func show_train() -> void:
 
 func show_stack(place: Place, stack: Dictionary, index: int) -> void:
 	# With nothing chosen a stack looks as before unless one of these changed; a large yard needs that (#2224).
-	var state: Array=[] if held>=0 else [stack.boxes.duplicate(),yard.working_at(stack.part),yard.s.trains.filter(func(one): return one.state=="gone").size()]
+	var state: Array=[] if held>=0 else [stack.boxes.duplicate(),yard.working_at(stack.part),yard.train_here(),called,stack.boxes.map(func(one): return yard.s.boxes[one].missed)]
 	if held<0 and place.shown==state: return
 	place.shown=state
 	var boxes: Array=[]
@@ -317,7 +402,10 @@ func show_stack(place: Place, stack: Dictionary, index: int) -> void:
 	elif yard.working_at(stack.part):
 		under+="\n"+L.t("Crane at work")
 		full=L.t("Crane at work")+" · "+full
-	place.warns=held>=0 and not stack.boxes.has(held) and yard.buries(held,stack.part).extra>0
+	place.warns=""
+	if held>=0 and not stack.boxes.has(held) and yard.goal_problem(held,stack.part).is_empty():
+		var cost: Dictionary=yard.buries(held,stack.part)
+		place.warns="!" if cost.extra>0 else "?" if cost.maybe>0 else ""
 	place.show_boxes(boxes,under,caption,full)
 
 ## What a place costs, before anything is put down: the time of the crane, what it buries and the extra lifts.
@@ -326,6 +414,7 @@ func offer_text(part: int) -> String:
 	var lines: Array=[L.f("%d min",[minutes(yard.lift_seconds(yard.s.boxes[held].place,part))])]
 	lines.append(L.t("Buries none") if cost.under==0 else L.f("Buries %d",[cost.under]))
 	if cost.extra>0: lines.append("! "+L.f("At least +%d lift",[cost.extra]))
+	if cost.maybe>0: lines.append("? "+L.f("By road: %d",[cost.maybe]))
 	return "\n".join(lines)
 
 # ------------------------------------------------------------------ one place, drawn with plain boxes
@@ -337,7 +426,7 @@ class Place extends Button:
 	const GAP=4.0
 	var slots: int=1
 	var sideways: bool=false
-	var warns: bool=false
+	var warns: String=""
 	var boxes: Array=[]
 	var column: VBoxContainer
 	var under: Label
@@ -377,6 +466,10 @@ class Place extends Button:
 			draw_rect(spot,Color(INK,0.25),false,1.0)
 			if i>=boxes.size(): continue
 			var one: Dictionary=boxes[i]
+			if one.awaited:
+				draw_rect(spot,get_theme_color("font_color"),false,2.0)
+				draw_string(font,Vector2(spot.position.x+5,spot.get_center().y+font.get_ascent(text)/2.0-font.get_descent(text)/2.0),one.name,HORIZONTAL_ALIGNMENT_LEFT,-1,text,get_theme_color("font_color"))
+				continue
 			# A buried one is darker as well as marked.
 			draw_rect(spot,FILLS[int(one.train)%FILLS.size()].darkened(0.22*int(one.on_top>0)))
 			draw_rect(spot,INK,false,2.0+2.0*int(one.held))
@@ -384,14 +477,15 @@ class Place extends Button:
 			var left: float=spot.position.x+5
 			draw_string(font,Vector2(left,line),one.name,HORIZONTAL_ALIGNMENT_LEFT,-1,text,INK)
 			if one.missed: draw_line(Vector2(left-2,spot.get_center().y),Vector2(left+font.get_string_size(one.name,HORIZONTAL_ALIGNMENT_LEFT,-1,text).x+2,spot.get_center().y),INK,2.0)
+			if one.called: draw_circle(spot.position+Vector2(6,6),3.5,INK)
 			if one.on_top==0: continue
 			# Triangle, number and "!": told by shape. They stand at the right edge and give way in a very narrow box.
-			var sign: String=str(one.on_top)+"!".repeat(int(one.first))
+			var sign: String=str(one.on_top)+("!" if one.first else "?" if one.maybe else "")
 			var start: float=spot.end.x-5-font.get_string_size(sign,HORIZONTAL_ALIGNMENT_LEFT,-1,text).x
 			draw_string(font,Vector2(start,line),sign,HORIZONTAL_ALIGNMENT_LEFT,-1,text,INK)
 			var tip:=Vector2(start-text*0.35-2,spot.get_center().y+text*0.25)
 			draw_colored_polygon(PackedVector2Array([tip,tip+Vector2(-text*0.3,-text*0.5),tip+Vector2(text*0.3,-text*0.5)]),INK)
-		if not warns: return
-		# Where the chosen container would stand: an open box with "!", because it would have to step aside again.
+		if warns.is_empty(): return
+		# Where the chosen container would stand: an open box with "!", because it would have to step aside again, or "?", because nobody knows.
 		var next: Rect2=ground(mini(boxes.size(),slots-1))
-		draw_string(font,Vector2(next.get_center().x,next.get_center().y+text*0.35),"!",HORIZONTAL_ALIGNMENT_LEFT,-1,text,INK)
+		draw_string(font,Vector2(next.get_center().x,next.get_center().y+text*0.35),warns,HORIZONTAL_ALIGNMENT_LEFT,-1,text,INK)

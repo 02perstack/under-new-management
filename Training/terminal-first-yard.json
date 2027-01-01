@@ -50,10 +50,11 @@
     {"id": 8, "kind": "crane", "at_mm": [0, 0]},
     {"id": 9, "kind": "crane", "at_mm": [0, 0]}
   ],
-  "work": {"lift_seconds": 360, "mm_per_second": 500, "patience_seconds": 2400},
+  "work": {"lift_seconds": 300, "mm_per_second": 500, "patience_seconds": 2400},
   "shift": {
     "starts": 21600, "lasts": 10800,
     "trucks_from": 120, "trucks_until_before_cutoff": 600,
+    "road": {"letter": "R", "boxes": 4, "from": 600, "until": 8100, "busy": [{"from": 2700, "until": 5400, "times": 3}]},
     "trains": [
       {"letter": "A", "to": "Ashmere", "arrives": 2400, "cutoff": 3900, "leaves": 4200, "boxes": 6, "in_yard": 3},
       {"letter": "B", "to": "Bellhaven", "arrives": 5400, "cutoff": 6900, "leaves": 7200, "boxes": 6, "in_yard": 3},

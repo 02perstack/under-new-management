@@ -37231,5 +37231,85 @@
   "ACC-6607"
  ],
  "next_action": "Run python -m harness.perf_release --target web --scene terminal on a named computer that does nothing else, and write the result in docs/PERFORMANCE.md."
+},
+{
+ "id": "ACC-6611",
+ "description": "Drivers come without a booking to collect containers from the terminal (#2229)",
+ "acceptance": "terminal_tests.gd: each container for the road has one driver, whose second is drawn from the shift number and the name of the container, more often in the busy hour of the site file. No answer of the yard shows a driver before the truck stands at the gate. The driver is served in a lane, the longest wait first; a container is refused before its driver is here and behind the gate. Two trucks in the same second keep one order, a driver who is being served does not leave, one who leaves or still waits at the end of the shift is recorded, and a container is known to be in the way only from the moment its driver is here.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd",
+  "game/sim/terminal/terminal_site.gd",
+  "Training/terminal-first-yard.json"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601",
+  "ACC-6604"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6612",
+ "description": "The page lists who waits at the gate, for which container and for how long (#2230)",
+ "acceptance": "terminal_screen_tests.gd: one line for each waiting driver, the longest wait first: the container, where it stands, what is on top of it, the minutes so far, until when the driver waits, and who stands behind the gate. Each line is a button with the same words for a screen reader; the arrow keys walk along the list, and two presses hand the container over. A buried container says how many lifts it needs, or that the yard is too full. A dot marks a container whose driver is here, “?” one that may be asked for at any time.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6607",
+  "ACC-6611"
+ ],
+ "next_action": "A native speaker reads the Spanish (#1466). No picture was rendered."
+},
+{
+ "id": "ACC-6613",
+ "description": "No simple way of playing the terminal is always the best one (#2231)",
+ "acceptance": "harness/probes/terminal_strategies.gd plays many shifts with twelve simple rules and the rule of the Ghost; docs/TECHNICAL.md has the results for 200 shifts, and the trick that worked before the drivers came. terminal_tests.gd plays 40 shifts with each rule: for every one of them another was better in at least a third of the shifts, and looking ahead still loses fewer containers than the nearest place, serving drivers first or the Ghost.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd",
+  "Training/terminal-first-yard.json",
+  "harness/probes/terminal_strategies.gd",
+  "docs/TECHNICAL.md"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6611"
+ ],
+ "next_action": "Measure again when a number of the site changes. Nobody has played these numbers yet."
+},
+{
+ "id": "ACC-6614",
+ "description": "The visit times of trucks stand beside published ones, with the differences (#2232)",
+ "acceptance": "docs/TECHNICAL.md names two reports of port authorities with address and date of access, says what each of them and the game counts, and why the game differs. terminal_tests.gd measures the mean visit of the game again. The document says that they are seaports and prove nothing for an inland terminal.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "docs/TECHNICAL.md"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6613"
+ ],
+ "next_action": "Add figures of an inland rail terminal if open ones are found."
 }
 ]

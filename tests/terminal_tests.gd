@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## The rules of the container terminal (#1887, #1890), without a screen: ACC-6600 to ACC-6605.
+## The rules of the container terminal (#1887, #1890, #1894), without a screen: ACC-6600 to ACC-6605, ACC-6611 and ACC-6613.
 const Yard=preload("res://game/sim/terminal/yard.gd")
 const Events=preload("res://game/sim/terminal/events.gd")
 const Site=preload("res://game/sim/terminal/terminal_site.gd")
@@ -13,9 +13,9 @@ func run() -> void:
 	check(not read.has("problem"),"the first site is sound: %s" % read.get("problem",""))
 	site=read.get("site",{})
 	if site.is_empty(): return quit(1)
-	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer]:
+	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,no_trick_always_wins]:
 		part.call()
-	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605" % checks)
+	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605 ACC-6611 ACC-6613 ACC-6614" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func yard(from: Dictionary=site, number: int=1):
@@ -24,9 +24,11 @@ func yard(from: Dictionary=site, number: int=1):
 	check(refusal.is_empty(),"the yard starts: "+refusal)
 	return made
 
-## A small site: stacks, height, and for each train [boxes, in the yard].
-func small(stacks: int, high: int, trains: Array) -> Dictionary:
+## A small site: stacks, height, for each train [boxes, in the yard], and how many containers leave by road.
+func small(stacks: int, high: int, trains: Array, road: int=0) -> Dictionary:
 	var out: Dictionary=site.duplicate(true)
+	out.shift.road.boxes=road
+	out.work.lift_seconds=360
 	out.parts=out.parts.filter(func(part): return part.kind!="stack" or part.id<2+stacks)
 	out.kinds.stack.high=high
 	out.shift.trains=out.shift.trains.slice(0,trains.size())
@@ -108,9 +110,11 @@ func places_agree(y) -> bool:
 	for crane in y.s.cranes: if crane.box>=0: add.call(crane.box,crane.part)
 	for train in y.s.trains: for box in train.boxes: add.call(box,Yard.AWAY if train.state=="gone" else y.track)
 	for truck in y.s.trucks:
-		if truck.came<0: add.call(truck.box,Yard.ROAD)
+		if truck.came<0 and not truck.collects: add.call(truck.box,Yard.ROAD)
+		elif truck.collects: pass
 		elif truck.left<0: add.call(truck.box,y.gate)
 		elif y.s.boxes[truck.box].place==Yard.BACK: add.call(truck.box,Yard.BACK)
+	for truck in y.s.trucks: if truck.collects and y.s.boxes[truck.box].place==Yard.AWAY: add.call(truck.box,Yard.AWAY)
 	return range(y.s.boxes.size()).all(func(box): return held.get(box,[])==[y.s.boxes[box].place])
 
 func nothing_is_lost() -> void:
@@ -118,7 +122,7 @@ func nothing_is_lost() -> void:
 	var seen: Dictionary={}
 	var looks: int=0
 	for n in range(1,61):
-		var from: Dictionary=small(2+n%4,1+n%3,[[1+n%6,mini(n%3,1+n%6)],[1+n%4,n%2],[3,0]].slice(0,1+n%3))
+		var from: Dictionary=small(2+n%4,1+n%3,[[1+n%6,mini(n%3,1+n%6)],[1+n%4,n%2],[3,0]].slice(0,1+n%3),n%3)
 		from.kinds.gate.lanes=1+n%2
 		if not Site.problem(from).is_empty(): from=small(5,3,[[3,1]])
 		var y=yard(from,n)
@@ -141,7 +145,7 @@ func nothing_is_lost() -> void:
 			seen[entry.reason]=true
 		for i in y.s.boxes.size(): if at[i]!=y.s.boxes[i].place: wrong+=1
 	check(wrong==0,"60 small yards, %d looks: each container is in exactly one place, and its records lead there (%d wrong)" % [looks,wrong])
-	for reason in ["truck_in","placed","moved","loaded","train_out","driver_left","missed_gate","missed_back","missed_buried","missed_free"]: check(seen.has(reason),"the yards showed "+reason)
+	for reason in ["truck_in","placed","moved","loaded","train_out","driver_left","missed_gate","missed_back","missed_buried","missed_free","called","handed","missed_driver"]: check(seen.has(reason),"the yards showed "+reason)
 
 func refused_changes_nothing() -> void:
 	var y=yard(site,1)
@@ -160,10 +164,10 @@ func refused_changes_nothing() -> void:
 				if y.act(choice)!=why or var_to_str(y.s)!=before: bad+=1
 		if y.act(Plays.pick(y,"ahead",dice))!="": y.advance_to_next()
 	check(bad==0,"a refused choice says why and changes nothing")
-	for garbage in [null,{},{"box":"1","to":2},{"box":1},[1,2],{"box":1.0,"to":2},{"box":0,"to":1},{"box":0,"to":8}]:
+	for garbage in [null,{},{"box":"1","to":2},{"box":1},[1,2],{"box":1.0,"to":2},{"box":0,"to":8}]:
 		var before: String=var_to_str(y.s)
 		check(y.act(garbage)=="This choice does not exist." and var_to_str(y.s)==before,"%s is no choice" % [garbage])
-	for why in ["This container is not in the yard.","This container is already on its train.","A crane is already lifting this container.","A crane is working at this stack.","Other containers stand on top of this one.","No train stands on the track.","The train on the track goes somewhere else.","This stack is full.","The container stands there already.","No crane is free."]: check(refused.has(why),"a shift showed: "+why)
+	for why in ["This container is not in the yard.","This container is already on its train.","A crane is already lifting this container.","A crane is working at this stack.","Other containers stand on top of this one.","No train stands on the track.","The train on the track goes somewhere else.","This stack is full.","The container stands there already.","No crane is free.","No driver is here for this container.","This container leaves by road, with its driver."]: check(refused.has(why),"a shift showed: "+why)
 	y=yard(site,1)
 	y.advance(1000000)
 	check(y.act({"box":y.s.stacks.filter(func(stack): return not stack.boxes.is_empty())[0].boxes.back(),"to":7})=="The shift is over.","after the shift nothing moves")
@@ -206,10 +210,19 @@ func trains_leave_on_time() -> void:
 		check(y.s.boxes[number_of(y,row[2])].missed==row[0],"recorded as "+row[0])
 	y=yard(small(3,3,[[3,3]]),1)
 	stand(y,[["A1"],[],[]])
-	y.advance(train.leaves-60)
-	check(y.act({"box":number_of(y,"A1"),"to":3}).is_empty(),"moved in the last minute")
+	y.advance(train.cutoff-60)
+	check(y.act({"box":number_of(y,"A1"),"to":3}).is_empty(),"moved in the last minute before the cut-off")
 	y.advance(60)
 	check(y.s.boxes[number_of(y,"A1")].missed=="missed_crane","recorded as missed_crane")
+	# The reason belongs to the cut-off: what happens until the departure does not change it, and nothing is warned of any more.
+	y=yard(small(3,3,[[3,3],[3,1]]),1)
+	stand(y,[["A1","B1"],[],[]])
+	y.advance(train.cutoff)
+	check(y.s.boxes[number_of(y,"A1")].missed=="missed_buried" and y.s.log.filter(func(one): return one.reason=="missed_buried" and one.time==train.cutoff).size()==1,"buried at the cut-off is the reason")
+	check(y.extra_lifts()==0 and y.buries(number_of(y,"B1"),2)=={"under":1,"first":0,"maybe":0,"extra":0},"between the cut-off and the departure nobody has to step aside for it")
+	check(y.act({"box":number_of(y,"B1"),"to":3}).is_empty(),"B1 is taken off it")
+	y.advance(train.leaves-train.cutoff)
+	check(y.s.trains[0].state=="gone" and y.s.boxes[number_of(y,"A1")].missed=="missed_buried","and at the departure it is still the reason")
 	for patience in [60,100000]:
 		var from: Dictionary=small(3,3,[[1,0]])
 		from.work.patience_seconds=patience
@@ -222,18 +235,9 @@ func whole_shift() -> void:
 	var orders: int=Plays.play(y,"ahead")
 	var result: Dictionary=y.result()
 	var left: int=result.trains.reduce(func(sum,train): return sum+train.left,0)
-	check(result.trains.size()==3 and result.trains.all(func(train): return train.all==6) and left+result.missed.size()==18,"18 containers either left or missed their train: %s" % [result])
-	check(result.in_yard+left+result.back==18 and result.trucks==9 and result.longest*9>=result.waited and result.longest<=site.work.patience_seconds,"what waited is counted once")
-	check(result.extra==y.s.log.filter(func(entry): return entry.reason=="moved").size() and orders>=18-result.missed.size(),"extra lifts are the moves inside the yard")
-	# No simple way of playing is the best one in every shift, so a shift asks for a choice.
-	var missed: Dictionary={}
-	for way in ["near","careful","ahead","hold"]:
-		missed[way]=range(1,31).map(func(n):
-			var one=yard(site,n)
-			Plays.play(one,way,n)
-			return one.result().missed.size())
-	for way in missed: check(range(30).any(func(n): return missed.keys().any(func(other): return missed[other][n]<missed[way][n])),"%s is not always best" % way)
-	check(missed.near.reduce(func(a,b): return a+b)>missed.ahead.reduce(func(a,b): return a+b),"the nearest stack costs more than looking ahead")
+	check(result.trains.size()==3 and result.trains.all(func(train): return train.all==6) and left+result.road.left+result.missed.size()==22 and result.road.all==4,"22 containers either left or were late: %s" % [result])
+	check(result.in_yard+left+result.road.left+result.back==22 and result.trucks==13 and result.longest*13>=result.waited and result.longest<=site.work.patience_seconds+500,"what waited is counted once")
+	check(result.extra==y.s.log.filter(func(entry): return entry.reason=="moved").size() and orders>=22-result.missed.size(),"extra lifts are the moves inside the yard")
 
 # ------------------------------------------------------------------ ACC-6603: the site file
 
@@ -271,6 +275,9 @@ func damaged_sites() -> void:
 		"The road or the rail of part 1 does not reach the edge of the site.":func(s): s.kinds.gate.points[0].at_mm=[10,10],
 		"The site needs one gate and one track.":func(s): s.parts.remove_at(0),
 		"Train B needs an arrival, then a cut-off, then a departure, and the track to itself.":func(s): s.shift.trains[1].arrives=4200,
+		"The containers that leave by road need a letter of their own and a number.":func(s): s.shift.road.letter="A",
+		"The times of the drivers who collect are missing or wrong.":func(s): s.shift.road.until=s.shift.lasts+1,
+		"The busy hours need an order, and a number that says how many times busier they are.":func(s): s.shift.road.busy.append({"from":3000,"until":3600,"times":2}),
 		"Train A has more containers than places.":func(s): s.shift.trains[0].boxes=7,
 		"More containers stand in the yard than it has places.":func(s): s.kinds.stack.high=1,
 		"This site file was made for another version of the game.":func(s): s.format=2}
@@ -293,9 +300,9 @@ func buried_by_hand() -> void:
 	check(y.over(number_of(y,"A1"))==2 and y.lifts(number_of(y,"A1"))==3,"two stand on A1, so it takes three lifts")
 	check(y.over(number_of(y,"B1"))==1 and y.lifts(number_of(y,"A2"))==1 and y.lifts(number_of(y,"B2"))==2,"and the others")
 	check(y.extra_lifts()==1,"only B1 stands over one that leaves before it")
-	check(y.buries(number_of(y,"B3"),y.s.stacks[1].part)=={"under":2,"first":1,"extra":1},"B3 on B2 and A3 buries two, and one of them leaves first")
-	check(y.buries(number_of(y,"A4"),y.s.stacks[1].part)=={"under":2,"first":0,"extra":0},"A4 there may leave before they do")
-	check(y.buries(number_of(y,"B3"),y.s.stacks[2].part)=={"under":0,"first":0,"extra":0},"an empty stack buries nothing")
+	check(y.buries(number_of(y,"B3"),y.s.stacks[1].part)=={"under":2,"first":1,"maybe":0,"extra":1},"B3 on B2 and A3 buries two, and one of them leaves first")
+	check(y.buries(number_of(y,"A4"),y.s.stacks[1].part)=={"under":2,"first":0,"maybe":0,"extra":0},"A4 there may leave before they do")
+	check(y.buries(number_of(y,"B3"),y.s.stacks[2].part)=={"under":0,"first":0,"maybe":0,"extra":0},"an empty stack buries nothing")
 	check(y.buries(number_of(y,"A3"),y.s.stacks[1].part).under==1,"a container does not bury itself")
 	stand(y,[["A1","B1","A2"],["B2","A3","B3"],["A4","A5","B4"]])
 	check(y.lifts(number_of(y,"A1"))==-1 and y.lifts(number_of(y,"A2"))==1,"in a full yard what is buried cannot be reached")
@@ -305,7 +312,7 @@ func buried_by_hand() -> void:
 	var hidden=yard(site,1)
 	var other=yard(site,1)
 	for truck in other.s.trucks: truck.arrives+=777
-	check(range(18).all(func(box): return hidden.s.stacks.all(func(stack): return hidden.buries(box,stack.part)==other.buries(box,stack.part))),"the hint does not use the hidden arrival times")
+	check(range(22).all(func(box): return hidden.s.stacks.all(func(stack): return hidden.buries(box,stack.part)==other.buries(box,stack.part))),"the hint does not use the hidden arrival times")
 
 # ------------------------------------------------------------------ ACC-6605: against the best answer
 
@@ -386,3 +393,121 @@ func against_the_best_answer() -> void:
 		check(y.extra_lifts()<=all and (y.extra_lifts()>0)==(all>0),"%s: at least %d extra lifts, the best answer needs %d" % [names,y.extra_lifts(),all])
 	print("best answer: %d containers reached as said, %d closed in; the whole yard: %d of %d equal to the best" % [reached,closed,equal,clearable])
 	check(reached>200 and closed>5 and clearable>60,"the yards were worth the search")
+
+# ------------------------------------------------------------------ ACC-6611: drivers without a booking
+
+func drivers_come_unannounced() -> void:
+	var road: Dictionary=site.shift.road
+	var busy: Dictionary=road.busy[0]
+	var inside: int=0
+	var all: int=0
+	for n in range(1,501):
+		var y=yard(site,n)
+		for truck in y.s.trucks:
+			if not truck.collects: continue
+			all+=1
+			inside+=int(truck.arrives>=busy.from and truck.arrives<busy.until)
+			if truck.arrives<road.from or truck.arrives>road.until: check(false,"shift %d: a driver comes at %d" % [n,truck.arrives])
+	var length: int=busy.until-busy.from
+	var share: float=length*busy.times/float(road.until-road.from+1+length*(busy.times-1))
+	check(all==2000 and absf(inside/float(all)-share)<0.03,"more drivers come in the busy hour: %.3f, expected %.3f" % [inside/float(all),share])
+	# Nothing that a player can ask shows who comes next.
+	var y=yard(site,1)
+	var other=yard(site,1)
+	other.s.trucks.map(func(truck): truck.arrives+=777)
+	check(y.choices()==other.choices() and y.extra_lifts()==other.extra_lifts() and range(18,22).all(func(box): return y.driver_for(box)==-1),"the times to come are in no answer of the yard")
+	var without: Dictionary=site.duplicate(true)
+	without.shift.road.boxes=0
+	check(Site.problem(without).is_empty() and yard(without,1).s.trucks.map(func(truck): return truck.arrives)==y.s.trucks.slice(0,9).map(func(truck): return truck.arrives),"a site may have none, and the other trucks come as before")
+
+## A small yard in which the drivers come exactly when the test says: [name, second] pairs.
+func called(stacks: int, rows: Array, calls: Array, change: Callable=Callable()):
+	var from: Dictionary=small(stacks,3,[[6,3],[4,2]],3)
+	from.shift.road.merge({"from":0,"until":from.shift.lasts,"busy":[]},true)
+	if change.is_valid(): change.call(from)
+	var y=yard(from,1)
+	stand(y,rows)
+	y.s.events=y.s.events.filter(func(event): return event.kind!="truck_in")
+	for call in calls:
+		for i in y.s.trucks.size():
+			if y.s.boxes[y.s.trucks[i].box].name!=call[0]: continue
+			y.s.trucks[i].arrives=call[1]
+			Events.add(y.s.events,call[1],"truck_in",i)
+	return y
+
+func drivers_are_served() -> void:
+	# R1 lies under B1, R2 under R3, which is wanted itself; both drivers come in the same second.
+	var y=called(3,[["R1","B1"],["R2","R3"],[]],[["R1",100],["R3",100],["R2",130]])
+	var box=func(name): return number_of(y,name)
+	check(y.act({"box":box.call("R3"),"to":y.gate})=="No driver is here for this container.","before the driver is here nothing can be handed over")
+	check(y.buries(box.call("B1"),3)=={"under":2,"first":0,"maybe":2,"extra":0},"what a driver may ask for is counted, and no lift is promised")
+	check(y.extra_lifts()==0,"and nothing is known to be in the way")
+	y.advance(100)
+	check(y.waiting().map(func(i): return y.s.boxes[y.s.trucks[i].box].name)==["R1","R3"],"two trucks in the same second keep one order: %s" % [y.waiting()])
+	check(y.extra_lifts()==1 and y.buries(box.call("B1"),3).first==1,"now B1 is in the way of a driver, and R3 is wanted")
+	y.advance(30)
+	check(y.act({"box":box.call("R1"),"to":y.gate})=="Other containers stand on top of this one.","the buried one cannot be handed over")
+	check(not y.goes_first(box.call("R2"),box.call("R3")),"R3 leaves with its own driver, so it need not step aside for R2")
+	check(y.act({"box":box.call("R3"),"to":y.gate}).is_empty(),"R3 goes to its driver")
+	check(y.act({"box":box.call("R3"),"to":y.gate})=="A crane is already lifting this container.","once")
+	check(y.waiting().size()==3,"the truck stands in its lane until the lift ends")
+	check(y.act({"box":box.call("B1"),"to":4}).is_empty(),"the other crane digs")
+	y.advance(600)
+	check(y.s.boxes[box.call("R3")].place==Yard.AWAY and y.waiting().size()==2 and y.in_lane(box.call("R2")),"R3 has left, and the truck for R2 drives into the free lane")
+	check(y.act({"box":box.call("R1"),"to":y.gate}).is_empty() and y.act({"box":box.call("R2"),"to":y.gate}).is_empty(),"then the other two")
+	y.advance(600)
+	var result: Dictionary=y.result()
+	check(result.road=={"all":3,"left":3} and result.empty==0 and y.waiting().is_empty(),"all three left by road: %s" % [result])
+	# The lane: a third truck waits behind the gate, and its container waits with it.
+	y=called(3,[["R1"],["R2"],["R3"]],[["R1",10],["R2",10],["R3",20]])
+	y.advance(20)
+	check(y.act({"box":box.call("R3"),"to":y.gate})=="The driver for this container still waits behind the gate.","behind the gate nobody is served")
+	# A driver who leaves with empty hands, and one who is being served in that second.
+	var patience: int=site.work.patience_seconds
+	y=called(3,[["R1"],["R2"],[]],[["R1",10],["R2",10]])
+	y.advance(10+patience-1)
+	check(y.act({"box":box.call("R1"),"to":y.gate}).is_empty(),"the crane takes R1 in the last second")
+	y.advance(1)
+	check(y.s.boxes[box.call("R2")].missed=="missed_driver" and y.s.boxes[box.call("R1")].missed=="","the other driver leaves with empty hands")
+	check(y.act({"box":box.call("R2"),"to":y.gate})=="No driver is here for this container.","and is not here any more")
+	y.advance(600)
+	check(y.s.boxes[box.call("R1")].place==Yard.AWAY and y.result().empty==1 and y.result().missed.filter(func(one): return one.box==box.call("R2")).size()==1,"R1 left, R2 stays")
+	# A container that a crane puts on another stack is not with its driver.
+	y=called(3,[["R1"],[],[]],[["R1",10]])
+	y.advance(10+patience-1)
+	check(y.act({"box":box.call("R1"),"to":3}).is_empty(),"moved at the wrong moment")
+	y.advance(1)
+	check(y.s.boxes[box.call("R1")].missed=="missed_driver","the driver does not wait for that")
+	# The shift ends while a driver waits.
+	y=called(3,[["R1"],[],[]],[["R1",10800-60]])
+	y.advance(10800-60)
+	check(y.act({"box":box.call("R1"),"to":y.gate})=="This lift would end after the shift.","too late to begin")
+	y.advance(60)
+	check(y.s.over and y.s.boxes[box.call("R1")].missed=="missed_shift" and y.s.log.back().reason=="missed_shift" and y.result().longest==60,"the driver still waits when the shift ends, and that is recorded")
+	# A full yard: nothing can step aside, so what is buried stays there until the top one leaves.
+	y=called(3,[["R1","A1","A2"],["A3","A4","A5"],["B1","B2","B3"]],[["R1",10]])
+	y.advance(10)
+	check(y.lifts(box.call("R1"))==-1 and y.choices().is_empty(),"in a full yard there is no choice before the train comes")
+	y.advance(site.shift.trains[0].arrives)
+	check(y.choices().any(func(one): return one=={"box":box.call("A2"),"to":y.track}),"then the train makes room")
+
+# ------------------------------------------------------------------ ACC-6613: no trick always wins
+
+## harness/probes/terminal_strategies.gd measures this over many more shifts; docs/TECHNICAL.md has its table.
+func no_trick_always_wins() -> void:
+	var late: Dictionary={}
+	var shifts: int=40
+	var visits: Dictionary={}
+	for way in Plays.WAYS:
+		late[way]=range(1,shifts+1).map(func(n):
+			var one=yard(site,n)
+			Plays.play(one,way,n)
+			if way in ["near","planned"]: visits[way]=visits.get(way,0)+one.result().waited
+			return one.result().missed.size())
+	# ACC-6614: docs/TECHNICAL.md sets 16 to 21 minutes for a visit beside published figures (200 shifts; 40 here).
+	for way in visits: check(visits[way]/(60*13*shifts) in range(14,24),"a mean visit takes as long as the document says: %s, %d min" % [way,visits[way]/(60*13*shifts)])
+	var sum=func(way): return late[way].reduce(func(a,b): return a+b)
+	for way in late:
+		var beaten: int=range(shifts).filter(func(n): return late.keys().any(func(other): return late[other][n]<late[way][n])).size()
+		check(beaten*3>=shifts,"another way was better than “%s” in at least a third of the shifts: %d of %d" % [way,beaten,shifts])
+	check(sum.call("near")>sum.call("planned") and sum.call("drivers")>sum.call("planned") and sum.call("ghost")>sum.call("planned"),"and yet it pays to look ahead: %s" % [late.keys().map(func(way): return [way,sum.call(way)])])
