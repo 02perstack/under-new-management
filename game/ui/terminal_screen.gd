@@ -67,6 +67,7 @@ static func begin(host, site: Dictionary, number: int) -> void:
 static func play(host) -> void:
 	host.show_page(PLAY,L.t("Container terminal"))
 	host.page_scroll[PLAY]=0
+	if host.get_meta(PLAY).s.time==0: host.page_focus.erase(PLAY) # a new shift begins at the gate
 	var view=new()
 	view.name="Terminal"
 	host.menu_box.add_child(view)

@@ -27,6 +27,7 @@ func run() -> void:
 	await by_hand("pad")
 	await a_whole_shift()
 	await leave_and_return()
+	await with_the_keys_of_the_browser_test()
 	await it_fits()
 	game.queue_free()
 	await settle()
@@ -119,11 +120,12 @@ func what_a_place_costs() -> void:
 	page.refresh()
 	check(words()==seen,"the page does not show when a truck will come")
 
-func press_key(key: int) -> void:
+func press_key(key: int, shift: bool=false) -> void:
 	for down in [true,false]:
 		var event:=InputEventKey.new()
 		event.keycode=key
 		event.physical_keycode=key
+		event.shift_pressed=shift
 		event.pressed=down
 		root.push_input(event)
 	await settle(2)
@@ -206,6 +208,8 @@ func a_whole_shift() -> void:
 	for text in ["What left","What waited","What missed its train","Train A to Ashmere: left with %d of 6 containers." % result.trains[0].left,"Trucks at the gate: 9.","Extra lifts, from one stack to another: %d." % result.extra,"no forecast for a real site"]: check(seen.contains(text),"the result says: "+text)
 	for one in result.missed: check(seen.contains(yard.s.boxes[one.box].name),"and names each that missed its train")
 	check((result.missed.is_empty())==seen.contains("Nothing. Every container left on its train."),"or says that none did")
+	# Shift 3 played by this plan, to the second: another computer or a change of the rules would show here.
+	check([result.missed.map(func(one): return yard.s.boxes[one.box].name),result.waited,result.longest,result.extra]==[["A4","B1","C2"],945,485,3],"the numbers of shift 3: %s" % [[result.missed.map(func(one): return yard.s.boxes[one.box].name),result.waited,result.longest,result.extra]])
 	# A shift in which nobody does anything: every reason has words, and nobody is blamed.
 	yard=await begin(1)
 	var page=view()
@@ -241,6 +245,20 @@ func leave_and_return() -> void:
 	await settle()
 	check(shell.get_meta(Screen.PLAY)!=yard and shell.get_meta(Screen.PLAY).s.time==0,"then it begins anew")
 
+func with_the_keys_of_the_browser_test() -> void:
+	shell.remove_meta(Screen.PLAY)
+	load("res://game/ui/calm_start.gd").turn(shell,true) # the browser test is a first launch
+	shell.open_landing()
+	await settle()
+	var keys: String=RegEx.create_from_string("TO_TERMINAL = '([^']+)'").search(FileAccess.get_file_as_string("res://harness/web_smoke.py")).get_string(1)
+	for key in keys.split(" "):
+		await press_key(KEY_ENTER if key=="Enter" else KEY_TAB,key.begins_with("Shift"))
+		await settle()
+	check(shell.screen==Screen.PLAY and root.gui_get_focus_owner()==view().wait,"they end on Wait for the next event: %s, %s" % [shell.screen,root.gui_get_focus_owner()])
+	await press_key(KEY_ENTER)
+	check(shell.get_meta(Screen.PLAY).s.time>0,"and the shift goes on")
+	load("res://game/ui/calm_start.gd").turn(shell,false)
+
 func it_fits() -> void:
 	for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(800,600)]:
 		root.size=window
@@ -254,6 +272,8 @@ func it_fits() -> void:
 				yard.advance(2400) # train A stands there, trucks wait
 				var page=view()
 				page.choose(yard.s.trucks[yard.waiting()[0]].box)
+				await settle(6)
+				if text==24: page.say(" ".join(page.tell([{"time":1,"kind":"driver_leaves","who":0},{"time":2,"kind":"train_out","who":0},{"time":3,"kind":"driver_leaves","who":1},{"time":4,"kind":"lift_ends","who":0,"box":3,"to":2}]))) # four pieces of news at once
 				await settle(6)
 				var screen:=Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(1)
 				for control in [shell.back_button,shell.message,page.said,page.wait,shell.menu_scroll]: check(screen.encloses(control.get_global_rect()),"%s: %s is on the screen: %s in %s" % [at,control.name,control.get_global_rect(),screen])
