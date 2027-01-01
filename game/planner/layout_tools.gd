@@ -356,7 +356,7 @@ static func copy_station(model, index: int) -> Dictionary:
 static func paste_cost(model, blueprint: Dictionary) -> int:
 	if int(blueprint.get("version",1))==2: return Partial.cost(model,blueprint)
 	var total: int=0
-	for station in blueprint.get("stations",[]):
+	for station in blueprint.get("stations",[]).map(Partial.sold):
 		total+=int(station.get("cost",model.PRICES[int(station.kind)]))
 	return total
 
@@ -369,7 +369,7 @@ static func paste_at(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 	var staged=model.copy_model()
 	var before: Array=model.s.stations.duplicate(true)
 	var before_cash: float=model.s.cash
-	for station in blueprint.stations:
+	for station in blueprint.stations.map(Partial.sold):
 		var cell: Vector2i=anchor+Vector2i(int(station.cell[0]),int(station.cell[1]))
 		var box_size: Vector2i=staged.cell_vec(station.get("footprint",[1,1]))
 		var message: String=SitePlacement.machine_blocker(staged,cell,int(station.rotation),box_size)

@@ -575,6 +575,46 @@ func floor_any(model) -> Vector2i:
 			if model.place(int(model.s.stations[0].kind),Vector2i(x,y),0,0,true).is_empty() and Vector2i(x,y)!=at_floor(0): return Vector2i(x,y)
 	return Vector2i(-1,-1)
 
+## ACC-6562: a machine that is bought in a group works at the catalogue's pace, as one bought alone; the preview says so.
+func bought_at_catalogue_pace() -> void:
+	fresh()
+	var draft: Dictionary=plan()
+	var press_row: Dictionary=SitePlacement.Catalogue.machines(3)[0]
+	draft.stations=[{"kind":0,"x":2,"y":1,"process_minutes":1},{"kind":3,"x":5,"y":1,"name":press_row.name,"process_minutes":1,"footprint":press_row.footprint}]
+	draft.links=[]
+	editor.open_plan(JSON.stringify(draft,"\t"))
+	var fast: Dictionary=Group.to_blueprint(Group.cut(plan(),[["stations",0],["stations",1]]),"Fast pair")
+	var kept: Dictionary=fast.duplicate(true)
+	fresh_floor()
+	var model=game.model
+	var cash: float=model.s.cash
+	game.placement_tool.begin_paste(fast)
+	check(game.status.text.contains("catalogue's working time: 2"),"The preview says that two machines change: "+game.status.text)
+	TranslationServer.set_locale("es")
+	game.placement_tool.update_paste_preview()
+	check(game.status.text.contains("tiempo de trabajo del catálogo: 2"),"In Spanish too: "+game.status.text)
+	TranslationServer.set_locale("en")
+	enter(floor_spot())
+	var bought: Array=model.s.stations.slice(-2)
+	check(not bought[0].has("process_minutes") and int(bought[1].get("process_minutes",0))==int(press_row.minutes),"Both work at the catalogue's pace: %s" % [bought])
+	check(cash-model.s.cash==model.PRICES[0]+SitePlacement.Catalogue.game_price(press_row),"For the catalogue's price.")
+	check(fast==kept and Group.from_blueprint(fast).items[0].item.process_minutes==1,"The saved group keeps the minutes of its plan, for the designer.")
+	# a machine of the floor that somebody made faster is copied as a new one
+	model.s.stations[0].process_minutes=1
+	game.cancel_tool()
+	game.selected_station=0
+	floor_press("copy")
+	check(game.status.text.contains("catalogue's working time: 1"),"A single copy says it too: "+game.status.text)
+	enter(floor_spot())
+	check(not model.s.stations[-1].has("process_minutes"),"And is a new machine.")
+	# what already has the catalogue's minutes needs no words, and a move changes nothing
+	game.placement_tool.begin_paste(LayoutTools.starter_cell("line"))
+	check(not game.status.text.contains("working time"),"Nothing is said about ordinary machines: "+game.status.text)
+	hold([0,1],"move")
+	check(not game.status.text.contains("working time"),"Nor about a move: "+game.status.text)
+	enter(floor_spot())
+	check(int(model.s.stations[0].process_minutes)==1,"A moved machine stays as it is.")
+
 ## Each action has a button on the floor too, with the same text and its key.
 func floor_buttons() -> void:
 	fresh_floor()
@@ -685,6 +725,7 @@ func run() -> void:
 	floor_refuses()
 	groups_keep_off()
 	group_is_one_step()
+	bought_at_catalogue_pace()
 	await floor_buttons()
 	if failures.is_empty(): print("PASS: ACC-6503, ACC-6506 builder actions %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

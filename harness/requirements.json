@@ -35121,5 +35121,27 @@
   "ACC-6506"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6562",
+ "description": "A machine bought in a group works at the catalogue's pace, as a machine bought alone, and the preview says so (#1910)",
+ "acceptance": "builder_actions_tests.gd: a plain machine and a catalogue machine set to one minute in the site designer are saved as a group and bought on the running floor: both cost and work what the catalogue says, and the preview names how many change, in English and Spanish. The saved group keeps its minutes for the designer. A copy of one changed machine of the floor is an ordinary new machine, ordinary machines get no note, and a moved machine stays as it is.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/partial_blueprints.gd",
+  "game/planner/layout_tools.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6504",
+  "ACC-6506"
+ ],
+ "next_action": "None."
 }
 ]
