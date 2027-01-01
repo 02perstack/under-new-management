@@ -323,6 +323,8 @@ static func apply_to(model, blueprint: Dictionary) -> String:
 			return "Blueprint could not be built: "+message
 		for key in ["name","process_minutes","shape","infeed","outfeed","utilities","attachment"]:
 			if station.has(key): staged.s.stations.back()[key]=station[key]
+		for row in Partial.Catalogue.machines(int(station.kind)): # a saved floor does not hold these, and the machine was paid for (#1910)
+			if row.name==station.get("name",""): staged.s.stations.back().merge({"max_workpiece":{"kg":int(row.max_kg),"cm":int(row.max_cm)},"output_buffer":clampi(int(row.output_buffer),0,8)},true)
 	model.s=staged.s
 	model.record_layout([],before_cash-model.s.cash)
 	model.log_event("Built blueprint: "+blueprint.name)

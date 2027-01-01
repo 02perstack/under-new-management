@@ -632,6 +632,7 @@ func whole_floor_price() -> void:
 	check(LayoutTools.apply_to(model,blueprint).is_empty(),"The floor is built.")
 	check(50000-model.s.cash==price,"The floor costs what the summary says, %d: %d" % [price,50000-model.s.cash])
 	check(int(model.s.stations[0].process_minutes)==int(row.minutes) and not model.s.stations[1].has("process_minutes"),"The machines work at the catalogue's pace: %s" % [model.s.stations])
+	check(model.s.stations[0].get("max_workpiece")=={"kg":int(row.max_kg),"cm":int(row.max_cm)} and model.s.stations[0].get("output_buffer")==clampi(int(row.output_buffer),0,8),"It has the limits and the output buffer of the machine that was paid for: %s" % [model.s.stations[0]])
 	check(model.undo_layout()=="Layout change undone." and model.s.cash==50000 and model.s.stations.is_empty(),"Undo gives back exactly that.")
 	check(model.redo_layout()=="Layout change redone." and model.s.cash==50000-price,"Redo takes exactly that.")
 	check(blueprint==kept,"The saved blueprint keeps its own minutes.")

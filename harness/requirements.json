@@ -35209,7 +35209,7 @@
 {
  "id": "ACC-6566",
  "description": "A whole floor built from the library costs what its summary says and works at the catalogue's pace (#1910)",
- "acceptance": "builder_actions_tests.gd: a saved floor with a Fibre laser cutter and an assembly machine, both set to one minute, costs the price in the summary, and both work at the catalogue's pace. The summary names how many machines change. Undo and redo move exactly that amount, the saved floor keeps its own minutes, and a scenario starts with the minutes written in it.",
+ "acceptance": "builder_actions_tests.gd: a saved floor with a Fibre laser cutter and an assembly machine, both set to one minute, costs the price in the summary, and both work at the catalogue's pace. The cutter has the workpiece limits and the output buffer of the one in the catalogue. The summary names how many machines change. Undo and redo move exactly that amount, the saved floor keeps its own minutes, and a scenario starts with the minutes written in it.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
