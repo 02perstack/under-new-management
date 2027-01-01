@@ -7,6 +7,8 @@ extends RefCounted
 
 const Works=preload("res://game/sim/room_works.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
+const Remarks=preload("res://game/sim/room_remarks.gd")
+const Voices=preload("res://game/ui/room_voices.gd")
 const LookFields=preload("res://game/ui/look_fields.gd")
 const L=preload("res://game/ui/localization.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
@@ -125,6 +127,12 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 		finish(current.call(),dialog,Works.start(current.call(),uid,"demolish"),done)
 	)
 	content.add_child(demolish)
+	content.add_child(section(L.t("What the crew say about this room"))) # #1945
+	var said=Label.new()
+	said.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var remarks: Array=Remarks.remarks(current.call(),room)
+	said.text=L.t("Nothing stands out: they neither miss nor praise anything.") if remarks.is_empty() else "\n".join(PackedStringArray(remarks.map(func(remark): return Voices.sentence(remark)+" "+Voices.why(remark))))
+	content.add_child(said)
 	var flags: Array[String]=Works.misfits(current.call())
 	if not flags.is_empty():
 		var flag_label=Label.new()

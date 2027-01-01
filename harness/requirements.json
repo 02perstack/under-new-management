@@ -35802,5 +35802,28 @@
   "ACC-6518"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6521",
+ "description": "The crew say what they like or miss in a room, each from a count of that room (#1945)",
+ "acceptance": "room_remarks_tests.gd: windows, machines at work, free floor, steps to the break room and the chosen finish of a room are counted, and each gives one of nine sentences at its limit; a closed room gives none, and asking changes nothing in the shift. While the clock runs somebody in the room speaks, at most once in 60 minutes and never the same about a room twice a day. A press on the sentence names the count and what helps; Room works lists the same for the keyboard and a screen reader hears it. Every text is in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/room_remarks.gd",
+  "game/ui/room_voices.gd",
+  "game/ui/room_works_ui.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/floor_signals.gd"
+ ],
+ "tests": [
+  "tests/room_remarks_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517",
+  "ACC-6519"
+ ],
+ "next_action": "None."
 }
 ]

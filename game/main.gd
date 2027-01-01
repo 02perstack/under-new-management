@@ -314,6 +314,7 @@ var floor_callouts=FloorCallouts.new(self)
 ## #295/#296/#298: fading floor labels, worker status marks and emergency icons.
 var floor_signals=FloorSignals.new(self)
 var building_show=preload("res://game/ui/building_show.gd").new(self)
+var room_voices=preload("res://game/ui/room_voices.gd").new(self)
 ## #316: the foreman's speech bubble and floor markings for the guided shift.
 var foreman=ForemanGuide.new(self)
 ## Inventory ledger, dock, scheduling rules, constraint and timed flow in the game.
@@ -2545,6 +2546,7 @@ func tell_costs(since: int) -> void:
 func _process(delta) -> void:
 	floor_signals.watch_frame()
 	building_show.watch()
+	room_voices.watch()
 	if not cost_pops.is_empty():
 		cost_pops=cost_pops.filter(func(pop): return Time.get_ticks_msec()-pop.at<POP_MS)
 		queue_redraw()
@@ -2838,6 +2840,7 @@ func _draw() -> void:
 	floor_painter._draw()
 	inventory_surface.draw_floor()
 	floor_signals.draw()
+	room_voices.draw()
 	foreman.draw()
 	placement_tool.draw_blueprint_overlay()
 	floor_camera.draw_stack_chip()
