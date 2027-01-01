@@ -2029,6 +2029,11 @@ func show_report() -> void:
 		var ending: Array=PlayerCampaignUi.ending(main)
 		if not ending.is_empty(): main.session_panels.shift_verdict(ending[0],ending[1]+"\n"+Insights.verdict(main.model,main.ghost))
 		else: main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
+		var call: String=main.shell.hut_call() # #1714
+		if not call.is_empty():
+			var heard: Label=main.session_panels.note(main.session_panels.comparison,call,main.UiTheme.BUTTER_TINT)
+			heard.name="HutCall"
+			main.session_panels.comparison.move_child(heard,0)
 		if not failed: ShiftProblemCard.show(main)
 		Farewell.report(main)
 		EveningUi.report(main)

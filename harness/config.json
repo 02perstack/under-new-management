@@ -225,6 +225,7 @@
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
     "huddle_tests.gd",
+    "hut_lamp_tests.gd",
     "improvement_modules_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
@@ -1033,6 +1034,10 @@
     },
     "first_30_minutes_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "hut_lamp_tests.gd": {
+      "pattern": "PASS: hut lamp \\d+ checks: ACC-6361",
       "count": 1
     },
     "first_hour_words_tests.gd": {

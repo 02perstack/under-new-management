@@ -37131,5 +37131,45 @@
   "ACC-6358"
  ],
  "next_action": "Watch new players go through the scenes."
+},
+{
+ "id": "ACC-6361",
+ "description": "In the first shift a player can do something that nobody asked for, and hears what became of it (#1714)",
+ "acceptance": "hut_lamp_tests.gd: after the question about the extra order the guide card offers to put a $40 lamp in the first box. Nothing points at an answer and the card says that nobody will pay. The lamp costs money once and changes no delivery. At the end of the shift the mountain hut calls the player who packed it, as the first thing on the report; who sent the box as ordered hears nothing. Save and load keep the answer. English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/shell.gd",
+  "game/sim/workshop_guide_state.gd",
+  "game/ui/report_dialogs.gd",
+  "game/ui/foreman_guide.gd"
+ ],
+ "tests": [
+  "tests/hut_lamp_tests.gd",
+  "tests/device_shift_tests.gd",
+  "tests/guided_journey_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6360"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6362",
+ "description": "Testers say which moment surprised them, and what they remember the next day (#1714)",
+ "acceptance": "Training/Playtest-feedback.md asks both questions. Nobody has answered them: criteria 1 and 3 of #1714 need people who have played the game.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "open",
+ "sources": [
+  "Training/Playtest-feedback.md",
+  "docs/planning/first-hour-storyboard.md"
+ ],
+ "tests": [],
+ "dependencies": [
+  "ACC-6361"
+ ],
+ "next_action": "Ask the next testers both questions and compare the answers with the lamp."
 }
 ]

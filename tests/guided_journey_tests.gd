@@ -143,6 +143,8 @@ func run() -> void:
 	await key(KEY_ESCAPE)
 	ticket_agrees("after Compare")
 	await press(shell.guide_refuse,"Say no")
+	check(shell.lamp_open(),"#1714: then the box for the hut")
+	await press(shell.guide_refuse,"Send it as it is")
 	check(not shell.guide_take.visible and shell.guide_text.text.contains("Press Run to see how many orders"),"after the answer the card says what to press: "+shell.guide_text.text)
 	game.speed_picker.select(game.speed_picker.get_item_index(60))
 	game.speed_picker.item_selected.emit(game.speed_picker.selected)

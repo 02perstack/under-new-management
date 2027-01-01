@@ -107,6 +107,10 @@ func the_hour(game, lang: String) -> void:
 	game.report_panel.hide()
 	shell._process(0.0)
 	await read("first shift, the extra order",["ghost"])
+	shell.guide_refuse.pressed.emit()
+	await read("first shift, the box",["ghost"])
+	shell.guide_take.pressed.emit()
+	await read("first shift, the lamp is in",["ghost"])
 	play(game,func(): return game.session_ended())
 	shell.open_end_report()
 	var first: Array=Words.NAMES.first_shift.map(func(row): return row[1])
@@ -134,7 +138,7 @@ func the_hour(game, lang: String) -> void:
 func storyboard() -> void:
 	var table: String=FileAccess.get_file_as_string("res://docs/planning/first-hour-storyboard.md").get_slice("## The scenes",1).get_slice("\n\n",1)
 	var scenes: Array=Array(table.split("\n")).slice(2).map(func(row): return Array(row.split("|")).map(func(cell): return cell.strip_edges()))
-	check(scenes.size()==15,"fifteen scenes: %d" % scenes.size())
+	check(scenes.size()==16,"sixteen scenes: %d" % scenes.size())
 	var bold:=RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
 	for scene in scenes:
 		check(scene.size()==7 and scene.slice(2,6).all(func(cell): return cell!=""),"scene %s says what happens, the feeling and the reason" % scene[1])

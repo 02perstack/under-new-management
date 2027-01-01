@@ -175,6 +175,8 @@ func shift() -> void:
 	check(game.report_panel.visible and shell.guide_step==5,hand+": the comparison is open")
 	await back("the comparison closes")
 	await use(shell.guide_refuse,"Say no to the extra order")
+	await use(shell.guide_take,"Put a lamp in the box")
+	check(game.model.s.workshop_guide.get("lamp",false),hand+": the lamp is in the box")
 	for press in 3: await use(game.hud.speed_chip,"the speed")
 	check(game.speed==60,"%s: the speed is %d" % [hand,game.speed])
 	await start_clock("the shift goes on")
