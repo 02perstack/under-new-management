@@ -12,7 +12,7 @@ All three lessons are drafts that no qualified person has reviewed. None of them
 
 ## The one to try first: a lost handover
 
-It is the easiest to recognise and needs no electrical or mechanical authority to discuss. The rehearsal: the learner writes the handover from what happened on the floor, sees what the next shift could not know from it, and writes it again. Whether that changes how anybody hands over at work is not known.
+It is the easiest to recognise and needs no electrical or mechanical authority to discuss. The lesson is five prepared exercises: work out how much is lost over several handovers, find which handovers need more time, judge what belongs in a log, plan how a handover is checked for understanding, and decide what to do when the relief does not come. A possible next step is the **Shift handover** page of a running business: the outgoing lead ticks what to write down from the faults, stops, deliveries and open actions on the floor, and the next shift sees what was left out. Whether that changes how anybody hands over at work is not known.
 
 ## What evidence would be needed
 

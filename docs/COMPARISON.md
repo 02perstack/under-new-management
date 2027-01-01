@@ -17,7 +17,7 @@ The measures were chosen first, on 28 December 2026, and filled in afterwards fr
 | | This game | A course | A book | Practice with a good supervisor |
 |---|---|---|---|---|
 | **Learner's time** | 75 minutes for the [draft session](INTRO_SESSION.md), not timed with anybody yet | Set by the provider, often days | Set by the reader | Part of the working day, for weeks |
-| **Staff time** | About 30 minutes to prepare and 75 to run, both proposed | The provider's; yours is the time people are away | None, unless somebody discusses it with them | The most: the supervisor's own hours |
+| **Staff time** | 2.5 to 7 hours before the first session (about 30 minutes of it on the day), then 75 minutes to run; estimates, see [full cost](demand/full-cost.md) | The provider's; yours is the time people are away | None, unless somebody discusses it with them | The most: the supervisor's own hours |
 | **Price** | Free, plus a computer for each person or pair | Ask the provider | One copy for each person | No invoice, but paid hours for two people |
 | **Evidence of learning** | **None.** No trial of this game has been run | Good for training as a whole, middling for lectures (1) | Weak to middling for studying alone (2), and rereading is a poor way to do it (3) | Coaching helps on average (4), but that study left out coaching by one's own manager |
 | **Evidence of better work** | **None** | Yes on average, from fewer studies (1) | Not found for this page | Same limit as above (4) |

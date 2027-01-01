@@ -35801,7 +35801,7 @@
   "harness/tests/test_demand_documents.py"
  ],
  "dependencies": [],
- "next_action": "The owner authorises a channel; a person holds the interviews and fills the problem table."
+ "next_action": "After the launch, not a condition for 1.0.0: The owner authorises a channel; a person holds the interviews and fills the problem table."
 },
 {
  "id": "ACC-6461",
@@ -35849,7 +35849,7 @@
   "harness/tests/test_demand_documents.py"
  ],
  "dependencies": [],
- "next_action": "A person runs a session, times each part and replaces the estimate."
+ "next_action": "After the launch, not a condition for 1.0.0: A person runs a session, times each part and replaces the estimate."
 },
 {
  "id": "ACC-6464",
@@ -35865,7 +35865,7 @@
   "harness/tests/test_demand_documents.py"
  ],
  "dependencies": [],
- "next_action": "The owner finds a volunteer after launch; the volunteer agrees the consent and the definition."
+ "next_action": "After the launch, not a condition for 1.0.0: The owner finds a volunteer; the volunteer agrees the consent and the definition."
 },
 {
  "id": "ACC-6465",
@@ -35915,7 +35915,7 @@
   "harness/tests/test_task_results.py"
  ],
  "dependencies": [],
- "next_action": "Needs the delivery lead to record tasks from now on."
+ "next_action": "After the launch, not a condition for 1.0.0: Needs the delivery lead to record tasks from now on."
 },
 {
  "id": "ACC-6482",
@@ -35948,7 +35948,7 @@
   "harness/tests/test_pilot_documents.py"
  ],
  "dependencies": [],
- "next_action": "Needs the delivery lead to run the tries and a reviewer who is not told the way."
+ "next_action": "After the launch, not a condition for 1.0.0: Needs the delivery lead to run the tries and a reviewer who is not told the way."
 },
 {
  "id": "ACC-6484",

@@ -6,7 +6,7 @@
 
 ## Practise a bad shift before you have one
 
-Under New Management is a free, open-source factory game. Your new supervisor gets a shift with late orders, a stopped machine and too little cash, makes the calls and sees what each one cost, beside a copy of the same factory that got none of their decisions. You sit down with them afterwards and ask what they saw, what they chose and why.
+Under New Management is a free, open-source factory game. Your new supervisor gets three short practice shifts with orders to deliver on time, where the same complaint does not always have the same cause, and a last case in which a supplier delivers short. They make the calls and sees what each one cost, beside a copy of the same factory that got none of their decisions. You sit down with them afterwards and ask what they saw, what they chose and why.
 
 A first session is planned at 75 minutes on one desktop computer with a keyboard and mouse. It needs no account and no server. It is in English or Spanish. It is practice and discussion: it does not show that anybody is competent.
 
@@ -48,11 +48,12 @@ Made from the titles of open epics on 31 December 2026. It says only what this o
 
 | Open work | Epics | Why this page does not need it |
 |---|---|---|
-| Transport terminals: sea, air, road, rail | #1849 to #1886 | The customer runs a factory |
+| Transport terminals: sea, air, road, rail | #1849, #1851 to #1854, #1856 to #1886 | The customer runs a factory |
+| Site design | #1850, #1855 | A first session uses prepared sites |
 | Rivals, neighbours, other ownership forms, executive and MBA play | #1502, #1504, #1505, #1506, #1520 | The learner is a new supervisor |
 | Delivery by training providers, cohort assessment | #102, #103 | The customer has no training department |
 | Proof of professional capability for employers | #263 | The page claims practice only |
 | College-level method lessons | #559 | Not part of a first session |
 | Playtime depth: crew stories, very large sites | #1501, #1513 | A first session uses small prepared cases |
 
-The page does need: a download that installs (#11, #564), a game that explains itself (#1417, #253), a check of the Spanish (#562) and a review of the safety content (#1488).
+The page does need: a download that installs (#11, #564), a game that explains itself (#1417, #253), a check of the Spanish (#1004) and, for the safety content, research against cited sources and the owner's sign-off. The review by a named, qualified person (#1488) comes after release ([review policy](../REVIEW_POLICY.md)).

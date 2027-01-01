@@ -80,4 +80,4 @@ Most of these come from automated play on 14 December 2026 ([proposals, section 
 - On 15 December 2026 the owner put all open issues in V1. On 16 December screen reader support, languages other than English and Spanish, and later releases moved to V2.
 
 ## Open in the requirement register
-Of the 39 open rows, 38 are V1: mostly acceptance by a person on a release candidate. The other is HF-22 (area templates), which is only partly built and was moved to V2 by the owner on 21 December 2026. All 39 are listed in the [V1 checklist](V1_RELEASE_CHECKLIST.md).
+The open rows (their number is above) are mostly acceptance by a person on a release candidate. Some wait for people from outside the project until after the launch, and HF-22 (area templates), which is only partly built, was moved to V2 by the owner on 21 December 2026. All open rows are listed in the [V1 checklist](V1_RELEASE_CHECKLIST.md).

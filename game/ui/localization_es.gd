@@ -6124,6 +6124,7 @@ const EVENTS={
 	"%s, latest of %d":"%s, el último de %d",
 	"Provisional certificate · %s level":"Certificado provisional · nivel %s",
 	"%s passed the %s level with a mean assessed score of %d/100 (pass mark %d).":"%s ha aprobado el nivel %s con una nota media evaluada de %d/100 (para aprobar: %d).",
+	"Cases: %s.":"Casos: %s.",
 	"%d waiting for space":"%d esperando sitio",
 	"Close with at least $%d cash.":"Cierra con al menos %d $ en caja.",
 	"Industry Circuit %d/%d · %s":"Circuito industrial %d/%d · %s",

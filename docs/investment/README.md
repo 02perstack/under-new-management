@@ -9,8 +9,8 @@ Nothing here authorises a purchase, a subscription or any spending. Where no bud
 ## Rules
 
 - **Unknown is not zero.** Leave a cell empty when a figure is unknown and write `0` only when it is known to be nothing. A total with an empty part is reported as "at least", not as the total.
-- **Outcomes are counted once per work package,** in `accepted_outcomes` of the budget file, not on each cost row.
-- **Count a cost once.** A subscription is recorded as cash once, when paid. Record that payment with `cost_type` `subscription_payment`. Where part of it is attributed to a work package, add an `allocation` row with that share in `allocated_usage` and `0` in `cash_outlay`. Never add API usage covered by the subscription on top of it. Review hours go in `human_hours`, not also into a cash column.
+- **Outcomes are counted once per work package,** in `accepted_outcomes` of the budget file, not on each cost row. A second count for the same work package, or a count without one, is refused.
+- **Count a cost once.** A subscription is recorded as cash once, when paid. Record that payment with `cost_type` `subscription_payment`; one that serves several work packages has no `work_package`. Where part of it is attributed to a work package, add an `allocation` row with that share in `allocated_usage` and `0` in `cash_outlay`. Never add API usage covered by the subscription on top of it. Review hours go in `human_hours`, not also into a cash column.
 - **Economic cost and cash are different totals.** Economic cost = `cash_outlay` of `direct` rows + `allocated_usage` + `human_hours` × `imputed_rate`; `subscription_payment` rows are left out, because their use is counted by the allocations. Cash = every `cash_outlay`.
 - **One currency per total.** Convert outside the register and note the rate used.
 
@@ -52,7 +52,7 @@ cost per accepted outcome = economic cost of all its rows / outcomes accepted by
 
 - The economic cost follows the rules above, so failed and abandoned tries are in it: their rows carry the same work package. Review time is in `human_hours`.
 - With a part of the cost unknown the figure is written `at least X`.
-- With no accepted outcome, or an unknown number of them, **no figure is possible**. It is not zero. The same holds when no cost is recorded.
+- With no accepted outcome, or an unknown number of them, **no figure is possible**. It is not zero. The same holds when no cost is recorded: a subscription payment alone is not a cost of a work package until an `allocation` row says its share.
 - Write the result in `cost_per_accepted_outcome`, on one row of the work package in the budget file.
 
 To work it out from your private copies:

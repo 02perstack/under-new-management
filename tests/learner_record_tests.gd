@@ -41,6 +41,10 @@ func completion_record() -> void:
 	for english in ["Completion record","Case version","Game result","Assessed score","completed attempts","Lessons finished","Role day","not assessed","Concepts practised","3 of 4","Protect a premium promise","certifies nobody","calm in danger"]:
 		assert(not page.html.contains(english),"#1004: no English on the printed record: "+english)
 	assert(page.html.contains("Protege una promesa") and page.html.contains("3 de 4") and page.html.contains("Casos distintos: 1."),page.html)
+	var premio: Dictionary=Record.certificate({"learner_id":"abc","display_name":"Sam"},"Frontline",80.0,{"min_score":60,"mandatory_cases":["The Rush Order"]})
+	assert(premio.html.contains("Certificado provisional") and premio.html.contains("El pedido urgente") and premio.html.contains("El juego no certifica a nadie") and premio.html.contains("mantengas la calma ante un peligro"),"#1542: "+premio.html)
+	for english in ["Provisional certificate","passed the","Cases:","pass mark","certifies nobody","calm in danger","Frontline","The Rush Order"]:
+		assert(not premio.html.contains(english),"#1004: no English on the printed certificate: "+english)
 	L.select_locale("en")
 
 ## #33: transfer is marked by a person, listed apart from practice, with hints and interruptions shown; never inferred.

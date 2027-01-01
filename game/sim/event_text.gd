@@ -1034,6 +1034,7 @@ const MESSAGES={
 	"%s: first answer defensible, its cost not named, %d answers in all":"tn",
 	"%s, latest of %d":"tn",
 	"Provisional certificate · %s level":"t",
+	"Cases: %s.":"o",
 	"%s passed the %s level with a mean assessed score of %d/100 (pass mark %d).":"otnn",
 	"%d waiting for space":"n",
 	"Close with at least $%d cash.":"n",
