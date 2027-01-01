@@ -10,6 +10,7 @@ func run() -> void:
 		check(RoleDay.problems(id,role).is_empty(),"ACC-6207: %s is well formed: %s" % [id,RoleDay.problems(id,role)])
 		for moment in role.moments:
 			for option in moment.options: for spanish in [false,true]: check(RoleDay.text(option.text,spanish).contains("?"),"ACC-6207: every answer is a question: "+RoleDay.text(option.text,spanish))
+			for option in moment.options: for spanish in [false,true]: check(not option.has("checks") or RegEx.create_from_string("(?i)¿(en )?(qué|quién|dónde|cuánto)" if spanish else "\"(What|Who|Which|Where|How)").search(RoleDay.text(option.text,spanish))!=null,"ACC-6207: a question for facts cannot be answered with yes: "+RoleDay.text(option.text,spanish))
 			check(moment.options.any(func(option): return option.has("checks")) and moment.options.any(func(option): return not option.has("checks")),"ACC-6207: a question can ask for facts or for a yes: "+str(moment.at))
 		var asked: Array=role.moments.map(func(moment): return range(moment.options.size()).filter(func(at): return moment.options[at].has("checks"))[0])
 		var told: Array=role.moments.map(func(moment): return range(moment.options.size()).filter(func(at): return not moment.options[at].has("checks"))[0])
