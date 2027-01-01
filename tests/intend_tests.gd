@@ -24,9 +24,21 @@ func run() -> void:
 			var good: Dictionary=RoleDay.play(id,asked,spanish)
 			var poor: Dictionary=RoleDay.play(id,told,spanish)
 			check(good.counts.checked==5 and poor.counts.checked==0,"ACC-6207: the day counts the questions that asked for facts: %s %s" % [good.counts.checked,poor.counts.checked])
-			check(good.debrief.contains("Fíjate en cómo cambiaron las propuestas" if spanish else "Listen to how the proposals changed") and poor.debrief.contains("Las otras pedían un sí" if spanish else "The others asked for a yes"),"ACC-6207: the review shows how the proposals changed: "+id)
-	# A question that leads nowhere, because nobody had shown Sam the job, is not counted.
-	check(RoleDay.play("team_leader",[1,0,2,2,2]).counts.checked==1,"ACC-6207: a question without an answer teaches nobody")
+			check(good.debrief.contains("Fíjate en cómo cambiaron las propuestas" if spanish else "Listen to how the proposals changed") and poor.debrief.contains("La gente te trae aquello" if spanish else "People bring you what you ask them for") and not poor.debrief.contains("Las otras" if spanish else "The others asked"),"ACC-6207: the review shows how the proposals changed: "+id)
+	# A question that leads nowhere, because nobody had shown Sam the job, was asked all the same.
+	check(RoleDay.play("team_leader",[1,0,2,2,2]).counts.checked==2,"ACC-6207: a question without an answer was still asked")
+	check(RoleDay.play("team_leader",[1,1,1,1,2],true).debrief.contains("1 de tus cinco preguntas quería saber"),"ACC-6207: one question takes the singular in Spanish")
+	# What a proposal tells must be true on every road to it.
+	for entry in RoleDay.roles().shift_supervisor.moments[3].also: for spanish in [false,true]: for word in ["metal","sheet","count","chapa","contado"]:
+		check(not RoleDay.text(entry,spanish).contains(word),"ACC-6207: Ren does not plan for the metal that nobody told Ren about: "+RoleDay.text(entry,spanish))
+	check(not RoleDay.play("warehouse_manager",[0]).prompt.contains("both ways") and not RoleDay.play("warehouse_manager",[0],true).prompt.contains("los dos caminos"),"ACC-6207: nobody has walked through a blocked opening")
+	check(RoleDay.play("shift_supervisor",[0]).prompt.contains("says Ren. \"I intend to"),"ACC-6207: the better proposal comes from somebody who heard the question, and Sam was not there yet")
+	# `checked` is wording only: a goal or a condition on it would change who wins without a new measurement.
+	for place in ["goal","when"]:
+		var ruled: Dictionary=RoleDay.roles().team_leader.duplicate(true)
+		if place=="goal": ruled.play_goals[0].fact="checked"
+		else: ruled.moments[1].options[0].when.fact="checked"
+		check(RoleDay.problems("team_leader",ruled).any(func(line): return line.contains("unknown measure checked")),"ACC-6207: nothing in a day may depend on the count of questions: "+place)
 	for failure in failures: printerr(failure)
 	print(("PASS: intend %d checks: ACC-6207" % checks) if failures.is_empty() else ("FAIL: intend %d of %d checks failed" % [failures.size(),checks]))
 	quit(int(not failures.is_empty()))
