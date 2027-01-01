@@ -35674,5 +35674,21 @@
   "ACC-6105"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6421",
+ "description": "Generated cases from a fixed seed keep goods and money whole and change nothing when an action is refused (#2156)",
+ "acceptance": "state_invariant_tests.gd:generated_cases: 40 cases of 14 real actions, seed 2156; a failure prints the seed and the shortest failing steps, checked with a planted leak; about half a minute for the whole suite.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "implemented",
+ "sources": [
+  "tests/state_invariant_tests.gd"
+ ],
+ "tests": [
+  "tests/state_invariant_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]
