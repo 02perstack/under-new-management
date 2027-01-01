@@ -616,6 +616,152 @@ func bought_at_catalogue_pace() -> void:
 	enter(floor_spot())
 	check(int(model.s.stations[0].process_minutes)==1,"A moved machine stays as it is.")
 
+## ACC-6566: a whole floor built from the library costs what its summary says and works at the catalogue's pace.
+func whole_floor_price() -> void:
+	fresh_floor()
+	var row: Dictionary=SitePlacement.Catalogue.machines(0).filter(func(machine): return machine.name=="Fibre laser cutter")[0]
+	var blueprint: Dictionary=LayoutTools.from_model(game.model,"Whole floor")
+	blueprint.stations=[{"kind":0,"cell":[2,1],"rotation":0,"name":row.name,"footprint":row.footprint.duplicate(),"process_minutes":1},{"kind":1,"cell":[2,5],"rotation":0,"process_minutes":1},{"kind":2,"cell":[6,5],"rotation":0}]
+	blueprint=JSON.parse_string(JSON.stringify(blueprint)) # as the library keeps it
+	var model=LayoutTools.Model.new()
+	model.start_business(0)
+	set_cash(model,50000)
+	var price: int=SitePlacement.Catalogue.game_price(row)+model.PRICES[1]+model.PRICES[2]
+	check(LayoutTools.paste_cost(model,blueprint)==price,"The summary asks the catalogue's price.")
+	var kept: Dictionary=blueprint.duplicate(true)
+	check(LayoutTools.apply_to(model,blueprint).is_empty(),"The floor is built.")
+	check(50000-model.s.cash==price,"The floor costs what the summary says, %d: %d" % [price,50000-model.s.cash])
+	check(int(model.s.stations[0].process_minutes)==int(row.minutes) and not model.s.stations[1].has("process_minutes"),"The machines work at the catalogue's pace: %s" % [model.s.stations])
+	check(model.s.stations[0].get("max_workpiece")=={"kg":int(row.max_kg),"cm":int(row.max_cm)} and model.s.stations[0].get("output_buffer")==clampi(int(row.output_buffer),0,8),"It has the limits and the output buffer of the machine that was paid for: %s" % [model.s.stations[0]])
+	check(model.undo_layout()=="Layout change undone." and model.s.cash==50000 and model.s.stations.is_empty(),"Undo gives back exactly that.")
+	check(model.redo_layout()=="Layout change redone." and model.s.cash==50000-price,"Redo takes exactly that.")
+	check(blueprint==kept,"The saved blueprint keeps its own minutes.")
+	var panel=game.blueprint_panel
+	panel.blueprints=[blueprint]
+	panel.refresh_selector(0)
+	check(panel.summary.text.contains(L.money(price)) and panel.summary.text.contains("catalogue's working time: 2"),"The summary names the price and the machines that change: "+panel.summary.text)
+	panel.blueprints=[LayoutTools.from_model(game.model,"Plain")]
+	panel.refresh_selector(0)
+	check(not panel.summary.text.contains("working time"),"Ordinary machines need no words: "+panel.summary.text)
+	# a case is no purchase
+	var written: Dictionary=JSON.parse_string(Scenario.template())
+	written.stations[0].process_minutes=1
+	check(int(Scenario.parse(JSON.stringify(written)).model.s.stations[0].get("process_minutes",0))==1,"A scenario starts with the minutes that are written in it.")
+
+## Machines that stand on a placed item.
+func overlaps() -> Array:
+	var model=game.model
+	var taken: Dictionary=SitePlacement.layer_tiles(model.s,["object","wall","unit","door"])
+	return range(model.s.stations.size()).filter(func(index): return model.station_cells(model.s.stations[index]).any(func(cell): return taken.has(cell)))
+
+func rack_at(cell: Vector2i) -> bool: return SitePlacement.place(game.model,"s00",cell).begins_with("Placed")
+
+func move_to(index: int, cell: Vector2i) -> bool:
+	return game.model.place(int(game.model.s.stations[index].kind),cell,index,0).begins_with("Layout updated")
+
+## A tile where a rack fits, and machine 0 too once the rack is gone.
+func shared_spot() -> Vector2i:
+	for y in game.model.site_height():
+		for x in game.model.site_width():
+			var cell=Vector2i(x,y)
+			if cell==at_floor(0) or not SitePlacement.check(game.model,"s00",cell).is_empty(): continue
+			if game.model.place(int(game.model.s.stations[0].kind),cell,0,0,true).is_empty(): return cell
+	return Vector2i(-1,-1)
+
+## ACC-6567: a new edit of either kind ends what could be redone of both.
+func redo_keeps_off() -> void:
+	fresh_floor()
+	var model=game.model
+	var spot: Vector2i=shared_spot()
+	check(rack_at(spot),"A rack stands.")
+	floor_press("undo")
+	check(move_to(0,spot),"The machine goes there.")
+	var after: Array=standing()
+	floor_press("redo")
+	check(standing()==after and overlaps().is_empty(),"The rack does not come back on the machine, and costs nothing: "+game.status.text)
+	floor_press("undo")
+	floor_press("redo")
+	check(standing()==after,"The move itself can be undone and redone: "+game.status.text)
+	# the other way round
+	fresh_floor()
+	model=game.model
+	check(move_to(0,spot),"The machine goes there.")
+	floor_press("undo")
+	check(rack_at(spot),"The rack takes its place.")
+	after=standing()
+	floor_press("redo")
+	check(standing()==after and overlaps().is_empty(),"The machine does not come back on the rack: "+game.status.text)
+
+## ACC-6569: what is older than a forgotten step is not undone, whichever kind it is.
+func long_history() -> void:
+	# a machine moves away, a rack takes its place, and the rack's step is forgotten
+	for forgotten in ["full","changed"]:
+		fresh_floor()
+		var home: Vector2i=at_floor(0)
+		var away: Vector2i=Vector2i(-1,-1)
+		for y in game.model.site_height():
+			for x in game.model.site_width():
+				var sample=game.model.copy_model()
+				if away.x<0 and Vector2i(x,y)!=home and sample.place(int(sample.s.stations[0].kind),Vector2i(x,y),0,0).begins_with("Layout updated") and SitePlacement.check(sample,"s00",home).is_empty(): away=Vector2i(x,y)
+		check(move_to(0,away) and rack_at(home),"The machine makes room for a rack.")
+		var seen: Array=[standing()]
+		if forgotten=="changed": game.model.s.site_item_next+=1 # something else changed the site in the same minute
+		for y in game.model.site_height():
+			for x in game.model.site_width():
+				if seen.size()<=(32 if forgotten=="full" else 1) and SitePlacement.place(game.model,"y07",Vector2i(x,y),0,Vector2i.ONE).begins_with("Placed"): seen.append(standing())
+		check(seen.size()==(33 if forgotten=="full" else 2),"The other items are placed: %d" % seen.size())
+		for turn in range(seen.size()-2,-1,-1):
+			floor_press("undo")
+			check(standing()==seen[turn],"%s: undo goes back to change %d: %s" % [forgotten,turn,game.status.text])
+		for turn in 2: floor_press("undo")
+		check(standing()==seen[0] and overlaps().is_empty(),"%s: then undo stops, and no machine comes back on the rack: %s" % [forgotten,game.status.text])
+		for turn in range(1,seen.size()):
+			floor_press("redo")
+			check(standing()==seen[turn],"%s: redo %d: %s" % [forgotten,turn,game.status.text])
+	# a rack is sold, a machine takes its place, and the machine's step is forgotten
+	fresh_floor()
+	var spot: Vector2i=shared_spot()
+	check(rack_at(spot) and SitePlacement.dismantle(game.model,int(game.model.s.site_items[0].uid)).begins_with("Dismantled") and move_to(0,spot),"A machine stands where the rack was.")
+	var at_last: Array=[standing()]
+	var homes: Array=[at_floor(1),floor_of(1)]
+	for turn in 32:
+		check(move_to(1,homes[1-turn%2]),"Move %d." % turn)
+		at_last.append(standing())
+	for turn in range(31,-1,-1):
+		floor_press("undo")
+		check(standing()==at_last[turn],"Undo goes back to move %d: %s" % [turn,game.status.text])
+	for turn in 2: floor_press("undo")
+	check(standing()==at_last[0] and overlaps().is_empty(),"Then undo stops, and no rack comes back on the machine: "+game.status.text)
+
+## Another tile where machine `index` may go.
+func floor_of(index: int) -> Vector2i:
+	for y in game.model.site_height():
+		for x in game.model.site_width():
+			if Vector2i(x,y)!=at_floor(index) and game.model.place(int(game.model.s.stations[index].kind),Vector2i(x,y),index,0,true).is_empty(): return Vector2i(x,y)
+	return Vector2i(-1,-1)
+
+## ACC-6568: the belts of a pasted group keep off placed items and dock doors, and leave their access tiles open.
+func belts_keep_off() -> void:
+	fresh_floor()
+	var model=game.model
+	var held: Dictionary={"version":2,"partial":true,"name":"Linked pair","size":[6,2],"stations":[{"kind":0,"cell":[0,0],"rotation":0},{"kind":1,"cell":[5,0],"rotation":0}],
+		"links":[{"from":[0,1],"to":[5,1],"minutes":1,"capacity":1,"buffer":1,"source":0,"target":1,"route":range(6).map(func(x): return [x,1])}],"zones":{},"aisle_rules":[]}
+	check(LayoutTools.valid_blueprint(held),"The pair is a blueprint.")
+	check(SitePlacement.place(model,"s00",Vector2i(4,4)).begins_with("Placed") and SitePlacement.place(model,"y00",Vector2i(5,0)).begins_with("Placed"),"A rack and a dock door stand on the floor.")
+	var taken: Dictionary=SitePlacement.layer_tiles(model.s,["object","door"])
+	var faces: Array=model.s.site_items.filter(func(item): return item.id=="s00").map(func(item): return SitePlacement.access_tile(model.cell_vec(item.cell),LayoutTools.Partial.vec(item.size),int(item.rotation)))
+	var fits: int=0
+	var crossed: int=0
+	for turns in 4:
+		var turned: Dictionary=LayoutTools.Partial.rotate(held,turns)
+		for y in model.site_height():
+			for x in model.site_width():
+				var sample=model.copy_model()
+				if not LayoutTools.paste_at(sample,turned,Vector2i(x,y)).is_empty(): continue
+				fits+=1
+				if sample.belt_occupancy().keys().any(func(cell): return taken.has(cell) or cell in faces): crossed+=1
+	check(fits>0 and crossed==0,"A belt crosses a placed item or its access tile in %d of %d places." % [crossed,fits])
+
 ## The mouse on the floor: the button goes down and up on one tile.
 func floor_click(cell: Vector2i) -> void:
 	game.floor_camera.set_keyboard_floor(false)
@@ -839,6 +985,10 @@ func run() -> void:
 	groups_keep_off()
 	group_is_one_step()
 	bought_at_catalogue_pace()
+	whole_floor_price()
+	redo_keeps_off()
+	belts_keep_off()
+	long_history()
 	copied_room()
 	await floor_buttons()
 	await own_keys()

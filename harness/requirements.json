@@ -35504,5 +35504,80 @@
   "ACC-6508"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6566",
+ "description": "A whole floor built from the library costs what its summary says and works at the catalogue's pace (#1910)",
+ "acceptance": "builder_actions_tests.gd: a saved floor with a Fibre laser cutter and an assembly machine, both set to one minute, costs the price in the summary, and both work at the catalogue's pace. The cutter has the workpiece limits and the output buffer of the one in the catalogue. The summary names how many machines change. Undo and redo move exactly that amount, the saved floor keeps its own minutes, and a scenario starts with the minutes written in it.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/layout_tools.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6562"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6567",
+ "description": "A new edit of a machine or of a placed item ends what could be redone of both (#1910)",
+ "acceptance": "builder_actions_tests.gd: a rack is placed and undone and a machine moves onto its tiles; redo brings no rack back and costs nothing, and the move itself can be undone and redone. The same with a machine move that is undone before a rack takes the tiles.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6561"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6568",
+ "description": "The belts of a pasted group keep off placed items and dock doors (#1910)",
+ "acceptance": "builder_actions_tests.gd: two machines with a drawn belt are pasted at every tile of a floor with a rack and a dock door, in four directions; no belt lies on the rack, on its access tile or on the door, and the group still fits elsewhere.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/partial_blueprints.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6560"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6569",
+ "description": "Undo stops where a step was forgotten, so nothing comes back onto something else (#1910)",
+ "acceptance": "builder_actions_tests.gd: a machine moves away, a rack takes its place and 32 more items follow: 32 undos give back exactly what was paid and further ones change nothing. The same when the site changed in between, and with a sold rack, a machine in its place and 32 more moves. Every undone item can be redone.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6561",
+  "ACC-6567"
+ ],
+ "next_action": "None."
 }
 ]

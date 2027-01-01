@@ -473,17 +473,30 @@ static func leveller_door(_model, cells: Array, doors: Dictionary) -> String:
 			if doors.has(tile+step): return str(doors[tile+step])
 	return ""
 
+## Tiles that placed items, dock doors and parked units keep clear of machines and belts.
+static func taken_tiles(model) -> Dictionary:
+	var taken: Dictionary=layer_tiles(model.s,["object","wall","unit","door","floor"])
+	taken.merge(door_tiles(model))
+	for unit in model.s.get("fleet",{}).get("units",[]): taken[model.cell_vec(unit.cell)]=true
+	return taken
+
+## The same rule for belts that were just laid (#1910): off what is placed, and every placed item still in reach.
+static func belt_blocker(model, links: Array) -> String:
+	var taken: Dictionary=taken_tiles(model)
+	for link in links:
+		for tile in link.get("route",[]).slice(1,-1):
+			if taken.has(model.cell_vec(tile)): return L.t("A placed item is there; dismantle or move it first.")
+	return "" if items(model.s).is_empty() else clearance_error(model,obstacles(model.s))
+
 ## Extra rule for machines placed through the Build screen: keep off placed obstacles, walls, doors,
 ## parked units and floor markings, and keep placed items reachable.
 static func machine_blocker(model, cell: Vector2i, rotation: int, dims: Vector2i, move_index: int=-1) -> String:
 	var candidate: Dictionary={"cell":[cell.x,cell.y],"rotation":rotation,"footprint":[dims.x,dims.y]}
 	if move_index>=0: candidate=model.s.stations[move_index].merged({"cell":[cell.x,cell.y],"rotation":rotation},true)
 	var cells: Array=model.station_cells(candidate)
-	var taken: Dictionary=layer_tiles(model.s,["object","wall","unit","door","floor"])
-	var doors: Dictionary=door_tiles(model)
-	for unit in model.s.get("fleet",{}).get("units",[]): taken[model.cell_vec(unit.cell)]=true
+	var taken: Dictionary=taken_tiles(model)
 	for tile in cells:
-		if taken.has(tile) or doors.has(tile): return L.t("A placed item is there; dismantle or move it first.")
+		if taken.has(tile): return L.t("A placed item is there; dismantle or move it first.")
 	if items(model.s).is_empty(): return ""
 	var blocked: Dictionary=obstacles(model.s)
 	for tile in cells: blocked[tile]=true
@@ -524,12 +537,22 @@ static func restore(model, snap: Dictionary) -> void:
 
 static func record(model, before: Dictionary, cost: int, caption: String) -> void:
 	var list: Array=history(model)
-	if not list.is_empty() and (int(list.back().minute)!=int(model.s.minute) or list.back().after!=before): list.clear()
+	if not list.is_empty() and (int(list.back().minute)!=int(model.s.minute) or list.back().after!=before):
+		close_older(list.back())
+		list.clear()
 	redo_stack(model).clear()
 	model.layout_redo.clear()
 	list.append({"minute":int(model.s.minute),"before":before,"after":snapshot(model.s),"cost":cost,"label":caption,
 		"tail":model.layout_history.back() if not model.layout_history.is_empty() else null})
-	if list.size()>HISTORY_LIMIT: list.pop_front()
+	if list.size()>HISTORY_LIMIT: close_older(list.pop_front())
+
+## Undo goes back in one order through both histories, so it stops where a step was forgotten (#1910): the machine edits
+## before a forgotten site step, and the site steps before a forgotten machine edit, could bring one back onto the other.
+static func close_older(forgotten: Dictionary) -> void:
+	if forgotten.tail!=null: forgotten.tail.closed=true
+
+static func drop_oldest(model) -> void:
+	model.set_meta("site_history",history(model).filter(func(edit): return edit.tail!=null))
 
 static func tail_matches(tail, stack: Array) -> bool:
 	if stack.is_empty(): return tail==null
