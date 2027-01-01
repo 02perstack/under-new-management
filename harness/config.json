@@ -184,6 +184,7 @@
     "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
     "first_hour_words_tests.gd",
+    "first_minute_tests.gd",
     "first_shifts_tests.gd",
     "five_s_tests.gd",
     "floor_3d_tests.gd",
@@ -1042,6 +1043,10 @@
     },
     "first_hour_words_tests.gd": {
       "pattern": "PASS: first hour words \\d+ checks: ACC-6358 ACC-6359",
+      "count": 1
+    },
+    "first_minute_tests.gd": {
+      "pattern": "PASS: the first minute of an emergency",
       "count": 1
     },
     "first_delivery_feedback_tests.gd": {

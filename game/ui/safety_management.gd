@@ -26,6 +26,9 @@ var result: Array=[]
 func open_walk() -> void:
 	for index in tabs.size(): if tabs[index].TITLE=="Safety walk": open(index)
 
+func open_drills() -> void:
+	for index in tabs.size(): if tabs[index].TITLE=="Emergency drills": open(index)
+
 func open(index: int=tab) -> void:
 	if index!=tab: result=[]
 	tab=index

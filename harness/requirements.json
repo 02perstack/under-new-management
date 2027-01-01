@@ -37171,5 +37171,49 @@
   "ACC-6361"
  ],
  "next_action": "Ask the next testers both questions and compare the answers with the lamp."
+},
+{
+ "id": "ACC-6700",
+ "description": "A crew leader practises the first minute after an alarm with a limit on time and words (#1721)",
+ "acceptance": "first_minute_tests.gd: one smoke alarm sounds on the player's own floor in the middle of a shift, with the crew who are at work then (on a break counts, leave, sickness and having left do not) and one contractor who knows another signal. Sentences cost words and seconds: 40 words, 60 seconds. One press says one sentence. The drill moves no money, time, work or person, goes on after saving and loading or later in the shift, and gives the same result for the same shift and words. English and Spanish have the same number of words.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/emergency_replay.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-3662"
+ ],
+ "next_action": "A qualified person must check the texts and the assumptions. Nobody has played it yet."
+},
+{
+ "id": "ACC-6701",
+ "description": "After the drill the minute is replayed from above with what each person did (#1721)",
+ "acceptance": "first_minute_tests.gd what_people_do() and screen(): the floor from above goes second by second or as a short film, with shapes as well as colours, and stops in steps with reduced motion. The same minute is written out per person: what they heard, from whom, when they left. News changes on its way to the back; one person stands still until named or until the leader says that they are worried too; a claim that everybody is out and a rumour are set against the facts. One point to practise next. Opens at 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/emergency_replay.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the texts and the assumptions. Nobody has played it yet."
 }
 ]

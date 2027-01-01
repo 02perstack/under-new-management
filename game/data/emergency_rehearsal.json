@@ -1,0 +1,272 @@
+{
+ "version": 1,
+ "status": "draft: nobody who knows emergencies has reviewed these texts",
+ "draft": {
+  "en": "Draft, not reviewed by a qualified person. A game exercise, not an emergency plan: what to do at a real site is in its own emergency plan.",
+  "es": "Borrador, sin revisar por una persona cualificada. Es un ejercicio del juego, no un plan de emergencia: lo que hay que hacer en un centro real está en su propio plan de emergencia."
+ },
+ "minute": {
+  "title": {
+   "en": "The first minute",
+   "es": "El primer minuto"
+  },
+  "intro": {
+   "en": "This is a drill. A smoke alarm sounds while your crew works. You stand just inside the door. You have one minute and 40 words. The clock moves only when you speak or listen, so read in peace.",
+   "es": "Esto es un simulacro. Suena una alarma de humo mientras tu equipo trabaja. Estás justo al lado de la puerta. Tienes un minuto y 40 palabras. El reloj solo avanza cuando hablas o escuchas: lee con calma."
+  },
+  "assumed": {
+   "en": "How fast people walk, how far a voice carries and how long people hesitate are assumptions of this exercise, not measurements.",
+   "es": "A qué velocidad anda la gente, hasta dónde llega la voz y cuánto duda cada uno son supuestos de este ejercicio, no mediciones."
+  },
+  "parts": {
+   "en": "Who stands still is a part in the drill. It says nothing about that person.",
+   "es": "Quedarse quieto es un papel en el simulacro. No dice nada de esa persona."
+  },
+  "say": {
+   "leave": {
+    "to": "all",
+    "words": 7,
+    "text": {
+     "en": "Stop work. Leave by the nearest door.",
+     "es": "Parad todo. Salid por la puerta próxima."
+    }
+   },
+   "calm": {
+    "to": "all",
+    "words": 19,
+    "text": {
+     "en": "Please stay calm everybody, it is probably nothing, but perhaps we should slowly start to think about going outside.",
+     "es": "Tranquilos todos, por favor, seguramente no es nada, pero quizá convendría que poco a poco fuéramos pensando en salir."
+    }
+   },
+   "wait": {
+    "to": "all",
+    "words": 5,
+    "text": {
+     "en": "Wait here while I look.",
+     "es": "Esperad aquí mientras lo miro."
+    }
+   },
+   "fear": {
+    "to": "all",
+    "words": 4,
+    "text": {
+     "en": "This worries me too.",
+     "es": "También me preocupa esto."
+    }
+   },
+   "rumour": {
+    "to": "all",
+    "words": 6,
+    "text": {
+     "en": "The whole place is on fire!",
+     "es": "¡Se está quemando el taller entero!"
+    }
+   },
+   "back": {
+    "to": "one",
+    "words": 7,
+    "text": {
+     "en": "%s, tell the people at the back.",
+     "es": "%s, avisa a los del fondo ya."
+    }
+   },
+   "contractor": {
+    "to": "one",
+    "words": 6,
+    "text": {
+     "en": "%s, this alarm means leave now.",
+     "es": "%s, esta alarma significa salir ya."
+    }
+   },
+   "still": {
+    "to": "one",
+    "words": 5,
+    "text": {
+     "en": "%s, come out with me.",
+     "es": "%s, ven conmigo hacia fuera."
+    }
+   },
+   "what": {
+    "to": "phone",
+    "words": 7,
+    "text": {
+     "en": "Smoke at a machine, no flames seen.",
+     "es": "Humo en una máquina, sin llamas visibles."
+    }
+   },
+   "where": {
+    "to": "phone",
+    "words": 7,
+    "text": {
+     "en": "The workshop; I wait at the gate.",
+     "es": "En el taller; espero en la entrada."
+    }
+   },
+   "who": {
+    "to": "phone",
+    "words": 5,
+    "text": {
+     "en": "I am still counting people.",
+     "es": "Todavía estoy contando a todos."
+    }
+   },
+   "allout": {
+    "to": "phone",
+    "words": 3,
+    "text": {
+     "en": "Everybody is out.",
+     "es": "Todos están fuera."
+    }
+   },
+   "vague": {
+    "to": "phone",
+    "words": 7,
+    "text": {
+     "en": "Come quickly, something terrible has happened here!",
+     "es": "Venid rápido, aquí ha pasado algo terrible."
+    }
+   }
+  },
+  "doing": {
+   "crew_busy": {
+    "en": "working",
+    "es": "trabajando"
+   },
+   "crew_free": {
+    "en": "between two jobs",
+    "es": "entre dos tareas"
+   },
+   "crew_break": {
+    "en": "on a break",
+    "es": "en una pausa"
+   },
+   "contractor": {
+    "en": "contractor, working at the back",
+    "es": "contratista, trabajando al fondo"
+   }
+  },
+  "events": {
+   "alarm_busy": {
+    "en": "hears the alarm and first finishes the piece",
+    "es": "oye la alarma y primero termina la pieza"
+   },
+   "alarm_free": {
+    "en": "hears the alarm and looks round for somebody who knows more",
+    "es": "oye la alarma y busca con la mirada a alguien que sepa más"
+   },
+   "alarm_contractor": {
+    "en": "hears the alarm. At the contractor's own site this sound means a break, so nobody moves for it",
+    "es": "oye la alarma. En su propia empresa ese sonido anuncia el descanso, así que nadie se mueve por él"
+   },
+   "heard": {
+    "en": "hears you say it",
+    "es": "te lo oye decir"
+   },
+   "told": {
+    "en": "hears \"Out, now\" from %s",
+    "es": "oye «fuera, ya» de %s"
+   },
+   "garbled": {
+    "en": "hears only \"Something is going on\" from %s, and stays",
+    "es": "solo oye «pasa algo» de %s, y se queda"
+   },
+   "runner": {
+    "en": "is told by %s, who went to the back",
+    "es": "recibe el aviso de %s, que fue hasta el fondo"
+   },
+   "named": {
+    "en": "hears their own name and knows who is meant",
+    "es": "oye su nombre y sabe a quién se lo dicen"
+   },
+   "waits": {
+    "en": "waits, because you said so",
+    "es": "espera, porque tú lo has dicho"
+   },
+   "slow": {
+    "en": "listens to the end and is not sure that it is meant now",
+    "es": "escucha hasta el final y no sabe si es para ahora"
+   },
+   "frozen": {
+    "en": "knows it is time to go and stands still. That can happen to anybody",
+    "es": "sabe que hay que salir y se queda quieto. Le puede pasar a cualquiera"
+   },
+   "steadied": {
+    "en": "hears that you are worried too, and can move again",
+    "es": "oye que a ti también te preocupa, y puede volver a moverse"
+   },
+   "leaves": {
+    "en": "walks to the door",
+    "es": "va hacia la puerta"
+   },
+   "own": {
+    "en": "leaves without having heard you",
+    "es": "sale sin haberte oído"
+   },
+   "out": {
+    "en": "is out",
+    "es": "está fuera"
+   },
+   "inside": {
+    "en": "is still on the way to the door when the minute ends",
+    "es": "aún va hacia la puerta cuando acaba el minuto"
+   },
+   "stands": {
+    "en": "has not moved when the minute ends",
+    "es": "no se ha movido cuando acaba el minuto"
+   }
+  },
+  "facts": {
+   "what": {
+    "en": "what happened",
+    "es": "qué ha pasado"
+   },
+   "where": {
+    "en": "where you are",
+    "es": "dónde estáis"
+   },
+   "who": {
+    "en": "who is missing",
+    "es": "quién falta"
+   }
+  },
+  "next": {
+   "leave": {
+    "en": "Say the one clear sentence first: leave, and by which door.",
+    "es": "Di primero la única frase clara: salir, y por qué puerta."
+   },
+   "contractor": {
+    "en": "The contractor knew another signal. Say their name and what this alarm means here. Better: tell contractors on the morning they arrive.",
+    "es": "El contratista conocía otra señal. Di su nombre y qué significa aquí esta alarma. Mejor aún: explícaselo a los contratistas la mañana en que llegan."
+   },
+   "frozen": {
+    "en": "One person stood still. Their name, or hearing that you are worried too, can get somebody moving.",
+    "es": "Una persona se quedó quieta. Oír su nombre, o que a ti también te preocupa, puede ayudar a que se mueva."
+   },
+   "back": {
+    "en": "The people at the back got only a part of it. Send one person to them.",
+    "es": "A los del fondo solo les llegó una parte. Envía a una persona."
+   },
+   "sooner": {
+    "en": "Everybody knew, but too late to be out. Speak to people first and keep the first sentence short.",
+    "es": "Todos lo sabían, pero demasiado tarde para estar fuera. Habla primero con la gente y que la primera frase sea corta."
+   },
+   "facts": {
+    "en": "Everybody was out. Now give the call its three facts: what, where and who is missing.",
+    "es": "Todos estaban fuera. Ahora da los tres datos en la llamada: qué, dónde y quién falta."
+   },
+   "claim": {
+    "en": "Do not say that everybody is out before somebody has counted.",
+    "es": "No digas que todos están fuera antes de que alguien los haya contado."
+   },
+   "rumour": {
+    "en": "Keep to what you have seen. The street repeats the biggest word.",
+    "es": "Di solo lo que has visto. La calle repite la palabra más grande."
+   },
+   "good": {
+    "en": "Everybody was out and the call had its three facts. Try it at another hour, with other people on the floor.",
+    "es": "Todos estaban fuera y la llamada tuvo sus tres datos. Repítelo a otra hora, con otra gente en la planta."
+   }
+  }
+ }
+}

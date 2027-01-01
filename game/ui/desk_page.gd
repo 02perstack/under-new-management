@@ -51,7 +51,7 @@ func finish(lines: Array) -> void:
 		if listings!=null: return # Keep the map in view. Tab moves from Back into its pins.
 		(func():
 			# A page with a chart opens on it: focusing a link below would scroll the chart away. Focus stays on Back.
-			if main.session_panels.briefing.get_children().any(func(part): return part.get_script()==PageChart): main.report_scroll.scroll_vertical=0
+			if main.session_panels.briefing.get_children().any(func(part): return part is PageChart): main.report_scroll.scroll_vertical=0
 			elif is_instance_valid(first) and first.is_inside_tree() and first.is_visible_in_tree():
 				first.grab_focus()
 				settle_scroll(first)).call_deferred()

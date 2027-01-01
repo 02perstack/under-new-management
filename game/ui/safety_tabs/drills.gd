@@ -15,6 +15,12 @@ const RECENT=6
 var scenario: int=0
 var who: int=0
 
+## The drills that the player leads (#1517).
+var pages=null
+func rehearsal(ui):
+	if pages==null: pages=load("res://game/ui/emergency_rehearsal_ui.gd").new(ui.main)
+	return pages
+
 ## Before the page takes its snapshot, so opening it never looks like a change.
 func prepare(ui) -> void:
 	Drills.data(ui.model())
@@ -35,6 +41,7 @@ func build(ui, lines: Array) -> void:
 	var id: String=ids[scenario%ids.size()]
 	lines.append("")
 	lines.append(L.f("NEXT DRILL · %s",L.t(Drills.SCENARIOS[id].title)))
+	ui.link(L.t("Practise the first minute"),func(): rehearsal(ui).enter(ui.open,rehearsal(ui).first_minute))
 	ui.link(L.t("Choose another drill"),func():
 		scenario+=1
 		ui.open())
