@@ -59,7 +59,7 @@ static func part(season: Dictionary, scenario: String) -> Dictionary:
 ## The clues of one case that this player sees; somebody who plays alone sees them all.
 static func clues(season: Dictionary, scenario: String, player: int) -> Dictionary:
 	var all: Dictionary=part(season,scenario).get("clues",{})
-	if player==ALONE: return all
+	if player==ALONE: return all.duplicate() # the page adds earlier clues, and the season itself must not change
 	return {str(player):all[str(player)]} if all.has(str(player)) else {}
 
 ## How many players the clues of the season are written for.

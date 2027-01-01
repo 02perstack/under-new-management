@@ -167,6 +167,17 @@ func alone_in_spanish() -> void:
 	game.report_links.find_child("SeasonAnswer",true,false).text="Treinta"
 	await press("Try this answer")
 	check(told().contains("Media hora"),told())
+	# The cases after the first also gather earlier clues; opening the question must not write them into the season.
+	for stage in [1,2]:
+		game.session_panels.primary_action.pressed.emit()
+		await process_frame
+		await finish()
+		var report: String=told()
+		await press("Answer the question of the season")
+		check(told().contains("Hoja nueva") and told().contains("La puerta apunta"),"somebody alone keeps every earlier clue: "+told())
+		game.inspector_history.back(game)
+		await process_frame
+		check(told()==report and not told().contains("scenario-"),"the report is the same after a look at the question: "+told())
 	L.select_locale("en")
 
 ## As the button of the dialog does it: it hides the dialog first.

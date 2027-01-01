@@ -34424,5 +34424,21 @@
  ],
  "dependencies": [],
  "next_action": "A trainer tries it with two learners on one computer."
+},
+{
+ "id": "ACC-6410",
+ "description": "Opening the question of a season does not change its clues (#1719)",
+ "acceptance": "season_tests.gd: somebody who plays alone opens the question in the second and the third case, sees every earlier clue, goes back and reads the same report as before.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/season.gd"
+ ],
+ "tests": [
+  "tests/season_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]
