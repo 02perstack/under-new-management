@@ -79,6 +79,7 @@ Use this when a result counts for something. The evidence is **your own judgemen
 3. The page counts the files while it reads. **Stop reading** keeps what was read and names the rest. Opening another page also stops it.
 4. Read the list at the top first. It names each file that was damaged, repeated, older than another result of the same learner, or from a version the game cannot read. Nothing is taken from a damaged file, so ask for it again.
 5. Below it you see each case for the whole class, and then one line for each learner and case, by name. There is no ranking, because differences between learners can be chance.
+6. **Back** leads to the cohort view. It shows 50 learners at a time, by name; a button opens the next 50. The mean of each case counts the whole class.
 
 The records are added to the cohort on your computer. Folders inside the folder are named but not opened. This was tested with a thousand generated files, not with a real class.
 

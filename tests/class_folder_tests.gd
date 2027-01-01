@@ -137,6 +137,22 @@ func page() -> void:
 	button("Back").pressed.emit()
 	print("the cohort view of the class took %d ms" % (Time.get_ticks_msec()-last))
 	check(text().contains("Instructor view.") and text().contains("Learner 0005"),"Back leads to the cohort view, which has the class")
+	# ACC-6419: fifty learners at a time, by name, with their lines and buttons; every learner is reached. The learner of this computer is one more.
+	var names:={}
+	var pages:=0
+	while true:
+		pages+=1
+		var labels: Array=game.report_links.get_children().filter(func(link): return link is Button and not link.is_queued_for_deletion()).map(func(link): return link.text)
+		check(labels.size()<75,"page %d of the class has %d buttons" % [pages,labels.size()])
+		check(text().count(" · The Rush Order: ") in range(40,51) and text().contains("mean 49.2, coverage 891 of 991 learners"),"a part of the class, and the mean of all of it: "+text().left(600))
+		for label in labels: if label.begins_with("Completion record for "): names[label]=true
+		var next: String="Learners %d to %d of %d" % [pages*50+1,mini(pages*50+50,LEARNERS+1),LEARNERS+1]
+		if not labels.has(next): break
+		button(next).pressed.emit()
+	check(pages==20 and names.size()==LEARNERS,"%d pages reach %d learners" % [pages,names.size()])
+	button("Completion record for Learner 0990").pressed.emit()
+	button("Back").pressed.emit()
+	check(button("Completion record for Learner 0990")!=null,"Back leads to the same part of the class")
 
 ## Stopped after a few files, and left for another page: both say what was not read.
 func stopped() -> void:

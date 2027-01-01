@@ -1347,6 +1347,8 @@ func import_cohort_record() -> void:
 ## #143/#144: the instructor's cohort. Reads this learner's record plus any exported records dropped in user://cohort/.
 ## Which attempt counts (latest, best, first) is chosen on screen and always shown; the course rule is a proposal.
 var cohort_policy: String="latest"
+const COHORT_PAGE=50 ## learners shown at a time: a thousand took seconds to lay out, and their buttons could not be walked by keyboard
+var cohort_from: int=0
 
 ## This learner's record first, then every valid record in user://cohort/.
 func cohort_records() -> Array:
@@ -1367,7 +1369,22 @@ func show_cohort_view() -> void:
 	var rule: Dictionary=CohortView.load_rule()
 	var lines: Array[String]=[L.t("Instructor view. Import each learner's exported record below."),
 		L.f("Counting the %s assessed attempt per learner and case; unassessed attempts are shown but never counted as zero.",L.t(cohort_policy)),""]
+	# A large class is shown by name, a part at a time. What is said of the whole class still counts everybody.
+	var by_id:={} # one link per learner, however many times their file is read
+	for r in records: if not r.attempts.is_empty() or not by_id.has(r.learner_id): by_id[r.learner_id]=r
+	var people: Array=by_id.values()
+	if cohort_from>=people.size(): cohort_from=0
+	var parts: Array=[]
+	if people.size()>COHORT_PAGE:
+		people.sort_custom(func(a,b): return (a.display_name+a.learner_id).naturalnocasecmp_to(b.display_name+b.learner_id)<0)
+		var part_name=func(start: int) -> String: return L.f("Learners %d to %d of %d",[start+1,mini(start+COHORT_PAGE,by_id.size()),by_id.size()])
+		lines.append(part_name.call(cohort_from))
+		for start in [cohort_from-COHORT_PAGE,cohort_from+COHORT_PAGE]: if start>=0 and start<people.size(): parts.append([part_name.call(start),start])
+		people=people.slice(cohort_from,cohort_from+COHORT_PAGE)
+	var on_page:={}
+	for r in people: on_page[r.learner_id]=true
 	for row in view.rows:
+		if not on_page.has(row.learner_id): continue
 		var shown: Array=[row.first,row.latest,row.best].map(func(v): return L.t("not assessed") if v==null else "%d/100" % int(v))
 		lines.append(L.f("%s · %s: %s (first %s, latest %s, best %s; %d attempts)",[row.name if not row.name.is_empty() else row.learner_id.left(6),row.case,
 			L.t("not assessed") if row.score==null else "%d/100" % int(row.score),shown[0],shown[1],shown[2],row.attempts]))
@@ -1382,6 +1399,7 @@ func show_cohort_view() -> void:
 		var needed: Dictionary=CohortView.level_rule(rule,level)
 		lines.append(L.f("%s: at least %d/100 on average, no case below %d, on %s",[L.t(str(level).capitalize()),int(needed.min_score),int(needed.case_floor),", ".join(needed.mandatory_cases.map(func(name): return L.t(name)))]))
 		for r in records:
+			if not on_page.has(r.learner_id): continue
 			var verdict: Dictionary=CohortView.evaluate(r,needed)
 			var who: String=r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)
 			lines.append("  %s: %s %s" % [who,L.t("passes") if verdict.passes else L.t("does not pass"),"; ".join(verdict.reasons.map(func(reason): return L.dynamic(reason)))])
@@ -1401,13 +1419,16 @@ func show_cohort_view() -> void:
 	report_link(L.t("Wrong ideas that learners share"),func(): TrainerTools.show_ideas(main,records,show_cohort_view))
 	report_link(L.t("Team results (class comparison)"),show_team_results)
 	report_link(L.t("Hazard training report"),func(): HazardReportUi.show(main,records,show_cohort_view))
+	for part in parts:
+		var start: int=part[1]
+		report_link(part[0],func():
+			cohort_from=start
+			show_cohort_view())
 	for row in passed:
 		var entry: Array=row
 		report_link(L.f("Certificate for %s: %s",[entry[3],L.t(str(entry[1]).capitalize())]),func(): show_certificate(entry[0],entry[1],entry[2]))
-	var printable:={} # one link per learner, however many times their file is read
-	for r in records:
-		if not r.attempts.is_empty(): printable[r.learner_id]=r
-	for r in printable.values():
+	for r in people:
+		if r.attempts.is_empty(): continue
 		var learner: Dictionary=r
 		report_link(L.f("Completion record for %s",r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)),func(): show_completion_record(learner,show_cohort_view))
 	if main.model.shift_ended(): report_link("Back to shift results",show_report)

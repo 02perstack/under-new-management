@@ -11565,6 +11565,7 @@ const RITUALS={
 	"Set learner name":"Poner nombre del alumno",
 	"New learner on this computer":"Nuevo alumno en este equipo",
 	"The scores on the scoring page are not saved and would be lost. Cancel and save them first if you need them.":"Las puntuaciones de la página de evaluación no están guardadas y se perderían. Cancela y guárdalas primero si las necesitas.",
+	"Learners %d to %d of %d":"Alumnos %d a %d de %d",
 	"Start a record for a new learner?":"¿Empezar un registro para un nuevo alumno?",
 	"The record shown now is kept in the cohort view on this computer, and nothing is deleted. The new learner starts with an empty one. Saved games and the practice journal stay as they are, so start a new game for the new learner.":"El registro que ves ahora se guarda en la vista del grupo de este equipo y no se borra nada. El nuevo alumno empieza con uno vacío. Las partidas guardadas y el diario de práctica se quedan como están, así que empieza una partida nueva para el nuevo alumno.",
 	"Learner name":"Nombre del alumno",

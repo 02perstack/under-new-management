@@ -35183,5 +35183,25 @@
   "ACC-6134"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6419",
+ "description": "The cohort view of a large class opens quickly, because it shows fifty learners at a time (#1573)",
+ "acceptance": "class_folder_tests.gd: with 991 learners, each page has the lines and buttons of at most fifty, by name; twenty pages reach every learner, Back from a completion record leads to the same page, and the mean of a case still counts the whole class. On one developer laptop the view with a thousand learners went from about 6 seconds to 0.5 seconds.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/ui/report_dialogs.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/class_folder_tests.gd",
+  "tests/cohort_view_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6413"
+ ],
+ "next_action": "An instructor tries it with a real class."
 }
 ]
