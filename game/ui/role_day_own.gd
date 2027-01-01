@@ -11,14 +11,16 @@ const ProjectPanel=preload("res://game/ui/project_panel.gd")
 static var visit: Dictionary={} # of the day on the screen: {"id", "said": {decision: words}, "asked": [[decision, person, topic,
 ## question]]}; closing the game forgets it
 static var kept: Dictionary={} # the visit that the saved place belongs to; a day started again and left does not replace it
-static var staying: bool=false # the first page is shown again after something was done on it
+static var staying: bool=false # the page follows from the one on the screen
 
-## A day opened at its first decision starts with an empty page; `asked` is what a day that was cut off had kept (#1689).
+## A day opened at its first decision starts with an empty page. One opened at a later decision goes on with its kept visit, whatever
+## the door (#1562); `asked` is what a day that was cut off had kept (#1689).
 static func enter(id: String, picks: Array, asked: Array=[]) -> void:
+	if not staying and not picks.is_empty(): visit=kept
 	if visit.get("id","")!=id or picks.is_empty() and not staying: visit={"id":id,"said":{},"asked":[] if picks.is_empty() else asked.map(func(row): return [int(row[0]),str(row[1]),int(row[2]),int(row[3])])}
 	staying=false
 
-## Shows the decision once more, with what the learner did on it.
+## Shows the decision once more, or the next one, with what the learner did before.
 static func again(show: Callable) -> void:
 	staying=true
 	show.call()

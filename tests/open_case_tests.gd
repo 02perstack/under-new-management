@@ -8,6 +8,7 @@ const Own=preload("res://game/ui/role_day_own.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const Record=preload("res://game/sim/learner_record.gd")
 const L=preload("res://game/ui/localization.gd")
+const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const PILE="pile_at_the_bench"
 const WISHES="three_wishes"
 const WORDS="Everything waits for Ren's machine."
@@ -186,6 +187,23 @@ func started_again() -> void:
 	check(Own.visit.asked==[[0,"Ren",0,1]] and Own.said(0)==WORDS,"#1562: going on brings back what was asked and written: %s" % [Own.visit])
 	check(Days.place("role_day/"+PILE,PILE).get("asked",[]).size()==1,"#1562: and the saved place keeps it")
 
+## The same through "Go on where you stopped", which skips the first page of the day.
+func stopped_here() -> void:
+	var role: Dictionary=RoleDay.open_cases()[PILE]
+	open_case(PILE)
+	press(L.f("Ask the crew (%d questions left)",[5]))
+	press("Ren")
+	press(said(role.moments[0].ask.topics[0].questions[1].text))
+	press(L.t("Back to the decision"))
+	field("OwnAnswer").text=WORDS
+	press(L.t("Compare my answer"))
+	press(said(role.moments[0].options[1].text))
+	open_case(PILE)
+	Days.show_list(game)
+	MethodCasesUi.stopped(game).open.call(game)
+	check(Own.visit.asked==[[0,"Ren",0,1]] and Own.said(0)==WORDS,"#1562: going on from the Learn page brings back what was asked and written: %s" % [Own.visit])
+	check(Days.place("role_day/"+PILE,PILE).get("asked",[]).size()==1,"#1562: and the saved place keeps it")
+
 ## A question is credited only to whoever heard the fact.
 func unheard() -> void:
 	var role: Dictionary=RoleDay.open_cases()[PILE]
@@ -280,6 +298,7 @@ func run() -> void:
 		own_question()
 		cut_off()
 		started_again()
+		stopped_here()
 		unheard()
 		wishes_visit()
 		await by_keyboard()
