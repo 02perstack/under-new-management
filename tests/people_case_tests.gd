@@ -99,7 +99,7 @@ func veteran() -> void:
 	true_on_every_road(CASE,"ACC-6201",{
 		"everybody sets up from the sheet":func(_c): return false, # Ren never does after that
 		"no notebook lies at the machine":func(c): return c.follow_up==3,
-		"answered that better than any argument":func(c): return c.with_new>=2,
+		"answered that better than any argument":func(c): return c.with_new>=2 and c.follow_up==1, # only who kept asking at the machine
 		"he can still say":func(c): return c.with_new<2})
 	for picks in all_roads(CASE): if picks[3]==1: check(tells(CASE,picks,"I am still against it")==("Ren" in seen(CASE,picks.slice(0,3),"old_way")),"ACC-6201: Ren says that he is against it when the page says so: "+str(picks))
 

@@ -61,9 +61,9 @@ static func goal_met(model) -> bool:
 	var steps: Array=goal_steps(model,"First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / "))
 	return steps[0]>=steps[1]
 
-## No stars before the goal is met, so they never praise a challenge that was missed.
+## No stars before the goal is met, so they never praise a challenge that was missed, and none when somebody paid for it (#1633).
 static func stars(model) -> int:
-	return 0 if not goal_met(model) else criteria(model).filter(func(row): return row.earned).size()
+	return 0 if not goal_met(model) or not model.HarmCheck.paid(model).is_empty() else criteria(model).filter(func(row): return row.earned).size()
 
 static func glyphs(count: int) -> String:
 	return "★".repeat(count)+"☆".repeat(3-count)

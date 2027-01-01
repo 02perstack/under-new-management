@@ -1781,10 +1781,13 @@ func run_on_to_works(minute: int, uid: int) -> void:
 	if not running: return
 	advance_until=minute
 	advance_note=WORKS_NOTE
-	var waiting: bool=advance_works>=0
 	advance_works=uid
-	# After a pause in between, what was cancelled since has not been said yet; an older work of this room is no news.
-	model.set_meta("works_cancelled",model.get_meta("works_cancelled",[]).filter(func(entry): return entry[0]!=uid) if waiting else [])
+
+## The building works that were cancelled and not told yet: each is said once, at the first minute somebody can hear it (#1943).
+func cancelled_works() -> PackedStringArray:
+	var entries: Array=model.get_meta("works_cancelled",[])
+	model.set_meta("works_cancelled",[])
+	return PackedStringArray(entries.map(func(entry): return L.dynamic(entry[1])))
 
 ## HF-18: hands the floor to the appointed leads until 08:00, at the fastest clock.
 func run_night() -> void:
@@ -2540,16 +2543,19 @@ func measure_floor_pressure() -> Dictionary:
 	return {"overdue":overdue,"rush":rush,"waiting":waiting,"open":model.open_orders(),
 		"hold":bool(model.s.get("quality_hold",false)),"outage":model.s.stations.any(func(station): return model.station_outage_active(station))}
 
-## The success music (ACC-972): something shipped, nothing shipped late and nothing is overdue.
+## The success music (ACC-972): something shipped, nothing shipped late, nothing is overdue and nobody paid for it.
 func shift_succeeded() -> bool:
 	var shipped: bool=false
+	var spare: int=shell.extra_orders()
 	for job in model.s.jobs:
 		if job.has("component_for"): continue
 		if job.status=="Delivered":
-			if job.finished>job.due: return false
+			if job.finished>job.due:
+				spare-=1
+				if spare<0: return false
 			shipped=true
 		elif job.due<model.s.minute: return false
-	return shipped
+	return shipped and Model.HarmCheck.paid(model).is_empty() # #1633
 
 func tick_budget_used(ticks: int, elapsed_usec: int) -> bool:
 	return ticks>0 and elapsed_usec>=TICK_BUDGET_USEC
@@ -2647,14 +2653,12 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				if advance_note==WORKS_NOTE:
-					var cancelled: Array=model.get_meta("works_cancelled",[])
-					var said: Array=cancelled.map(func(entry): return L.dynamic(entry[1]))
-					if not cancelled.any(func(entry): return entry[0]==advance_works): said.push_front(L.t(WORKS_NOTE))
-					advance_note=" ".join(PackedStringArray(said))
-					advance_works=-1
-					model.set_meta("works_cancelled",[])
-				show_pause_notice(advance_note if also.is_empty() else L.dynamic(advance_note)+" "+L.t(also))
+				# A work in this room that was cancelled at an earlier minute says nothing about the one that was waited for.
+				var failed: bool=advance_note==WORKS_NOTE and model.get_meta("works_cancelled",[]).any(func(entry): return entry[0]==advance_works and entry[2]==int(model.s.minute))
+				var said: PackedStringArray=cancelled_works()
+				if not failed: said.insert(0,L.dynamic(advance_note))
+				if not also.is_empty(): said.append(L.t(also))
+				show_pause_notice(" ".join(said))
 				save_game(3)
 				autosave_due=false
 				refresh()
@@ -2684,6 +2688,10 @@ func _process(delta) -> void:
 				break
 			# A workshop checkpoint has already stopped the clock with its own prompt.
 			var pause: String="" if workshop_checkpoint or SmallFloor.on(model) or model.s.get("business",{}).has("night") else pause_reason(pause_before)
+			if not (workshop_checkpoint or SmallFloor.on(model) or model.s.get("business",{}).has("night")):
+				var cancelled: PackedStringArray=cancelled_works()
+				if not pause.is_empty(): cancelled.insert(0,L.t(pause))
+				pause=" ".join(cancelled)
 			var broke: bool=alert_snapshot().faults>int(pause_before.faults)
 			var first: bool=first_breakdown(pause_before)
 			pause_before=alert_snapshot()

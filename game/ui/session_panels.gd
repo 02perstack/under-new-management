@@ -1406,7 +1406,8 @@ func layout_panel(panel: PanelContainer) -> void:
 				report_totals.columns=clampi(report_totals.get_child_count(),2,5)
 				host.report_links.columns=2
 			# #62: a phone shows few lines, so there the key figures and their words come before the comparison.
-			var place: Node=row.get_node("CardsColumn") if phone_page and report_totals.visible else row.get_parent()
+			# #1633: unless somebody paid for the day; the person stands above every figure.
+			var place: Node=row.get_node("CardsColumn") if phone_page and report_totals.visible and not comparison.has_node("ShiftHarm") else row.get_parent()
 			if comparison.get_parent()!=place:
 				comparison.reparent(place,false)
 				if place==row.get_parent(): place.move_child(comparison,row.get_index())

@@ -17,6 +17,9 @@ const Delegation=preload("res://game/sim/delegation.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const ProcessAudit=preload("res://game/sim/process_audit.gd")
+const Standards=preload("res://game/sim/crew_standards.gd")
+const Prep=preload("res://game/sim/shift_preparation.gd")
+const Week=preload("res://game/sim/week_promises.gd")
 
 var game
 
@@ -34,6 +37,8 @@ func run() -> void:
 	an_undone_purchase_leaves_a_game_that_saves()
 	a_sent_crew_member_leaves_a_game_that_saves()
 	people_records_stay_with_their_floor()
+	who_pays_out_of_view()
+	each_crew_has_its_own_agreements()
 	await sites_desk()
 	if failures.is_empty():
 		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, both run on the shared clock, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 ACC-1380 ACC-4063 (%d checks)" % checks)
@@ -374,6 +379,44 @@ func people_records_stay_with_their_floor() -> void:
 	check(Sites.open_site(night,"canal").contains("could not be saved") and night.s.cash==had and Sites.count(night.s)==1,"a site that could not be entered is refused before it is paid for")
 	var open=owner()
 	check(Handover.create(open,last,[]).ok and Sites.open_site(open,"canal").contains("still named") and Sites.count(open.s)==1,"a handover nobody has taken over is finished first, before any money goes")
+
+
+## Somebody who is worn out at the site out of view is named like anybody else (#1633).
+func who_pays_out_of_view() -> void:
+	for viewed in ["canal","hq"]:
+		var model=owner(90000,30)
+		Sites.open_site(model,"canal")
+		if viewed=="canal": Sites.switch(model,"canal")
+		var floor: Dictionary=model.s if viewed=="hq" else model.s.sites.parked.hq.floor
+		var names: Array=floor.workers.map(func(worker): return str(worker.name))
+		for minute in 40:
+			for worker in floor.workers: if worker.has("wellbeing"): worker.wellbeing.fatigue=1000
+			model.tick()
+		var paid: Array=model.HarmCheck.paid(model).filter(func(row): return row.kind=="worn" and row.who in names)
+		check(not paid.is_empty() and paid.all(func(row): return int(row.minutes)<=40),"with %s in view the worn out crew of the main site is named, each minute once: %s" % [viewed,paid])
+		check(healthy(model),"and the game can be saved")
+
+## What a crew agreed, promised and prepared is its own, and goes on while another site is in view.
+func each_crew_has_its_own_agreements() -> void:
+	var model=owner()
+	check(Sites.open_site(model,"canal").contains("Opened"),"a second site opens")
+	check(Standards.agree(model)=="" and Prep.set_signal(model,"floor","cash",0,0,true).contains("agreed") and Week.start(model).contains("started"),"the main crew agrees its standards, a stop signal and its week")
+	check(save_problem(model)=="","which can be saved: "+save_problem(model))
+	var rules: Array=model.s[Standards.KEY].rules.duplicate(true)
+	var said: String=Sites.switch(model,"canal")
+	check(said.contains("Now running"),"the other site can be entered: "+said)
+	for key in [Standards.KEY,Prep.KEY,Week.KEY]: check(not model.s.has(key),"%s does not apply to the other crew" % key)
+	var clean: bool=true
+	for minute in 150:
+		model.tick()
+		clean=clean and save_problem(model)==""
+	check(clean,"every minute can be saved")
+	check(Sites.switch(model,"hq").contains("Now running"),"and back")
+	check(model.s.has(Standards.KEY) and model.s[Standards.KEY].rules==rules and model.s.has(Prep.KEY) and model.s.has(Week.KEY) and save_problem(model)=="","the main crew has its own again")
+	if not model.s.has(Standards.KEY): return
+	var now: Dictionary=model.s[Standards.KEY]
+	check(not now.slip.is_empty() or not now.past.is_empty(),"its standards were followed meanwhile")
+	check(now.past.all(func(row): return int(row.after)<=Standards.GIVEN_UP),"and a colleague did not wait for the site to be looked at: %s" % [now.past])
 
 
 func save_rules() -> void:

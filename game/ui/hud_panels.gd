@@ -352,6 +352,9 @@ func talk_to_worker(index: int) -> void:
 	main.report_text.text+="\n\n"+L.dynamic(People.development_summary(main.model,worker))+"\n\n"+L.dynamic(CrewLook.summary(worker))
 	var wellbeing: String=Wellbeing.summary(main.model,worker)
 	if not wellbeing.is_empty(): main.report_text.text+="\n\n"+L.dynamic(wellbeing)
+	for note in Wellbeing.TiredSigns.notes(worker): main.report_text.text+="\n\n"+L.dynamic(note)
+	var only: String=main.Farewell.only_line(main.model,worker)
+	if not only.is_empty(): main.report_text.text+="\n\n"+only
 	var notice: Dictionary=worker.get("wellbeing",{}).get("notice",{})
 	var request: Dictionary=worker.get("wellbeing",{}).get("request",{})
 	if not request.is_empty() and request.status=="pending" and not main.model.shift_ended():
@@ -378,6 +381,7 @@ func talk_to_worker(index: int) -> void:
 		for case_id in Leadership.short_cases().get("cases",{}):
 			var id: String=case_id
 			main.report_dialogs.report_link(L.t("Rehearse (13 min): ")+L.t(Leadership.short_cases().cases[id].title),func(): rehearse_case(index,id))
+	preload("res://game/ui/spoke_up_ui.gd").offer(main,from_worker,index)
 	var goals: Array=worker.get("development_goals",[])
 	var active: Dictionary=goals.back() if not goals.is_empty() else {}
 	if active.is_empty() or active.has("reviewed_at"):

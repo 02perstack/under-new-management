@@ -53,8 +53,8 @@ def fingerprint(role):
     """Changes with everything that decides who wins a day, and not with its wording."""
     def heard(line): return isinstance(line, dict) and line.get('fact') == 'checked'  # #1618: what people say after good questions
     def rules(value):
-        if isinstance(value, dict): return {key: rules(entry) for key, entry in value.items() if key not in ('en', 'es', 'later', 'asks', 'checks') and not (key == 'also' and all(map(heard, entry)))}
-        return [rules(entry) for entry in value if not heard(entry)] if isinstance(value, list) else value
+        if isinstance(value, dict): return {key: rules([line for line in entry if not heard(line)] if key == 'also' else entry) for key, entry in value.items() if key not in ('en', 'es', 'later', 'asks', 'checks') and not (key == 'also' and all(map(heard, entry)))}
+        return [rules(entry) for entry in value] if isinstance(value, list) else value
     day = rules({key: role.get(key) for key in ('play', 'moments', 'play_goals')})
     return hashlib.sha256(json.dumps(day, sort_keys=True).encode()).hexdigest()[:16]
 

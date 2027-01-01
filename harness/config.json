@@ -34,6 +34,9 @@
     "proof_save_tests.gd": 240,
     "dilemma_limits_tests.gd": 240,
     "dilemma_tests.gd": 480,
+    "harm_check_tests.gd": 240,
+    "harm_days_tests.gd": 300,
+    "harm_versions_tests.gd": 240,
     "people_case_tests.gd": 240,
     "people_friend_tests.gd": 360,
     "people_limit_tests.gd": 240,
@@ -63,6 +66,7 @@
     "brand_pack_tests.gd",
     "breakdown_cause_tests.gd",
     "breakdown_choices_tests.gd",
+    "broken_promise_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
@@ -129,6 +133,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
+    "crew_standards_tests.gd",
     "crew_switch_tests.gd",
     "crew_wellbeing_tests.gd",
     "culture_tests.gd",
@@ -217,6 +222,9 @@
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "handover_tests.gd",
+    "harm_check_tests.gd",
+    "harm_days_tests.gd",
+    "harm_versions_tests.gd",
     "hazard_results_tests.gd",
     "hazard_review_tests.gd",
     "headcount_tests.gd",
@@ -523,6 +531,7 @@
     "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
+    "spoke_up_tests.gd",
     "standard_cost_tests.gd",
     "standard_work_tests.gd",
     "standards_drift_tests.gd",
@@ -545,9 +554,11 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "the_gap_tests.gd",
     "theme_contrast_tests.gd",
     "three_shifts_tests.gd",
     "time_control_tests.gd",
+    "tired_signs_tests.gd",
     "title_doors_tests.gd",
     "touch_tests.gd",
     "tpm_practice_tests.gd",
@@ -2547,6 +2558,22 @@
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
       "count": 1
     },
+    "crew_standards_tests.gd": {
+      "pattern": "PASS: \\d+ crew standards checks",
+      "count": 1
+    },
+    "harm_check_tests.gd": {
+      "pattern": "PASS: \\d+ harm checks",
+      "count": 1
+    },
+    "harm_days_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
+      "count": 1
+    },
+    "harm_versions_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
+      "count": 1
+    },
     "evenings_tests.gd": {
       "pattern": "PASS: \\d+ evening checks",
       "count": 1
@@ -2709,6 +2736,22 @@
     },
     "large_site_tests.gd": {
       "pattern": "PASS: large site \\d+ checks",
+      "count": 1
+    },
+    "the_gap_tests.gd": {
+      "pattern": "PASS: \\d+ checks of the gap somebody leaves",
+      "count": 1
+    },
+    "spoke_up_tests.gd": {
+      "pattern": "PASS: \\d+ checks of somebody who spoke up",
+      "count": 1
+    },
+    "broken_promise_tests.gd": {
+      "pattern": "PASS: \\d+ checks of broken promises",
+      "count": 1
+    },
+    "tired_signs_tests.gd": {
+      "pattern": "PASS: \\d+ checks of tired signs",
       "count": 1
     }
   }

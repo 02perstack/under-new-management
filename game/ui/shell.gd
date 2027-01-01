@@ -1150,6 +1150,10 @@ func assembly_busy() -> bool:
 ## stands another promise is then late (8 of 9 kept). The Ghost never takes it.
 const EXTRA_ORDER={"due":265,"price":1400}
 
+## Orders the first shift took on top of those it began with: so many may be late without missing its goal.
+func extra_orders() -> int:
+	return maxi(0,game.model.s.jobs.size()-GUIDE_DUES.size()) if game.model.s.get("workshop_guide",{}).get("kind","")=="first_shift" and not game.model.s.has("business") else 0
+
 func extra_order_open() -> bool:
 	return guide_step==5 and guided_model==game.model and int(game.model.s.minute)<EXTRA_ORDER.due-60 and game.model.s.jobs.size()==GUIDE_DUES.size() \
 		and not game.model.s.get("workshop_guide",{}).get("extra_refused",false)
@@ -1290,7 +1294,7 @@ func update_guide() -> void:
 	if guide_ticket[0]!=game.model or guide_ticket[1]!=guide_step:
 		guide_ticket=[game.model,guide_step]
 		game.hud.sync_goals()
-	guide_goal.text=L.f("Goal: all %d orders on time.\nSo far: %d",[game.model.s.jobs.size(),game.model.on_time()])
+	guide_goal.text=L.f("Goal: %d orders on time.\nSo far: %d",[GUIDE_DUES.size(),game.model.on_time()])
 	game.hud.gate_guide()
 	var walking: bool=game.floor_3d!=null and game.floor_3d.walk_pad!=null and game.floor_3d.walk_pad.visible  # the card would lie on the walking buttons
 	guide_card.visible=not visible and not walking and game.active_drawer!="orders" and not game.hud.desk_open()

@@ -12,6 +12,7 @@ const PLACES={"private":"Alone, a few steps away","public":"In front of the crew
 const HELPED={"order":"The customer gets what we promised, on the day we promised it.","help":"Now the work does not stand still when one of you is away.",
 	"spoke":"We could look at it before something worse happened.","idea":"That helps everybody who works there after you."}
 const LIKES={"public":"“In front of everybody, please. Then the others know it too.”","private":"“Tell me quietly, please. When everybody looks at me, I only want it to be over.”"}
+const BETTER_ONE="{name} looks at the floor. The other one looks away. Nobody says anything."
 const SEEN={
 	"vague":"{name} says thank you and waits a moment, as if something more should come. Nothing does, and {name} goes back to work.",
 	"no_reason":"{name} nods and knows which work you mean. Why it mattered stays open.",
@@ -35,7 +36,7 @@ static func words(model, deed: Dictionary, why: String) -> String:
 		"order": parts.append(L.f("Order %02d was finished in time, and you did the last step.",[int(deed.ref)+1]))
 		"help": parts.append(L.f("You showed %s how this step is done: %s.",[deed.name,L.t(model.TYPES[int(deed.ref)])]))
 		"spoke": parts.append(L.f("You spoke up about what you saw here: %s.",[L.dynamic(deed.name)]))
-		"idea": parts.append(L.t("You came to us with an idea: %s.") % deed.name)
+		"idea": parts.append(L.t("You came to us with an idea: %s.") % L.dynamic(deed.name))
 		_: return L.t("Good work. Thank you.")
 	if why=="helped": parts.append(L.t(HELPED[deed.kind]))
 	if why=="better": parts.append(L.t("You did that better than the others."))
@@ -79,10 +80,22 @@ static func form(game, who: int, crew: Array, lines: Array) -> void:
 	var deeds: Array=Thanks.deeds(model,who)+[Thanks.VAGUE]
 	if deeds.size()==1: lines.append(L.f("The records of this shift and the last one name nothing that %s did alone. Wait until there is something to name.",[name]))
 	var choices: Dictionary={}
-	for at in deeds.size(): choices["%s:%d" % [deeds[at].kind,deeds[at].ref]]=words(model,deeds[at],"none")
+	for at in deeds.size():
+		var key: String="%s:%d" % [deeds[at].kind,deeds[at].ref]
+		choices[key if not choices.has(key) else "%s:%d" % [key,at]]=words(model,deeds[at],"none") # the same step shown to two people
 	var deed: OptionButton=IntentUi.picker(game,"Deed",L.t("What was good"),choices,choices.keys()[0])
 	deed.clip_text=true # an idea can be 80 characters long
 	var why: OptionButton=IntentUi.picker(game,"Why",L.t("What you add"),WHYS,"none")
+	ProjectPanel.add_label(links,L.t("The records do not show yet what this did for somebody."))
+	var proof: Label=links.get_child(-1)
+	proof.name="NoProof"
+	var allow:=func(at: int):
+		var shown: bool=Thanks.supports(model,who,deeds[at])
+		why.set_item_disabled(WHYS.keys().find("helped"),not shown)
+		if not shown and why.get_selected_metadata()=="helped": why.select(0)
+		proof.visible=not shown
+	deed.item_selected.connect(allow)
+	allow.call(0)
 	var place: OptionButton=IntentUi.picker(game,"Place",L.t("Where you say it"),PLACES,"private")
 	ProjectPanel.add_label(links,L.f("Everybody who hears it stops working for %d minutes.",[Thanks.TALK_MINUTES]))
 	button(game,"SayThanks",L.t("Say it"),func(): answered(game,who,Thanks.say(model,who,deeds[deed.selected],why.get_selected_metadata(),place.get_selected_metadata()),L.t("You said it.")))
@@ -110,5 +123,6 @@ static func earlier(model, who: int) -> Array:
 	var rows: Array=Thanks.said(model,who).duplicate()
 	rows.reverse()
 	return rows.map(func(rec):
-		var seen: String=L.t(SEEN[Thanks.seen(model.s.workers[who],rec)]).format({"name":worker_name(model,who)})
+		var key: String=Thanks.seen(model.s.workers[who],rec)
+		var seen: String=L.t(BETTER_ONE if key=="better_public" and int(rec.heard)==1 else SEEN[key]).format({"name":worker_name(model,who)})
 		return L.f("Shift %d, %s. You said: “%s”",[int(rec.shift),L.t("in front of the crew" if rec.place=="public" else "alone with you"),words(model,rec.deed,rec.why)])+"\n"+seen)

@@ -5,6 +5,7 @@ const Intent=preload("res://game/sim/shift_intent.gd")
 const Log=preload("res://game/sim/intent_log.gd")
 const Ui=preload("res://game/ui/intent_ui.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
+const Daily=preload("res://game/sim/daily_management.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -211,6 +212,44 @@ func low(told: Dictionary, limit: int, lead: bool) -> Model:
 	check(Intent.give(model,told,limit,"")=="","the page is given")
 	return model
 
+## "Ask me first" for a repair or a service stops what a daily meeting handed over as well, in this shift or in an earlier one.
+func meeting_work() -> void:
+	for line in ["repair","service"]:
+		for earlier in [false,true]:
+			for ask in [false,true]:
+				var name: String="%s, earlier shift %s, ask %s" % [line,earlier,ask]
+				var model=business()
+				model.s.release_paused=true
+				model.s.supply.spares=1
+				if line=="repair": model.fail_station(0)
+				else: model.s.stations[0].wear=model.SERVICE_INTERVAL+5
+				var told: Dictionary={line:"ask"} if ask else {}
+				if not earlier: check(Intent.give(model,told,-1,"")=="",name+": the page is given")
+				model.s.workers[0].role="maintenance"
+				Daily.set_limit(model,5000)
+				if earlier: model.s.stations[0].busy=0 # nobody can start on it, so the work stays open
+				Daily.hold_meeting(model)
+				if earlier:
+					model.s.stations[0].busy=-1
+					for action in model.s.business.daily_actions: action.erase("done_at")
+					model.s.stations[0].service_left=0
+					model.s.supply.spares=1
+					if line=="repair": model.s.stations[0].broken=true
+					else: model.s.stations[0].wear=model.SERVICE_INTERVAL+5
+					model.s.minute=model.shift_limit()
+					model.next_business_shift()
+					model.s.release_paused=true
+					check(Intent.give(model,told,-1,"")=="",name+": the page is given")
+				var work: Array=model.s.business.daily_actions.filter(func(action): return action.kind==("breakdown" if line=="repair" else "service_due") and action.get("auto",false))
+				check(work.size()==1,name+": the meeting handed the work over: "+str(model.s.business.daily_actions))
+				if work.is_empty(): continue
+				for minute in 60: model.tick()
+				check(work[0].has("done_at")!=ask,"%s: ask me first stops it, nothing written does not: %s" % [name,work[0]])
+				if not ask: continue
+				check(Intent.review(model).any(func(row): return row.line==line and row.cause=="ask"),name+": afterwards the page says that they waited: "+str(Intent.review(model)))
+				Daily.carry_out(model,work[0].id)
+				check(work[0].has("done_at"),name+": the player can still say yes on the page of the meeting")
+
 func asking() -> void:
 	for lead in [false,true]:
 		var free=low({},-1,lead)
@@ -229,6 +268,31 @@ func asking() -> void:
 		held.buy_material(0)
 		held.tick()
 		check(not Intent.requests(held).has(0),"an order answers it")
+	for ask in [false,true]: # what a daily meeting handed over to an owner
+		var met=business()
+		met.s.supply.incoming=[]
+		met.ensure_material_lots()
+		for kind in 3: Intent.Live.count_short(met,{"target":kind,"size":1000})
+		check(Intent.give(met,{"buy":"ask"} if ask else {},-1,"")=="","the page is given")
+		met.s.workers[0].role="logistics"
+		Daily.set_limit(met,5000)
+		Daily.hold_meeting(met)
+		var work: Array=met.s.business.daily_actions.filter(func(action): return action.kind=="material" and action.get("auto",false))
+		check(work.size()==1,"the meeting handed a material order over: "+str(met.s.business.daily_actions))
+		var ref: int=met.material_kind(met.s.jobs[str(work[0].ref).get_slice(":",1).to_int()])
+		for minute in 7: met.tick()
+		check((bought(met)==0)==ask,"ask me first stops it, nothing written does not (ask: %s): %s" % [ask,met.s.supply.incoming])
+		check(Intent.requests(met).has(ref)==ask,"with the same alert, at every minute (ask: %s): %s" % [ask,Intent.data(met.s).asked])
+		if not ask: continue
+		check(Daily.carry_out(met,work[0].id).contains("Arrival") and bought(met)==1,"the player can say yes on the page of the meeting")
+		var after=business()
+		after.s=met.s.duplicate(true)
+		after.s.supply.incoming=[]
+		after.s.business.daily_actions=work.map(func(action): var open: Dictionary=action.duplicate(); open.erase("done_at"); return open)
+		after.s.erase(Intent.KEY)
+		for minute in 7: after.tick()
+		check(bought(after)>0,"and without the page the owner goes on")
+	meeting_work()
 	var later=low({"buy":"ask"},-1,false)
 	to_end(later)
 	check(Intent.requests(later).is_empty() and bought(later)==0,"the request ends with the shift")
@@ -286,7 +350,7 @@ func pages() -> void:
 	Ui.open(game)
 	await settle()
 	check(text().contains("everybody who uses the game here can read them"),"the notice stands above the form before the first page: "+text())
-	check(text().contains("your stock rules and the dispatch lead go on as before"),"and what the standing rules do")
+	check(text().contains("your stock rules, the dispatch lead and the orders that a daily meeting handed over go on as before"),"and what the standing rules do")
 	choose("Tell_repair","alone")
 	await write_page("Page A")
 	check(text().contains("The crew has this page."),"page A is given: "+text())

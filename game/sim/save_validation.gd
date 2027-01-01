@@ -123,7 +123,7 @@ static func valid_core(state) -> bool:
 		if not Units.whole(business.get("purchasing_backup",-1),-1,state.workers.size()-1): return false
 		if business.get("purchasing_backup",-1)>=0 and business.purchasing_backup==business.get("lead",-1): return false
 		if not numbers(business,["origin","shift","trust","project","defects"]) or not business.get("contract") is String: return false
-		if not Units.whole(business.get("customer_terms",0),0,Model.CUSTOMER_TERMS.size()-1) or not Units.whole(business.get("shift_start",0),0,int(state.minute)): return false
+		if not Units.whole(business.get("customer_terms",0),0,Model.CUSTOMER_TERMS.size()-1) or not Units.whole(business.get("shift_start",0),0,int(state.minute)) or not Units.whole(business.get("last_start",0),0,int(business.get("shift_start",0))): return false
 		if business.has("night"):
 			var night=business.night
 			if not night is Dictionary or not Units.whole(night.get("from"),0,int(state.minute)) or not Units.whole(night.get("until"),int(night.from)+1,int(night.from)+Model.MINUTES_PER_DAY): return false

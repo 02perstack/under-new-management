@@ -1,0 +1,187 @@
+{
+ "version": 1,
+ "status": "Draft (#1631). An AI tool wrote these texts. Nobody has reviewed them. They are written for the game, not taken from a real case, and give no legal advice.",
+ "steps": [
+  {
+   "id": "unnamed",
+   "seen": {
+    "en": "{peer} tells the others what was found at {place}. Who found it is not mentioned. {name} stands beside them and says nothing.",
+    "es": "{peer} cuenta a los demás lo que se encontró en {place}. No se dice quién lo encontró. {name} está al lado y no dice nada."
+   },
+   "do": {
+    "open": {
+     "en": "Say in front of everybody: “{name} saw it first, and told us.”",
+     "es": "Decir delante de todos: «{name} lo vio antes que nadie y nos lo dijo»."
+    },
+    "alone": {
+     "en": "Tell {name} alone that you know who saw it",
+     "es": "Decirle a {name} a solas que sabes quién lo vio"
+    }
+   },
+   "came": {
+    "open": {
+     "en": "It is quiet for a moment. Then {peer} says: “True. I had forgotten.”",
+     "es": "Hay un momento de silencio. Luego {peer} dice: «Es verdad. Se me había olvidado»."
+    },
+    "alone": {
+     "en": "{name} nods. “Good that you know it.” The others still do not.",
+     "es": "{name} asiente. «Qué bien que tú lo sepas». Los demás siguen sin saberlo."
+    },
+    "none": {
+     "en": "Nobody corrected it. By the evening it was simply something that “was found”.",
+     "es": "Nadie lo corrigió. Por la tarde ya era solo algo que «se encontró»."
+    }
+   }
+  },
+  {
+   "id": "table",
+   "seen": {
+    "en": "Two of the others stop talking when {name} sits down at the table. {peer} looks at the clock.",
+    "es": "Dos personas dejan de hablar cuando {name} se sienta a la mesa. {peer} mira el reloj."
+   },
+   "do": {
+    "open": {
+     "en": "Sit down with them: “If it is about the report: I am glad that it came. Say what bothers you so that we all hear it.”",
+     "es": "Sentarte con ellos: «Si es por el aviso: me alegro de que llegara. Decid lo que os molesta, que lo oigamos todos»."
+    },
+    "alone": {
+     "en": "Ask {name} afterwards how things are at the moment",
+     "es": "Preguntar después a {name} cómo le va estos días"
+    }
+   },
+   "came": {
+    "open": {
+     "en": "{peer} says that the stop cost them an hour. Somebody else says what it would have cost without it. They go on eating, all of them.",
+     "es": "{peer} dice que la parada les costó una hora. Alguien dice lo que habría costado no parar. Siguen comiendo, todos juntos."
+    },
+    "alone": {
+     "en": "“Fine,” says {name}, and after a while: “They will get over it.” At the table nothing changes.",
+     "es": "«Bien», dice {name}, y al rato: «Ya se les pasará». En la mesa no cambia nada."
+    },
+    "none": {
+     "en": "The next day {name} eats outside. Nobody asks why.",
+     "es": "Al día siguiente {name} come fuera. Nadie pregunta por qué."
+    }
+   }
+  },
+  {
+   "id": "cleaning",
+   "seen": {
+    "en": "{name} has the cleaning for the third time in a row. Nobody decided that. It is only on the list.",
+    "es": "A {name} le toca la limpieza por tercera vez seguida. Nadie lo ha decidido. Solo está en la lista."
+   },
+   "do": {
+    "open": {
+     "en": "Say in front of everybody that the cleaning goes in turn from today, and begin with yourself",
+     "es": "Decir delante de todos que la limpieza va por turnos desde hoy, y empezar tú"
+    },
+    "alone": {
+     "en": "Tell {name} alone that you have noticed it",
+     "es": "Decirle a {name} a solas que te has dado cuenta"
+    }
+   },
+   "came": {
+    "open": {
+     "en": "You sweep. {peer} takes the second broom without being asked.",
+     "es": "Barres tú. {peer} coge la otra escoba sin que nadie se lo pida."
+    },
+    "alone": {
+     "en": "“So it is not only me who sees it,” says {name}, and goes on cleaning.",
+     "es": "«Entonces no soy yo quien se lo imagina», dice {name}, y sigue limpiando."
+    },
+    "none": {
+     "en": "The list stays as it is. In the next week {name} no longer looks at it, and takes the broom.",
+     "es": "La lista se queda como está. La semana siguiente {name} ya no la mira y coge la escoba."
+    }
+   }
+  },
+  {
+   "id": "place",
+   "seen": {
+    "en": "There is one place to learn a new step. {peer} says: “Not {name}. Then we have a discussion every day.” Somebody laughs.",
+    "es": "Hay una plaza para aprender un paso nuevo. {peer} dice: «{name} no. Tendríamos una discusión todos los días». Alguien se ríe."
+   },
+   "do": {
+    "open": {
+     "en": "Say in front of everybody: “Whoever asks questions learns a step properly. I will ask {name} first.”",
+     "es": "Decir delante de todos: «Quien hace preguntas aprende bien un paso. Se lo preguntaré primero a {name}»."
+    },
+    "alone": {
+     "en": "Tell {name} alone that there will be another place",
+     "es": "Decirle a {name} a solas que habrá otra plaza"
+    }
+   },
+   "came": {
+    "open": {
+     "en": "Nobody laughs now. {name} thinks about it for a night, and says yes.",
+     "es": "Ahora nadie se ríe. {name} lo piensa una noche y dice que sí."
+    },
+    "alone": {
+     "en": "“When?” asks {name}. You do not know that yet.",
+     "es": "«¿Cuándo?», pregunta {name}. Eso aún no lo sabes."
+    },
+    "none": {
+     "en": "Somebody else gets the place. {name} hears of it from a note on the board.",
+     "es": "La plaza es para otra persona. {name} se entera por una nota en el tablón."
+    }
+   }
+  },
+  {
+   "id": "stand_in",
+   "seen": {
+    "en": "{peer} asks who could stand in when the floor lead is away. Three names are called out. {name} is not among them, and looks at the floor.",
+    "es": "{peer} pregunta quién podría sustituir a quien dirige la nave en su ausencia. Se dicen tres nombres. {name} no está entre ellos, y mira al suelo."
+   },
+   "do": {
+    "open": {
+     "en": "Say in front of everybody: “I am adding {name}. Somebody who says what is wrong is what this job needs.”",
+     "es": "Decir delante de todos: «Añado a {name}. Este puesto necesita a alguien que diga lo que va mal»."
+    },
+    "alone": {
+     "en": "Ask {name} alone whether that would have been something to like",
+     "es": "Preguntar a {name} a solas si eso le habría gustado"
+    }
+   },
+   "came": {
+    "open": {
+     "en": "There are four names now. {peer} thinks for a moment and nods.",
+     "es": "Ahora son cuatro nombres. {peer} lo piensa un momento y asiente."
+    },
+    "alone": {
+     "en": "“It does not matter now,” says {name}. The list keeps its three names.",
+     "es": "«Ya da igual», dice {name}. La lista sigue con sus tres nombres."
+    },
+    "none": {
+     "en": "Three names are written down. That evening {name} is the first to leave.",
+     "es": "Se apuntan tres nombres. Esa tarde {name} es quien se va primero."
+    }
+   }
+  }
+ ],
+ "ends": {
+  "thanked": {
+   "en": "{name} still says what is wrong, and no longer alone: the others have seen what happens to somebody who does, and have begun to do it too.",
+   "es": "{name} sigue diciendo lo que va mal, y ya no en solitario: los demás han visto qué le pasa a quien lo hace, y han empezado a hacerlo también."
+  },
+  "passed": {
+   "en": "{name} is still here and does good work, and has stopped telling you about problems. Nobody decided that. The others have drawn their own conclusion, and tell you less as well.",
+   "es": "{name} sigue aquí y trabaja bien, y ha dejado de contarte los problemas. Nadie lo decidió. Los demás han sacado sus conclusiones y también te cuentan menos."
+  },
+  "passed_quiet": {
+   "en": "{name} is still here and does good work, and has stopped telling you about problems. You were kind, almost always when nobody else could hear it. For the others nothing has changed.",
+   "es": "{name} sigue aquí y trabaja bien, y ha dejado de contarte los problemas. Fuiste amable, casi siempre cuando nadie más podía oírlo. Para los demás nada ha cambiado."
+  },
+  "stayed": {
+   "en": "{name} had handed in notice and has taken the notice back. Nothing big had happened. It was small things, one after the other, and what you agreed and kept came after them.",
+   "es": "{name} había presentado su renuncia y la ha retirado. No había pasado nada grande. Fueron cosas pequeñas, una tras otra, y lo que acordaste y cumpliste llegó después."
+  },
+  "gone": {
+   "en": "{name} has left the company for another reason. This story ends here.",
+   "es": "{name} ha dejado la empresa por otro motivo. Esta historia termina aquí."
+  },
+  "left": {
+   "en": "{name} has handed in notice. Nothing big happened. It was small things, one after the other, and you saw each of them.",
+   "es": "{name} ha presentado su renuncia. No pasó nada grande. Fueron cosas pequeñas, una tras otra, y las viste todas."
+  }
+ }
+}

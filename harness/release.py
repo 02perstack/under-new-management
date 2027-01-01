@@ -34,7 +34,7 @@ FONTS = ('.ttf', '.otf', '.woff', '.woff2')
 ASSETS = FONTS + ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico', '.wav', '.ogg', '.mp3', '.mp4', '.webm', '.glb')
 # A player's own files (the user:// names in game/), credentials and logs.
 PRIVATE = re.compile(r"""(^|/)(
-    (first_shift|smoke|autosave|save_\d+)(\.backup|\.pending)?\.json | (learner_record|test_log|content-packs|calibration|brand)\.json |
+    (first_shift|smoke|autosave|save_\d+)(\.backup|\.pending)?\.json | (learner_record|test_log|content-packs|calibration|brand)\.json | site_designer_plan\.json(\.typed\.txt)? |
     factory_(blueprints?|comparison)\.\w+ | seeded-challenge-rankings[^/]* | workshop-result-[^/]* |
     (campaign_progress|casual_progress|scenario_stars|shell_settings|view_settings|ghost_trial_setups|export_credentials)\.cfg |
     [^/]*\.save(\.[^/]*)? | # market, class and learner saves, their backups and damaged copies

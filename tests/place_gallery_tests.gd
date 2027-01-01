@@ -29,6 +29,7 @@ func run() -> void:
 	await from_the_floor()
 	await the_plan_that_gave_way()
 	await nothing_goes_without_a_word()
+	await broken_text_comes_back()
 	await the_window_fits()
 	clear(FOLDER)
 	clear(Gallery.FOLDER)
@@ -378,6 +379,74 @@ func nothing_goes_without_a_word() -> void:
 	check(editor.feedback.text.contains("did not store") and editor.feedback.text.contains("Undo edit"),"a browser that stores nothing says so beside the rest: "+editor.feedback.text)
 	await close_designer(game)
 	clear("user://earlier_plans")
+	game.queue_free()
+	await settle()
+
+## Round 2, last repairs: also when there is nothing to put aside, and when the designer is closed with a text that is no plan.
+func broken_text_comes_back() -> void:
+	clear("user://earlier_plans")
+	DirAccess.remove_absolute(Trial.KEPT)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.restart()
+	game.shell.enter_session()
+	for locale in ["en","es"]:
+		game.shell.settings.set_value("accessibility","locale",locale)
+		game.shell.apply_settings()
+		var undo: String=L.t("Undo edit")
+		var texts: Array=["{ a slip of the pen"," ".repeat(Scenario.MAX_TEXT+1)]
+		# Nothing works yet, the last version is the new plan, or it is a template that needs no copy.
+		for way in ["none","same","template"]:
+			for broken in texts:
+				Trial.keep(Scenario.template())
+				game.open_site_setup()
+				await settle()
+				var editor: Control=game.find_children("SiteEditor","",true,false)[0]
+				if way=="none": DirAccess.remove_absolute(Trial.KEPT)
+				if way=="template": editor.known_plan=Scenario.template()
+				editor.source.text=broken
+				var other: Dictionary=JSON.parse_string(Scenario.template())
+				other.name="Another"
+				var said: String=""
+				check(editor.open_plan(Scenario.template() if way=="same" else JSON.stringify(other),true,"Said by the caller."),"the plan opens")
+				said=editor.feedback.text
+				check(said.begins_with("Said by the caller.") and said.length()>40 and said.contains(undo) and Trial.earlier().is_empty(),"%s, %s: the text that gave way is named: %s" % [locale,way,said])
+				editor.undo_button.pressed.emit()
+				check(editor.source.text==broken,"and Undo brings it back")
+				await close_designer(game)
+		for broken in texts:
+			Trial.keep(Scenario.template())
+			game.open_site_setup()
+			await settle()
+			var editor: Control=game.find_children("SiteEditor","",true,false)[0]
+			editor.source.text=broken
+			editor.source.text_changed.emit()
+			await close_designer(game)
+			for visit in 2:
+				game.open_site_setup()
+				await settle()
+				editor=game.find_children("SiteEditor","",true,false)[0]
+				check(editor.source.text==broken,"%s: the closed designer opens with the text as it was typed" % locale)
+				check(editor.feedback.text.contains(undo) and editor.feedback.text.contains(L.t("Edit scenario JSON")),"and says so: "+editor.feedback.text)
+				if visit==0: await close_designer(game)
+			editor.undo_button.pressed.emit()
+			check(editor.source.text==Scenario.template(),"Undo goes back to the version that worked")
+			await close_designer(game)
+			game.open_site_setup()
+			await settle()
+			editor=game.find_children("SiteEditor","",true,false)[0]
+			check(editor.source.text==Scenario.template() and editor.feedback.text.is_empty(),"and then there is nothing more to say: "+editor.feedback.text)
+			# a browser with a blocked storage: the joined sentence is in the language of the game
+			editor.stored=func(_tree, _path, answer: Callable): answer.call(false)
+			var draft: Dictionary=editor.read_draft()
+			draft.name="Mine"
+			editor.write_draft(draft)
+			editor.open_plan(Scenario.template(),true,"Said by the caller.")
+			check(editor.feedback.text=="Said by the caller. "+L.t("The browser did not store the file, because its storage is full or blocked. It is gone when you close this page.") and editor.feedback.text.contains("El navegador")==(locale=="es"),"%s: %s" % [locale,editor.feedback.text])
+			await close_designer(game)
+			clear("user://earlier_plans")
+	L.select_locale("en")
 	game.queue_free()
 	await settle()
 

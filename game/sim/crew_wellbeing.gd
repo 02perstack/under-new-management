@@ -10,6 +10,8 @@ const Culture=preload("res://game/sim/culture.gd")
 const Projects=preload("res://game/sim/project_record.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
+const TiredSigns=preload("res://game/sim/tired_signs.gd")
+const LostExperience=preload("res://game/sim/lost_experience.gd")
 ## Living crew model: fatigue, ambitions, morale, working rapport, notice and retention.
 ## Requirements: HC-04, PX-048, PX-049, MF-037 (fatigue/retention), with customer memory for PX-058.
 ## All values are integers so saves, Ghost copies and replays stay deterministic.
@@ -117,6 +119,7 @@ static func advance(model) -> void:
 		if worker.get("heavy",false) and worker.task=="Carrying": delta*=2
 		var before: int=state.fatigue
 		state.fatigue=clampi(before+delta,0,FATIGUE_MAX)
+		TiredSigns.follow(model,worker)
 		if state.fatigue>=EXHAUSTED and worker.job<0 and worker.training==0 and worker.task=="Available" \
 				and worker.get("break_until",0)<=s.minute and model.within_worker_calendar(worker) and not model.shift_ended():
 			worker.break_until=s.minute+SELF_BREAK
@@ -145,6 +148,11 @@ static func processing_adjustment(model, index: int, job: Dictionary) -> int:
 		var added: int=maxi(1,ceili(base*penalty/100.0))
 		minutes+=added
 		model.trace_order(job,"%s is %s (fatigue %d%%): +%dm processing." % [worker.name,fatigue_label(worker.wellbeing.fatigue).to_lower(),worker.wellbeing.fatigue/10,added])
+	minutes+=TiredSigns.mistake(model,index,job)
+	var missing: int=LostExperience.extra_minutes(model,index,base)
+	if missing>0:
+		minutes+=missing
+		model.trace_order(job,"Somebody who knew this work well has left: +%dm processing." % missing)
 	minutes+=Teaching.extra_minutes(model,index,base)+DifficultConversation.extra_minutes(model,index,base)   # #107/#106 delayed effects
 	var previous: int=int(job.get("last_operator",-1))
 	if previous>=0 and previous!=index and previous<model.s.workers.size() and rapport(model,previous,index)>=RAPPORT_FAMILIAR and base>1:
@@ -253,6 +261,7 @@ static func close_shift(model) -> void:
 	var s: Dictionary=model.s
 	var shift: int=int(s.business.get("shift",1))
 	var difficulty: int=clampi(int(s.business.get("difficulty",1)),0,2)
+	LostExperience.close_shift(model)
 	for index in s.workers.size():
 		var worker: Dictionary=s.workers[index]
 		if departed(worker): continue
@@ -351,6 +360,7 @@ static func depart(model, index: int) -> void:
 	var worker: Dictionary=s.workers[index]
 	worker.wellbeing.erase("leaving")
 	worker.departed={"minute":s.minute,"shift":int(s.business.get("shift",1)),"cause":str(worker.wellbeing.get("notice",{}).get("cause","left the company"))}
+	LostExperience.leave(model,index)
 	worker.task="Left the company"
 	Culture.record(model,worker.name,"left",worker.departed.cause)
 	worker.path=[]
@@ -441,6 +451,7 @@ static func observations(model) -> Array[String]:
 	for worker in model.s.workers:
 		if departed(worker): continue
 		var state: Dictionary=worker.wellbeing
+		notes.append_array(TiredSigns.notes(worker)+DifficultConversation.notes(model,model.s.workers.find(worker)))
 		var request: Dictionary=state.get("request",{})
 		if not request.is_empty() and request.status=="pending":
 			notes.append("%s: could I have %dm–%dm away for %s?" % [worker.name,int(request.start),int(request.end),request.text])
@@ -450,6 +461,7 @@ static func observations(model) -> Array[String]:
 			notes.append("%s: I've been on my feet all shift (fatigue %d%%). My batches are running %d%% slower — a break would help." % [worker.name,state.fatigue/10,fatigue_penalty_percent(state.fatigue)])
 		elif state.morale<50 and state.ambition!="steady" and not state.served:
 			notes.append("%s: I %s, and nothing has moved on that yet this shift (morale %d/100)." % [worker.name,ambition_text(model,state.ambition).replace("wants","want"),state.morale])
+	notes.append_array(LostExperience.notes(model))
 	return notes
 
 static var PROCESS_COUNT: int=preload("res://game/sim/workplace_catalogue.gd").STAGES.size()
@@ -484,6 +496,7 @@ static func valid(state: Dictionary) -> bool:
 			if not record is Dictionary: return false
 			if not Units.whole(record.get("fatigue"),0,FATIGUE_MAX) or not Units.whole(record.get("morale"),0,100): return false
 			if not valid_ambition(record.get("ambition")) or not record.get("served") is bool or not Units.whole(record.get("unserved_shifts",0),0,1000000): return false
+			if not TiredSigns.valid(record,int(state.minute)): return false
 			if record.has("leaving") and not record.leaving is bool: return false
 			if record.has("career") and not valid_career(record.career,state,worker): return false
 			if record.has("last_review"):
@@ -506,9 +519,11 @@ static func valid(state: Dictionary) -> bool:
 			if not leave is Array: return false
 			for interval in leave:
 				if not interval is Array or interval.size()!=2 or not Units.whole(interval[0],0,2147483647) or not Units.whole(interval[1],int(interval[0])+1,2147483647): return false
+		if not LostExperience.valid_learned(worker): return false
 		if worker.has("departed"):
 			var gone=worker.departed
 			if not gone is Dictionary or not Units.whole(gone.get("minute"),0,int(state.minute)) or not Units.whole(gone.get("shift"),1,MAX_COUNTER) or not gone.get("cause") is String: return false
+			if not LostExperience.valid(gone,state): return false
 			if int(worker.get("job",-1))>=0: return false
 	var rapport_records=state.get("crew_rapport",{})
 	if not rapport_records is Dictionary: return false

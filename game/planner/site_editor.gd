@@ -2488,13 +2488,14 @@ func open_plan(text: String, elsewhere: bool=true, said: String="") -> bool:
 			feedback.text=Sound.refused(self,"Your plan stays, because it could not be put aside. Free some disk space or save the plan first.")
 			return false
 		if broken: said+=" "+L.t("The text of your plan could not be read. Its last version that worked is under New plan, Your earlier plans.")
+	elif broken: said+=" "+L.t("The text of your plan could not be read and was not put aside. While the designer is open, Undo edit brings it back.")
 	known_plan=text if elsewhere else ""
 	undo_drafts.append({"before":source.text,"after":text})
 	redo_drafts.clear()
 	show_draft(text)
 	feedback.text=said.strip_edges()
 	if not path.is_empty(): stored.call(get_tree(),path,func(stays: bool):
-		if not stays: feedback.text=(feedback.text+" "+Sound.refused(self,"The browser did not store the file, because its storage is full or blocked. It is gone when you close this page.")).strip_edges())
+		if not stays: feedback.text=(feedback.text+" "+Sound.refused(self,L.t("The browser did not store the file, because its storage is full or blocked. It is gone when you close this page."))).strip_edges())
 	return true
 
 func restore_draft(history: Array[Dictionary], reverse: Array[Dictionary], redo: bool) -> void:
