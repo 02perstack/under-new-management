@@ -63,3 +63,4 @@ Continue when an adopter delivers it without help and asks for another. Defer or
 | [sessions.csv](sessions.csv) | One row per delivered session |
 | [denominators.csv](denominators.csv) | Counts per step |
 | [decision-record.csv](decision-record.csv) | Continue or defer, with reasons |
+| [launch-announcement.md](launch-announcement.md) | Draft announcement for one customer, with the ten hardest questions |

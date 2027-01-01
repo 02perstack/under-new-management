@@ -35802,5 +35802,21 @@
  ],
  "dependencies": [],
  "next_action": "The owner authorises a channel; a person holds the interviews and fills the problem table."
+},
+{
+ "id": "ACC-6461",
+ "description": "A launch announcement for one customer, ten hardest questions with honest answers and the open work it does not need (#1528)",
+ "acceptance": "test_demand_documents.py: marked unpublished, one named kind of customer, ten numbered questions, the list of work, no quotation.",
+ "release": "v1",
+ "owner": "Product",
+ "status": "implemented",
+ "sources": [
+  "docs/demand/launch-announcement.md"
+ ],
+ "tests": [
+  "harness/tests/test_demand_documents.py"
+ ],
+ "dependencies": [],
+ "next_action": "The owner decides which of the listed work to set aside."
 }
 ]
