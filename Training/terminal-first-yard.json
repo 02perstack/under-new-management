@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "id": "first-yard",
+  "title": {"en": "The yard at Ashmere Halt", "es": "La terminal de Ashmere Halt"},
+  "basis": {
+    "en": "The place, the trains and every time are invented.",
+    "es": "El lugar, los trenes y todos los tiempos son inventados."
+  },
+  "size_mm": [84000, 20000],
+  "kinds": {
+    "gate": {
+      "size_mm": [17000, 7500], "lanes": 2,
+      "points": [{"id": "road", "at_mm": [0, 3750]}, {"id": "lift", "at_mm": [10000, 3750]}],
+      "basis": {
+        "en": "Length: room for an articulated lorry of 16.5 m, the limit in EU Directive 96/53/EC, Annex I. The width is invented.",
+        "es": "Largo: sitio para un camión articulado de 16,5 m, el límite de la Directiva 96/53/CE de la UE, anexo I. El ancho es inventado."
+      }
+    },
+    "stack": {
+      "size_mm": [12192, 2438], "high": 3,
+      "points": [{"id": "lift", "at_mm": [6096, 1219]}],
+      "basis": {
+        "en": "Length and width: a 40-foot container, 1AA in ISO 668. Three high is invented.",
+        "es": "Largo y ancho: un contenedor de 40 pies, 1AA en la norma ISO 668. Tres alturas es un valor inventado."
+      }
+    },
+    "track": {
+      "size_mm": [84000, 3000],
+      "points": [
+        {"id": "rail", "at_mm": [84000, 1500]},
+        {"id": "lift", "at_mm": [10000, 1500]}, {"id": "lift", "at_mm": [23100, 1500]}, {"id": "lift", "at_mm": [36100, 1500]},
+        {"id": "lift", "at_mm": [49100, 1500]}, {"id": "lift", "at_mm": [62100, 1500]}, {"id": "lift", "at_mm": [75100, 1500]}
+      ],
+      "basis": {"en": "Invented: six places for a container, one beside the gate and one beside each stack.", "es": "Inventado: seis sitios para un contenedor, uno junto a la entrada y uno junto a cada pila."}
+    },
+    "crane": {
+      "size_mm": [84000, 20000],
+      "points": [],
+      "basis": {"en": "Invented: both cranes reach the whole yard.", "es": "Inventado: las dos grúas llegan a toda la terminal."}
+    }
+  },
+  "parts": [
+    {"id": 1, "kind": "gate", "at_mm": [0, 8000]},
+    {"id": 2, "kind": "stack", "at_mm": [17000, 10500]},
+    {"id": 3, "kind": "stack", "at_mm": [30000, 10500]},
+    {"id": 4, "kind": "stack", "at_mm": [43000, 10500]},
+    {"id": 5, "kind": "stack", "at_mm": [56000, 10500]},
+    {"id": 6, "kind": "stack", "at_mm": [69000, 10500]},
+    {"id": 7, "kind": "track", "at_mm": [0, 2000]},
+    {"id": 8, "kind": "crane", "at_mm": [0, 0]},
+    {"id": 9, "kind": "crane", "at_mm": [0, 0]}
+  ],
+  "work": {"lift_seconds": 360, "mm_per_second": 500, "patience_seconds": 2400},
+  "shift": {
+    "starts": 21600, "lasts": 10800,
+    "trucks_from": 120, "trucks_until_before_cutoff": 600,
+    "trains": [
+      {"letter": "A", "to": "Ashmere", "arrives": 2400, "cutoff": 3900, "leaves": 4200, "boxes": 6, "in_yard": 3},
+      {"letter": "B", "to": "Bellhaven", "arrives": 5400, "cutoff": 6900, "leaves": 7200, "boxes": 6, "in_yard": 3},
+      {"letter": "C", "to": "Corrow", "arrives": 8400, "cutoff": 9900, "leaves": 10200, "boxes": 6, "in_yard": 3}
+    ]
+  }
+}

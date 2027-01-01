@@ -35,6 +35,7 @@ flowchart LR
 | Screens change state only through simulation methods | Each change sits beside the rule that governs it | [`test_layout.py`](../harness/tests/test_layout.py) |
 | Random events are keyed draws: a hash of the run's seed, a purpose, an item and an index | Two plans face the same luck, so a difference in the result comes from the decision | [`draws.gd`](../game/sim/draws.gd), `tests/draws_tests.gd` |
 | The Ghost is a full copy of the model, run by the same code | A comparison cannot drift from the real rules | `copy_model()` in [`simulation.gd`](../game/sim/simulation.gd) |
+| The container terminal is a second simulation, in a folder of its own: [`game/sim/terminal`](../game/sim/terminal). The owner allowed it on 31 December 2026 ([#1849](https://github.com/02perstack/under-new-management/issues/1849)), for terminals only. Everywhere else a model is never written twice | The factory checks every tile each minute and cannot hold a site as large as a terminal. The terminal jumps from one event to the next. What both need exists twice, and neither knows the other | [`test_layout.py`](../harness/tests/test_layout.py), `tests/terminal_tests.gd` |
 | Every saved system has a validator, and invalid saves are refused | A damaged or edited save cannot start a broken game | [`save_validation.gd`](../game/sim/save_validation.gd), `tests/save_format_tests.gd` |
 | Cases and lessons are data, not code | Trainers and authors can add content without programming | [Method module guide](METHOD_MODULES.md) |
 

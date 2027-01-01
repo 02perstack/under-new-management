@@ -37026,5 +37026,128 @@
   "ACC-6530"
  ],
  "next_action": "Run harness/web_smoke.py with a browser build on GitHub first; when traced-drawing passes there, name the run here, set the row to implemented and say in the release notes that the page sends a drawing nowhere."
+},
+{
+ "id": "ACC-6600",
+ "description": "The clock of the terminal jumps from event to event and loses none (#2219)",
+ "acceptance": "terminal_tests.gd: 500 events at 41 seconds come out once each, by time, then kind, then number. The same site, shift number and choices give the same state, in small steps and in one leap; every way of playing meets the same trucks; another shift brings other times. The state holds whole numbers and no fraction.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/events.gd",
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6601",
+ "description": "Yard, cranes and gate follow rules that need no screen (#2220)",
+ "acceptance": "terminal_tests.gd: in 60 small yards with random play each container is in exactly one place after every step, and the records of time, place and reason lead to the same places. A refused choice gives one sentence and leaves the state byte for byte as it was, for every container and every place, and for what is no choice at all. Which stack a container stands on at the start and when a truck comes are keyed draws of that container.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6600"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6602",
+ "description": "A train comes, takes containers and leaves on time, full or not (#2221)",
+ "acceptance": "terminal_tests.gd: a train stands on the track from its arrival to its departure, to the second. A lift may end at the cut-off and not a second later. Each container that misses its train is recorded with one of six reasons: still on the road, on its truck, taken back by the driver, on a crane, buried or standing free. In 30 shifts none of four simple ways of playing is the best one every time, and the nearest stack costs more than looking ahead.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6603",
+ "description": "The first terminal is a data file of parts with sizes and connection points (#2223)",
+ "acceptance": "terminal_tests.gd: Training/terminal-first-yard.json names the kinds of parts with their size and points for lift, road and rail, the parts on the ground, the times of the work and one shift. Each kind says where its numbers come from or that they are invented. Each of about 1,100 single changes to the file is either refused with one sentence or still gives a shift that runs; a refused site leaves the yard that stands there. A part outside the site, on another part, out of reach of every crane or without its road or rail is named.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_site.gd",
+  "Training/terminal-first-yard.json"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6604",
+ "description": "The yard counts the lifts it takes to reach a container (#2226)",
+ "acceptance": "terminal_tests.gd: the number of containers on top, the lifts to reach one, what a place would bury and the least extra lifts of the whole yard agree with yards counted by hand. They use the timetable and never the hidden arrival times. In a yard without room for what stands on top the answer is that it cannot be reached. Screen and report ask the same functions.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6605",
+ "description": "The count of buried containers is checked against the best answer (#2228)",
+ "acceptance": "terminal_tests.gd: in 120 small yards of its own, every order of moves is tried. The lifts to reach a container are the fewest possible for all of them, and it is out of reach exactly when the full search finds no way. The extra lifts shown for a whole yard are never more than the best answer needs, and never zero when it needs one; the page therefore says at least.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6604"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6606",
+ "description": "The terminal is a simulation of its own that the factory does not know (#2218)",
+ "acceptance": "docs/TECHNICAL.md names the decision of the owner of 31 December 2026. test_layout.py fails when a file of game/sim/terminal/ loads anything but its own folder and the listed helper draws.gd, or when a file of game/sim/ names the terminal.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "docs/TECHNICAL.md",
+  "harness/tests/test_layout.py"
+ ],
+ "tests": [
+  "harness/tests/test_layout.py"
+ ],
+ "dependencies": [],
+ "next_action": "CLAUDE.md names no exception yet: the owner reviews that file."
 }
 ]
