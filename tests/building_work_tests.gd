@@ -192,6 +192,21 @@ func the_caption_is_whole() -> void:
 			await settle(2)
 			check(painter.caption_rects.size()>0 and not painter.caption_rects.any(func(rect): return rect.intersects(game.floor_signals.icon_rect(mark))),"the caption keeps off the mark of a machine at %d, %d" % [x,y])
 	check(tried>0,"a mark stood in the way")
+	station.broken=false
+	for column in [1400,1200,20]: # the room near an edge of the window
+		game.floor_camera.centre_floor(Vector2i(4,0),Vector2(column,400))
+		game.queue_redraw()
+		await settle(2)
+		var room: Vector2=game.floor_camera.iso(Vector2(4,0))
+		var near: Array=painter.caption_rects.filter(func(rect): return absf(rect.size.x-caption.size.x)<1.0 and absf(rect.position.y-room.y)<120.0)
+		check(near.size()==1 and near[0].position.x>=0.0 and near[0].end.x<=game.size.x,"at %s the caption is whole in the window %s: %s" % [room,game.size,near])
+	game.set_build_mode(true)
+	L.select_locale("es")
+	game.placement_tool.open_room_works(uid(game.model))
+	await settle()
+	var lines: String="\n".join(PackedStringArray(game.find_children("RoomWorksDialog","AcceptDialog",true,false)[0].find_children("*","Label",true,false).map(func(label): return label.text)))
+	check(lines.contains("Taller de mantenimiento · ") and not lines.contains("Maintenance bay"),"and Room works names the room in Spanish: "+lines)
+	L.select_locale("en")
 	game.queue_free()
 	await settle()
 

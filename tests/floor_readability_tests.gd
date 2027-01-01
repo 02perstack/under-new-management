@@ -328,6 +328,17 @@ func desk_close_checks() -> void:
 	await settle(10)
 	var shown: int=game.floor_painter.name_rects.size()
 	check(shown>0,"a selected worker is named on the floor")
+	var near: float=game.zoom
+	var tall: Array=[]
+	for zoom in [game.floor_camera.MAX_ZOOM,game.floor_camera.REAL_MAX_ZOOM]:
+		game.zoom=zoom
+		game.floor_camera.centre_floor(game.model.cell_vec(game.model.s.workers[0].cell))
+		await settle(4)
+		tall.append(game.floor_painter.name_rects.map(func(rect): return rect.size.y).max())
+	check(tall[0]!=null and tall[0]==tall[1],"close to the floor a name is no larger than on the drawn floor: %s" % [tall])
+	game.zoom=near
+	game.floor_camera.centre_floor(game.model.cell_vec(game.model.s.workers[0].cell))
+	await settle(10)
 	var draws: Array=[0]
 	var count: Callable=func(): draws[0]+=1
 	game.draw.connect(count)

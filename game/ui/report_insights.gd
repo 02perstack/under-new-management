@@ -310,7 +310,8 @@ static func shortages(model) -> Dictionary:
 		if down.size()>int(supply.spares): lines.append(L.f("%d machines have broken down and you have %d of the spare parts they need.",[down.size(),int(supply.spares)]))
 	var dead: int=model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0).size()
 	if dead>0 and not lines.is_empty(): lines.append( # with a spare on the shelf there is nothing to order
-		L.f("%d broken machine(s) stand on the floor. Each costs %s a shift in floor space until you repair it or have it taken away for %s.",[dead,L.money(model.DEAD_FLOOR_COST),L.money(model.REMOVAL_COST)]))
+		L.f("One broken machine stands on the floor. It costs %s a shift in floor space until you repair it or have it taken away for %s.",[L.money(model.DEAD_FLOOR_COST),L.money(model.REMOVAL_COST)]) if dead==1
+		else L.f("%d broken machines stand on the floor. Each costs %s a shift in floor space until you repair it or have it taken away for %s.",[dead,L.money(model.DEAD_FLOOR_COST),L.money(model.REMOVAL_COST)]))
 	# G-099: a machine that only waits for somebody to press Repair needs no purchase, but it is not what the shift needs either.
 	var waiting: Array=model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0).map(func(station): return L.dynamic(model.station_name(station)))
 	var ready: String="" if waiting.is_empty() or int(supply.get("spares",0))==0 else L.f("Still broken: %s. You have %d spare part(s): press Repair when the shift opens.",[", ".join(waiting.slice(0,3))+(" …" if waiting.size()>3 else ""),int(supply.spares)])

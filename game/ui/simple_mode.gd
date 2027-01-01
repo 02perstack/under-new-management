@@ -61,6 +61,7 @@ static func apply(game) -> void:
 		if button!=null: button.visible=not simple or (tool=="Undo" and SmallFloor.on(game.model)) # the only way to get money back there
 	game.simple_prompt.set_meta("simple",simple)
 	game.simple_prompt.visible=simple and not first_shift(game) # the guide card says what comes next there
+	game.simple_prompt.add_theme_font_size_override("font_size",game.hud.figure_body)
 	update_prompt(game)
 	game.layout_game_menu()
 	var leads_to: String="Full interface" if simple else "Simple guided mode"

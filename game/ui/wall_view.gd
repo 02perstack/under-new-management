@@ -179,16 +179,15 @@ static func window_middles(site: Dictionary) -> Array:
 static func middles(segment: Dictionary) -> Array: return segment.get("panes",[]).map(func(pane): return segment.a.distance_to(pane))
 
 
-## Glass with a frame at full height, a light strip on a low wall, and a mark on an outline.
+## Glass with a frame in the plane of a wall, also of a low one, and a mark on an outline.
 func draw_panes(canvas: CanvasItem, iso: Callable, zoom: float, segment: Dictionary, lift: float) -> void:
 	for pane in segment.get("panes",[]):
 		var reach: Vector2=(segment.b-segment.a).normalized()*PlannerRooms.PANE_REACH
 		var left: Vector2=iso.call(pane-reach)
 		var right: Vector2=iso.call(pane+reach)
-		if lift<FULL_HEIGHT:
-			var top:=Vector2(0,-lift)*zoom
-			Batched.line(canvas,left+top,right+top,INK,maxf(4.0,7.0*zoom),true)
-			Batched.line(canvas,left+top,right+top,GLASS,maxf(2.0,4.0*zoom),true)
+		if lift<=0.0:
+			Batched.line(canvas,left,right,INK,maxf(4.0,7.0*zoom),true)
+			Batched.line(canvas,left,right,GLASS,maxf(2.0,4.0*zoom),true)
 			continue
 		var sill:=Vector2(0,-lift*0.34)*zoom
 		var lintel:=Vector2(0,-lift*0.8)*zoom

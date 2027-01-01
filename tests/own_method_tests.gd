@@ -181,6 +181,7 @@ func small() -> void:
 		for control in game.report_links.get_children():
 			game.report_scroll.ensure_control_visible(control)
 			await process_frame
+			if control is LineEdit or control is TextEdit: check(control.get_theme_font_size("font_size")>=game.report_links.get_children().filter(func(node): return node is Label)[0].get_theme_font_size("font_size"),"%s: what is typed is as large as its question: %d" % [control.name,control.get_theme_font_size("font_size")])
 			var room: Rect2=game.report_scroll.get_global_rect()
 			var seen: Rect2=control.get_global_rect()
 			check(room.grow(1).encloses(seen) or (seen.size.y>room.size.y and seen.position.x>=room.position.x-1 and seen.end.x<=room.end.x+1),"%s is reached and whole at 800x600: %s in %s" % [control.name,seen,room])
