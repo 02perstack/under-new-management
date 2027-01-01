@@ -60,7 +60,7 @@ static func summary(sim) -> Array:
 
 # ---------------------------------------------------------------- the failure imagined first (#1717)
 
-static func person(sim, at: int) -> String: return str(sim.s.workers[at].name)
+static func person(sim, at: int) -> String: return str(sim.s.workers[at].name) if at>=0 else L.t(sim.SafetyIncidents.ELSEWHERE)
 
 static func order(at: int) -> String: return L.f("Order %02d",[at+1])
 

@@ -170,6 +170,12 @@ static func reasons(model) -> Array:
 	rows.sort_custom(func(a,b): return a[1]>b[1] if a[1]!=b[1] else REASONS.find(a[0])<REASONS.find(b[0]))
 	return rows
 
+## Somebody who goes to another site takes their number out of every week.
+static func drop_worker(state: Dictionary, index: int) -> void:
+	if not state.has(KEY): return
+	for week in state[KEY].weeks: week.promises=week.promises.filter(func(each): return int(each.who)!=index)
+	state[KEY].weeks=state[KEY].weeks.filter(func(week): return not week.promises.is_empty())
+
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var data=state[KEY]

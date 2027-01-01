@@ -64,6 +64,10 @@ func orders() -> void:
 	shut.advance(Model.SHIFT_LENGTH+1)
 	shut.advance(1)
 	check(shut.report.unmet==shut.demand and shut.report.firms[0].orders==0,"Demand no firm can take is recorded as unmet.")
+	var plain=Market.new()
+	plain.add_firm(1)
+	var firm=plain.firms[0].model
+	check(not firm.crew_lives_on(),"A firm of a market runs without the stories of the crew.")
 	var turnaround=Market.new()
 	turnaround.add_firm(2)
 	check(turnaround.firms[0].model.s.jobs.size()==8,"A turnaround keeps the orders it had already committed to.")

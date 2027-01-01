@@ -68,9 +68,9 @@ static func today(model) -> String:
 			return L.f("Today: %s stops from %s to %s.",[name_of(problem),clock(model,int(problem.from)),clock(model,int(problem.from)+int(problem.minutes))])
 		"away":
 			var line: String=L.f("Today: %s is away until %s.",[problem.name,clock(model,int(problem.minutes))])
-			return line+(" "+L.f("%s learned %s before this shift.",[model.s.workers[int(problem.pupil)].name,step_of(model,problem)]) if problem.answer=="teach" else "")
+			return line+(" "+L.f("%s learned %s before this shift.",[Problems.person(model,problem,"pupil"),step_of(model,problem)]) if problem.answer=="teach" else "")
 		"late":
-			if problem.answer=="fetch": return L.f("Today: %s collects the material and is back at minute %d.",[model.s.workers[int(problem.worker)].name,Problems.FETCH_MINUTES])
+			if problem.answer=="fetch": return L.f("Today: %s collects the material and is back at minute %d.",[Problems.person(model,problem,"worker"),Problems.FETCH_MINUTES])
 			return L.f("Today: everything from %s comes %d minutes late.",[name_of(problem),int(problem.minutes)])
 		"rush":
 			if problem.answer=="refuse": return L.f("Today: you said no to the rush order of %s.",[problem.name])
@@ -91,7 +91,7 @@ static func outcome(model) -> String:
 		"away": about=L.f("Today's absence of %s",[problem.name])
 		"late":
 			about=L.f("Today's late lorry of %s",[name_of(problem)])
-			if problem.answer=="fetch": return L.f("%s held nothing up: %s collected the material.",[about,model.s.workers[int(problem.worker)].name])
+			if problem.answer=="fetch": return L.f("%s held nothing up: %s collected the material.",[about,Problems.person(model,problem,"worker")])
 		"rush":
 			if not problem.has("order"): return L.f("You said no to the rush order of %s. It cost you nothing.",[problem.name])
 			var job: Dictionary=model.s.jobs[int(problem.order)]
