@@ -35,35 +35,55 @@ The first run called the ledger mistake invalid, because two suites print their 
 
 ## Compared pictures (#2158)
 
-`harness/probes/visual_shots.gd` captures the title, the floor and a shift report at 1440 x 900, in English, at the normal text size, from one case and minute. `python -m harness.visual compare FOLDER` writes a page with the approved and the new picture side by side. `python -m harness.visual approve FOLDER floor --by "Full Name"` is for a person who has looked at it; the name and the file's digest go to `docs/visual/approved.json`.
+`harness/probes/visual_shots.gd` captures the title, the floor and a shift report at 1440 x 900, in English, at the normal text size, from one case and minute. `python -m harness.visual compare FOLDER` writes a page with the approved and the new picture side by side. `python -m harness.visual approve FOLDER floor --by "Full Name"` is only for the named person, after looking at it; first and last name, the file's digest, revision, engine and renderer go to `docs/visual/approved.json`.
 
-**Not done:** the probe was only checked for syntax, because this run could not open a window. There is no approved picture, and nobody may be named for one until a person has looked. Whether two captures of an unchanged screen give the same file is not known; capture twice first. A match says nothing about legibility or access. **Decision: not a gate**, adopt or reject after a person has captured and approved the first set.
+The probe deletes the pictures of an earlier capture first, and stops when a picture has another size or cannot be written. It writes `capture.json` with the revision, engine and renderer last; without that file nothing is compared or approved.
+
+**Not done:** no picture has been captured, because this run could not open a window. Without a window the probe starts, sets English and stops as it should. There is no approved picture, and nobody may be named for one until a person has looked. Whether two captures of an unchanged screen give the same file is not known; capture twice first. A match says nothing about legibility or access. **Decision: not a gate**, adopt or reject after a person has captured and approved the first set.
 
 ## Growth (#2160)
 
-Once before each release, run `python -m harness.growth --base PREVIOUS_RELEASE`. It lists the functions that grew, with lines and branch words before and now, and the files changed in most commits, beside the same number of commits before. Its counts are for attention only. There is no release yet, so the page below compares this branch with where it left `main`.
+Once before each release, run `python -m harness.growth --base PREVIOUS_RELEASE`. It lists the functions that grew, with lines and branch words before and now, the functions that are new, and the files changed in most commits, beside the same number of commits before. Its counts are for attention only. There is no release yet, so the page below compares this branch with where it left `main`.
 
 **Decision: keep as a page**, never a pass mark. A person decides what it means.
 
-Compared 37263e8b with 4ee07861: 105 commits, 96 game or harness scripts changed, 527 functions grew.
+Compared 37263e8b with 4ee07861: 105 commits, 96 game or harness scripts changed, 165 functions grew, 362 functions are new.
 
 | Function that grew | Lines before, now | Branches before, now |
 |---|---|---|
-| `game/ui/live_exercise_ui.gd` `fill_panel` | 0, 80 | 0, 12 |
-| `game/planner/site_editor.gd` `label_tiles` | 0, 49 | 0, 23 |
-| `game/ui/own_experiment.gd` `show` | 0, 49 | 0, 7 |
-| `game/planner/site_editor.gd` `show_one` | 0, 44 | 0, 15 |
-| `game/ui/placement_tool.gd` `act` | 0, 39 | 0, 27 |
 | `game/planner/site_editor.gd` `build_plan_grid` | 70, 104 | 0, 3 |
-| `game/ui/live_exercise_ui.gd` `open_instructions` | 0, 34 | 0, 2 |
-| `game/ui/cash_guard_ui.gd` `show_abroad` | 0, 33 | 0, 9 |
 | `game/sim/cohort_view.gd` `follow_up` | 21, 53 | 13, 35 |
-| `game/sim/live_exercise.gd` `fire` | 0, 31 | 0, 9 |
-| `game/planner/site_editor.gd` `act` | 0, 30 | 0, 9 |
-| `game/planner/plan_group.gd` `to_blueprint` | 0, 29 | 0, 15 |
-| `game/ui/detail_steps.gd` `watch` | 0, 29 | 0, 11 |
-| `game/planner/plan_group.gd` `move` | 0, 28 | 0, 14 |
-| `game/ui/season_ui.gd` `edit_case` | 0, 28 | 0, 7 |
+| `game/planner/site_editor.gd` `point_at` | 31, 53 | 20, 45 |
+| `game/ui/report_dialogs.gd` `show_cohort_view` | 52, 71 | 20, 31 |
+| `game/ui/debrief_board.gd` `rebuild` | 48, 62 | 13, 16 |
+| `game/ui/build_shelf.gd` `fill` | 32, 45 | 8, 12 |
+| `game/planner/site_editor.gd` `remove_picked` | 13, 25 | 4, 18 |
+| `game/ui/experiment_ui.gd` `run_experiment` | 109, 120 | 37, 43 |
+| `game/planner/layout_tools.gd` `_init` | 61, 70 | 1, 2 |
+| `game/ui/trial_ui.gd` `show_follow_up` | 14, 22 | 3, 10 |
+| `game/ui/placement_tool.gd` `select_region_corner` | 11, 19 | 2, 4 |
+| `game/ui/player_campaign_ui.gd` `open_builder` | 123, 131 | 22, 22 |
+| `game/planner/site_plan.gd` `mouse` | 9, 16 | 9, 15 |
+| `game/sim/simulation.gd` `apply_layout_history` | 36, 43 | 28, 34 |
+| `game/ui/alert_inbox.gd` `place` | 16, 23 | 10, 16 |
+
+| New function | Lines | Branches |
+|---|---|---|
+| `game/ui/live_exercise_ui.gd` `fill_panel` | 80 | 12 |
+| `game/planner/site_editor.gd` `label_tiles` | 49 | 23 |
+| `game/ui/own_experiment.gd` `show` | 49 | 7 |
+| `game/planner/site_editor.gd` `show_one` | 44 | 15 |
+| `game/ui/placement_tool.gd` `act` | 39 | 27 |
+| `game/ui/live_exercise_ui.gd` `open_instructions` | 34 | 2 |
+| `game/ui/cash_guard_ui.gd` `show_abroad` | 33 | 9 |
+| `game/sim/live_exercise.gd` `fire` | 31 | 9 |
+| `game/planner/site_editor.gd` `act` | 30 | 9 |
+| `game/planner/plan_group.gd` `to_blueprint` | 29 | 15 |
+| `game/ui/detail_steps.gd` `watch` | 29 | 11 |
+| `game/planner/plan_group.gd` `move` | 28 | 14 |
+| `game/ui/season_ui.gd` `edit_case` | 28 | 7 |
+| `game/sim/small_purchases.gd` `next_shift` | 26 | 12 |
+| `game/planner/plan_group.gd` `cut` | 26 | 6 |
 
 | File changed most | Commits now | Commits in the 105 commits before |
 |---|---|---|
@@ -97,7 +117,7 @@ Compared 37263e8b with 4ee07861: 105 commits, 96 game or harness scripts changed
 
 `python -m harness.flake` runs `warehouse_tests`, `finance_tests`, `ledger_tests` and `save_recovery_tests` ten times one after another and then ten times two at a time, each worker in its own copy. It records the source digest, engine, system and processor count, keeps the first failure of each suite with its log, and repeats nothing to turn a failure green.
 
-**Run** on 31 December 2026 (commit 25e5d94a, Godot 4.7.2, Windows 11, 12 processors, no other test running). All 80 runs passed, so there is no first failure to keep.
+**Run** on 31 December 2026 (commit 25e5d94a, Godot 4.7.2, Windows 11, 12 processors, no other test running). All 80 runs passed, so there is no first failure to keep. The 80 runs were taken before a repair: until then a run that never started could be given the result of the run before. None of the 80 took longer than 36 seconds, and a start refused for lack of disk space takes at least 60, so no such refusal was counted as a pass.
 
 | Suite | One after another | Side by side | Seconds, one after another (middle, longest) | Seconds, side by side |
 |---|---|---|---|---|

@@ -35710,7 +35710,7 @@
 {
  "id": "ACC-6420",
  "description": "Six deliberate mistakes are put into a throw-away copy and each is recorded as caught, missed or invalid; each missed one has a new check (#2155)",
- "acceptance": "docs/REGRESSION_EVIDENCE.md: three of six missed at first, all six caught after checks in receiving_tests, proof_logistics_tests and save_integrity_tests. test_mutants.py keeps the list fitting the code.",
+ "acceptance": "docs/REGRESSION_EVIDENCE.md: three of six missed at first, all six caught after checks in receiving_tests, proof_logistics_tests and save_integrity_tests. test_mutants.py keeps the list fitting the code, refuses a copy outside harness/runtime and calls a run that never started invalid.",
  "release": "v1",
  "owner": "Harness",
  "status": "implemented",
@@ -35726,7 +35726,7 @@
 {
  "id": "ACC-6423",
  "description": "Three captured screens are compared with pictures a named person approved, with differences side by side (#2158)",
- "acceptance": "test_visual.py covers comparing, the side by side page and the named approval. Still open: capture with a real renderer, and a person approves the first pictures.",
+ "acceptance": "test_visual.py covers comparing, the side by side page, the record of revision, engine and renderer, and the named approval of a whole 1440 x 900 picture. Still open: capture with a real renderer, and a person approves the first pictures.",
  "release": "v1",
  "owner": "Harness",
  "status": "open",
@@ -35742,7 +35742,7 @@
 {
  "id": "ACC-6424",
  "description": "Functions that grew and files changed most are listed and compared with the release before (#2160)",
- "acceptance": "test_growth.py: lines and branch words before and now for grown functions, commits per file beside the same number of commits before.",
+ "acceptance": "test_growth.py: lines and branch words before and now for grown functions, new functions in a list of their own, commits per file beside the same number of commits before.",
  "release": "v1",
  "owner": "Harness",
  "status": "implemented",
@@ -35766,7 +35766,7 @@
   "docs/REGRESSION_EVIDENCE.md"
  ],
  "tests": [
-  "tests/state_invariant_tests.gd"
+  "harness/tests/test_regression_evidence.py"
  ],
  "dependencies": [],
  "next_action": "Try again when a version of the checker reads every script in game/."

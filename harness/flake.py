@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .core import ROOT, godot_path, now, source_digest, write_json
-from .mutants import classify, disposable_copy, run
+from .mutants import disposable_copy, run
 
 SUITES = ['warehouse_tests', 'finance_tests', 'ledger_tests', 'save_recovery_tests']
 WORDS = {'missed': 'pass', 'caught': 'fail', 'invalid': 'no verdict'}
@@ -56,10 +56,10 @@ def main(argv=None):
         copy = copies.get()
         try:
             started = now()
-            output, seconds = run(args.runner, copy, [suite])
+            result, output, seconds = run(args.runner, copy, [suite])
         finally:
             copies.put(copy)
-        item = {'suite': suite, 'way': way, 'result': WORDS[classify(output, [suite])], 'seconds': seconds, 'started': started}
+        item = {'suite': suite, 'way': way, 'result': WORDS[result], 'seconds': seconds, 'started': started}
         print(way, suite, item['result'], seconds, flush=True)
         report['runs'].append(item)
         if item['result'] != 'pass' and suite not in report['first_failures']:

@@ -1,8 +1,9 @@
-"""Which functions grew and which files everybody changes since the release before (#2160).
+"""Which functions grew, which are new and which files everybody changes since the release before (#2160).
 
   python -m harness.growth --base PREVIOUS_RELEASE [--head HEAD]
 
 A page for attention, not a pass mark: it never fails, and it does not call its counts complexity.
+A function is new when its file did not have its name before, so a moved or renamed one counts as new.
 Length is the lines of a function without blank ones. Branches is a count of if, elif, for, while, match,
 and, or. shortcut: only top-level GDScript functions, as harness/symbols.py reads them; functions inside an
 inner class count with the class and are not listed."""
@@ -42,13 +43,16 @@ def text_at(repo, rev, path):
 
 def report(repo, base, head='HEAD', top=15):
     changed = [p for p in git(repo, 'diff', '--name-only', base, head).splitlines() if p.endswith('.gd') and not p.startswith('tests/')]
-    grew = []
+    grew, fresh = [], []
     for path in changed:
         old, new = measure(text_at(repo, base, path)), measure(text_at(repo, head, path))
         for name, (lines, branches) in new.items():
-            before = old.get(name, (0, 0))
+            if name not in old:
+                fresh.append((lines, branches, path, name))
+                continue
+            before = old[name]
             if lines > before[0] or branches > before[1]: grew.append((lines - before[0], branches - before[1], path, name, before, (lines, branches)))
-    grew.sort(key=lambda row: (-row[0], -row[1], row[2], row[3]))
+    for rows in (grew, fresh): rows.sort(key=lambda row: (-row[0], -row[1], row[2], row[3]))
     names = git(repo, 'log', '--no-merges', '--name-only', '--format=', f'{base}..{head}').split()
     often = Counter(n for n in names if n.endswith(('.gd', '.py', '.json', '.md')))
     earlier = int(git(repo, 'rev-list', '--count', '--no-merges', base))
@@ -57,9 +61,11 @@ def report(repo, base, head='HEAD', top=15):
     span = min(int(commits), earlier)
     before = Counter(git(repo, 'log', '--no-merges', f'--max-count={span}', '--name-only', '--format=', base).split())
     short = git(repo, 'rev-parse', '--short', base).strip(), git(repo, 'rev-parse', '--short', head).strip()
-    out = [f'Compared {short[0]} with {short[1]}: {commits} commits, {len(changed)} game or harness scripts changed, {len(grew)} functions grew.', '',
+    out = [f'Compared {short[0]} with {short[1]}: {commits} commits, {len(changed)} game or harness scripts changed, {len(grew)} functions grew, {len(fresh)} functions are new.', '',
            '| Function that grew | Lines before, now | Branches before, now |', '|---|---|---|']
     out += [f'| `{path}` `{name}` | {old[0]}, {new[0]} | {old[1]}, {new[1]} |' for _, _, path, name, old, new in grew[:top]]
+    out += ['', '| New function | Lines | Branches |', '|---|---|---|']
+    out += [f'| `{path}` `{name}` | {lines} | {branches} |' for lines, branches, path, name in fresh[:top]]
     out += ['', f'| File changed most | Commits now | Commits in the {span} commits before |', '|---|---|---|']
     out += [f'| `{path}` | {count} | {before[path]} |' for path, count in often.most_common(10)]
     return '\n'.join(out) + '\n'

@@ -73,18 +73,22 @@ def classify(output, suites):
 
 
 def run(runner, copy, suites):
+    """(caught, missed or invalid; the output; seconds)"""
+    # A runner may print only the end; godot.py keeps everything in the copy's last.log.
+    log = copy/'harness/runtime/last.log'
+    # Some suites print their failed checks only into their own log, without a prefix.
+    logs = [copy/'harness/runtime/suites'/(s + '.gd.log') for s in suites]
+    for old in (log, *logs): old.unlink(missing_ok=True)  # or a run that never starts is given the result of the one before
     start = time.monotonic()
     try:
         proc = subprocess.run(suite_command(runner, copy, suites), cwd=copy, capture_output=True, timeout=1500)
-        # A runner may print only the end; godot.py keeps everything in the copy's last.log.
-        log = copy/'harness/runtime/last.log'
         output = (log.read_bytes() if runner and log.is_file() else proc.stdout + proc.stderr)
-        # Some suites print their failed checks only into their own log, without a prefix.
-        logs = [copy/'harness/runtime/suites'/(s + '.gd.log') for s in suites]
         output = b'\n'.join([output, *(p.read_bytes() for p in logs if p.is_file())]).decode('utf-8', 'replace').replace('\r\n', '\n')
+        result = classify(output, suites)
+        if result == 'missed' and proc.returncode: result = 'invalid'  # every suite passed, yet the run ended with an error
     except subprocess.TimeoutExpired as exc:
-        output = (exc.stdout or b'').decode('utf-8', 'replace')
-    return output, round(time.monotonic() - start)
+        output, result = (exc.stdout or b'').decode('utf-8', 'replace'), 'invalid'
+    return result, output, round(time.monotonic() - start)
 
 
 def main(argv=None):
@@ -97,8 +101,8 @@ def main(argv=None):
     for name in names:
         what, file, old, new, suites = MUTANTS[name]
         # The suites must pass without the mistake, or their failure with it shows nothing.
-        output, _ = run(args.runner, copy, suites)
-        if classify(output, suites) != 'missed':
+        result, output, _ = run(args.runner, copy, suites)
+        if result != 'missed':
             print(name, 'invalid: the baseline does not pass', output[-1500:], sep='\n', flush=True); continue
         path = copy/file
         original = path.read_bytes()
@@ -106,9 +110,9 @@ def main(argv=None):
         if text.count(old) != 1:
             print(f'{name}: invalid, the text to change occurs {text.count(old)} times', flush=True); continue
         path.write_bytes(text.replace(old, new).encode('utf-8'))
-        output, seconds = run(args.runner, copy, suites)
+        result, output, seconds = run(args.runner, copy, suites)
         path.write_bytes(original)
-        print(f'{name}: {classify(output, suites)} ({what}; {", ".join(suites)}; {seconds} s)', flush=True)
+        print(f'{name}: {result} ({what}; {", ".join(suites)}; {seconds} s)', flush=True)
         print('\n'.join(l[:200] for l in [l for l in output.splitlines() if re.match(r'(FAIL|SCRIPT ERROR)', l)][:5]), flush=True)
     return 0
 

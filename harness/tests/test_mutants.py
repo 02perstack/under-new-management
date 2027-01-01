@@ -48,6 +48,29 @@ class MutantTests(unittest.TestCase):
             mutants.main(['--copy', '.'])
         copy.assert_not_called()
 
+    def test_a_run_that_never_started_is_invalid_and_not_the_result_of_the_run_before(self):
+        # The stand-in runner writes its logs the first time, then is refused, then passes but ends with an error.
+        runner_text = '''import sys
+from pathlib import Path
+copy, suite = Path(sys.argv[1]), sys.argv[3]
+turn = copy/'turn'
+number = int(turn.read_text()) if turn.exists() else 0
+turn.write_text(str(number + 1))
+if number == 1: sys.exit('refused')
+(copy/'harness/runtime/last.log').write_text(suite + '.gd PASS')
+(copy/'harness/runtime/suites'/(suite + '.gd.log')).write_text('log of turn %d' % number)
+sys.exit(number)
+'''
+        with tempfile.TemporaryDirectory() as temp:
+            copy, runner = Path(temp)/'copy', Path(temp)/'runner.py'
+            (copy/'harness/runtime/suites').mkdir(parents=True)
+            runner.write_text(runner_text)
+            result, output, _ = mutants.run(runner, copy, ['a_tests'])
+            self.assertEqual(('missed', True), (result, 'log of turn 0' in output))
+            result, output, _ = mutants.run(runner, copy, ['a_tests'])
+            self.assertEqual(('invalid', False, True), (result, 'turn 0' in output, 'refused' in output))
+            self.assertEqual('invalid', mutants.run(runner, copy, ['a_tests'])[0], 'all passed, yet the run ended with an error')
+
 
 if __name__ == '__main__':
     unittest.main()
