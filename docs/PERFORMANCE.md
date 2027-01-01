@@ -54,8 +54,8 @@ While a shift runs, the game counts its frames for three seconds at a time. Unde
 | 5 | The floor is drawn at most ten times a second |
 
 - The drawn and the realistic floor have no 3D edges or shadows, so they go straight to step 4.
-- **It does not swing.** A step comes back after about 30 seconds with time to spare. If it has to go again, it stays away until you choose another speed or another kind of floor, or open a smaller site.
-- **It does not count** a pause, an open menu, a hidden browser tab or your own limit of 30 frames a second.
+- **It does not swing.** A step comes back after about 30 seconds at 36 frames a second or more. If it has to go again, it stays away until you choose another speed or another kind of floor, or open a smaller site.
+- **It does not count** the longest frame of each three seconds (a save, for example), a pause, an open menu, a hidden browser tab or your own limit of 30 frames a second.
 - **It changes only the picture.** Labels, warnings and panels keep their full sharpness, and keys and clicks work as before. `tests/detail_steps_tests.gd` plays 30 minutes at every step and compares the whole state: all are the same.
 - **You can switch it off:** Settings, Window and performance, **Detail of the floor**, **Always full**. The same page says when the floor shows less at the moment.
 

@@ -1,12 +1,12 @@
 extends RefCounted
 ## #1698: a busy floor stays smooth. While a shift runs, the pictures of the last seconds are counted; before they fall
-## under TARGET a second the floor loses one step of detail, and it gets the step back once there is time to spare.
+## under TARGET a second the floor loses one step of detail, and it gets the step back after half a minute that was fast enough.
 ## Only the picture changes: no step reads or writes the shop.
 
 const TARGET=30.0       # pictures a second; the reasons are in docs/PERFORMANCE.md
 const EARLY=1.2         # a step goes at 36 a second, before the target is missed
 const COUNT_MS=3000
-const CALM=10           # this many counts with time to spare, one after the other, before a step comes back
+const CALM=10           # this many counts fast enough, one after the other, before a step comes back
 const AWAY_MS=1000      # no picture for so long: a hidden browser tab or a file dialog, not a slow floor
 ## What each step leaves out, on top of the steps before it. The drawn and realistic floors have only the last two.
 const STEPS=[
@@ -27,6 +27,7 @@ var calm: int=0
 var began_ms: int=-1
 var last_ms: int=0
 var pictures: int=0
+var longest: int=0       # the longest wait for a picture in this count
 var site=null             # the model being watched
 var site_size: int=0
 var speed: int=0         # the speed being watched
@@ -66,15 +67,18 @@ func watch(now_ms: int) -> void:
 	if not automatic or not main.paced or not main.running or main.shell.is_open() or not main.floor_3d.loading.is_empty():
 		began_ms=-1
 		return
-	var away: bool=now_ms-last_ms>AWAY_MS
+	var wait: int=now_ms-last_ms
 	last_ms=now_ms
-	if began_ms<0 or away:
+	if began_ms<0 or wait>AWAY_MS:
 		began_ms=now_ms
 		pictures=0
+		longest=0
 		return
 	pictures+=1
+	longest=maxi(longest,wait)
 	if now_ms-began_ms<COUNT_MS: return
-	var pace: float=pictures*1000.0/(now_ms-began_ms)
+	# Without the longest wait, because a save or one large order is no slow floor.
+	var pace: float=(pictures-1)*1000.0/(now_ms-began_ms-longest)
 	began_ms=-1
 	judge(pace,most())
 
@@ -85,12 +89,12 @@ func most() -> float:
 	if DisplayServer.screen_get_refresh_rate()>0.0: limits.append(DisplayServer.screen_get_refresh_rate())
 	return limits.min()
 
-## Between the two limits nothing changes, so a pace on one of them does not move the detail to and fro.
+## One limit for both ways. What stops the detail from going to and fro is `final`: a step that had to go twice stays away.
 func judge(pace: float, limit: float) -> void:
 	if pace<minf(TARGET*EARLY,limit*0.85):
 		if gave_back: final=true
 		if level<STEPS.size()-1: move(FLAT_FROM if level<FLAT_FROM and not main.floor_3d.on else level+1)
-	elif pace<limit*0.92 or level==0 or final: calm=0
+	elif level==0 or final: calm=0
 	else:
 		calm+=1
 		if calm<CALM: return

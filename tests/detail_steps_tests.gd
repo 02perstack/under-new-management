@@ -61,11 +61,13 @@ func steps_back() -> void:
 	check(detail.level==3,"three slow counts, three steps")
 	judge_often(detail.CALM-1,60.0)
 	check(detail.level==3,"a short calm gives nothing back")
-	judge_often(1,50.0)
+	judge_often(1,30.0)
 	judge_often(detail.CALM-1,60.0)
-	check(detail.level==3,"a slower count starts the wait again")
+	check(detail.level==4,"a slow count takes a step and starts the wait again")
 	judge_often(1,60.0)
-	check(detail.level==2,"after half a minute with time to spare one step comes back")
+	check(detail.level==3,"after half a minute that is fast enough one step comes back")
+	judge_often(detail.CALM,45.0)
+	check(detail.level==2,"45 a second is fast enough too: the test computer reaches about 52 without drawing the floor at all")
 	judge_often(1,20.0)
 	check(detail.level==3,"and goes again when it was too much")
 	judge_often(200,60.0)
@@ -80,6 +82,11 @@ func steps_back() -> void:
 	check(changes==5 and detail.level==3,"50 minutes on the edge: three steps down, one back, one down, and no more: %d" % changes)
 	detail.reset()
 	check(detail.level==0,"another kind of floor starts again with full detail")
+	# 15 seconds at 60x take every step; back at 1x the largest site runs at 45 a second.
+	judge_often(5,14.0)
+	check(detail.level==5,"60x takes every step")
+	judge_often(5*detail.CALM,45.0)
+	check(detail.level==0,"back at 1x all of them return: step %d" % detail.level)
 
 func counting() -> void:
 	with_3d(false)
@@ -92,6 +99,15 @@ func counting() -> void:
 		detail.watch(now)
 	check(detail.level>0,"three slow seconds of play lower the detail")
 	detail.reset()
+	detail.watch(now)
+	for second in 12: # 45 pictures a second, and one of 0.7 s in every count of three seconds
+		for picture in 31 if second%3==0 else 45:
+			now+=22
+			detail.watch(now)
+		if second%3==0:
+			now+=700
+			detail.watch(now)
+	check(detail.level==0,"one long picture in a count is no slow floor")
 	for state in ["paused","menu","headless"]:
 		game.running=state!="paused"
 		game.paced=state!="headless"
