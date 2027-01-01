@@ -26,7 +26,19 @@ func owner() -> void:
 		"The clamp that you wanted is on the machine":func(c): return c.owner_clamp==1 and c.extra_minutes==1,
 		"Your objections cost you the clamp":func(c): return c.owner_clamp==0 and c.extra_minutes==4 and c.warned_right+c.warned_wrong>0,
 		"Victor rings you, before he rings anybody else":func(c): return c.idea_4==2 and c.warned_right>c.warned_wrong,
-		"on a sign in the window":func(c): return c.idea_4==2 and c.warned_right<=c.warned_wrong})
+		"on a sign in the window":func(c): return c.idea_4==2 and c.warned_right<=c.warned_wrong,
+		"Nine orders with special sizes were late":func(c): return c.idea_1==1,
+		"I would expect nothing else":func(c): return c.idea_4==2 and c.warned_right+c.warned_wrong>0,
+		"That would be new":func(c): return c.idea_4==2 and c.warned_right+c.warned_wrong==0})
+	true_on_every_road(CASE,"ACC-6205",{
+		"Nueve pedidos con medidas especiales":func(c): return c.idea_1==1,
+		"No esperaba otra cosa":func(c): return c.idea_4==2 and c.warned_right+c.warned_wrong>0,
+		"Eso sería nuevo":func(c): return c.idea_4==2 and c.warned_right+c.warned_wrong==0},true)
+	var answers: String=JSON.stringify(RoleDay.dilemmas()[CASE].moments.map(func(moment): return moment.options.map(func(option): return option.text)))
+	for words in ["no respondes","as before","como hasta ahora"]: check(not answers.contains(words),"ACC-6205: an answer says what it means, and is true for somebody who never objected: "+words)
+	for picks in all_roads(CASE): # a yes to a bad idea costs more than the trial that finds it out, whatever else is chosen
+		if picks[0]==0: check(ends(CASE,picks).bank<ends(CASE,[2]+picks.slice(1)).bank,"ACC-6205: selling every size costs more than the trial: %s %s %s" % [picks,ends(CASE,picks).bank,ends(CASE,[2]+picks.slice(1)).bank])
+		if picks[2]==2: check(ends(CASE,picks).bank<ends(CASE,picks.slice(0,2)+[0,picks[3]]).bank,"ACC-6205: the whole quarter's metal costs more than one load: "+str(picks))
 	sums(CASE,"ACC-6205",[300,600,2400,1600]) # the 300 of half a load, and what was signed in March
 	for picks in all_roads(CASE):
 		var end: Dictionary=ends(CASE,picks)
@@ -48,9 +60,18 @@ func nodding() -> void:
 		"Jules's is bent: $90":func(c): return c.gap_reply==2 and c.gap_next==1,
 		"Five frames are bent: $450":func(c): return c.gap_reply==2 and c.gap_next==3,
 		"no frame is bent":func(c): return c.gap_next==2,
-		"You go through step two with Jules":func(c): return c.gap_reply!=2 and c.gap_next==3,
+		"You go through step two with Jules":func(c): return c.gap_reply==1 and c.gap_next==3, # he named it
+		"At step two his hand stops":func(c): return c.gap_reply==3 and c.gap_next==3, # he did not: it is seen
+		"you went through step two with him first":func(c): return c.gap_reply==1 and c.gap_next==1,
+		"and at step two he stopped":func(c): return c.gap_reply==3 and c.gap_next==1,
 		"Three people nod at once":func(c): return c.speaks_up==0,
 		"Two people say: \"Not yet.\"":func(c): return c.speaks_up>=2})
+	true_on_every_road(CASE,"ACC-6208",{
+		"Repasas con Jules el paso dos":func(c): return c.gap_reply==1 and c.gap_next==3,
+		"En el paso dos se le para la mano":func(c): return c.gap_reply==3 and c.gap_next==3,
+		"antes habéis repasado juntos el paso dos":func(c): return c.gap_reply==1 and c.gap_next==1,
+		"y en el paso dos se paró":func(c): return c.gap_reply==3 and c.gap_next==1},true)
+	for spanish in [false,true]: for first in 3: check(not " ".join(played(CASE,[first],spanish).options).contains("cuatro" if spanish else "four"),"ACC-6208: an answer names no step that nobody has named: %d" % first)
 	sums(CASE,"ACC-6208",[])
 	for picks in all_roads(CASE):
 		var paid: int=0

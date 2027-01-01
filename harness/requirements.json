@@ -34130,7 +34130,7 @@
 {
  "id": "ACC-6117",
  "description": "A quick fix can be followed until its harm returns (#1612)",
- "acceptance": "The dilemma \"The quick fix comes back\" has three quick fixes, each with a cost one or two days later. The line that tells the later failure names the first cause with its day. The result draws each closed loop as a ring of four boxes and says how an avoided one was cut.",
+ "acceptance": "The dilemma \"A quick fix\" has three quick fixes, each with a cost one or two days later. The line that tells the later failure names the first cause with its day. The result draws each closed loop as a ring of four boxes and says how an avoided one was cut.",
  "release": "v1",
  "owner": "Training design",
  "status": "implemented",

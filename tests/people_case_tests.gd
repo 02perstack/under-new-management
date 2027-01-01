@@ -43,10 +43,10 @@ func all_roads(id: String) -> Array:
 	return roads
 
 ## The sentences of a case and when they are true; `counts` are the figures at the end of the road.
-func true_on_every_road(id: String, row: String, sentences: Dictionary) -> void:
+func true_on_every_road(id: String, row: String, sentences: Dictionary, spanish: bool=false) -> void:
 	for picks in all_roads(id):
-		var end: Dictionary=played(id,picks)
-		var page: String="\n".join(end.log+range(picks.size()).map(func(at): return played(id,picks.slice(0,at)).prompt)+[end.debrief])
+		var end: Dictionary=played(id,picks,spanish)
+		var page: String="\n".join(end.log+range(picks.size()).map(func(at): return played(id,picks.slice(0,at),spanish).prompt)+[end.debrief])
 		for words in sentences: check(page.contains(words)==sentences[words].call(end.counts),"%s: true on its roads only: %s %s" % [row,words,picks])
 
 ## Every sum in a text is a sum that the same decision, or the events of the same morning, really move; `others` are sums inside the story.

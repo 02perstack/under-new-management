@@ -402,6 +402,7 @@ static func measures() -> Dictionary:
 		"idea_4":func(m): return _noted(m,"fourth idea"),
 		"warned_right":func(m): return int(_noted(m,"first idea") in [2,3])+int(_noted(m,"third idea") in [1,2]), # #1613: two of the owner's three ideas were bad
 		"warned_wrong":func(m): return int(_noted(m,"second idea") in [1,2]),
+		"objections":func(m): return int(measures()["warned_right"].call(m))+int(measures()["warned_wrong"].call(m)),
 		"owner_clamp":func(m): return int([0,1,-2,-1][_noted(m,"first idea")]+[0,0,-2,1][_noted(m,"second idea")]>=0), # #1613: a no costs more than a doubt, and agreeing wins a little back
 		"asks_first":func(m): return int(measures()["warned_right"].call(m)>measures()["warned_wrong"].call(m)),
 		"date_set":func(m): return _noted(m,"date set"),

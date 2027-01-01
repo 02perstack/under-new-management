@@ -4109,8 +4109,8 @@
       {
        "id": "later",
        "why": {
-        "en": "What will happen at the care home before the brackets are on.",
-        "es": "Qué pasará en la residencia antes de que estén puestos los soportes."
+        "en": "Whether anything happens at the care home before the brackets are on.",
+        "es": "Si pasa algo en la residencia antes de que estén puestos los soportes."
        }
       }
      ]
@@ -4507,8 +4507,8 @@
       {
        "id": "purpose",
        "why": {
-        "en": "What each step was once meant to prevent.",
-        "es": "Qué quería evitar cada paso en su día."
+        "en": "Whether a step ever had a reason, and which one.",
+        "es": "Si algún paso tuvo un motivo, y cuál."
        }
       }
      ]
@@ -5962,8 +5962,8 @@
       {
        "id": "first",
        "why": {
-        "en": "How many orders kept their first date. The page counts the last date that was agreed, and does not say so.",
-        "es": "Cuántos pedidos cumplieron la primera fecha. La página cuenta la última fecha acordada, y no lo dice."
+        "en": "How the figure on the page comes about.",
+        "es": "Cómo sale la cifra de la página."
        }
       }
      ]
@@ -6472,12 +6472,12 @@
     "status": "draft, not reviewed by anyone"
    },
    "title": {
-    "en": "The quick fix comes back",
-    "es": "El apaño vuelve"
+    "en": "A quick fix",
+    "es": "Un apaño"
    },
    "question": {
-    "en": "A quick fix works at once. When does it send the bill, and who still knows what it was for?",
-    "es": "Un apaño funciona al momento. ¿Cuándo pasa la factura, y quién sabe todavía de qué era?"
+    "en": "A quick fix works at once. When is it enough, and who still knows later what it was for?",
+    "es": "Un apaño funciona al momento. ¿Cuándo basta, y quién sabe después de qué era?"
    },
    "play": {
     "length": 659,
@@ -6811,8 +6811,8 @@
       {
        "id": "bill",
        "why": {
-        "en": "What a quick fix will cost later. No page shows it.",
-        "es": "Lo que costará después un apaño. No sale en ninguna página."
+        "en": "Why the machine stopped. The light does not say it.",
+        "es": "Por qué se paró la máquina. La luz no lo dice."
        }
       }
      ]
@@ -7273,8 +7273,8 @@
     "es": "Ren ya lo vivió"
    },
    "question": {
-    "en": "The person with the most experience is against your change, and part of what he says is true. What do you do with that part? And who keeps the new way alive when you look elsewhere?",
-    "es": "La persona con más experiencia está en contra de tu cambio, y una parte de lo que dice es verdad. ¿Qué haces con esa parte? ¿Y quién mantiene viva la nueva forma cuando tú miras a otro lado?"
+    "en": "The person with the most experience is against your change. What do you do with what he says? And who keeps the new way alive when you look elsewhere?",
+    "es": "La persona con más experiencia está en contra de tu cambio. ¿Qué haces con lo que dice? ¿Y quién mantiene viva la nueva forma cuando tú miras a otro lado?"
    },
    "play": {
     "length": 1099,
@@ -9181,8 +9181,8 @@
       {
        "id": "thinking",
        "why": {
-        "en": "Who is thinking about leaving. Nobody has to tell you that.",
-        "es": "Quién está pensando en irse. Nadie tiene que decírtelo."
+        "en": "Whether anybody is thinking about leaving. Nobody has to tell you that.",
+        "es": "Si alguien está pensando en irse. Nadie tiene que decírtelo."
        }
       }
      ]
@@ -11822,6 +11822,7 @@
      "idea_4",
      "warned_right",
      "warned_wrong",
+     "objections",
      "owner_clamp",
      "asks_first",
      "extra_minutes"
@@ -12051,6 +12052,22 @@
       }
      },
      {
+      "do": "pay",
+      "amount": 900,
+      "at": 442,
+      "if": [
+       {
+        "fact": "idea_1",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "after": {
+       "en": "March. Nine orders with special sizes were late, and their customers were given $900 back.",
+       "es": "Marzo. Nueve pedidos con medidas especiales llegaron tarde, y a sus clientes se les devolvieron 900 $."
+      }
+     },
+     {
       "do": "batch_minutes",
       "station": 1,
       "minutes": 4,
@@ -12063,8 +12080,8 @@
       ],
       "at": 442,
       "after": {
-       "en": "March. Victor has taken the special sizes off the list, without a word about it. The rival has dropped them as well: too many late orders.",
-       "es": "Marzo. Víctor ha quitado las medidas especiales de la lista, sin decir una palabra. La competencia también las ha dejado: demasiados retrasos."
+       "en": "Victor has taken the special sizes off the list, without a word about it. The rival has dropped them as well: too many late orders.",
+       "es": "Víctor ha quitado las medidas especiales de la lista, sin decir una palabra. La competencia también las ha dejado: demasiados retrasos."
       }
      },
      {
@@ -12478,7 +12495,7 @@
       {
        "text": {
         "en": "Say no before noon, and tell him that you will answer for it",
-        "es": "Decirle que no antes de mediodía, y que de ese no respondes tú"
+        "es": "Decirle que no antes de mediodía, y que tú respondes de esa decisión"
        },
        "after": {
         "en": "\"Then it is your no,\" says Victor, so that everybody hears it. From that day he walks past you without a greeting.",
@@ -12589,18 +12606,33 @@
       },
       {
        "text": {
-        "en": "Go on as before: you tell him to his face what you think, each time that it matters",
-        "es": "Seguir como hasta ahora: le dices a la cara lo que piensas, cada vez que importe"
+        "en": "No new rule: you tell him to his face what you think, each time that it matters",
+        "es": "Sin reglas nuevas: le dices a la cara lo que piensas, cada vez que importe"
        },
        "after": {
-        "en": "\"I would expect nothing else,\" he says. You cannot tell how he means it.",
-        "es": "«No esperaba otra cosa», dice. No sabes cómo lo dice."
+        "en": "\"To my face,\" he repeats.",
+        "es": "«A la cara», repite."
        },
        "do": [
         {
          "do": "note",
          "key": "fourth idea",
          "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "objections",
+         "at_least": 1,
+         "en": "\"I would expect nothing else.\" You cannot tell how he means it.",
+         "es": "«No esperaba otra cosa». No sabes cómo lo dice."
+        },
+        {
+         "fact": "objections",
+         "at_least": 0,
+         "at_most": 0,
+         "en": "\"That would be new.\" Since January you have not told him no once.",
+         "es": "«Eso sería nuevo». Desde enero no le has dicho que no ni una vez."
         }
        ]
       },
@@ -12734,8 +12766,8 @@
     "es": "Una fecha para un amigo"
    },
    "question": {
-    "en": "A friend does not reach the standard, and a colleague has never been told. When does help become a way not to decide, and who pays while you wait?",
-    "es": "Un amigo no llega al listón, y a una persona del equipo nadie se lo ha dicho nunca. ¿Cuándo se convierte la ayuda en una forma de no decidir, y quién paga mientras esperas?"
+    "en": "A friend does not reach the standard. How long do you help, what do you tell him and the others, and when do you decide?",
+    "es": "Un amigo no llega al listón. ¿Hasta cuándo ayudas, qué le dices a él y a los demás, y cuándo decides?"
    },
    "play": {
     "length": 659,
@@ -12903,9 +12935,39 @@
       ],
       "at": 222,
       "after": {
-       "en": "Fifth week. A line is missing in the metal list. The cutting machine stands still for 45 minutes.",
-       "es": "Quinta semana. Falta una línea en la lista de chapa. La máquina de corte está parada 45 minutos."
+       "en": "Fifth week. A line is missing in the metal list. The cutting machine stands still for 45 minutes. \"How long will this go on?\" asks Ren, and Sam looks at you as well. You have no date to give them.",
+       "es": "Quinta semana. Falta una línea en la lista de chapa. La máquina de corte está parada 45 minutos. «¿Hasta cuándo va a durar esto?», pregunta Ren, y Sam también te mira. No tienes ninguna fecha que darles."
       }
+     },
+     {
+      "do": "conversation",
+      "worker": 2,
+      "topic": "performance",
+      "approach": "forceful",
+      "told": true,
+      "at": 224,
+      "if": [
+       {
+        "fact": "date_set",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
+     },
+     {
+      "do": "conversation",
+      "worker": 3,
+      "topic": "performance",
+      "approach": "forceful",
+      "told": true,
+      "at": 224,
+      "if": [
+       {
+        "fact": "date_set",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
      },
      {
       "do": "pause_machine",
@@ -13026,8 +13088,8 @@
       ],
       "at": 442,
       "after": {
-       "en": "Ninth week. Of the two lists since then, one was short. Jules put it on your desk himself: \"I am good with metal, not with lists.\" He now works at the cutting machine, and Mara makes the list. She asks him twice, and the machine stands still for 10 minutes.",
-       "es": "Novena semana. De las dos listas desde entonces, en una faltaba una línea. Jules la puso él mismo en tu mesa: «Lo mío es la chapa, no las listas». Ahora trabaja en la máquina de corte, y la lista la hace Mara. Le pregunta dos veces, y la máquina está parada 10 minutos."
+       "en": "Ninth week. Two weeks ago it was decided: one of the two lists was short again. Jules put it on your desk himself: \"I am good with metal, not with lists.\" He now works at the cutting machine, and Mara makes the list. She asks him twice, and the machine stands still for 10 minutes.",
+       "es": "Novena semana. Hace dos semanas se decidió: en una de las dos listas volvió a faltar una línea. Jules la puso él mismo en tu mesa: «Lo mío es la chapa, no las listas». Ahora trabaja en la máquina de corte, y la lista la hace Mara. Le pregunta dos veces, y la máquina está parada 10 minutos."
       }
      },
      {
@@ -13098,8 +13160,8 @@
       ],
       "at": 442,
       "after": {
-       "en": "Ninth week. Of the two lists since then, one was short, and the cutting machine stands still for 60 minutes. On Friday you wanted to decide. The people adviser stops you: two weeks after the first date that he ever heard are too few. Four more weeks.",
-       "es": "Novena semana. De las dos listas desde entonces, en una faltaba una línea, y la máquina de corte está parada 60 minutos. El viernes querías decidir. La asesora de personal te para: dos semanas desde la primera fecha que ha oído son pocas. Cuatro semanas más."
+       "en": "Ninth week. Of the four lists since then, two were short, and the cutting machine stands still for 60 minutes. Two weeks ago you wanted to decide, and the people adviser stopped you: in her view two weeks after the first date that he ever heard were too few. She asked for four more. The new date is in two weeks.",
+       "es": "Novena semana. De las cuatro listas desde entonces, en dos faltaba una línea, y la máquina de corte está parada 60 minutos. Hace dos semanas querías decidir, y la asesora de personal te paró: a su juicio, dos semanas desde la primera fecha que él había oído eran pocas. Pidió cuatro más. La nueva fecha es dentro de dos semanas."
       }
      },
      {
@@ -13208,8 +13270,8 @@
       {
        "id": "evenings",
        "why": {
-        "en": "How many evenings Ren has stayed longer.",
-        "es": "Cuántas tardes se ha quedado Ren más rato."
+        "en": "What these weeks are like for the others.",
+        "es": "Cómo viven los demás estas semanas."
        }
       }
      ]
@@ -13335,8 +13397,8 @@
       },
       {
        "text": {
-        "en": "First settle the matter with Jules, then Sam",
-        "es": "Resolver primero lo de Jules, y luego lo de Sam"
+        "en": "Leave it, as Ren says: what goes out is straight",
+        "es": "Dejarlo, como dice Ren: lo que sale está derecho"
        },
        "after": {
         "en": "Ren nods. This evening he stays longer again.",
@@ -13565,8 +13627,8 @@
     {
      "at": 470,
      "prompt": {
-      "en": "Ninth week, half past eight. At the coffee machine the talk stops when you come. Everybody has seen something in these weeks, and nobody has been told anything.",
-      "es": "Novena semana, las ocho y media. Junto a la cafetera la conversación se corta cuando llegas. En estas semanas todo el mundo ha visto algo, y a nadie se le ha dicho nada."
+      "en": "Ninth week, half past eight. At the coffee machine the talk stops when you come. Everybody has seen something in these weeks, and you have never spoken to the whole crew about it.",
+      "es": "Novena semana, las ocho y media. Junto a la cafetera la conversación se corta cuando llegas. En estas semanas todo el mundo ha visto algo, y nunca has hablado de ello con todo el equipo."
      },
      "options": [
       {
@@ -13765,17 +13827,31 @@
      "es": "Han pasado nueve semanas, y sigue abierto. La primera fecha llegó en la quinta semana, así que todo empezó ahí. Lo ha pagado Ren, y también la máquina de corte."
     },
     {
+     "fact": "date_set",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "In the first week Jules got kindness, and would have needed a date as well. Ren and Sam carried the missing lines for weeks without knowing for how long, and it has cost you some of their openness.",
+     "es": "La primera semana Jules recibió amabilidad, y le habría hecho falta una fecha además. Ren y Sam cargaron semanas con las líneas que faltaban sin saber hasta cuándo, y te ha costado parte de su franqueza."
+    },
+    {
      "fact": "sam_told",
      "at_least": 2,
      "at_most": 2,
-     "en": "Sam was spared for nine weeks, and heard it in the canteen.",
-     "es": "A Sam se le ahorró el disgusto nueve semanas, y se enteró en la cantina."
+     "en": "Sam was spared for nine weeks, and heard it in the canteen. It was meant kindly, and Sam would have needed the truth.",
+     "es": "A Sam se le ahorró el disgusto nueve semanas, y se enteró en la cantina. Era por amabilidad, y a Sam le habría hecho falta la verdad."
+    },
+    {
+     "fact": "sam_told",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "Sam found it out alone, after two weeks beside the crooked cabinets. You could have said it on the first morning.",
+     "es": "Sam lo descubrió por su cuenta, tras dos semanas junto a los armarios torcidos. Podías habérselo dicho la primera mañana."
     },
     {
      "fact": "sam_told",
      "at_least": 1,
-     "en": "Two people got kindness in this story, and both would have needed a clear word as well: one of them a date, the other the truth. Nobody here is lazy, and why Jules misses a line is not in the story. Before you judge it in life, you ask, and you ask what would help.\n\nThere is no score here. No employment lawyer and no people adviser has checked this case; notice, pay and the right to be heard differ from country to country. Whom are you protecting at the moment, and from what?",
-     "es": "En esta historia dos personas recibieron amabilidad, y a las dos les habría hecho falta además una palabra clara: a una, una fecha; a la otra, la verdad. Aquí nadie es vago, y por qué a Jules se le escapa una línea no está en la historia. En la vida, antes de juzgarlo, se pregunta, y se pregunta qué ayudaría.\n\nAquí no hay puntos. Ningún abogado laboralista ni asesor de personal ha revisado este caso; el preaviso, la indemnización y el derecho a ser oído cambian de un país a otro. ¿A quién estás protegiendo ahora mismo, y de qué?"
+     "en": "Nobody here is lazy, and why Jules misses a line is not in the story. Before you judge it in life, you ask, and you ask what would help.\n\nThere is no score here. No employment lawyer and no people adviser has checked this case; notice, pay and the right to be heard differ from country to country. Whom are you protecting at the moment, and from what?",
+     "es": "Aquí nadie es vago, y por qué a Jules se le escapa una línea no está en la historia. En la vida, antes de juzgarlo, se pregunta, y se pregunta qué ayudaría.\n\nAquí no hay puntos. Ningún abogado laboralista ni asesor de personal ha revisado este caso; el preaviso, la indemnización y el derecho a ser oído cambian de un país a otro. ¿A quién estás protegiendo ahora mismo, y de qué?"
     }
    ],
    "tradeoffs": [
@@ -13861,8 +13937,8 @@
     "es": "¿Todo claro?"
    },
    "question": {
-    "en": "Three people say that they have understood the new clamp, and one step is missing for two of them. How do you find out, and what do you say, so that the next person tells you without being asked?",
-    "es": "Tres personas dicen que han entendido la nueva mordaza, y a dos les falta un paso. ¿Cómo lo averiguas, y qué dices, para que la próxima persona te lo cuente sin que preguntes?"
+    "en": "Three people say that they have understood the new clamp. How do you find out, and what do you say, so that people tell you without being asked?",
+    "es": "Tres personas dicen que han entendido la nueva mordaza. ¿Cómo lo averiguas, y qué dices, para que la gente te lo cuente sin que preguntes?"
    },
    "play": {
     "length": 439,
@@ -14121,8 +14197,8 @@
       {
        "id": "gap",
        "why": {
-        "en": "Which step is not clear, and to whom.",
-        "es": "Qué paso no está claro, y a quién."
+        "en": "What each of the three really knows about the clamp.",
+        "es": "Qué sabe de verdad de la mordaza cada una de las tres personas."
        }
       }
      ]
@@ -14270,12 +14346,12 @@
       },
       {
        "text": {
-        "en": "Show step four once more and let Sam do it three times, without a word about the nod",
-        "es": "Enseñar otra vez el paso cuatro y que Sam lo haga tres veces, sin una palabra sobre lo de asentir"
+        "en": "Let Sam do the step that was not clear three times with you, without a word about the nod",
+        "es": "Que Sam haga contigo tres veces el paso que no estaba claro, sin una palabra sobre lo de asentir"
        },
        "after": {
-        "en": "The third time the hand finds the place. Later Jules comes past. \"Could you look over my shoulder tomorrow? Just in case.\" He does not say why.",
-        "es": "A la tercera la mano encuentra el sitio. Más tarde pasa Jules. «¿Puedes mirarme por encima del hombro mañana? Por si acaso». No dice por qué."
+        "en": "It is step four: turn the lock back a quarter before it opens. The third time the hand finds the place. Later Jules comes past. \"Could you look over my shoulder tomorrow? Just in case.\" He does not say why.",
+        "es": "Es el paso cuatro: girar el cierre un cuarto hacia atrás antes de que se abra. A la tercera la mano encuentra el sitio. Más tarde pasa Jules. «¿Puedes mirarme por encima del hombro mañana? Por si acaso». No dice por qué."
        },
        "do": [
         {
@@ -14367,6 +14443,13 @@
         {
          "fact": "admitted",
          "at_least": 1,
+         "at_most": 1,
+         "en": "So is Jules's: you stood beside him, as he had asked, and at step two he stopped and asked about the measuring.",
+         "es": "El de Jules también: estabas a su lado, como te había pedido, y en el paso dos se paró y preguntó por lo de medir."
+        },
+        {
+         "fact": "admitted",
+         "at_least": 2,
          "at_most": 2,
          "en": "So is Jules's: you went through step two with him first.",
          "es": "El de Jules también: antes habéis repasado juntos el paso dos."
@@ -14436,6 +14519,13 @@
         {
          "fact": "admitted",
          "at_least": 1,
+         "at_most": 1,
+         "en": "You look over Jules's shoulder, as he had asked. At step two his hand stops: it is the measuring. You go through it with him, and then he builds.",
+         "es": "Miras a Jules por encima del hombro, como te había pedido. En el paso dos se le para la mano: es lo de medir. Lo repasáis juntos, y entonces monta."
+        },
+        {
+         "fact": "admitted",
+         "at_least": 2,
          "at_most": 2,
          "en": "You go through step two with Jules, and then he starts.",
          "es": "Repasas con Jules el paso dos, y entonces empieza."
@@ -14483,8 +14573,8 @@
      "fact": "admitted",
      "at_least": 1,
      "at_most": 2,
-     "en": "How you answered Sam was heard at the next machine, and Jules came with his own gap.",
-     "es": "Cómo le respondiste a Sam se oyó en la máquina de al lado, y Jules vino con su propio hueco."
+     "en": "How you answered Sam was heard at the next machine, and Jules came to you as well.",
+     "es": "Cómo le respondiste a Sam se oyó en la máquina de al lado, y Jules también acudió a ti."
     },
     {
      "fact": "kept",
