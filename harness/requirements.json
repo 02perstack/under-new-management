@@ -35850,5 +35850,21 @@
  ],
  "dependencies": [],
  "next_action": "A person runs a session, times each part and replaces the estimate."
+},
+{
+ "id": "ACC-6464",
+ "description": "A return diary for one volunteer manager, with consent and a return defined in advance (#1539)",
+ "acceptance": "test_demand_documents.py: consent, the definition of a real return and an empty diary. Still open: a volunteer agrees, and the diary is kept over months.",
+ "release": "v1",
+ "owner": "Product",
+ "status": "open",
+ "sources": [
+  "docs/demand/return-diary.md"
+ ],
+ "tests": [
+  "harness/tests/test_demand_documents.py"
+ ],
+ "dependencies": [],
+ "next_action": "The owner finds a volunteer after launch; the volunteer agrees the consent and the definition."
 }
 ]

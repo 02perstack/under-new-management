@@ -44,6 +44,13 @@ class DemandDocumentsTests(unittest.TestCase):
         self.assertIn('## What stops to make room', page)
         self.assertIn('(demand/full-cost.md)', read('docs/INTRO_SESSION.md'))
 
+    def test_return_diary_decides_what_counts_before_it_starts(self):
+        page = read('docs/demand/return-diary.md')
+        for need in ('## Consent', 'one volunteer', '## What counts as a real return', 'Decided before', '## The diary', 'Why I stopped', 'What I would miss', 'Nobody has volunteered'):
+            self.assertIn(need, page)
+        diary = page.split('## The diary')[1].split('##')[0]
+        self.assertEqual([line for line in diary.splitlines() if line.startswith('|')][2:], ['| | | | | | | |'] * 3)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -66,3 +66,4 @@ Continue when an adopter delivers it without help and asks for another. Defer or
 | [launch-announcement.md](launch-announcement.md) | Draft announcement for one customer, with the ten hardest questions |
 | [costly-failures.md](costly-failures.md) | Three recognised failures, the matching lessons and what is not shown |
 | [full-cost.md](full-cost.md) | Estimated hours a first session takes, not yet timed |
+| [return-diary.md](return-diary.md) | One volunteer manager, and what counts as coming back |
