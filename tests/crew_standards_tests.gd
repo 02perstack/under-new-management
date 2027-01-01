@@ -19,6 +19,8 @@ func run() -> void:
 	texts()
 	agreeing()
 	reminding()
+	late()
+	absent()
 	too_soon()
 	a_week_away()
 	saves()
@@ -128,6 +130,40 @@ func reminding() -> void:
 	row=until_closed(gone)
 	check(row.how=="colleague" and row.by!=left and row.by!=who,"somebody who is here says it: "+str(row))
 
+## Nobody slips so late that the end of the shift answers for the crew, and a slip belongs to the shift in which it was seen.
+func late() -> void:
+	var model=crew()
+	book(model).next=model.shift_limit()-20
+	while not model.shift_ended():
+		model.tick()
+		check(book(model).slip.is_empty() or model.shift_limit()-int(book(model).slip.minute)>=25,"no slip just before the end")
+	until_slip(model)
+	check(int(model.s.business.shift)==2 and until_closed(model).how=="colleague" and book(model).past.back().shift==2,"it comes on the next day, and a colleague says it: "+str(book(model).past))
+	var over=crew()
+	book(over).habit=0
+	book(over).next=over.shift_limit()-40
+	until_slip(over)
+	check(until_closed(over).how=="nobody" and int(over.s.business.shift)==2 and book(over).past.back().shift==1,"yesterday's slip stays yesterday's: "+str(book(over).past))
+
+## Somebody who is not on the roster now has no part in it, and nobody is told "too soon" when nobody else could have spoken.
+func absent() -> void:
+	var model=crew(false)
+	var off: String=Standards.name_of(model,0)
+	model.s.workers[0].availability=[[5000,6000]]
+	check(Standards.proposals(model).all(func(row): return row.by!=off and off not in row.wanted),"a day off: no proposal and no vote")
+	check(Standards.agree(model)=="" and not model.s.workers[0].has("incident_absences"),"and not called to the talk")
+	for round in 6:
+		until_slip(model)
+		check(book(model).slip.who!=off and book(model).slip.by!=off,"and nothing to remind or be reminded of")
+		until_closed(model)
+		if int(model.s.minute)>4500: break
+	var lone=crew()
+	until_slip(lone)
+	for worker in lone.s.workers: if worker.name!=book(lone).slip.who: worker.incident_absences=[[int(lone.s.minute)+1,int(lone.s.minute)+300]]
+	for minute in 30: lone.tick()
+	check(not book(lone).slip.is_empty() and Standards.step_in(lone)=="","everybody else is off ill; you say it")
+	check(book(lone).past.back().how=="needed" and book(lone).habit==2 and not Ui.came(book(lone),book(lone).past.back()).contains("-"),"which was not too soon: "+Ui.came(book(lone),book(lone).past.back()))
+
 func too_soon() -> void:
 	var model=crew()
 	check(Standards.step_in(model)!="","nothing to say while nothing has slipped")
@@ -216,6 +252,8 @@ func screen() -> void:
 		check(not game.report_panel.visible and book(model).slip==slip,"leaving it changes nothing")
 		until_closed(model)
 		Ui.open(game)
+		var names: Dictionary={"name":slip.who,"by":slip.by}
+		check(text().contains(Ui.say(int(book(model).rules[int(slip.rule)].id),"slip",names)+" "+Ui.say(int(book(model).rules[int(slip.rule)].id),"said",names)),"how the colleague said it, and to whom: "+text())
 		check(text().contains(L.f(Ui.CAME.colleague,[slip.by,20])) and text().contains("15"),"afterwards it says who spoke and that it gets quicker: "+text())
 		for round in 3:
 			until_slip(model)
@@ -225,7 +263,7 @@ func screen() -> void:
 			check(text().contains(L.t("Too soon: in %d min the crew would have done it alone. Now nobody speaks up any more. They wait for you.").get_slice("%d",0)),"too soon is said at once: "+text())
 			if round==0: check(text().contains(L.f("Too soon: in %d min the crew would have done it alone. Next time a colleague waits %d min, not %d, because you may be quicker.",[15,20,15])),"with what it changes: "+text())
 		check(book(model).habit==0 and control("AskWho")!=null and text().contains(L.t("When something slips now, nobody says anything. Everybody waits for you, and it stays as it is when you are away.")),"and what it came to: "+text())
-		check(not RegEx.create_from_string("[+-]\\d|/100|%|score|points|\\{").search(text()),"no score and no gap: "+text())
+		check(not RegEx.create_from_string("[+-]\\d|/100|%|score|points(?! at)|\\{").search(text()),"no score and no gap: "+text())
 		control("AskWho").pressed.emit()
 		await settle()
 		check(book(model).habit==1 and control("AskWho")==null,"the way back")

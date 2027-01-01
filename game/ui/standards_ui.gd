@@ -1,6 +1,6 @@
 extends RefCounted
 ## #1636: the page THE CREW'S OWN STANDARDS (crew_standards.gd). The crew proposes and agrees, colleagues remind each other, and the page
-## shows what became of it when the supervisor was quicker. It names who spoke up, never how often somebody forgot.
+## shows what became of it when the supervisor was quicker. It names both people of one scene, never how often somebody forgot.
 const L=preload("res://game/ui/localization.gd")
 const Standards=preload("res://game/sim/crew_standards.gd")
 const ThanksUi=preload("res://game/ui/recognition_ui.gd")
@@ -45,7 +45,7 @@ static func agreed(game, lines: Array, no: String) -> void:
 	lines.append("\n".join([L.f("AGREED BY THE CREW ON SHIFT %d",[int(now.shift)])]+now.rules.map(func(rule): return "• "+L.f("%s Proposed by %s.",[say(int(rule.id),"rule"),rule.by]))))
 	if not now.slip.is_empty():
 		lines.append(L.t("JUST NOW")+"\n"+say(int(now.rules[int(now.slip.rule)].id),"slip",{"name":now.slip.who})+" "+L.t(FREE if int(now.habit)>0 else WAITING).format({"by":now.slip.by}))
-		if no=="":
+		if Standards.refusal(game.model,0)=="":
 			ThanksUi.button(game,"StepIn",L.t("Say it yourself, now"),func(): answered(game,Standards.step_in(game.model),L.t("You said it.")))
 			ThanksUi.button(game,"LeaveIt",L.t("Leave it to them and go on"),func(): game.report_panel.hide())
 	lines.append(habit(now))
@@ -70,6 +70,7 @@ static func came(now: Dictionary, row: Dictionary) -> String:
 	var how: String=row.how
 	var words: String=L.f(CAME[how],[row.by,int(row.after)]) if how=="colleague" else L.f(CAME[how],[int(row.after),row.by]) if how=="soon" else L.f(CAME[how],[int(row.after)]) if how=="needed" else L.t(CAME[how])
 	var parts: Array=[L.f("Shift %d. %s",[int(row.shift),say(rule,"rule")]),words]
+	if how=="colleague": parts.insert(1," ".join(["slip","said"].map(func(part): return say(rule,part,{"name":row.who,"by":row.by}))))
 	if row.more: parts.append(L.t("Then they noticed one more small thing that nobody had mentioned, and put it right as well."))
 	if how=="soon":
 		var before: int=Standards.waits(int(row.habit))
