@@ -37259,5 +37259,51 @@
   "ACC-6700"
  ],
  "next_action": "A qualified person must check the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6704",
+ "description": "Before machines restart after an alarm, each has its named checks and somebody with the authority says yes (#1728)",
+ "acceptance": "safe_return_tests.gd: three checks for the building and four for each of up to three machines of the player's own floor. What a check finds must be put right. Only a person who may restart in the running game can say yes, by name, and only to a machine without an open check; with nobody there the owner decides by telephone. Leaving machines off is always allowed. Moves nothing in the game. Goes on after saving and loading and after machines are sold. English, Spanish and 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/safe_return.gd",
+  "game/sim/safety_incidents.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/safe_return_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the checks and the examples of harm. Nobody has played it yet."
+},
+{
+ "id": "ACC-6705",
+ "description": "A waiting customer presses for a restart, and a missed check shows its harm (#1728)",
+ "acceptance": "safe_return_tests.gd pressure() and one_missed(): the customer of the next open order rings up to three times; a promise to start at once is named afterwards. A start with an open check is allowed and shows at once what the check would have found and an example of what can follow, in calm words; where nothing was wrong, the page says that this was luck. Two public sources with their links are on the page.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/safe_return.gd",
+  "game/sim/safety_incidents.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/safe_return_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the checks and the examples of harm. Nobody has played it yet."
 }
 ]

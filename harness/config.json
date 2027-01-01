@@ -449,6 +449,7 @@
     "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
+    "safe_return_tests.gd",
     "safety_authority_tests.gd",
     "safety_drills_tests.gd",
     "safety_ergonomics_screen_tests.gd",
@@ -1048,6 +1049,10 @@
     },
     "first_minute_tests.gd": {
       "pattern": "PASS: the first minute of an emergency",
+      "count": 1
+    },
+    "safe_return_tests.gd": {
+      "pattern": "PASS: when it is safe to return",
       "count": 1
     },
     "headcount_tests.gd": {

@@ -958,6 +958,8 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	"%s knows the floor, but may not decide on a restart.":"t",
+	"%s may decide, and says yes only to a machine without an open check.":"t",
 	"Small bet funded: %s.":"t",
 	"Small bet closed: %s.":"t",
 	"Small bet paid out: %s, $%d.":"tn",

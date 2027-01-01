@@ -1,9 +1,11 @@
 extends "res://game/ui/desk_page.gd"
 ## #1517: the pages of an emergency drill, opened from Safety management, Emergency drills. First the minute after the alarm
-## (#1721), then the count outside (#1724). The words are drafts in game/data/emergency_rehearsal.json and every page says so.
+## (#1721), then the count outside (#1724), then the way back to work (#1728). The words are drafts in game/data/emergency_rehearsal.json and every page says so.
 
 const Minute=preload("res://game/sim/first_minute.gd")
 const Count=preload("res://game/sim/headcount.gd")
+const Back=preload("res://game/sim/safe_return.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
 const Replay=preload("res://game/ui/emergency_replay.gd")
 const GROUPS={"all":"Say to everybody","one":"Say to one person","phone":"Say on the phone to the fire service"}
 const DRILLS="SAFETY MANAGEMENT"
@@ -193,3 +195,104 @@ func counted(run: Dictionary, lines: Array) -> void:
 	if found.gaps.is_empty(): lines.append("  "+L.t("Nothing was missing on the list."))
 	for gap in found.gaps: lines.append("  "+words(t.gap[gap[0]]) % str(gap[1]))
 	lines.append_array(["",L.f("PRACTISE NEXT · %s",words(t.next[found.next])),"",words(t.assumed)]+sources(["account","everyone","wardens"]))
+
+# ---------------------------------------------------------------- when is it safe to return? (#1728)
+
+var who: int=0
+
+func machine_name(run: Dictionary, index: int) -> String:
+	return "%d. %s" % [index+1,L.dynamic(run.machines[index].name)]
+
+func safe_return() -> void:
+	var t: Dictionary=Back.texts()
+	var run: Dictionary=Minute.data(model()).get("back",{})
+	begin("WHEN IS IT SAFE TO RETURN?","safe_return")
+	main.report_text.set_meta("story",true)
+	var lines: Array=[words(Minute.texts().draft),""]
+	if run.is_empty() or run.closed:
+		if run.is_empty(): lines.append_array([words(t.intro),"",words(t.assumed)]+sources(["restart","wardens"]))
+		else: returned(run,lines)
+		var refused: String=Minute.refusal(model())
+		if refused.is_empty(): once(L.t("Start the drill") if run.is_empty() else L.t("Hold the drill again"),"StartReturn",func(): act(Back.start(model()),safe_return))
+		else: lines.append_array(["",L.t(refused)])
+	else: returning(run,lines)
+	back_link()
+	finish(lines)
+
+func check_links(run: Dictionary, ids: Array) -> void:
+	for id in ids:
+		var tag: String=id.replace(":","_")
+		if id in run.checked and not Back.done(run,id): once(L.f("Put right: %s",words(Back.texts().checks[Back.kind_of(id)].mend))+" · 3 min","Mend_"+tag,func(): act(Back.mend(model(),id),safe_return))
+		else: once(words(Back.texts().checks[Back.kind_of(id)].name)+(" · "+L.t("in order") if Back.done(run,id) else " · 1 min"),"Check_"+tag,func(): act(Back.check(model(),id),safe_return)).disabled=Back.done(run,id)
+
+func customer(run: Dictionary) -> String:
+	var t: Dictionary=Back.texts()
+	var call: String=words(t.calls.broken if not run.replies.is_empty() and run.replies.back()=="atonce" else t.calls.rings[run.replies.size()])
+	if run.order.name=="": return call
+	return call+" "+L.f("The order: %s, promised for minute %d.",[L.job(run.order.name),int(run.order.due)])
+
+func returning(run: Dictionary, lines: Array) -> void:
+	var t: Dictionary=Back.texts()
+	lines.append(L.f("DRILL · %d min since the alarm went silent · %d of %d checks done",[Back.minutes(run),Back.checks(run).filter(func(id): return Back.done(run,id)).size(),Back.checks(run).size()]))
+	if run.checked.is_empty(): lines.append_array(["",words(t.intro)])
+	if Back.ringing(run): lines.append_array(["",L.t("THE TELEPHONE RINGS"),"  "+customer(run)])
+	var found: Array=run.checked.filter(func(id): return Back.faulty(run,id) and not Back.done(run,id))
+	if not found.is_empty(): lines.append_array(["",L.t("NOT IN ORDER")])
+	for id in found: lines.append("  "+(machine_name(run,id.to_int())+": " if id.contains(":") else "")+words(t.checks[Back.kind_of(id)].found))
+	lines.append_array(["",L.t("WHO MAY SAY YES"),"  "+(L.f("%s, to each machine without an open check.",run.yes) if run.yes!="" else L.t("The owner, on the telephone, to each machine without an open check.") if run.owner else L.t("Nobody has said yes yet."))])
+	if not model().s.has("delegation") and int(model().s.get("business",{}).get("lead",-1))<0: lines.append("  "+L.t("No floor lead or general manager is named here, so anybody at work may decide. On a real site that person is named before the day it matters."))
+	lines.append_array(["",L.t("THE MACHINES")])
+	for index in run.machines.size():
+		var one: Dictionary=Back.started(run,index)
+		lines.append("  %s: %s" % [machine_name(run,index),L.f("off, %d checks open",Back.open_checks(run,index).size()) if one.is_empty() else L.t("running")])
+		if not one.is_empty(): lines.append_array(harm(run,one.open))
+	if Back.ringing(run):
+		heading("The telephone")
+		for answer in Back.REPLIES: once(words(t.replies[answer]),"Reply_"+answer,func(): act(Back.reply(model(),answer),safe_return))
+	heading("Before anybody goes in")
+	check_links(run,Back.PLACE)
+	if run.yes=="" and not run.owner:
+		heading("Who says yes?")
+		var crew: Array=range(model().s.workers.size()).filter(func(index): return Safety.present(model(),index))
+		if not crew.is_empty():
+			var person: int=crew[who%crew.size()]
+			link(L.f("Person: %s (change)",worker_name(person)),func():
+				who+=1
+				safe_return()).name="Person"
+			once(L.f("Ask %s to decide · 1 min",worker_name(person)),"AskYes",func(): act(Back.ask(model(),person),safe_return))
+		if not Back.somebody_may(model()): once(L.t("Nobody here may decide: call the owner · 5 min"),"AskOwner",func(): act(Back.ask_owner(model()),safe_return))
+	for index in run.machines.size():
+		if not Back.started(run,index).is_empty(): continue
+		heading(machine_name(run,index))
+		check_links(run,Back.of_machine(index))
+		var missing: int=Back.open_checks(run,index).size()
+		once(L.f("Start %s with %d checks open",[machine_name(run,index),missing]) if missing>0 else L.f("Start %s",machine_name(run,index)) if run.yes!="" or run.owner else L.f("Start %s without a yes",machine_name(run,index)),"Start_%d" % index,func(): act(Back.start_machine(model(),index),safe_return))
+	heading("Or not today")
+	once(L.t("Leave the other machines off and end the drill"),"LeaveOff",func(): act(Back.finish(model()),safe_return))
+
+## What an open check would have found. Where nothing was wrong, that was luck, and the page says so.
+func harm(run: Dictionary, missed: Array) -> Array:
+	var out: Array=[]
+	for id in missed:
+		var text: Dictionary=Back.texts().checks[Back.kind_of(id)]
+		out.append("    "+L.f("Not checked: %s",words(text.name)))
+		out.append("      "+(words(text.found)+" "+words(text.harm) if Back.faulty(run,id) else L.t("This time nothing was wrong there. Nobody knew that at the start.")))
+	return out
+
+func returned(run: Dictionary, lines: Array) -> void:
+	var t: Dictionary=Back.texts()
+	var found: Dictionary=Back.result(run)
+	lines.append(L.f("THE RETURN · %d of %d machines started · %d minutes",[run.started.size(),run.machines.size(),found.minutes]))
+	lines.append(L.f("Every check, every repair and the yes take %d minutes together.",found.whole))
+	if not found.hurt.is_empty(): lines.append(words(t.cost))
+	lines.append_array(["",L.t("THE MACHINES")])
+	var told: Array=[]
+	for index in run.machines.size():
+		var one: Dictionary=Back.started(run,index)
+		lines.append("  %s: %s" % [machine_name(run,index),L.t("stayed off") if one.is_empty() else L.t("started with every check done and a yes") if one.yes else L.t("started without a yes") if one.open.is_empty() else L.f("started with %d checks open",one.open.size())])
+		if one.is_empty(): continue
+		lines.append_array(harm(run,one.open.filter(func(id): return id not in told)))
+		told.append_array(one.open)
+	if found.hurried: lines.append_array(["",L.t("THE CUSTOMER"),"  "+words(t.hurried)])
+	elif not run.replies.is_empty(): lines.append_array(["",L.t("THE CUSTOMER"),"  "+words(t.honest)])
+	lines.append_array(["",L.f("PRACTISE NEXT · %s",words(t.next[found.next])),"",words(t.assumed)]+sources(["restart","wardens"]))

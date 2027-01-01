@@ -296,6 +296,15 @@
     "en": "Wardens use the lists they have to see who may still be inside, report missing people, and do not take a silenced alarm for an all-clear.",
     "es": "Los encargados de evacuación usan las listas que tienen para ver quién puede seguir dentro, comunican quién falta y no toman una alarma silenciada por un permiso para volver."
    }
+  },
+  "restart": {
+   "title": "OSHA, 29 CFR 1910.147 The control of hazardous energy, paragraph (e)",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+   "checked": "2027-01-01",
+   "claim": {
+    "en": "After a lockout, this United States rule asks for three things before energy returns to a machine: loose items are out and the machine is whole, everybody is in a safe place, and the people concerned are told. The drill borrows that order for a return after an alarm.",
+    "es": "Después de un bloqueo, esta norma de Estados Unidos pide tres cosas antes de devolver la energía a una máquina: que no queden objetos sueltos y la máquina esté completa, que todos estén en un lugar seguro y que se avise a las personas afectadas. El simulacro toma ese orden para volver después de una alarma."
+   }
   }
  },
  "count": {
@@ -495,6 +504,216 @@
    "good": {
     "en": "The list was right this morning, and so was the count. Try it with other people on the floor.",
     "es": "La lista de esta mañana estaba bien, y el recuento también. Repítelo con otra gente en la planta."
+   }
+  }
+ },
+ "back": {
+  "title": {
+   "en": "When is it safe to return?",
+   "es": "¿Cuándo es seguro volver?"
+  },
+  "intro": {
+   "en": "This is a drill. The alarm has gone silent and everybody waits outside. A silent alarm is not a yes. Each machine needs its checks, and somebody with the authority must decide. Meanwhile the customer rings. You can start a machine at any moment, also too early: this is the place to see what happens then.",
+   "es": "Esto es un simulacro. La alarma ha callado y todos esperan fuera. Que la alarma calle no es un permiso. Cada máquina necesita sus comprobaciones, y tiene que decidir alguien con autoridad para hacerlo. Mientras tanto, llama el cliente. Puedes arrancar una máquina en cualquier momento, también demasiado pronto: aquí puedes ver qué pasa entonces."
+  },
+  "assumed": {
+   "en": "The checks are a short example, not a complete list for your machines. What is out of order and the minutes are made up for the drill.",
+   "es": "Las comprobaciones son un ejemplo breve, no una lista completa para tus máquinas. Lo que no está en orden y los minutos son inventados para el simulacro."
+  },
+  "checks": {
+   "cause": {
+    "name": {
+     "en": "The cause is found and made safe",
+     "es": "La causa está encontrada y ya no es un peligro"
+    },
+    "found": {
+     "en": "The cable that smoked is still connected.",
+     "es": "El cable que echaba humo sigue conectado."
+    },
+    "mend": {
+     "en": "disconnect the cable and mark it",
+     "es": "desconectar el cable y marcarlo"
+    },
+    "harm": {
+     "en": "It smokes again, and everybody has to leave a second time.",
+     "es": "Vuelve a echar humo y todos tienen que salir por segunda vez."
+    }
+   },
+   "count": {
+    "name": {
+     "en": "Everybody is counted",
+     "es": "Todos están contados"
+    },
+    "found": {
+     "en": "One name on the list has no answer yet.",
+     "es": "Un nombre de la lista sigue sin respuesta."
+    },
+    "mend": {
+     "en": "find the person who did not answer",
+     "es": "encontrar a la persona que no contestó"
+    },
+    "harm": {
+     "en": "Somebody may still be inside while the machines start, and nobody is looking.",
+     "es": "Puede quedar alguien dentro mientras arrancan las máquinas, y nadie lo busca."
+    }
+   },
+   "clear": {
+    "name": {
+     "en": "Whoever leads the emergency has said that people may go in",
+     "es": "Quien dirige la emergencia ha dicho que se puede entrar"
+    },
+    "found": {
+     "en": "Somebody only switched the sound off. The fire service is still looking round.",
+     "es": "Alguien solo ha apagado el sonido. Los bomberos siguen revisando."
+    },
+    "mend": {
+     "en": "wait for the word of the fire service",
+     "es": "esperar la palabra de los bomberos"
+    },
+    "harm": {
+     "en": "People walk into a place that nobody has declared safe yet.",
+     "es": "La gente entra en un lugar que nadie ha declarado seguro todavía."
+    }
+   },
+   "guard": {
+    "name": {
+     "en": "The guard is back and fixed",
+     "es": "La protección está puesta y fijada"
+    },
+    "found": {
+     "en": "The guard leans against the wall.",
+     "es": "La protección está apoyada en la pared."
+    },
+    "mend": {
+     "en": "fit the guard and fix it",
+     "es": "poner la protección y fijarla"
+    },
+    "harm": {
+     "en": "A hand can reach the moving part, and somebody can lose a finger.",
+     "es": "Una mano puede llegar a la parte que se mueve, y alguien puede perder un dedo."
+    }
+   },
+   "people": {
+    "name": {
+     "en": "Nobody is in or behind the machine",
+     "es": "No hay nadie dentro ni detrás de la máquina"
+    },
+    "found": {
+     "en": "Somebody is behind the machine, fetching a coat.",
+     "es": "Hay alguien detrás de la máquina, recogiendo un abrigo."
+    },
+    "mend": {
+     "en": "ask the person to come out",
+     "es": "pedir a la persona que salga"
+    },
+    "harm": {
+     "en": "The machine starts beside somebody who does not expect it, and can catch a sleeve.",
+     "es": "La máquina arranca junto a alguien que no lo espera y puede engancharle una manga."
+    }
+   },
+   "tools": {
+    "name": {
+     "en": "Tools, rags and loose parts are out",
+     "es": "No quedan herramientas, trapos ni piezas sueltas"
+    },
+    "found": {
+     "en": "A spanner lies on the table of the machine.",
+     "es": "Hay una llave inglesa sobre la mesa de la máquina."
+    },
+    "mend": {
+     "en": "take the spanner away",
+     "es": "retirar la llave inglesa"
+    },
+    "harm": {
+     "en": "The machine can throw it, and it can hit the person who stands in front.",
+     "es": "La máquina puede lanzarla y darle a quien esté delante."
+    }
+   },
+   "told": {
+    "name": {
+     "en": "One person starts it, and the others know",
+     "es": "La arranca una sola persona, y los demás lo saben"
+    },
+    "found": {
+     "en": "Two people stand at two switches. Each thinks that the other is only watching.",
+     "es": "Hay dos personas ante dos mandos. Cada una cree que la otra solo mira."
+    },
+    "mend": {
+     "en": "agree who starts it",
+     "es": "acordar quién la arranca"
+    },
+    "harm": {
+     "en": "One starts it while the other still has a hand inside.",
+     "es": "Una la arranca mientras la otra aún tiene la mano dentro."
+    }
+   }
+  },
+  "calls": {
+   "rings": [
+    {
+     "en": "The customer asks when you go on. Their van is waiting.",
+     "es": "El cliente pregunta cuándo seguís. Su furgoneta está esperando."
+    },
+    {
+     "en": "The customer again: \"The alarm is off. I can hear that it is off. What are you waiting for?\"",
+     "es": "Otra vez el cliente: «La alarma está apagada. Lo oigo desde aquí. ¿A qué esperáis?»"
+    },
+    {
+     "en": "The customer a third time: \"Ten minutes for a bit of smoke. Somebody else would be running by now.\"",
+     "es": "El cliente por tercera vez: «Diez minutos por un poco de humo. Otros ya estarían trabajando.»"
+    }
+   ],
+   "broken": {
+    "en": "The customer: \"You said at once. So why is nothing moving?\"",
+    "es": "El cliente: «Dijiste que enseguida. ¿Y por qué no se mueve nada?»"
+   }
+  },
+  "replies": {
+   "honest": {
+    "en": "\"We start when every machine is checked. I ring you then.\"",
+    "es": "«Arrancamos cuando esté comprobada cada máquina. Entonces te llamo.»"
+   },
+   "atonce": {
+    "en": "\"We start at once.\"",
+    "es": "«Arrancamos enseguida.»"
+   }
+  },
+  "hurried": {
+   "en": "You promised to start at once before the checks were done. From then on each check looked like a broken promise.",
+   "es": "Prometiste arrancar enseguida antes de acabar las comprobaciones. Desde entonces, cada comprobación parecía una promesa rota."
+  },
+  "honest": {
+   "en": "You promised only what you could keep: a call when the checks are done.",
+   "es": "Prometiste solo lo que podías cumplir: una llamada al acabar las comprobaciones."
+  },
+  "cost": {
+   "en": "One check takes a minute. After harm like this the machine stands still for much longer, and the order waits with it.",
+   "es": "Una comprobación cuesta un minuto. Después de un daño así, la máquina se queda parada mucho más tiempo, y el pedido espera con ella."
+  },
+  "next": {
+   "missed": {
+    "en": "Do the open check first. It was the one that mattered.",
+    "es": "Haz primero la comprobación que dejaste abierta. Era la que importaba."
+   },
+   "luck": {
+    "en": "Nothing happened, and that was luck. Next time, know it before you start.",
+    "es": "No pasó nada, y fue suerte. La próxima vez, compruébalo antes de arrancar."
+   },
+   "yes": {
+    "en": "The checks were done. Now let somebody with the authority say yes, by name.",
+    "es": "Las comprobaciones estaban hechas. Ahora deja que alguien con autoridad diga que sí, con su nombre."
+   },
+   "promise": {
+    "en": "Checks and yes were there. Next time promise the customer a call, not a start.",
+    "es": "Estaban las comprobaciones y el permiso. La próxima vez promete al cliente una llamada, no un arranque."
+   },
+   "off": {
+    "en": "Leaving machines off is always allowed. Next time try to bring one back with every check done.",
+    "es": "Dejar las máquinas paradas siempre está permitido. La próxima vez intenta arrancar una con todas las comprobaciones hechas."
+   },
+   "good": {
+    "en": "Every machine you started had its checks and a yes. Try it with other machines.",
+    "es": "Cada máquina que arrancaste tenía sus comprobaciones y un permiso. Repítelo con otras máquinas."
    }
   }
  }
