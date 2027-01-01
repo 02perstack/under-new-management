@@ -77,3 +77,9 @@ Compared 37263e8b with 4ee07861: 105 commits, 96 game or harness scripts changed
 | `game/planner/site_editor.gd` | 9 | 2 |
 | `game/main.gd` | 9 | 10 |
 | `game/ui/report_dialogs.gd` | 9 | 8 |
+
+## A checker for the game's scripts (#2161)
+
+**Not tried.** The candidate is `gdlint` from [godot-gdscript-toolkit](https://github.com/Scony/godot-gdscript-toolkit). It is not installed on this computer, and installing it downloads a package, which needs the owner's permission. So there are no findings to sort.
+
+**Decision for now: not adopted.** To try it, install one pinned version outside the repository, run `gdlint` on `game/sim/ledger.gd`, `game/sim/save_validation.gd` and `game/ui/shell.gd`, check first that it parses Godot 4.7.2 scripts, and sort each finding into real and false here. Keep it report only and change no formatting.

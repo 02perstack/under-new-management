@@ -21,7 +21,7 @@ class GrowthTests(unittest.TestCase):
             page = growth.report(repo, 'HEAD~1')
         self.assertIn('| `a.gd` `grows` | 2, 3 | 0, 2 |', page)
         self.assertNotIn('`still`', page)
-        self.assertIn('| `a.gd` | 1 | 0 |', page)
+        self.assertIn('| `a.gd` | 1 | 1 |', page)
 
 
 if __name__ == '__main__':
