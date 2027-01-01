@@ -34,6 +34,9 @@
     "proof_save_tests.gd": 240,
     "dilemma_limits_tests.gd": 240,
     "dilemma_tests.gd": 480,
+    "harm_check_tests.gd": 240,
+    "harm_days_tests.gd": 300,
+    "harm_versions_tests.gd": 240,
     "people_case_tests.gd": 240,
     "people_friend_tests.gd": 360,
     "people_limit_tests.gd": 240,
@@ -215,6 +218,9 @@
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "handover_tests.gd",
+    "harm_check_tests.gd",
+    "harm_days_tests.gd",
+    "harm_versions_tests.gd",
     "hazard_results_tests.gd",
     "hazard_review_tests.gd",
     "heijunka_tests.gd",
@@ -2520,6 +2526,18 @@
     },
     "escape_keys_tests.gd": {
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
+      "count": 1
+    },
+    "harm_check_tests.gd": {
+      "pattern": "PASS: \\d+ harm checks",
+      "count": 1
+    },
+    "harm_days_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
+      "count": 1
+    },
+    "harm_versions_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
       "count": 1
     },
     "evenings_tests.gd": {

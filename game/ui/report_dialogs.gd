@@ -20,6 +20,7 @@ const L = preload("res://game/ui/localization.gd")
 const FileVersion=preload("res://game/sim/file_version.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
 const EveningUi=preload("res://game/ui/evening_ui.gd")
+const HarmLines=preload("res://game/ui/harm_lines.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
 const GhostPromiseReview = preload("res://game/ui/ghost_promise_review.gd")
@@ -1830,10 +1831,12 @@ func show_report() -> void:
 	var title=Model.SECTORS[main.model.s.business.sector] if main.model.s.has("business") else ("FRIDAY RUSH" if friday else "FIRST SHIFT")
 	if main.model.is_workplace(): title=L.t(main.model.s.workplace.name)
 	var outcome="Progress"
+	var harm: Array=Model.HarmCheck.found(main.model,Model.HarmCheck.shift_of(main.model.s)) if main.session_ended() else []
 	if main.model.shift_ended():
 		var met: bool=friday and main.model.rush_met() and main.model.on_time()>=Model.FRIDAY_ON_TIME_TARGET and main.model.s.cash>=Model.FRIDAY_CASH_TARGET
 		outcome=("Targets met" if met else "Targets missed") if friday else "Shift complete"
 		if main.model.business_goal_met(): outcome="Campaign goal reached"
+		if not harm.is_empty() and outcome in ["Targets met","Campaign goal reached"]: outcome="Targets met, but not a win" # #1633
 	var lines: Array[String]=[
 		"%s  /  %s  /  %dm" % [title,outcome,main.model.s.minute],
 		L.f("%s cash   •   %d tiles walked",[L.money(int(main.model.s.cash)),main.model.s.travel]),
@@ -1991,13 +1994,14 @@ func show_report() -> void:
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
 	if main.session_ended():
+		if harm.is_empty(): head.append(L.t(HarmLines.NOBODY))
 		head.append(Insights.lateness(main.model,main.ghost,main.shell.previous_attempt(main.model)))
 		head.append("\n".join(ShiftSummary.build(main.model,main.ghost,main.ghost_taken_at)))
 		var better: String=Insights.turned_round(main.model)
 		if not better.is_empty(): head.push_front(better)
 		var recovery: String=Insights.recovery(main.model,main.report_replay.visible,main.opening_shift)
 		if not recovery.is_empty(): head.append(recovery)
-		offer_celebration()
+		if harm.is_empty(): offer_celebration()
 	head.append(Insights.comparison(main.model,main.ghost))
 	var traded: String=Insights.trade_off(main.model,main.ghost,main.shell.previous_attempt(main.model))
 	if not traded.is_empty(): head.append(traded)
@@ -2029,6 +2033,7 @@ func show_report() -> void:
 		if not failed: ShiftProblemCard.show(main)
 		Farewell.report(main)
 		EveningUi.report(main)
+		HarmLines.report(main)
 	fold_tools()
 	var not_offered: String=ReplayQuestion.why_not(main)
 	if not not_offered.is_empty(): lines.append(not_offered)

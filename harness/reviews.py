@@ -25,13 +25,13 @@ MAX_BYTES = 2_000_000
 
 # The parts of a role day that a player meets, in the order of the day. The rest of an entry is the scripted day behind RoleDay.run().
 ROLE_PARTS = ('title', 'play_question', 'question', 'cast', 'labels', 'hidden', 'play_goals', 'moments', 'play', 'play_debrief', 'play_also',
-              'play_tradeoffs', 'tradeoffs', 'play_reasons', 'play_examples', 'research')
+              'play_tradeoffs', 'tradeoffs', 'play_reasons', 'play_harm', 'play_examples', 'research')
 INSTEAD = {'question': 'play_question', 'tradeoffs': 'play_tradeoffs'}  # shown only when the other is missing
 WORDS = {'play_question': 'The question of the day', 'question': 'The question of the day', 'cast': 'Who does what', 'labels': 'Figures the player sees',
          'hidden': 'What the player may not see, and why', 'play_goals': 'Goals', 'moments': 'Decision', 'options': 'Choice', 'after': 'What follows',
          'else': 'What follows when it is refused', 'also': 'Extra line', 'do': 'What the game does', 'play': 'What happens during the day', 'events': 'Event',
          'play_debrief': 'The explanation', 'play_also': 'The explanation, extra line', 'play_tradeoffs': 'Trade-offs', 'tradeoffs': 'Trade-offs',
-         'play_reasons': 'What counts as sound reasoning', 'play_examples': 'Finished days to read', 'research': 'What the day rests on',
+         'play_reasons': 'What counts as sound reasoning', 'play_harm': 'Who was hurt', 'play_examples': 'Finished days to read', 'research': 'What the day rests on',
          'evidence_trail': 'Evidence', 'responses': 'Response', 'follow_up': 'Follow-up question', 'sources': 'Source', 'claim': 'What the source is used for',
          'sim': 'The model', 'outcome': 'What can follow', 'text': '', 'prompt': 'The situation'}
 

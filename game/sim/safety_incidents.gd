@@ -224,6 +224,8 @@ static func count_exposure(model) -> void:
 			if model.floor_jobs().any(func(job): return job.status=="Waiting" and int(job.stage)==int(machine.kind)): record.lost=int(record.get("lost",0))+1
 		elif int(machine.busy)>=0 and model.s.workers[int(machine.busy)].task=="Processing" and not machine.has("holds"):
 			record.exposed=int(record.get("exposed",0))+1
+			var spot_cleared: bool=model.s.get("safety_incidents",[]).any(func(incident): return int(incident.station)==int(record.station) and incident.hazard==record.hazard and incident.has("controlled_at"))
+			if not spot_cleared: preload("res://game/sim/harm_check.gd").note(model,int(machine.busy),"exposed",int(record.station),str(record.hazard))
 
 ## Tick: a report nobody owns climbs the role ladder every ESCALATE_MINUTES, at once when the
 ## current level has nobody acting.

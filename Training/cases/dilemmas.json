@@ -4308,6 +4308,21 @@
     }
    ],
    "play_goals": [],
+   "play_harm": [
+    {
+     "if": [
+      {
+       "fact": "first_minute",
+       "at_least": 116
+      }
+     ],
+     "who": "Elsa Brandt",
+     "text": {
+      "en": "Elsa Brandt, who is 84, breathed smoke, because the brackets for the outside stairs were not there yet.",
+      "es": "Elsa Brandt, de 84 años, respiró humo, porque los soportes de la escalera exterior todavía no estaban puestos."
+     }
+    }
+   ],
    "play_debrief": {
     "en": "It is the next morning. Your limit is now ${buyer_limit}.",
     "es": "Es la mañana siguiente. Tu límite es ahora de {buyer_limit} $."

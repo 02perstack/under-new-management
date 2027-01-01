@@ -37026,5 +37026,52 @@
   "ACC-6530"
  ],
  "next_action": "Run harness/web_smoke.py on a browser build: traced_drawing has only run against a fake page."
+},
+{
+ "id": "ACC-6252",
+ "description": "The result of a day names who paid for it before any figure (#1633)",
+ "acceptance": "harm_check_tests.gd: every floor counts minute by minute who was hurt or taken off the work, who worked beside a reported danger that was not stopped or made safe, and who went on working exhausted (80 or more out of 100); a second count in the test agrees on every training floor and every kind of campaign. The result of a role day, a dilemma and a finished shift puts the person and the cause above the score and the promises, says that the day does not count as a win, and celebrates nothing; a day without goals names the person and speaks of no win. Where nobody paid, it says that the records show nobody. Goals that were met stay met. Harm that only the text of a day tells is named too. A save from before it loads; a damaged entry is refused. No line is cut at 1440x900 and 800x600. The note says that the check is a draft and that exhaustion says nothing about health. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/harm_check.gd",
+  "game/ui/harm_lines.gd",
+  "game/sim/role_day.gd",
+  "game/sim/safety_incidents.gd",
+  "game/sim/simulation.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/report_dialogs.gd",
+  "Training/roles/role-days.json",
+  "Training/cases/dilemmas.json"
+ ],
+ "tests": [
+  "tests/harm_check_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who knows safety at work checks what counts as harm and the words before anybody calls them reviewed."
+},
+{
+ "id": "ACC-6253",
+ "description": "No existing day is won at somebody's expense (#1633)",
+ "acceptance": "harm_days_tests.gd and harm_versions_tests.gd: all 346 winning sets of choices of the 42 role days and all 68 of their numbered versions are played; each still wins as measured and leaves nobody hurt, exposed or exhausted, so the rule takes no win away and harness/role-day-sets.json is unchanged. Each answer of every dilemma and open case is played once, and everybody who paid has a complete row. role_day_case.gd checks the same for every losing day it plays. A new day that can only be won at somebody's expense fails.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/harm_check.gd",
+  "game/sim/role_day.gd",
+  "harness/role-day-sets.json"
+ ],
+ "tests": [
+  "tests/harm_days_tests.gd",
+  "tests/harm_versions_tests.gd",
+  "tests/harm_days_case.gd",
+  "tests/role_day_case.gd"
+ ],
+ "dependencies": [
+  "ACC-6252"
+ ],
+ "next_action": "None."
 }
 ]
