@@ -47,7 +47,7 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"walk_find","stand_in_fix","sort_lot","warn_customers",
 	"clear_area","tell_customer",
 	"care_round","learn","away","invest","revise_target",
-	"kaizen_start","kaizen_follow","bench_check","customer_dates","note","add_plate","pause_machine","try_on_copy","move_machine","book_installer","install_machine","answer_variation",
+	"kaizen_start","kaizen_follow","bench_check","customer_dates","note","add_plate","sides","pause_machine","try_on_copy","move_machine","book_installer","install_machine","answer_variation",
 	"take_order","settle_date","buy_from","tell_customers","agree_terms","discount","custom_orders","release_cap","dispatch_rule",
 	"measure_batches","release_passed","customer_checks",
 	"supplier_trouble","supplier_terms","pay","hidden_work","batch_minutes","aisle","stand_still"]
@@ -217,6 +217,9 @@ static func facts() -> Dictionary:
 		"dock_limit":func(m): return m.dollars(int(m.s.get(Delegation.KEY,{}).get("roles",{}).get("dock",{}).get("limit",0))),
 		"time_agreed":func(m): return _names(m,func(w): return w.has("personal_leave")),
 		"kept":func(m): return str(_kept(m)),
+		"new_way":func(m): return ", ".join([1,2,3].filter(func(i): return _side(m,i)>0).map(func(i): return m.s.workers[i].name)),
+		"crew_today":func(m): return _names(m,func(w): return not m.worker_incident_active(w)),
+		"old_way":func(m): return ", ".join([1,2,3].filter(func(i): return _side(m,i)<0).map(func(i): return m.s.workers[i].name)),
 		"readings":func(m): return " · ".join(m.s.stations.map(func(st): return "%d" % int(st.get("wear",0)))),
 		"orders_waiting":func(m): return str(_lot_orders(m).filter(func(job): return int(job.finished)<0 and m.s.supply.lots[0].get("held",false)).size()),
 		"floor_lead":func(m): return Delegation.worker_name(m,int(Delegation.acting(m,"floor").index)) if not Delegation.acting(m,"floor").is_empty() else "",
@@ -231,6 +234,7 @@ static func measures() -> Dictionary:
 	return {
 		"trust_0":func(m): return _crew_score(m,0,"trust"),
 		"trust_1":func(m): return _crew_score(m,1,"trust"),
+		"trust_2":func(m): return _crew_score(m,2,"trust"),
 		"voice_2":func(m): return _crew_score(m,2,"voice"),
 		"voice_3":func(m): return _crew_score(m,3,"voice"),
 		"orders_out":func(m): return int(m.s.completed)+int(m.s.get("completed_before_shift",0)),
@@ -364,6 +368,51 @@ static func measures() -> Dictionary:
 		"assembly_wear":func(m): return int(m.s.stations[1].get("wear",0)),
 		"assembly_failed":func(m): return int(m.s.get("event_history",[]).any(func(e): return str(e.text).begins_with("Assembly failed after"))),
 		"first_look":func(m): return _noted(m,"first look"),
+		"side_1":func(m): return _side(m,1),
+		"side_2":func(m): return _side(m,2),
+		"with_new":func(m): return [1,2,3].filter(func(i): return _side(m,i)>0).size(),
+		"extra_minutes":func(m): return int(m.s.stations[1].get("control_minutes",0)),
+		"condition":func(m): return _noted(m,"condition"),
+		"listed":func(m): return _noted(m,"listed"),
+		"books_taken":func(m): return _noted(m,"books taken"),
+		"follow_up":func(m): return _noted(m,"follow up"),
+		"sheet_owner":func(m): return _noted(m,"sheet owner"),
+		"limit_set":func(m): return _noted(m,"limit set"),
+		"new_place":func(m): return _noted(m,"new place"),
+		"day_home":func(m): return _noted(m,"day home"),
+		"star_gone":func(m): return _noted(m,"star gone"),
+		"sam_left":func(m): return _noted(m,"sam left"),
+		"shared_steps":func(m): return _noted(m,"shared steps"),
+		"crew_here":func(m): return m.s.workers.filter(func(w): return not w.has("departed") and not m.worker_incident_active(w)).size(),
+		"first_reply":func(m): return _noted(m,"first reply"),
+		"third_reply":func(m): return _noted(m,"third reply"),
+		"line_drawn":func(m): return _noted(m,"line drawn"),
+		"van_sent":func(m): return _noted(m,"van sent"),
+		"heard":func(m): return _noted(m,"heard"),
+		"unsaid":func(m): return _noted(m,"unsaid"),
+		"deal":func(m): return _noted(m,"deal"),
+		"second_talk":func(m): return _noted(m,"second talk"),
+		"agreement_held":func(m): return int(int(_noted(m,"heard")<3)+int(_noted(m,"unsaid")==1)+int(_noted(m,"deal")==1)>=2), # #1610: both were heard, the last failure was spoken about, the urgent order has a rule
+		"agreement_now":func(m): return int(_noted(m,"second talk")==1 or _noted(m,"second talk")==3 and int(measures()["agreement_held"].call(m))==1),
+		"idea_1":func(m): return _noted(m,"first idea"),
+		"idea_2":func(m): return _noted(m,"second idea"),
+		"idea_3":func(m): return _noted(m,"third idea"),
+		"idea_4":func(m): return _noted(m,"fourth idea"),
+		"warned_right":func(m): return int(_noted(m,"first idea") in [2,3])+int(_noted(m,"third idea") in [1,2]), # #1613: two of the owner's three ideas were bad
+		"warned_wrong":func(m): return int(_noted(m,"second idea") in [1,2]),
+		"owner_clamp":func(m): return int([0,1,-2,-1][_noted(m,"first idea")]+[0,0,-2,1][_noted(m,"second idea")]>=0), # #1613: a no costs more than a doubt, and agreeing wins a little back
+		"asks_first":func(m): return int(measures()["warned_right"].call(m)>measures()["warned_wrong"].call(m)),
+		"date_set":func(m): return _noted(m,"date set"),
+		"sam_told":func(m): return _noted(m,"sam told"),
+		"job_end":func(m): return _noted(m,"job end"),
+		"team_word":func(m): return _noted(m,"team word"),
+		"jules_now":func(m): return [0,[0,4,2,1][_noted(m,"date set")],2,3][_noted(m,"job end")], # #1617: 1 makes the list, 2 cuts metal, 3 has gone, 4 still open because the first date came too late
+		"gap_check":func(m): return _noted(m,"gap check"),
+		"gap_reply":func(m): return _noted(m,"gap reply"),
+		"gap_next":func(m): return _noted(m,"gap next"),
+		"admitted":func(m): return [0,2,0,1][_noted(m,"gap reply")], # #1622: how openly Jules names his own gap after he has heard the answer to Sam
+		"bent_frames":func(m): return [0,2,0,4][_noted(m,"gap check")]+([0,1,0,5][_noted(m,"gap next")] if measures()["admitted"].call(m)==0 else 0),
+		"speaks_up":func(m): return int(measures()["admitted"].call(m))+int(_noted(m,"gap next")==2),
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),
@@ -574,6 +623,13 @@ static func _noted(model, key: String) -> int:
 	for project in model.s.get(Projects.KEY,[]):
 		for entry in project.evidence: if str(entry.ref).begins_with(key+"="): return int(str(entry.ref).get_slice("=",1))
 	return 0
+
+## #1602: where somebody stands towards a change, from -2 (against it) to 2 (would teach it); 0 is undecided. Each step is a note.
+static func _side(model, index: int) -> int:
+	var side: int=0
+	for project in model.s.get(Projects.KEY,[]):
+		for entry in project.evidence: if str(entry.ref).begins_with("sides="): side=clampi(side+int(str(entry.ref).get_slice("=",1).get_slice(",",index)),-2,2)
+	return side
 
 ## Orders on time in the next shift if these changes were made now, played on a copy.
 static func _tomorrow_with(model, changes: Array, cap: int=0) -> int:
@@ -1151,7 +1207,9 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			if int(d.kind) not in model.s.workers[int(d.worker)].skills: model.train(int(d.worker))
 			return {"ok":People.start_development_goal(model,int(d.worker),int(d.kind)).contains("set a goal"),"text":""}
 		"away":
-			# Someone is away for reasons of their own, and nothing is held against them.
+			# Someone is away for reasons of their own, and nothing is held against them. With `free` the batch in hand is finished first,
+			# so that nobody who leaves for good takes it along.
+			if d.get("free",false) and not _stand_by(model,[d.worker]): return {"ok":false,"text":""}
 			model.s.workers[int(d.worker)].get_or_add("incident_absences",[]).append([int(d.start),int(d.end)])
 			return _empty_ok("")
 		"invest": return _empty_ok(Strategy.apply(model,str(d.option)))
@@ -1174,6 +1232,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			model.set_due_dates(model.s.jobs.map(func(job): return int(d.dues.get(str(job.id),job.due))))
 			return _empty_ok("")
 		"note": return _empty_ok(Projects.link(model,0,"measure","%s=%d" % [d.key,int(d.value)]))
+		"sides": return _empty_ok(Projects.link(model,model.s[Projects.KEY].size()-1,"measure","sides="+",".join(d.by.map(func(step): return str(int(step)))))) # a step for each of the four, in the record opened last
 		"add_plate":
 			# The last waiting orders of today are changed to the separate extra plate; nobody asked the customer, so the price stays.
 			var plan: Dictionary=model.s.business.product_plan
@@ -1266,10 +1325,12 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			for worker in model.s.workers: worker.get_or_add("incident_absences",[]).append([int(model.s.minute)+1,int(model.s.minute)+1+int(d.minutes)])
 			return _empty_ok("")
 		"batch_minutes":
-			# Writing everything down twice makes each batch take longer at every machine; 0 ends it (#475).
-			for machine in model.s.stations:
+			# Writing everything down twice makes each batch take longer at every machine; 0 ends it (#475). `station` names one machine
+			# alone, and with `each` the minutes count once for every person who does not use the new way (#1602).
+			var longer: int=int(d.minutes)*(3-int(measures()["with_new"].call(model)) if d.get("each",false) else 1)
+			for machine in model.s.stations if not d.has("station") else [model.s.stations[int(d.station)]]:
 				machine.erase("control_minutes")
-				if int(d.minutes)>0: machine.control_minutes=int(d.minutes)
+				if longer>0: machine.control_minutes=longer
 			return _empty_ok("")
 		"release_cap": return _empty_ok(model.set_wip_cap(int(d.cap)))
 		"dispatch_rule": return _empty_ok(model.set_dispatch_policy(str(d.policy)))

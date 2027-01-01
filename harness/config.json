@@ -34,6 +34,9 @@
     "proof_save_tests.gd": 240,
     "dilemma_limits_tests.gd": 240,
     "dilemma_tests.gd": 480,
+    "people_case_tests.gd": 240,
+    "people_limit_tests.gd": 240,
+    "people_truth_tests.gd": 240,
     "role_day_chiefs_tests.gd": 240,
     "role_day_directors_tests.gd": 240,
     "cash_guard_ui_tests.gd": 240,
@@ -237,6 +240,7 @@
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
     "language_switch_tests.gd",
+    "large_site_tests.gd",
     "late_payers_tests.gd",
     "lateness_cost_tests.gd",
     "layout_challenge_tests.gd",
@@ -328,9 +332,12 @@
     "partial_blueprint_ui_tests.gd",
     "pass_marks_tests.gd",
     "passed_on_tests.gd",
+    "people_case_tests.gd",
     "people_leaving_tests.gd",
+    "people_limit_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
+    "people_truth_tests.gd",
     "performance_tests.gd",
     "performance_trend_tests.gd",
     "period_observations_tests.gd",
@@ -1518,6 +1525,18 @@
       "pattern": "PASS: a second learner takes over a real shift",
       "count": 1
     },
+    "people_case_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
+      "count": 1
+    },
+    "people_limit_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
+      "count": 1
+    },
+    "people_truth_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
+      "count": 1
+    },
     "people_surface_tests.gd": {
       "pattern": "PASS: people surface \\d+ checks: ACC-280 .*ACC-281 .*ACC-282 .*ACC-284 .*ACC-285 .*ACC-283 .*ACC-287 .*ACC-286 .*ACC-289 ",
       "count": 1
@@ -2580,6 +2599,10 @@
     },
     "detail_steps_tests.gd": {
       "pattern": "PASS: detail steps \\d+ checks",
+      "count": 1
+    },
+    "large_site_tests.gd": {
+      "pattern": "PASS: large site \\d+ checks",
       "count": 1
     }
   }

@@ -295,7 +295,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	var latest: String=told.call("What happened",day.log.slice(before))
 	var below: Array=[] # what can wait is folded away under the choices
 	var named: Array=[]
-	if dilemma: lines.append(L.t("This dilemma is a draft. Nobody has reviewed it."))
+	if dilemma: lines.append(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it."))
 	game.session_panels.report_header.text=L.f("%s · decision %d of %d",[heading(role,version,id),picks.size()+1,RoleDay.followed(RoleDay.entry_for(id),picks+[0]).moments.size()]).to_upper()
 	if version>0 and picks.is_empty(): lines.append(L.f("This is version %d of the day. Some facts differ from the day as it was written.",[version]))
 	if picks.is_empty(): lines.append(RoleDay.text(role.get("play_question",role.question),spanish))

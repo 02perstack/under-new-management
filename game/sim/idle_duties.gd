@@ -26,8 +26,10 @@ const BREAK_REACH=8
 const ROUTED_TASKS=["To purchasing office","To break room","Break room"]
 
 ## Called at the start of each worker's minute: ends the duty of a worker who has left "Available" or the floor.
-static func release(model, worker: Dictionary) -> void:
-	if worker.has("duty") and (worker.job>=0 or worker.task!="Available" or not model.within_worker_calendar(worker)): drop(worker)
+static func release(model, worker: Dictionary, index: int, area: Dictionary) -> void:
+	if worker.has("duty") and (worker.job>=0 or worker.task!="Available" or not model.within_worker_calendar(worker)):
+		drop(worker)
+		claim(area,worker,index)
 
 ## Ends a duty; the area glides the figure from the duty spot back to the model cell over one minute.
 static func drop(worker: Dictionary) -> void:
@@ -35,8 +37,13 @@ static func drop(worker: Dictionary) -> void:
 	worker.erase("duty")
 	if duty.has("at") and duty.at!=worker.cell: worker.previous=duty.at.duplicate()
 
-## Called for a worker with no job who is present, not training and not on an office or break-room trip.
-static func advance(model, worker: Dictionary, index: int, restrictions: Dictionary, room_tiles: Dictionary) -> void:
+## Called for a worker with no job who is present, not training and not on an office or break-room trip. `area` is the route
+## context of this minute (Simulation.path_context) with its `room_tiles`; what the duties read about the floor is kept in it.
+static func advance(model, worker: Dictionary, index: int, area: Dictionary) -> void:
+	take_turn(model,worker,index,area)
+	claim(area,worker,index)
+
+static func take_turn(model, worker: Dictionary, index: int, area: Dictionary) -> void:
 	if not idle(model,worker):
 		if worker.has("duty"): drop(worker)
 		return
@@ -50,7 +57,7 @@ static func advance(model, worker: Dictionary, index: int, restrictions: Diction
 	var at: Array=duty.get("at",home)
 	if duty.has("route"):
 		var next: Vector2i=model.cell_vec(duty.route.front())
-		if model.blocked(next) or restrictions.has(next): duty.erase("route")
+		if not open(model,next,area): duty.erase("route")
 		else:
 			duty.from=at.duplicate()
 			duty.at=duty.route.pop_front()
@@ -64,12 +71,12 @@ static func advance(model, worker: Dictionary, index: int, restrictions: Diction
 		# Back to the post before the next duty.
 		duty.kind=""
 		duty.erase("station")
-		var back: Array=steps(model,model.cell_vec(at),model.cell_vec(home),REACH*2,snapshot(model,index,restrictions))
+		var back: Array=steps(model,model.cell_vec(at),model.cell_vec(home),REACH*2,area)
 		duty.until=minute+back.size()+SETTLE_MINUTES
 		if back.is_empty(): duty.erase("at")
 		else: duty.route=back
 		return
-	choose(model,worker,index,int(duty.count)+1,restrictions,room_tiles)
+	choose(model,worker,index,int(duty.count)+1,area)
 
 ## The caller (advance_crew) has already skipped workers off their calendar, training or in practice.
 static func idle(model, worker: Dictionary) -> bool:
@@ -78,14 +85,15 @@ static func idle(model, worker: Dictionary) -> bool:
 		and not model.worker_incident_active(worker) and not model.routed_worker_reserved(worker)
 
 ## Tries each kind in a rotation that differs per worker, so a crew spreads over different duties.
-static func choose(model, worker: Dictionary, index: int, count: int, restrictions: Dictionary, room_tiles: Dictionary) -> void:
+static func choose(model, worker: Dictionary, index: int, count: int, area: Dictionary) -> void:
 	var minute: int=int(model.s.minute)
 	var duty: Dictionary=worker.duty
 	var start: Vector2i=model.cell_vec(worker.cell)
-	var area: Dictionary=snapshot(model,index,restrictions)
+	survey(model,area)
+	unclaim(area,index) # the others' spots count, not this worker's own
 	for attempt in KINDS.size():
 		var kind: String=KINDS[(index+count+attempt)%KINDS.size()]
-		var target: Dictionary=target_for(model,worker,index,count,kind,room_tiles,area)
+		var target: Dictionary=target_for(model,worker,index,count,kind,area)
 		if target.is_empty(): continue
 		var cell: Vector2i=target.cell
 		var route: Array=steps(model,start,cell,BREAK_REACH if kind=="Informal break" else REACH,area)
@@ -102,20 +110,20 @@ static func choose(model, worker: Dictionary, index: int, count: int, restrictio
 	duty.count=count
 
 ## {cell, station?} for one kind of duty, or {} when this worker has nowhere close to do it.
-static func target_for(model, worker: Dictionary, index: int, count: int, kind: String, room_tiles: Dictionary, area: Dictionary) -> Dictionary:
+static func target_for(model, worker: Dictionary, index: int, count: int, kind: String, area: Dictionary) -> Dictionary:
 	var start: Vector2i=model.cell_vec(worker.cell)
 	var taken: Dictionary=area.taken
 	match kind:
 		"Cleaning","Calibrating":
 			var options: Array=[]
-			for si in model.s.stations.size():
-				var station: Dictionary=model.s.stations[si]
-				# Only a person qualified for the machine's process calibrates it.
-				if kind=="Calibrating" and station.kind not in worker.skills: continue
-				var cell: Vector2i=model.service_cell(si)
-				var gap: int=absi(cell.x-start.x)+absi(cell.y-start.y)
-				if gap>REACH or taken.has(cell) or not open(model,cell,area) or not model.station_open_for_work(station): continue
-				options.append({"cell":cell,"station":si,"gap":gap})
+			for offset in NEAR:
+				var cell: Vector2i=start+offset
+				if not area.posts.has(cell) or taken.has(cell) or not open(model,cell,area): continue
+				for si in area.posts[cell]:
+					var station: Dictionary=model.s.stations[si]
+					# Only a person qualified for the machine's process calibrates it.
+					if kind=="Calibrating" and station.kind not in worker.skills: continue
+					if model.station_open_for_work(station): options.append({"cell":cell,"station":si,"gap":absi(offset.x)+absi(offset.y)})
 			if options.is_empty(): return {}
 			options.sort_custom(func(a,b): return a.gap<b.gap if a.gap!=b.gap else a.station<b.station)
 			return options[(index+count)%mini(3,options.size())]
@@ -125,9 +133,8 @@ static func target_for(model, worker: Dictionary, index: int, count: int, kind: 
 			if gap>REACH or taken.has(store) or not open(model,store,area): return {}
 			return {"cell":store}
 		"Informal break":
-			for cell in room_tiles:
-				if room_tiles[cell].get("purpose","work")!="break" or taken.has(cell) or not open(model,cell,area): continue
-				if absi(cell.x-start.x)+absi(cell.y-start.y)<=BREAK_REACH: return {"cell":cell}
+			for cell in area.break_tiles:
+				if absi(cell.x-start.x)+absi(cell.y-start.y)<=BREAK_REACH and not taken.has(cell) and open(model,cell,area): return {"cell":cell}
 	return {}
 
 ## A short walk of single tile steps toward a target, at most `limit` long; stops where it gets stuck.
@@ -143,7 +150,7 @@ static func steps(model, start: Vector2i, target: Vector2i, limit: int, area: Di
 		for step in options:
 			if step==Vector2i.ZERO: continue
 			var next: Vector2i=at+step
-			if not open(model,next,area) or not area.edges.get(at+next,true) or not model.Zones.allows_step(area.directions,at,next): continue
+			if not open(model,next,area) or not area.boundaries.get(at+next,true) or not model.Zones.allows_step(area.directions,at,next): continue
 			at=next
 			route.append([at.x,at.y])
 			moved=true
@@ -151,21 +158,43 @@ static func steps(model, start: Vector2i, target: Vector2i, limit: int, area: Di
 		if not moved: break
 	return route
 
-## What the duty choice reads about the area, gathered once per choice instead of once per tile.
-static func snapshot(model, index: int, restrictions: Dictionary) -> Dictionary:
-	var closed: Dictionary=model.belt_occupancy()
-	for station in model.s.stations:
-		for cell in model.station_cells(station): closed[cell]=true
-	for cell in restrictions: closed[cell]=true
-	var taken: Dictionary={}
-	for other in model.s.workers.size():
-		var peer: Dictionary=model.s.workers[other]
-		if other==index or str(peer.get("duty",{}).get("kind",""))=="": continue
-		taken[model.cell_vec(peer.duty.route.back() if peer.duty.has("route") else shown_cell(peer))]=true
-	return {"closed":closed,"taken":taken,"edges":model.room_edges(),"directions":model.Zones.direction_map(model.s.get("site",{}))}
+## The tiles within REACH steps, so a duty looks at the machines close by and not at every machine of a large site.
+static var NEAR: Array=near_tiles()
+static func near_tiles() -> Array:
+	var tiles: Array=[]
+	for y in range(-REACH,REACH+1):
+		for x in range(absi(y)-REACH,REACH+1-absi(y)): tiles.append(Vector2i(x,y))
+	return tiles
+
+## What the duty choices read about the floor, gathered at the first choice of a minute: no machine or room moves while
+## the crew takes its turn. `taken` counts the duty spots per tile; claim() keeps it right as people take and leave them.
+static func survey(model, area: Dictionary) -> void:
+	if area.has("taken"): return
+	area.taken={}
+	area.spots={}
+	for index in model.s.workers.size(): claim(area,model.s.workers[index],index)
+	area.posts={}
+	for index in model.s.stations.size(): area.posts.get_or_add(model.service_cell(index),[]).append(index)
+	area.break_tiles=area.room_tiles.keys().filter(func(cell): return area.room_tiles[cell].get("purpose","work")=="break")
+
+static func claim(area: Dictionary, worker: Dictionary, index: int) -> void:
+	if not area.has("taken"): return
+	unclaim(area,index)
+	if str(worker.get("duty",{}).get("kind",""))=="": return
+	var spot: Array=worker.duty.route.back() if worker.duty.has("route") else shown_cell(worker)
+	var cell:=Vector2i(int(spot[0]),int(spot[1]))
+	area.spots[index]=cell
+	area.taken[cell]=int(area.taken.get(cell,0))+1
+
+static func unclaim(area: Dictionary, index: int) -> void:
+	if not area.spots.has(index): return
+	var cell: Vector2i=area.spots[index]
+	area.spots.erase(index)
+	area.taken[cell]-=1
+	if area.taken[cell]==0: area.taken.erase(cell)
 
 static func open(model, cell: Vector2i, area: Dictionary) -> bool:
-	return model.floor_has(cell) and not area.closed.has(cell)
+	return model.floor_has(cell) and not area.blocked.has(cell)
 
 ## The cell the floor draws a worker at: the duty spot while a duty lasts, else the model cell.
 static func shown_cell(worker: Dictionary) -> Array:

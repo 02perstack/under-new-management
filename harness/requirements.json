@@ -36184,5 +36184,158 @@
   "ACC-6314"
  ],
  "next_action": "Eight of the nine kinds of mistake have fewer than ten cases, so only all kinds together, one kind and the five habits can reach a curve. Nobody has checked that the cases are equally hard."
+},
+{
+ "id": "ACC-6070",
+ "description": "The minutes of a site of 500 people cost about as much for each person as those of 50, with the same results at every speed (#1695)",
+ "acceptance": "A test site in memory holds 500 people, 220 stations and 170 orders on 120 x 48 tiles. With ten times the people the lookups per person and minute do not grow by half. Route searches and idle duties give the same answers as a plain reading of the whole site, with one-way aisles, a missing corner and closed tiles. 16 minutes at 1x, 4x, 12x and 60x, with and without frame pacing, end in the same state, and at 1x the clock follows real time with 60, 20 and 5 pictures a second.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd",
+  "game/sim/idle_duties.gd",
+  "game/sim/planner_rooms.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/large_site_tests.gd",
+  "tests/speed_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner decides about the plan for issue 1695: which limits of a site are raised, and whether the simulation gets a thread of its own."
+},
+{
+ "id": "ACC-6201",
+ "description": "A supervisor can win over an experienced worker who opposes a change (#1602)",
+ "acceptance": "In the dilemma \"Ren was there last time\" the page first says who gains and who pays. Ren's objection is partly right: thinner metal comes, and a cabinet is returned unless the supervisor used the objection. Jules, Ren and Sam move towards the new way and away from it over six months, and the page shows who stands where. In the sixth month the extra minutes at Assembly follow from who still uses the sheet. Every beginning can be mended, and no list of names lasts.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who leads a shift must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6202",
+ "description": "A supervisor can manage a brilliant colleague who harms the team (#1603)",
+ "acceptance": "In the dilemma \"The best pair of hands\" nobody at Assembly is as fast as Jules, and Sam and Ren pay for it. A limit, other work and a parting are on offer; each costs orders, money or openness, and each can be walked without losing Sam. The team is followed to the eighth week: who waits or puts Jules in charge loses Sam, and a bonus for the fastest can cost Ren too. Sending him home is fair only after a limit was said. No text names a kind of personality, and the end says that no employment lawyer or people adviser has checked it.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_limit_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "An employment lawyer and a people adviser must review the case before anybody teaches with it; it stays a draft until then."
+},
+{
+ "id": "ACC-6203",
+ "description": "A supervisor can judge a helper who left the instruction (#1606)",
+ "acceptance": "In the dilemma \"Before you know how it ends\" Ren stops a machine against an instruction, and Jules leaves out a measurement. The answer is asked for before the result is told. Each answer shapes the next decision: who hears that a reason counts tells the supervisor at once, who hears that an instruction is an instruction follows it to the letter and does harm, and who hears that the result decides keeps quiet. Praise for a lucky guess brings the next one. The end puts reason and result side by side and says that stopping for a danger is always allowed.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_limit_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who leads a shift must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6204",
+ "description": "A supervisor can settle a dispute between two equal leaders (#1610)",
+ "acceptance": "In the dilemma \"Two who are both right\" Ren wants long runs and Jules wants small loads, and both have good reasons. Three decisions are made in one meeting with Ren, Jules and Sam in the room, and nobody there can give an order. A week later the page says whether the agreement held, and a last decision decides what is left of it two weeks after that. No single choice spoils the agreement; proposals alone, with the old quarrel left out, do not hold.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who leads a department must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6205",
+ "description": "A supervisor can disagree with a persuasive owner (#1613)",
+ "acceptance": "In the dilemma \"The owner has an idea\" Victor, who owns the firm, brings three ideas in three months: two are bad and one is good, and he is equally persuasive each time. A no costs the clamp that the supervisor wanted, whether it was right or not; a wrong yes, a wrong no and waiting for everybody while an offer runs out cost money. In June and at the end the page says which warnings proved right and which proved wrong.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_truth_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who has worked under an owner or a board must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6206",
+ "description": "A supervisor can end coaching that is no longer helping (#1617)",
+ "acceptance": "In the dilemma \"A date for a friend\" Jules, a friend, does not reach the standard, and nobody has told Sam that others rebuild the crooked cabinets. The supervisor sets a standard and a date or only talks again, and in the fifth week offers more help, another job or a parting. Without an early date the matter is still open in the ninth week, or the ending costs more; the time at the machine and the openness of Ren and Sam show what waiting does to the others. That rules differ by country is said before the first decision.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_truth_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "An employment lawyer and a people adviser must review the case before anybody teaches with it; it stays a draft until then."
+},
+{
+ "id": "ACC-6208",
+ "description": "A supervisor can find a gap that a trainee hides (#1622)",
+ "acceptance": "In the dilemma \"All clear?\" three people say that they have understood a new clamp, and two of them each have one gap. Hearing the steps in words finds nothing; watching one piece of work before Sam works alone does. The answer to Sam decides whether Jules names his own gap, and a practical check for everybody, the supervisor first, makes that easier. At the end the bent frames are counted and the next new thing shows who speaks up.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_truth_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who trains new colleagues must review the case; it stays a draft until then."
 }
 ]

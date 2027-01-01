@@ -2978,10 +2978,11 @@ func log_event(message: String, context: Dictionary={}) -> void:
 		s.event_history.back().cell=context.cell.duplicate()
 
 func within_worker_calendar(worker: Dictionary, at_minute: int=-1) -> bool:
-	return not worker.has("departed") and not gone_home(worker) and not window_active(worker.get("personal_leave",[]),at_minute) and not window_active(worker.get("incident_absences",[]),at_minute) and roster_window_active(worker,at_minute) \
+	return not worker.has("departed") and not gone_home(worker) and not (worker.has("personal_leave") and window_active(worker.personal_leave,at_minute)) and not (worker.has("incident_absences") and window_active(worker.incident_absences,at_minute)) and roster_window_active(worker,at_minute) \
 		and not calendar_break_active(worker,at_minute) and not Rooms.changing(worker,s.minute if at_minute<0 else at_minute)
 
 func calendar_break_active(worker: Dictionary, at_minute: int=-1) -> bool:
+	if not worker.has("weekly_breaks") and not worker.has("weekly_unpaid_breaks"): return false
 	var minute: int=s.minute if at_minute<0 else at_minute
 	return window_active(worker.get("weekly_breaks",[]),(minute+OPENING_CLOCK_MINUTE)%MINUTES_PER_WEEK) or unpaid_calendar_break_active(worker,at_minute)
 
@@ -3098,6 +3099,7 @@ func routed_layout_addition_conflict(name: String) -> bool:
 	return false
 
 func routed_station_reserved(station: Dictionary) -> bool:
+	if routed_tasks().is_empty(): return false
 	var index: int=s.stations.find(station)
 	if index<0: return false
 	for entry in routed_tasks():
@@ -3479,7 +3481,7 @@ func path_context(closed: Vector2i=Vector2i(-1,-1), restrictions: Dictionary={})
 func route_in(context: Dictionary, start: Vector2i, target: Vector2i, keep: bool=true) -> Array:
 	if start==target or not floor_has(start) or not floor_has(target): return []
 	if context.occupied.has(start) or context.occupied.has(target) or context.restrictions.has(target): return []
-	var previous: Dictionary
+	var previous: PackedInt32Array
 	if context.searches.has(start):
 		previous=context.searches[start]
 	elif keep and not context.get("single",true):
@@ -3487,38 +3489,74 @@ func route_in(context: Dictionary, start: Vector2i, target: Vector2i, keep: bool
 		context.searches[start]=previous
 	else:
 		previous=search_from(context,start,target)
-	if not previous.has(target): return []
+	var width: int=context.width
+	var cursor: int=target.y*width+target.x
+	if previous[cursor]<0: return []
 	var route: Array = []
-	var cursor: Vector2i = target
-	while cursor!=start:
-		route.push_front([cursor.x,cursor.y])
+	var from: int=start.y*width+start.x
+	while cursor!=from:
+		route.append([cursor%width,cursor/width])
 		cursor=previous[cursor]
+	route.reverse()
 	return route
 
 ## Breadth-first search from `start`; stops once `target` is reached (no target: searches the whole floor).
-func search_from(context: Dictionary, start: Vector2i, target: Vector2i) -> Dictionary:
+## Tiles are numbered row by row. Each reached tile holds the number of the tile it was reached from, the others -1.
+func search_from(context: Dictionary, start: Vector2i, target: Vector2i) -> PackedInt32Array:
+	if not context.has("exits"): context.exits=tile_exits(context)
+	var exits: PackedByteArray=context.exits
 	var width: int=context.width
-	var height: int=context.height
-	var mask: Array=context.mask
-	var directions: Dictionary=context.directions
-	var boundaries: Dictionary=context.boundaries
-	var blocked_tiles: Dictionary=context.blocked
-	var queue: Array[Vector2i] = [start]
-	var previous = {start:start}
-	var index = 0
+	var goal: int=target.y*width+target.x if target.x>=0 else -1
+	var first: int=start.y*width+start.x
+	var previous:=PackedInt32Array()
+	previous.resize(exits.size())
+	previous.fill(-1)
+	previous[first]=first
+	var queue:=PackedInt32Array([first])
+	var index: int=0
 	while index<queue.size():
-		var here = queue[index]
+		var here: int=queue[index]
 		index+=1
-		for d in STEPS:
-			var next: Vector2i = here+d
-			if next.x<0 or next.y<0 or next.x>=width or next.y>=height or previous.has(next) or blocked_tiles.has(next): continue
-			if not mask.is_empty() and mask[next.y][next.x]!=".": continue
-			if not boundaries.is_empty() and not boundaries.get(here+next,true): continue
-			if not directions.is_empty() and not Zones.allows_step(directions,here,next): continue
+		var open: int=exits[here]
+		for d in 4: # in the order of STEPS, which decides between routes of the same length
+			if not open&(1<<d): continue
+			var next: int=here+(1 if d==0 else width if d==1 else -1 if d==2 else -width)
+			if previous[next]>=0: continue
 			previous[next]=here
-			if next==target: return previous
+			if next==goal: return previous
 			queue.append(next)
 	return previous
+
+## For every tile the steps a walker may take from it, one bit per entry of STEPS.
+func tile_exits(context: Dictionary) -> PackedByteArray:
+	var width: int=context.width
+	var height: int=context.height
+	var exits:=PackedByteArray()
+	exits.resize(width*height)
+	exits.fill(15)
+	var inside:=Rect2i(0,0,width,height)
+	var shut=func(from: Vector2i, d: int) -> void: if inside.has_point(from): exits[from.y*width+from.x]&=~(1<<d)
+	var closed: Array=context.blocked.keys()
+	for y in height:
+		shut.call(Vector2i(width-1,y),0)
+		shut.call(Vector2i(0,y),2)
+		if not context.mask.is_empty(): for x in width: if context.mask[y][x]!=".": closed.append(Vector2i(x,y))
+	for x in width:
+		shut.call(Vector2i(x,height-1),1)
+		shut.call(Vector2i(x,0),3)
+	for tile in closed: for d in 4: shut.call(tile-STEPS[d],d)
+	for edge in context.boundaries: # keyed by the sum of its two tiles (planner_rooms.room_boundaries)
+		if context.boundaries[edge]: continue
+		var d: int=0 if edge.x%2!=0 else 1
+		var tile: Vector2i=(edge-STEPS[d])/2
+		shut.call(tile,d)
+		shut.call(tile+STEPS[d],d+2)
+	for tile in context.directions: # one-way: in and out of the tile only its own way
+		for d in 4:
+			if STEPS[d]==context.directions[tile]: continue
+			shut.call(tile,d)
+			shut.call(tile-STEPS[d],d)
+	return exits
 
 const STEPS=[Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
 
@@ -4037,12 +4075,13 @@ func advance_crew() -> Dictionary:
 	var routes=path_context(Vector2i(-1,-1),restrictions)
 	routes.single=false
 	var room_tiles: Dictionary=PlannerRooms.parse(s.get("site",{})).get("tiles",{})
+	routes.room_tiles=room_tiles
 	for index in s.workers.size():
 		var w: Dictionary=s.workers[index]
 		w.previous=w.cell.duplicate()
 		w.erase("aisle_wait_tile")
 		w.erase("aisle_queue_since")
-		IdleDuties.release(self,w)
+		IdleDuties.release(self,w,index,routes)
 		if w.has("weekly_availability"):
 			var on_shift: bool=roster_window_active(w)
 			if on_shift!=roster_window_active(w,s.minute-1):
@@ -4060,7 +4099,7 @@ func advance_crew() -> Dictionary:
 				var message: String="%s is unavailable after an incident." % w.name if interval[0]==s.minute else "%s has returned after an incident." % w.name
 				log_event(message)
 				if w.job>=0: trace_order(s.jobs[w.job],message)
-		if not room_tiles.is_empty() and PlannerRooms.advance_break(self,w,room_tiles): continue
+		if not room_tiles.is_empty() and PlannerRooms.advance_break(self,w,routes): continue
 		if not within_worker_calendar(w): continue
 		if w.task=="To purchasing office":
 			if not w.path.is_empty():
@@ -4093,7 +4132,7 @@ func advance_crew() -> Dictionary:
 				log_event("%s qualified for %s." % [w.name,TYPES[w.train_kind]])
 			continue
 		if w.job<0:
-			IdleDuties.advance(self,w,index,restrictions,room_tiles)
+			IdleDuties.advance(self,w,index,routes)
 			continue
 		if station_outage_active(s.stations[w.station]): continue
 		var job = s.jobs[w.job]
@@ -4108,7 +4147,7 @@ func advance_crew() -> Dictionary:
 					w.path=[]
 			if w.task=="Carrying" and w.get("heavy",false) and s.minute%2==1: continue
 			if w.path.is_empty() and cell_vec(w.cell)!=destination:
-				w.path=operational_path(cell_vec(w.cell),destination)
+				w.path=route_in(routes,cell_vec(w.cell),destination,false)
 			if not w.path.is_empty():
 				if aisle_delays.has(index):
 					w.aisle_wait=int(w.get("aisle_wait",0))+1
@@ -4133,7 +4172,7 @@ func advance_crew() -> Dictionary:
 					job.erase("output_slot")
 					trace_order(job,"%s picked up the batch." % w.name)
 					choose_lift(w,job,service_cell(w.station))
-					w.path=operational_path(cell_vec(w.cell),service_cell(w.station))
+					w.path=route_in(routes,cell_vec(w.cell),service_cell(w.station),false)
 				else:
 					w.erase("heavy")
 					w.task="Processing"

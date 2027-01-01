@@ -98,7 +98,7 @@ static func result(ctx: Dictionary) -> void:
 	elif not withheld(ctx).is_empty():
 		ctx.game.shell.settings.set_value(LATER,ctx.id,{"picks":ctx.picks,"version":ctx.version,"day":Journal.today(),"expects":false,"shown":false})
 		ctx.game.shell.store_settings()
-	begin(ctx,[L.t("This dilemma is a draft. Nobody has reviewed it.") if ctx.dilemma else score(ctx),"" if ctx.dilemma else goal_lines(ctx),course(ctx),L.t(PRIVATE)])
+	begin(ctx,[L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.") if ctx.dilemma else score(ctx),"" if ctx.dilemma else goal_lines(ctx),course(ctx),L.t(PRIVATE)])
 	var field: LineEdit=ProjectPanel.add_input(ctx.game.report_links,"Explanation",L.t("What made the difference? Explain it before the game does."))
 	field.max_length=Journal.LIMIT
 	var go=func():
@@ -195,7 +195,7 @@ static func explain(ctx: Dictionary) -> void:
 	var waiting: Array=withheld(ctx)
 	var debrief: String=day.debrief if waiting.is_empty() else day.debrief_now
 	var said: String=ctx.get("said","")
-	var lines: Array=[L.t("This dilemma is a draft. Nobody has reviewed it.") if ctx.dilemma else "",score(ctx)]
+	var lines: Array=[L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.") if ctx.dilemma else "",score(ctx)]
 	if said.is_empty(): lines.append(debrief) # the explanation is the lesson, so it comes before the list of what was picked (T-074)
 	else: lines.append_array([L.t("Your explanation")+"\n"+said,L.t("The game's explanation")+"\n"+debrief])
 	if not ctx.dilemma: lines.append(goal_lines(ctx))
