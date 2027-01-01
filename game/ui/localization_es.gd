@@ -8136,7 +8136,7 @@ const POLISH={
 	"Ask about work on the floor":"Preguntar por el trabajo en la planta","Weekly roster":"Horario semanal",
 	"Schedule paid break · 12m":"Programar pausa remunerada · 12 min",
 	"Order spare part · %s · %s":"Pedir repuesto · %s · %s",
-	"Spare part on order":"Repuesto pedido","Order a spare part":"Pedir un repuesto","Repair…":"Reparar…","Maintenance…":"Mantenimiento…",
+	"Spare part":"Repuesto","Spare part on order":"Repuesto pedido","Order a spare part":"Pedir un repuesto","Repair…":"Reparar…","Maintenance…":"Mantenimiento…",
 	"Maintenance · %dm":"Mantenimiento · %d min","Maintenance · waiting":"Mantenimiento · en espera","Start repair · 1 spare part":"Iniciar reparación · 1 repuesto",
 	"Service now · %s":"Revisar ahora · %s","Schedule preventive service…":"Programar mantenimiento preventivo…","Change planned start…":"Cambiar el inicio previsto…",
 	"Cancel planned service":"Cancelar el mantenimiento previsto",

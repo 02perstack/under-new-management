@@ -359,10 +359,10 @@ static func perform(model, action: String, target: int, minutes: int, actor: Str
 			var ok: bool=int(station.get("service_left",0))>0
 			return {"ok":ok,"text":"%s: %s" % [actor,text] if ok else text,"before":before,"after":"%s offline %dm" % [model.station_name(station),int(station.get("service_left",0))]}
 		"spare_part":
-			var before: String="%s cash" % model.dollars(int(model.s.cash))
+			var before: String="Cash: %s" % model.dollars(int(model.s.cash))
 			var text: String=model.buy_spare()
 			var ok: bool=text.begins_with("Spare part ordered.")
-			return {"ok":ok,"text":"%s: %s" % [actor,text] if ok else text,"before":before,"after":"%s cash" % model.dollars(int(model.s.cash))}
+			return {"ok":ok,"text":"%s: %s" % [actor,text] if ok else text,"before":before,"after":"Cash: %s" % model.dollars(int(model.s.cash))}
 		"stop_work":
 			var station: Dictionary=model.s.stations[target]
 			if model.shift_ended(): return {"ok":false,"text":"Start an active shift first.","before":"","after":""}

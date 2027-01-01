@@ -145,6 +145,11 @@ func waits(pair: Array) -> void:
 	check(int(row.times)==1 and two.s.stations.any(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0),"one of two machines was repaired: %s" % [row])
 	check(row.result=="refused" and row.note=="A spare part is already on order.","the instruction did not work for the one that still waits: %s" % [row])
 	check("\n".join(LiveUi.window_lines(two,two.s[Live.KEY].hands_off[0])).contains("Worked, 1 times, but not for everything: "),"the review says both: %s" % [LiveUi.window_lines(two,two.s[Live.KEY].hands_off[0])])
+	var bought: Dictionary=ordered.s.delegation.audit.filter(func(entry): return entry.action=="spare_part")[0]
+	for part in [bought.target,bought.before,bought.after]: check(L.untranslated_parts(str(part)).is_empty(),"the record of the part is in Spanish: %s" % part)
+	L.select_locale("es")
+	check(L.dynamic(str(bought.before)).begins_with("Dinero: ") and L.dynamic(str(bought.target))=="Repuesto","and the page shows it so: %s" % L.dynamic(str(bought.before)))
+	L.select_locale("en")
 	for limit in [-1,0]:
 		var poor=left_alone(pair,limit,"repair",breaks)
 		row=Live.review(poor,poor.s[Live.KEY].hands_off[0]).rows[0]
