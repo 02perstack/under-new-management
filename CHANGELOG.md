@@ -8,6 +8,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 
 - On a busy site the floor shows a little less detail before the game gets slow, and takes it back once the game is fast enough again. **Settings, Window and performance, Detail of the floor** keeps it always full.
 - Several learners can share a computer: **New learner on this computer** on the learner record keeps the record shown and starts an empty one, so exports no longer replace each other.
+- Four new dilemmas are about people who push back: an experienced colleague who is partly right, a brilliant one who drives others away, a helper who leaves your instruction, and two leaders of the same rank who both have good reasons. An AI tool wrote them, nobody has reviewed them, and every dilemma now says so.
 - **A season:** a campaign can tell one story over several cases. Each player finds other clues, a question needs the clues of several players, and the makers can answer ideas in the next part. The library holds one invented example, "Who was here in the night?".
 - The workshop scenario library shows shared cases with their setting, length, licence and maintainer, and says when nobody has checked them. **Share a case** checks a case of your own and saves it to a file. The rules are a draft, so the library takes no cases from outside yet.
 - For contributors: one short page takes you through a first change, and the longer rules have a page of their own. A red check says what to do, and one command runs one test suite.
