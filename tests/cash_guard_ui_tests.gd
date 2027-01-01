@@ -167,6 +167,19 @@ func purchases(game) -> void:
 	game.finance_surface.guard().show_purchases()
 	check(page(game).contains("Lo cogió Mara") and page(game).contains("QUÉ PUEDE SALIR MAL") and not page(game).contains("Ordering"),"the page reads in Spanish: "+page(game))
 	L.select_locale("en")
+	# ACC-6414: Mara gave the duties away before the first slip and is not named, neither as a suspect nor as cleared.
+	model.s.business.erase("purchases")
+	model.s.class_seed=preload("res://tests/small_purchases_tests.gd").seed_for("list")
+	Purchases.start(model)
+	for duty in Purchases.DUTIES: Purchases.give(model,duty,"Jules")
+	for shift in range(11,20):
+		model.s.business.shift=shift
+		Purchases.next_shift(model)
+	Purchases.compare(model)
+	game.finance_surface.guard().show_purchases()
+	await settle()
+	check(page(game).contains("ALWAYS ONE WAY") and not page(game).contains("Mara") and not links(game).any(func(text): return text.contains("Mara alone") or text.contains("Accuse")),"nobody who never had the papers is named: "+page(game))
+	check(await click_link(game,"Ask the supplier for its copy") and page(game).contains("Nobody in the firm did anything wrong.") and not page(game).contains("Mara"),"the supplier clears everybody: "+page(game))
 	model.s=before
 
 func late(game) -> void:

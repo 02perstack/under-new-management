@@ -14,6 +14,7 @@ func run() -> void:
 		talk(cause,"accuse")
 	supplier()
 	leaver()
+	never_held()
 	real_shift()
 	broken()
 	if failures.is_empty(): print("PASS: small purchases %d checks: a hidden pattern, shared duties and a fair talk." % checks)
@@ -148,6 +149,27 @@ func leaver() -> void:
 	model.s.workers[0].departed=int(model.s.minute)
 	play(model,4)
 	check(Purchases.holders(model)==[""] and int(model.s.business.purchases.extra)==extra and not Purchases.can_talk(model),"when the person leaves, the owner stands in")
+
+## ACC-6414: only somebody who had a duty on the slips that were too dear can be asked or accused.
+func never_held() -> void:
+	for who in ["Jules",""]:
+		var model=shop("list")
+		for duty in Purchases.DUTIES: Purchases.give(model,duty,who)
+		play(model,9)
+		Purchases.compare(model)
+		model.Wellbeing.ensure(model)
+		var crew: Array=morale(model)
+		check(Purchases.open_question(model) and not Purchases.can_talk(model),"held by '%s' from the start: there is a question, but not for %s" % [who,model.s.business.purchases.person])
+		check(Purchases.talk(model,"accuse").begins_with("Compare") and morale(model)==crew,"and nobody is accused")
+		check(Purchases.ask_supplier(model).contains("price list") and model.s.business.purchases.end=="credited","the supplier still answers it")
+	var model=shop("list")
+	play(model,9)
+	for duty in Purchases.DUTIES: Purchases.give(model,duty,"Jules")
+	play(model,2)
+	Purchases.compare(model)
+	check(Purchases.can_talk(model),"somebody who held the papers of older slips can be asked")
+	play(model,10)
+	check(Purchases.open_question(model) and not Purchases.can_talk(model),"until those slips are gone")
 
 ## Through the real change of shift, with the wages and the other costs around it.
 func real_shift() -> void:

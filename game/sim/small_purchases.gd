@@ -34,7 +34,7 @@ static func start(model) -> String:
 	var run: int=model.LatePayers.run_seed(model)
 	model.s.business.purchases={"duties":{"order":who,"receive":who,"pay":who},"person":who,"since":int(model.s.business.shift),
 		"cause":"taken" if Draws.chance(TAKEN_CHANCE,run,"purchase_cause","book",0) else "list","item":ITEMS.keys()[int(Draws.unit(run,"purchase_item","book",0)*ITEMS.size())],
-		"rows":[],"extra":0,"compared":false,"asked":false,"accused":false,"end":"","ended":0,"owed":0,"part":0,"back":0}
+		"rows":[],"extra":0,"compared":false,"asked":false,"accused":false,"end":"","ended":0,"owed":0,"part":0,"back":0,"held":0}
 	return "%s orders, receives and pays the small purchases from the next shift on." % who
 
 ## Who has the duty now, "" for the owner, who also stands in for somebody who has left.
@@ -77,6 +77,7 @@ static func next_shift(model) -> void:
 			# The supplier's own note names its new price. Somebody who takes money can change only the papers in their hands.
 			if kept.cause=="list" or holder(model,"receive")==kept.person: note=paid
 			kept.extra=int(kept.extra)+paid-ordered
+			if not duties_of(model,kept.person).is_empty(): kept.held=shift # the last of these slips that went through their hands
 		# Drawn for two shifts at a time, one up and one down, so chance alone never makes an honest kind look one-sided.
 		elif item!=kept.item and Draws.chance(0.35,run,"purchase_mistake",item,shift/2): paid+=(2 if shift%2==0 else -2)+int(Draws.unit(run,"purchase_size",item,shift)*3)-1
 		kept.rows.append([shift,item,ordered,note,paid,holder(model,"pay")])
@@ -123,8 +124,9 @@ static func ask_supplier(model) -> String:
 	close(model,"credited",1)
 	return "The supplier used a new price list and never told you. It pays the difference back. Nobody in the firm did anything wrong."
 
+## Only somebody who had a duty on one of the slips that were too dear, and are still there, can be asked about them.
 static func can_talk(model) -> bool:
-	return open_question(model) and not book(model).accused and book(model).person in people(model)
+	return open_question(model) and int(book(model).held)>=int(book(model).rows[0][0]) and not book(model).accused and book(model).person in people(model)
 
 static func morale(model, who: String, change: int) -> void:
 	Wellbeing.ensure(model)
@@ -154,6 +156,6 @@ static func valid_state(state: Dictionary) -> bool:
 	var kept=business.purchases
 	if not kept is Dictionary or not state.has("finance") or not kept.get("duties") is Dictionary or kept.duties.size()!=DUTIES.size() or not kept.get("rows") is Array or kept.rows.size()>KEEP*ITEMS.size(): return false
 	if not DUTIES.all(func(duty): return kept.duties.get(duty) is String) or not kept.get("person") is String or kept.get("cause") not in CAUSES or kept.get("item") not in ITEMS or kept.get("end") not in ENDS: return false
-	if not ["compared","asked","accused"].all(func(key): return kept.get(key) is bool) or not ["since","extra","ended","owed","part","back"].all(func(key): return Units.whole(kept.get(key),0,2147483647)): return false
+	if not ["compared","asked","accused"].all(func(key): return kept.get(key) is bool) or not ["since","extra","ended","owed","part","back","held"].all(func(key): return Units.whole(kept.get(key),0,2147483647)): return false
 	if int(kept.owed)>0 and int(kept.part)==0: return false
 	return kept.rows.all(func(row): return row is Array and row.size()==6 and row[1] in ITEMS and row[5] is String and [0,2,3,4].all(func(at): return Units.whole(row[at],0,2147483647)))

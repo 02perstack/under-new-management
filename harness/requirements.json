@@ -35083,5 +35083,25 @@
   "ACC-6408"
  ],
  "next_action": "An instructor tries it with the files of a real class. Only generated files were read."
+},
+{
+ "id": "ACC-6414",
+ "description": "Only somebody who had a duty on the slips that were too dear can be asked about them or accused (#1744)",
+ "acceptance": "small_purchases_tests.gd and cash_guard_ui_tests.gd: when the first person gives away all three duties before the first slip, the question stays open but the page names nobody, neither as a suspect nor as cleared, and the supplier still answers it. Somebody who held the papers of older slips can be asked until those slips are gone.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/small_purchases.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/small_purchases_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6407"
+ ],
+ "next_action": "None."
 }
 ]

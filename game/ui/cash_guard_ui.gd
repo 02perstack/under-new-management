@@ -369,7 +369,7 @@ func purchases_end(book: Dictionary, lines: Array) -> void:
 			lines.append("  "+L.f("%s took it. A wage that came nine days late was there first.",[book.person]))
 			lines.append("  "+L.t("Both are true: it was wrong, and the firm had a part in it. A wage on time and a word in private cost less than a theft."))
 		"credited":
-			lines.append("  "+L.f("A new price list of the supplier. %s did nothing wrong.",[book.person]))
+			lines.append("  "+L.f("A new price list of the supplier. %s did nothing wrong.",[book.person]) if int(book.held)>0 else L.t("A new price list of the supplier. Nobody in the firm did anything wrong."))
 			if book.accused: lines.append("  "+L.t("The crew remembers the accusation longer than the sum."))
 		"silent": lines.append("  "+L.f("It stopped after you accused %s. The money did not come back, and you do not know why it happened.",[book.person]))
 	if book.end!="silent": lines.append("  "+L.f("Paid back: %s. Still open: %s.",[L.money(int(book.back)),L.money(int(book.owed))]))

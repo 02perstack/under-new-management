@@ -12099,6 +12099,7 @@ const RITUALS={
 	"%s took it. A wage that came nine days late was there first.":"Lo cogió %s. Antes hubo un sueldo que llegó con nueve días de retraso.",
 	"Both are true: it was wrong, and the firm had a part in it. A wage on time and a word in private cost less than a theft.":"Las dos cosas son ciertas: estuvo mal, y la empresa tuvo su parte. Un sueldo a tiempo y una palabra en privado cuestan menos que un robo.",
 	"A new price list of the supplier. %s did nothing wrong.":"Una nueva lista de precios del proveedor. %s no hizo nada malo.",
+	"A new price list of the supplier. Nobody in the firm did anything wrong.":"Una nueva lista de precios del proveedor. Nadie de la empresa hizo nada malo.",
 	"The crew remembers the accusation longer than the sum.":"El equipo recuerda la acusación más tiempo que la suma.",
 	"It stopped after you accused %s. The money did not come back, and you do not know why it happened.":"Cesó después de que acusaras a %s. El dinero no volvió, y no sabes por qué ocurrió.",
 	"Paid back: %s. Still open: %s.":"Devuelto: %s. Pendiente: %s.",
