@@ -12,6 +12,7 @@ const LiveExercise=preload("res://game/sim/live_exercise.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Explain=preload("res://game/ui/explain.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
+const FirstHourWords=preload("res://game/ui/first_hour_words.gd")
 const ShiftSummary=preload("res://game/ui/shift_summary.gd")
 const ReplayQuestion=preload("res://game/ui/replay_question.gd")
 const ShiftProblemCard=preload("res://game/ui/shift_problem_card.gd")
@@ -1775,7 +1776,8 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 
 
 ## Records, exports and reference pages: useful, but not what a player needs first, so they fold away together.
-const REPORT_TOOLS=["Improvement projects","Debrief board","Compare material routes","Save team result file","Save one-page debrief","Record layout debrief",
+const ALL_FIGURES="All figures of this shift"
+const REPORT_TOOLS=[ALL_FIGURES,"Improvement projects","Debrief board","Compare material routes","Save team result file","Save one-page debrief","Record layout debrief",
 	"Review chapter order","Review campaign progress","Learner record and teaching notes","Open shift event log","How these numbers are worked out"]
 var report_tools_open: bool=false
 
@@ -1810,7 +1812,9 @@ func onward() -> Dictionary:
 			main.shell.campaign_selection=1
 			main.shell.open_campaign()}
 	if main.model.s.get("workshop_guide",{}).get("kind","")!="first_shift" or main.model.s.has("business"): return {}
-	return {"label":"Next: The Rush Order","earned":main.model.on_time()>0 and int(Insights.attempt(main.model).late)==0 and main.model.open_orders()==0,"go":func():
+	# Who took the extra order has earned it with as many promises kept as the shift began with.
+	var extra: int=maxi(0,main.model.s.jobs.size()-main.shell.GUIDE_DUES.size())
+	return {"label":"Next: The Rush Order","earned":main.model.on_time()>0 and int(Insights.attempt(main.model).late)<=extra and main.model.open_orders()==0,"go":func():
 		main.shell.confirm_discard(L.t("Start The Rush Order?"),func():
 			main.shell.campaign_selection=3
 			main.shell.launch_campaign_selection(),
@@ -1973,6 +1977,7 @@ func show_report() -> void:
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
+	if not FirstHourWords.kind(main).is_empty(): report_link(ALL_FIGURES,func(): main.report_text.text=main.report_text.get_meta("whole"))
 	if main.session_ended() and main.model.is_campaign(): report_navigation_link(L.t("What the desk never saw"),show_report,func(): main.operations_desk.go_and_see.open_evening())
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
@@ -2034,6 +2039,11 @@ func show_report() -> void:
 		var ending: Array=PlayerCampaignUi.ending(main)
 		if not ending.is_empty(): main.session_panels.shift_verdict(ending[0],ending[1]+"\n"+Insights.verdict(main.model,main.ghost))
 		else: main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
+		var call: String=main.shell.hut_call() # #1714
+		if not call.is_empty():
+			var heard: Label=main.session_panels.note(main.session_panels.comparison,call,main.UiTheme.BUTTER_TINT)
+			heard.name="HutCall"
+			main.session_panels.comparison.move_child(heard,0)
 		if not failed: ShiftProblemCard.show(main)
 		Farewell.report(main)
 		EveningUi.report(main)
@@ -2046,6 +2056,12 @@ func show_report() -> void:
 	# A special lead (cash shortfall, workshop debrief) stays first; the figures follow it.
 	var lead: int=0 if lines[0]==opening else 1
 	main.report_text.text="\n\n".join(lines.slice(0,lead)+head+lines.slice(lead))
+	if not FirstHourWords.kind(main).is_empty(): # #1711: a new player reads the result first, and the rest on request
+		main.report_text.set_meta("whole",main.report_text.text)
+		main.report_text.text=FirstHourWords.report(main,lines[0] if lead==1 else "")
+		if lead==1 and not main.session_ended() and main.model.s.completed==0: # #1705: a page of zeros above the one line that matters
+			main.session_panels.comparison.hide()
+			main.session_panels.report_totals.hide()
 	main.refresh()
 	main.session_panels.open_report()
 

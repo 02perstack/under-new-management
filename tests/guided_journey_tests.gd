@@ -111,7 +111,7 @@ func run() -> void:
 	check(shell.guide_step==4 and not game.running and not game.session_ended(),"the run stops for the compare step (step %d at minute %d)" % [shell.guide_step,game.model.s.minute])
 	check(shell.guide_text.text.contains("That copy is called the Ghost."),"#432: the word Ghost is explained once the player has watched it run: "+shell.guide_text.text)
 	var gain: int=shell.assembly_minute(game.ghost)-shell.assembly_minute(game.model)
-	check(gain>0 and shell.guide_text.text.contains("left Assembly at %s. In the Ghost it left at %s. Your move saved %d minutes." % [game.model.clock_at(shell.assembly_minute(game.model)),game.model.clock_at(shell.assembly_minute(game.ghost)),gain]),"the card gives both times on the shift clock and the gain: "+shell.guide_text.text)
+	check(gain>0 and shell.guide_text.text.contains("left Assembly at %s. Without your move it would have left at %s. Your move saved %d minutes." % [game.model.clock_at(shell.assembly_minute(game.model)),game.model.clock_at(shell.assembly_minute(game.ghost)),gain]),"the card gives both times on the shift clock and the gain: "+shell.guide_text.text)
 	shell.guide_step=5
 	shell.update_guide()
 	check(shell.extra_order_open() and shell.guide_take.is_visible_in_tree() and shell.guide_text.text.contains("one more Field enclosure by 12:25"),"G-024: the finished lesson offers one order to take or refuse: "+shell.guide_text.text)
@@ -143,6 +143,8 @@ func run() -> void:
 	await key(KEY_ESCAPE)
 	ticket_agrees("after Compare")
 	await press(shell.guide_refuse,"Say no")
+	check(shell.lamp_open(),"#1714: then the box for the hut")
+	await press(shell.guide_refuse,"Send it as it is")
 	check(not shell.guide_take.visible and shell.guide_text.text.contains("Press Run to see how many orders"),"after the answer the card says what to press: "+shell.guide_text.text)
 	game.speed_picker.select(game.speed_picker.get_item_index(60))
 	game.speed_picker.item_selected.emit(game.speed_picker.selected)

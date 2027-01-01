@@ -41,8 +41,8 @@ static func case_file(name: String) -> String:
 			if data is Dictionary and data.get("name") is String and not case_files.has(data.name): case_files[data.name]=file
 	return str(case_files.get(name,""))
 
-## `guide_step` is -1 outside the guided shift; the callbacks take a Casual Factory challenge name.
-static func objectives(model, guide_step: int, casual_goal: Callable, casual_goal_met: Callable) -> Array:
+## `guide_step` is -1 outside the guided shift; the callbacks take a Casual Factory challenge name; `plain` replaces the objective of a case.
+static func objectives(model, guide_step: int, casual_goal: Callable, casual_goal_met: Callable, plain: String="") -> Array:
 	var out: Array=[]
 	if guide_step>=0:
 		for step in GUIDE_GOALS:
@@ -71,7 +71,7 @@ static func objectives(model, guide_step: int, casual_goal: Callable, casual_goa
 	elif not workplace.is_empty():
 		var file: String=case_file(workplace)
 		var note: Dictionary=TeachingNotes.for_scenario(file) if not file.is_empty() else {}
-		if not note.is_empty(): out.append(goal("case",str(note.objective),[],0,0,"active"))
+		if not note.is_empty(): out.append(goal("case",str(note.objective) if plain.is_empty() else plain,[],0,0,"active"))
 	out.append_array(ShiftGoals.goals(model))
 	for entry in out:
 		if entry.state=="missed" and not entry.has("reason"): entry.reason=missed_reason(entry)

@@ -187,6 +187,7 @@
     "financing_tests.gd",
     "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
+    "first_hour_words_tests.gd",
     "first_shifts_tests.gd",
     "five_s_tests.gd",
     "floor_3d_tests.gd",
@@ -231,6 +232,7 @@
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
     "huddle_tests.gd",
+    "hut_lamp_tests.gd",
     "improvement_modules_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
@@ -1039,6 +1041,14 @@
     },
     "first_30_minutes_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "hut_lamp_tests.gd": {
+      "pattern": "PASS: hut lamp \\d+ checks: ACC-6361",
+      "count": 1
+    },
+    "first_hour_words_tests.gd": {
+      "pattern": "PASS: first hour words \\d+ checks: ACC-6358 ACC-6359",
       "count": 1
     },
     "first_delivery_feedback_tests.gd": {

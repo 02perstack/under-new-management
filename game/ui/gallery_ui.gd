@@ -136,7 +136,7 @@ static func open_copy(game, dialog: AcceptDialog, place: Dictionary) -> void:
 	if left.is_empty() or JSON.parse_string(left)==JSON.parse_string(place.plan):
 		go.call()
 		return
-	ask(dialog,L.f("The site designer still holds your plan “%s”. The copy takes its place there. Undo brings it back until you close the designer; to keep it longer, save it there first.",[str(JSON.parse_string(left).get("name",""))]),"Open the copy",go)
+	ask(dialog,L.f("The site designer still holds your plan “%s”. The copy takes its place there. Yours is put aside: New plan, Your earlier plans.",[str(JSON.parse_string(left).get("name",""))]),"Open the copy",go)
 
 static func delete(game, dialog: AcceptDialog, place: Dictionary) -> void:
 	ask(dialog,L.f("Delete “%s” from the gallery? Its picture, results and plan are gone for good.",[place.name]),"Delete",func():
@@ -150,6 +150,7 @@ static func delete(game, dialog: AcceptDialog, place: Dictionary) -> void:
 static func ask(parent: Node, question: String, yes: String, act: Callable) -> void:
 	var asking=ConfirmationDialog.new()
 	asking.name="Ask"
+	asking.title=L.t(yes)
 	asking.dialog_text=question
 	asking.dialog_autowrap=true
 	asking.ok_button_text=L.t(yes)

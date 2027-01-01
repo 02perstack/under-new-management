@@ -302,9 +302,13 @@ def traced_drawing(player):
     good, heavy = player.out / 'smoke-drawing.png', player.out / 'smoke-too-large.png'
     good.write_bytes(plain_png(600, 400))
     heavy.write_bytes(plain_png(600, 400) + b'\0' * 8 * 1024 * 1024)
-    player.boot()
     page.context.on('request', lambda request: None if request.url.startswith(('blob:', 'data:')) else sent.append(request.url))
-    page.on('websocket', lambda socket: sent.append(socket.url))
+    def connected(socket):
+        sent.append(socket.url)
+        socket.on('framesent', lambda _: sent.append(f'a message over {socket.url}'))
+    page.on('websocket', connected)
+    player.boot()
+    sent.clear()  # the game itself; a socket opened until now is still listened to
     player.keys(*TO_DRAWING.split(), 'Enter')
     player.choose_file(heavy)
     player.keys('Enter')  # refused: the window is still open on the same button
@@ -312,9 +316,12 @@ def traced_drawing(player):
     stored(player, '/underlays/smoke-drawing.png', good.stat().st_size)
     check(not page.evaluate(SAVED_JS, ['/underlays/smoke-too-large.png', 0, '']), 'a drawing over the limit was stored')
     page.screenshot(path=player.out / 'traced-drawing.png')
+    player.wait(8000)  # an upload may begin after the file is stored
     check(not sent, f'something was sent while a drawing was opened: {sent}')
     page.evaluate("fetch('index.html?seen').then(() => true)")
-    check(len(sent) == 1, f'this check does not see requests: {sent}')
+    page.evaluate("new WebSocket(location.href.replace('http', 'ws')) && true")
+    player.wait()
+    check(len(sent) == 2, f'this check does not see requests or sockets: {sent}')
     return 'a drawing is opened under the plan, one over the limit is refused, and no request leaves the page'
 
 

@@ -152,7 +152,7 @@ func show_result() -> void:
 	if not before.is_empty():
 		editor.tool_button(actions,"BackToLast","Back to the last version").pressed.connect(func():
 			var earlier: Dictionary=before
-			editor.open_plan(earlier.plan)
+			if not editor.open_plan(earlier.plan,false): return
 			last=earlier
 			before={}
 			editor.test_button.grab_focus())

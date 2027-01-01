@@ -1067,13 +1067,16 @@ func make_guide_card() -> void:
 	guide_take=Button.new()
 	guide_take.name="GuideTakeOrder"
 	guide_take.text="Take the order"
-	guide_take.pressed.connect(func(): answer_extra_order(true))
+	guide_take.pressed.connect(func(): answer_question(true))
 	content.add_child(guide_take)
 	guide_refuse=Button.new()
 	guide_refuse.name="GuideRefuseOrder"
 	guide_refuse.text="Say no"
-	guide_refuse.pressed.connect(func(): answer_extra_order(false))
+	guide_refuse.pressed.connect(func(): answer_question(false))
 	content.add_child(guide_refuse)
+	for answer in [guide_take,guide_refuse]: answer.gui_input.connect(func(event: InputEvent): # two questions share these buttons
+		if event is InputEventMouseButton and event.double_click: answer.accept_event())
+	guide_text.focus_exited.connect(func(): guide_text.focus_mode=Control.FOCUS_NONE)
 	guide_prediction=Button.new()
 	guide_prediction.text="Record a prediction"
 	guide_prediction.pressed.connect(func(): game.workshop_guide.open_first_shift_prediction())
@@ -1158,6 +1161,35 @@ func answer_extra_order(take: bool) -> void:
 	game.refresh()
 	update_guide()
 
+## #1714: after the order comes a question with nothing to win, as long as the first box is still in the shop.
+const LAMP_COST=40
+
+func lamp_open() -> bool:
+	return guide_step==5 and guided_model==game.model and not extra_order_open() and int(game.model.s.jobs[0].finished)<0 and not game.session_ended() \
+		and not game.model.s.get("workshop_guide",{}).has("lamp") and game.model.s.cash>=LAMP_COST
+
+func answer_lamp(take: bool) -> void:
+	if not lamp_open(): return
+	game.model.WorkshopGuideState.answer_lamp(game.model,LAMP_COST,take)
+	game.set_status("The lamp is in the box. Nothing on the order says so." if take else "The box goes out as it was ordered.")
+	game.refresh()
+	update_guide()
+
+## The two buttons of the card answer whichever question it asks.
+func answer_question(yes: bool) -> void:
+	if lamp_open(): answer_lamp(yes)
+	else:
+		var by_key: bool=guide_take.has_focus() or guide_refuse.has_focus()
+		answer_extra_order(yes)
+		if by_key and lamp_open(): # the next Enter must not answer a question that nobody has read
+			guide_text.focus_mode=Control.FOCUS_ALL
+			guide_text.grab_focus()
+
+## What became of the lamp, told at the end of the shift and only to the player who packed it.
+func hut_call() -> String:
+	if not game.session_ended() or not game.model.s.get("workshop_guide",{}).get("lamp",false) or int(game.model.s.jobs[0].finished)<0: return ""
+	return L.t("THE PHONE RINGS\nIt is the mountain hut. \"Your box came through the fog. There was a lamp in it that nobody had ordered, so we put it in the window. Ten minutes later two walkers knocked on the door. They had lost the path and walked towards the light. They are having soup now, and they want to know who packed that box.\"")
+
 ## #1216: the watch step runs at 4× at most, and the run stops when there is a comparison to open.
 func hold_guide(watching: bool) -> void:
 	if not game.running: return
@@ -1223,7 +1255,7 @@ func shift_answer(template: String) -> String:
 func assembly_gain() -> String:
 	var mine: int=assembly_minute(game.model)
 	var theirs: int=assembly_minute(game.ghost)
-	var line: String=L.f("Your first enclosure left Assembly at %s. In the Ghost it left at %s.",[game.model.clock_at(mine),game.model.clock_at(theirs)])
+	var line: String=L.f("Your first enclosure left Assembly at %s. Without your move it would have left at %s.",[game.model.clock_at(mine),game.model.clock_at(theirs)])
 	return line+(" "+L.f("Your move saved %d minutes.",theirs-mine) if theirs>mine else "")
 
 func update_guide() -> void:
@@ -1234,10 +1266,11 @@ func update_guide() -> void:
 			else "2 / 4   Move a machine\nClick Assembly, press Move, then pick the taped tile closer to Cutting.",
 		"3 / 4   Run the shift\nThe shift is running. Watch the first enclosure move from Cutting through Assembly." if game.running
 			else "3 / 4   Run the shift\nPress Run and watch the first enclosure move from Cutting through Assembly.",
-		L.t("4 / 4   Compare the results\nThe game also ran the shop as it was before your move. That copy is called the Ghost.")+" "+assembly_gain(),
+		L.t("4 / 4   Compare the results")+"\n"+assembly_gain()+" "+L.t("The game also ran the shop as it was before your move. That copy is called the Ghost."),
 		(shift_answer("First Shift complete\nDid shorter travel improve delivery? You kept %d promises and the Ghost kept %d. Press Report for the next step.") if game.report_dialogs.onward().get("earned",false)
 			else "First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes.") if game.session_ended()
 			else L.f("Your call\nA customer asks for one more Field enclosure by %s. It pays %s. It may make another order late.",[game.model.clock_at(EXTRA_ORDER.due),L.money(EXTRA_ORDER.price)]) if extra_order_open()
+			else L.f("Nobody asked for this\nYour first enclosure goes to a mountain hut, and there is fog up there today. You could put a hand lamp in the box. It costs %s, and nobody will pay you for it.",L.money(LAMP_COST)) if lamp_open()
 			else "Lesson done\nThe shift runs to its end. The report then shows how many orders you and the Ghost delivered on time." if game.running
 			else "Lesson done. Now finish the shift\nPress Run to see how many orders you and the Ghost deliver on time."
 	]
@@ -1248,7 +1281,9 @@ func update_guide() -> void:
 		guide_text.text=text
 		guide_card.reset_size.call_deferred() # a shorter step gives the floor its room back
 	guide_compare.visible=guide_step==4
-	guide_take.visible=extra_order_open() and not game.session_ended()
+	guide_take.visible=(extra_order_open() or lamp_open()) and not game.session_ended()
+	guide_take.text=L.t("Put a lamp in the box" if lamp_open() else "Take the order")
+	guide_refuse.text=L.t("Send it as it is" if lamp_open() else "Say no")
 	guide_refuse.visible=guide_take.visible
 	guide_prediction.visible=guide_step==2 and not over
 	guide_replay.visible=guide_step==5 or over
@@ -1262,7 +1297,7 @@ func update_guide() -> void:
 	# #2181: the HUD was in order before this step showed its buttons, so Tab and the shoulder buttons would pass them.
 	if guide_card.visible: game.hud.update_focus_chain()
 
-const RUSH_BRIEF="The control module is due at 11:10. It has no kits. Only one person, Ren, can run Assembly. Sam, who can inspect, is away from 09:05 to 09:30. Can you also ship the guard batch, due at 11:37?"
+const RUSH_BRIEF="The control module is due at 11:10. It has no electrical kits, the sets of parts it is made from. Only one person, Ren, can run Assembly. Sam, who can inspect, is away from 09:05 to 09:30. Can you also ship the guard batch, due at 11:37?"
 
 func open_campaign() -> void:
 	show_page("campaign","Manufacturing district")

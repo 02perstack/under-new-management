@@ -10,6 +10,7 @@ const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const LessonLink=preload("res://game/ui/lesson_link.gd")
+const FirstHourWords=preload("res://game/ui/first_hour_words.gd")
 const SmallFloor=preload("res://game/ui/small_floor_ui.gd")
 const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const DecisionFilm=preload("res://game/sim/decision_film.gd")
@@ -409,7 +410,10 @@ func layout_game_menu() -> void:
 	var developer=menu.get_node_or_null("DebugMenu")
 	if developer!=null: menu.add_submenu_node_item("Debug menu",developer)
 
-func name_menu_entry(id: int, text: String) -> void: game_menu.get_popup().set_item_text(game_menu.get_popup().get_item_index(id),text)
+## The simple interface may have left the entry out; refresh() names it again when it is back.
+func name_menu_entry(id: int, text: String) -> void:
+	var index: int=game_menu.get_popup().get_item_index(id)
+	if index>=0: game_menu.get_popup().set_item_text(index,text)
 
 const GAME_MENU_TIPS={19:"Type an action's name to see its cost and why it is unavailable. Key: K.",18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
 	10:"Release, dispatch and assignment rules with the capacity plan.",11:"The constraint stage and timed flow through the floor.",
@@ -511,7 +515,7 @@ func _ready() -> void:
 	layout_floor_toolbar()  # #309: place the guide and case cards made after the first layout
 	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
 		shell.open_start()
-	set_status("Welcome to First Shift. Press Run to observe, or save a Ghost before changing the layout.")
+	set_status("Welcome to your first shift. Press Run to watch the crew at work.")
 	Scorm.launch(start_workplace_case,func(): return model,set_status,open_hazard_lesson) # #145: a learning package opens its case
 	LessonLink.launch(self) # #1696: a link opens its lesson
 	if "--qa" in OS.get_cmdline_user_args():
@@ -1363,6 +1367,7 @@ func language_changed() -> void:
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
+	message=SmallFloor.said(model,message)
 	var advised: String=RefusalAdvice.add(message)
 	status.text=L.dynamic(message)+advised.trim_prefix(message)
 	if session_panels!=null: session_panels.show_result(status.text)
@@ -1422,7 +1427,8 @@ func refresh() -> void:
 	building_show.notice()
 	var next_order: int=next_scheduled_order()
 	layout_game_menu()
-	game_menu.get_popup().set_item_disabled(game_menu.get_popup().get_item_index(7),running or next_order<0)
+	var advance_at: int=game_menu.get_popup().get_item_index(7) # -1 on a first shift, which Godot reads as the last entry
+	if advance_at>=0: game_menu.get_popup().set_item_disabled(advance_at,running or next_order<0)
 	var order_clock: int=next_order+Model.OPENING_CLOCK_MINUTE
 	name_menu_entry(7,L.t("Advance to next scheduled order") if next_order<0
 		else L.f("Advance to next scheduled order (%s)",L.clock_time(order_clock%Model.MINUTES_PER_DAY/60,order_clock%60)))
@@ -1555,7 +1561,7 @@ func refresh() -> void:
 	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.",Investigation.no_alerts(model))
 	if rush_case:
 		var commitment: Dictionary=model.s.jobs[0]
-		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,L.t(str(commitment.status)),L.dynamic(model.reason(commitment))])
+		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,FirstHourWords.status(self,commitment),L.dynamic(model.reason(commitment))])
 	if not model.s.has("business"):
 		business_text.text=L.t("NO BUSINESS OPEN\nStart one from the title screen: Play, then Campaign.")
 	if active_drawer=="orders": refresh_orders()
@@ -1766,15 +1772,19 @@ func advance_to_scheduled_order() -> void:
 	toggle_run()
 	if running: advance_until=target
 
+var advance_works: int=-1 # the room whose works are waited for
 const WORKS_NOTE="The building work is ready."
 
 ## #1943: nobody has to watch building work: the clock runs on to its last minute, and stops for whatever it always stops for.
-func run_on_to_works(minute: int) -> void:
+func run_on_to_works(minute: int, uid: int) -> void:
 	if not running: toggle_run()
 	if not running: return
 	advance_until=minute
 	advance_note=WORKS_NOTE
-	model.set_meta("works_cancelled","")
+	var waiting: bool=advance_works>=0
+	advance_works=uid
+	# After a pause in between, what was cancelled since has not been said yet; an older work of this room is no news.
+	model.set_meta("works_cancelled",model.get_meta("works_cancelled",[]).filter(func(entry): return entry[0]!=uid) if waiting else [])
 
 ## HF-18: hands the floor to the appointed leads until 08:00, at the fastest clock.
 func run_night() -> void:
@@ -1990,6 +2000,7 @@ func switch_scenario() -> void:
 		reset_shift(friday)
 		return
 	var dialog=ConfirmationDialog.new()
+	dialog.title=L.t("Switch scenario")
 	dialog.dialog_text="Switch scenario and replace the current unsaved shift?"
 	add_child(dialog)
 	dialog.confirmed.connect(func(): reset_shift(friday); dialog.queue_free())
@@ -2070,7 +2081,7 @@ func reset_shift(friday: bool) -> void:
 		ghost=model.copy_model()
 		set_status("Friday Rush is paused at 08:24. The Ghost is saved. Expect the rush order at 08:42.")
 	else:
-		set_status("Fresh shift. Eight orders, four workers, three shared processes.")
+		set_status("A new shift: eight orders, four people and three machines.")
 	refresh()
 
 func is_rush_workshop() -> bool: return report_dialogs.is_rush_workshop()
@@ -2195,6 +2206,7 @@ func confirm_save_action() -> void:
 		var item_name=save_name.text.strip_edges()
 		var write=saving_slot
 		var dialog=ConfirmationDialog.new()
+		dialog.title=L.t("Save game" if write else "Load game")
 		dialog.dialog_text=L.f("Replace this save?\n%s",[save_selector.get_item_text(slot)]) if write else "Load this save and replace the current unsaved shift?"
 		add_child(dialog)
 		dialog.confirmed.connect(func():
@@ -2635,8 +2647,13 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				var cancelled: String=model.get_meta("works_cancelled","") if advance_note==WORKS_NOTE else ""
-				if not cancelled.is_empty(): advance_note=cancelled
+				if advance_note==WORKS_NOTE:
+					var cancelled: Array=model.get_meta("works_cancelled",[])
+					var said: Array=cancelled.map(func(entry): return L.dynamic(entry[1]))
+					if not cancelled.any(func(entry): return entry[0]==advance_works): said.push_front(L.t(WORKS_NOTE))
+					advance_note=" ".join(PackedStringArray(said))
+					advance_works=-1
+					model.set_meta("works_cancelled",[])
 				show_pause_notice(advance_note if also.is_empty() else L.dynamic(advance_note)+" "+L.t(also))
 				save_game(3)
 				autosave_due=false
@@ -2938,7 +2955,8 @@ func open_workshop_library(): return casual_mode.open_workshop_library()
 
 func open_campaign_builder() -> void: casual_mode.open_campaign_builder()
 
-func start_workplace_case(source: String) -> String:
+## `noted` is false for the small floor, which leaves no record (#1702).
+func start_workplace_case(source: String, noted: bool=true) -> String:
 	var result: Dictionary=ScenarioIo.parse(source)
 	if result.has("error"): return result.error
 	reset_shift(false)
@@ -2947,7 +2965,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	var record_note: String=LearnerRecord.note_opened(str(model.s.workplace.name)) # #1782
+	var record_note: String=LearnerRecord.note_opened(str(model.s.workplace.name)) if noted else "" # #1782
 	set_status(L.f("Welcome to %s.",L.dynamic(L.t(model.s.workplace.name))) if record_note.is_empty() else record_note)
 	if shell.is_open(): shell.enter_session()
 	refresh()

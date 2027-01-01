@@ -36782,7 +36782,7 @@
 {
  "id": "ACC-6355",
  "description": "On the small floor the player's layout decides the result, and nothing is saved by itself (#1702)",
- "acceptance": "small_floor_tests.gd: machines in the corners and machines far apart deliver late, a short path delivers on time. A machine is placed with the keyboard alone. No save slot changes, a save made by hand opens as the same floor, and the first shift after it is saved as usual.",
+ "acceptance": "small_floor_tests.gd: machines in the corners and machines far apart deliver late (the far one after 97 minutes), a short path delivers on time (after 75). A machine is placed with the keyboard alone. No save slot changes, a save made by hand opens as the same floor, and the first shift after it is saved as usual.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -36942,7 +36942,7 @@
 {
  "id": "ACC-6528",
  "description": "Nothing that is put down beside building work cancels it, and cancelled work says why (#1943)",
- "acceptance": "building_work_tests.gd:nothing_beside_cancels_the_work: an item whose tile in front lies where the new floor will be, a whole floor from the library and a belt are refused on those tiles. a_cancelled_work_says_so: when the clock runs on to work that cannot finish, it stops with the reason, in English and Spanish.",
+ "acceptance": "building_work_tests.gd:nothing_beside_cancels_the_work: an item whose tile in front lies where the new floor will be, a whole floor from the library and a belt are refused on those tiles. a_cancelled_work_says_so: when the clock runs on to work that cannot finish, it stops with the reason, in English and Spanish. each_work_is_named: with two rooms under works it says whether the one that was waited for is ready and names every cancelled one, also when the clock stopped and was started again in between.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -36963,7 +36963,7 @@
 {
  "id": "ACC-6529",
  "description": "What the crew say of a room is true, can be read and ends with its cause (#1945, #1935)",
- "acceptance": "room_remarks_tests.gd:counted_in_the_room: all nine sentences come with numbers that were counted by hand. Daylight counts windows with the open air behind them, those of the building and those of the builder, and a room of fewer than six tiles is not praised for its space. said_while_it_is_true: a sentence stays nine seconds on any clock, ends when its speaker leaves, the room closes, the site changes or the clock runs on, stands clear of cards and buttons, and is not said where it could not be read. A window of the builder takes the place of the one in the wall picture, and has a frame in 3D, in low walls too.",
+ "acceptance": "room_remarks_tests.gd:counted_in_the_room: all nine sentences come with numbers that were counted by hand. Daylight counts windows with the open air behind them, those of the building and those of the builder, and a room of fewer than six tiles is not praised for its space. said_while_it_is_true: a sentence stays nine seconds on any clock, ends when its speaker leaves, the room closes, the site changes or the clock runs on, stands clear of cards and buttons, and is not said where it could not be read. A window of the builder takes the place of the one in the wall picture, a notice or tool board there makes room for it without a rest of its shadow or of a second sill, and has a frame in 3D, in low walls too. room_look_tests.gd:chosen_floors_lie_on_top: a chosen floor lies on the slab of the room's model in 3D, each of the five in each of the sixteen kinds of room.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -36987,7 +36987,7 @@
 {
  "id": "ACC-6530",
  "description": "A builder keeps a gallery of finished places and opens one as a copy (#1948)",
- "acceptance": "place_gallery_tests.gd: a picture taken in photo mode, without the menus, is kept with a name, the date and the results of that moment, in one file of its own under user://gallery. An entry opens as a copy in the site designer: the entry, the saves, the blueprint library and the factory on the floor stay byte for byte the same, and a plan that was left in the designer gives way only after a question and comes back with Undo. The floors of all training cases, at the start and after 45 minutes, give a plan that can be played with the same machines, crew and belts. At most 24 entries of 1 MiB; a full gallery says so and deletes nothing. Damaged, foreign, too large and huge-picture files are named and left alone. Deleting asks first. Every written file is read back; a browser also looks into its storage and says when the file is not there. Both windows fit at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text.",
+ "acceptance": "place_gallery_tests.gd: a picture taken in photo mode, without the menus, is kept with a name, the date and the results of that moment, in one file of its own under user://gallery. An entry opens as a copy in the site designer: the entry, the saves, the blueprint library and the factory on the floor stay byte for byte the same, and a plan that was left in the designer gives way only after a question and comes back with Undo. A plan that gives way in the designer is also put aside in a file of its own and can be opened again under New plan, after 40 edits, a second copy and a closed designer; when it cannot be written, nothing is replaced. nothing_goes_without_a_word: when its text was broken by hand or is over 64 KiB, its last version that worked is put aside and the designer says so; a browser that stores nothing says so beside the other message; the list, its names for a screen reader and the question before deleting give the time, and files that are no plans are named, not offered. The floors of all training cases, at the start and after 45 minutes, give a plan that can be played with the same machines, crew and belts; who has left the company is not counted and not in the copy. At most 24 entries of 1 MiB; a full gallery says so and deletes nothing. Damaged, foreign, too large and huge-picture files are named and left alone. Deleting asks first. Every question has a title in the language of the game (test_layout.py). Every written file is read back; a browser also looks into its storage and says when the file is not there. Both windows fit at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37007,11 +37007,11 @@
 },
 {
  "id": "ACC-6531",
- "description": "A builder traces a drawing in the browser, and nothing is sent (#1953)",
- "acceptance": "trace_drawing_tests.gd: the browser version opens a PNG or JPEG under the plan through the same picker as its other files. Under 8 MiB and at most 4096 x 4096 pixels hold for a file on the desktop and for the browser alike; the weight is checked before the file is read and the size from its first bytes before it is decoded, and a refused file is neither shown nor stored. A copy that could not be stored is said. A second drawing replaces the one the plan names and Undo brings the first back. The window scrolls and fits at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text. harness/web_smoke.py traced_drawing(): in Chrome a drawing is opened, one over the limit is refused, and no request and no socket leaves the page; the same check then sees a request of its own, so it is not blind. The Godot suite presses the same keys.",
+ "description": "A builder traces a drawing in the browser, and the page sends it nowhere (#1953)",
+ "acceptance": "trace_drawing_tests.gd: the browser version opens a PNG or JPEG under the plan through the same picker as its other files. Under 8 MiB and at most 4096 x 4096 pixels hold for a file on the desktop and for the browser alike; the weight is checked before the file is read and the size from its first bytes before it is decoded, and a refused file is neither shown nor stored. A copy that could not be stored is said. A second drawing replaces the one the plan names and Undo brings the first back. Another drawing with the same file name gets a free name (scan_2.png), so no file that a plan names is overwritten; the same drawing again uses its file, and half a file left by a failed write is replaced. The window scrolls and fits at 1440x900, 960x600 and 800x600, in English and Spanish, with normal and large text. harness/web_smoke.py traced_drawing(): in Chrome a drawing is opened, one over the limit is refused, and no request, no socket and no message over an open socket leaves the page until 8 seconds after it is stored; the same check then sees a request and a socket of its own, so it is not blind. The Godot suite presses the same keys. Still open, criterion 3 of #1953: traced_drawing() has not run in a browser, so that nothing is sent, and that the picker opens there at all, is not proven.",
  "release": "v1",
  "owner": "Simulation",
- "status": "implemented",
+ "status": "open",
  "sources": [
   "game/planner/site_editor.gd",
   "game/ui/document_exchange.gd",
@@ -37025,7 +37025,7 @@
  "dependencies": [
   "ACC-6530"
  ],
- "next_action": "Run harness/web_smoke.py on a browser build: traced_drawing has only run against a fake page."
+ "next_action": "Run harness/web_smoke.py with a browser build on GitHub first; when traced-drawing passes there, name the run here, set the row to implemented and say in the release notes that the page sends a drawing nowhere."
 },
 {
  "id": "ACC-6252",
@@ -37102,5 +37102,150 @@
   "ACC-6116"
  ],
  "next_action": "A person who leads a crew reads the eight standards and scenes before anybody calls them reviewed."
+},
+{
+ "id": "ACC-6356",
+ "description": "Leaving an entry out of the Menu never changes another entry, and Find an action still finds it (#1699)",
+ "acceptance": "calm_start_tests.gd:the_menu: on a new player's first shift, on the small floor, with the full interface and in the next game every entry of the Menu is checked by name and by whether it can be used, in English and, on the first shift, in Spanish. Find an action lists Friday Rush and the next scheduled order also where the Menu leaves them out.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd",
+  "game/ui/simple_mode.gd",
+  "game/ui/action_search.gd"
+ ],
+ "tests": [
+  "tests/calm_start_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6353"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6357",
+ "description": "On the small floor a player who bought too much gets the money back, and nothing is noted in the learner record (#1702)",
+ "acceptance": "small_floor_tests.gd:out_of_money: after three Forming machines and one Cutting machine there is no money for Assembly. The preview and the refusal name Undo, which stands on the floor, and presses give the money back. Once the clock has run, or in a loaded floor, where Undo does nothing, they name Remove for a part of the price and Restart instead, also for rooms and items of the catalogue. what_undo_gives: after a removal Undo is not named, because it would take the credit away; after a room was bought it is. After Undo the finished floor delivers after the same 75 minutes. Opening the floor writes nothing into the learner record.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/small_floor_ui.gd",
+  "game/ui/simple_mode.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/floor_camera.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/small_floor_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6354",
+  "ACC-6355"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6358",
+ "description": "A new player's first hour shows no technical name before its idea has been used (#1711)",
+ "acceptance": "first_hour_words_tests.gd: the title, the small floor, the first shift and The Rush Order are played in English and Spanish, and every label, button and hint on the screen is compared with the table of technical names in docs/planning/first-hour-screens.md. The report of both shifts is short, says how the shift stands when it is opened midway, keeps the question of a shift played again, and All figures of this shift has every earlier line. Pages behind the Menu and the desks are not read, and no new player has read the words.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/first_hour_words.gd",
+  "game/ui/report_dialogs.gd",
+  "game/ui/floor_hud.gd",
+  "game/ui/job_ticket.gd",
+  "game/ui/shell.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/first_hour_words_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6352"
+ ],
+ "next_action": "Ask new players which word they stumble on."
+},
+{
+ "id": "ACC-6359",
+ "description": "The formal name of an idea follows the player's success with it (#1711)",
+ "acceptance": "first_hour_words_tests.gd:the_names: the guide names the Ghost only after it has said what the move saved. The report of the first shift gives two formal names once as many orders are on time as the shift began with (who took the extra order may miss one), and The Rush Order two more once the rush order is on time; after a failed shift no name stands there. Who knows the game keeps the earlier ticket and report.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/first_hour_words.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/first_hour_words_tests.gd",
+  "tests/guided_journey_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6358"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6360",
+ "description": "The first hour is drawn scene by scene, with a feeling and a reason for each scene (#1705)",
+ "acceptance": "docs/planning/first-hour-storyboard.md has sixteen scenes as the game is now, with the hook, the first win and the setback, and names the scenes without a purpose. first_hour_words_tests.gd:storyboard fails when a scene has no feeling or reason or when one of its buttons is no longer on the screen. For a new player the comparison of the first shift no longer opens with a row of zeros. The feelings are an intention: no new player has been watched. Open, because #1705 also asks that scenes without a purpose are removed: two of the four (the choice of site after The Rush Order and the second first button on the title) still stand and wait for the decision in #1693.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "open",
+ "sources": [
+  "docs/planning/first-hour-storyboard.md",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/first_hour_words_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6358"
+ ],
+ "next_action": "After the owner's decision in #1693, remove or change the two scenes. Then watch new players go through the scenes."
+},
+{
+ "id": "ACC-6361",
+ "description": "In the first shift a player can do something that nobody asked for, and hears what became of it (#1714)",
+ "acceptance": "hut_lamp_tests.gd: after the question about the extra order the guide card offers to put a $40 lamp in the first box. Nothing points at an answer and the card says that nobody will pay. The lamp costs money once and changes no delivery. At the end of the shift the mountain hut calls the player who packed it, as the first thing on the report; who sent the box as ordered hears nothing. Save and load keep the answer. A second Enter or a double click after the first question does not answer this one. English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/shell.gd",
+  "game/sim/workshop_guide_state.gd",
+  "game/ui/report_dialogs.gd",
+  "game/ui/foreman_guide.gd"
+ ],
+ "tests": [
+  "tests/hut_lamp_tests.gd",
+  "tests/device_shift_tests.gd",
+  "tests/guided_journey_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6360"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6362",
+ "description": "Testers say which moment surprised them, and what they remember the next day (#1714)",
+ "acceptance": "Training/Playtest-feedback.md asks both questions. Nobody has answered them: criteria 1 and 3 of #1714 need people who have played the game.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "open",
+ "sources": [
+  "Training/Playtest-feedback.md",
+  "docs/planning/first-hour-storyboard.md"
+ ],
+ "tests": [],
+ "dependencies": [
+  "ACC-6361"
+ ],
+ "next_action": "Ask the next testers both questions and compare the answers with the lamp."
 }
 ]
