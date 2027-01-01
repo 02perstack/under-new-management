@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Learn, A method for somebody else:** write one page of steps for a task and let another person follow it, one step at a time. You see at which step your page stopped them, in their own words.
 - **Learn, My next cases, My progress in one skill:** a small chart of your own attempts at different cases. Each point says how many cases it rests on and how uncertain it is, and below ten cases the page says that there is too little evidence.
 - **Learn, My decisions and rules:** write down why you decided something. When the same kind of mistake comes back in three cases, the game points it out, you write a rule for yourself, and later cases show whether you keep it.
 - **Shift report, Stop at each of my decisions:** go through your shift again, one decision at a time. Each page shows only what the floor showed just before you decided, and you mark the clues you missed.

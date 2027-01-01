@@ -8,7 +8,8 @@ extends RefCounted
 ##   "habit"?: {"id", "seen": {"<situation>": {"day", "pick", "at"?, "first"?: {"day", "pick", "at"?}}}} (daily_habit.gd),
 ##   "bench"?: {"done", "pick", "units", "tries"} (same_bench.gd),
 ##   "decisions"?: [a decision of a shift with the reason and the missed clues] (decision_log.gd),
-##   "rules"?: [the rules the learner wrote against a mistake that came back]} (own_rules.gd)
+##   "rules"?: [the rules the learner wrote against a mistake that came back] (own_rules.gd),
+##   "methods"?: [a one-page method with the tries of those who followed it]} (own_method.gd)
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Units=preload("res://game/sim/units.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -49,7 +50,19 @@ static func valid(data) -> bool:
 	var rules=data.get("rules",[])
 	if not rules is Array or not rules.all(func(rule): return rule is Dictionary and ["kind","text","at"].all(func(key): return rule.get(key) is String) and rule.get("by","") is String and rule.text.length()<=LIMIT and rule.get("kept") is Array \
 		and rule.kept.all(func(row): return row is Dictionary and row.get("run") is String and row.get("at","") is String and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) and row.get("kept") is bool)): return false
+	var methods=data.get("methods",[])
+	if not methods is Array or not methods.all(valid_method): return false
 	return data.practised.values().all(is_day)
+
+static func valid_page(row) -> bool:
+	return row is Dictionary and ["at","task","need","result"].all(func(key): return row.get(key) is String) and row.get("steps") is Array and row.steps.all(func(step): return step is String)
+
+static func valid_method(row) -> bool:
+	return valid_page(row) and row.get("id") is String and row.get("by") is String and row.get("tries") is Array and row.tries.all(valid_try)
+
+static func valid_try(one) -> bool:
+	return valid_page(one) and Units.whole(one.get("step"),0,one.steps.size()) and one.get("end","left") in ["reached","missed","left"] and one.get("notes") is Array \
+		and one.notes.all(func(note): return note is Dictionary and Units.whole(note.get("step"),0,one.steps.size()) and note.get("why") is String and note.get("stopped") is bool)
 
 static func fresh() -> Dictionary:
 	return {"version":VERSION,"notes":[],"practised":{}}
@@ -57,13 +70,14 @@ static func fresh() -> Dictionary:
 ## The journal without the entries that cannot be read: one bad entry must not cost a person all their notes.
 static func repaired(data: Dictionary) -> Dictionary:
 	var out: Dictionary=data.merged(fresh(),true)
-	for key in ["tries","habit","bench","decisions","rules"]: out.erase(key)
+	for key in ["tries","habit","bench","decisions","rules","methods"]: out.erase(key)
 	var fits=func(key: String, value) -> bool: return valid(fresh().merged({key:value},true))
-	for key in ["notes","decisions","rules"]:
+	for key in ["notes","decisions","rules","methods"]:
 		if not data.get(key) is Array: continue
 		out[key]=[]
 		for entry in data[key]:
 			if key=="decisions" and entry is Dictionary and entry.get("did") is Array: entry.did=Film.fit(entry.did) # the reason is worth more than the last lines
+			if key=="methods" and entry is Dictionary and entry.get("tries") is Array: entry.tries=entry.tries.filter(valid_try)
 			if fits.call(key,[entry]): out[key].append(entry)
 	for key in ["practised","tries"]:
 		if not data.get(key) is Dictionary: continue

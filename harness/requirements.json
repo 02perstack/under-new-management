@@ -36588,5 +36588,28 @@
   "ACC-6519"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6319",
+ "description": "A learner writes a one-page method, another person follows it step by step, and the stopping points come back to the writer (#1586)",
+ "acceptance": "own_method_tests.gd: the page has a task, what is needed, one step on each line and the result. It can be followed once it has a task, 2 to 12 steps and a result; until then the page says what is missing. The follower sees one step at a time and nothing of the next, writes what is missing, goes on, stops or ends, and is asked at the end whether the result is there. A try that is left goes on at its step. The writer reads each try with the step, its words as they were then and the words of the follower, the newest first, and sees when the page was changed since. Only the learner record that wrote a page can change it; everybody can follow it. Nothing that was typed is cut, refused for its length or lost when a page is left, no old method makes room for a new one, and one bad entry or try in the journal costs only itself. Every control is whole at 800x600 with the largest text in Spanish. English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/own_method.gd",
+  "game/ui/own_method_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/project_panel.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/own_method_tests.gd",
+  "tests/practice_journal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6317"
+ ],
+ "next_action": "Two people try it: one writes, one follows. Both use one computer; a method cannot be sent to another."
 }
 ]

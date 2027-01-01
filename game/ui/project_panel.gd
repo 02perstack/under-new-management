@@ -137,7 +137,7 @@ static func add_input(links: Node, key: String, label: String) -> LineEdit:
 	return edit
 
 ## What was typed into `edit` is kept when its page is left, by whatever way.
-static func keep_typed(edit: LineEdit, keep: Callable) -> void:
+static func keep_typed(edit: Control, keep: Callable) -> void:
 	var saved: Array=[edit.text]
 	var leave:=func():
 		if edit.text==saved[0]: return

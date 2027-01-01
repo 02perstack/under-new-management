@@ -321,6 +321,7 @@
     "order_path_tests.gd",
     "organisation_tests.gd",
     "overlay_tests.gd",
+    "own_method_tests.gd",
     "own_rules_tests.gd",
     "own_test_tests.gd",
     "owner_observation_tests.gd",
@@ -1488,6 +1489,10 @@
     },
     "overlay_tests.gd": {
       "pattern": "PASS: ACC-6508 overlays \\d+ checks",
+      "count": 1
+    },
+    "own_method_tests.gd": {
+      "pattern": "PASS: \\d+ own method checks",
       "count": 1
     },
     "own_rules_tests.gd": {
