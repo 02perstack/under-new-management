@@ -3,6 +3,7 @@ extends PopupPanel
 const Units=preload("res://game/sim/units.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Partial=preload("res://game/sim/partial_blueprints.gd")
+const SitePlacement=preload("res://game/sim/site_placement.gd")
 const L=preload("res://game/ui/localization.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
@@ -106,7 +107,7 @@ func open_blueprints() -> void:
 	for edit in edits.get_children():
 		var action: String=edit.name.trim_prefix("Edit_")
 		edit.disabled=action in Builder.ON_SELECTION and game.selected.items.is_empty()
-		edit.tooltip_text=L.f("Key: %s",[Builder.key_text(action,game.placement_tool.own_key(action))])
+		edit.tooltip_text=Builder.key_hint(action,game.shell.builder_key(action))
 	popup_centered(Vector2i(560,540))
 	DialogFit.settle(weakref(self))
 	blueprint_name.grab_focus.call_deferred()
@@ -355,7 +356,7 @@ static func copy_station(model, index: int) -> Dictionary:
 static func paste_cost(model, blueprint: Dictionary) -> int:
 	if int(blueprint.get("version",1))==2: return Partial.cost(model,blueprint)
 	var total: int=0
-	for station in blueprint.get("stations",[]):
+	for station in blueprint.get("stations",[]).map(Partial.sold):
 		total+=int(station.get("cost",model.PRICES[int(station.kind)]))
 	return total
 
@@ -368,10 +369,11 @@ static func paste_at(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 	var staged=model.copy_model()
 	var before: Array=model.s.stations.duplicate(true)
 	var before_cash: float=model.s.cash
-	for station in blueprint.stations:
+	for station in blueprint.stations.map(Partial.sold):
 		var cell: Vector2i=anchor+Vector2i(int(station.cell[0]),int(station.cell[1]))
 		var box_size: Vector2i=staged.cell_vec(station.get("footprint",[1,1]))
-		var message: String=staged.place(int(station.kind),cell,-1,int(station.rotation),false,box_size,int(station.get("cost",-1)))
+		var message: String=SitePlacement.machine_blocker(staged,cell,int(station.rotation),box_size)
+		if message.is_empty(): message=staged.place(int(station.kind),cell,-1,int(station.rotation),false,box_size,int(station.get("cost",-1)))
 		if not message.begins_with("Layout updated"): return "Blueprint could not be placed: "+message
 		for key in COPY_KEYS:
 			if station.has(key) and key!="footprint": staged.s.stations.back()[key]=station[key].duplicate(true) if station[key] is Array or station[key] is Dictionary else station[key]
@@ -394,7 +396,8 @@ static func move_together(model, blueprint: Dictionary, anchor: Vector2i) -> Str
 			var station: Dictionary=model.s.stations[blueprint.move[at]]
 			var cell: Vector2i=anchor+Partial.vec(design.cell)
 			if cell==model.cell_vec(station.cell) and int(design.rotation)==int(station.get("rotation",0)): continue
-			var message: String=model.place(int(station.kind),cell,blueprint.move[at],int(design.rotation))
+			var message: String=SitePlacement.machine_blocker(model,cell,int(design.rotation),Vector2i.ONE,blueprint.move[at])
+			if message.is_empty(): message=model.place(int(station.kind),cell,blueprint.move[at],int(design.rotation))
 			if message.begins_with("Layout updated"): continue
 			if refused.is_empty(): refused=L.f("%s: %s",[L.dynamic(model.station_name(station)),L.dynamic(message)])
 			left.append(at)

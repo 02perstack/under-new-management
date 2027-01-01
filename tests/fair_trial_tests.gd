@@ -62,7 +62,7 @@ func marking() -> void:
 	game.report_dialogs.show_cohort_view()
 	press("Follow-up some weeks later")
 	check(text().contains("Invited: 1. Came back: 1. Stopped before the end: 0. Did not come back: 0.") and text().contains("Learners with an assessed follow-up: 1. Those who also have an earlier score: 1.") and text().contains("Stopped means that somebody opened a follow-up case"),text())
-	check(text().contains("Scores from fewer than 10 learners are never shown here"),text())
+	check(text().contains("Scores from fewer than 10 learners are never shown here") and text().contains("Beside another page") and not text().contains("nobody can be picked out"),"#1531: the page promises only what it can keep: "+text())
 	for hidden in ["70","50","Mean score","Measurement"]: check(not text().contains(hidden),"one learner can be picked out by "+hidden+": "+text())
 	check(text().contains("1 of them had met the case before"),"the same case twice is not a new one: "+text())
 	game.report_dialogs.show_run_scoring()
@@ -167,6 +167,7 @@ func grouped() -> void:
 	var back:=func(): pass
 	var small: Array=records({"Less than 1 year":12,"More than 5 years":3},{})
 	TrialUi.show_groups(game,small,"latest","years_in_job",back)
+	check(text().contains("A group of fewer than 10 learners is never shown here. Beside another page") and not text().contains("nobody can be picked out"),"#1531: two pages together can still give a person away, and the page says so: "+text())
 	check(text().contains("No group is large enough to show. Learners with an assessed case: 15.") and not text().contains("More than 5 years") and not text().contains("Less than 1 year"),text())
 	check(game.session_panels.briefing.find_children("PageChart*","",true,false).is_empty(),"no chart either")
 	var clear: Array=records({"Less than 1 year":12,"More than 5 years":10},{"Less than 1 year":70.0})

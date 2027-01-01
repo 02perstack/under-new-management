@@ -75,6 +75,7 @@ const EVENT_TARGETS=[
 
 ## Edits the same document the existing scenario importer validates.
 var source: TextEdit
+var shell # the keys the player chose; null in a designer on its own
 var grid: SitePlan
 ## The tool in use. The buttons of the groups choose it, so the list itself is not shown.
 var brush: OptionButton
@@ -2888,14 +2889,18 @@ func can_turn() -> bool: return grid.picked.is_empty() or grid.picked[0]=="stati
 ## The keys of the builder actions, + and - zoom, Home shows the whole site; never while a text field has the keyboard.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit: return
-	var action: String=Builder.action_for(event)
-	if event.keycode==KEY_C and action.is_empty() and not event.is_command_or_control_pressed(): action="copy" # C alone copied here before both builders had the same keys
+	var key: int=event.keycode
+	if shell!=null and not event.is_command_or_control_pressed():
+		var pressed: int=shell.event_key(event)
+		if shell.meant_key(pressed)!=pressed: key=shell.meant_key(pressed)
+	var action: String=Builder.action_of(key,event.is_command_or_control_pressed(),event.shift_pressed)
+	if key==KEY_C and action.is_empty() and not event.is_command_or_control_pressed(): action="copy" # C alone copied here before both builders had the same keys
 	if not action.is_empty():
 		if not act(action): return
 	elif event.is_command_or_control_pressed(): return
 	elif event.keycode in [KEY_PLUS,KEY_EQUAL,KEY_KP_ADD]: zoom_plan(ZOOM_STEP,aimed_point())
 	elif event.keycode in [KEY_MINUS,KEY_KP_SUBTRACT]: zoom_plan(1.0/ZOOM_STEP,aimed_point())
-	elif event.keycode==KEY_HOME: show_whole()
+	elif key==KEY_HOME: show_whole()
 	else: return
 	get_viewport().set_input_as_handled()
 
@@ -2931,7 +2936,7 @@ func action_buttons(row: Control, actions: Array) -> void:
 	for action in actions:
 		if action=="turn" and not can_turn(): continue
 		var button: Button=tool_button(row,action.capitalize()+"Picked",Builder.ACTIONS[action].text)
-		button.tooltip_text=L.f("Key: %s",[Builder.key_text(action)])
+		button.tooltip_text=Builder.key_hint(action,Builder.ACTIONS[action].key if shell==null else shell.builder_key(action))
 		if action in Builder.ON_PLAN:
 			button.toggle_mode=true
 			button.button_pressed=choosing==action

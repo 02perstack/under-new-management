@@ -133,7 +133,6 @@ static func place(key: String, id: String, setup: Dictionary={}) -> Dictionary:
 
 static func go_on_link(game, kept: Dictionary, role: Dictionary, show: Callable) -> Button:
 	return game.report_link(L.f("Go on with decision %d of %d",[kept.picks.size()+1,RoleDay.followed(role.duplicate(true),kept.picks).moments.size()]),func():
-		Own.visit=Own.kept
 		show.call())
 
 ## The first page of a day (T-071): the question, what the day is judged by, and who does what in this company.
@@ -312,7 +311,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
 	below.append(told.call("Earlier",day.log.slice(0,before)))
 	var choose: Callable=func(choice: int):
-		show_day(game,id,picks+[choice],back,home,job,version)
+		Own.again(func(): show_day(game,id,picks+[choice],back,home,job,version))
 		if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{}),version)
 	if waits: Own.ask(game,id,role,picks.size(),show_again)
 	for index in 0 if waits else day.options.size():

@@ -7,6 +7,8 @@ const Ledger=preload("res://game/sim/ledger.gd")
 const Statements=preload("res://game/sim/statements.gd")
 const Items=preload("res://game/sim/item_inventory.gd")
 const Save=preload("res://game/sim/save_validation.gd")
+const Replay=preload("res://game/sim/decision_replay.gd")
+const Moment=preload("res://game/ui/decision_moment_ui.gd")
 
 var game
 
@@ -26,6 +28,7 @@ func run() -> void:
 	await fixture()
 	await week_boundary()
 	await components_at_week_end()
+	await unjoined_at_week_end()
 	if failures.is_empty(): print("PASS: opening stock at declared cost and routed labour in work in progress reconcile through shipment.")
 	quit(0 if failures.is_empty() else 1)
 
@@ -138,9 +141,10 @@ func week_boundary() -> void:
 	check(int(work.get("fg_cents",0))==0 and Ledger.custody_problem(model.s)=="","the unfinished order stays in work in progress: "+Ledger.custody_problem(model.s))
 
 ## #1538: a component's labour follows it into the order it joins, so a save made after the week closes can be opened again:
-## in a new run, in an older save whose joined components still hold their labour, and when that order had left before the save.
+## in a new run, in an older save whose joined components still hold their labour, when that order had left before the save, and in an
+## older marked decision moment that is carried on with.
 func components_at_week_end() -> void:
-	for older in ["","joined","delivered"]:
+	for older in ["","joined","delivered","marked"]:
 		var bench=load("res://main.tscn").instantiate()
 		root.add_child(bench)
 		await process_frame
@@ -152,7 +156,7 @@ func components_at_week_end() -> void:
 		var parent: Dictionary=model.s.jobs[0]
 		var parts: Array=parent.components.map(func(id): return model.s.jobs[int(id)])
 		var held: Array=[0,0]
-		while model.s.minute<400 and (parent.status=="Backlog" or older!="joined" and parent.status!="Delivered"):
+		while model.s.minute<400 and (parent.status=="Backlog" or older not in ["joined","marked"] and parent.status!="Delivered"):
 			if older!="" and parent.status=="Backlog":
 				# An older version left this labour behind on the component, so it is out of the way while the parts join.
 				for at in parts.size():
@@ -163,6 +167,18 @@ func components_at_week_end() -> void:
 		if older!="":
 			for at in parts.size(): parts[at].labor_micro+=held[at]
 			check(held.min()>0,"the older save holds labour on both joined components")
+		if older=="marked":
+			var waiting=func(state): return parent.components.any(func(id): return int(state.jobs[int(id)].get("labor_micro",0))>0)
+			check(Moment.write({"moment":Replay.bookmark(model,"hold",10),"choices":[],"expectation":"","ghost":model.s,"opening_shift":model.s}),"the older moment is on the disk")
+			for reading in 2: # the second time from what the screen itself wrote
+				var record: Dictionary=Moment.read()
+				check(not record.has("error"),"the older moment opens: %s" % record.get("error",""))
+				if record.has("error"): break
+				check(not [record.moment.state,record.ghost,record.opening_shift].any(waiting),"all three factories of the moment are brought up to date")
+				check(Moment.write(record),"the moment is written again")
+				model=Replay.branch(record.moment,"hold").model
+			DirAccess.remove_absolute(Moment.PATH)
+		elif older!="":
 			var opened: Dictionary=bench.parse_save_text(JSON.stringify({"version":1,"current":model.s,"ghost":null}))
 			check(not opened.is_empty(),"the older save opens (%s): %s" % [older,bench.save_problem])
 			if opened.is_empty(): continue
@@ -180,3 +196,25 @@ func components_at_week_end() -> void:
 		check(int(model.s.ledger.accounts.wip)==0 and int(model.s.ledger.pending.wip)<3*Ledger.MICRO,"no labour of a delivered order waits in work in progress (%s): %d, %d" % [older,model.s.ledger.accounts.wip,model.s.ledger.pending.wip])
 		check(Statements.week(model.s,0).agrees and Ledger.valid_journal(model.s) and Ledger.reconciles(model.s),"cash, work in progress, ledger and profit agree (%s)" % older)
 		bench.queue_free()
+
+## #1538: the week closes while the components are still being made, so their labour goes into their own cost.
+func unjoined_at_week_end() -> void:
+	var bench=load("res://main.tscn").instantiate()
+	root.add_child(bench)
+	await process_frame
+	var source: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://Training/parts-at-the-bench.json"))
+	source.run_minutes=Ledger.WEEK_MINUTES
+	check(bench.start_workplace_case(JSON.stringify(source))=="","the bench floor runs a week")
+	bench.running=false
+	var model=bench.model
+	var parent: Dictionary=model.s.jobs[0]
+	var parts: Array=parent.components.map(func(id): return model.s.jobs[int(id)])
+	while model.s.minute<400 and not parts.any(func(part): return int(part.get("labor_micro",0))>0): model.tick()
+	model.s.minute=Ledger.WEEK_MINUTES-2
+	while not model.shift_ended(): model.tick()
+	check(parent.status=="Backlog" and parts.all(func(part): return part.status!="Consumed"),"no component has joined when the week closes")
+	check(parts.any(func(part): return int(part.get("labor_posts",0))>0) and parts.all(func(part): return int(part.get("labor_micro",0))<Ledger.MICRO*100),"the closed week holds the labour of the unfinished components")
+	var again: Dictionary=bench.parse_save_text(JSON.stringify({"version":1,"current":model.s,"ghost":null}))
+	check(not again.is_empty(),"a save with unjoined components opens after the week's end: "+bench.save_problem)
+	check(Statements.week(model.s,0).agrees and Ledger.valid_journal(model.s) and Ledger.reconciles(model.s),"its cash, work in progress and ledger agree")
+	bench.queue_free()

@@ -8,6 +8,8 @@ const Builder=preload("res://game/ui/builder_actions.gd")
 const Group=preload("res://game/planner/plan_group.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const LayoutTools=preload("res://game/planner/layout_tools.gd")
+const SitePlacement=preload("res://game/sim/site_placement.gd")
+const L=preload("res://game/ui/localization.gd")
 
 var editor: Editor
 var source: TextEdit
@@ -440,6 +442,292 @@ func floor_refuses() -> void:
 	for action in ["add","box","take","move","remove"]: floor_press(action)
 	check(model.s.stations==before and not game.moving and game.placement_tool.choosing.is_empty() and not game.placement_tool.selecting_region,"Outside Build these keys change nothing.")
 
+## ACC-6560: a group, a saved part and a starter cell keep off placed racks and dock doors, as one machine does.
+func groups_keep_off() -> void:
+	fresh_floor()
+	var model=game.model
+	check(SitePlacement.place(model,"s00",Vector2i(4,4)).begins_with("Placed") and SitePlacement.place(model,"y00",Vector2i(0,7)).begins_with("Placed"),"A rack and a dock door stand on the floor.")
+	var taken: Array=[]
+	for item in model.s.site_items: taken+=SitePlacement.item_cells(item)
+	game.selected.items=[["stations",0],["stations",1]]
+	floor_press("move")
+	var moves: Dictionary=game.pending_paste
+	game.cancel_tool()
+	game.selected.items=[["stations",0],["stations",1]]
+	floor_press("copy")
+	var copies: Dictionary=game.pending_paste
+	game.cancel_tool()
+	for held in [moves,copies,LayoutTools.starter_cell("line")]:
+		var fits: int=0
+		var covered: int=0
+		for y in model.site_height():
+			for x in model.site_width():
+				var sample=model.copy_model()
+				var error: String=LayoutTools.move_together(sample,held,Vector2i(x,y)) if held.has("move") else LayoutTools.paste_at(sample,held,Vector2i(x,y))
+				if not error.is_empty(): continue
+				fits+=1
+				covered+=int(sample.s.stations.any(func(station): return sample.station_cells(station).any(func(cell): return cell in taken)))
+		check(fits>0 and covered==0,"%s stands on a placed item in %d of %d places." % [held.name,covered,fits])
+
+## What a player can lose with an undo: the machines, what stands on the site, and the money.
+func standing() -> Array: return [game.model.s.stations.duplicate(true),game.model.s.get("site_items",[]).duplicate(true),game.model.s.cash]
+
+func hold(chosen: Array, action: String) -> void:
+	game.cancel_tool()
+	game.selected.items=chosen.map(func(index): return ["stations",index])
+	floor_press(action)
+
+## ACC-6561: a group is one step, so undo gives back exactly what was paid, in any order and however large the group is.
+func group_is_one_step() -> void:
+	fresh_floor()
+	var model=game.model
+	# the credit of two machines pays a room: the room goes first, then the machines come back for their credit
+	set_cash(model,0)
+	var start: Array=standing()
+	hold([0,1],"remove")
+	var sold: Array=standing()
+	check(model.s.stations.size()==start[0].size()-2 and model.s.cash>0,"Two machines are sold: "+game.status.text)
+	var room: String=""
+	for y in model.site_height():
+		for x in model.site_width(): if not room.begins_with("Placed"): room=SitePlacement.place(model,"r12",Vector2i(x,y),0,Vector2i.ONE)
+	check(room.begins_with("Placed") and model.s.cash<sold[2],"The credit pays a room: "+room)
+	var built: Array=standing()
+	for round in 2:
+		floor_press("undo")
+		check(standing()==sold,"The room is undone first: "+game.status.text)
+		floor_press("undo")
+		check(standing()==start,"Then the machines: "+game.status.text)
+		floor_press("redo")
+		check(standing()==sold,"Redo sells the machines: "+game.status.text)
+		floor_press("redo")
+		check(standing()==built,"Redo builds the room: "+game.status.text)
+	# twelve moves of three machines are more single steps than the history holds
+	fresh_floor()
+	model=game.model
+	var home: Array=cells()
+	var seen: Array=[standing()]
+	hold([0,1,2],"move")
+	var spot: Vector2i=floor_spot()
+	var back: Vector2i=home[0]-LayoutTools.Partial.vec(game.pending_paste.stations[0].cell)
+	check(spot.x>=0,"There is room for three.")
+	for turn in 12:
+		hold([0,1,2],"move")
+		enter(spot if turn%2==0 else back)
+		seen.append(standing())
+	check(cells()==home and model.s.cash==seen[0][2]-3600 and model.layout_history.size()==12,"Each of twelve moves is one step, %d: %s" % [model.layout_history.size(),game.status.text])
+	for turn in 12:
+		floor_press("undo")
+		check(standing()==seen[11-turn],"Undo %d gives back what that move cost." % (turn+1))
+	for turn in 12: floor_press("redo")
+	check(standing()==seen[12],"Twelve redos pay for all of them again.")
+	# one machine, a group, a room and a sale, walked back and forth
+	fresh_floor()
+	model=game.model
+	seen=[standing()]
+	hold([2],"move")
+	for y in model.site_height():
+		for x in model.site_width(): if game.moving: enter(Vector2i(x,y))
+	seen.append(standing())
+	hold([0,1],"move")
+	enter(floor_spot())
+	seen.append(standing())
+	for y in model.site_height():
+		for x in model.site_width(): if not room.is_empty() and SitePlacement.place(model,"s00",Vector2i(x,y)).begins_with("Placed"): room=""
+	seen.append(standing())
+	hold([0,1],"remove")
+	seen.append(standing())
+	var costs: Array=seen.map(func(state): return state[2])
+	check(costs[1]==costs[0]-100 and costs[2]==costs[1]-200 and costs[3]<costs[2] and costs[4]>costs[3],"Four changes, each with its price: %s" % [costs])
+	var place: int=4
+	for step in [-1,-1,1,-1,-1,1,1,1,-1,-1,-1,-1,1,1,1,1]:
+		floor_press("undo" if step<0 else "redo")
+		place+=step
+		check(standing()==seen[place],"After %s the floor and the money are those of change %d: %s" % ["undo" if step<0 else "redo",place,game.status.text])
+	# money that is gone: the whole sale stays, not half of it
+	set_cash(model,0)
+	var poor: Array=standing()
+	floor_press("undo")
+	check(standing()==poor and game.status.text.contains("resale credit"),"Undo without the money changes nothing: "+game.status.text)
+	# a save keeps what stands and the money; it never held the steps, so nothing can be taken back twice
+	set_cash(model,3000)
+	var kept: Dictionary=game.parse_save_text(game.portable_save_text())
+	check(not kept.is_empty(),"The save can be read: "+game.save_problem)
+	if not kept.is_empty(): game.restore_save_data(kept)
+	check(game.model!=model and game.model.s.stations.size()==poor[0].size() and game.model.s.cash==3000,"The save holds the changed floor.")
+	for action in ["undo","redo"]:
+		floor_press(action)
+		check(game.status.text.contains("There is no") and game.model.s.cash==3000 and game.model.s.stations.size()==poor[0].size(),"After loading there is no step to %s: %s" % [action,game.status.text])
+	# a group larger than the history
+	fresh_floor()
+	model=game.model
+	start=standing()
+	spot=floor_any(model)
+	check(model.layout_together(func(copy):
+		for turn in 40:
+			var message: String=copy.place(int(copy.s.stations[0].kind),spot if turn%2==0 else home[0],0,0)
+			if not message.begins_with("Layout updated"): return message
+		return "").is_empty() and model.s.cash==start[2]-4000 and model.layout_history.size()==1,"Forty changes in one step.")
+	floor_press("undo")
+	check(model.s.cash==start[2] and cells()==home,"One undo takes all forty back.")
+
+func floor_any(model) -> Vector2i:
+	for y in model.site_height():
+		for x in model.site_width():
+			if model.place(int(model.s.stations[0].kind),Vector2i(x,y),0,0,true).is_empty() and Vector2i(x,y)!=at_floor(0): return Vector2i(x,y)
+	return Vector2i(-1,-1)
+
+## ACC-6562: a machine that is bought in a group works at the catalogue's pace, as one bought alone; the preview says so.
+func bought_at_catalogue_pace() -> void:
+	fresh()
+	var draft: Dictionary=plan()
+	var press_row: Dictionary=SitePlacement.Catalogue.machines(3)[0]
+	draft.stations=[{"kind":0,"x":2,"y":1,"process_minutes":1},{"kind":3,"x":5,"y":1,"name":press_row.name,"process_minutes":1,"footprint":press_row.footprint}]
+	draft.links=[]
+	editor.open_plan(JSON.stringify(draft,"\t"))
+	var fast: Dictionary=Group.to_blueprint(Group.cut(plan(),[["stations",0],["stations",1]]),"Fast pair")
+	var kept: Dictionary=fast.duplicate(true)
+	fresh_floor()
+	var model=game.model
+	var cash: float=model.s.cash
+	game.placement_tool.begin_paste(fast)
+	check(game.status.text.contains("catalogue's working time: 2"),"The preview says that two machines change: "+game.status.text)
+	TranslationServer.set_locale("es")
+	game.placement_tool.update_paste_preview()
+	check(game.status.text.contains("tiempo de trabajo del catálogo: 2"),"In Spanish too: "+game.status.text)
+	TranslationServer.set_locale("en")
+	enter(floor_spot())
+	var bought: Array=model.s.stations.slice(-2)
+	check(not bought[0].has("process_minutes") and int(bought[1].get("process_minutes",0))==int(press_row.minutes),"Both work at the catalogue's pace: %s" % [bought])
+	check(cash-model.s.cash==model.PRICES[0]+SitePlacement.Catalogue.game_price(press_row),"For the catalogue's price.")
+	check(fast==kept and Group.from_blueprint(fast).items[0].item.process_minutes==1,"The saved group keeps the minutes of its plan, for the designer.")
+	# a machine of the floor that somebody made faster is copied as a new one
+	model.s.stations[0].process_minutes=1
+	game.cancel_tool()
+	game.selected_station=0
+	floor_press("copy")
+	check(game.status.text.contains("catalogue's working time: 1"),"A single copy says it too: "+game.status.text)
+	enter(floor_spot())
+	check(not model.s.stations[-1].has("process_minutes"),"And is a new machine.")
+	# what already has the catalogue's minutes needs no words, and a move changes nothing
+	game.placement_tool.begin_paste(LayoutTools.starter_cell("line"))
+	check(not game.status.text.contains("working time"),"Nothing is said about ordinary machines: "+game.status.text)
+	hold([0,1],"move")
+	check(not game.status.text.contains("working time"),"Nor about a move: "+game.status.text)
+	enter(floor_spot())
+	check(int(model.s.stations[0].process_minutes)==1,"A moved machine stays as it is.")
+
+## The mouse on the floor: the button goes down and up on one tile.
+func floor_click(cell: Vector2i) -> void:
+	game.floor_camera.set_keyboard_floor(false)
+	game.hover=cell
+	for down in [true,false]:
+		var event=InputEventMouseButton.new()
+		event.button_index=MOUSE_BUTTON_LEFT
+		event.position=game.floor_camera.iso(Vector2(cell))
+		event.pressed=down
+		game.floor_camera._gui_input(event)
+
+## ACC-6563: a copied room is put down in its own size and shape with one click or Enter.
+func copied_room() -> void:
+	var corner=Vector2i(0,0)
+	for shape in [SitePlacement.cells_of(corner,Vector2i(4,3)),[corner,corner+Vector2i(0,1),corner+Vector2i(0,2),corner+Vector2i(1,2)]]:
+		for by_mouse in [true,false]:
+			fresh_floor()
+			var model=game.model
+			var span: Rect2i=game.placement_tool.span_of(shape)
+			var homes: Array=[]
+			for y in model.site_height():
+				for x in model.site_width(): if SitePlacement.check(model,"r12",Vector2i(x,y),0,span.size).is_empty(): homes.append(Vector2i(x,y))
+			var home: Vector2i=homes[0]
+			SitePlacement.place(model,"r12",home,0,span.size,shape.map(func(cell): return home+cell))
+			check(SitePlacement.succeeded(model),"A room of %d tiles stands." % shape.size())
+			var price: int=model.s.site_items[0].cost
+			var cash: float=model.s.cash
+			var others: Array=homes.filter(func(cell): return SitePlacement.check(model,"r12",cell,0,span.size).is_empty())
+			check(not others.is_empty(),"There is room for a copy.")
+			if others.is_empty(): continue
+			var spot: Vector2i=others[-1]
+			game.hover=home
+			floor_press("take")
+			game.hover=spot
+			game.update_placement()
+			check(game.placement_error.is_empty() and game.build_hint.text.contains(L.money(price)),"The preview names its price: "+game.build_hint.text)
+			if by_mouse: floor_click(spot)
+			else: enter(spot)
+			var made: Array=SitePlacement.item_cells(model.s.site_items[-1]).map(func(cell): return cell-spot)
+			check(model.s.site_items.size()==2 and made.size()==shape.size() and shape.all(func(cell): return cell in made),"%s puts down the same room: %s" % ["A click" if by_mouse else "Enter",made])
+			check(model.s.cash==cash-price and not game.placement_tool.site_tool_active(),"For its price, and the hand is empty.")
+	# a rectangle in the hand can still grow; a painted shape says why not
+	game.hover=game.model.cell_vec(game.model.s.site_items[0].cell)
+	floor_press("take")
+	floor_key(KEY_BRACKETRIGHT)
+	check(game.site_size==Vector2i(2,3) and game.status.text.contains("keeps its shape"),"A painted shape stays as it is: "+game.status.text)
+	game.cancel_tool()
+	game.begin_site_build("r12")
+	check(game.placement_tool.drawable(),"A new room is still painted.")
+	game.cancel_tool()
+
+func editor_key(code: int) -> void:
+	var event=InputEventKey.new()
+	event.physical_keycode=code
+	event.keycode=code
+	event.pressed=true
+	editor._unhandled_key_input(event)
+
+## ACC-6564: the keys a player chose work in both builders, and no button names a key that does something else.
+func own_keys() -> void:
+	fresh_floor()
+	var shell=game.shell
+	game.open_site_setup()
+	await process_frame
+	var opened: Node=game.find_children("SiteEditor","",true,false)[0]
+	check(opened.get("shell")==shell,"The designer knows the keys of the player.")
+	var dialog: Node=opened
+	while not dialog is ConfirmationDialog: dialog=dialog.get_parent()
+	dialog.free()
+	editor.set("shell",shell)
+	editor.show()
+	shell.settings.set_value("controls","rotate",KEY_T)
+	fresh()
+	editor.select([["stations",0]])
+	editor_key(KEY_R)
+	check(int(plan().stations[0].get("rotation",0))==0,"R turns nothing any more.")
+	editor_key(KEY_T)
+	check(int(plan().stations[0].get("rotation",0))==1,"T turns in the designer too.")
+	check(button("Turn").tooltip_text.ends_with(": T") and button("Move").tooltip_text.ends_with(": M"),"The button names it: "+button("Turn").tooltip_text)
+	var copies: int=plan().stations.size()
+	editor_key(KEY_C)
+	check(editor.grid.ghost.has("group") and plan().stations.size()==copies,"Other keys stay.")
+	editor.use_tool("pick")
+	# L belongs to the box: the Controls page says so
+	shell.open_controls()
+	var picker: Button=shell.menu_box.find_child("Key_run",true,false)
+	var event=InputEventKey.new()
+	event.keycode=KEY_L
+	event.pressed=true
+	picker.pressed.emit()
+	picker.gui_input.emit(event)
+	check(shell.shortcut("run")==KEY_SPACE and shell.message.text.contains("Select a box"),"L for Run is refused with the reason: "+shell.message.text)
+	picker=shell.menu_box.find_child("Key_rotate",true,false)
+	event.keycode=KEY_T
+	picker.pressed.emit()
+	picker.gui_input.emit(event)
+	check(shell.shortcut("rotate")==KEY_T and not shell.message.text.contains("assigned"),"The same key again is no conflict: "+shell.message.text)
+	shell.enter_session()
+	# somebody gave it to Run before the box had a key
+	shell.settings.set_value("controls","run",KEY_L)
+	game.blueprint_panel.open_blueprints()
+	var tips: Dictionary={}
+	for action in Builder.ACTIONS: tips[action]=game.blueprint_panel.find_child("Edit_"+action,true,false).tooltip_text
+	check(tips.box.is_empty() and tips.turn.ends_with(": T") and tips.take.ends_with(": I"),"No button names L: %s" % [tips])
+	game.blueprint_panel.hide()
+	editor.pick([])
+	check(button("Box").tooltip_text.is_empty(),"Nor in the designer.")
+	editor_key(KEY_L)
+	check(editor.choosing.is_empty(),"And there L does not start a box.")
+	shell.settings.erase_section("controls")
+	editor.hide()
+
 ## Each action has a button on the floor too, with the same text and its key.
 func floor_buttons() -> void:
 	fresh_floor()
@@ -548,6 +836,11 @@ func run() -> void:
 	editor.hide()
 	await floor_by_keyboard()
 	floor_refuses()
+	groups_keep_off()
+	group_is_one_step()
+	bought_at_catalogue_pace()
+	copied_room()
 	await floor_buttons()
+	await own_keys()
 	if failures.is_empty(): print("PASS: ACC-6503, ACC-6506 builder actions %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

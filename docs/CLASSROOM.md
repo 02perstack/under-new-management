@@ -142,7 +142,7 @@ Do not tell the team beforehand that a fault may come if that is part of the exe
 
 In the same panel, choose how many real minutes the team gets to prepare and how many minutes of the shift it will only watch. During the preparation the clock of the shift stands still. The team opens **Instructions for the crew** and chooses what the crew does alone: repair, service, order material. It also names the leads and their limits, because an instruction that nobody may carry out does nothing. A spare part for a repair costs $150 of the floor lead's limit.
 
-Then no key or click reaches the game. The session's bar still answers, so you can pause or end the session, and Shift+F8 lets you give the controls back early. Afterwards the team sees which instruction worked, which did not and why, and which trouble lasted because nobody had been told what to do. An instruction that was still waiting, for a part or for a free machine, counts as one that did not work. A power failure is listed as trouble that lasted: there is no instruction for the restart.
+Then no key or click reaches the game. The session's bar still answers, so you can pause or end the session, and Shift+F8 lets you give the controls back early. Afterwards the team sees which instruction worked, which did not and why, and which trouble lasted because nobody had been told what to do. An instruction that was still waiting, for a part or for a free machine, counts as one that did not work, also when it had worked for another machine before; then the review says both. A power failure is listed as trouble that lasted: there is no instruction for the restart.
 
 ### Chair a weekly review (#1590)
 

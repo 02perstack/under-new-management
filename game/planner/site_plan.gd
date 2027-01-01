@@ -63,6 +63,8 @@ var ghost_cell=NOWHERE
 var ghost_problem: Callable
 ## The way of the work through what is in the hand or being dragged, as [from tile, to tile] (#1904).
 var flow: Array=[]
+## The heads of the arrows as they were last drawn, tip first.
+var arrows: Array[PackedVector2Array]=[]
 ## The floor of what was just placed: there the preview waits until the pointer is somewhere else (#2190).
 var just_placed=Rect2i()
 var warnings: Array=[]
@@ -461,6 +463,7 @@ func draw_ghost() -> void:
 
 ## An arrow for each way: the head shows the direction, and the dark edge shows it on every floor.
 func draw_flow() -> void:
+	arrows.clear()
 	for way in flow:
 		var to: Vector2=iso(Vector2(way[1]))
 		var along: Vector2=iso(Vector2(way[0])).direction_to(to)
@@ -468,7 +471,8 @@ func draw_flow() -> void:
 		for coat in [[9.0,UiTheme.INK,12.0],[4.0,UiTheme.CREAM,8.0]]:
 			draw_line(iso(Vector2(way[0])),to-along*14.0,coat[1],coat[0],true)
 			var head: Vector2=to-along*(12.0-coat[2])*0.5
-			draw_colored_polygon(PackedVector2Array([head,head-along*coat[2]*1.7+across*coat[2],head-along*coat[2]*1.7-across*coat[2]]),coat[1])
+			arrows.append(PackedVector2Array([head,head-along*coat[2]*1.7+across*coat[2],head-along*coat[2]*1.7-across*coat[2]]))
+			draw_colored_polygon(arrows[-1],coat[1])
 
 func draw_held(kind: String, item: Dictionary, cell: Vector2i, tint: Color) -> void:
 	var size: Vector2i=size_of(item) if kind=="stations" else Vector2i.ONE

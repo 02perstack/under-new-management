@@ -20,10 +20,10 @@ var selecting_region: bool=false
 var region_start: Vector2i=Vector2i(-1,-1)
 ## What a click on the floor does while things are chosen for a builder action: "add", "box" (two corners), "take" or "".
 var choosing: String=""
-## Counts the changes that are several layout steps in one, so that one undo takes back all of them (#1910).
-var joined: int=0
 var paste_source: Dictionary={}
 var paste_turns: int=0
+## The tiles of a copied room or zone in the hand, from its corner. It is put down whole instead of painted (#1901).
+var copied: Array=[]
 ## #37: the unfinished edit held while the player is out of Build.
 var planned: Dictionary={}
 const PLAN_FIELDS=["build_kind","moving","build_footprint","pending_template","site_build_id","site_size","site_moving","pending_paste","placement_rotation"]
@@ -99,7 +99,7 @@ func keep_plan() -> void:
 	if paste_source.has("move"): return
 	if main.build_kind<0 and not main.moving and not site_tool_active() and main.pending_paste.is_empty(): return
 	for field in PLAN_FIELDS: planned[field]=main.get(field)
-	planned.merge({"model":main.model,"station":main.selected_station,"paste_source":paste_source,"paste_turns":paste_turns})
+	planned.merge({"model":main.model,"station":main.selected_station,"paste_source":paste_source,"paste_turns":paste_turns,"copied":copied})
 
 
 ## A plan belongs to its session, and a move to the machine that was selected for it.
@@ -110,6 +110,7 @@ func resume_plan() -> void:
 	for field in PLAN_FIELDS: main.set(field,plan[field])
 	paste_source=plan.paste_source
 	paste_turns=plan.paste_turns
+	copied=plan.copied
 	update_placement()
 
 
@@ -174,6 +175,7 @@ func cancel_tool() -> void:
 	selecting_region=false
 	choosing=""
 	painted.clear()
+	copied=[]
 	if main.hud!=null and main.hud.shelf!=null: main.hud.shelf.family=-1
 	region_start=Vector2i(-1,-1)
 	paste_source={}
@@ -246,18 +248,7 @@ static func machine_plan(model, kind: int, cell: Vector2i, rotation: int, footpr
 
 
 func layout_history_step(forward: bool) -> void:
-	var steps=func(): return main.model.layout_redo if forward else main.model.layout_history
-	var group: int=steps.call().back().get("group",0) if not steps.call().is_empty() else 0
-	var together: Array=steps.call().filter(func(edit): return group!=0 and edit.get("group",0)==group)
-	var due: float=together.reduce(func(sum,edit): return sum+(edit.cost if forward else -edit.cost),0.0)
-	var said: String="Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
-	if together.is_empty() or due<=main.model.s.cash:
-		while true:
-			var left: int=steps.call().size()
-			said=SitePlacement.redo(main.model) if forward else SitePlacement.undo(main.model)
-			# A change of the site, or a refusal, leaves the list of machine steps as it was.
-			if group==0 or steps.call().size()==left or steps.call().is_empty() or steps.call().back().get("group",0)!=group: break
-	main.set_status(said)
+	main.set_status(SitePlacement.redo(main.model) if forward else SitePlacement.undo(main.model))
 	main.selected_station=-1
 	cancel_tool()
 	main.refresh()
@@ -317,7 +308,7 @@ func update_site_placement() -> void:
 	if id.is_empty():
 		cancel_tool()
 		return
-	var plan: Dictionary=site_plan(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving)
+	var plan: Dictionary=site_plan(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving,copied_at(main.hover))
 	main.placement_error=plan.error
 	say(draw_hint() if drawable() and not main.keyboard_floor else str(plan.message))
 	main.queue_redraw()
@@ -328,10 +319,10 @@ func draw_hint() -> String:
 	return L.f("%s · %s a tile. Paint its tiles on the floor, then press Build.",[L.row_text(SitePlacement.row(main.site_build_id),"name"),L.money(SitePlacement.price(main.site_build_id,Vector2i.ONE))])
 
 
-static func site_plan(model, id: String, cell: Vector2i, rotation: int, size: Vector2i, moving: int) -> Dictionary:
-	var error: String=SitePlacement.check(model,id,cell,rotation,size,moving)
+static func site_plan(model, id: String, cell: Vector2i, rotation: int, size: Vector2i, moving: int, tiles: Array=[]) -> Dictionary:
+	var error: String=SitePlacement.check(model,id,cell,rotation,size,moving,tiles)
 	var dims: Vector2i=SitePlacement.dims_for(model,id,cell,rotation,size)
-	var cost: int=SitePlacement.MOVE_COST if moving>=0 else SitePlacement.price(id,dims)
+	var cost: int=SitePlacement.MOVE_COST if moving>=0 else SitePlacement.price(id,dims if tiles.is_empty() else Vector2i(tiles.size(),1))
 	if error.is_empty() and model.s.cash<cost: error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	var name: String="%s · %s" % [L.row_text(SitePlacement.row(id),"name"),L.money(cost)]
 	var message: String=L.f(SitePlacement.TEXT.ready,name) if error.is_empty() else L.f(SitePlacement.TEXT.blocked,RefusalAdvice.add(L.t(error)))
@@ -344,7 +335,7 @@ func place_site_item(cell: Vector2i) -> void:
 	var cash: float=main.model.s.cash
 	var walks: Dictionary=SitePlacement.walks(main.model)
 	if main.site_moving>=0: message=SitePlacement.move(main.model,main.site_moving,cell,main.placement_rotation)
-	else: message=SitePlacement.place(main.model,main.site_build_id,cell,main.placement_rotation,main.site_size)
+	else: message=SitePlacement.place(main.model,main.site_build_id,cell,main.placement_rotation,main.site_size,copied_at(cell))
 	if SitePlacement.succeeded(main.model):
 		main.workshop_audio.play_cue("placement")
 		main.floor_camera.pop_cost(cell,cash-float(main.model.s.cash))
@@ -425,14 +416,21 @@ func build_painted() -> void:
 	main.refresh()
 
 
-## A resizable area that is being placed (not moved).
+func copied_at(cell: Vector2i) -> Array: return copied.map(func(tile): return cell+tile)
+
+
+## A resizable area that is being painted (not moved, and no copy).
 func drawable() -> bool:
-	return not main.site_build_id.is_empty() and main.site_moving<0 and SitePlacement.resizable(main.site_build_id)
+	return copied.is_empty() and not main.site_build_id.is_empty() and main.site_moving<0 and SitePlacement.resizable(main.site_build_id)
 
 
 func resize_site_tool(step: Vector2i) -> void:
 	if main.site_build_id.is_empty() or not SitePlacement.resizable(main.site_build_id): return
+	if not copied.is_empty() and copied.size()<main.site_size.x*main.site_size.y:
+		main.refuse("A copied shape keeps its shape and size.")
+		return
 	main.site_size=Vector2i(clampi(main.site_size.x+step.x,1,SitePlacement.MAX_AREA),clampi(main.site_size.y+step.y,1,SitePlacement.MAX_AREA))
+	if not copied.is_empty(): copied=SitePlacement.cells_of(Vector2i.ZERO,main.site_size)
 	update_placement()
 
 
@@ -498,6 +496,7 @@ func take_copy() -> String:
 func take_item(item: Dictionary) -> String:
 	begin_site_build(str(item.id))
 	main.site_size=Vector2i(int(item.size[0]),int(item.size[1]))
+	if SitePlacement.resizable(str(item.id)): copied=SitePlacement.item_cells(item).map(func(tile): return tile-main.model.cell_vec(item.cell))
 	main.placement_rotation=int(item.rotation)
 	update_placement()
 	return main.build_hint.text
@@ -506,11 +505,6 @@ func take_item(item: Dictionary) -> String:
 
 ## Something is in the hand, or a rectangle is being drawn.
 func hands_full() -> bool: return main.build_kind>=0 or main.moving or site_tool_active() or not main.pending_paste.is_empty() or selecting_region
-
-## The key the player chose for an action on the Controls page, or 0 when it has none there.
-func own_key(action: String) -> int:
-	var name: String={"turn":"rotate","move":"move","remove":"dismantle"}.get(action,"")
-	return main.shell.shortcut(name) if not name.is_empty() else 0
 
 ## Carries out one action of builder_actions.gd. `pressed` means a button, so nothing is under the pointer yet.
 ## Returns whether there was something to do.
@@ -596,23 +590,11 @@ func hold_together(moves: bool, at_home: bool) -> void:
 	begin_paste(blueprint)
 	main.refresh()
 
-## Tries a change of several machines on a copy, then makes it, as one step to undo. Returns why not, or "".
-func together(work: Callable) -> String:
-	var refused: String=work.call(main.model.copy_model())
-	if not refused.is_empty(): return refused
-	var before=main.model.layout_history.back() if not main.model.layout_history.is_empty() else null
-	work.call(main.model)
-	joined+=1
-	for index in range(main.model.layout_history.size()-1,-1,-1):
-		if is_same(main.model.layout_history[index],before): break
-		main.model.layout_history[index].group=joined
-	return ""
-
 func dismantle_together() -> void:
 	var chosen: Array=chosen_machines()
 	chosen.reverse() # the last first, so that the numbers stay right
 	var cash: float=main.model.s.cash
-	var refused: String=together(func(model):
+	var refused: String=main.model.layout_together(func(model):
 		for index in chosen:
 			var name: String=L.dynamic(model.station_name(model.s.stations[index]))
 			var message: String=model.dismantle_station(index)
@@ -641,7 +623,7 @@ func begin_paste(blueprint: Dictionary, part: String="") -> String:
 func paste_at(cell: Vector2i) -> String:
 	var blueprint: Dictionary=main.pending_paste
 	var moves: bool=blueprint.has("move")
-	var error: String=together(func(model): return LayoutTools.move_together(model,blueprint,cell)) if moves else LayoutTools.paste_at(main.model,blueprint,cell)
+	var error: String=main.model.layout_together(func(model): return LayoutTools.move_together(model,blueprint,cell)) if moves else LayoutTools.paste_at(main.model,blueprint,cell)
 	if not error.is_empty():
 		main.refuse(L.dynamic(error))
 		return main.status.text
@@ -729,6 +711,8 @@ static func paste_plan(model, blueprint: Dictionary, cell: Vector2i) -> Dictiona
 	var detail: String=L.f("%d machines · %d links · %d zones · %s",[preview.machines,preview.links,preview.zones,L.money(preview.cost)])
 	var hint: String=L.f("Placing %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,detail])
 	if int(blueprint.get("version",1))!=2: hint=L.f("Placing %s for %s. Click a floor tile for its corner; Escape cancels.",[blueprint.name,L.money(preview.cost)])
+	var retimed: int=0 if moves else LayoutTools.Partial.retimed(model,blueprint)
+	if retimed>0: hint+=" "+L.f("Machines that get the catalogue's working time: %d.",[retimed])
 	if moves: hint=L.f("Moving %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,L.money(preview.cost)])
 	if not error.is_empty(): hint+="  "+L.dynamic(error)
 	return {"error":error,"preview":preview,"hint":hint}

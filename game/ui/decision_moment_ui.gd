@@ -41,8 +41,9 @@ static func read() -> Dictionary:
 	for key in ["ghost","opening_shift"]:
 		var state=data.get(key)
 		if state==null or state is Dictionary and state.is_empty(): continue
+		state=Model.migrate_state(SaveValidation.normalize(state))
 		if not SaveValidation.check_state(state): return {"error":"The saved factory data is invalid."}
-		record[key]=SaveValidation.normalize(state)
+		record[key]=state
 	if not choices.is_empty(): record.moment.decision=choices[0]
 	return record
 

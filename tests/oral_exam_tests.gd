@@ -33,6 +33,12 @@ func decisions() -> void:
 	taken.workers[0].training=30
 	model.s.workers[0].training=20
 	check(Exam.of_shift(model,taken)==[{"kind":"Changed nothing","detail":""}],"what the one before had decided is not this learner's: %s" % [Exam.of_shift(model,taken)])
+	model.s.workers[0].merge({"training":0,"skills":model.s.workers[0].skills+[98]},true) # that course ends in this learner's shift
+	taken.workers[0].train_kind=98
+	check(Exam.of_shift(model,taken)==[{"kind":"Changed nothing","detail":""}],"nor is a course that was already running: %s" % [Exam.of_shift(model,taken)])
+	model.s.workers[0].merge({"training":5,"train_kind":97},true)
+	check(Exam.of_shift(model,taken)[0]=={"kind":"Trained someone","detail":str(model.s.workers[0].name)},"the next course for the same person is")
+	model.s.workers[0].merge({"training":0,"train_kind":98},true)
 	model.s.stations[0].cell=[0,0]
 	check(Exam.of_shift(model,taken)[0].kind=="Changed nothing","nor is it after the machine was moved")
 	model.s.stations[1].equipment_level=2

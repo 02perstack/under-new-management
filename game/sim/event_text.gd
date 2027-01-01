@@ -1883,6 +1883,7 @@ const MESSAGES={
 	"%d cm lift, %d cm hook height":"nn",
 	"%d kg against %d kg rated at %d mm":"nnn",
 	"%d kg against %d kg":"nn",
+	"Cash: %s":"t",
 	"%s offline %dm":"tn",
 	"%s wear %d":"tn",
 	"%s broken":"t",

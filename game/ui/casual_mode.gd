@@ -990,6 +990,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		var kept: String=LayoutTest.kept()
 		input.text=kept if not kept.is_empty() else start_plan
 		editor=SiteEditor.new()
+		editor.shell=main.shell
 		content.add_child(editor)
 		editor.setup(input)
 		editor.test.still=main.reduced_motion
