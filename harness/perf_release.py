@@ -1,6 +1,7 @@
 """Run tests/performance_tests.gd (the 50-worker site) inside an exported release build (#47).
 
 Usage: python -m harness.perf_release --target web|windows [--headless] [--sizes EXPORT_DIR] [--godot GODOT] [--templates DIR]
+       --scene terminal runs tests/terminal_busy.gd instead: 2,000 containers and 100 trucks (#2224); it has no thresholds.
 A staging copy of the tracked files is exported with the benchmark as its main loop, so the engine, the
 renderer and the game code are the release ones; the game packages themselves hold no benchmark.
 Writes perf.json and report.md under harness/runtime/perf-release/<target>. A headless release build is held to
@@ -22,6 +23,7 @@ from .core import PROFILE_KEYS, ROOT, TEMP_KEYS, now
 from .release import TEMPLATE_VERSION, sha256_file
 
 PRESETS = {'web': ('Web', 'index.html'), 'windows': ('Windows Desktop', 'UnderNewManagement.exe')}
+SCENES = {'workshop': 'tests/performance_tests.gd', 'terminal': 'tests/terminal_busy.gd'}
 MARK = 'PERFJSON '
 # Release builds count no static memory, so the process is measured from outside. WebAssembly memory only grows,
 # so its size at the end is the run's peak. The hook records every memory the page creates or instantiates.
@@ -46,12 +48,12 @@ PATCHES = (
     ('project.godot', 'run/main_scene="res://main.tscn"',
      'run/main_scene="res://perf_empty.tscn"\nrun/main_loop_type="PerfRunner"'),
     ('export_presets.cfg', '*test*.gd, *test*.gd.uid, ', ''),
-    ('tests/performance_tests.gd', 'extends "res://tests/test_case.gd"',
-     'class_name PerfRunner\nextends "res://tests/test_case.gd"'),
     # A browser context starts with empty storage, so it is already the isolated profile the suite asks for.
     ('game/automation_profile.gd', 'static func check(tree: SceneTree) -> bool:',
      'static func check(tree: SceneTree) -> bool:\n\tif OS.has_feature("web"): return true'),
 )
+# The script of the chosen scene becomes the main loop.
+RUNNER = ('extends "res://tests/test_case.gd"', 'class_name PerfRunner\nextends "res://tests/test_case.gd"')
 
 
 def patch(path, old, new):
@@ -60,14 +62,14 @@ def patch(path, old, new):
     path.write_text(text.replace(old, new), encoding='utf-8', newline='\n')
 
 
-def stage(dest):
+def stage(dest, scene):
     names = subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, check=True).stdout.decode().split('\0')
     for name in names:
         if not name or name.startswith(('docs/', 'fixtures/', 'harness/')) or not (ROOT / name).is_file(): continue
         (dest / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, dest / name)
     (dest / 'perf_empty.tscn').write_text('[gd_scene format=3]\n\n[node name="Empty" type="Node"]\n', encoding='utf-8')
-    for name, old, new in PATCHES: patch(dest / name, old, new)
+    for name, old, new in (*PATCHES, (SCENES[scene], *RUNNER)): patch(dest / name, old, new)
 
 
 def result(lines):
@@ -146,6 +148,7 @@ def memory_limits(kind, measured):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', choices=PRESETS, required=True)
+    parser.add_argument('--scene', choices=SCENES, default='workshop')
     parser.add_argument('--headless', action='store_true', help='Windows only: no renderer, so no frame times')
     parser.add_argument('--godot', default=os.environ.get('GODOT_BIN', 'godot'))
     parser.add_argument('--templates', type=Path, help='folder holding 4.7.2.stable, if Godot does not have them')
@@ -155,7 +158,7 @@ def main(argv=None):
     source, build = work / 'src', build_dir(work)
     for folder in (work, build): shutil.rmtree(folder, ignore_errors=True)
     build.mkdir(parents=True)
-    stage(source)
+    stage(source, args.scene)
     env = dict(os.environ)
     if args.templates:
         env['APPDATA'] = str(work / 'APPDATA')
@@ -179,6 +182,10 @@ def main(argv=None):
                             commit=git('rev-parse', 'HEAD') + (' plus uncommitted changes' if git('status', '--porcelain') else ''),
                             pck_sha256=sha256_file(next(build.glob('*.pck'))) + ' (benchmark staging build)',
                             host=platform.platform(), **identity)
+    if args.scene == 'terminal':
+        (work / 'perf.json').write_text(json.dumps(perf, indent=1), encoding='utf-8')
+        print(json.dumps(perf, indent=1))
+        return 0
     text = perf_report.render(perf, perf_report.export_sizes(args.sizes))
     (work / 'perf.json').write_text(json.dumps(perf, indent=1), encoding='utf-8')
     (work / 'report.md').write_text(text, encoding='utf-8')

@@ -130,6 +130,23 @@ The estimate that follows a machine over the plan takes 3 ms for one tile on eac
 
 `tests/site_editor_speed_tests.gd` fails when one tile or one estimate takes longer than 16 ms. An older laptop has not been tried.
 
+## A busy container terminal, 2027-01-01
+For [#2224](https://github.com/02perstack/under-new-management/issues/2224). `tests/terminal_busy.gd` builds an invented yard with 667 stacks, 2,000 containers, 100 trucks at the gate and 8 cranes, far larger than the one in the game, and opens it on the page of the terminal. The same start gives the same yard every time.
+
+**The browser has not been measured, so the target of 30 frames a second is open.** To measure it: `python -m harness.perf_release --target web --scene terminal`, which exports a release build and runs it in Chrome without a visible window. Name the computer and write the result here. That command has not been run yet.
+
+What the desktop program showed: a debug build in a window of 2832 × 1770 pixels on the laptop with Intel Iris Xe and an i5-1235U, two runs. **Other work ran on the laptop at the same time, so the times are rough.**
+
+| Median (p95) | Run 1 | Run 2 |
+|---|---|---|
+| Frame to frame, nothing happens | 16.7 ms (17.1) | 16.7 ms (16.9) |
+| Frame to frame, scrolling | 16.7 ms (26.6) | 16.7 ms (17.3) |
+| One step: a lift starts or an event happens, and the page shows it | 51.1 ms (70.9) | 49.4 ms (78.5) |
+| The rules alone in such a step | 2.1 ms (13.0) | 1.9 ms (14.4) |
+| A container is chosen, and all 667 stacks say what they cost | 110.5 ms (127.3) | 112.2 ms (130.8) |
+
+Time stands still between two presses, so a step is one short pause and not a rate. Frames did not get shorter than 16.7 ms, so what lies below is not known.
+
 ## Browser release build, 2026-12-11
 Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 workers, 22 stations. "Before" is commit `50567ed`, "after" is `943c437`, run back to back. A leftover test process was using one processor core during both; the machine was otherwise quiet (1–7% load at the start of each run). Frames are timed over up to 15 seconds.
 

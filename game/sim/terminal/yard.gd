@@ -20,6 +20,7 @@ var s: Dictionary={}
 ## What the site says about its parts, kept apart from the state: kind and points by part number.
 var kinds: Dictionary={}
 var lifts_at: Dictionary={}
+var stack_index: Dictionary={} # part -> its place in s.stacks
 var gate: int=0
 var track: int=0
 
@@ -57,9 +58,11 @@ func start(site: Dictionary, number: int) -> String:
 func know_site() -> void:
 	kinds={}
 	lifts_at={}
+	stack_index={}
 	for part in s.site.parts:
 		kinds[part.id]=part.kind
 		lifts_at[part.id]=Site.area(s.site,part) if part.kind=="crane" else Site.spots(s.site,part,Site.LIFT)
+		if part.kind=="stack": stack_index[part.id]=stack_index.size()
 		if part.kind=="gate": gate=part.id
 		if part.kind=="track": track=part.id
 
@@ -73,8 +76,7 @@ func arrival(train: Dictionary, name: String) -> int:
 func high() -> int: return s.site.kinds.stack.high
 
 func stack_at(part: int) -> Dictionary:
-	for stack in s.stacks: if stack.part==part: return stack
-	return {}
+	return s.stacks[stack_index[part]] if stack_index.has(part) else {}
 
 # ------------------------------------------------------------------ the clock
 
@@ -202,21 +204,24 @@ func pick_problem(box: int) -> String:
 func problem(choice) -> String:
 	if not choice is Dictionary or not choice.get("box") is int or not choice.get("to") is int or choice.box<0 or choice.box>=s.boxes.size() or not kinds.get(choice.to) in ["stack","track"]: return "This choice does not exist."
 	var refusal: String=pick_problem(choice.box)
-	if not refusal.is_empty(): return refusal
-	var box: Dictionary=s.boxes[choice.box]
-	if box.place==choice.to: return "The container stands there already."
-	var ends: int=s.time+lift_seconds(box.place,choice.to)
-	if choice.to==track:
+	return refusal if not refusal.is_empty() else goal_problem(choice.box,choice.to)
+
+## Why a container that can be picked up cannot go to this stack or to the track, or an empty text.
+func goal_problem(index: int, to: int) -> String:
+	var box: Dictionary=s.boxes[index]
+	if box.place==to: return "The container stands there already."
+	var ends: int=s.time+lift_seconds(box.place,to)
+	if to==track:
 		var here: int=train_here()
 		if here<0: return "No train stands on the track."
 		if here!=box.train: return "The train on the track goes somewhere else."
 		if ends>s.site.shift.trains[here].cutoff: return "This lift would end after the cut-off of the train."
 	else:
-		if working_at(choice.to): return "A crane is working at this stack."
-		if stack_at(choice.to).boxes.size()>=high(): return "This stack is full."
+		if working_at(to): return "A crane is working at this stack."
+		if stack_at(to).boxes.size()>=high(): return "This stack is full."
 	if ends>s.site.shift.lasts: return "This lift would end after the shift."
 	if not crane_free(): return "No crane is free."
-	if free_crane(box.place,choice.to)<0: return "No free crane reaches both places."
+	if free_crane(box.place,to)<0: return "No free crane reaches both places."
 	return ""
 
 func choices() -> Array:
@@ -226,7 +231,7 @@ func choices() -> Array:
 	for box in tops:
 		if not pick_problem(box).is_empty(): continue
 		for to in s.stacks.map(func(stack): return stack.part)+[track]:
-			if problem({"box":box,"to":to}).is_empty(): out.append({"box":box,"to":to})
+			if goal_problem(box,to).is_empty(): out.append({"box":box,"to":to})
 	return out
 
 ## Starts one lift. An empty text, or why not; then nothing has changed.

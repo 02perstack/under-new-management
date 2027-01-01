@@ -105,7 +105,7 @@ func setup(host, of_yard) -> void:
 	yard=of_yard
 	size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation",8)
-	var ends:=HBoxContainer.new()
+	var ends:=HFlowContainer.new()
 	ends.name="Ends"
 	add_child(ends)
 	for i in yard.s.site.kinds.gate.lanes: lanes.append(add_place(ends,"Lane%d" % (i+1),1,press_lane.bind(i)))
@@ -113,7 +113,7 @@ func setup(host, of_yard) -> void:
 	train.sideways=true
 	train.column.size_flags_stretch_ratio=3
 	queue=add_line(self,"")
-	var row:=HBoxContainer.new()
+	var row:=HFlowContainer.new()
 	row.name="Stacks"
 	add_child(row)
 	for stack in yard.s.stacks: piles.append(add_place(row,"Stack%d" % (piles.size()+1),yard.high(),press_stack.bind(piles.size())))
@@ -154,7 +154,7 @@ static func train_name(from_yard, index: int) -> String:
 static func minutes(seconds: int) -> int: return ceili(seconds/60.0)
 
 func name_of(box: int) -> String: return yard.s.boxes[box].name
-func stack_number(part: int) -> int: return range(piles.size()).filter(func(i): return yard.s.stacks[i].part==part)[0]+1
+func stack_number(part: int) -> int: return yard.stack_index[part]+1
 func stack_name(part: int) -> String: return L.f("Stack %d",[stack_number(part)])
 
 # ------------------------------------------------------------------ what the player does
@@ -287,12 +287,16 @@ func show_train() -> void:
 	var offer: String=caption+": "+loaded
 	var full: String=loaded
 	if held>=0:
-		var refusal: String=yard.problem({"box":held,"to":yard.track})
+		var refusal: String=yard.goal_problem(held,yard.track)
 		offer=caption+": "+(L.f("%d min to load it",[minutes(yard.lift_seconds(yard.s.boxes[held].place,yard.track))]) if refusal.is_empty() else L.t(refusal))
 		full=loaded+" · "+offer
 	train.show_boxes(state.boxes.map(func(box): return look(box)),offer,caption,full)
 
 func show_stack(place: Place, stack: Dictionary, index: int) -> void:
+	# With nothing chosen a stack looks as before unless one of these changed; a large yard needs that (#2224).
+	var state: Array=[] if held>=0 else [stack.boxes.duplicate(),yard.working_at(stack.part),yard.s.trains.filter(func(one): return one.state=="gone").size()]
+	if held<0 and place.shown==state: return
+	place.shown=state
 	var boxes: Array=[]
 	for i in stack.boxes.size():
 		var above: Array=stack.boxes.slice(i+1)
@@ -305,7 +309,7 @@ func show_stack(place: Place, stack: Dictionary, index: int) -> void:
 	if held>=0:
 		if stack.boxes.has(held): under=L.t("Chosen")
 		else:
-			var refusal: String=yard.problem({"box":held,"to":stack.part})
+			var refusal: String=yard.goal_problem(held,stack.part)
 			under=offer_text(stack.part) if refusal.is_empty() else L.t(SHORT.get(refusal,"Not now"))
 			if not refusal.is_empty(): full+=" · "+L.t(refusal)
 		full=under+" · "+full
@@ -336,6 +340,7 @@ class Place extends Button:
 	var boxes: Array=[]
 	var column: VBoxContainer
 	var under: Label
+	var shown: Array=[]
 
 	func show_boxes(list: Array, below: String, caption: String, full: String) -> void:
 		under.text=below

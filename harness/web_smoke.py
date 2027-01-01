@@ -325,6 +325,23 @@ def traced_drawing(player):
     return 'a drawing is opened under the plan, one over the limit is refused, and no request leaves the page'
 
 
+# From the first screen of a first launch: Show everything on the Play page, Container terminal, Start the shift, then the button that waits for the next event.
+# tests/terminal_screen_tests.gd presses the same keys in the desktop game.
+TO_TERMINAL = 'Enter Tab Tab Tab Enter Shift+Tab Shift+Tab Enter Tab Tab Tab Tab Enter Enter Shift+Tab Shift+Tab'
+
+
+def terminal(player):
+    """#2225: a shift of the container terminal starts in the browser and goes on."""
+    player.boot()
+    player.keys(*TO_TERMINAL.split())
+    before = player.page.screenshot()
+    player.keys('Enter')
+    after = player.page.screenshot(path=player.out / 'terminal.png')
+    check(before != after, 'the terminal does not go on')
+    stored(player, 'view_settings.cfg', 0, 'door_Play')  # the keys went through the Play page
+    return 'a shift of the container terminal starts and goes on'
+
+
 def realistic_floor(player):
     page, asked = player.page, []
     page.on('request', lambda request: asked.append(request.url) if 'real-floor-' in request.url else None)
@@ -484,6 +501,7 @@ PAGES = (  # name, check of one fresh page, browser options; each check returns 
     ('phone-lesson', phone_lesson, dict(PHONE, viewport={'width': 360, 'height': 640})),
     ('without-connection', without_connection, {'service_workers': 'allow'}),
     ('traced-drawing', traced_drawing, {}),
+    ('terminal', terminal, {}),
     ('realistic-floor', realistic_floor, {}),
     ('preview', preview, {}),
 )

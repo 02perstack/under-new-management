@@ -37191,5 +37191,45 @@
   "ACC-6607"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6609",
+ "description": "One shift of the terminal can be played from the menu to its result (#2225)",
+ "acceptance": "terminal_screen_tests.gd: a whole shift played on the page ends in the same state as the same choices in the rules alone. The result says what left on each train, how long trucks waited and which drivers drove back, what stands in the yard, the extra lifts, and each container that missed its train with the reason; it blames nobody and says that it is no forecast. The same shift can be played again, or the next one with other trucks. Leaving the page keeps the shift while the game is open, and starting again asks first. The Godot suite presses the keys of harness/web_smoke.py terminal(). terminal_tests.gd plays a whole shift on the rules with fixed choices. Not proven yet: terminal() has not run in a browser.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "harness/web_smoke.py"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd",
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6607"
+ ],
+ "next_action": "See that the page terminal of harness/web_smoke.py passes on GitHub. Saving a shift comes with #1903."
+},
+{
+ "id": "ACC-6610",
+ "description": "A yard with 2,000 containers and 100 vehicles stays smooth in the browser (#2224)",
+ "acceptance": "Measured by hand on a named computer and written in docs/PERFORMANCE.md: at least 30 frames a second. tests/terminal_busy.gd builds the same yard every time; the desktop program on one laptop is measured, the browser is not.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "open",
+ "sources": [
+  "tests/terminal_busy.gd",
+  "harness/perf_release.py",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "harness/tests/test_package_content.py"
+ ],
+ "dependencies": [
+  "ACC-6607"
+ ],
+ "next_action": "Run python -m harness.perf_release --target web --scene terminal on a named computer that does nothing else, and write the result in docs/PERFORMANCE.md."
 }
 ]

@@ -41,6 +41,7 @@ Until December 2026 these places told something by colour only. Each now has a s
 
 | Place | Before | Now also |
 |---|---|---|
+| Container terminal: the train of a container, and what is buried | new in January 2027 | the letter in the name; a triangle with a number, “!” and a line through the name |
 | A tile where a machine, a room or a pasted layout does not fit | red | a cross |
 | Placement findings around a machine | green, gold, red | a cross for a problem, bars for the service side, a ring for the rest |
 | Capacity view | red, gold | a cross for stopped or full, a ring for waiting for work |
