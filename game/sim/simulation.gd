@@ -3744,10 +3744,13 @@ func station_records_from(index: int) -> bool:
 func record_layout(before: Array, cost: float, removed: int=-1) -> void:
 	if not layout_history.is_empty() and (layout_history.back().minute!=s.minute or layout_history.back().after!=before):
 		layout_history.clear()
+		SitePlacement.drop_oldest(self)
 	layout_redo.clear()
 	SitePlacement.redo_stack(self).clear()
 	layout_history.append({"minute":s.minute,"before":before,"after":s.stations.duplicate(true),"cost":cost,"removed":removed})
-	if layout_history.size()>LAYOUT_HISTORY_LIMIT and not layout_joining: layout_history.pop_front()
+	if layout_history.size()>LAYOUT_HISTORY_LIMIT and not layout_joining:
+		layout_history.pop_front()
+		SitePlacement.drop_oldest(self)
 
 ## Tries a change of several machines on a copy, then makes it, as one step of the history (#1910). `work` takes the model
 ## and returns why it cannot, or "".
@@ -3784,6 +3787,7 @@ func undo_layout() -> String:
 	var edit: Dictionary=layout_history.back()
 	if s.minute!=edit.minute or s.stations!=edit.after or (edit.has("context_after") and layout_context()!=edit.context_after):
 		return "Undo requires an unchanged floor and no elapsed time."
+	if edit.has("closed"): return "There is no layout edit to undo."
 	if edit.cost<0 and s.cash < -edit.cost: return "Insufficient cash to reverse the resale credit. Wait for customer payments or choose a cheaper option."
 	var error=apply_layout_history(edit,false)
 	if not error.is_empty(): return error

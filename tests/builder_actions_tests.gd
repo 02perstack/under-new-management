@@ -691,6 +691,54 @@ func redo_keeps_off() -> void:
 	floor_press("redo")
 	check(standing()==after and overlaps().is_empty(),"The machine does not come back on the rack: "+game.status.text)
 
+## ACC-6569: what is older than a forgotten step is not undone, whichever kind it is.
+func long_history() -> void:
+	# a machine moves away, a rack takes its place, and the rack's step is forgotten
+	for forgotten in ["full","changed"]:
+		fresh_floor()
+		var home: Vector2i=at_floor(0)
+		var away: Vector2i=Vector2i(-1,-1)
+		for y in game.model.site_height():
+			for x in game.model.site_width():
+				var sample=game.model.copy_model()
+				if away.x<0 and Vector2i(x,y)!=home and sample.place(int(sample.s.stations[0].kind),Vector2i(x,y),0,0).begins_with("Layout updated") and SitePlacement.check(sample,"s00",home).is_empty(): away=Vector2i(x,y)
+		check(move_to(0,away) and rack_at(home),"The machine makes room for a rack.")
+		var seen: Array=[standing()]
+		if forgotten=="changed": game.model.s.site_item_next+=1 # something else changed the site in the same minute
+		for y in game.model.site_height():
+			for x in game.model.site_width():
+				if seen.size()<=(32 if forgotten=="full" else 1) and SitePlacement.place(game.model,"y07",Vector2i(x,y),0,Vector2i.ONE).begins_with("Placed"): seen.append(standing())
+		check(seen.size()==(33 if forgotten=="full" else 2),"The other items are placed: %d" % seen.size())
+		for turn in range(seen.size()-2,-1,-1):
+			floor_press("undo")
+			check(standing()==seen[turn],"%s: undo goes back to change %d: %s" % [forgotten,turn,game.status.text])
+		for turn in 2: floor_press("undo")
+		check(standing()==seen[0] and overlaps().is_empty(),"%s: then undo stops, and no machine comes back on the rack: %s" % [forgotten,game.status.text])
+		for turn in range(1,seen.size()):
+			floor_press("redo")
+			check(standing()==seen[turn],"%s: redo %d: %s" % [forgotten,turn,game.status.text])
+	# a rack is sold, a machine takes its place, and the machine's step is forgotten
+	fresh_floor()
+	var spot: Vector2i=shared_spot()
+	check(rack_at(spot) and SitePlacement.dismantle(game.model,int(game.model.s.site_items[0].uid)).begins_with("Dismantled") and move_to(0,spot),"A machine stands where the rack was.")
+	var at_last: Array=[standing()]
+	var homes: Array=[at_floor(1),floor_of(1)]
+	for turn in 32:
+		check(move_to(1,homes[1-turn%2]),"Move %d." % turn)
+		at_last.append(standing())
+	for turn in range(31,-1,-1):
+		floor_press("undo")
+		check(standing()==at_last[turn],"Undo goes back to move %d: %s" % [turn,game.status.text])
+	for turn in 2: floor_press("undo")
+	check(standing()==at_last[0] and overlaps().is_empty(),"Then undo stops, and no rack comes back on the machine: "+game.status.text)
+
+## Another tile where machine `index` may go.
+func floor_of(index: int) -> Vector2i:
+	for y in game.model.site_height():
+		for x in game.model.site_width():
+			if Vector2i(x,y)!=at_floor(index) and game.model.place(int(game.model.s.stations[index].kind),Vector2i(x,y),index,0,true).is_empty(): return Vector2i(x,y)
+	return Vector2i(-1,-1)
+
 ## ACC-6568: the belts of a pasted group keep off placed items and dock doors, and leave their access tiles open.
 func belts_keep_off() -> void:
 	fresh_floor()
@@ -939,6 +987,7 @@ func run() -> void:
 	whole_floor_price()
 	redo_keeps_off()
 	belts_keep_off()
+	long_history()
 	copied_room()
 	await floor_buttons()
 	await own_keys()

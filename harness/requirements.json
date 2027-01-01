@@ -35260,5 +35260,25 @@
   "ACC-6560"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6569",
+ "description": "Undo stops where a step was forgotten, so nothing comes back onto something else (#1910)",
+ "acceptance": "builder_actions_tests.gd: a machine moves away, a rack takes its place and 32 more items follow: 32 undos give back exactly what was paid and further ones change nothing. The same when the site changed in between, and with a sold rack, a machine in its place and 32 more moves. Every undone item can be redone.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6561",
+  "ACC-6567"
+ ],
+ "next_action": "None."
 }
 ]

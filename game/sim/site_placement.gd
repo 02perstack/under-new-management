@@ -537,12 +537,22 @@ static func restore(model, snap: Dictionary) -> void:
 
 static func record(model, before: Dictionary, cost: int, caption: String) -> void:
 	var list: Array=history(model)
-	if not list.is_empty() and (int(list.back().minute)!=int(model.s.minute) or list.back().after!=before): list.clear()
+	if not list.is_empty() and (int(list.back().minute)!=int(model.s.minute) or list.back().after!=before):
+		close_older(list.back())
+		list.clear()
 	redo_stack(model).clear()
 	model.layout_redo.clear()
 	list.append({"minute":int(model.s.minute),"before":before,"after":snapshot(model.s),"cost":cost,"label":caption,
 		"tail":model.layout_history.back() if not model.layout_history.is_empty() else null})
-	if list.size()>HISTORY_LIMIT: list.pop_front()
+	if list.size()>HISTORY_LIMIT: close_older(list.pop_front())
+
+## Undo goes back in one order through both histories, so it stops where a step was forgotten (#1910): the machine edits
+## before a forgotten site step, and the site steps before a forgotten machine edit, could bring one back onto the other.
+static func close_older(forgotten: Dictionary) -> void:
+	if forgotten.tail!=null: forgotten.tail.closed=true
+
+static func drop_oldest(model) -> void:
+	model.set_meta("site_history",history(model).filter(func(edit): return edit.tail!=null))
 
 static func tail_matches(tail, stack: Array) -> bool:
 	if stack.is_empty(): return tail==null
