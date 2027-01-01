@@ -33651,7 +33651,7 @@
 {
  "id": "ACC-6121",
  "description": "A manager agrees a signal to stop in advance, is reminded when it comes, and sees whether they kept their word (#1720)",
- "acceptance": "shift_preparation_tests.gd: one signal a shift for the way the floor is run or for an operating rule, a number or an event, held by a colleague and told to nobody else or to the crew; it cannot be moved once agreed and a signal that has come already is refused; in the minute it comes the clock stops and the page repeats it without the money spent; holding orders back, another plan or the switched-off rule within 15 minutes keeps the word, a later stop is called late, going on is recorded, and the people who heard it trust the manager more or less; in English and Spanish, also after a save.",
+ "acceptance": "shift_preparation_tests.gd: one signal a shift for the way the floor is run or for an operating rule, a number or an event, held by a colleague and told to nobody else or to the crew; it cannot be moved once agreed and a signal that has come already is refused; in the minute it comes the clock stops and the page repeats it without the money spent; for a site out of view the clock stops as well and names that site (site_market_tests.gd); holding orders back, another plan or the switched-off rule within 15 minutes keeps the word, a later stop is called late, going on is recorded, and the people who heard it trust the manager more or less; in English and Spanish, also after a save.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",

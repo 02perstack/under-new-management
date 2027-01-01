@@ -1927,6 +1927,8 @@ func pause_reason(before: Dictionary) -> String:
 		out_of_money_shift=int(model.s.business.shift) # once a shift: small payments can carry the balance over zero and back
 		return L.t("Paused: you have no money left. Look for payments due today, buy nothing, and finish above zero: a shift that ends below zero needs a loan, and on Hard it ends the business.")
 	if Model.ShiftPreparation.signal_now(model): return L.t("Paused: the stop signal that you agreed is here.") # #1720
+	var elsewhere: String=Model.ShiftPreparation.signal_elsewhere(model)
+	if elsewhere!="": return L.f("Paused: the stop signal that you agreed at %s is here. Switch to that site under Sites to stop the plan.",[L.dynamic(elsewhere)])
 	if now.gone>int(before.gone): return L.t("Paused: somebody has left the company.")
 	if model.is_campaign() and int(model.s.minute)%5==0 and starved_shift!=int(model.s.business.shift):
 		var lacking: String=starved_of()

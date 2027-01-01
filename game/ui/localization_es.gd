@@ -2803,6 +2803,7 @@ const UI={
 	"There is no plan left to stop.":"No queda ningún plan que parar.",
 	"The rule is switched off.":"La regla está apagada.",
 	"Paused: the stop signal that you agreed is here.":"En pausa: ha llegado la señal de parada que acordaste.",
+	"Paused: the stop signal that you agreed at %s is here. Switch to that site under Sites to stop the plan.":"En pausa: ha llegado la señal de parada que acordaste en %s. Cambia a ese sitio en Sitios para parar el plan.",
 	"the way we run the floor (WIP limit %d, dispatch by %s, crew plan)":"la forma de llevar la planta (límite de trabajo en curso %d, orden por %s, plan del equipo)",
 	"the operating rule for %s":"la regla de operación para %s",
 	"%d order(s) of this shift are late":"%d pedido(s) de este turno llegan tarde",

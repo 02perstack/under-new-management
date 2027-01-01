@@ -649,6 +649,20 @@ func sites_desk() -> void:
 	check(press("Open Unit 4"),"a second site can be opened from the page")
 	check(has_link("Switch to Unit 4"),"the page offers a switch")
 	check(page().contains("Also yours"),"the page lists the second site")
+	# #1720: the signal of a site out of view stops the clock too, or keeping one's word would be luck.
+	game.model=owner()
+	Sites.open_site(game.model,"canal")
+	Prep.set_signal(game.model,"floor","cash",1000,0,true)
+	Sites.switch(game.model,"canal")
+	set_cash(game.model,500)
+	var before: Dictionary=game.alert_snapshot()
+	game.model.tick()
+	check(game.pause_reason(before).contains("Main site"),"the clock stops and names the site whose stop signal is here: "+game.pause_reason(before))
+	Sites.switch(game.model,"hq")
+	game.preparation_page.show_signal()
+	check(has_link("Stop the plan now"),"there the plan can be stopped")
+	Prep.stop_plan(game.model)
+	check(game.model.s.preparation.signals[0].state=="kept","and the word is kept")
 	game.queue_free()
 
 

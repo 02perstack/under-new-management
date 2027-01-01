@@ -319,8 +319,17 @@ static func stop_plan(model) -> String:
 	return result if not result.is_empty() else "The rule is switched off."
 
 ## True in the minute in which the signal comes, for the reminder.
-static func signal_now(model) -> bool:
-	var record: Dictionary=today(model,"signals")
+static func signal_now(model) -> bool: return comes_now(model,today(model,"signals"))
+
+## The name of the site out of view whose signal comes in this minute, or "".
+static func signal_elsewhere(model) -> String:
+	var parked: Dictionary=model.SiteMarket.data(model.s).get("parked",{})
+	for id in parked:
+		for record in parked[id].floor.get(KEY,{}).get("signals",[]).slice(-1):
+			if int(record.shift)==shift(model) and comes_now(model,record): return str(model.SiteMarket.record(model.s,id).name)
+	return ""
+
+static func comes_now(model, record: Dictionary) -> bool:
 	return not record.is_empty() and int(record.reached)==int(model.s.minute) and int(record.stopped)<0
 
 static func watch_signal(model, record: Dictionary) -> void:
