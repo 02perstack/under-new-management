@@ -219,6 +219,9 @@ static func show_morning(game) -> void:
 		panels.briefing.add_child(portrait)
 		lines.append(L.t("ON THE FLOOR")+"\n"+about(game,index))
 		game.report_navigation_link(L.f("Talk to %s",str(model.s.workers[index].name)),func(): show_morning(game),func(): game.talk_to_worker(index))
+	for offer in Model.Recognition.offers(model):
+		lines.append(L.f("%s has a wish and wants to talk to you.",[str(model.s.workers[offer.who].name)]))
+		game.report_navigation_link(L.f("Listen to %s",[str(model.s.workers[offer.who].name)]),func(): show_morning(game),func(): preload("res://game/ui/recognition_ui.gd").open(game,offer.who))
 	panels.briefing.show()
 	lines.append(L.t("THIS SHIFT")+"\n"+game.chapter_commitment(Model.Chapters.brief(model))+" "+trust_line(model))
 	game.report_text.text="\n\n".join(lines)

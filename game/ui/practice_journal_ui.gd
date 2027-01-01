@@ -83,7 +83,7 @@ static func render(ctx: Dictionary, editing: Dictionary={}, message: String="") 
 	var found: Array=Journal.notes(ctx.about)
 	if ctx.about!="": label(L.f("Notes about: %s",[subject(ctx.about)]),body).name="Subject"
 	label(L.t("Your notes stay in a file on this device. No report, save, export or shared file contains them. Anyone who can open this game on this device can read them."),body)
-	if Journal.kept_aside!="": label(L.f("The journal could not be read. It was kept as %s and a new one was started.",[Journal.kept_aside]),body)
+	if Journal.kept_aside!="": label(L.f("Part of the journal could not be read and was left out. The file as it was is kept as %s." if Journal.in_part else "The journal could not be read. It was kept as %s and a new one was started.",[Journal.kept_aside]),body)
 	var field: LineEdit=null
 	if ctx.about!="" or not editing.is_empty():
 		field=LineEdit.new()

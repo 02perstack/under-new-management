@@ -70,6 +70,7 @@ const CraneBay=preload("res://game/sim/crane_bay.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const LiveExercise=preload("res://game/sim/live_exercise.gd")
+const ShiftIntent=preload("res://game/sim/shift_intent.gd")
 const WeeklyReview=preload("res://game/sim/weekly_review.gd")
 const PassedOn=preload("res://game/sim/passed_on.gd")
 const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
@@ -82,6 +83,8 @@ const Teaching=preload("res://game/sim/teaching.gd")
 const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const ShiftPreparation=preload("res://game/sim/shift_preparation.gd")
+const Recognition=preload("res://game/sim/recognition.gd")
+const Evenings=preload("res://game/sim/evenings.gd")
 const WeekPromises=preload("res://game/sim/week_promises.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
@@ -930,9 +933,11 @@ func start_night() -> String:
 	if not is_campaign() or s.get("friday",false): return "Unattended nights are part of the campaign."
 	if not shift_ended(): return "Finish the current shift first."
 	if s.business.has("night"): return "This shift has already had its night run. Advance to the next shift."
-	if Delegation.acting(self,"floor").is_empty() and Delegation.acting(self,"gm").is_empty():
-		return "Appoint a floor lead or general manager on the People desk before leaving the floor."
 	if open_orders()==0: return "No order is open to work on overnight."
+	ShiftIntent.resume(self)
+	if Delegation.acting(self,"floor").is_empty() and Delegation.acting(self,"gm").is_empty():
+		ShiftIntent.end(self)
+		return "Appoint a floor lead or general manager on the People desk before leaving the floor."
 	var crew: Array=[]
 	for entry in s[Delegation.KEY].roles.values():
 		for index in [int(entry.holder),int(entry.backup)]:
@@ -1479,7 +1484,7 @@ func change_purchase_limit() -> String:
 
 func lead_replenish() -> void:
 	var business: Dictionary=s.business
-	var limit: int=business.get("purchase_limit",0)
+	var limit: int=ShiftIntent.cap(self,int(business.get("purchase_limit",0)))
 	if limit==0 or business.lead<0 or release_paused(): return
 	var delegate: int=business.lead
 	if not delegation_available(s.workers[delegate]): delegate=business.get("purchasing_backup",-1)
@@ -1502,7 +1507,8 @@ func lead_replenish() -> void:
 		for kind in bill.size():
 			if bill[kind]<=0: continue
 			var cost: int=material_quote(kind,supplier_for(kind))
-			if available[kind]<bill[kind] and cost<=remaining and cost<=s.cash:
+			if available[kind]<bill[kind] and cost<=remaining and cost<=s.cash and ShiftIntent.asks(self,"buy"): ShiftIntent.ask(self,kind)
+			elif available[kind]<bill[kind] and cost<=remaining and cost<=s.cash:
 				var rooms=PlannerRooms
 				if lead.job>=0 and rooms.has_office(s): return
 				if not rooms.advance_office(self,lead): return
@@ -3976,6 +3982,7 @@ func tick() -> void:
 	if s.get("casual_factory",false) and s.minute>=shift_start()+SHIFT_LENGTH:
 		Wellbeing.close_shift(self)
 		PerformanceTrend.record(self,int(s.business.shift))
+		ShiftIntent.end(self)
 		s.business.shift+=1
 		s.business.shift_start=s.minute
 		Wellbeing.open_shift(self,false)
@@ -4700,6 +4707,8 @@ static func systems() -> Array[Dictionary]:
 		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="shift preparation",valid=func(st): return ShiftPreparation.valid_state(st),advance=func(sim): if sim.s.has(ShiftPreparation.KEY): ShiftPreparation.advance(sim)},
+		{name="thanks",valid=func(st): return Recognition.valid_state(st)},
+		{name="evenings",valid=func(st): return Evenings.valid_state(st),advance=func(sim): Evenings.advance(sim)},
 		{name="week promises",valid=func(st): return WeekPromises.valid_state(st),advance=func(sim): if sim.s.has(WeekPromises.KEY): WeekPromises.advance(sim)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="utility interruption",valid=func(st): return UtilityInterruption.valid_state(st)},
@@ -4724,6 +4733,7 @@ static func systems() -> Array[Dictionary]:
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="live exercise",valid=func(st): return LiveExercise.valid_state(st),advance=func(sim): if sim.s.has(LiveExercise.KEY): LiveExercise.advance(sim)},
+		{name="intent",valid=func(st): return ShiftIntent.valid_state(st),advance=func(sim): if sim.s.has(ShiftIntent.KEY): ShiftIntent.advance(sim)},
 		{name="weekly review",valid=func(st): return WeeklyReview.valid_state(st)},
 		{name="shift from another learner",valid=func(st): return PassedOn.valid_state(st),advance=func(sim): if sim.s.has(PassedOn.KEY): PassedOn.advance(sim)},
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},

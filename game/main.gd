@@ -196,6 +196,7 @@ const Floor3D=preload("res://game/ui/floor_3d.gd")
 const DetailSteps=preload("res://game/ui/detail_steps.gd")
 const FloorBackdrop=preload("res://game/render/floor_backdrop.gd")
 const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
+const IntentUi=preload("res://game/ui/intent_ui.gd")
 const SessionPanels=preload("res://game/ui/session_panels.gd")
 const FieldGuide=preload("res://game/ui/field_guide.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
@@ -472,9 +473,11 @@ func _ready() -> void:
 		cancel_tool()
 	shift_plan.setup(func(): return model,pause_for_plan,refresh,set_status)
 	shift_plan.add_button("Agree a signal to stop",false,"signal")
-	shift_plan.custom_action.connect(func(_action):
+	shift_plan.add_button("State my intent",false,"intent")
+	shift_plan.custom_action.connect(func(action):
 		shift_plan.hide()
-		preparation_page.show_signal())
+		if action=="intent": IntentUi.open(self)
+		else: preparation_page.show_signal())
 	optional_toolbar.append(button_at("Shift plan",Rect2(706,32,112,42),shift_plan.open_plan))
 	floor_tools=MenuButton.new()
 	floor_tools.text="Manage"
@@ -1519,7 +1522,7 @@ func refresh() -> void:
 		if not terms.is_empty(): business_text.text+="\n"+L.f("Next payment terms: %s",[L.dynamic(terms)])
 		if b.lead>=0:
 			business_text.text+="\n"+L.f("Lead authority: %s",[L.t("Quality holds after two fit failures" if b.get("lead_authority",false) else "Owner controls quality holds")])
-			business_text.text+=L.f("\nLead purchasing: %s spent of %s this shift",[L.money(int(b.get("lead_spend",0))),L.money(int(b.get("purchase_limit",0)))])
+			business_text.text+=L.f("\nLead purchasing: %s spent of %s this shift",[L.money(int(b.get("lead_spend",0))),L.money(Model.ShiftIntent.cap(model,int(b.get("purchase_limit",0))))])
 			var backup: int=b.get("purchasing_backup",-1)
 			business_text.text+=L.f(" · Backup: %s",[model.s.workers[backup].name if backup>=0 else L.t("None")])
 		if b.has("lead_decision"): business_text.text+="\n"+L.dynamic(b.lead_decision)

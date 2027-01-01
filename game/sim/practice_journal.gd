@@ -8,7 +8,9 @@ extends RefCounted
 ##   "habit"?: {"id", "seen": {"<situation>": {"day", "pick", "at"?, "first"?: {"day", "pick", "at"?}}}} (daily_habit.gd),
 ##   "bench"?: {"done", "pick", "units", "tries"} (same_bench.gd),
 ##   "decisions"?: [a decision of a shift with the reason and the missed clues] (decision_log.gd),
-##   "rules"?: [the rules the learner wrote against a mistake that came back]} (own_rules.gd)
+##   "rules"?: [the rules the learner wrote against a mistake that came back] (own_rules.gd),
+##   "methods"?: [a one-page method with the tries of those who followed it] (own_method.gd),
+##   "intents"?: [the page of intent that a learner wrote before a shift]} (intent_log.gd)
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Units=preload("res://game/sim/units.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -17,8 +19,9 @@ const PATH="user://practice_journal.json"
 const VERSION=1
 const LIMIT=280
 
-## The file name an unreadable journal was kept under, "" when none was.
+## The file name an unreadable journal was kept under, "" when none was. `in_part`: only some entries of it were unreadable.
 static var kept_aside: String=""
+static var in_part: bool=false
 
 static func today() -> String:
 	return Time.get_date_string_from_system()
@@ -44,22 +47,75 @@ static func valid(data) -> bool:
 	if not bench.done.all(func(row): return row is Dictionary and Units.whole(row.get("units"),10,250) and ["before","after","doubt"].all(func(key): return row.get(key) is float)): return false
 	var decisions=data.get("decisions",[])
 	if not decisions is Array or not decisions.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and ["run","case"].all(func(key): return row.get(key) is String) and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) \
-		and Film.valid_did(row.get("did")) and row.get("missed") is Array and row.missed.all(Film.valid_clue) and row.get("reason","") is String and row.get("reason","").length()<=LIMIT): return false
+		and Film.valid_did(row.get("did")) and row.get("at","") is String and row.get("missed") is Array and row.missed.all(Film.valid_clue) and row.get("reason","") is String and row.get("reason","").length()<=LIMIT): return false
 	var rules=data.get("rules",[])
-	if not rules is Array or not rules.all(func(rule): return rule is Dictionary and ["kind","text","at"].all(func(key): return rule.get(key) is String) and rule.text.length()<=LIMIT and rule.get("kept") is Array \
-		and rule.kept.all(func(row): return row is Dictionary and row.get("run") is String and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) and row.get("kept") is bool)): return false
+	if not rules is Array or not rules.all(func(rule): return rule is Dictionary and ["kind","text","at"].all(func(key): return rule.get(key) is String) and rule.get("by","") is String and rule.text.length()<=LIMIT and rule.get("kept") is Array \
+		and rule.kept.all(func(row): return row is Dictionary and row.get("run") is String and row.get("at","") is String and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) and row.get("kept") is bool)): return false
+	var methods=data.get("methods",[])
+	if not methods is Array or not methods.all(valid_method): return false
+	var intents=data.get("intents",[])
+	if not intents is Array or not intents.all(valid_intent): return false
 	return data.practised.values().all(is_day)
 
-## A journal that cannot be read is renamed, never overwritten, and an empty one starts.
+static func valid_intent(row) -> bool:
+	return row is Dictionary and ["by","run","at","purpose","result","amount","first"].all(func(key): return row.get(key) is String) and row.get("draft",false) is bool and Units.whole(row.get("shift"),1,2147483647) \
+		and row.get("told") is Dictionary and row.told.values().all(func(how): return how is String)
+
+static func valid_page(row) -> bool:
+	return row is Dictionary and ["at","task","need","result"].all(func(key): return row.get(key) is String) and row.get("steps") is Array and row.steps.all(func(step): return step is String)
+
+static func valid_method(row) -> bool:
+	return valid_page(row) and row.get("id") is String and row.get("by") is String and row.get("tries") is Array and row.tries.all(valid_try)
+
+static func valid_try(one) -> bool:
+	return valid_page(one) and Units.whole(one.get("step"),0,one.steps.size()) and one.get("end","left") in ["reached","missed","left"] and one.get("notes") is Array \
+		and one.notes.all(func(note): return note is Dictionary and Units.whole(note.get("step"),0,one.steps.size()) and note.get("why") is String and note.get("stopped") is bool)
+
+static func fresh() -> Dictionary:
+	return {"version":VERSION,"notes":[],"practised":{}}
+
+## The journal without the entries that cannot be read: one bad entry must not cost a person all their notes.
+static func repaired(data: Dictionary) -> Dictionary:
+	var out: Dictionary=data.merged(fresh(),true)
+	for key in ["tries","habit","bench","decisions","rules","methods","intents"]: out.erase(key)
+	var fits=func(key: String, value) -> bool: return valid(fresh().merged({key:value},true))
+	for key in ["notes","decisions","rules","methods","intents"]:
+		if not data.get(key) is Array: continue
+		out[key]=[]
+		for entry in data[key]:
+			if key=="decisions" and entry is Dictionary and entry.get("did") is Array: entry.did=Film.fit(entry.did) # the reason is worth more than the last lines
+			if key=="methods" and entry is Dictionary and entry.get("tries") is Array: entry.tries=entry.tries.filter(valid_try)
+			if fits.call(key,[entry]): out[key].append(entry)
+	for key in ["practised","tries"]:
+		if not data.get(key) is Dictionary: continue
+		out[key]={}
+		for id in data[key]: if fits.call(key,{id:data[key][id]}): out[key][id]=data[key][id]
+	var habit=data.get("habit")
+	if habit is Dictionary and habit.get("id") is String and habit.get("seen") is Dictionary:
+		out.habit={"id":habit.id,"seen":{}}
+		for id in habit.seen: if fits.call("habit",{"id":"","seen":{id:habit.seen[id]}}): out.habit.seen[id]=habit.seen[id]
+	if data.has("bench") and fits.call("bench",data.bench): out.bench=data.bench
+	return out
+
+## A journal that cannot be read is renamed, never overwritten, and an empty one starts. When only some entries are bad, the file is
+## copied aside and the others stay.
 static func read() -> Dictionary:
 	if FileAccess.file_exists(PATH):
 		var parsed=LearnerRecord.quiet_parse(FileAccess.get_file_as_string(PATH))
 		if valid(parsed): return parsed
 		var aside: String="%s.corrupt-%d" % [PATH,int(Time.get_unix_time_from_system())]
+		in_part=parsed is Dictionary and Units.whole(parsed.get("version"),VERSION,VERSION)
+		if in_part:
+			if DirAccess.copy_absolute(PATH,aside)==OK:
+				kept_aside=aside.get_file()
+				store(repaired(parsed))
+			return repaired(parsed)
 		if DirAccess.rename_absolute(PATH,aside)==OK: kept_aside=aside.get_file()
-	return {"version":VERSION,"notes":[],"practised":{}}
+	return fresh()
 
+## What could not be read back is not written.
 static func store(data: Dictionary) -> String:
+	if not valid(data): return "The journal could not be saved on this device."
 	var file=LearnerRecord.new(PATH) # for its safe write only: nothing of the learner record goes in
 	file.data=data
 	return "" if file.save_record() else "The journal could not be saved on this device."

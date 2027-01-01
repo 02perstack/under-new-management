@@ -30,6 +30,7 @@ const INSTRUCTIONS={
 }
 const LOOK=5
 const RETRY=15 ## minutes before a refused instruction is tried again
+const MOST_SEEN=400 ## kinds of trouble that one window writes down
 const MISSED_AFTER=10 ## minutes trouble may last before an instruction counts as missing
 
 static func data(state: Dictionary) -> Dictionary:
@@ -204,6 +205,7 @@ static func look(model, window: Dictionary) -> void:
 			target=model.material_kind(model.s.jobs[target])
 			if Delegation.incoming(model,target)>0: continue # it is on its way
 		var key: String="%s|%s" % [item.kind,item.ref]
+		if not window.seen.has(key) and window.seen.size()>=MOST_SEEN: continue
 		if not window.seen.has(key): window.seen[key]={"kind":item.kind,"text":str(item.condition).left(300),"first":int(model.s.minute),"last":0}
 		var seen: Dictionary=window.seen[key]
 		seen.last=int(model.s.minute)
@@ -288,4 +290,4 @@ static func valid_window(row, state: Dictionary) -> bool:
 	if not row is Dictionary or not Units.whole(row.get("from"),0,int(state.minute)) or not Units.whole(row.get("until"),int(row.from),2147483647) or not row.get("given") is Array or not row.get("seen") is Dictionary: return false
 	if row.given.size()>40 or not row.given.all(func(given): return given is Dictionary and given.get("id") is String and (given.get("kind")=="rule" or (given.get("kind")=="order" and INSTRUCTIONS.has(given.id))) \
 		and Units.whole(given.get("times"),0,1000) and given.get("note") is String and given.note.length()<=400): return false
-	return row.seen.size()<=400 and row.seen.values().all(func(seen): return seen is Dictionary and seen.get("kind") in Daily.KINDS+["power"] and seen.get("text") is String and Units.whole(seen.get("first"),0,int(state.minute)) and Units.whole(seen.get("last"),0,int(state.minute)) and Units.whole(seen.get("again",0),0,2147483647) and seen.get("wait","") is String and str(seen.get("wait","")).length()<=400)
+	return row.seen.size()<=MOST_SEEN and row.seen.values().all(func(seen): return seen is Dictionary and seen.get("kind") in Daily.KINDS+["power"] and seen.get("text") is String and Units.whole(seen.get("first"),0,int(state.minute)) and Units.whole(seen.get("last"),0,int(state.minute)) and Units.whole(seen.get("again",0),0,2147483647) and seen.get("wait","") is String and str(seen.get("wait","")).length()<=400)

@@ -80,9 +80,15 @@ func timing() -> void:
 	for bad in [{},{"done":[],"pick":5,"units":0,"tries":0},{"done":[{"units":10}],"pick":-1,"units":0,"tries":0},{"done":[],"pick":-1,"units":7,"tries":0},{"done":range(11),"pick":-1,"units":0,"tries":0},[]]:
 		check(not Journal.valid({"version":1,"notes":[],"practised":{},"bench":bad}),"a wrong bench is refused: "+str(bad))
 
+func chart() -> Control:
+	for part in game.session_panels.briefing.get_children(): if part.get_script()==Ui.PageChart: return part
+	return null
+
 func screen() -> void:
 	var data: Dictionary=Bench.file()
 	Journal.add("case/x","a note")
+	root.size=Vector2i(1440,900)
+	await settle()
 	game.shell.open_door("Learn")
 	await settle()
 	var card: Button=game.shell.menu_box.get_children().filter(func(b): return b is Button and b.text.begins_with("The same bench, ten times"))[0]
@@ -113,6 +119,7 @@ func screen() -> void:
 		check(link("NextVisit").text==("Show all ten changes" if at==9 else "Come back to the bench"),"a measured gain opens the next visit: %d" % (at+1))
 		await press("NextVisit")
 		check(Bench.kept().done.size()==at+1,"visit %d is kept on this device" % (at+1))
+		if at in [0,8,9]: check(chart()!=null and game.report_scroll.get_global_rect().encloses(chart().get_global_rect()),"at 1440x900 the whole chart is seen without scrolling, visit %d: %s" % [at+1,game.report_scroll.get_global_rect()])
 	var text: String=game.report_text.text
 	check(data.layers.all(func(layer): return text.contains(layer.change.en)) and text.contains("585 seconds at first and takes 180 now") and text.contains("Changes you put back: 1"),"the end shows all ten changes")
 	# One kind of number: the sentences add up the measured gains of the list.
@@ -120,7 +127,7 @@ func screen() -> void:
 	var sum=func(part: Array) -> String: return Ui.one(part.reduce(func(a,b): return a+b,0.0))
 	check(text.contains("took away %s seconds and the last five %s, as you timed them" % [sum.call(gains.slice(0,5)),sum.call(gains.slice(5))]) and text.contains("The last one saved %s seconds" % Ui.one(gains[9])),"and how the gains became smaller, in the numbers of the list: "+text)
 	check(text.contains("The first line and the chart"),"and it says which numbers are not measured")
-	check(game.session_panels.story.visible and game.session_panels.story.get_child_count()>0,"with the chart of the bench")
+	check(chart()!=null and game.session_panels.briefing.visible,"with the chart of the bench")
 	L.select_locale("es")
 	Ui.show(game)
 	await settle()

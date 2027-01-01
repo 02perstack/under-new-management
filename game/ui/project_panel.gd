@@ -136,6 +136,16 @@ static func add_input(links: Node, key: String, label: String) -> LineEdit:
 	links.add_child(edit)
 	return edit
 
+## What was typed into `edit` is kept when its page is left, by whatever way.
+static func keep_typed(edit: Control, keep: Callable) -> void:
+	var saved: Array=[edit.text]
+	var leave:=func():
+		if edit.text==saved[0]: return
+		saved[0]=edit.text
+		keep.call(edit.text)
+	edit.hidden.connect(leave)
+	edit.tree_exiting.connect(leave)
+
 static func add_choice(links: Node, key: String, label: String, choices: Array) -> OptionButton:
 	add_label(links,label)
 	var pick:=OptionButton.new()

@@ -165,6 +165,7 @@
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
     "escape_keys_tests.gd",
+    "evenings_tests.gd",
     "evidence_and_training_modules_tests.gd",
     "executive_desk_tests.gd",
     "experiment_evidence_tests.gd",
@@ -323,6 +324,7 @@
     "order_path_tests.gd",
     "organisation_tests.gd",
     "overlay_tests.gd",
+    "own_method_tests.gd",
     "own_rules_tests.gd",
     "own_test_tests.gd",
     "owner_observation_tests.gd",
@@ -396,6 +398,7 @@
     "real_floor_tests.gd",
     "recall_customers_tests.gd",
     "receiving_tests.gd",
+    "recognition_tests.gd",
     "reference_catalogue_tests.gd",
     "reference_factory_tests.gd",
     "reflection_tests.gd",
@@ -487,6 +490,7 @@
     "shell_navigation_tests.gd",
     "shift_glance_tests.gd",
     "shift_goals_tests.gd",
+    "shift_intent_tests.gd",
     "shift_plan_tests.gd",
     "shift_preparation_tests.gd",
     "shift_problems_tests.gd",
@@ -1497,6 +1501,10 @@
       "pattern": "PASS: ACC-6508 overlays \\d+ checks",
       "count": 1
     },
+    "own_method_tests.gd": {
+      "pattern": "PASS: \\d+ own method checks",
+      "count": 1
+    },
     "own_rules_tests.gd": {
       "pattern": "PASS: \\d+ own rules checks",
       "count": 1
@@ -1759,6 +1767,10 @@
     },
     "recall_customers_tests.gd": {
       "pattern": "PASS: recall customers \\d+ checks",
+      "count": 1
+    },
+    "recognition_tests.gd": {
+      "pattern": "PASS: \\d+ recognition checks",
       "count": 1
     },
     "real_floor_tests.gd": {
@@ -2125,6 +2137,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "shift_intent_tests.gd": {
+      "pattern": "PASS: \\d+ shift intent checks",
+      "count": 1
+    },
     "shift_plan_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -2479,6 +2495,10 @@
     },
     "escape_keys_tests.gd": {
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
+      "count": 1
+    },
+    "evenings_tests.gd": {
+      "pattern": "PASS: \\d+ evening checks",
       "count": 1
     },
     "wiring_chapter_tests.gd": {

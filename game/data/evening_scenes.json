@@ -1,0 +1,18 @@
+{
+"version": 1,
+"status": "Draft (#1627). An AI tool wrote these six scenes. Nobody has reviewed them. They name no illness, give no advice and have no score.",
+"scenes": {
+"hard_talk": {"because": {"en": "A talk with you went badly for {name}.", "es": "Una conversación contigo le fue mal a {name}."},
+ "text": {"en": "“How was work?” “Fine.” {name} pushes the food round the plate. Nobody asks a second time. Later the light in the kitchen is still on. {name} goes through the talk once more and finds the right answer, hours too late.", "es": "«¿Qué tal el trabajo?» «Bien». {name} mueve la comida de un lado a otro del plato. Nadie pregunta otra vez. Más tarde la luz de la cocina sigue encendida. {name} repasa la conversación y encuentra la respuesta adecuada, con horas de retraso."}},
+"thanked": {"because": {"en": "You told {name} what was good, and why.", "es": "Le dijiste a {name} qué estuvo bien y por qué."},
+ "text": {"en": "{name} tells it over supper, and once more on the phone, almost word for word: what you said, and what it was for. Then the talk turns to other things. Later somebody hears {name} humming over the washing-up.", "es": "{name} lo cuenta en la cena, y otra vez por teléfono, casi palabra por palabra: qué dijiste y para qué había servido. Después se habla de otras cosas. Más tarde se oye a {name} tararear mientras friega los platos."}},
+"declined": {"because": {"en": "{name} asked for time away, and you said no.", "es": "{name} pidió tiempo libre y dijiste que no."},
+ "text": {"en": "It went ahead without {name}. There is a message about it on the phone. {name} reads it twice and puts the phone face down on the table. “Next time,” says {name}. Somebody nods and passes the bread.", "es": "Se hizo sin {name}. En el teléfono hay un mensaje que lo cuenta. {name} lo lee dos veces y deja el teléfono boca abajo en la mesa. «La próxima vez», dice {name}. Alguien asiente y pasa el pan."}},
+"time_off": {"because": {"en": "{name} asked for time away, and you said yes.", "es": "{name} pidió tiempo libre y dijiste que sí."},
+ "text": {"en": "What {name} needed the time for is done. Nobody at home has to ask how it could have been arranged. The bag for tomorrow already stands by the door, and {name} sits down for a while without looking at the clock.", "es": "Lo que {name} tenía que hacer está hecho. En casa nadie tiene que preguntar cómo se podría haber arreglado. La bolsa para mañana ya está junto a la puerta, y {name} se sienta un rato sin mirar el reloj."}},
+"worn_out": {"because": {"en": "{name} ended the shift exhausted.", "es": "{name} terminó el turno sin fuerzas."},
+ "text": {"en": "{name} sits down on the sofa for a moment, still in the work jacket. The television talks to itself. When somebody brings a blanket, {name} is asleep with both shoes on. Supper goes into the fridge.", "es": "{name} se sienta un momento en el sofá, con la chaqueta del trabajo puesta. La televisión habla sola. Cuando alguien trae una manta, {name} duerme con los zapatos puestos. La cena va a la nevera."}},
+"overtime": {"because": {"en": "{name} worked overtime.", "es": "{name} hizo horas extra."},
+ "text": {"en": "The others have eaten when {name} opens the door. A plate with a lid stands on the stove, still a little warm. Beside it lies a note: “We started without you.” Nobody is angry. {name} eats standing up and turns the note over to see whether there is more.", "es": "Los demás ya han cenado cuando {name} abre la puerta. En la cocina hay un plato tapado, todavía un poco caliente. Al lado hay una nota: «Hemos empezado sin ti». Nadie está enfadado. {name} come de pie y le da la vuelta a la nota para ver si pone algo más."}}
+}
+}
