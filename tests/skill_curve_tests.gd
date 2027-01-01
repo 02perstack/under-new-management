@@ -65,6 +65,14 @@ func attempts() -> void:
 	check(all.all.tries.map(func(one): return one.state)==["first","again","first","stopped"] and Skills.counted(all.all.tries).size()==2,"every attempt is there, and only the first at a case counts: "+str(all.all.tries))
 	check(all["kind/output_first"].tries.size()==1 and all["kind/output_first"].tries[0].state=="stopped","a case that was stopped is shown with its skills")
 	check(all.size()==15 and all.keys().all(func(skill): return Skills.title(skill).en!="" and Skills.title(skill).es!="" and all[skill].cases>0),"all kinds together, nine kinds and five habits")
+	# The curve asks only whether this mistake was made, so an unpassed case stays in it, for the kinds that were not missed too.
+	var unpassed: Dictionary={"attempts":[{"scenario":"case/where_the_week_goes","finished":"2026-12-05T09:00:00","lesson":{"result":"not passed yet, 4 of 8","mistakes":["too_soon"]}},hazard(0,true,6)]}
+	unpassed.attempts[1].hazard.cost_named=false
+	all=Skills.skills(unpassed,{},[])
+	check(all["kind/output_first"].tries.map(func(one): return one.right)==[true] and all["kind/too_soon"].tries.map(func(one): return one.right)==[false] and all.all.tries.map(func(one): return one.right)==[false,true],"no attempt falls out of the curve: "+str(all.all.tries))
+	unpassed.attempts=[unpassed.attempts[0]]
+	unpassed.attempts[0].lesson.mistakes=["other"]
+	check(Skills.skills(unpassed,{},[]).all.tries.map(func(one): return one.right)==[false],"a mistake of no known kind is still no good answer")
 	# A daily habit: a later answer to the same situation never replaces the first.
 	Habit.choose("look")
 	var id: String=Habit.habit("look").situations[0].id

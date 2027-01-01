@@ -4,6 +4,7 @@ extends RefCounted
 ## practice journal, one for each kind (`rules`): {"kind": "clue/<category>" or "mistake/<id>", "text", "at", "kept": [{"run", "minute",
 ## "kept"}]}. The learner says whether a rule about clues was kept. For a lesson rule the later answers say whether the mistake returned.
 const Journal=preload("res://game/sim/practice_journal.gd")
+const Kinds=preload("res://game/sim/mistake_kinds.gd")
 const REPEATS=3
 
 static func rules() -> Array:
@@ -59,9 +60,10 @@ static func answer(kind: String, run: String, minute: int, kept: bool) -> String
 		rule.kept.append({"run":run,"minute":minute,"kept":kept})
 	return Journal.store(data)
 
-## {"kept", "times"}: in how many of the later cases the rule held. `events` are the learner's lessons, from MistakeKinds.met.
+## {"kept", "times"}: in how many of the later cases the rule held. `events` are the learner's lessons, from MistakeKinds.met;
+## which of them count says MistakeKinds.counted.
 static func tally(rule: Dictionary, events: Array) -> Dictionary:
 	if rule.kind.begins_with("clue/"): return {"kept":rule.kept.filter(func(row): return row.kept).size(),"times":rule.kept.size()}
 	var id: String=rule.kind.trim_prefix("mistake/")
-	var later: Array=events.filter(func(event): return event.at>rule.at and (id in event.missed or id in event.handled))
-	return {"kept":later.filter(func(event): return not id in event.missed).size(),"times":later.size()}
+	var later: Array=Kinds.counted(events,id).filter(func(one): return one.at>rule.at)
+	return {"kept":later.filter(func(one): return one.right).size(),"times":later.size()}

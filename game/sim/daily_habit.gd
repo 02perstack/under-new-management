@@ -30,12 +30,16 @@ static func situation(entry: Dictionary, seen: Dictionary, today: String=Journal
 	for found in [of.call(func(day): return day==today),of.call(func(day): return day=="")]: if not found.is_empty(): return found[0]
 	return entry.situations.reduce(func(a,b): return b if seen[b.id].day<seen[a.id].day else a)
 
+## When an answer was given. One from before the time was kept counts as the end of its day.
+static func at(answer: Dictionary) -> String:
+	return str(answer.get("at",answer.day+"T23:59:59"))
+
 ## The first answer of a day counts. A later visit on the same day shows it again.
 static func answer(id: String, pick: int, today: String=Journal.today()) -> String:
 	var data: Dictionary=Journal.read()
 	var seen: Dictionary=data.habit.seen
 	if seen.get(id,{}).get("day","")==today: return ""
 	var before: Dictionary=seen.get(id,{})
-	seen[id]={"day":today,"pick":pick}
+	seen[id]={"day":today,"pick":pick,"at":today+"T"+Time.get_time_string_from_system()}
 	if not before.is_empty(): seen[id].first=before.get("first",before) # the curve counts only the first answer (#1583)
 	return Journal.store(data)

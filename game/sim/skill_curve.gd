@@ -26,8 +26,9 @@ static func skills(record: Dictionary, daily: Dictionary={}, stopped: Array=Plac
 		var tries: Array=out[skill].tries
 		tries.append({"key":key,"at":at,"right":right,"state":"again" if tries.any(func(old): return old.key==key) else "first"})
 	for event in Kinds.met(record): # without the daily answers: a good one there names no kind, so only the mistakes would count
-		add.call("all",event.key,event.at,event.missed.is_empty())
-		for kind in event.missed+event.handled: add.call("kind/"+kind,event.key,event.at,not kind in event.missed)
+		add.call("all",event.key,event.at,event.right)
+		# An unpassed case stays in: the question is only whether this mistake was made.
+		for kind in tests[event.key]+event.missed.filter(func(id): return not id in tests[event.key]): add.call("kind/"+kind,event.key,event.at,not kind in event.missed)
 	for habit in Habit.habits():
 		var skill: String="habit/"+habit.id
 		out[skill]={"cases":habit.situations.size(),"tries":[]}

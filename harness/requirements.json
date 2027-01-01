@@ -35700,7 +35700,7 @@
 {
  "id": "ACC-6314",
  "description": "The next three cases test the learner's own kinds of mistake in another form (#1572)",
- "acceptance": "mistake_kinds_tests.gd: every indefensible hazard answer, every case file answer without a point and every wrong answer of a daily situation has one of nine kinds, and each kind can be met in at least two cases. The record keeps the kinds of a finished case file. Up to three cases are suggested, the open kinds in turn, never the case of the mistake itself, and a later case of the kind that goes well takes one mistake away. Each suggestion says its reason in one line, in English and Spanish, and the lists of all cases stand below.",
+ "acceptance": "mistake_kinds_tests.gd: every indefensible hazard answer, every case file answer without a point and every wrong answer of a daily situation has one of nine kinds (two case file answers fit none and are marked other), and each kind can be met in at least two cases. The record keeps the kinds of a finished case file. Up to three cases are suggested, the open kinds in turn, never the case of the mistake itself and never a case file that was passed in this game. A later case of the kind that goes well takes one mistake away: a passed case file or a defensible answer whose cost was named, in a case where the mistake was not made, and once. Daily answers and lessons of one day are in the order of the clock. When no case is left the page says so, and says it apart from lessons that are held back. A mistake in the shared journal is somebody's at this computer, not yours. A kind this version does not know is skipped and stays in the record. Each suggestion says its reason in one line, in English and Spanish, and the lists of all cases stand below.",
  "release": "v1",
  "owner": "Learning",
  "status": "implemented",
@@ -35769,7 +35769,7 @@
 {
  "id": "ACC-6317",
  "description": "A learner's decisions are listed with their reasons, and a mistake that came back in three cases becomes a rule of their own that is followed up (#1581)",
- "acceptance": "own_rules_tests.gd: at each stop of a shift the learner can write a reason, and the page My decisions and rules lists the decisions with reasons and missed clues. Two cases are no pattern and three are; two clues of one decision and one lesson twice on a day count once. Lessons count through the kinds of mistake of ACC-6314. A rule closes the pattern. Later decisions where such a clue could be seen ask whether the rule was kept, and for a lesson rule the later cases say whether the mistake returned. Earlier cases never count. A rule is deleted only with a second press. Enter keeps a rule. English and Spanish.",
+ "acceptance": "own_rules_tests.gd: at each stop of a shift the learner can write a reason, and the page My decisions and rules lists the decisions with reasons and missed clues. Two cases are no pattern and three are; two clues of one decision and one lesson twice on a day count once. Lessons count through the kinds of mistake of ACC-6314. A rule closes the pattern. Later decisions where such a clue could be seen ask whether the rule was kept, and for a lesson rule the later cases say whether the mistake returned; a good answer in a case that is known already does not count. Earlier cases never count. A rule is deleted only with a second press. Enter keeps a rule. English and Spanish.",
  "release": "v1",
  "owner": "Learning",
  "status": "implemented",

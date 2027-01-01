@@ -82,7 +82,7 @@ func days() -> void:
 		met.append(now.id)
 		Habit.answer(now.id,0,today)
 		Habit.answer(now.id,2,today)
-		check(Habit.kept().seen[now.id]=={"day":today,"pick":0.0} and Habit.situation(look,Habit.kept().seen,today).id==now.id,"the first answer of a day stays, and so does the situation")
+		check(Habit.kept().seen[now.id].day==today and Habit.kept().seen[now.id].pick==0.0 and Habit.situation(look,Habit.kept().seen,today).id==now.id,"the first answer of a day stays, and so does the situation")
 	check(met==look.situations.map(func(one): return one.id),"ten days bring ten new situations")
 	check(Habit.situation(look,Habit.kept().seen,"2026-06-01").id==met[0],"after the last one the oldest comes back, also after a long break")
 	Habit.choose("cause")

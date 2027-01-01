@@ -13,22 +13,34 @@ const Journal=preload("res://game/sim/practice_journal.gd")
 const Text=preload("res://game/sim/module_text.gd")
 const L=preload("res://game/ui/localization.gd")
 
+## A game in which no case file was answered.
+class NewGame:
+	var s:={}
+
 var game
 
 func settle() -> void:
 	for frame in 3: await process_frame
 
-func hazard(lesson: String, good: bool, day: int) -> Dictionary:
+func hazard(lesson: String, good: bool, day: int, cost_named: bool=true, time: String="09:00:00") -> Dictionary:
 	var entry: Dictionary=Hazards.find_case(lesson,Hazards.cases())
-	var made: Dictionary=Results.attempt(entry,entry.responses.filter(func(r): return r.defensible==good)[0])
-	made.finished="2026-12-%02dT09:00:00" % day
+	var made: Dictionary=Results.attempt(entry,entry.responses.filter(func(r): return r.defensible==good)[0],cost_named)
+	made.finished="2026-12-%02dT%s" % [day,time]
 	return made
+
+func case_file(id: String, result: String, day: int, mistakes: Array=[]) -> Dictionary:
+	return {"attempt_id":"%s-%d" % [id,day],"scenario":"case/"+id,"status":"completed","finished":"2026-12-%02dT09:00:00" % day,"competency":{"verified":false,"verified_by":null},
+		"lesson":{"kind":"case","id":id,"title":"t","result":result}.merged({} if mistakes.is_empty() else {"mistakes":mistakes})}
+
+## How often the kind is still open.
+func open(attempts: Array, kind: String, daily: Dictionary={}) -> int:
+	return Kinds.weak(Kinds.met(record(attempts),daily)).filter(func(row): return row.kind==kind).reduce(func(sum,row): return sum+row.open,0)
 
 func record(attempts: Array) -> Dictionary:
 	return {"attempts":attempts}
 
 func next(attempts: Array, daily: Dictionary={}) -> Array:
-	return Kinds.suggestions(Kinds.met(record(attempts),daily),Ui.available())
+	return Kinds.suggestions(Kinds.met(record(attempts),daily),Ui.available(NewGame.new()))
 
 func run() -> void:
 	L.install()
@@ -36,6 +48,7 @@ func run() -> void:
 	for path in [Journal.PATH,"user://learner_record.json"]: DirAccess.remove_absolute(path)
 	every_choice()
 	choosing()
+	successes()
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await settle()
@@ -60,10 +73,17 @@ func every_choice() -> void:
 	wrong.sort()
 	var keys: Array=named.keys()
 	keys.sort()
-	check(wrong==keys and named.values().all(func(kind): return kinds.has(kind)),"every case answer without a point has a kind, and no other answer")
+	check(wrong==keys and keys.all(func(choice): return kinds.has(named[choice])!=(choice in ["seventy_to_ninety:3:0","the_trial_that_proved_nothing:3:1"])),"every case answer without a point has a kind but the two that fit none, and no other answer")
+	check(Kinds.of_answers("seventy_to_ninety",[0,2,2,0])==["too_soon","other"] and not "other" in Kinds.tested()["case/seventy_to_ninety"],"the record keeps a wrong answer of no kind")
+	# What a second reader found under a kind whose explanation does not fit the answer.
+	var daily:={}
+	for habit in Habit.habits(): for one in habit.situations: for option in one.options: daily[option.text.en]=option.get("mistake","")
+	var right: Dictionary={"Ask the most careful person to do it":"care_is_enough","Let the most experienced person make the cuts":"taken_on_trust","Assume that it works, because nobody complained":"people_will_say","Be content, because no week is missing":"too_soon",
+		"Wait, because the forecast is often wrong":"after_the_work","Move both to other work and keep the target":"the_person","Order the same barrier for every crossing":"too_soon"}
+	for text in right: check(daily.get(text)==right[text],"this answer has the kind that explains it: "+text)
 	for habit in Habit.habits(): for one in habit.situations: for option in one.options:
 		check(option.get("good",false)!=kinds.has(option.get("mistake","")),"every wrong answer of a daily situation has a kind: "+one.id)
-	check(kinds.keys().all(func(kind): return Ui.available().filter(func(key): return kind in Kinds.tested()[key]).size()>=2),"each kind can be met in at least two cases")
+	check(kinds.keys().all(func(kind): return Ui.available(NewGame.new()).filter(func(key): return kind in Kinds.tested()[key]).size()>=2),"each kind can be met in at least two cases")
 
 func choosing() -> void:
 	check(next([]).is_empty(),"without a mistake nothing is suggested")
@@ -92,9 +112,39 @@ func choosing() -> void:
 	case.lesson.mistakes=["x".repeat(99)]
 	check(Record._attempt_problem(case)=="bad lesson","a wrong list of kinds is refused")
 	check(Kinds.of_answers("the_faster_machine",[2,0,2,0])==["output_first","known_cause"],"each kind is kept once")
-	var all: Array=Ui.available().filter(func(key): return key.begins_with("hazard/") and "the_person" in Kinds.tested()[key])
+	var all: Array=Ui.available(NewGame.new()).filter(func(key): return key.begins_with("hazard/") and "the_person" in Kinds.tested()[key])
 	rows=next([hazard("near-miss-learning",false,1),hazard("bullying-report",false,2)])
 	check(all.size()==2 and not rows.is_empty() and rows.all(func(row): return row.key.begins_with("case/")),"another form can be another type of case: "+str(rows))
+
+## What takes a mistake off the list: a case that went well, another one than the mistake's, once.
+func successes() -> void:
+	var kind: String="somebody_stands_ready"
+	var miss: Dictionary=hazard("hot-work",false,1)
+	check(open([miss,hazard("hot-work",true,2)],kind)==1,"the same case again tests memory and takes nothing off")
+	check(open([miss,hazard("heavy-lift",true,2)],kind)==0,"another case of the kind does")
+	check(open([miss,hazard("confined-space",false,2),hazard("hot-work",true,3),hazard("confined-space",true,4)],kind)==2,"nor do two missed cases that are both tried again")
+	check(open([miss,hazard("confined-space",false,2),hazard("heavy-lift",true,3),hazard("heavy-lift",true,4)],kind)==1,"one good answer given twice takes one mistake off")
+	check(open([miss,hazard("heavy-lift",true,2,false)],kind)==1,"a defensible answer whose cost was not named is no success")
+	var rows: Array=next([miss,hazard("confined-space",false,2),hazard("heavy-lift",true,3)])
+	check(rows.size()==3 and not rows.any(func(row): return row.key in ["hazard/hot-work","hazard/confined-space","hazard/heavy-lift"]),"only cases that can take a mistake off are suggested: "+str(rows))
+	# A case file that was not passed is no success for the kinds that were not missed in it.
+	var output: Dictionary=case_file("the_faster_machine","not passed yet, 2 of 8",1,["output_first"])
+	check(open([output,case_file("where_the_week_goes","not passed yet, 4 of 8",2,["too_soon"])],"output_first")==1,"a case file that was not passed takes nothing off")
+	check(open([output,case_file("where_the_week_goes","passed, 6 of 8",2)],"output_first")==0,"a passed one does")
+	# Daily answers and lessons of one day, by the clock.
+	var right_at_nine: Array=[hazard("noise-exposure",true,5)]
+	check(open(right_at_nine,"care_is_enough",{"cause-puddle":{"day":"2026-12-05","pick":1,"at":"2026-12-05T18:00:00"}})==1,"a mistake at six in the evening stands after a success at nine")
+	check(open(right_at_nine,"care_is_enough",{"cause-puddle":{"day":"2026-12-05","pick":1,"at":"2026-12-05T08:00:00"}})==0,"and one at eight is taken off by it")
+	check(open(right_at_nine,"care_is_enough",{"cause-puddle":{"day":"2026-12-05","pick":1}})==1,"an answer without a time counts as the end of its day")
+	check(open([],"care_is_enough",{"cause-puddle":{"day":"2026-12-20","pick":0,"at":"2026-12-20T09:00:00","first":{"day":"2026-12-05","pick":1}}})==1,"the same situation answered well when it comes again hides no mistake")
+	Habit.choose("cause")
+	Habit.answer("cause-puddle",1)
+	check(str(Habit.kept().seen["cause-puddle"].get("at","")).begins_with(Journal.today()+"T"),"the time of a daily answer is kept")
+	check(not Journal.valid({"version":1,"notes":[],"practised":{},"habit":{"id":"cause","seen":{"cause-puddle":{"day":"2026-12-05","pick":1,"at":"2026-12-06T09:00:00"}}}}),"a time on another day is refused")
+	DirAccess.remove_absolute(Journal.PATH)
+	# A record from another version of the game.
+	var strange: Dictionary=case_file("the_faster_machine","not passed yet, 2 of 8",1,["a_later_kind","output_first"])
+	check(Record._attempt_problem(strange).is_empty() and open([strange],"output_first")==1 and open([strange],"a_later_kind")==0,"a kind this version does not know is skipped")
 
 func links() -> Array:
 	return game.report_links.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion())
@@ -140,3 +190,53 @@ func screen() -> void:
 	game.report_back.pressed.emit()
 	await settle()
 	check(links()[0].text.begins_with(title),"and Back returns to the suggestions")
+	await nothing_left()
+
+func write_record(attempts: Array) -> void:
+	var kept=Record.new()
+	for attempt in attempts: check(kept.add_attempt(attempt)=="","the record takes the attempt")
+	check(kept.save_record(),"the record is kept")
+
+func offered() -> Array:
+	return links().filter(func(b): return b.name.begins_with("Next_")).map(func(b): return str(b.name).trim_prefix("Next_"))
+
+func pass_case(id: String) -> void:
+	game.model.s.get_or_add(Cases.KEY,{})[id]={"answers":Cases.cases()[id].questions.map(func(q): return range(q.options.size()).filter(func(i): return int(q.options[i].score)==2)[0]),"tries":0}
+
+## What can still be answered is suggested; else the page says why there is nothing.
+func nothing_left() -> void:
+	for path in [Journal.PATH,"user://learner_record.json"]: DirAccess.remove_absolute(path)
+	game.model.s.erase(Cases.KEY)
+	write_record([case_file("the_faster_machine","not passed yet, 4 of 8",1,["known_cause","a_later_kind"])])
+	Ui.show(game)
+	await settle()
+	check(offered()==["case_the_machine_that_keeps_stopping","case_the_late_kit_meeting"] and not game.report_text.text.contains("Nothing is left"),"the two other cases of the kind: "+str(offered()))
+	pass_case("the_machine_that_keeps_stopping")
+	Ui.show(game)
+	await settle()
+	check(offered()==["case_the_late_kit_meeting"],"a case file that was passed cannot be answered again and is not suggested: "+str(offered()))
+	pass_case("the_late_kit_meeting")
+	Ui.show(game)
+	await settle()
+	check(offered().is_empty() and game.report_text.text.contains("Nothing is left that can test this") and not game.report_text.text.contains("held back"),"and the page says that nothing is left: "+game.report_text.text)
+	# With only reviewed lessons, the hazard lessons were never open.
+	DirAccess.remove_absolute("user://learner_record.json")
+	write_record([hazard("hot-work",false,1)])
+	Hazards.Reviews.only=true
+	Ui.show(game)
+	await settle()
+	var text: String=game.report_text.text
+	Hazards.Reviews.only=false
+	check(offered().is_empty() and text.contains("5 lessons that test this are held back") and not text.contains("Nothing is left"),"held back is another reason than answered: "+text)
+	# The journal belongs to the computer, the record to the learner.
+	DirAccess.remove_absolute("user://learner_record.json")
+	game.model.s.erase(Cases.KEY)
+	Habit.choose("cause")
+	Habit.answer("cause-puddle",1)
+	for lang in ["en","es"]:
+		L.select_locale(lang)
+		Ui.show(game)
+		await settle()
+		var words: String=" ".join(links().map(func(b): return b.text))
+		check(words.contains("somebody at this computer thought" if lang=="en" else "alguien en este equipo pensó") and not words.contains("you thought") and not words.contains("pensaste"),"a daily answer may be somebody else's: "+words)
+	L.select_locale("en")

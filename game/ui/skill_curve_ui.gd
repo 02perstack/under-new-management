@@ -26,6 +26,7 @@ static func show(game, skill: String="all") -> void:
 	var lines: Array=[L.f("Skill: %s",[name_of(skill)]),"\n".join(verdict_lines(tries,points,int(all[skill].cases)))]
 	if not tries.is_empty(): lines.append(numbers(tries,points))
 	lines.append(L.t("The measure is the same in every case: was it answered without this mistake, yes or no. Points, stars and orders on time are left out, because they depend on how hard a case is. Only your first answer to a case counts, because the same case again tests your memory."))
+	if skill.begins_with("habit/"): lines.append(L.t("Daily situations are kept for this computer, so answers of somebody else who used it are in here too."))
 	lines.append(L.t("This is yours alone. It is not a mark, it compares you with nobody, and it does not show that the game caused a change: the cases differ, and you also learn elsewhere."))
 	game.report_text.text="\n\n".join(lines)
 	var under: Control=game.session_panels.story

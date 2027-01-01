@@ -4,6 +4,7 @@ const Rules=preload("res://game/sim/own_rules.gd")
 const Ui=preload("res://game/ui/own_rules_ui.gd")
 const FilmUi=preload("res://game/ui/decision_film_ui.gd")
 const Film=preload("res://game/sim/decision_film.gd")
+const Kinds=preload("res://game/sim/mistake_kinds.gd")
 const Log=preload("res://game/sim/decision_log.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const Record=preload("res://game/sim/learner_record.gd")
@@ -61,7 +62,10 @@ func logic() -> void:
 	events.append(lesson.call("case/z","2026-12-03T09:00:00",true))
 	check(Rules.patterns([],events,[])==[{"kind":"mistake/output_first","count":3}],"three lessons show a pattern")
 	var rule: Dictionary={"kind":"mistake/output_first","text":"t","at":"2026-12-04T09:00:00","kept":[]}
-	check(Rules.tally(rule,events).times==0 and Rules.tally(rule,events+[lesson.call("case/x","2026-12-05T09:00:00",false),lesson.call("case/y","2026-12-06T09:00:00",true)])=={"kept":1,"times":2},"later cases say whether the mistake returned")
+	check(Rules.tally(rule,events).times==0 and Rules.tally(rule,events+[lesson.call("case/w","2026-12-05T09:00:00",false),lesson.call("case/y","2026-12-06T09:00:00",true)])=={"kept":1,"times":2},"later cases say whether the mistake returned")
+	check(Rules.tally(rule,events+[lesson.call("case/x","2026-12-05T09:00:00",false),lesson.call("case/w","2026-12-05T10:00:00",false),lesson.call("case/w","2026-12-06T09:00:00",false)])=={"kept":1,"times":1},"a case that is known already shows nothing about the rule")
+	var unpassed: Dictionary={"attempts":[{"scenario":"case/where_the_week_goes","finished":"2026-12-05T09:00:00","lesson":{"result":"not passed yet, 4 of 8","mistakes":["too_soon"]}}]}
+	check(Rules.tally(rule,Kinds.met(unpassed)).times==0,"and a case file that was not passed is no case in which the rule held")
 	for bad in [{},[{"kind":"clue/Safety"}],[{"kind":"a","text":"x".repeat(300),"at":"","kept":[]}],[{"kind":"a","text":"t","at":"","kept":[{"run":"r","minute":1,"kept":1}]}]]: check(not Journal.valid({"version":1,"notes":[],"practised":{},"rules":bad}),"a wrong rule is refused: "+str(bad))
 	Rules.delete("clue/Safety")
 
