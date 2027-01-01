@@ -1688,8 +1688,9 @@ func append_campaign_results(lines: Array[String]) -> void:
 		append_campaign_cash_recovery(lines,recovery)
 		return
 	if complete:
-		main.session_panels.district_award()
-		lines.push_front("DISTRICT CONTRACT FULFILLED\nYour crew delivered the industrial equipment commitment. The factory can continue taking orders.")
+		var clean: bool=Model.HarmCheck.paid(main.model).is_empty()
+		if clean: main.session_panels.district_award()
+		lines.push_front(L.t("The district contract is kept. The factory can continue taking orders.") if not clean else "DISTRICT CONTRACT FULFILLED\nYour crew delivered the industrial equipment commitment. The factory can continue taking orders.")
 		var history: Array=business.get("history",[])
 		for prior in history:
 			lines.append(L.f("Shift %d · %s · %d on time · %s closing cash",[
@@ -1834,7 +1835,7 @@ func show_report() -> void:
 	var title=Model.SECTORS[main.model.s.business.sector] if main.model.s.has("business") else ("FRIDAY RUSH" if friday else "FIRST SHIFT")
 	if main.model.is_workplace(): title=L.t(main.model.s.workplace.name)
 	var outcome="Progress"
-	var harm: Array=Model.HarmCheck.found(main.model,Model.HarmCheck.shift_of(main.model.s)) if main.session_ended() else []
+	var harm: Array=Model.HarmCheck.paid(main.model) if main.session_ended() else []
 	if main.model.shift_ended():
 		var met: bool=friday and main.model.rush_met() and main.model.on_time()>=Model.FRIDAY_ON_TIME_TARGET and main.model.s.cash>=Model.FRIDAY_CASH_TARGET
 		outcome=("Targets met" if met else "Targets missed") if friday else "Shift complete"

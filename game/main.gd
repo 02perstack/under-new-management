@@ -2528,7 +2528,7 @@ func measure_floor_pressure() -> Dictionary:
 	return {"overdue":overdue,"rush":rush,"waiting":waiting,"open":model.open_orders(),
 		"hold":bool(model.s.get("quality_hold",false)),"outage":model.s.stations.any(func(station): return model.station_outage_active(station))}
 
-## The success music (ACC-972): something shipped, nothing shipped late and nothing is overdue.
+## The success music (ACC-972): something shipped, nothing shipped late, nothing is overdue and nobody paid for it.
 func shift_succeeded() -> bool:
 	var shipped: bool=false
 	for job in model.s.jobs:
@@ -2537,7 +2537,7 @@ func shift_succeeded() -> bool:
 			if job.finished>job.due: return false
 			shipped=true
 		elif job.due<model.s.minute: return false
-	return shipped
+	return shipped and Model.HarmCheck.paid(model).is_empty() # #1633
 
 func tick_budget_used(ticks: int, elapsed_usec: int) -> bool:
 	return ticks>0 and elapsed_usec>=TICK_BUDGET_USEC

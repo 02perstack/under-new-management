@@ -65,6 +65,7 @@ func translated(answer: Dictionary) -> Dictionary:
 	if copy.has("reason"): copy.reason=L.dynamic(copy.reason)
 	if not copy.has("machines"): return copy
 	var model=session.model
+	copy.paid=preload("res://game/ui/harm_lines.gd").told(model.HarmCheck.paid(model)) if model.shift_ended() else ""
 	copy.save_problem=L.t(copy.save_problem)
 	for row in copy.machines: row.merge({"name":L.dynamic(row.name),"state":L.t(row.state)},true)
 	for row in copy.crew: row.merge({"task":L.dynamic(row.task),"skills":row.skills.map(func(skill): return L.t(skill))},true)

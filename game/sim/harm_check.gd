@@ -51,6 +51,15 @@ static func found(model, shift: int=0) -> Array:
 			else: same[0].minutes+=int(row.minutes)
 	return rows
 
+## Who paid for the result in hand: this shift, or the whole run where the shifts of a shop never end.
+static func paid(model) -> Array: return found(model,0 if model.s.get("casual_factory",false) else shift_of(model.s))
+
+## Who paid on the day that kept the last contract; that day may lie some shifts back.
+static func paid_at_the_end(model) -> Array:
+	var record: Dictionary=model.s.get("business",{}).get("chapters",{}).get("finale_record",{})
+	var rows: Array=found(model,int(record.shift)) if record.has("shift") else []
+	return rows if not rows.is_empty() or not model.business_goal_met() else paid(model)
+
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	if not state[KEY] is Array or state[KEY].size()>ROWS: return false

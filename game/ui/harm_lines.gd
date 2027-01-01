@@ -25,10 +25,20 @@ static func told(rows: Array, judged: bool=true) -> String:
 	if judged: lines.append(L.t(NOT_A_WIN))
 	return "\n".join(lines+[L.t(DRAFT)])
 
-## The first thing in the report of a finished shift.
+## The first thing in the report of a finished shift. A phone shows few lines: there
+## the first name stands above the verdict and the others under it, so the first screen has both.
 static func report(game) -> void:
-	var words: String=told(HarmCheck.found(game.model,HarmCheck.shift_of(game.model.s)))
-	if words.is_empty(): return
-	var label: Label=game.session_panels.note(game.session_panels.comparison,words,UiTheme.WARN_TINT)
-	label.name="ShiftHarm"
-	game.session_panels.comparison.move_child(label,0)
+	var rows: Array=HarmCheck.paid(game.model)
+	if rows.is_empty(): return
+	var page: Node=game.session_panels.comparison
+	var phone: bool=UiTheme.phone_window(UiTheme.window_pixels(game.get_window()))
+	var lead: int=1 if phone else SHOWN
+	var verdict: Array=[L.t(NOT_A_WIN)]
+	var first: Label=game.session_panels.note(page,"\n".join([L.t("WHO PAID FOR THIS DAY")]+rows.slice(0,lead).map(line)+([] if phone else verdict)),UiTheme.WARN_TINT)
+	first.name="ShiftHarm"
+	page.move_child(first,0)
+	var below: Array=rows.slice(lead,SHOWN).map(line)
+	if rows.size()>SHOWN: below.append(L.f("and %d more like this",[rows.size()-SHOWN]))
+	var rest: Label=game.session_panels.note(page,"\n".join(below+(verdict if phone else [])+[L.t(DRAFT)]),UiTheme.WARN_TINT)
+	rest.name="ShiftHarmMore"
+	page.move_child(rest,page.get_node("ShiftCause" if page.has_node("ShiftCause") else "ShiftVerdict").get_index()+1 if page.has_node("ShiftVerdict") else 1)

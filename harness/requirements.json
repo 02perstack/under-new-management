@@ -37030,7 +37030,7 @@
 {
  "id": "ACC-6252",
  "description": "The result of a day names who paid for it before any figure (#1633)",
- "acceptance": "harm_check_tests.gd: every floor counts minute by minute who was hurt or taken off the work, who worked beside a reported danger that was not stopped or made safe, and who went on working exhausted (80 or more out of 100); a second count in the test agrees on every training floor and every kind of campaign. The result of a role day, a dilemma and a finished shift puts the person and the cause above the score and the promises, says that the day does not count as a win, and celebrates nothing; a day without goals names the person and speaks of no win. Where nobody paid, it says that the records show nobody. Goals that were met stay met. Harm that only the text of a day tells is named too. A save from before it loads; a damaged entry is refused. No line is cut at 1440x900 and 800x600. The note says that the check is a draft and that exhaustion says nothing about health. English and Spanish.",
+ "acceptance": "harm_check_tests.gd: every floor counts minute by minute who was hurt or taken off the work, who worked beside a reported danger that was not stopped or made safe, and who went on working exhausted (80 or more out of 100); a second count in the test agrees on every training floor and every kind of campaign. Several reports of one danger count a minute once, nobody is counted while away from a machine that runs, and a danger that is reported again after it was made safe is open again. The result of a role day, a dilemma and a finished shift puts the person and the cause above the score and the promises, says that the day does not count as a win, and celebrates nothing; a day without goals names the person and speaks of no win. Where nobody paid, it says that the records show nobody. Goals that were met stay met. The ending of the campaign, a shared factory and Casual Factory do the same: no award, no success music, no stars and no best time, but the contract is kept and the way on stays open (campaign_ending_tests.gd, coop_session_tests.gd, casual_progress_tests.gd). On a phone at 844x390 the first name stands above the verdict and both are on the first screen (report_front_page_tests.gd). Harm that only the text of a day tells is named too. A save from before it loads; a damaged entry is refused. No line is cut at 1440x900 and 800x600. The note says that the check is a draft and that exhaustion says nothing about health. English and Spanish.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37046,7 +37046,11 @@
   "Training/cases/dilemmas.json"
  ],
  "tests": [
-  "tests/harm_check_tests.gd"
+  "tests/harm_check_tests.gd",
+   "tests/campaign_ending_tests.gd",
+   "tests/coop_session_tests.gd",
+   "tests/casual_progress_tests.gd",
+   "tests/report_front_page_tests.gd"
  ],
  "dependencies": [],
  "next_action": "A person who knows safety at work checks what counts as harm and the words before anybody calls them reviewed."

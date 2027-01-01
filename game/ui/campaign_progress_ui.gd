@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Model=preload("res://game/sim/simulation.gd")
+const HarmLines=preload("res://game/ui/harm_lines.gd")
 const L=preload("res://game/ui/localization.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const ProgrammeUi=preload("res://game/ui/programme_ui.gd")
@@ -280,7 +281,9 @@ static func show_ending(game) -> void:
 	game.session_panels.set_report_style("CAMPAIGN")
 	game.report_text.set_meta("story",true) # this text is the page, so a small window never folds it away
 	var panels=game.session_panels
-	var title: Label=panels.cell(panels.briefing,L.t("The district runs again"),"ffce78","392912")
+	var harm: Array=Model.HarmCheck.paid_at_the_end(model)
+	if not harm.is_empty(): panels.note(panels.briefing,HarmLines.told(harm),preload("res://game/ui/ui_theme.gd").WARN_TINT).name="EndingHarm" # #1633
+	var title: Label=panels.cell(panels.briefing,L.t("The district runs again"),"ffce78" if harm.is_empty() else "204d49","392912" if harm.is_empty() else "fff5dc")
 	title.name="Ending"
 	title.add_theme_font_override("font",preload("res://game/ui/ui_theme.gd").heading_font())
 	title.add_theme_font_size_override("font_size",game.hud.figure_body+10)
@@ -329,7 +332,8 @@ static func show_board(game, full: bool=false) -> void:
 		game.report_navigation_link("Review chapter order",here,func(): game.inspect_order(brief.primary_id))
 	var just_commissioned: bool=new_order_unread(business)
 	var panels=game.session_panels
-	var ribbon=panels.cell(panels.briefing,milestone(model),"ffce78" if just_commissioned or model.business_goal_met() else "204d49","392912" if just_commissioned or model.business_goal_met() else "fff5dc")
+	var gold: bool=just_commissioned or (model.business_goal_met() and Model.HarmCheck.paid(model).is_empty())
+	var ribbon=panels.cell(panels.briefing,milestone(model),"ffce78" if gold else "204d49","392912" if gold else "fff5dc")
 	ribbon.add_theme_font_override("font",preload("res://game/ui/ui_theme.gd").heading_font())
 	var stages=GridContainer.new()
 	stages.columns=mini(3,Model.SECTORS.size())

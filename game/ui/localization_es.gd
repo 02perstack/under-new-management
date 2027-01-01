@@ -14069,6 +14069,8 @@ const CLASSROOM={
 	"Then they noticed one more small thing that nobody had mentioned, and put it right as well.":"Después vieron otra cosa pequeña de la que nadie había hablado, y también la arreglaron.",
 	"Too soon: in %d min the crew would have done it alone. Next time a colleague waits %d min, not %d, because you may be quicker.":"Demasiado pronto: en %d min el equipo lo habría hecho sin ti. La próxima vez quien lo vea esperará %d min, no %d, porque quizá tú seas más rápido.",
 	"Too soon: in %d min the crew would have done it alone. Now nobody speaks up any more. They wait for you.":"Demasiado pronto: en %d min el equipo lo habría hecho sin ti. Ahora ya nadie dice nada. Esperan a que lo digas tú.",
+	"The district contract is kept. The factory can continue taking orders.":"El contrato del distrito está cumplido. La fábrica puede seguir aceptando pedidos.",
+	"No stars: somebody paid for this result.":"Sin estrellas: alguien ha pagado por este resultado.",
 	"WHO PAID FOR THIS DAY":"QUIÉN PAGÓ EL PRECIO DE ESTE DÍA",
 	"Whatever the figures below say, this day does not count as a win.":"Digan lo que digan las cifras de abajo, este día no cuenta como un éxito.",
 	"On the floor nobody was hurt, worked beside an open danger or went on working exhausted, as far as the records show.":"Según los registros, en la planta nadie se hizo daño, trabajó junto a un peligro sin resolver ni siguió trabajando agotado.",
