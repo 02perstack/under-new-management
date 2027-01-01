@@ -259,6 +259,8 @@ static func person_card(game, index: int) -> Dictionary:
 	if not leaving.is_empty():
 		result.status=L.t("Handed in notice")
 		result.cause=leaving
+		var only: String=preload("res://game/ui/farewell.gd").only_line(model,worker)
+		if not only.is_empty(): result.evidence.append(only)
 	result.evidence.append(L.f("Task · %s",L.t(str(worker.task))))
 	var skills: Array=[]
 	for kind in worker.get("skills",[]): skills.append(L.t(model.TYPES[kind]))

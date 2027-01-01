@@ -247,7 +247,7 @@ static func about(game, index: int) -> String:
 	var model=game.model
 	var worker: Dictionary=model.s.workers[index]
 	var leaving: String=Farewell.notice_line(model,worker)
-	if not leaving.is_empty(): return leaving
+	if not leaving.is_empty(): return (leaving+"\n"+Farewell.only_line(model,worker)).strip_edges()
 	if worker in Model.Wellbeing.exhausted(model): return L.f("%s starts this shift exhausted and works slower. A rest helps more than another order.",str(worker.name))
 	var past: Array=worker.get("wellbeing",{}).get("career",[])
 	if not past.is_empty(): return "%s: %s." % [worker.name,game.session_panels.milestone(model,past.back()).trim_suffix(".")]
