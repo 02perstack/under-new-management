@@ -269,6 +269,7 @@ func show_abroad() -> void:
 		elif float(order.paid_rate)>0.0: settled(order,lines)
 		else:
 			var job: Dictionary=model().s.jobs[order.job]
+			deducted(order,int(job.price),lines)
 			lines.append(L.f("%s · agreed %s · today it is worth %s, at %s for a crown",[order_name(job),L.money(int(job.price)),L.money(Foreign.worth(int(job.price),order.way,order.rate,now)),L.num(now)]))
 			lines.append(L.f("  Paid at minute %d, now minute %d.",[int(job.payment_due),int(model().s.minute)]) if job.has("payment_due") else L.t("  It is not delivered yet."))
 	main.session_panels.add_chart(PageChart.readings(L.t("Dollars for 100 crowns, shift by shift"),rates.map(func(rate): return rate*100.0)))
@@ -288,11 +289,16 @@ func ways(lines: Array, heading_text: String, signed_at: float, moves: Array) ->
 		lines.append("  %s · %s" % [label," · ".join(range(names.size()).map(func(index): return "%s %s" % [names[index],L.money(values[index])]))])
 	main.session_panels.add_chart(PageChart.compare(heading_text,names,rows,-1))
 
+func deducted(order: Dictionary, billed: int, lines: Array) -> void:
+	var signed: int=Foreign.price(order.way,order.rate)
+	if billed<signed: lines.append(L.f("You signed for %s. The invoice is for %s, because the order came late or its date was moved.",[L.money(signed),L.money(billed)]))
+
 func settled(order: Dictionary, lines: Array) -> void:
-	lines.append(L.f("PAID at %s for a crown: %s instead of the agreed %s.",[L.num(order.paid_rate),L.money(int(model().s.jobs[order.job].price)),L.money(int(order.agreed))]))
-	lines.append(L.t("The three ways at the rate that came:"))
+	deducted(order,int(order.agreed),lines)
+	lines.append(L.f("PAID at %s for a crown: %s. At the rate of the signature it would have been %s.",[L.num(order.paid_rate),L.money(int(model().s.jobs[order.job].price)),L.money(int(order.agreed))]))
+	lines.append(L.t("The three ways at the rate that came, for the same delivery:"))
 	for way in Foreign.WAYS:
-		lines.append("  "+L.f("%s: %s",[L.t(WAY_NAMES[way]),L.money(Foreign.worth(Foreign.price(way,order.rate),way,order.rate,order.paid_rate))])+(" "+L.t("(your choice)") if way==order.way else ""))
+		lines.append("  "+L.f("%s: %s",[L.t(WAY_NAMES[way]),L.money(Foreign.worth(Foreign.billed(order,way,int(order.agreed)),way,order.rate,order.paid_rate))])+(" "+L.t("(your choice)") if way==order.way else ""))
 	lines.append(L.t("A good result does not prove a good choice: the rate could have gone the other way."))
 
 # ---------------------------------------------------------------- small purchases and three duties (#1744)

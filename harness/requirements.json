@@ -35144,5 +35144,25 @@
   "ACC-6409"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6417",
+ "description": "After a late delivery, the page of the foreign order explains the deduction and compares the three ways with it (#1747)",
+ "acceptance": "cash_guard_ui_tests.gd and foreign_order_tests.gd: for each way to share the risk, an order delivered late shows the signed price, the lower invoice and the reason, and the amount beside the chosen way is the amount that came in. On time, the page speaks of no deduction. No money changes.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/foreign_order.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/cash_guard_ui_tests.gd",
+  "tests/foreign_order_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6134"
+ ],
+ "next_action": "None."
 }
 ]

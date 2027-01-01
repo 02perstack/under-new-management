@@ -119,6 +119,8 @@ func returned() -> void:
 		model.s.minute=int(job.due)+1
 		model.deliver_order(job)
 		check(int(job.price)<Foreign.price("firm",model.s.business.abroad.rate),"a late delivery is billed at less")
+		# ACC-6417: the other two ways carry the same deduction, so the three stay comparable.
+		check(Foreign.billed(model.s.business.abroad,"firm",int(job.price))==int(job.price) and Foreign.billed(model.s.business.abroad,"half",int(job.price))==roundi(Foreign.price("half",model.s.business.abroad.rate)*int(job.price)/float(Foreign.price("firm",model.s.business.abroad.rate))),"each way is billed at less")
 		if after:
 			model.s.business.shift=5
 			model.s.minute=int(job.payment_due)

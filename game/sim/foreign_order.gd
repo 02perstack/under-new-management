@@ -40,6 +40,10 @@ static func worth(dollars: int, way: String, then: float, now: float) -> int:
 static func price(way: String, rate: float) -> int:
 	return roundi(CROWNS*rate*WAYS[way][0]/100.0)
 
+## What a way would have billed when the chosen one billed `amount`: a late order or a moved date cuts all three alike.
+static func billed(order: Dictionary, way: String, amount: int) -> int:
+	return roundi(price(way,order.rate)*amount/float(price(order.way,order.rate)))
+
 static func sign_order(model, way: String) -> String:
 	if not offered(model) or way not in WAYS: return "There is no order from abroad to sign."
 	model.s.business.abroad={"way":way,"rate":rate_now(model),"shift":int(model.s.business.shift),"job":-1,"paid_rate":0.0}

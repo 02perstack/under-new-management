@@ -142,8 +142,30 @@ func abroad(game) -> void:
 	model.s.minute=int(job.payment_due)
 	model.advance_logistics()
 	game.finance_surface.guard().show_abroad()
-	check(page(game).contains("PAID at ") and page(game).contains("The three ways at the rate that came:") and page(game).contains("(your choice)"),"after the payment the three ways are compared at the real rate: "+page(game))
-	model.s=before # the clock of this check ran past the shift
+	check(page(game).contains("PAID at ") and page(game).contains("The three ways at the rate that came, for the same delivery:") and page(game).contains("(your choice)"),"after the payment the three ways are compared at the real rate: "+page(game))
+	check(not page(game).contains("You signed for"),"delivered on time, nothing was deducted: "+page(game))
+	model.s=before.duplicate(true) # the clock of this check ran past the shift
+	# ACC-6417: delivered late, the page explains the deduction, and the chosen way is what really came in.
+	for way in Foreign.WAYS:
+		model.s.business.shift=2
+		Foreign.sign_order(model,way)
+		var signed: int=Foreign.price(way,Foreign.rate_now(model))
+		model.s.business.shift=3
+		Foreign.next_shift(model)
+		job=model.s.jobs.back()
+		model.s.minute=int(job.due)+1
+		model.deliver_order(job)
+		var billed: int=int(job.price)
+		var told: String="You signed for %s. The invoice is for %s, because the order came late or its date was moved." % [L.money(signed),L.money(billed)]
+		game.finance_surface.guard().show_abroad()
+		check(billed<signed and page(game).contains(told),"%s: the page explains the invoice: %s" % [way,page(game)])
+		model.s.business.shift=5
+		model.s.minute=int(job.payment_due)
+		model.advance_logistics()
+		game.finance_surface.guard().show_abroad()
+		var chosen: Array=Array(page(game).split("\n")).filter(func(line): return line.contains("(your choice)"))
+		check(page(game).contains(told) and page(game).contains("PAID at ") and chosen.size()==1 and chosen[0].contains(" %s (your choice)" % L.money(int(job.price))),"%s: paid %s: %s" % [way,L.money(int(job.price)),page(game)])
+		model.s=before.duplicate(true)
 
 func purchases(game) -> void:
 	var model=game.model
