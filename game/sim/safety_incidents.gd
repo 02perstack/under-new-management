@@ -216,6 +216,7 @@ static func escalation_owner(model, level: int) -> String:
 ## at the machine while the concern stood; `held` is time it was stopped, `lost` the part with an order waiting for it.
 ## These are exposure minutes, not predicted injuries.
 static func count_exposure(model) -> void:
+	var told: Array=[] # #1633: several reports of one danger are one minute beside it
 	for record in reports(model.s):
 		if record.has("restart"): continue
 		var machine: Dictionary=model.s.stations[int(record.station)]
@@ -225,7 +226,9 @@ static func count_exposure(model) -> void:
 		elif int(machine.busy)>=0 and model.s.workers[int(machine.busy)].task=="Processing" and not machine.has("holds"):
 			record.exposed=int(record.get("exposed",0))+1
 			var spot_cleared: bool=model.s.get("safety_incidents",[]).any(func(incident): return int(incident.station)==int(record.station) and incident.hazard==record.hazard and incident.has("controlled_at"))
-			if not spot_cleared: preload("res://game/sim/harm_check.gd").note(model,int(machine.busy),"exposed",int(record.station),str(record.hazard))
+			if spot_cleared or [record.station,record.hazard] in told: continue
+			told.append([record.station,record.hazard])
+			preload("res://game/sim/harm_check.gd").note(model,int(machine.busy),"exposed",int(record.station),str(record.hazard))
 
 ## Tick: a report nobody owns climbs the role ladder every ESCALATE_MINUTES, at once when the
 ## current level has nobody acting.

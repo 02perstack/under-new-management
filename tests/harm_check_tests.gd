@@ -7,6 +7,7 @@ const End=preload("res://game/ui/role_day_end.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
+const Validation=preload("res://game/sim/save_validation.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const L=preload("res://game/ui/localization.gd")
 
@@ -46,17 +47,25 @@ func rows(model, kind: String) -> Array: return Harm.found(model).filter(func(ro
 ## Counts the same things again by its own rule, minute by minute, and compares.
 func watch(model, minutes: int, name: String) -> void:
 	var worn: int=0
+	var seen: int=0
+	var before: Dictionary={}
+	for report in Safety.reports(model.s): before[report.id]=int(report.get("exposed",0))
 	for minute in minutes:
 		if model.shift_ended() and model.mode() in ["campaign","workplace"]: break
 		model.tick()
+		var beside: Dictionary={} # each danger at a machine once, however many people reported it
+		for report in Safety.reports(model.s):
+			if int(report.get("exposed",0))>int(before.get(report.id,0)): beside["%d %s" % [report.station,report.hazard]]=true
+			before[report.id]=int(report.get("exposed",0))
+		seen+=beside.size()
 		for worker in model.s.workers: worn+=int(not worker.has("departed") and int(worker.get("wellbeing",{}).get("fatigue",0))>=800 and (worker.task in ["To pickup","Carrying","Processing","Resuming"] or str(worker.task).to_lower().ends_with("duty")))
 	var total=func(kind: String) -> int: return rows(model,kind).reduce(func(sum,row): return sum+int(row.minutes),0)
 	check(total.call("worn")==worn,"%s: every exhausted minute of work has a name: %d, not %d" % [name,total.call("worn"),worn])
-	var seen: int=Safety.reports(model.s).reduce(func(sum,report): return sum+int(report.get("exposed",0)),0)
 	check(total.call("exposed")==seen,"%s: every exposed minute has a name: %d, not %d" % [name,total.call("exposed"),seen])
 	var due: int=model.s.get("safety_incidents",[]).filter(func(row): return row.has("absent") and int(row.minute)<=int(model.s.minute)).size()+model.s.get("delegation",{}).get("cases",[]).filter(func(row): return row.kind=="injury" and row.has("fired_at")).size()
 	check(rows(model,"hurt").size()==due,name+": everybody who was hurt is named")
 	check(Harm.valid_state(model.s) and model.validate_state(),name+": the floor can be saved")
+	check(Validation.check_state(Validation.normalize(JSON.parse_string(JSON.stringify(model.s)))),name+": and read again")
 
 func floor_counts() -> void:
 	var calm=shop()
@@ -70,6 +79,10 @@ func floor_counts() -> void:
 	Safety.report(exposed,1,0,"Guard fault","The cover is loose","concern",false)
 	watch(exposed,60,"an open report")
 	check(rows(exposed,"exposed").size()==1 and rows(exposed,"exposed")[0].hazard=="Guard fault" and int(rows(exposed,"exposed")[0].minutes)>5,"one row for one person and one danger: "+str(exposed.s.get("harm")))
+	var often=shop()
+	for who in [1,2,1]: Safety.report(often,who,0,"Guard fault","The cover is loose","concern",false)
+	watch(often,60,"three reports of one danger")
+	check(rows(often,"exposed").size()==1 and int(rows(often,"exposed")[0].minutes)==int(rows(exposed,"exposed")[0].minutes),"three reports of one danger are not three times the minutes: "+str(often.s.get("harm")))
 	var stopped=shop()
 	Safety.report(stopped,1,0,"Guard fault","The cover is loose","concern",true)
 	for minute in 60: stopped.tick()
