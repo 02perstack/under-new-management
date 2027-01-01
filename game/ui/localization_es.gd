@@ -15281,6 +15281,7 @@ const MODELS={
 	"Only machines can be selected together on the running floor. Click a room or another item alone.":"En la planta en marcha solo puedes elegir juntas varias máquinas. Haz clic en una sala u otro elemento por separado.",
 	"These machines cannot be held together. Choose fewer.":"No se pueden tomar juntas estas máquinas. Elige menos.",
 	"Machines that get the catalogue's working time: %d.":"Máquinas que pasan al tiempo de trabajo del catálogo: %d.",
+	"A copied shape keeps its shape and size.":"Una forma copiada mantiene su forma y su tamaño.",
 	"Machines removed: %d. Resale credit: %s. Ctrl+Z brings them back.":"Máquinas retiradas: %d. Abono por reventa: %s. Ctrl+Z las recupera.",
 	"Moved %s. Ctrl+Z undoes the whole move.":"Movidas: %s. Ctrl+Z deshace todo el traslado.","Moving %s: %s. Click or Enter places; R rotates; Escape cancels.":"Moviendo %s: %s. Haz clic o pulsa Intro para colocar; R gira; Escape cancela.",
 	"Pick up a copy":"Tomar una copia","Choose what to copy.":"Elige qué copiar.","Nothing stands there to copy.":"Ahí no hay nada que copiar.",

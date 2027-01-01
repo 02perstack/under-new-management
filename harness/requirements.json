@@ -35143,5 +35143,25 @@
   "ACC-6506"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6563",
+ "description": "A copied room is put down in its own size and shape, with one click or Enter (#1901)",
+ "acceptance": "builder_actions_tests.gd: a room of four by three tiles and a painted room with a corner are copied with the key on the running floor. The preview names the price, a click and Enter each put down the same tiles for that price, and the hand is empty then. A copied shape says that it keeps its size, and a new room is still painted.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/placement_tool.gd",
+  "game/render/floor_painter.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6504"
+ ],
+ "next_action": "None."
 }
 ]

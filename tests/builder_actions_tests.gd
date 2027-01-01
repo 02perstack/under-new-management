@@ -9,6 +9,7 @@ const Group=preload("res://game/planner/plan_group.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const LayoutTools=preload("res://game/planner/layout_tools.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
+const L=preload("res://game/ui/localization.gd")
 
 var editor: Editor
 var source: TextEdit
@@ -615,6 +616,57 @@ func bought_at_catalogue_pace() -> void:
 	enter(floor_spot())
 	check(int(model.s.stations[0].process_minutes)==1,"A moved machine stays as it is.")
 
+## The mouse on the floor: the button goes down and up on one tile.
+func floor_click(cell: Vector2i) -> void:
+	game.floor_camera.set_keyboard_floor(false)
+	game.hover=cell
+	for down in [true,false]:
+		var event=InputEventMouseButton.new()
+		event.button_index=MOUSE_BUTTON_LEFT
+		event.position=game.floor_camera.iso(Vector2(cell))
+		event.pressed=down
+		game.floor_camera._gui_input(event)
+
+## ACC-6563: a copied room is put down in its own size and shape with one click or Enter.
+func copied_room() -> void:
+	var corner=Vector2i(0,0)
+	for shape in [SitePlacement.cells_of(corner,Vector2i(4,3)),[corner,corner+Vector2i(0,1),corner+Vector2i(0,2),corner+Vector2i(1,2)]]:
+		for by_mouse in [true,false]:
+			fresh_floor()
+			var model=game.model
+			var span: Rect2i=game.placement_tool.span_of(shape)
+			var homes: Array=[]
+			for y in model.site_height():
+				for x in model.site_width(): if SitePlacement.check(model,"r12",Vector2i(x,y),0,span.size).is_empty(): homes.append(Vector2i(x,y))
+			var home: Vector2i=homes[0]
+			SitePlacement.place(model,"r12",home,0,span.size,shape.map(func(cell): return home+cell))
+			check(SitePlacement.succeeded(model),"A room of %d tiles stands." % shape.size())
+			var price: int=model.s.site_items[0].cost
+			var cash: float=model.s.cash
+			var others: Array=homes.filter(func(cell): return SitePlacement.check(model,"r12",cell,0,span.size).is_empty())
+			check(not others.is_empty(),"There is room for a copy.")
+			if others.is_empty(): continue
+			var spot: Vector2i=others[-1]
+			game.hover=home
+			floor_press("take")
+			game.hover=spot
+			game.update_placement()
+			check(game.placement_error.is_empty() and game.build_hint.text.contains(L.money(price)),"The preview names its price: "+game.build_hint.text)
+			if by_mouse: floor_click(spot)
+			else: enter(spot)
+			var made: Array=SitePlacement.item_cells(model.s.site_items[-1]).map(func(cell): return cell-spot)
+			check(model.s.site_items.size()==2 and made.size()==shape.size() and shape.all(func(cell): return cell in made),"%s puts down the same room: %s" % ["A click" if by_mouse else "Enter",made])
+			check(model.s.cash==cash-price and not game.placement_tool.site_tool_active(),"For its price, and the hand is empty.")
+	# a rectangle in the hand can still grow; a painted shape says why not
+	game.hover=game.model.cell_vec(game.model.s.site_items[0].cell)
+	floor_press("take")
+	floor_key(KEY_BRACKETRIGHT)
+	check(game.site_size==Vector2i(2,3) and game.status.text.contains("keeps its shape"),"A painted shape stays as it is: "+game.status.text)
+	game.cancel_tool()
+	game.begin_site_build("r12")
+	check(game.placement_tool.drawable(),"A new room is still painted.")
+	game.cancel_tool()
+
 ## Each action has a button on the floor too, with the same text and its key.
 func floor_buttons() -> void:
 	fresh_floor()
@@ -726,6 +778,7 @@ func run() -> void:
 	groups_keep_off()
 	group_is_one_step()
 	bought_at_catalogue_pace()
+	copied_room()
 	await floor_buttons()
 	if failures.is_empty(): print("PASS: ACC-6503, ACC-6506 builder actions %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

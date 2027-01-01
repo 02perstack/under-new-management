@@ -1302,7 +1302,8 @@ func draw_site_preview() -> void:
 	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
 	var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
 	if main.floor_camera.area_start!=main.floor_camera.NO_CELL and main.floor_camera.erasing: color=WARNING_RED
-	for cell in SitePlacement.cells_of(main.hover,dims):
+	var copied: Array=main.placement_tool.copied_at(main.hover)
+	for cell in SitePlacement.cells_of(main.hover,dims) if copied.is_empty() else copied:
 		diamond(main.floor_camera.iso(Vector2(cell)),Color(color,0.22),color)
 		if color==WARNING_RED: mark_tile(main.floor_camera.iso(Vector2(cell)),"cross",color)
 	if SitePlacement.layer(id)=="object":
