@@ -3861,6 +3861,14 @@ func replan_travel() -> void:
 		if w.task in ["To pickup","Carrying","Resuming"]:
 			var target = cell_vec(s.jobs[w.job].cell) if w.task=="To pickup" else service_cell(w.station)
 			w.path=operational_path(cell_vec(w.cell),target)
+		# #1935: a stroll without work stops where a wall now stands.
+		if w.get("duty",{}).has("route"):
+			var at: Vector2i=cell_vec(w.duty.get("at",w.cell))
+			for tile in w.duty.route:
+				if not walking_step_allowed(at,cell_vec(tile)):
+					w.duty.erase("route")
+					break
+				at=cell_vec(tile)
 
 func train(index: int) -> String:
 	if shift_ended(): return training_closed()

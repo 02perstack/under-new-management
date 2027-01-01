@@ -25,6 +25,7 @@ func run() -> void:
 	windows()
 	wall_section()
 	the_rest_of_the_structure_stays()
+	people_on_their_way()
 	a_door_keeps_off_what_stands()
 	a_section_against_a_room()
 	openings_go_along()
@@ -67,15 +68,13 @@ func doors_in_a_room() -> void:
 	check(JSON.stringify(model.s.site)==JSON.stringify(before) and is_equal_approx(model.s.cash,cash) and not model.walking_step_allowed(inside,outside),"undo takes the door and the price back")
 	Placement.redo(model)
 	check(model.walking_step_allowed(inside,outside) and is_equal_approx(model.s.cash,cash-200),"redo puts it in again")
-	# A worker on the way takes the new door.
-	var worker: Dictionary=model.s.workers[0]
 	check(not Openings.place(model,"door",Vector2i(4,0),DOWN).is_empty() and not Placement.succeeded(model),"between two tiles of one room is no wall")
 	# Two rooms with one wall between them: the door opens both.
 	check(Placement.place(model,"r12",Vector2i(7,0),0,Vector2i(1,2)).begins_with("Placed"),"a second room shares a wall")
 	check(not model.walking_step_allowed(Vector2i(6,0),Vector2i(7,0)),"the shared wall is closed")
 	Openings.place(model,"door",Vector2i(6,0),RIGHT)
 	check(model.walking_step_allowed(Vector2i(6,0),Vector2i(7,0)) and model.walking_step_allowed(Vector2i(7,1),Vector2i(8,1)),"one door opens the shared wall, and the second room keeps its own")
-	check(healthy(model) and not worker.is_empty(),"still a valid state")
+	check(healthy(model),"still a valid state")
 	model.s.cash=10.0
 	check(Openings.offer(model,"door",Vector2i(4,0),LEFT).error.contains("Insufficient"),"a door that is too dear is refused")
 
@@ -200,6 +199,35 @@ func the_rest_of_the_structure_stays() -> void:
 	check(Placement.succeeded(model) and kinds.call(model).size()==5 and "column" in kinds.call(model) and healthy(model),"a moved section leaves the rest: "+str(kinds.call(model)))
 	Placement.dismantle(model,int(model.s.site_items[0].uid))
 	check(Placement.succeeded(model) and kinds.call(model).size()==3 and "column" in kinds.call(model) and healthy(model),"and so does one that comes down: "+str(kinds.call(model)))
+
+## People who walk already take a new door, and nobody goes on through one that was walled up, at work or not.
+func people_on_their_way() -> void:
+	var model=bay()
+	var worker: Dictionary=model.s.workers[0]
+	worker.merge({"cell":[4,1],"task":"Carrying","station":0,"job":0},true)
+	worker.path=model.path_between(Vector2i(4,1),model.service_cell(0))
+	var long: int=worker.path.size()
+	Openings.place(model,"door",Vector2i(4,1),LEFT)
+	check(worker.path.front()==[3,1] and worker.path.size()<long and worker.path.back()==[model.service_cell(0).x,model.service_cell(0).y],"a walking worker takes the new door: %s, %d steps before" % [worker.path,long])
+	Openings.place(model,"door",Vector2i(4,1),LEFT)
+	check(Placement.succeeded(model) and worker.path.front()!=[3,1] and worker.path.size()==long,"and the old way once it is walled up: "+str(worker.path))
+	# ACC-6525: somebody without work strolls through the door on a duty of their own.
+	var idle=bay()
+	Openings.place(idle,"door",Vector2i(4,1),LEFT)
+	var person: Dictionary=idle.s.workers[1]
+	person.cell=[4,0]
+	person.duty={"kind":"Cleaning","until":40,"count":1,"route":[[4,1],[3,1],[2,1]]}
+	Placement.place(idle,"r00",Vector2i(8,7),0,Vector2i(2,2))
+	check(Placement.succeeded(idle) and person.duty.has("route"),"building elsewhere does not stop the stroll")
+	Openings.place(idle,"door",Vector2i(4,1),LEFT)
+	check(Placement.succeeded(idle) and not person.duty.has("route") and healthy(idle),"a stroll does not go on through a wall: "+str(person.duty))
+	var spots: Array=[]
+	for minute in 30:
+		var from: Vector2i=idle.cell_vec(person.get("duty",{}).get("at",person.cell))
+		idle.tick()
+		var to: Vector2i=idle.cell_vec(person.get("duty",{}).get("at",person.cell))
+		if from!=to and not idle.walking_step_allowed(from,to): spots.append([from,to])
+	check(spots.is_empty(),"and for half an hour nobody steps through one: "+str(spots))
 
 ## ACC-6524: a rack or bench in the doorway.
 func a_door_keeps_off_what_stands() -> void:

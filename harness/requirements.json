@@ -35882,5 +35882,26 @@
   "ACC-6517"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6525",
+ "description": "People on their way keep to the walls that stand: a new door is used at once and nobody strolls on through one that was walled up (#1935)",
+ "acceptance": "wall_openings_tests.gd:people_on_their_way and way_out_tests.gd:two_rooms_together: a worker who carries an order changes to the shorter way through a new door, and back when it is walled up. Somebody without work stops a stroll that leads through the closed door, a stroll elsewhere goes on, and for half an hour nobody steps through a wall. Of two rooms joined by a door the last door to the floor stays, with somebody inside or not.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd",
+  "game/sim/wall_openings.gd"
+ ],
+ "tests": [
+  "tests/wall_openings_tests.gd",
+  "tests/way_out_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517",
+  "ACC-6522"
+ ],
+ "next_action": "None."
 }
 ]
