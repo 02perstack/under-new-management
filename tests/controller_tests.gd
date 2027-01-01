@@ -56,18 +56,102 @@ func run() -> void:
 	assert(game.running)
 	await tap(JOY_BUTTON_X)
 	assert(not game.running)
+	await menus(game)
+	await question(game)
 	game.queue_free()
 	await settle()
-	print("PASS: controller inputs navigate menus, open Guided First Shift, move the floor cursor, pause/resume and toggle the simulation.")
-	quit()
+	if failures.is_empty(): print("PASS: controller inputs navigate menus, answer %d pop-up menus and a question, open Guided First Shift, move the floor cursor, pause/resume and toggle the simulation." % tried)
+	quit(1 if not failures.is_empty() else 0)
+
+var tried: int=0
+
+## #2181 criterion 1: in every pop-up menu the game has built, B closes and changes nothing, and A picks the row in focus once.
+func menus(game) -> void:
+	for menu in root.find_children("*","PopupMenu",true,false):
+		if menu.get_parent().get_window()!=root: continue # a menu of a closed dialog: question() opens one
+		var label: String="%s in %s" % [menu.get_parent().name,menu.get_parent().get_parent().name]
+		# A menu that is filled when it opens has no row yet.
+		if menu.item_count==0: menu.add_item("One")
+		# What a choice does belongs to other suites: here only that it is made.
+		var held: Array=[]
+		for from in [menu.id_pressed,menu.index_pressed]+([menu.get_parent().item_selected] if menu.get_parent() is OptionButton else []):
+			for link in from.get_connections():
+				if link.callable.is_custom() and link.callable.get_object() is OptionButton: continue
+				held.append([from,link.callable])
+		for link in held: link[0].disconnect(link[1])
+		var picks: Array=[]
+		var note: Callable=func(id: int): picks.append(id)
+		menu.id_pressed.connect(note)
+		menu.popup()
+		await settle()
+		await tap(JOY_BUTTON_B)
+		check(not menu.visible and picks.is_empty(),"B closes the menu of "+label)
+		menu.hide()
+		var row: int=range(menu.item_count).filter(func(index): return not menu.is_item_disabled(index) and not menu.is_item_separator(index) and menu.get_item_submenu_node(index)==null).pop_back() if menu.item_count>0 else -1
+		menu.popup()
+		await settle()
+		menu.set_focused_item(row)
+		await tap(JOY_BUTTON_A)
+		check(picks==[menu.get_item_id(row)],"A picks once in the menu of %s: %s" % [label,picks])
+		menu.hide()
+		menu.id_pressed.disconnect(note)
+		for link in held: link[0].connect(link[1])
+		tried+=1
+	check(tried>=5,"the menus of the game were found: %d" % tried)
+	await settle()
+
+## The same inside a question, which is a window too: the shoulder buttons move through it, A opens its menu and presses its buttons, B says no.
+func question(game) -> void:
+	game.shell.close_menu()
+	var dialog:=ConfirmationDialog.new()
+	var box:=VBoxContainer.new()
+	var choice:=OptionButton.new()
+	for text in ["One","Two","Three"]: choice.add_item(text)
+	box.add_child(choice)
+	dialog.add_child(box)
+	var said: Array=[]
+	dialog.confirmed.connect(func(): said.append("yes"))
+	dialog.canceled.connect(func(): said.append("no"))
+	game.add_child(dialog)
+	dialog.popup_centered()
+	await settle()
+	choice.grab_focus()
+	await tap(JOY_BUTTON_A)
+	check(choice.get_popup().visible,"A opens a menu inside a question")
+	for press in 3:
+		if choice.get_popup().get_focused_item()<1: await tap(JOY_BUTTON_DPAD_DOWN)
+	await tap(JOY_BUTTON_A)
+	check(choice.selected==1 and dialog.visible and said.is_empty(),"the D-pad and A choose in it, and the question stays: %d %s" % [choice.selected,said])
+	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_B)
+	check(not choice.get_popup().visible and dialog.visible and choice.selected==1,"B closes only the menu")
+	await tap(JOY_BUTTON_RIGHT_SHOULDER)
+	var after: Control=dialog.gui_get_focus_owner()
+	check(after is Button and after!=choice,"the right shoulder button moves on: %s" % after)
+	await tap(JOY_BUTTON_LEFT_SHOULDER)
+	check(dialog.gui_get_focus_owner()==choice,"and the left one back")
+	await tap(JOY_BUTTON_B)
+	check(not dialog.visible and said==["no"],"B says no: %s" % [said])
+	dialog.popup_centered()
+	await settle()
+	dialog.get_ok_button().grab_focus()
+	await tap(JOY_BUTTON_A)
+	check(not dialog.visible and said==["no","yes"],"A presses the button in focus once: %s" % [said])
+	check(not game.shell.is_open(),"the answer does not also act on the floor behind it")
+	dialog.queue_free()
 
 func tap(button: JoyButton) -> void:
 	for down in [true,false]:
 		var event=InputEventJoypadButton.new()
 		event.button_index=button
 		event.pressed=down
-		root.push_input(event)
-		await settle()
+		await send(event)
+
+## Through the engine's input, as a device sends it: a menu asks it whether a direction was pressed just now.
+func send(event: InputEvent) -> void:
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await settle()
 
 func settle() -> void:
 	for frame in range(4): await process_frame

@@ -3657,6 +3657,8 @@ const UI={
 	"No history yet. Entries appear as chapters close, projects are planned and commitments are kept or broken.":"Aún no hay historia. Las entradas aparecen al cerrar capítulos, planificar proyectos y cumplir o incumplir compromisos.",
 	"Open campaign progress":"Abrir avance de la campaña",
 	"Unnamed company":"Empresa sin nombre",
+	"Take the picture":"Hacer la foto",
+	"Leave photo mode":"Salir del modo foto",
 	"Photo saved to %s":"Foto guardada en %s",
 	"The photo could not be saved.":"No se pudo guardar la foto.",
 	"Photo mode: hide the interface and pause (Enter saves, Escape leaves)":"Modo foto: oculta la interfaz y pausa (Intro guarda, Escape sale)",

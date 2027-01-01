@@ -88,13 +88,45 @@ No session with disabled players has been held. The [plan for such sessions](ACC
 
 ## Partly covered
 
-- **Controller:** `tests/controller_tests.gd` injects controller button events. That is not a physical controller. The V1 claim is keyboard and mouse only ([known limitations](KNOWN_LIMITATIONS.md)).
+- **Controller and touch:** with simulated input only. `tests/controller_tests.gd` opens every pop-up menu on the floor and one question: A picks, B closes. `tests/device_shift_tests.gd` plays the guided first shift from the title to the last delivery, saves it and loads it, once with controller buttons and once with one finger. **No person has tried a real controller or a real touch screen**, so the V1 claim stays keyboard and mouse ([known limitations](KNOWN_LIMITATIONS.md)). [What still needs a mouse or a keyboard](#what-still-needs-a-mouse-or-a-keyboard) is listed below.
 - **Spanish:** `localization_coverage_tests.gd` reads the source and fails when on-screen text has no Spanish entry. It also compares the main screens in both languages, but leaves out the text of the shift report, the status of materials and the crew notes, so English can still appear there. The game's own note in Settings says that reports and order lists are in English; nobody has gone through every screen to settle it ([#1004](https://github.com/02perstack/under-new-management/issues/1004)). The owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md), has not verified it yet.
+
+## What still needs a mouse or a keyboard
+
+Read from the source for [#2181](https://github.com/02perstack/under-new-management/issues/2181) and [#2182](https://github.com/02perstack/under-new-management/issues/2182), not found by playing on a device. The guided first shift needs nothing from this list.
+
+**Not possible without one of them:**
+
+| What | Finger | Controller |
+|---|---|---|
+| Read a hint (the text that appears beside a resting pointer) | No | No |
+| Take single tiles out of a room while drawing it (right click or Ctrl) | No: **Cancel placement** and draw again | No: the same |
+| Type a name, a number or a search | Only with an on-screen keyboard of the system, which nobody has tried; the browser version opens none | No |
+| Choose a file in the window of the system | Not tried | No |
+| Change a key under **Controls and shortcuts** | No | No |
+
+**Every other use of the right button, the wheel, a resting pointer or a held key** has a second way:
+
+| Mouse or held key | Second way | Source |
+|---|---|---|
+| Right click turns what you place | **Rotate** | `game/ui/floor_camera.gd` |
+| Wheel, middle button | **+** and **−**; two fingers on the floor | `game/ui/floor_camera.gd`, `game/planner/site_editor.gd` |
+| Shift and click adds to the selection | **Select several**, on the running floor under **Blueprints** | `game/ui/floor_camera.gd`, `game/planner/site_plan.gd` |
+| Ctrl and drag copies a machine | **Copy** under **Blueprints** | `game/ui/floor_camera.gd` |
+| Right click lets go in the site designer | Choosing another tool | `game/planner/site_plan.gd` |
+| Resting on a mark on the floor names it | A tap, or the floor cursor and A, explains it | `game/ui/floor_signals.gd`, `game/ui/inventory_surface.gd` |
+| Resting on **Remove** shows what goes | The mark is there while the button has the focus | `game/main.gd` |
+| Resting on a word explains it | Pressing the word | `game/ui/glossary.gd` |
+| Resting on a place, page or card lights it up | Nothing is lost: pressing it works | `game/render/campaign_map_art.gd`, `game/ui/build_catalogue_ui.gd`, `game/ui/catalogue_print.gd` |
+| Wheel turns the pages of the catalogue | The page buttons | `game/ui/build_catalogue_ui.gd` |
+| Right button or wheel in the 3D views | One finger or **Turn left** and **Zoom in**; in first person the walking pad or the sticks | `game/ui/workshop_3d.gd`, `game/ui/floor_3d.gd` |
+
+`harness/tests/test_input_ways.py` fails when a source file starts to use one of these and is not in the table.
 
 ## Gaps (not built or not verified)
 
 - **Screen reader:** the status line is a polite live region, the keyboard floor cursor names what is under it, and a floor reader lists every machine with its tile and state. Nobody has tried it with a real screen reader, so nothing is claimed ([#231](https://github.com/02perstack/under-new-management/issues/231)).
-- **Physical controller and touch:** not tested.
+- **Physical controller and touch screen:** no person has tried one. Which controller or tablet was used will be written here.
 - **Colour-blind or high-contrast mode:** neither exists; the only contrast setting is for the floor grid. Colour always has [a second sign](#colour-is-never-alone). Theme buttons and the lines of the charts are checked for contrast; floor colours are not.
 - **Sound:** no review of the captions with deaf or hard-of-hearing players has been done.
 - **Text sizes above 24 px (150%),** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.

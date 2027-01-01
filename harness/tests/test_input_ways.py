@@ -1,0 +1,30 @@
+"""#2182: every use of a right click, a wheel, a resting pointer or a held key is in the list of what still needs a mouse."""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MOUSE_ONLY = re.compile(r'MOUSE_BUTTON_(MASK_)?(RIGHT|MIDDLE)|MOUSE_BUTTON_WHEEL|\.mouse_entered|\bis_hovered\(|get_(local|global)_mouse_position|'
+                        r'InputEventMouseButton.*shift_pressed|event\.ctrl_pressed\)$')
+
+
+def mouse_only(text):
+    return any(MOUSE_ONLY.search(line) for line in text.splitlines())
+
+
+class InputWaysTests(unittest.TestCase):
+    def test_every_file_that_needs_a_mouse_is_in_the_list(self):
+        page = (ROOT / 'docs/ACCESSIBILITY.md').read_text(encoding='utf-8').split('## What still needs a mouse or a keyboard')[1].split('\n## ')[0]
+        named = set(re.findall(r'`(game/[\w/]+\.gd)`', page))
+        used = {path.relative_to(ROOT).as_posix() for path in (ROOT / 'game').rglob('*.gd') if mouse_only(path.read_text(encoding='utf-8'))}
+        self.assertEqual(sorted(used - named), [], 'say in docs/ACCESSIBILITY.md how a finger and a controller do the same')
+        self.assertEqual(sorted(named - used), [], 'the list names a file that no longer needs a mouse')
+
+    def test_the_search_finds_what_it_should(self):
+        for line in ('if event.button_index==MOUSE_BUTTON_RIGHT:', 'button.mouse_entered.connect(show)', 'if tile.is_hovered():'):
+            self.assertTrue(mouse_only(line), line)
+        self.assertFalse(mouse_only('if event.button_index==MOUSE_BUTTON_LEFT:'))
+
+
+if __name__ == '__main__':
+    unittest.main()

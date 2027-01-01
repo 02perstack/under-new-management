@@ -33,8 +33,10 @@ const DEAD=0.2
 static func dead_zone(push: Vector2) -> Vector2:
 	return push.normalized()*clampf((push.length()-DEAD)/(1.0-DEAD),0.0,1.0)
 
-## An open menu is a window of its own and the floor never sees its buttons: A picks and B closes there too.
-static func steer(menu: PopupMenu) -> void:
-	menu.window_input.connect(func(event: InputEvent):
-		if event is InputEventJoypadButton and event.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]:
-			menu.get_parent().get_viewport().push_input.call_deferred(to_key(event,KEY_NONE)))
+## An open menu, question or dialog is a window of its own and the floor never sees its buttons: they do there what they
+## do elsewhere. The engine moves through windows with the D-pad by itself.
+const WINDOW_BUTTONS=[JOY_BUTTON_A,JOY_BUTTON_B,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_START]
+static func steer(window: Window) -> void:
+	window.window_input.connect(func(event: InputEvent):
+		if event is InputEventJoypadButton and event.button_index in WINDOW_BUTTONS:
+			window.get_tree().root.push_input.call_deferred(to_key(event,KEY_NONE)))

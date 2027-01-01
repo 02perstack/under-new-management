@@ -24530,7 +24530,7 @@
     "dependencies": [
       "ACC-4333"
     ],
-    "next_action": "Other pop-up menus still ignore A and B on a controller."
+    "next_action": "Not tried with a real controller. The other pop-up menus: ACC-6485."
   },
   {
     "id": "ACC-4364",
@@ -35967,5 +35967,83 @@
  ],
  "dependencies": [],
  "next_action": "The programme owner fills private copies; #261 owns the costs."
+},
+{
+ "id": "ACC-6485",
+ "description": "#2181 criterion 1: every pop-up menu and question works with the controller's A and B",
+ "acceptance": "controller_tests.gd, with simulated input: in every pop-up menu that the game has built, B closes it and changes nothing and A picks the row in focus once; in a question with a menu of its own the shoulder buttons move on, A presses and B says no. Menus built later are steered by the same place, where each window enters the game.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/gamepad_input.gd",
+  "game/ui/dialog_fit.gd"
+ ],
+ "tests": [
+  "tests/controller_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4363"
+ ],
+ "next_action": "Not tried with a real controller. A file window of the system cannot be steered by the game."
+},
+{
+ "id": "ACC-6486",
+ "description": "#2181 criterion 2: a whole shift with controller buttons only",
+ "acceptance": "device_shift_tests.gd, with simulated input: from the title through the guided first shift to eight orders on time, the report, a save and loading it, with the D-pad, A, B, X, Y and the shoulder buttons; the buttons of each guide step are in the order that Tab and the shoulder buttons follow.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/shell.gd",
+  "game/ui/gamepad_input.gd",
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "tests/device_shift_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6485"
+ ],
+ "next_action": "After the launch: a person plays a shift with a real controller and the controller is recorded (#2181 criteria 3 and 4)."
+},
+{
+ "id": "ACC-6487",
+ "description": "#2182 criterion 1: what still needs a right click, a wheel, a resting pointer or a held key is listed, and photo mode no longer traps a finger",
+ "acceptance": "test_input_ways.py: every source file that uses one of them is in the list in ACCESSIBILITY.md with its second way. touch_tests.gd: in photo mode a finger gets a button to take the picture and one to leave; with a mouse or keys nothing is added.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "docs/ACCESSIBILITY.md",
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "harness/tests/test_input_ways.py",
+  "tests/touch_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5831"
+ ],
+ "next_action": "Open in the list: hints, erasing tiles of a room, typing, the file window of the system and changing a key."
+},
+{
+ "id": "ACC-6488",
+ "description": "#2182 criterion 2: a whole shift with one finger only",
+ "acceptance": "device_shift_tests.gd, with simulated input: the same shift as with the controller, with taps and swipes only, without a key, a right click or a resting pointer.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_camera.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/device_shift_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5831"
+ ],
+ "next_action": "After the launch: a person plays a shift on a real tablet and the device is recorded (#2182 criteria 3 and 4)."
 }
 ]

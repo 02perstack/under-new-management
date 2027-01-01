@@ -1232,6 +1232,8 @@ func update_guide() -> void:
 	game.hud.gate_guide()
 	var walking: bool=game.floor_3d!=null and game.floor_3d.walk_pad!=null and game.floor_3d.walk_pad.visible  # the card would lie on the walking buttons
 	guide_card.visible=not visible and not walking and game.active_drawer!="orders" and not game.hud.desk_open()
+	# #2181: the HUD was in order before this step showed its buttons, so Tab and the shoulder buttons would pass them.
+	if guide_card.visible: game.hud.update_focus_chain()
 
 const RUSH_BRIEF="The control module is due at 11:10. It has no kits. Only one person, Ren, can run Assembly. Sam, who can inspect, is away from 09:05 to 09:30. Can you also ship the guard batch, due at 11:37?"
 

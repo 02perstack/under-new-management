@@ -15,7 +15,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1857 rows, 1810 marked implemented, 47 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1861 rows, 1814 marked implemented, 47 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -65,7 +65,7 @@ Most of these come from automated play on 14 December 2026 ([proposals, section 
 - Today's challenge passes with no input. Whether the First Shift does is not settled.
 
 ## Not verified (needs a person)
-- Screen reader, physical controller and touch. V1 claims keyboard and mouse only.
+- Screen reader, physical controller and touch screen. V1 claims keyboard and mouse only. One shift was played with simulated controller and finger input; [what still needs a mouse or a keyboard](ACCESSIBILITY.md#what-still-needs-a-mouse-or-a-keyboard).
 - Spanish: a pilot not yet verified by the owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md). No native speaker has checked the wording, including the facilitator notes and the names on the floor. Names typed into a case, such as orders and people, stay as written.
 - Fresh-player sessions, facilitator session and learning transfer, balance (checked by scripted runs only).
 - Owner review of art, motion, equipment tiers, crew legibility and sound.

@@ -58,6 +58,7 @@ func _init(host) -> void:
 const PHOTO_DIR="user://photos"
 var photo_hidden: Array[Control]=[]
 var photo_caption_label: Label
+var photo_buttons: HBoxContainer  # a finger has no Enter and no Escape
 
 static func photo_caption(state: Dictionary) -> String:
 	var name: String=Company.name_of(state)
@@ -74,6 +75,16 @@ func enter_photo_mode() -> void:
 	photo_caption_label.text=photo_caption(main.model.s)
 	photo_caption_label.position=Vector2(24,main.size.y-40)
 	main.add_child(photo_caption_label)
+	if main.floor_3d.using=="touch":
+		photo_buttons=HBoxContainer.new()
+		photo_buttons.position=Vector2(24,24)
+		for row in [["Take the picture",take_photo],["Leave photo mode",leave_photo_mode]]:
+			var button:=Button.new()
+			button.text=L.t(row[0])
+			button.custom_minimum_size=Vector2(180,60)
+			button.pressed.connect(row[1])
+			photo_buttons.add_child(button)
+		main.add_child(photo_buttons)
 	main.queue_redraw()
 
 func leave_photo_mode() -> void:
@@ -82,6 +93,8 @@ func leave_photo_mode() -> void:
 	photo_hidden.clear()
 	if photo_caption_label!=null: photo_caption_label.queue_free()
 	photo_caption_label=null
+	if photo_buttons!=null: photo_buttons.queue_free()
+	photo_buttons=null
 	main.refresh()
 
 ## Writes the image to the user folder and returns the file path, or "" when there is no picture to save.
@@ -92,6 +105,7 @@ static func save_photo(image: Image, stamp: String) -> String:
 	return path if image.save_png(path)==OK else ""
 
 func take_photo() -> void:
+	if photo_buttons!=null: photo_buttons.hide()  # not part of the picture
 	await RenderingServer.frame_post_draw
 	var path: String=save_photo(main.get_viewport().get_texture().get_image(),Time.get_datetime_string_from_system().replace(":","-"))
 	leave_photo_mode()

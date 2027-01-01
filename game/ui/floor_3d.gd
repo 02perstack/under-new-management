@@ -73,7 +73,6 @@ func _ready() -> void:
 	tree_exited.connect(Scene.unload) # G-017: the loaded models stand outside the tree, so quitting would leave them behind
 	get_window().focus_exited.connect(set_away.bind(true))
 	get_window().focus_entered.connect(set_away.bind(false))
-	(func(): GamepadInput.steer(main.hud.lens_menu)).call_deferred()  # the HUD is built after the floor
 
 func set_away(gone: bool) -> void:
 	away=gone
