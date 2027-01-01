@@ -57,7 +57,7 @@ static func migrate(state: Dictionary) -> void:
 		return
 	if not state.has("finance") or not valid_snapshot(state): return
 	# Migration runs before validation: leave a damaged order for the validator to refuse.
-	if not state.get("jobs",[]).all(func(job): return job is Dictionary and ["cost_cents","fg_cents","cogs_cents"].all(func(key): return job.get(key,0) is int or job.get(key,0) is float)): return
+	if not state.get("jobs",[]) is Array or not state.get("jobs",[]).all(func(job): return job is Dictionary and ["cost_cents","fg_cents","cogs_cents"].all(func(key): return job.get(key,0) is int or job.get(key,0) is float)): return
 	var accounts: Dictionary=state[KEY].accounts
 	if int(accounts.raw_inventory)!=0 or int(accounts.wip)!=0 or int(accounts.finished_goods)!=0: return
 	var held: Dictionary=custody(state)

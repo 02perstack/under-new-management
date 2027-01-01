@@ -9,6 +9,17 @@ const Model=preload("res://game/sim/simulation.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
+const Pack=preload("res://game/sim/content_pack.gd")
+const DayPack=preload("res://game/sim/role_day_pack.gd")
+const Session=preload("res://game/sim/workshop_session.gd")
+const Layout=preload("res://game/sim/scenario_layout.gd")
+const Module=preload("res://game/sim/method_module.gd")
+const RoleDay=preload("res://game/sim/role_day.gd")
+const Record=preload("res://game/sim/learner_record.gd")
+const PassedUi=preload("res://game/ui/passed_on_ui.gd")
+## #2157: at most this many damages for one kind of file, and no reading may take longer.
+const DAMAGES=32
+const SLOWEST_MS=2000
 const R67="res://fixtures/baseline-2026-11-18-campaign-save.json"
 const BUILD4="res://fixtures/build4-crew-r2-campaign-save.json"
 const SLOT=1
@@ -28,6 +39,8 @@ func run() -> void:
 	build4_save_loads_through_the_slot()
 	tampered_legacy_save_is_rejected_by_the_slot()
 	null_containers_are_rejected_before_migration_fails()
+	fixed_damages_to_saves()
+	fixed_damages_to_shared_files()
 	if failures.is_empty():
 		print("PASS: format-3 fields (cost, process_minutes, name, stage_count/save_format, fleet, rooms, crane zones, crew look, carrying cost, wellbeing) reject crafted saves; r67-dev and build-4 saves migrate through read_slot and parse_save_text.")
 	quit(1 if not failures.is_empty() else 0)
@@ -286,3 +299,93 @@ func null_containers_are_rejected_before_migration_fails() -> void:
 	]
 	for state in cases:
 		check(game.parse_save_text(envelope(state)).is_empty(),"parse_save_text rejects "+JSON.stringify(state))
+
+## #2157: the same fixed damages on every computer. Cut text, other roots, and each needed part taken away or
+## given another type, until there are 32.
+func damages(good: Dictionary, needed: Array) -> Array:
+	var text: String=JSON.stringify(good)
+	var out: Array=[["nothing",""],["blank","  \n "],["a list","[]"],["null","null"],["a number","42"],["a string",'"shift"'],["an empty object","{}"],
+		["a letter first","x"+text],["a brace too many",text+"}"]]
+	for part in [1,2,3]: out.append(["cut at %d quarters" % part,text.left(text.length()*part/4)])
+	out.append(["the last character cut",text.left(text.length()-1)])
+	for path in needed:
+		for erase in [true,false]:
+			var file: Dictionary=good.duplicate(true)
+			var at: Dictionary=file
+			var keys: PackedStringArray=str(path).split("/")
+			for i in keys.size()-1: at=at[keys[i]]
+			var key: String=keys[-1]
+			check(at.has(key),"the good file has "+str(path))
+			if erase: at.erase(key)
+			else: at[key]=[] if at.get(key) is Dictionary else {"damaged":true}
+			out.append(["%s %s" % ["without" if erase else "another type of",path],JSON.stringify(file)])
+	return out.slice(0,DAMAGES)
+
+## Reads one damaged file and says what took too long.
+func timed(read: Callable, text: String, label: String):
+	var start: int=Time.get_ticks_msec()
+	var result=read.call(text)
+	check(Time.get_ticks_msec()-start<SLOWEST_MS,"%s is answered within %d ms" % [label,SLOWEST_MS])
+	return result
+
+func fixed_damages_to_saves() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	var good: Dictionary={"version":1,"build":"crafted","name":"Good","current":model.s.duplicate(true),"ghost":null}
+	var paths: Array[String]=game.slot_paths(SLOT)
+	var backup:=FileAccess.open(paths[1],FileAccess.WRITE)
+	backup.store_string(JSON.stringify(good))
+	backup.close()
+	var kept: PackedByteArray=FileAccess.get_file_as_bytes(paths[1])
+	var live=game.model
+	var live_state: String=JSON.stringify(game.model.s)
+	var cases: Array=damages(good,["version","current","current/minute","current/cash","current/stations","current/workers","current/jobs","current/events","current/policy","current/mode"])
+	check(cases.size()==DAMAGES,"32 damaged saves, not %d" % cases.size())
+	for case in cases:
+		var label: String="the save with "+case[0]
+		check(timed(game.parse_save_text,case[1],label).is_empty(),label+" is refused")
+		var said: String=PassedUi.check_file(game,case[1])
+		check(said.length()>10,label+" is refused in words: "+said)
+		var primary:=FileAccess.open(paths[0],FileAccess.WRITE)
+		primary.store_string(case[1])
+		primary.close()
+		check(game.read_slot(SLOT).get("recovered",false),label+": the slot opens the last good save")
+		check(FileAccess.get_file_as_bytes(paths[1])==kept,label+": the good save is untouched")
+	check(game.model==live and JSON.stringify(game.model.s)==live_state,"the running shift is untouched")
+	for path in paths: DirAccess.remove_absolute(path)
+
+func fixed_damages_to_shared_files() -> void:
+	var day: Dictionary=RoleDay.roles()["production_operator"].duplicate(true)
+	for source in day.research.sources: source.erase("url")
+	day.play.erase("vary")
+	day.erase("play_examples")
+	var pack: Dictionary={}
+	for name in DirAccess.get_files_at("res://Training/library"):
+		var found=JSON.parse_string(FileAccess.get_file_as_string("res://Training/library/"+name))
+		if found is Dictionary and not Pack.parse(JSON.stringify(found)).has("error"):
+			pack=found
+			break
+	var scenario: Dictionary=JSON.parse_string(Scenario.template())
+	# [what, a good file, the parts it cannot do without, its reader]
+	var kinds: Array=[
+		["scenario",scenario,["version","name","cash","wip_cap","stock"],Scenario.parse],
+		["scenario pack",pack,["format","version","id","name","scenarios"],Pack.parse],
+		["session pack",Session.prepared(0),["format","version","id","name","objectives","minutes"],Session.parse],
+		["role day",{"format":DayPack.FORMAT,"version":1,"id":"production-operator","goals_shown":false,"day":day},["format","version","id","day"],DayPack.parse],
+		["method module",JSON.parse_string(FileAccess.get_file_as_string("res://Training/modules/fi4-break-even.json")),["id","kind"],Module.parse],
+		["layout",JSON.parse_string(str(Layout.export_layout(scenario).get("text","{}"))),["format","version"],Layout.decode],
+	]
+	for kind in kinds:
+		var reader: Callable=kind[3]
+		check(not kind[1].is_empty() and not reader.call(JSON.stringify(kind[1])).has("error"),"the untouched %s opens" % kind[0])
+		if kind[1].is_empty(): continue
+		for case in damages(kind[1],kind[2]):
+			var label: String="the %s with %s" % [kind[0],case[0]]
+			var result: Dictionary=timed(reader,case[1],label)
+			check(str(result.get("error","")).length()>10,"%s is refused in words: %s" % [label,str(result).left(120)])
+	var record: Dictionary=Record.new().data
+	check(Record.validate(record)=="","the untouched learner record is valid")
+	for case in damages(record,["version"]):
+		var json:=JSON.new()
+		var found=json.data if json.parse(case[1])==OK else null
+		if found is Dictionary: check(not str(Record.validate(found)).is_empty(),"the learner record with %s is refused" % case[0])

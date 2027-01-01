@@ -22,9 +22,9 @@ static func parse(text: String) -> Dictionary:
 	var json:=JSON.new()
 	if json.parse(text.trim_prefix("\uFEFF"))!=OK or not json.data is Dictionary: return {"error":"The file is damaged or is not a role day."}
 	var file: Dictionary=json.data
-	var wrong_version: String=FileVersion.refusal(file.get("version") if file.get("format")==FORMAT else null)
+	var wrong_version: String=FileVersion.refusal(file.get("version") if str(file.get("format"))==FORMAT else null)
 	if not wrong_version.is_empty(): return {"error":wrong_version}
-	if file.get("format")!=FORMAT or not Units.whole(file.get("version"),1,1) or not Pack.only_keys(file,["format","version","id","goals_shown","day"]): return {"error":"The file is damaged or is not a role day."}
+	if str(file.get("format"))!=FORMAT or not Units.whole(file.get("version"),1,1) or not Pack.only_keys(file,["format","version","id","goals_shown","day"]): return {"error":"The file is damaged or is not a role day."}
 	if not Pack.valid_id(file.get("id")) or not file.get("goals_shown",false) is bool: return {"error":"The day needs an id of small letters, digits and hyphens."}
 	if not file.get("day") is Dictionary or not Pack.data_only(file.day): return {"error":"A role day holds data only: no scripts, files or web addresses."}
 	var day: Dictionary=DEFAULTS.duplicate(true).merged(file.day,true)

@@ -44,16 +44,16 @@ static func decode(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text)!=OK: return {"error":"Invalid layout JSON near line %d." % json.get_error_line()}
 	var layout=json.data
-	var wrong_version: String=FileVersion.refusal(layout.get("version"),VERSION,VERSION) if layout is Dictionary and layout.get("format")==FORMAT else ""
+	var wrong_version: String=FileVersion.refusal(layout.get("version"),VERSION,VERSION) if layout is Dictionary and str(layout.get("format"))==FORMAT else ""
 	if not wrong_version.is_empty(): return {"error":wrong_version}
-	if not layout is Dictionary or layout.get("format")!=FORMAT or not Units.whole(layout.get("version"),VERSION,VERSION):
+	if not layout is Dictionary or str(layout.get("format"))!=FORMAT or not Units.whole(layout.get("version"),VERSION,VERSION):
 		return {"error":"Choose a version 1 Under New Management layout file."}
 	if not valid_document(layout):
 		return {"error":"The layout file contains unsupported or missing layout records."}
 	return {"layout":layout}
 
 static func valid_document(layout: Dictionary) -> bool:
-	return (layout.get("format")==FORMAT and Units.whole(layout.get("version"),VERSION,VERSION) and only_fields(layout,DOCUMENT_FIELDS)
+	return (str(layout.get("format"))==FORMAT and Units.whole(layout.get("version"),VERSION,VERSION) and only_fields(layout,DOCUMENT_FIELDS)
 		and only_fields(layout.get("site"),SITE_FIELDS) and valid_records(layout.get("stations"),3,32,STATION_FIELDS)
 		and valid_records(layout.get("links"),0,32,LINK_FIELDS))
 

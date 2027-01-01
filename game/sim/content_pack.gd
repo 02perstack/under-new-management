@@ -64,10 +64,10 @@ static func parse(text: String) -> Dictionary:
 	return validate_pack(json.data)
 
 static func validate_pack(value) -> Dictionary:
-	var wrong_version: String=FileVersion.refusal(value.get("version"),1,VERSION) if value is Dictionary and value.get("format")==FORMAT else ""
+	var wrong_version: String=FileVersion.refusal(value.get("version"),1,VERSION) if value is Dictionary and str(value.get("format"))==FORMAT else ""
 	if not wrong_version.is_empty(): return {"error":wrong_version}
 	if not value is Dictionary or not only_keys(value,["format","version","id","name","scenarios","campaign","about","season"]): return {"error":"This file is not a scenario pack. Choose a file that was saved with Save pack to a file."}
-	if value.get("format")!=FORMAT or not Units.whole(value.get("version"),1,VERSION): return {"error":"Unsupported content pack format or version."}
+	if str(value.get("format"))!=FORMAT or not Units.whole(value.get("version"),1,VERSION): return {"error":"Unsupported content pack format or version."}
 	if value.has("campaign")!=(int(value.version)==2): return {"error":"A version 2 pack holds a campaign, and a version 1 pack does not."}
 	if not valid_id(value.get("id")) or not valid_name(value.get("name")): return {"error":"Pack needs a safe lowercase identifier and a readable name."}
 	var entries=value.get("scenarios")

@@ -956,7 +956,7 @@ static func try_setting(trial: Dictionary, index: int) -> Dictionary:
 ## "" when the module is usable, else the first problem found, naming where.
 static func module_issue(m: Dictionary) -> String:
 	var id: String=str(m.get("id",""))
-	if id=="": return "module: id missing"
+	if id=="" or not m.get("id") is String: return "module: id missing"
 	var kind: String=str(m.get("kind",""))
 	if not kind in KINDS: return "%s: kind must be method_module or framework_example" % id
 	if not Text.has_english(m.get("title","")): return "%s: title missing" % id
