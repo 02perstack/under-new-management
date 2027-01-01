@@ -37050,7 +37050,7 @@
 {
  "id": "ACC-6357",
  "description": "On the small floor a player who bought too much gets the money back, and nothing is noted in the learner record (#1702)",
- "acceptance": "small_floor_tests.gd:out_of_money: after three Forming machines and one Cutting machine there is no money for Assembly. The preview and the refusal name Undo, which stands on the floor, and three presses give the money back; the finished floor then delivers after the same 75 minutes. Opening the floor writes nothing into the learner record.",
+ "acceptance": "small_floor_tests.gd:out_of_money: after three Forming machines and one Cutting machine there is no money for Assembly. The preview and the refusal name Undo, which stands on the floor, and presses give the money back. Once the clock has run, or in a loaded floor, where Undo does nothing, they name Remove for a part of the price and Restart instead, also for rooms and items of the catalogue. After Undo the finished floor delivers after the same 75 minutes. Opening the floor writes nothing into the learner record.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",

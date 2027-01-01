@@ -24,6 +24,7 @@ const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const CashTiming=preload("res://game/sim/cash_timing.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
+const DeviceWords=preload("res://game/ui/device_words.gd")
 const FirstHourWords=preload("res://game/ui/first_hour_words.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 ## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
@@ -1059,7 +1060,7 @@ func rail_pressed(caption: String) -> void:
 			host.cancel_tool()
 			if host.walking: host.toggle_walk()
 			if host.build_mode: host.set_build_mode(false)
-			host.set_status(L.t("Select: click a machine, order marker or person on the floor."))
+			host.set_status(DeviceWords.say("Select: click a machine, order marker or person on the floor."))
 		"Machines": host.hud_panels.open_machine_overview()
 		"Lenses": open_lens_menu()
 		"Undo": host.layout_history_step(false)
@@ -1646,7 +1647,7 @@ func sync_order_card() -> void:
 func sync_machine_card() -> void:
 	var empty: bool=card_kind=="empty"
 	worker_name.text=L.t("Inspector") if empty else L.dynamic(host.model.station_name(host.model.s.stations[host.selected_station]))+Status.twin_number(host.model,host.selected_station)
-	card_hint.text=L.t("Click a machine or a person on the floor to inspect it.")
+	card_hint.text=DeviceWords.say("Click a machine or a person on the floor to inspect it.")
 	var issue: String="" if empty else host.hud_panels.machine_issue(host.selected_station)
 	if not empty:
 		var activity: String=host.model.station_activity(host.selected_station)

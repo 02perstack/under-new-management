@@ -111,6 +111,14 @@ func the_menu(game, where: String, calm: bool) -> void:
 	var wanted: Dictionary={0:"Save",1:"Load",2:"Restart",17:"Shift report",100:"Main menu",3:"Field guide",19:"Find an action",18:"Full interface" if calm else "Simple guided mode",5:"Motion: reduced" if game.reduced_motion else "Motion: smooth",6:"Grid contrast: high" if game.strong_grid else "Grid contrast: normal"}
 	for id in wanted: check(now.get(id)==[L.t(wanted[id]),not (game.shell.guiding() and id in game.shell.GUIDE_BLOCKED_MENU)],"%s: the Menu has %s: %s" % [where,wanted[id],now.get(id)])
 	check((now.has(4) or now.has(7))!=calm,"%s: Friday Rush and the next order %s" % [where,"wait" if calm else "are there"])
+	if not calm:
+		wanted[4]="Friday Rush"
+		wanted[7]=""
+		for entry in game.GAME_MENU[game.DESK_MENU][1]:
+			if game.desk_missing(entry[1]): continue
+			wanted[entry[1]]=entry[0]
+			check(now.get(entry[1])==[L.t(entry[0]),true],"%s: the Menu has %s: %s" % [where,entry[0],now.get(entry[1])])
+		check(now.size()==wanted.size() and wanted.size()>=18,"%s: and nothing else: %s" % [where,now.values()])
 	if calm: check(now.size()==wanted.size(),"%s: nothing else stands there: %s" % [where,now.values()])
 	else: check(now[4]==[L.t("Friday Rush"),true] and now[7][0].begins_with(L.t("Advance to next scheduled order").left(8)) and now[7][1]==(not game.running and game.next_scheduled_order()>=0),"%s: both have their own name and state: %s %s" % [where,now[4],now[7]])
 	var found: Array=ActionSearch.index(game).map(func(row): return row.caption)

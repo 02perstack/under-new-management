@@ -76,6 +76,7 @@ func run() -> void:
 	await the_result(game)
 	await by_hand(game)
 	await out_of_money(game)
+	await no_undo(game)
 	var record=LearnerRecord.new()
 	record.load_record()
 	check(not LearnerRecord.last_opened([record.data]).has(Floor.NAME),"and it stands in no record")
@@ -117,6 +118,41 @@ func out_of_money(game) -> void:
 	game.refresh()
 	play(game)
 	check(int(game.model.s.jobs[0].finished)==TOOK[LINE],"and the floor runs as if nothing had happened")
+
+## Undo does nothing once the clock has run or in a loaded floor, so there the game names what works.
+func no_undo(game) -> void:
+	for loaded in [false,true]:
+		Floor.start(game)
+		await settle()
+		build(game,LINE)
+		check(game.model.s.cash<2600 and Floor.can_undo(game.model),"the money is spent, and Undo would work")
+		if loaded:
+			check(game.save_game(1),"saved")
+			game.load_game(1)
+			await settle()
+		else:
+			for tick in 3: game.model.tick()
+		for path in game.slot_paths(1): DirAccess.remove_absolute(path)
+		check(Floor.on(game.model) and not Floor.can_undo(game.model) and not game.model.undo_layout().contains("undone"),"Undo does nothing here (loaded %s)" % loaded)
+		game.set_build_mode(true)
+		game.begin_build(3)
+		game.hover=Vector2i(3,6)
+		game.update_placement()
+		check(game.build_hint.text.contains("Remove a machine") and not game.build_hint.text.contains("Undo"),"the preview: "+game.build_hint.text)
+		game.cancel_tool()
+		for lang in ["en","es"]:
+			L.select_locale(lang)
+			for said in ["Insufficient cash for this upgrade. Wait for customer payments or choose a cheaper option.",L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")]:
+				game.refuse(said)
+				check(game.status.text.contains("Remove a machine" if lang=="en" else "Quita una máquina") and not game.status.text.contains("customer payments") and not game.status.text.contains("clientes"),"every refusal: "+game.status.text)
+			game.placement_tool.say("X: "+L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option."))
+			check(game.build_hint.text.contains("Remove a machine" if lang=="en" else "Quita una máquina"),"and a preview of a room: "+game.build_hint.text)
+		L.select_locale("en")
+		if loaded:
+			var cash: float=game.model.s.cash
+			check(game.model.dismantle_station(3).begins_with("Dismantled") and game.model.s.cash>cash and game.model.s.cash<cash+game.Model.PRICES[2],"Remove gives a part of the price")
+			game.restart()
+			check(Floor.on(game.model) and game.model.s.stations.is_empty() and int(game.model.s.cash)==10000,"Restart gives all of it")
 
 ## The four machines with the keyboard alone, and a save that the player makes.
 func by_hand(game) -> void:

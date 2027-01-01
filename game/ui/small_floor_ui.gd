@@ -20,8 +20,13 @@ static func prompt(game) -> String:
 	return L.t("Watch the floor. Pause any time to plan." if game.running else "Press Run to start the shift clock.")
 
 ## No customer pays before the order is delivered, so the usual advice to wait for payments is wrong here.
+## It names Undo only while Undo works. `message` may hold the refusal in English or in the player's language.
 static func said(model, message: String) -> String:
-	return "Not enough cash for this. Press Undo to take a machine back and get its full price." if on(model) and message.begins_with("Insufficient cash") else message
+	if not on(model): return message
+	var way: String="Not enough cash for this. Press Undo to take a machine back and get its full price." if can_undo(model) else "Not enough cash for this. Remove a machine for a part of its price, or choose Restart in the Menu to start again with all the money."
+	var refusal: RegExMatch=RegEx.create_from_string("Insufficient cash[^.]*\\. Wait for customer payments or choose a cheaper option\\.").search(message)
+	if refusal!=null: return message.replace(refusal.get_string(),way)
+	return message.replace(L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option."),L.t(way))
 
 ## What happened, in facts: why it took that long is for the player to find out.
 static func result(model) -> String:

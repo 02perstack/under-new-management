@@ -126,6 +126,7 @@ func build_pull() -> void:
 
 
 func say(message: String) -> void:
+	message=SmallFloor.said(main.model,message)
 	if main.build_mode: main.build_hint.text=message
 	else: main.set_status(message)
 
@@ -632,7 +633,7 @@ const LayoutTools=preload("res://game/planner/layout_tools.gd")
 func copy_selected() -> String:
 	if main.selected_station<0: return main.set_status_text(L.t("Select a machine to copy."))
 	main.clipboard=LayoutTools.copy_station(main.model,main.selected_station)
-	return main.set_status_text(L.f("Copied %s. Ctrl+V pastes it at a floor tile.",main.clipboard.name))
+	return main.set_status_text(Words.say("Copied %s. Ctrl+V pastes it at a floor tile.",[main.clipboard.name]))
 
 ## #1901: a copy of what is under the pointer or the floor cursor, in the hand: a machine, or an item or room of the site.
 func take_copy() -> String:
@@ -673,7 +674,7 @@ func act(action: String, pressed: bool=false) -> bool:
 		cancel_tool()
 		if action=="take" and not pressed: take_copy()
 		elif on and action=="box": begin_region_capture()
-		elif on: main.build_hint.text=L.t("Choose things one by one. A second click takes one out again." if action=="add" else "Choose what to copy.")
+		elif on: main.build_hint.text=Words.say("Choose things one by one. A second click takes one out again." if action=="add" else "Choose what to copy.")
 		if on and (action!="take" or pressed): choosing=action
 		main.refresh()
 		return true
@@ -710,7 +711,7 @@ func choose(cell: Vector2i) -> void:
 func add_at(cell: Vector2i) -> void:
 	var index: int=main.floor_camera.station_on(cell)
 	if index<0:
-		main.refuse("Only machines can be selected together on the running floor. Click a room or another item alone.")
+		main.refuse(Words.say("Only machines can be selected together on the running floor. Click a room or another item alone."))
 		return
 	main.selected_item=-1
 	main.selected.toggle([["stations",index]])
@@ -753,7 +754,7 @@ func dismantle_together() -> void:
 		return "")
 	if refused.is_empty():
 		main.selected_station=-1
-		main.set_status(L.f("Machines removed: %d. Resale credit: %s. Ctrl+Z brings them back.",[chosen.size(),L.money(int(main.model.s.cash-cash))]))
+		main.set_status(Words.say("Machines removed: %d. Resale credit: %s. Ctrl+Z brings them back.",[chosen.size(),L.money(int(main.model.s.cash-cash))]))
 	else: main.refuse(refused)
 	main.refresh()
 
@@ -783,8 +784,8 @@ func paste_at(cell: Vector2i) -> String:
 	else: cancel_tool()
 	main.workshop_audio.play_cue("placement")
 	main.refresh()
-	if moves: return main.set_status_text(L.f("Moved %s. Ctrl+Z undoes the whole move.",blueprint.name))
-	return main.set_status_text(L.f("Placed %s. Ctrl+Z undoes the whole paste.",blueprint.name))
+	if moves: return main.set_status_text(Words.say("Moved %s. Ctrl+Z undoes the whole move.",[blueprint.name]))
+	return main.set_status_text(Words.say("Placed %s. Ctrl+Z undoes the whole paste.",[blueprint.name]))
 
 func begin_starter(id: String) -> String:
 	return begin_paste(LayoutTools.starter_cell(id))

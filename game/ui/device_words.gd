@@ -37,6 +37,15 @@ const WORDS={
 	"Drag a wall, or choose one with R and move it with [ and ]. Build starts the work.":{"touch":"Drag a wall. Build starts the work.","pad":"Rotate chooses a wall. A controller cannot move it yet: that needs a mouse, a finger or a keyboard."},
 	"Select the first corner. Click a tile or use the floor cursor and Enter; Escape cancels.":{"touch":"Select the first corner: tap a tile.","pad":"Select the first corner with the floor cursor (Y) and A; B cancels."},
 	"Rectangle %d × %d tiles. Select the opposite corner; Escape cancels.":{"touch":"Select the opposite corner: tap a tile.","pad":"Rectangle %d × %d tiles. Select the opposite corner; B cancels."},
+	# what was done, and what to choose
+	"Copied %s. Ctrl+V pastes it at a floor tile.":{"touch":"Copied %s. To place a copy, press Pick up a copy and then tap the machine.","pad":"Copied %s. To place a copy, press Pick up a copy, then A on the machine."},
+	"Choose things one by one. A second click takes one out again.":{"touch":"Choose things one by one. A second tap takes one out again.","pad":"Choose things one by one with A. A second press takes one out again."},
+	"Machines removed: %d. Resale credit: %s. Ctrl+Z brings them back.":{"touch":"Machines removed: %d. Resale credit: %s. Undo brings them back.","pad":"Machines removed: %d. Resale credit: %s. Undo brings them back."},
+	"Only machines can be selected together on the running floor. Click a room or another item alone.":{"touch":"Only machines can be selected together on the running floor. Tap a room or another item alone.","pad":"Only machines can be selected together on the running floor. Choose a room or another item alone."},
+	"Moved %s. Ctrl+Z undoes the whole move.":{"touch":"Moved %s. Undo takes the whole move back.","pad":"Moved %s. Undo takes the whole move back."},
+	"Placed %s. Ctrl+Z undoes the whole paste.":{"touch":"Placed %s. Undo takes the whole paste back.","pad":"Placed %s. Undo takes the whole paste back."},
+	"Select: click a machine, order marker or person on the floor.":{"touch":"Select: tap a machine, order marker or person on the floor.","pad":"Select: press Y, go to a machine, order marker or person and press A."},
+	"Click a machine or a person on the floor to inspect it.":{"touch":"Tap a machine or a person on the floor to inspect it.","pad":"Press Y, go to a machine or a person and press A to inspect it."},
 	# selected on the floor
 	Placement.TEXT.selected:{"touch":"%s selected · Remove dismantles it for a %s refund · Move picks it up (%s)","pad":"%s selected · Remove dismantles it for a %s refund · Move picks it up (%s)"},
 	Placement.TEXT.room_selected:{"touch":"%s selected · tap it again for room works: resize, renovate, demolish · Move picks it up (%s)","pad":"%s selected · press A again for room works: resize, renovate, demolish · Move picks it up (%s)"},

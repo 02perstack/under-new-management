@@ -26,6 +26,13 @@ class InputWaysTests(unittest.TestCase):
             self.assertTrue(mouse_only(line), line)
         self.assertFalse(mouse_only('if event.button_index==MOUSE_BUTTON_LEFT:'))
 
+    def test_a_prompt_on_the_floor_goes_through_device_words(self):
+        raw = re.compile(r'L\.[tf]\("[^"]*(Ctrl\+|[Cc]lick |Escape |Press R\b)[^"]*"')
+        for name in ('placement_tool', 'floor_hud', 'floor_camera'):
+            for line in (ROOT / f'game/ui/{name}.gd').read_text(encoding='utf-8').splitlines():
+                if 'set_accessible(' not in line:  # a hint, which a finger and a controller never see
+                    self.assertIsNone(raw.search(line), f'{name}: {line.strip()}')
+
 
 if __name__ == '__main__':
     unittest.main()

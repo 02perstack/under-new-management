@@ -1367,6 +1367,7 @@ func language_changed() -> void:
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
+	message=SmallFloor.said(model,message)
 	var advised: String=RefusalAdvice.add(message)
 	status.text=L.dynamic(message)+advised.trim_prefix(message)
 	if session_panels!=null: session_panels.show_result(status.text)

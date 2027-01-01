@@ -27,5 +27,11 @@ static func empty(model) -> void:
 static func missing(model) -> Array:
 	return ROUTE.filter(func(kind): return not model.s.stations.any(func(station): return int(station.kind)==kind))
 
+## Whether Undo would take the last machine back now: not after the clock ran, and not in a loaded save.
+static func can_undo(model) -> bool:
+	if model.layout_history.is_empty(): return false
+	var edit: Dictionary=model.layout_history.back()
+	return not edit.has("closed") and int(edit.minute)==int(model.s.minute) and edit.after==model.s.stations and (not edit.has("context_after") or edit.context_after==model.layout_context())
+
 static func over(model) -> bool:
 	return on(model) and (model.s.jobs[0].status=="Delivered" or model.shift_ended())
