@@ -35125,5 +35125,24 @@
   "ACC-6131"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6418",
+ "description": "Before a new learner starts, the question says that unsaved ratings would be lost (#1548)",
+ "acceptance": "learner_record_tests.gd: with a criterion rated after the last saved assessment, New learner on this computer first says that the scores are not saved and would be lost, and Cancel keeps them. Without ratings, or when they are saved, it does not say so.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6406",
+  "ACC-6409"
+ ],
+ "next_action": "None."
 }
 ]

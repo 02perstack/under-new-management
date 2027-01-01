@@ -298,7 +298,13 @@ func next_learner(game, press: Callable) -> void:
 		var question=game.shell.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Start a record for a new learner?" and not node.is_queued_for_deletion())[0]
 		question.hide()
 		question.emit_signal(answer)
-	ask.call("canceled")
+		return question.dialog_text
+	assert(not ask.call("canceled").contains("not saved"),"nothing is rated, so nothing can be lost")
+	# ACC-6418: ratings that are not saved would be lost, so the question says it first.
+	game.report_dialogs.recorded_attempt="first-run"
+	game.report_dialogs.rubric_levels={"problem_identification":2}
+	assert(ask.call("canceled").begins_with("The scores on the scoring page are not saved and would be lost."))
+	assert(game.report_dialogs.rubric_levels.size()==1,"without a yes they are kept")
 	await process_frame
 	var second=Record.new()
 	second.load_record()
@@ -329,6 +335,10 @@ func next_learner(game, press: Callable) -> void:
 	await process_frame
 	var before=Record.holding("first-run")
 	assert(before.data.learner_id==first.data.learner_id and before.data.attempts[0].assessments.size()==1)
+	assert(not game.report_dialogs.unsaved_scores(),"what is saved is not lost")
+	game.report_dialogs.rubric_levels["problem_identification"]=1
+	assert(game.report_dialogs.unsaved_scores(),"a later change is")
+	game.report_dialogs.rubric_levels["problem_identification"]=0
 	second.load_record()
 	assert(second.data.attempts.is_empty() and second.data.display_name=="Alex","the new learner's record is untouched")
 	game.report_dialogs.recorded_attempt="nowhere"

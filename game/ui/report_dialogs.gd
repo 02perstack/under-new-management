@@ -1300,6 +1300,15 @@ func edit_learner_name() -> void:
 	popup_work_dialog(dialog)
 
 
+## True when a criterion was rated on the scoring page after the last saved assessment of that run.
+func unsaved_scores() -> bool:
+	var saved: Dictionary={}
+	var record=LearnerRecord.holding(recorded_attempt)
+	for attempt in record.data.attempts if record!=null else []:
+		if attempt.attempt_id==recorded_attempt and not attempt.get("assessments",[]).is_empty(): saved=attempt.assessments[-1].levels
+	return not rubric_levels.is_empty() and (rubric_levels.size()!=saved.size() or rubric_levels.keys().any(func(c): return int(saved.get(c,-1))!=int(rubric_levels[c])))
+
+
 ## ACC-6406: every learner on a shared computer has a record and an id of their own.
 func start_next_learner() -> void:
 	main.shell.confirm_discard(L.t("Start a record for a new learner?"),func():
@@ -1311,7 +1320,7 @@ func start_next_learner() -> void:
 		recorded_attempt=""
 		rubric_levels={}
 		show_learner_record()
-		edit_learner_name(),L.t("The record shown now is kept in the cohort view on this computer, and nothing is deleted. The new learner starts with an empty one. Saved games and the practice journal stay as they are, so start a new game for the new learner."))
+		edit_learner_name(),(L.t("The scores on the scoring page are not saved and would be lost. Cancel and save them first if you need them.")+"\n\n" if unsaved_scores() else "")+L.t("The record shown now is kept in the cohort view on this computer, and nothing is deleted. The new learner starts with an empty one. Saved games and the practice journal stay as they are, so start a new game for the new learner."))
 
 
 func export_learner_record() -> void:
