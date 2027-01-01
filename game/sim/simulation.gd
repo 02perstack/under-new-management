@@ -85,6 +85,7 @@ const Huddle=preload("res://game/sim/huddle.gd")
 const ShiftPreparation=preload("res://game/sim/shift_preparation.gd")
 const Recognition=preload("res://game/sim/recognition.gd")
 const Evenings=preload("res://game/sim/evenings.gd")
+const SpokeUp=preload("res://game/sim/spoke_up.gd")
 const WeekPromises=preload("res://game/sim/week_promises.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
@@ -2029,6 +2030,7 @@ func next_business_shift() -> String:
 	SlowChange.open_shift(self,first)
 	ShiftProblems.open_shift(self) # a late supplier is late after the night, so it comes before the unloading
 	receive_overnight()
+	SpokeUp.advance(self) # the morning page tells it already
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
 	LosingOrder.next_shift(self)
@@ -4708,6 +4710,7 @@ static func systems() -> Array[Dictionary]:
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="shift preparation",valid=func(st): return ShiftPreparation.valid_state(st),advance=func(sim): if sim.s.has(ShiftPreparation.KEY): ShiftPreparation.advance(sim)},
 		{name="thanks",valid=func(st): return Recognition.valid_state(st)},
+		{name="speaking up",valid=func(st): return SpokeUp.valid_state(st),advance=func(sim): SpokeUp.advance(sim)},
 		{name="evenings",valid=func(st): return Evenings.valid_state(st),advance=func(sim): Evenings.advance(sim)},
 		{name="week promises",valid=func(st): return WeekPromises.valid_state(st),advance=func(sim): if sim.s.has(WeekPromises.KEY): WeekPromises.advance(sim)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},

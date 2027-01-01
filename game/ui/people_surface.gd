@@ -127,6 +127,7 @@ func open_desk() -> void:
 	link(L.t("Before the shift"),func(): main.preparation_page.open())
 	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
 	main.report_navigation_link("Say thank you",open_desk,func(): RecognitionUi.open(main))
+	preload("res://game/ui/spoke_up_ui.gd").offer(main,open_desk)
 	link(L.t("Crew advice"),show_advice)
 	link(L.t("Floor walk"),func(): show_walk())
 	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())

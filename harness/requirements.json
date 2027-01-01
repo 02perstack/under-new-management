@@ -37087,5 +37087,25 @@
   "ACC-6227"
  ],
  "next_action": "Somebody who leads a crew says whether the length of the gap and the sentences feel right. The habits named for each process are written for the game and nobody has checked them. A letter to the person who left (an idea of the simulated review) is not built."
+},
+{
+ "id": "ACC-6229",
+ "description": "A supervisor follows somebody who spoke up: small slights over later shifts add up, and stepping in decides how it ends (#1631)",
+ "acceptance": "spoke_up_tests.gd: in a campaign the first person who reports a concern or a near miss is followed for twelve shifts, through more than one chapter. Five small things happen, each too small to complain about: not being mentioned, silence at the table, the cleaning again, a place to learn, a list of names. Until the shift ends the supervisor can step in, in front of everybody for three minutes or alone for five; doing nothing is an answer too. One slight alone changes little; after two the person stops telling about problems; when nearly all are left to stand the person hands in notice and the others tell less as well. Stepping in openly ends with a person who is heard and others who speak up too; kind words in private keep the person and change nothing for the others. The same campaign of fifteen shifts ends well or badly by this alone, and a replay is the same. The morning, the People desk, the person's page and the shift report lead to the story, with mouse or keyboard, and it says that it is a draft. Role days keep their measured figures. A save from before it loads, an old report starts no story, and a damaged story is refused. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/spoke_up.gd",
+  "game/ui/spoke_up_ui.gd",
+  "game/data/spoke_up.json"
+ ],
+ "tests": [
+  "tests/spoke_up_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6227"
+ ],
+ "next_action": "Somebody who knows how organisations treat people who report problems, and an employment lawyer, read the fifteen short scenes and the three ends. They are drafts and nobody has reviewed them. Twelve shifts stand for the year that the issue names."
 }
 ]

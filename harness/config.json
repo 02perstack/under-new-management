@@ -519,6 +519,7 @@
     "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
+    "spoke_up_tests.gd",
     "standard_cost_tests.gd",
     "standard_work_tests.gd",
     "standards_drift_tests.gd",
@@ -2527,6 +2528,10 @@
     },
     "the_gap_tests.gd": {
       "pattern": "PASS: \\d+ checks of the gap somebody leaves",
+      "count": 1
+    },
+    "spoke_up_tests.gd": {
+      "pattern": "PASS: \\d+ checks of somebody who spoke up",
       "count": 1
     },
     "broken_promise_tests.gd": {

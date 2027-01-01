@@ -381,6 +381,7 @@ func talk_to_worker(index: int) -> void:
 		for case_id in Leadership.short_cases().get("cases",{}):
 			var id: String=case_id
 			main.report_dialogs.report_link(L.t("Rehearse (13 min): ")+L.t(Leadership.short_cases().cases[id].title),func(): rehearse_case(index,id))
+	preload("res://game/ui/spoke_up_ui.gd").offer(main,from_worker,index)
 	var goals: Array=worker.get("development_goals",[])
 	var active: Dictionary=goals.back() if not goals.is_empty() else {}
 	if active.is_empty() or active.has("reviewed_at"):

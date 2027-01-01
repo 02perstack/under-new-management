@@ -2029,6 +2029,7 @@ func show_report() -> void:
 		else: main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
 		if not failed: ShiftProblemCard.show(main)
 		Farewell.report(main)
+		preload("res://game/ui/spoke_up_ui.gd").report(main)
 		EveningUi.report(main)
 		if not failed: NaturalStop.report(main)
 	fold_tools()
