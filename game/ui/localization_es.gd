@@ -7370,6 +7370,7 @@ const PLACE={
 	"A door in an outer wall is a dock door. Choose one under Docks, yard & walls.":"Una puerta en una pared exterior es una puerta de muelle. Elígela en Muelles, patio y muros.",
 	"Something stands in that doorway. Keep the tiles on both sides clear.":"Hay algo en ese paso. Deja libres las casillas de los dos lados.",
 	"That room has all the doors it can have.":"Esa sala ya tiene todas las puertas posibles.",
+	"There would be no way out of %s. Leave a door that people can reach.":"%s se quedaría sin salida. Deja una puerta a la que se pueda llegar.",
 	"This is the only way out of %s. Put in another door first.":"Es la única salida de %s. Abre antes otra puerta.",
 	"People need this way out.":"La gente necesita esta salida.",
 	"This is a way out.":"Esta puerta es una salida.",

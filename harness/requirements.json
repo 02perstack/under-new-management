@@ -35825,5 +35825,26 @@
   "ACC-6519"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6522",
+ "description": "No way of building, moving, pulling or taking away leaves a floor that cannot be saved (#1935, #1936)",
+ "acceptance": "way_out_tests.gd: a room drawn against the only door of another, a wall pulled there, a room moved with its only door to another room, a wall section in front of it, and a demolition that turns a door to a solid tile are refused, in English and Spanish, with the name of the room that would lose its way out; nothing is paid. Works that would do so when they end are given up and paid back. Two rooms joined by a door keep one way out together. A rack is not offered on the tile of an operator. An empty new room may wait for its door, and a game saved with a shut room still opens and can be repaired. A builder who chooses at random, with people who walk about, never leaves a floor that cannot be saved.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/room_works.gd",
+  "game/sim/wall_openings.gd"
+ ],
+ "tests": [
+  "tests/way_out_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517",
+  "ACC-6518"
+ ],
+ "next_action": "None."
 }
 ]

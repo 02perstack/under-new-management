@@ -334,6 +334,69 @@ static func clearance_error(model, blocked: Dictionary, extra_targets: Array=[])
 		if directional and model.path_between(target,entry,Vector2i(-1,-1),blocked).is_empty(): return L.t("Keep a way back to receiving on one-way aisles.")
 	return ""
 
+## The rooms nobody can walk into from receiving, and those with somebody or something in them that is cut off; "" stands
+## for a spot outside every room.
+static func cut_off(model) -> Array:
+	var context: Dictionary=model.path_context(Vector2i(-1,-1),obstacles(model.s))
+	var entry: Vector2i=model.receiving_cell()
+	var reached: Dictionary=model.search_from(context,entry,Vector2i(-1,-1))
+	var lost: Array=clearance_targets(model,[]).filter(func(target): return not reached.has(target) \
+		or not context.directions.is_empty() and target!=entry and model.route_in(context,target,entry).is_empty())
+	var names: Array=[]
+	for room in model.s.get("site",{}).get("rooms",[]):
+		var own: Array=PlannerRooms.cells(room)
+		var floor: Array=own.filter(func(tile): return model.floor_has(tile))
+		var free: Array=floor.filter(func(tile): return not context.blocked.has(tile))
+		if floor.is_empty() or own.any(func(tile): return tile in lost) or not free.is_empty() and not room.has("drawn") and not free.any(func(tile): return reached.has(tile)): names.append(str(room.name))
+		lost=lost.filter(func(target): return target not in own)
+	return names if lost.is_empty() else names+[""]
+
+## Why `after`, the floor of `model` once something changed, cannot stay: a room lost its last way out, or the save would
+## be refused. What was cut off before is no reason, so an old floor can still be repaired.
+static func sealed(model, after) -> String:
+	var fresh: Array=cut_off(after)
+	if not fresh.is_empty():
+		var before: Array=cut_off(model)
+		fresh=fresh.filter(func(name): return name not in before)
+	if not fresh.is_empty() and not fresh[0].is_empty(): return L.f("There would be no way out of %s. Leave a door that people can reach.",L.site_name(fresh[0]))
+	if fresh.is_empty() and (after.valid_layout() or not model.valid_layout()): return ""
+	return L.t("Keep service tiles, people, racks, doors and access tiles reachable from receiving.")
+
+static func sealed_by(model, site: Dictionary) -> String:
+	var after=model.get_script().new()
+	after.s=model.s.duplicate() # only the site differs, and nothing is written
+	after.s.site=site
+	return sealed(model,after)
+
+## The site with the room called `own` at other tiles, or with a new room when nothing is called that.
+static func site_with_room(model, own: String, id: String, bounds: Rect2i, tiles: Array=[]) -> Dictionary:
+	var site: Dictionary=model.s.get("site",{}).duplicate(true)
+	var room: Dictionary={}
+	for entry in site.get_or_add("rooms",[]):
+		if str(entry.name)==own: room=entry
+	if room.is_empty():
+		room.name=unique_name(site.rooms.map(func(entry): return entry.name),str(row(id).name))
+		room.drawn=true # an empty new room may still wait for its door; this mark is never saved
+		site.rooms.append(room)
+	else: PlannerRooms.carry_openings(room,bounds,{"width":model.site_width(),"height":model.site_height()})
+	room.bounds=[bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y]
+	if not tiles.is_empty(): room.tiles=tiles.map(func(tile): return [tile.x,tile.y])
+	return site
+
+static func site_with_wall(model, tiles: Array) -> Dictionary:
+	var site: Dictionary=model.s.get("site",{}).duplicate()
+	var mask: Array=site.get("mask",[])
+	site.mask=range(model.site_height()).map(func(y):
+		var line: String=mask[y] if not mask.is_empty() else ".".repeat(model.site_width())
+		for tile in tiles: if tile.y==y: line[tile.x]="#"
+		return line)
+	return site
+
+static func site_without(model, name: String) -> Dictionary:
+	var site: Dictionary=model.s.site.duplicate()
+	site.rooms=site.rooms.filter(func(room): return str(room.name)!=name)
+	return site
+
 ## #1943: nothing new goes into a room that is closed for works, or onto the tiles between its old and its new walls.
 static func works_error(model, cells: Array) -> String:
 	for work in model.s.get("room_works",[]):
@@ -406,7 +469,9 @@ static func check(model, id: String, cell: Vector2i, rotation: int=0, size: Vect
 				if warehouse.locations.size()>=MAX_RACKS and ignore_uid<0: return L.f("The warehouse already has %d rack locations.",MAX_RACKS)
 				if warehouse.locations.any(func(rack): return model.cell_vec(rack.cell)==face and str(rack.name)!=item_link(model.s,ignore_uid)): return L.t("Another rack already uses that pick face.")
 				if face==model.receiving_cell() or face==model.dispatch_cell(): return L.t("A rack pick face cannot be receiving or dispatch.")
-			return clearance_error(model,blocked,extra)
+				if model.has_service_endpoint(face): return L.t("A machine or its service tile is there.")
+			var unreachable: String=clearance_error(model,blocked,extra)
+			return sealed_by(model,site_with_wall(model,cells)) if kind=="wall" and unreachable.is_empty() else unreachable
 		"unit":
 			var error: String=floor_error(model,cells,ignore_uid,true)
 			if not error.is_empty(): return error
@@ -441,7 +506,7 @@ static func check(model, id: String, cell: Vector2i, rotation: int=0, size: Vect
 			for work in model.s.get("room_works",[]):
 				if work.kind=="resize" and str(work.room)!=own and rect_overlaps(bounds,work.to): return L.t("Rooms may not overlap.")
 			if not cells.any(func(t): return model.floor_has(t)): return L.t("A room needs at least one floor tile.")
-			return ""
+			return sealed_by(model,site_with_room(model,own,id,Rect2i(cell,dims),tiles))
 		"overhead":
 			if mini(dims.x,dims.y)<2: return L.t("A crane runway bay is at least 2 × 2 tiles.")
 			if mini(dims.x,dims.y)>crane_span_tiles(model.s): return L.f("The crane bridge spans %d tiles; make the bay narrower.",crane_span_tiles(model.s))
@@ -909,6 +974,7 @@ static func dismantle(model, uid: int, demolition: bool=false) -> String:
 	var item: Dictionary=model.s.site_items[index]
 	if str(item.effect)=="room" and not demolition: return L.t("Demolish a room from its Room works panel.")
 	var blocker: String=dismantle_blocker(model,item)
+	if blocker.is_empty() and str(item.effect)=="room": blocker=sealed_by(model,site_without(model,str(item.link)))
 	if not blocker.is_empty(): return blocker
 	var before: Dictionary=snapshot(model.s)
 	var credit: int=refund(item)

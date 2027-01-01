@@ -173,12 +173,7 @@ static func quote(model, uid: int, kind: String, arg=null) -> Dictionary:
 				return result
 			var error: String=Placement.check(model,id,target.position,0,target.size,uid)
 			if error.is_empty():
-				var copy: Dictionary=model.s.site.duplicate(true)
-				for entry in copy.rooms:
-					if str(entry.name)!=str(room.name): continue
-					PlannerRooms.carry_openings(entry,target,copy)
-					entry.bounds=[target.position.x,target.position.y,target.size.x,target.size.y]
-				if PlannerRooms.parse(copy).has("error"): error=L.t("That room does not fit the site plan.")
+				if PlannerRooms.parse(Placement.site_with_room(model,str(room.name),id,target)).has("error"): error=L.t("That room does not fit the site plan.")
 			if not error.is_empty():
 				result.error=error
 				return result
@@ -202,6 +197,9 @@ static func quote(model, uid: int, kind: String, arg=null) -> Dictionary:
 		"demolish":
 			var found: Dictionary=contents(model,old)
 			result.blockers=names(found,["machines","crew","stock","items"])
+			if result.blockers.is_empty():
+				result.error=Placement.sealed_by(model,Placement.site_without(model,str(room.name)))
+				if not result.error.is_empty(): return result
 			result.credit=Placement.refund(item)
 			result.minutes=minutes(kind,old.size.x*old.size.y)
 	if model.s.cash<int(result.cost): result.error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")

@@ -96,8 +96,9 @@ static func closing(model, wall: Dictionary, cell: Vector2i, rotation: int, resu
 	var sample=model.copy_model()
 	change(sample,"door",wall_at(sample,cell,Placement.SERVICE[posmod(rotation,4)]),cell,Placement.SERVICE[posmod(rotation,4)],true)
 	var longer: String=Placement.detour(Placement.walks(model),Placement.walks(sample))
-	if not Placement.clearance_error(sample,Placement.obstacles(sample.s)).is_empty():
-		result.error=L.t("People need this way out.")+" "+(longer if not longer.is_empty() else L.t("Keep service tiles, people, racks, doors and access tiles reachable from receiving."))
+	var sealed: String=Placement.sealed(model,sample)
+	if not sealed.is_empty():
+		result.error=L.t("People need this way out.")+" "+sealed
 		return
 	var inside: int=0
 	for part in wall.get("rooms",[]):
