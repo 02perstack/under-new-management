@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Alert inbox, Is this message real?:** three false messages in the owner's name, each better made than the last, and a colleague who reports a mistake. A draft that no person who knows the subject has checked.
 - **Emergency drills, Practise the first minute:** an alarm sounds on your own floor. You have one minute and 40 words, and a replay from above shows what each person did.
 - **Emergency drills, Count everybody outside:** a visitor, a driver and somebody in the washroom are easy to forget. Your count is set against who was really inside, and you can mend the morning list for the next time.
 - **Emergency drills, Decide when it is safe to return:** named checks for each machine, somebody with the authority to say yes, and a customer who will not wait. Leave out a check and see what it would have found.
