@@ -97,6 +97,7 @@
     "change_rule_tests.gd",
     "changeover_live_tests.gd",
     "cleaner_method_lesson_tests.gd",
+    "class_folder_tests.gd",
     "cohort_view_tests.gd",
     "colour_cues_tests.gd",
     "commercial_tests.gd",
@@ -742,6 +743,10 @@
     },
     "cleaner_method_lesson_tests.gd": {
       "pattern": "PASS: cleaner method lesson \\d+ checks: ACC-6172\\b",
+      "count": 1
+    },
+    "class_folder_tests.gd": {
+      "pattern": "PASS: class folder",
       "count": 1
     },
     "cohort_view_tests.gd": {

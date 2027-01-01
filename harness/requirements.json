@@ -35062,5 +35062,26 @@
   "ACC-5963"
  ],
  "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6413",
+ "description": "An instructor reads a whole folder of learner records in one step and gets one table of the class, with every file that was not used in full named (#1573)",
+ "acceptance": "class_folder_tests.gd: a thousand generated files become one table; damaged, repeated, older and other-version files, other kinds of file and inner folders are named; a damaged file changes nothing, and an attempt that only an older file has is kept. The page counts while it reads, can be stopped and names what was not read, in English and Spanish. The order is by name, and a spread needs at least ten scores.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/class_folder.gd",
+  "game/ui/class_folder_ui.gd",
+  "game/ui/document_exchange.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/class_folder_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6408"
+ ],
+ "next_action": "An instructor tries it with the files of a real class. Only generated files were read."
 }
 ]

@@ -173,13 +173,16 @@ static func changed_at(record: Dictionary) -> String:
 		if rated is Array and not rated.is_empty() and rated[-1] is Dictionary: moments.append(str(rated[-1].get("at","")))
 	return moments.max()
 
+static func cohort_path(learner_id: String, folder: String) -> String:
+	return folder.path_join(learner_id.sha256_text()+".json") # hashed: the id comes from the file
+
 ## Instructor side: keeps an exported record in the cohort folder, one file per learner. The newer of two files decides, and
 ## attempts that only the older one has are added to it, so no order of importing loses a result.
 static func add_to_cohort(text: String, folder: String="user://cohort") -> bool:
 	var parsed=quiet_parse(text)
 	if not parsed is Dictionary or not validate(parsed).is_empty(): return false
 	if DirAccess.make_dir_recursive_absolute(folder)!=OK: return false
-	var copy=new(folder.path_join(parsed.learner_id.sha256_text()+".json")) # hashed: the id comes from the file
+	var copy=new(cohort_path(parsed.learner_id,folder))
 	copy.load_record()
 	var kept: Dictionary=copy.data
 	var newer: bool=kept.learner_id!=parsed.learner_id or changed_at(parsed)>=changed_at(kept)

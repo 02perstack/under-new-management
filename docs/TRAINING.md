@@ -82,7 +82,7 @@ The game keeps two results apart, because a good decision can still have a poor 
 - **Game outcome:** what happened in the simulation, such as orders delivered on time. Luck can affect it.
 - **Process score:** how the learner reasoned. You rate nine criteria from 0 to 2, using evidence you saw.
 
-Each learner's record stays on their own computer until they export it. You can import those records into a cohort view, compare team results and print completion records. The game can also print a certificate at a pass level. That page is provisional. It records practice and is not an accreditation, and its [pass marks](PASS_MARKS.md) are drafts.
+Each learner's record stays on their own computer until they export it. You can import those records into a cohort view, one at a time or [a whole folder at once](CLASSROOM.md#collect-the-results-of-a-large-class), compare team results and print completion records. The game can also print a certificate at a pass level. That page is provisional. It records practice and is not an accreditation, and its [pass marks](PASS_MARKS.md) are drafts.
 
 ## Privacy and hosting
 

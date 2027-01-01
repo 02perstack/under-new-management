@@ -21,6 +21,7 @@ static func cohort(records: Array, policy: String="latest") -> Dictionary:
 	var seen:={}
 	var learners:={}
 	var cells:={} # "learner|case|rubric" -> {row, picks}
+	var last_cell:={} # "learner|case" -> the cell made last, so a class of a thousand is not searched for each attempt
 	for r in records:
 		if not r is Dictionary or not r.get("attempts") is Array: continue
 		var lid: String=str(r.get("learner_id",""))
@@ -33,7 +34,8 @@ static func cohort(records: Array, policy: String="latest") -> Dictionary:
 			seen[key]=true
 			var cell_key: String="%s|%s|%s" % [lid,a.get("scenario",""),a.get("rubric_version",null)]
 			if a.get("rubric_version")==null: # an unassessed attempt joins the learner's cell for that case
-				for k in cells: if k.begins_with("%s|%s|" % [lid,a.get("scenario","")]): cell_key=k
+				cell_key=last_cell.get("%s|%s" % [lid,a.get("scenario","")],cell_key)
+			if not cells.has(cell_key): last_cell["%s|%s" % [lid,a.get("scenario","")]]=cell_key
 			var cell: Dictionary=cells.get_or_add(cell_key,{"learner_id":lid,"name":learners[lid],"case":a.get("scenario",""),"rubric_version":a.get("rubric_version",null),"attempts":[]})
 			cell.attempts.append(a)
 	var rows: Array=[]

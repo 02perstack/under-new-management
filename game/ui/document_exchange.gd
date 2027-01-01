@@ -21,6 +21,21 @@ static func open_json(parent: Node, limit: int, callback: Callable) -> void:
 	else:
 		exchange.open_desktop(false)
 
+## Desktop only: a browser gives no folder. `callback` gets the path.
+static func open_folder(parent: Node, callback: Callable) -> void:
+	var dialog=FileDialog.new()
+	dialog.name="FolderPicker"
+	dialog.title=Localization.t("Choose a folder")
+	dialog.file_mode=FileDialog.FILE_MODE_OPEN_DIR
+	dialog.access=FileDialog.ACCESS_FILESYSTEM
+	dialog.use_native_dialog=DisplayServer.get_name()!="headless"
+	parent.add_child(dialog)
+	dialog.dir_selected.connect(func(path: String):
+		dialog.queue_free()
+		callback.call(path))
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(760,480))
+
 static func save_json(parent: Node, filename: String, text: String, callback: Callable) -> void:
 	save_text(parent,filename,text,callback)
 

@@ -63,7 +63,7 @@ Use this when a result counts for something. The evidence is **your own judgemen
 **After**
 
 6. **Score at once,** at that computer, on the shift report and before another run starts. Press **Score this run (process rubric)**: nine criteria, each 0, 1 or 2. Leave a criterion open if you did not see it. An open one is "not assessed", never zero, and the total stays pending. Press **Save this assessment to the learner record**.
-7. Choose **Export learner record** and take the file yourself. Import it on your own computer in **Cohort and course view**.
+7. Choose **Export learner record** and take the file yourself. Import it on your own computer in **Cohort and course view**. For a large class, see [below](#collect-the-results-of-a-large-class).
 8. Keep your notes with the date, the version on the title screen, the case, your name and the learner's.
 
 **What is recorded:** the levels you gave, the total, and the time. The game does not record who the assessor was, so your notes must.
@@ -71,6 +71,16 @@ Use this when a result counts for something. The evidence is **your own judgemen
 **Who may correct it:** only the assessor, or the person your organisation names. Before you start another run, press **Back to shift results** and score the run again: the earlier assessment stays in the record and the latest one counts. If you already took the file, take it again. Later the game cannot score that run again. Then write the correction in your notes, with the date and the reason.
 
 **What this does not give you:** the file on the learner's computer can be edited, so your imported copy and your notes are the record. It is not a certificate, and the [pass marks](PASS_MARKS.md) are drafts.
+
+## Collect the results of a large class
+
+1. Put the learners' exported records in one folder on your computer.
+2. Open **Cohort and course view** and press **Read a folder of learner records**. This needs the desktop version: in a browser you can only import one record at a time.
+3. The page counts the files while it reads. **Stop reading** keeps what was read and names the rest. Opening another page also stops it.
+4. Read the list at the top first. It names each file that was damaged, repeated, older than another result of the same learner, or from a version the game cannot read. Nothing is taken from a damaged file, so ask for it again.
+5. Below it you see each case for the whole class, and then one line for each learner and case, by name. There is no ranking, because differences between learners can be chance.
+
+The records are added to the cohort on your computer. Folders inside the folder are named but not opened. This was tested with a thousand generated files, not with a real class.
 
 ## Hazard lessons with a group
 
