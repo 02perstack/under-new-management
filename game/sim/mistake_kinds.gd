@@ -38,12 +38,14 @@ static func of_answers(id: String, given: Array) -> Array:
 		if kind!="" and not kind in out: out.append(kind)
 	return out
 
-## What the learner met, oldest first: {"key", "at", "missed": [kinds], "handled": [kinds], "right"}. Only a case that went well handles a
-## kind: a case file that was passed, a hazard answer that counts. `right` says whether no wrong choice at all was made in it.
+## What the learner met, in the order of the record: {"key", "at", "missed": [kinds], "handled": [kinds], "right", "sorted"}. Only a case that went well handles a
+## kind: a case file that was passed, a hazard answer that counts. `right` says whether it went
+## well as a whole. `sorted` is false for a failed case file of which nobody kept the kinds of mistake.
 static func met(record: Dictionary, daily: Dictionary={}) -> Array:
 	var out: Array=[]
 	var tests: Dictionary=tested()
 	var known: Dictionary=kinds()
+	var turn: String="" # the latest time so far: a clock that is put back changes no order
 	for a in record.get("attempts",[]):
 		var key: String=str(a.scenario)
 		if not tests.has(key) or not (a.has("hazard") or a.has("lesson")): continue
@@ -54,20 +56,26 @@ static func met(record: Dictionary, daily: Dictionary={}) -> Array:
 			well=Results.counts(a.hazard)
 		else:
 			well=str(a.lesson.result).begins_with("passed")
-			if not well and not a.lesson.has("mistakes"): continue # kept before the kinds existed
 			missed=a.lesson.get("mistakes",[])
 		var named: Array=missed.filter(func(kind): return known.has(kind)) # the record may come from another version of the game
-		out.append({"key":key,"at":str(a.get("finished","")),"missed":named,"handled":tests[key].filter(func(kind): return well and not kind in missed),"right":missed.is_empty()})
+		var at: String=str(a.get("finished",""))
+		turn=maxs(turn,at)
+		out.append({"turn":[turn,out.size()],"key":key,"at":at,"sorted":a.has("hazard") or well or a.lesson.has("mistakes"),"missed":named,"handled":tests[key].filter(func(kind): return well and not kind in missed),"right":missed.is_empty() and (a.has("hazard") or well)})
 	for habit in Habit.habits():
 		for one in habit.situations:
 			var latest: Dictionary=daily.get(one.id,{})
 			if latest.is_empty(): continue
 			var first: Dictionary=latest.get("first",latest)
+			turn=""
 			for answer in [first] if first.day==latest.day else [first,latest]:
+				turn=maxs(turn,Habit.at(answer))
 				var option: Dictionary=one.options[int(answer.pick)]
-				if option.has("mistake"): out.append({"key":"daily/"+habit.id,"at":Habit.at(answer),"missed":[option.mistake],"handled":[],"right":false})
-	out.sort_custom(func(x,y): return x.at<y.at)
+				if option.has("mistake"): out.append({"turn":[turn,out.size()],"sorted":true,"case":one.id,"key":"daily/"+habit.id,"at":Habit.at(answer),"missed":[option.mistake],"handled":[],"right":false})
+	out.sort_custom(func(x,y): return x.turn<y.turn)
 	return out
+
+static func maxs(a: String, b: String) -> String:
+	return b if b>a else a
 
 ## What the cases say about one kind, oldest first: {"key", "at", "right"}. A mistake counts each time. After one, a good answer counts
 ## only in a case where the mistake was not made, and once: the same case again tests memory.

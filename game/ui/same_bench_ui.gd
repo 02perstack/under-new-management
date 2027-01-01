@@ -33,10 +33,8 @@ static func show(game, problem: String="") -> void:
 		else: trial(game,data,bench,lines)
 	lines.append(Lessons.page_badge()+" "+L.t("The bench and its seconds are invented."))
 	game.report_text.text="\n\n".join(lines)
-	var under: Control=game.session_panels.story
-	game.session_panels.empty_panel(under)
-	if layer>0: under.add_child(chart(data,bench))
-	under.visible=layer>0
+	if layer>0: game.session_panels.briefing.add_child(chart(data,bench)) # above the text, so that it is seen whole
+	game.session_panels.briefing.visible=layer>0
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()
 
