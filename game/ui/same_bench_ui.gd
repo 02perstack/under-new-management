@@ -68,17 +68,18 @@ static func trial(game, data: Dictionary, bench: Dictionary, lines: Array) -> vo
 				game.report_link(L.t("Show all ten changes") if at+1==data.layers.size() else L.t("Come back to the bench"),func(): keep(game,bench,{"done":bench.done+[row],"pick":-1,"units":0})).name="NextVisit"
 				return
 			"unclear": lines.append(L.t("This is not a measured gain yet: the doubt is as large as the difference. No two pumps take the same time, so a small gain needs more of them. Time more pumps, or put the change back."))
+			"slower": lines.append(L.t("It looks slower so far, but with this few pumps that can be chance. Time more pumps, or put the change back."))
 			"loss": lines.append(L.t("The work takes longer than before.")+" "+say(option.why))
 			"none": lines.append(L.t("Even the longest timing shows no gain.")+" "+say(option.why))
 	else: lines.append(L.t("How many pumps do you time, before the change and after it?"))
-	if verdict in ["untimed","unclear"]:
+	if verdict in ["untimed","unclear","slower"]:
 		for units in Bench.SAMPLES:
 			if units<=int(bench.units): continue
-			game.report_link(L.f("Time %d pumps before and %d after (about %s of work)",[units,units,length(Bench.minutes(data,at,units))]),func(): keep(game,bench,{"units":units})).name="Time%d" % units
+			game.report_link(L.f("Time %d pumps before and %d after (%s of work)",[units,units,length(Bench.minutes(data,at,units))]),func(): keep(game,bench,{"units":units})).name="Time%d" % units
 	game.report_link(L.t("Put it back and look again"),func(): keep(game,bench,{"pick":-1,"units":0,"tries":int(bench.tries)+1})).name="PutBack"
 
 static func length(minutes: int) -> String:
-	return L.f("%d minutes",[minutes]) if minutes<120 else L.f("%d hours",[roundi(minutes/60.0)])
+	return L.f("about %d minutes",[minutes]) if minutes<120 else L.f("about %d hours",[roundi(minutes/60.0)])
 
 static func show_all(game, data: Dictionary, bench: Dictionary, lines: Array) -> void:
 	var total: int=data.layers.size()
@@ -88,9 +89,10 @@ static func show_all(game, data: Dictionary, bench: Dictionary, lines: Array) ->
 		var row: Dictionary=bench.done[i]
 		rows.append("%d. %s: %s" % [i+1,say(data.layers[i].change),L.f("%s seconds less, give or take %s (%d pumps timed)",[one(row.before-row.after),one(row.doubt),int(row.units)])])
 	lines.append("\n".join(rows))
-	var saved=func(from: int, to: int) -> int: return int(Bench.seconds(data,from)-Bench.seconds(data,to))
-	lines.append(L.f("The first five changes took away %d seconds and the last five %d. Changes you put back: %d.",[saved.call(0,5),saved.call(5,total),int(bench.tries)]))
-	lines.append(L.f("The last one saves %d seconds for each pump. Is that worth the hours of timing? It depends on how many pumps you make, and on what else you would do with the hours. Write down your answer before you ask somebody else for theirs.",[saved.call(total-1,total)]))
+	# The sums of the rounded figures in the list, so that they can be checked by hand.
+	var saved=func(from: int, to: int) -> String: return one(bench.done.slice(from,to).reduce(func(sum,row): return sum+snappedf(row.before-row.after,0.1),0.0))
+	lines.append(L.f("The first five changes took away %s seconds and the last five %s, as you timed them. The first line and the chart show what the bench really needs: no timing hits that exactly. Changes you put back: %d.",[saved.call(0,5),saved.call(5,total),int(bench.tries)]))
+	lines.append(L.f("The last one saved %s seconds for each pump you timed. Is that worth the hours of timing? It depends on how many pumps you make, and on what else you would do with the hours. Write down your answer before you ask somebody else for theirs.",[saved.call(total-1,total)]))
 	game.report_link(L.t("Begin again with the bench as it was"),func(): keep(game,Bench.fresh(),{})).name="Again"
 
 ## What one pump takes at first and after each change, with the part that the customer pays for.

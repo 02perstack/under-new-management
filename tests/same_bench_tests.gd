@@ -51,6 +51,15 @@ func content() -> void:
 		check(Text.has_both(layer.see) and Text.has_both(layer.change) and layer.options.size()==3 and layer.options.all(func(option): return Text.has_both(option.text) and Text.has_both(option.why)),"both languages: "+layer.change.en)
 		check(layer.options.filter(func(option): return option.saves>0).size()==1 and int(layer.options[right(layer)].saves)==int(layer.seconds),"one change takes the layer away: "+layer.change.en)
 
+	for lang in ["en","es"]:
+		var at=func(pick: Callable) -> int: return data.layers.filter(func(layer):
+			var lengths: Array=layer.options.map(func(option): return option.text[lang].length())
+			return lengths[right(layer)]==pick.call(lengths)).size()
+		var longest: int=at.call(func(sizes): return sizes.max())
+		var shortest: int=at.call(func(sizes): return sizes.min())
+		check(longest<=5 and shortest<=5,"the length of a change does not give it away (%s: %d longest, %d shortest of 10)" % [lang,longest,shortest])
+	check(not data.layers[4].change.en.contains("one side") and data.layers[4].change.en.contains("once"),"the fifth change says what it is: one turn is left")
+
 func timing() -> void:
 	var data: Dictionary=Bench.file()
 	var wrong: Array=[]
@@ -59,6 +68,8 @@ func timing() -> void:
 		for pick in 3:
 			for units in Bench.SAMPLES:
 				var said: String=Bench.verdict(Bench.timed(data,at,pick,units))
+				if data.layers[at].options[pick].saves==0 and said in ["gain","loss"]: wrong.append([at,pick,units,said])
+				if said=="loss" and units<Bench.SAMPLES[-1]: wrong.append([at,pick,units,said])
 				if said=="gain" and data.layers[at].options[pick].saves<=0: wrong.append([at,pick,units])
 				if units==Bench.SAMPLES[-1] and pick==right(data.layers[at]) and said!="gain": wrong.append([at,pick,units,said])
 				if units==Bench.SAMPLES[-1] and pick!=right(data.layers[at]) and not said in ["none","loss"]: wrong.append([at,pick,units,said])
@@ -82,6 +93,8 @@ func screen() -> void:
 	# A change without a gain opens nothing.
 	await press("Change%d" % range(3).filter(func(i): return data.layers[0].options[i].saves<0)[0])
 	check(link("NextVisit")==null and link("Time250")!=null,"a change alone is no gain")
+	await press("Time10")
+	check(link("NextVisit")==null and link("Time50")!=null and link("Time250")!=null and not game.report_text.text.contains("takes longer than before"),"ten slower pumps are no proof, and longer timings stay open: "+game.report_text.text)
 	await press("Time250")
 	check(link("NextVisit")==null and game.report_text.text.contains("takes longer than before"),"and a loss opens no further layer")
 	await press("PutBack")
@@ -102,12 +115,18 @@ func screen() -> void:
 		check(Bench.kept().done.size()==at+1,"visit %d is kept on this device" % (at+1))
 	var text: String=game.report_text.text
 	check(data.layers.all(func(layer): return text.contains(layer.change.en)) and text.contains("585 seconds at first and takes 180 now") and text.contains("Changes you put back: 1"),"the end shows all ten changes")
-	check(text.contains("took away 365 seconds and the last five 40"),"and how the gains became smaller")
+	# One kind of number: the sentences add up the measured gains of the list.
+	var gains: Array=Bench.kept().done.map(func(row): return snappedf(row.before-row.after,0.1))
+	var sum=func(part: Array) -> String: return Ui.one(part.reduce(func(a,b): return a+b,0.0))
+	check(text.contains("took away %s seconds and the last five %s, as you timed them" % [sum.call(gains.slice(0,5)),sum.call(gains.slice(5))]) and text.contains("The last one saved %s seconds" % Ui.one(gains[9])),"and how the gains became smaller, in the numbers of the list: "+text)
+	check(text.contains("The first line and the chart"),"and it says which numbers are not measured")
 	check(game.session_panels.story.visible and game.session_panels.story.get_child_count()>0,"with the chart of the bench")
 	L.select_locale("es")
 	Ui.show(game)
 	await settle()
 	check(data.layers.all(func(layer): return game.report_text.text.contains(layer.change.es)) and game.report_text.text.contains("Los diez cambios"),"in Spanish too")
+	var length: Callable=Ui.length
+	check(L.f("Time %d pumps before and %d after (%s of work)",[10,10,length.call(12)]).contains("unos 12 minutos") and L.f("Time %d pumps before and %d after (%s of work)",[250,250,length.call(600)]).contains("unas 10 horas"),"minutes and hours each have their own article")
 	L.select_locale("en")
 	check(Journal.notes().size()==1,"the notes beside it are untouched")
 	Ui.show(game)

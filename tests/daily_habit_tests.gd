@@ -52,15 +52,15 @@ func content() -> void:
 	check(habits.size()==5,"there are five habits")
 	var ids: Array=[]
 	for lang in ["en","es"]:
-		var longest: int=0
-		var shortest: int=0
 		for habit in habits:
+			var longest: int=0
+			var shortest: int=0
 			for one in habit.situations:
 				var sizes: Array=one.options.map(func(option): return option.text[lang].length())
 				var good: int=sizes[range(3).filter(func(i): return one.options[i].get("good",false))[0]]
 				longest+=int(good==sizes.max())
 				shortest+=int(good==sizes.min())
-		check(longest<=30 and shortest<=30,"the length of an answer does not give it away (%s: %d longest, %d shortest of 50)" % [lang,longest,shortest])
+			check(longest<=5 and shortest<=5,"the length of an answer does not give it away (%s, %s: %d longest, %d shortest of 10)" % [habit.id,lang,longest,shortest])
 	for habit in habits:
 		check(Text.has_both(habit.title) and Text.has_both(habit.line) and habit.situations.size()==10,habit.id+" has both languages and ten situations")
 		for one in habit.situations:

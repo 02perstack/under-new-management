@@ -11,7 +11,7 @@ const FILE="res://game/data/same_bench.json"
 const SAMPLES=[10,50,250]
 ## No two pumps take the same time. Authored: most lie within 5 percent of the mean.
 const STEADY=0.9
-## The same timing always gives the same figures. With this seed no timing finds a gain that is not there (the suite checks each).
+## The same timing always gives the same figures. With this seed no timing is sure of a gain or a loss that is not there (the suite checks each).
 const SEED=1574
 
 static func file() -> Dictionary:
@@ -39,10 +39,13 @@ static func timed(data: Dictionary, layer: int, pick: int, units: int) -> Dictio
 	var after: Dictionary=StandardWork.stats(StandardWork.cycles(usual-float(data.layers[layer].options[pick].saves),STEADY,units,SEED,"after %d %d" % [layer,pick]),usual)
 	return {"units":units,"before":before.mean,"after":after.mean,"gain":before.mean-after.mean,"doubt":2.0*sqrt((pow(before.sd,2)+pow(after.sd,2))/units)}
 
-## "gain", "loss", "unclear", or "none" when even the longest timing shows no difference.
+## "gain", "loss", "slower", "unclear", or "none" when even the longest timing shows no difference. One timing in twenty is wrong by
+## chance, so a change that looks slower is a loss only after the longest timing.
 static func verdict(result: Dictionary) -> String:
-	if absf(result.gain)>result.doubt: return "gain" if result.gain>0 else "loss"
-	return "none" if result.units==SAMPLES[-1] else "unclear"
+	var longest: bool=result.units==SAMPLES[-1]
+	if result.gain>result.doubt: return "gain"
+	if -result.gain>result.doubt: return "loss" if longest else "slower"
+	return "none" if longest else "unclear"
 
 ## Minutes of work that a timing watches, before and after together.
 static func minutes(data: Dictionary, layer: int, units: int) -> int:

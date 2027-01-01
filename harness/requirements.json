@@ -35678,10 +35678,10 @@
 {
  "id": "ACC-6313",
  "description": "A learner practises one habit with one short situation a day (#1567)",
- "acceptance": "daily_habit_tests.gd: five habits with ten situations each, in English and Spanish, every one from a lesson of the game that opens, with one fitting answer whose length does not give it away. Ten days bring ten new situations, then the oldest comes back; the first answer of a day stays. Once a habit is chosen, one press on the first card of the Learn page opens today's situation. Nothing counts days in a row.",
+ "acceptance": "daily_habit_tests.gd: five habits with ten situations each, in English and Spanish, every one from a lesson of the game that opens, with one fitting answer. In each habit and language that answer is the shortest at most 5 times in 10 and the longest at most 5 times, where chance alone gives 3 to 4. Ten days bring ten new situations, then the oldest comes back; the first answer of a day stays. Once a habit is chosen, one press on the first card of the Learn page opens today's situation. Nothing counts days in a row.",
  "release": "v1",
  "owner": "Learning",
- "status": "implemented",
+ "status": "open",
  "sources": [
   "game/sim/daily_habit.gd",
   "game/ui/daily_habit_ui.gd",
@@ -35695,7 +35695,7 @@
  "dependencies": [
   "ACC-4280"
  ],
- "next_action": "A trainer agrees or changes the five habits and reads the situations."
+ "next_action": "Built and tested; the first criterion of #1567 is open. After the launch a trainer agrees or changes the five habits and reads the situations."
 },
 {
  "id": "ACC-6314",
@@ -35723,7 +35723,7 @@
 {
  "id": "ACC-6315",
  "description": "One bench is improved ten times, each layer after a measured gain (#1574)",
- "acceptance": "same_bench_tests.gd: ten layers of waste in English and Spanish, each smaller than the one before, from 150 seconds to 2. Timing uses the spread of standard_work.gd; the next layer opens only when the difference is larger than twice its standard error. Ten pumps prove the first five gains and not the last, 250 prove each, and no timing finds a gain that is not there. A visit that was left goes on at the same place, a change can be put back, and the end lists all ten changes with their gains, doubts and a chart.",
+ "acceptance": "same_bench_tests.gd: ten layers of waste in English and Spanish, each smaller than the one before, from 150 seconds to 2. Timing uses the spread of standard_work.gd; the next layer opens only when the difference is larger than twice its standard error. Ten pumps prove the first five gains and not the last, 250 prove each, and no timing is sure of a gain or a loss that is not there: a change that looks slower is called a loss only after 250 pumps, and the longer timings stay open until then. The right change is the longest or the shortest of the three at most 5 times in 10 in each language. A visit that was left goes on at the same place, a change can be put back, and the end lists all ten changes with their measured gains, doubts and a chart. Its sums add up the figures of the list, and it says that the first line and the chart are not measured.",
  "release": "v1",
  "owner": "Learning",
  "status": "implemented",

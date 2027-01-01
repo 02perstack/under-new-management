@@ -145,6 +145,8 @@ func successes() -> void:
 	# A record from another version of the game.
 	var strange: Dictionary=case_file("the_faster_machine","not passed yet, 2 of 8",1,["a_later_kind","output_first"])
 	check(Record._attempt_problem(strange).is_empty() and open([strange],"output_first")==1 and open([strange],"a_later_kind")==0,"a kind this version does not know is skipped")
+	strange.erase("lesson")
+	check(Record._attempt_problem(strange).is_empty() and Kinds.met(record([strange])).is_empty(),"an attempt without an answer is skipped too")
 
 func links() -> Array:
 	return game.report_links.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion())

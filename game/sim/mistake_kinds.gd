@@ -46,7 +46,7 @@ static func met(record: Dictionary, daily: Dictionary={}) -> Array:
 	var known: Dictionary=kinds()
 	for a in record.get("attempts",[]):
 		var key: String=str(a.scenario)
-		if not tests.has(key): continue
+		if not tests.has(key) or not (a.has("hazard") or a.has("lesson")): continue
 		var missed: Array=[]
 		var well: bool
 		if a.has("hazard"):
