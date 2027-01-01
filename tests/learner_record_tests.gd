@@ -316,7 +316,17 @@ func next_learner(game, press: Callable) -> void:
 	var second=Record.new()
 	second.load_record()
 	assert(second.data.learner_id==first.data.learner_id and second.data.attempts.size()==first.data.attempts.size(),"nothing changes without a yes")
+	# The place where the first learner stopped is theirs: the Learn page does not open it for the next one.
+	var Place=preload("res://game/sim/lesson_place.gd")
+	var case: String=preload("res://game/sim/method_cases.gd").cases().keys()[0]
+	for time in 2: assert(Place.keep("case/"+case,preload("res://game/sim/method_cases.gd").cases()[case],{"book":{}})=="") # the second time writes the backup too
+	game.shell.open_door("Learn")
+	assert(game.shell.menu_box.find_child("GoOn",false,false)!=null,"the learner who stopped can go on")
 	ask.call("confirmed")
+	assert(Place.read().is_empty() and FileAccess.file_exists(Place.aside(first.data.learner_id)),"a place stays with the learner who left it")
+	game.shell.open_door("Learn")
+	assert(game.shell.menu_box.find_child("GoOn",false,false)==null,"the next learner is not sent into it")
+	game.shell.close_menu()
 	await process_frame
 	var naming=game.get_node("LearnerName")
 	assert(naming.find_child("Name",true,false).text=="","the name of the learner before is not offered")

@@ -1316,9 +1316,11 @@ func start_next_learner() -> void:
 	main.shell.confirm_discard(L.t("Start a record for a new learner?"),func():
 		var record=LearnerRecord.new()
 		record.load_record()
+		var before: String=record.data.learner_id
 		if not record.start_next_learner():
 			main.refuse("Could not save the learner record.")
 			return
+		preload("res://game/sim/lesson_place.gd").set_aside(before)
 		recorded_attempt=""
 		rubric_levels={}
 		show_learner_record()
