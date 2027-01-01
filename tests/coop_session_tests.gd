@@ -101,6 +101,19 @@ func shared() -> void:
 	check(page.translated(two.view(0)).paid=="","ACC-6252: nobody paid, so the page says nothing")
 	two.model.HarmCheck.note(two.model,0,"worn",-1,"",1)
 	check(page.translated(two.view(-1)).paid.contains(str(two.model.s.workers[0].name)) and page.CoopPage.html().find('id="paid"')<page.CoopPage.html().find('id="clock"'),"players and watchers read who paid, above the figures")
+	# The same finished campaign, once with and once without somebody who paid: only the clean one says "won".
+	var real=two.model
+	two.model=real.copy_model()
+	two.model.s.erase("harm")
+	two.model.s.business.erase("chapters")
+	two.model.s.business.sector=two.model.SECTORS.size()-1
+	two.model.s.completed=two.model.delivery_target()
+	two.model.s.late=0
+	two.model.s.cash=50000
+	check(two.model.business_goal_met() and two.view(0).won and two.view(-1).won,"fixture: the goal is met and nobody paid, so the campaign is won")
+	two.model.HarmCheck.note(two.model,0,"worn",-1,"",1)
+	check(two.model.business_goal_met() and not two.view(0).won and not two.view(-1).won,"somebody paid, so no player and no watcher reads that it is won")
+	two.model=real
 	two.model.s.erase("harm")
 	if before!=null: two.model.s.harm=before
 	page.free()
