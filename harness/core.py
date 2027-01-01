@@ -405,6 +405,7 @@ def run_suites(names, root=ROOT):
     good = True
     for name, command, completion in commands:
         shutil.rmtree(folder/name, ignore_errors=True)  # what the last run saved would decide this one
+        if (folder/name).exists(): print(f'{name}: the profile of the last run could not be removed, so what it saved may decide this run. Close the program that uses {folder/name}.', flush=True)
         log = folder/(name + '.log')
         result = execute(command, root, suite_env(os.environ, folder, name), config.get('suite_timeouts', {}).get(name, config['timeout_seconds']), log, completion)
         good = good and result['passed']

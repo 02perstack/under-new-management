@@ -109,6 +109,13 @@ class ChecksExplainTests(unittest.TestCase):
         self.assertIn('FAIL: the label is cut off', said); self.assertNotIn('noise', said); self.assertIn('good_tests.gd PASS', said)
         with self.assertRaisesRegex(ValueError, 'files in tests/'): self.run_one('nothing')
 
+    def test_a_profile_that_stays_is_said(self):
+        (self.root / 'harness/runtime/suites/good_tests.gd').mkdir(parents=True)
+        self.assertEqual((True, 'good_tests.gd PASS\n'), self.run_one('good'))
+        (self.root / 'harness/runtime/suites/good_tests.gd').mkdir(parents=True, exist_ok=True)
+        with patch('harness.core.shutil.rmtree'): said = self.run_one('good')[1]  # as when another program holds a file open
+        self.assertIn('good_tests.gd: the profile of the last run could not be removed', said)
+
     def test_missing_engine_is_said(self):
         with patch('harness.core.godot_path', return_value=str(self.root / 'no-such-program')), redirect_stdout(io.StringIO()):
             with self.assertRaisesRegex(ValueError, 'Install Godot 4.7.2'): run_suites(['good'], self.root)
