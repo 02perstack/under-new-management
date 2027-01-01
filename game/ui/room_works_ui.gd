@@ -46,7 +46,7 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 			skip.text=L.t("Run on until it is ready")
 			skip.pressed.connect(func():
 				dialog.queue_free()
-				run_on.call(int(running.finish)))
+				run_on.call(int(running.finish),uid))
 			content.add_child(skip)
 		if not room.get("closed",false): crew_says(content,current.call(),room) # nobody is in a closed room
 		DialogFit.present(parent,dialog,Vector2i(620,440))

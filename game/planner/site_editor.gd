@@ -140,6 +140,7 @@ var underlay_offset=Vector2.ZERO
 var underlay_turns: int=0
 var underlay_file: String=""
 var lock_dimensions: CheckBox
+var known_plan: String="" # a template, a file or a gallery entry as it was opened: it needs no second copy
 const UNDERLAY_DIR="user://underlays/"
 const MAX_DRAWING=8*1024*1024
 const DRAWING_SIDE=4096
@@ -1056,6 +1057,7 @@ func use_underlay(file_name: String, bytes: PackedByteArray, redraw: bool=true, 
 	underlay=ImageTexture.create_from_image(drawing.image)
 	var kept_name: String=file_name.get_file().validate_filename()
 	if kept_name.length()>120: kept_name=kept_name.get_basename().left(100)+"."+kept_name.get_extension().left(10) # the longest name a plan may hold
+	if store: kept_name=free_name(kept_name,bytes)
 	underlay_file=kept_name
 	var draft: Dictionary=read_draft() if store else {}
 	if not draft.is_empty() and draft.site.has("underlay") and Units.valid_underlay(draft.site):
@@ -1066,12 +1068,22 @@ func use_underlay(file_name: String, bytes: PackedByteArray, redraw: bool=true, 
 	if redraw: draw_grid()
 	if store:
 		DirAccess.make_dir_recursive_absolute(UNDERLAY_DIR)
-		var copy=FileAccess.open(UNDERLAY_DIR+kept_name,FileAccess.WRITE)
-		if copy==null or not copy.store_buffer(bytes): drawing_kept(false)
+		var there: bool=FileAccess.file_exists(UNDERLAY_DIR+kept_name) # then it is this very drawing
+		var copy=null if there else FileAccess.open(UNDERLAY_DIR+kept_name,FileAccess.WRITE)
+		if not there and (copy==null or not copy.store_buffer(bytes)): drawing_kept(false)
 		else:
-			copy.close()
+			if copy!=null: copy.close()
 			Exchange.when_kept(get_tree(),UNDERLAY_DIR+kept_name,drawing_kept)
 	return ""
+
+## The name under which this drawing can be kept: plans name their drawing, so a file with another picture is never replaced.
+func free_name(wanted: String, bytes: PackedByteArray) -> String:
+	var found: String=wanted
+	var number: int=2
+	while FileAccess.file_exists(UNDERLAY_DIR+found) and FileAccess.get_file_as_bytes(UNDERLAY_DIR+found)!=bytes:
+		found="%s_%d.%s" % [wanted.get_basename().left(100),number,wanted.get_extension().left(10)]
+		number+=1
+	return found
 
 func drawing_kept(stays: bool) -> void:
 	if not stays: feedback.text=Sound.refused(self,"The drawing is in use now, but it could not be stored. Load it again next time.")
@@ -2451,12 +2463,22 @@ func end_stroke() -> void:
 	write_draft(draft)
 	feedback.text=said
 
-## Another plan in the place of this one, as one step to undo.
-func open_plan(text: String) -> void:
+## Another plan in the place of this one, as one step to undo. The plan that gives way is put aside first (#1948); false
+## when that failed, and then it stays. `elsewhere`: the new plan can be opened again from where it came.
+func open_plan(text: String, elsewhere: bool=true) -> bool:
 	end_stroke()
+	if not source.text in [text,known_plan] and Scenario.draft_problem(source.text).is_empty():
+		var path: String=LayoutTest.set_aside(source.text)
+		if path.is_empty():
+			feedback.text=Sound.refused(self,"Your plan stays, because it could not be put aside. Free some disk space or save the plan first.")
+			return false
+		Exchange.when_kept(get_tree(),path,func(stays: bool):
+			if not stays: feedback.text=Sound.refused(self,"The browser did not store the file, because its storage is full or blocked. It is gone when you close this page."))
+	known_plan=text if elsewhere else ""
 	undo_drafts.append({"before":source.text,"after":text})
 	redo_drafts.clear()
 	show_draft(text)
+	return true
 
 func restore_draft(history: Array[Dictionary], reverse: Array[Dictionary], redo: bool) -> void:
 	end_stroke()

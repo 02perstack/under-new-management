@@ -7,6 +7,7 @@ const Layout=preload("res://game/sim/scenario_layout.gd")
 const Units=preload("res://game/sim/units.gd")
 const Partial=preload("res://game/sim/partial_blueprints.gd")
 const PictureFile=preload("res://game/sim/picture_file.gd")
+const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const L=preload("res://game/ui/localization.gd")
 const FOLDER="user://gallery"
 const FORMAT="work-in-motion-place"
@@ -87,7 +88,7 @@ static func remove(path: String) -> bool:
 
 static func results_of(model) -> Dictionary:
 	return {"shift":int(model.s.get("business",{}).get("shift",1)),"minute":int(model.s.minute),"orders":model.s.jobs.size(),"delivered":int(model.s.completed),
-		"on_time":int(model.on_time()),"machines":model.s.stations.size(),"crew":model.s.workers.size(),"cash":int(model.s.cash)}
+		"on_time":int(model.on_time()),"machines":model.s.stations.size(),"crew":Wellbeing.active_count(model.s.workers),"cash":int(model.s.cash)}
 
 ## The floor as a draft for the site designer: building, machines, belts and crew, with the sample orders of a new plan.
 ## Shelves and other site items have no place in a plan; rooms do.
@@ -117,6 +118,7 @@ static func plan_of(model, name: String) -> String:
 			if model.floor_has(tile) and not model.blocked(tile) and tile!=entry and tile!=way_out: free.append(tile)
 	draft.workers=[]
 	for worker in model.s.workers:
+		if Wellbeing.departed(worker): continue
 		if free.is_empty() or draft.workers.size()>=Scenario.MAX_WORKERS: break
 		var at: Vector2i=model.cell_vec(worker.cell)
 		var to: Vector2i=free.reduce(func(best,tile): return tile if tile.distance_squared_to(at)<best.distance_squared_to(at) else best)

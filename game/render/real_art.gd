@@ -237,6 +237,17 @@ static func back_strip(done: float, right: bool, middles: Array) -> String:
 	if middles.any(func(at): return at+PlannerRooms.PANE_REACH>done+GLASS_FROM and at-PlannerRooms.PANE_REACH<done+GLASS_TO): return BLANK_WALL
 	return WALLS[(roundi(done/PERIOD)+(0 if right else 2))%WALLS.size()]
 
+const CUTS=[1.25,2.9]        # where a stretch can be cut: in front of the window and behind it
+const BOARDS=[[0.25,1.25],[2.9,3.85]] # the notices and the tools on BLANK_WALL
+
+## That stretch in pieces, [picture, from, to] in tiles: a board on BLANK_WALL makes room for a window of the builder.
+static func back_pieces(done: float, right: bool, middles: Array) -> Array:
+	var look: String=back_strip(done,right,middles)
+	if look!=BLANK_WALL: return [[look,0.0,PERIOD]]
+	var ends: Array=BOARDS.map(func(board): return WALLS[0] if middles.any(func(at): return at+PlannerRooms.PANE_REACH>done+board[0] and at-PlannerRooms.PANE_REACH<done+board[1]) else look)
+	if ends==[look,look]: return [[look,0.0,PERIOD]]
+	return [[ends[0],0.0,CUTS[0]],[look,CUTS[0],CUTS[1]],[ends[1],CUTS[1],PERIOD]]
+
 ## A wall from `start` to `finish` on screen, `length` tiles long: strips of the repeating picture, each cut at the wall's end.
 static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vector2, length: float, zoom: float, paint: Color=Color.WHITE, middles: Array=[]) -> bool:
 	var right: bool=finish.x>start.x # along the view's x, else along its y
@@ -246,15 +257,20 @@ static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vecto
 	var scale: float=0.5*zoom
 	var done: float=0.0
 	while done<length-0.01:
-		var id: String="wall_%s_%s" % [back_strip(done,right,middles) if kind=="back" else kind,axis]
-		if picture(id).is_empty(): id="wall_%s_%s" % [kind,axis]
-		var rec: Dictionary=picture(id)
-		var tex: Texture2D=texture(id)
-		var part: float=minf(PERIOD,length-done)/PERIOD
-		var foot: Vector2=start.lerp(finish,done/length)-Vector2(0,rec.above)*scale
-		var size:=Vector2(rec.w*part,rec.h)*scale
-		var piece:=Vector2(tex.get_width()*part,tex.get_height())
-		canvas.draw_texture_rect_region(tex,Rect2(foot if right else foot-Vector2(size.x,0),size),Rect2(Vector2.ZERO if right else Vector2(tex.get_width()-piece.x,0),piece),paint)
+		for row in (back_pieces(done,right,middles) if kind=="back" else [[kind,0.0,PERIOD]]):
+			var from: float=row[1]/PERIOD
+			var part: float=minf(row[2],length-done)/PERIOD-from
+			if part<=0.0: break
+			var id: String="wall_%s_%s" % [row[0],axis]
+			if picture(id).is_empty(): id="wall_%s_%s" % [kind,axis]
+			var rec: Dictionary=picture(id)
+			var tex: Texture2D=texture(id)
+			var foot: Vector2=start.lerp(finish,done/length)-Vector2(0,rec.above)*scale # of the whole picture, which is cut upright
+			var size:=Vector2(rec.w*part,rec.h)*scale
+			var piece:=Vector2(tex.get_width()*part,tex.get_height())
+			var across: float=rec.w*from*scale
+			var cut: float=tex.get_width()*from
+			canvas.draw_texture_rect_region(tex,Rect2(foot+Vector2(across,0) if right else foot-Vector2(across+size.x,0),size),Rect2(Vector2(cut,0) if right else Vector2(tex.get_width()-cut-piece.x,0),piece),paint)
 		done+=PERIOD
 	return true
 

@@ -19,12 +19,15 @@ func run() -> void:
 	L.install()
 	clear(FOLDER)
 	clear(Gallery.FOLDER)
+	clear("user://earlier_plans")
 	kept_and_read_back()
+	who_left_stays_away()
 	every_floor_opens()
 	damaged_files_are_named()
 	full_says_so()
 	pictures_are_measured_first()
 	await from_the_floor()
+	await the_plan_that_gave_way()
 	await the_window_fits()
 	clear(FOLDER)
 	clear(Gallery.FOLDER)
@@ -70,6 +73,13 @@ func kept_and_read_back() -> void:
 	check(Gallery.keep("Bay 4 — “new”",model,photo(),FOLDER).path!=kept.path and Gallery.read_all(FOLDER).places.size()==2,"the same name in the same minute is a second entry, not a replacement")
 	check(Gallery.keep("   ",model,photo(),FOLDER).has("error") and Gallery.keep("No picture",model,null,FOLDER).has("error") and Gallery.read_all(FOLDER).places.size()==2,"no name or no picture is refused")
 	check(Gallery.remove(kept.path) and Gallery.read_all(FOLDER).places.size()==1,"one is deleted, the other stays")
+
+func who_left_stays_away() -> void:
+	var model=Model.new()
+	var gone: String=model.s.workers[1].name
+	model.s.workers[1].departed={"minute":3,"shift":1,"cause":"left the company"}
+	var names: Array=JSON.parse_string(Gallery.plan_of(model,"Later")).workers.map(func(worker): return worker.name)
+	check(int(Gallery.results_of(model).crew)==model.s.workers.size()-1 and names.size()==model.s.workers.size()-1 and not names.has(gone),"who left is not counted and not in the copy: "+str(names))
 
 ## Every floor the game ships, at its start and in the middle of a shift, gives a plan the designer opens.
 func every_floor_opens() -> void:
@@ -191,6 +201,7 @@ func from_the_floor() -> void:
 	dialog=GalleryUi.open(game)
 	button(dialog,"OpenCopy").pressed.emit()
 	await settle()
+	check(dialog.get_node("Ask").title=="Open the copy","the question says what it is about: "+dialog.get_node("Ask").title)
 	check(dialog.get_node("Ask").dialog_text.contains("My own plan") and JSON.parse_string(Trial.kept()).name=="My own plan","the plan in the designer does not give way without a question")
 	dialog.get_node("Ask").get_ok_button().pressed.emit()
 	await settle()
@@ -220,6 +231,91 @@ func from_the_floor() -> void:
 	await settle()
 	check(Gallery.read_all().places.is_empty() and game.has_node("Gallery") and game.get_node("Gallery").find_child("Place*",true,false)==null,"yes deletes it, and the page shows it")
 	game.get_node("Gallery").free()
+	game.queue_free()
+	await settle()
+
+func close_designer(game) -> void:
+	game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0].canceled.emit()
+	await settle()
+
+## The plan that a copy replaced can be had back after many edits, after another copy and after the designer was closed.
+func the_plan_that_gave_way() -> void:
+	clear("user://earlier_plans")
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.restart()
+	game.shell.enter_session()
+	check(Gallery.keep("A hall",game.model,photo(64,40)).has("path"),"a place is kept")
+	var copy: String=Gallery.read_all().places[0].plan
+	var mine: Dictionary=JSON.parse_string(Scenario.template())
+	mine.name="W".repeat(60)
+	var own: String=JSON.stringify(mine)
+	Trial.keep(own)
+	for visit in 2:
+		game.open_site_setup(copy)
+		await settle()
+		var editor: Control=game.find_children("SiteEditor","",true,false)[0]
+		for edit in 40:
+			var draft: Dictionary=editor.read_draft()
+			draft.name="Edit %d of visit %d" % [edit,visit]
+			editor.write_draft(draft)
+		await close_designer(game)
+	for look in [["en",Vector2i(1440,900)],["es",Vector2i(800,600)],["en",Vector2i(960,600)]]:
+		game.shell.settings.set_value("accessibility","locale",look[0])
+		game.shell.settings.set_value("accessibility","floor_text",1)
+		game.shell.apply_settings()
+		root.size=look[1]
+		await settle()
+		game.open_site_setup()
+		await settle()
+		root.find_child("NewPlan",true,false).pressed.emit()
+		await settle(8)
+		var start: AcceptDialog=root.find_child("LayoutStart",true,false)
+		var rows: Array=start.find_children("Earlier_*","Button",true,false)
+		check(rows.size()==(2 if look[0]=="en" and look[1].x==1440 else 3) and rows.map(func(row): return row.text).has(mine.name),"%s: every plan that gave way is there: %s" % [look,rows.map(func(row): return row.text)])
+		if rows.is_empty(): return
+		var row: Button=rows.filter(func(entry): return entry.text==mine.name)[0]
+		var scroll: ScrollContainer=start.find_children("*","ScrollContainer",true,false)[0]
+		for control in row.get_parent().get_children(): check(control.get_global_rect().end.x<=scroll.get_global_rect().end.x+1,"%s: %s is cut at the right" % [look,control.name])
+		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(Rect2(start.position,start.size)),"%s: the window is on the screen" % str(look))
+		row.pressed.emit()
+		await settle()
+		check(root.find_child("ScenarioJSON",true,false).text==own and Trial.kept()==own,"%s: it comes back as it was" % str(look))
+		await close_designer(game)
+	# Opened again and deleted from the list: then the designer has the only one, and it is put aside once more.
+	game.open_site_setup()
+	await settle()
+	var editor: Control=game.find_children("SiteEditor","",true,false)[0]
+	for visit in 2:
+		root.find_child("NewPlan",true,false).pressed.emit()
+		await settle()
+		var start: AcceptDialog=root.find_child("LayoutStart",true,false)
+		var row: Button=start.find_children("Earlier_*","Button",true,false).filter(func(entry): return entry.text==mine.name)[0]
+		if visit==0:
+			row.pressed.emit()
+			await settle()
+			continue
+		row.get_parent().get_node("DeleteEarlier").pressed.emit()
+		await settle()
+		check(start.get_node("Ask").title=="Delete","the question has a title of its own")
+		check(Trial.earlier().size()==3 and start.get_node("Ask").get_cancel_button().has_focus(),"nothing goes before the answer")
+		start.get_node("Ask").get_ok_button().pressed.emit()
+		await settle()
+		check(Trial.earlier().size()==2 and start.find_children("Earlier_*","Button",true,false).size()==2,"deleting asks and takes one away")
+		start.find_child("StartEmpty",true,false).pressed.emit()
+		await settle()
+	check(Trial.earlier().any(func(entry): return entry.plan==own),"a plan whose file was deleted is put aside again")
+	# A plan that cannot be put aside stays.
+	clear("user://earlier_plans")
+	DirAccess.remove_absolute("user://earlier_plans")
+	FileAccess.open("user://earlier_plans",FileAccess.WRITE).close()
+	var draft: Dictionary=editor.read_draft()
+	draft.name="Cannot be written"
+	editor.write_draft(draft)
+	check(not editor.open_plan(copy) and JSON.parse_string(editor.source.text).name=="Cannot be written" and editor.feedback.text.contains("stays"),"it says so and nothing is replaced: "+editor.feedback.text)
+	DirAccess.remove_absolute("user://earlier_plans")
+	await close_designer(game)
 	game.queue_free()
 	await settle()
 
