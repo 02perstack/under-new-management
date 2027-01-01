@@ -120,4 +120,19 @@ class LayoutTests(unittest.TestCase):
                 if target not in allowed: found.append(f'{path.name} -> {target}')
         self.assertEqual([], found)
 
+    def test_the_terminal_and_the_factory_stay_apart(self):
+        """#1849: the terminal is a second simulation, allowed only because neither of the two knows the other."""
+        helpers = {'res://game/sim/draws.gd'}  # plain helpers without factory state
+        def strangers(text):
+            return [t for t in re.findall(r'(?:res|uid)://[^"\'\s]*', text)
+                    if t not in helpers and not re.fullmatch(r'res://game/sim/terminal/\w+\.gd', t)]
+        self.assertEqual(['res://game/sim/simulation.gd', 'res://game/ui/localization.gd', 'uid://abc'], strangers(
+            'preload("res://game/sim/simulation.gd") load(\'res://game/ui/localization.gd\') load("uid://abc") '
+            'preload("res://game/sim/draws.gd") preload("res://game/sim/terminal/events.gd")'))
+        found = [f'{path.name} -> {target}' for path in sorted((ROOT/'game/sim/terminal').rglob('*.gd'))
+                 for target in strangers(path.read_text(encoding='utf-8'))]
+        found += [f'{path.name} -> the terminal' for path in sorted((ROOT/'game/sim').glob('*.gd'))
+                  if 'sim/terminal' in path.read_text(encoding='utf-8')]
+        self.assertEqual([], found)
+
 if __name__ == '__main__': unittest.main()
