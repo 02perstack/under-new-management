@@ -549,6 +549,7 @@
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "stream_modules_tests.gd",
+    "suggestion_check_tests.gd",
     "supervised_practice_tests.gd",
     "supplier_choice_modules_tests.gd",
     "supply_module_tests.gd",
@@ -2772,6 +2773,10 @@
     },
     "manual_work_tests.gd": {
       "pattern": "PASS: work without the system",
+      "count": 1
+    },
+    "suggestion_check_tests.gd": {
+      "pattern": "PASS: check the suggestion",
       "count": 1
     }
   }

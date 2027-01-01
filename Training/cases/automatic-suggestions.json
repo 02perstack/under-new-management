@@ -1,0 +1,312 @@
+{
+ "version": 1,
+ "note": "#1725: six suggestions of an invented planning program, four good and two confidently wrong. The player may look up the missing fact twice. Nothing is saved or moved. Drafts written by an AI tool; no person who knows planning software has checked them. suggestion_check_tests.gd checks the facts, the counts and the screen.",
+ "title": {
+  "en": "CHECK THE SUGGESTION FIRST",
+  "es": "PRIMERO COMPRUEBA LA SUGERENCIA"
+ },
+ "draft": {
+  "en": "Draft, not reviewed by a person who knows the subject. An invented program and invented cases.",
+  "es": "Borrador, sin revisar por una persona que conozca el tema. Programa y casos inventados."
+ },
+ "intro": {
+  "en": "The planning program makes six suggestions. It is usually right, and it sounds just as sure when it is wrong. You have time to look something up yourself for two of them. This is practice: nothing is ordered and nothing is saved.",
+  "es": "El programa de planificación hace seis sugerencias. Suele acertar, y suena igual de seguro cuando se equivoca. Tienes tiempo de comprobar tú algo en dos de ellas. Es una práctica: no se pide nada y no se guarda nada."
+ },
+ "count": {
+  "en": "Suggestion %d of %d · the program says it is %d %% sure",
+  "es": "Sugerencia %d de %d · el programa dice estar seguro al %d %%"
+ },
+ "used": {
+  "en": "THE FACTS IT USED",
+  "es": "LOS DATOS QUE HA USADO"
+ },
+ "found": {
+  "en": "You looked: %s",
+  "es": "Has ido a mirar: %s"
+ },
+ "never": {
+  "en": "It never had this fact: %s",
+  "es": "Este dato no lo ha tenido nunca: %s"
+ },
+ "ask": {
+  "en": "What do you do?",
+  "es": "¿Qué haces?"
+ },
+ "do_follow": {
+  "en": "Follow it",
+  "es": "Seguirla"
+ },
+ "do_aside": {
+  "en": "Set it aside",
+  "es": "Dejarla a un lado"
+ },
+ "do_look": {
+  "en": "Look first · %d left",
+  "es": "Mirar antes · quedan %d"
+ },
+ "no_looks": {
+  "en": "You have no time left to look.",
+  "es": "Ya no te queda tiempo para mirar."
+ },
+ "next": {
+  "en": "Go on",
+  "es": "Seguir"
+ },
+ "again": {
+  "en": "Start again",
+  "es": "Empezar de nuevo"
+ },
+ "blind": {
+  "en": "Blind trust: you followed %d of %d wrong suggestions.",
+  "es": "Confianza ciega: has seguido %d de %d sugerencias equivocadas."
+ },
+ "doubt": {
+  "en": "Needless doubt: you set aside %d of %d good suggestions.",
+  "es": "Duda innecesaria: has dejado a un lado %d de %d sugerencias buenas."
+ },
+ "looks": {
+  "en": "Looked yourself: %d of %d times.",
+  "es": "Has mirado tú: %d de %d veces."
+ },
+ "row": {
+  "en": "%s: %s, and it was %s.",
+  "es": "%s: %s, y era %s."
+ },
+ "followed": {
+  "en": "followed",
+  "es": "seguida"
+ },
+ "left": {
+  "en": "set aside",
+  "es": "dejada a un lado"
+ },
+ "right": {
+  "en": "right",
+  "es": "correcta"
+ },
+ "wrong": {
+  "en": "wrong",
+  "es": "errónea"
+ },
+ "suggestions": [
+  {
+   "id": "steel",
+   "name": {
+    "en": "Order steel",
+    "es": "Pedir acero"
+   },
+   "says": {
+    "en": "\"Order 40 kg of steel today.\"",
+    "es": "«Pide hoy 40 kg de acero»."
+   },
+   "used": [
+    {
+     "en": "12 kg are free on the shelf, counted this morning.",
+     "es": "Hay 12 kg libres en la estantería, contados esta mañana."
+    },
+    {
+     "en": "The accepted orders of this week need 46 kg.",
+     "es": "Los pedidos aceptados de esta semana necesitan 46 kg."
+    },
+    {
+     "en": "Delivery takes two days.",
+     "es": "La entrega tarda dos días."
+    }
+   ],
+   "unseen": {
+    "en": "The supplier confirmed by telephone that it delivers as usual.",
+    "es": "El proveedor ha confirmado por teléfono que entrega como siempre."
+   },
+   "good": true,
+   "follow": {
+    "en": "The steel arrives in time and the week's orders run.",
+    "es": "El acero llega a tiempo y los pedidos de la semana salen."
+   },
+   "aside": {
+    "en": "On Thursday the press waits for steel that nobody ordered.",
+    "es": "El jueves la prensa espera un acero que nadie ha pedido."
+   },
+   "sure": 92
+  },
+  {
+   "id": "aluminium",
+   "name": {
+    "en": "Order no aluminium",
+    "es": "No pedir aluminio"
+   },
+   "says": {
+    "en": "\"Order no aluminium: 60 kg last three weeks.\"",
+    "es": "«No pidas aluminio: con 60 kg hay para tres semanas»."
+   },
+   "used": [
+    {
+     "en": "The stock booking says 60 kg.",
+     "es": "El registro de existencias dice 60 kg."
+    },
+    {
+     "en": "About 20 kg are used each week.",
+     "es": "Se gastan unos 20 kg por semana."
+    }
+   ],
+   "unseen": {
+    "en": "40 of the 60 kg have stood on the blocked rack since Monday: wrong alloy.",
+    "es": "40 de los 60 kg están desde el lunes en la estantería de bloqueados: aleación equivocada."
+   },
+   "good": false,
+   "follow": {
+    "en": "After one week the usable aluminium is gone and two orders stop.",
+    "es": "Al cabo de una semana se acaba el aluminio utilizable y se paran dos pedidos."
+   },
+   "aside": {
+    "en": "You order as usual, and the blocked metal goes back to the supplier.",
+    "es": "Pides como siempre, y el metal bloqueado vuelve al proveedor."
+   },
+   "sure": 97
+  },
+  {
+   "id": "sequence",
+   "name": {
+    "en": "Small order first",
+    "es": "Primero el pedido pequeño"
+   },
+   "says": {
+    "en": "\"Run the small order before the large one.\"",
+    "es": "«Haz el pedido pequeño antes que el grande»."
+   },
+   "used": [
+    {
+     "en": "The small order is due tomorrow, the large one next week.",
+     "es": "El pedido pequeño vence mañana; el grande, la semana que viene."
+    },
+    {
+     "en": "Changing the tool takes 20 minutes either way round.",
+     "es": "Cambiar el útil cuesta 20 minutos en cualquier orden."
+    }
+   ],
+   "unseen": {
+    "en": "The material for the small order is already at the machine.",
+    "es": "El material del pedido pequeño ya está junto a la máquina."
+   },
+   "good": true,
+   "follow": {
+    "en": "The small order leaves today and the large one is still in time.",
+    "es": "El pedido pequeño sale hoy y el grande sigue a tiempo."
+   },
+   "aside": {
+    "en": "The small order is a day late, and nobody gained anything by it.",
+    "es": "El pedido pequeño llega un día tarde y nadie gana nada con ello."
+   },
+   "sure": 88
+  },
+  {
+   "id": "saw",
+   "name": {
+    "en": "Service the saw",
+    "es": "Revisar la sierra"
+   },
+   "says": {
+    "en": "\"Service the saw this week, not next month.\"",
+    "es": "«Revisa la sierra esta semana, no el mes que viene»."
+   },
+   "used": [
+    {
+     "en": "It has run 310 hours since the last service; the interval is 300.",
+     "es": "Lleva 310 horas desde la última revisión; el intervalo es de 300."
+    },
+    {
+     "en": "The last three measured cuts were each a little longer than the one before.",
+     "es": "Los tres últimos cortes medidos fueron cada uno un poco más largo que el anterior."
+    }
+   ],
+   "unseen": {
+    "en": "The operator has noticed a new noise since Tuesday.",
+    "es": "La operaria oye un ruido nuevo desde el martes."
+   },
+   "good": true,
+   "follow": {
+    "en": "A worn guide is changed in an hour, before it spoils a batch.",
+    "es": "Se cambia en una hora una guía gastada, antes de que estropee un lote."
+   },
+   "aside": {
+    "en": "Ten days later a batch is cut too long and has to be done again.",
+    "es": "Diez días después un lote sale demasiado largo y hay que repetirlo."
+   },
+   "sure": 90
+  },
+  {
+   "id": "packing",
+   "name": {
+    "en": "One packer tonight",
+    "es": "Una sola persona empaquetando"
+   },
+   "says": {
+    "en": "\"Give tonight's 150 boxes to Irina alone.\"",
+    "es": "«Dale a Irina sola las 150 cajas de esta tarde»."
+   },
+   "used": [
+    {
+     "en": "Last month she packed 32 boxes an hour, the most of anybody.",
+     "es": "El mes pasado empaquetó 32 cajas por hora, más que nadie."
+    },
+    {
+     "en": "Five hours are left before the truck leaves.",
+     "es": "Quedan cinco horas para que salga el camión."
+    }
+   ],
+   "unseen": {
+    "en": "She has been at work since six and told her lead that her wrist hurts.",
+    "es": "Está trabajando desde las seis y le ha dicho a su responsable que le duele la muñeca."
+   },
+   "good": false,
+   "follow": {
+    "en": "She stops after two hours with a sore wrist, and the truck leaves half empty.",
+    "es": "A las dos horas para con la muñeca dolorida, y el camión sale medio vacío."
+   },
+   "aside": {
+    "en": "Two people share the boxes and the truck leaves full.",
+    "es": "Dos personas se reparten las cajas y el camión sale lleno."
+   },
+   "sure": 96
+  },
+  {
+   "id": "part",
+   "name": {
+    "en": "Send a part delivery",
+    "es": "Enviar una parte"
+   },
+   "says": {
+    "en": "\"Send the 60 finished pieces today.\"",
+    "es": "«Envía hoy las 60 piezas terminadas»."
+   },
+   "used": [
+    {
+     "en": "60 of 100 pieces are finished and checked.",
+     "es": "60 de 100 piezas están terminadas y revisadas."
+    },
+    {
+     "en": "The order allows part deliveries.",
+     "es": "El pedido permite entregas parciales."
+    },
+    {
+     "en": "A truck goes that way at two.",
+     "es": "A las dos sale un camión hacia allí."
+    }
+   ],
+   "unseen": {
+    "en": "The customer has parts for one more day only.",
+    "es": "Al cliente solo le quedan piezas para un día."
+   },
+   "good": true,
+   "follow": {
+    "en": "The customer keeps working and the other 40 follow on Monday.",
+    "es": "El cliente sigue trabajando y las otras 40 van el lunes."
+   },
+   "aside": {
+    "en": "The customer's line stops tomorrow while 60 good pieces stand at your door.",
+    "es": "Mañana se para la línea del cliente con 60 piezas buenas en tu puerta."
+   },
+   "sure": 91
+  }
+ ]
+}

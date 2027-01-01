@@ -37834,5 +37834,61 @@
   "ACC-6705"
  ],
  "next_action": "A named adviser must check the texts of the week after (ACC-6708). Nobody has played it yet."
+},
+{
+ "id": "ACC-6762",
+ "description": "A supervisor sees the facts behind an automatic suggestion before following it (#1725)",
+ "acceptance": "suggestion_check_tests.gd screen(): opened from the alert inbox; six suggestions, four good and two confidently wrong, each with the facts used and, after a look or after the answer, the one it never had. Two looks in all. Nothing is saved or moved.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/automatic-suggestions.json",
+  "game/ui/suggestion_check_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/suggestion_check_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6763",
+ "description": "Blind trust and needless doubt are counted apart (#1725)",
+ "acceptance": "suggestion_check_tests.gd texts() and screen(): wrong suggestions followed and good ones set aside, each out of its own number.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/automatic-suggestions.json",
+  "game/ui/suggestion_check_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/suggestion_check_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6762"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6764",
+ "description": "A person who knows planning software checks the six suggestions and their facts",
+ "acceptance": "A named person from outside the project has read Training/cases/automatic-suggestions.json in English and Spanish and said what is wrong; until then the page says it is a draft.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "open",
+ "sources": [
+  "Training/cases/automatic-suggestions.json"
+ ],
+ "tests": [
+  "tests/suggestion_check_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6762"
+ ],
+ "next_action": "Needs a person."
 }
 ]
