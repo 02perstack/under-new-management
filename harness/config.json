@@ -165,6 +165,7 @@
     "document_exchange_tests.gd",
     "doubtful_report_tests.gd",
     "draws_tests.gd",
+    "drill_series_tests.gd",
     "economy_balance_tests.gd",
     "eightd_method_tests.gd",
     "energy_walk_tests.gd",
@@ -1065,6 +1066,10 @@
     },
     "safe_return_tests.gd": {
       "pattern": "PASS: when it is safe to return",
+      "count": 1
+    },
+    "drill_series_tests.gd": {
+      "pattern": "PASS: the same drill until it holds",
       "count": 1
     },
     "week_after_tests.gd": {

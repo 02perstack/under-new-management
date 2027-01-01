@@ -133,8 +133,7 @@ static func finish(model) -> String:
 	run.closed=true
 	var found: Dictionary=result(run)
 	var d: Dictionary=Minute.data(model)
-	d.rows.append({"part":"restart","at":int(run.at),"people":run.machines.size(),"missed":found.missed.size(),"words":0,"seconds":found.minutes*60})
-	d.rows=d.rows.slice(-Minute.MAX_ROWS)
+	Minute.keep(d,{"part":"restart","at":int(run.at),"people":run.machines.size(),"missed":found.missed.size(),"words":0,"seconds":found.minutes*60,"next":found.next})
 	return "The drill is over."
 
 static func result(run: Dictionary) -> Dictionary:

@@ -1205,5 +1205,101 @@
     "es": "Todos tuvieron quien escuchara, y se ofreció ayuda de fuera. Repítelo con otras personas en los papeles."
    }
   }
+ },
+ "repeat": {
+  "title": {
+   "en": "Repeat until it holds",
+   "es": "Repetir hasta que salga bien"
+  },
+  "intro": {
+   "en": "A drill that went well once may have been luck. Here the same alarm comes back at another hour, with other people in other places and one changed detail. If something does not go as planned, go on: the drill does not stop for it.",
+   "es": "Un simulacro que salió bien una vez pudo ser suerte. Aquí la misma alarma vuelve a otra hora, con otras personas en otros sitios y un detalle distinto. Si algo no sale como estaba previsto, sigue: el simulacro no se para por eso."
+  },
+  "standard": {
+   "en": "The standard of this exercise: nobody missed, two drills in a row, and the two not alike. Whether that is good enough for your crew, you and your crew decide.",
+   "es": "La medida de este ejercicio: que no falte nadie en dos simulacros seguidos, y que no sean iguales. Si eso basta para tu equipo, lo decidís tú y tu equipo."
+  },
+  "assumed": {
+   "en": "It is still your shift on the floor: the hour is played. That tired people set off 3 seconds later, that a voice carries less far beside a loud machine and that the telephone takes 10 seconds to find are assumptions. Another hour can be harder, so a slower drill is not always a worse one.",
+   "es": "En la planta sigue siendo tu turno: la hora es parte del simulacro. Que la gente cansada tarda 3 segundos más en salir, que la voz llega menos lejos junto a una máquina ruidosa y que se tardan 10 segundos en encontrar el teléfono son supuestos. A otra hora puede ser más difícil: un simulacro más lento no siempre es peor."
+  },
+  "hour": {
+   "now": {
+    "en": "this hour of the shift",
+    "es": "esta hora del turno"
+   },
+   "break": {
+    "en": "the break, everybody sits together at the back",
+    "es": "la pausa, con todos sentados juntos al fondo"
+   },
+   "night": {
+    "en": "the last ten minutes of a night shift",
+    "es": "los últimos diez minutos de un turno de noche"
+   }
+  },
+  "detail": {
+   "none": {
+    "en": "nothing else is different",
+    "es": "nada más cambia"
+   },
+   "door": {
+    "en": "the second door is locked",
+    "es": "la segunda puerta está cerrada con llave"
+   },
+   "loud": {
+    "en": "a loud machine was not switched off",
+    "es": "nadie ha apagado una máquina ruidosa"
+   },
+   "phone": {
+    "en": "the telephone is not in its place",
+    "es": "el teléfono no está en su sitio"
+   }
+  },
+  "part": {
+   "minute": {
+    "en": "The first minute",
+    "es": "El primer minuto"
+   },
+   "count": {
+    "en": "The count outside",
+    "es": "El recuento fuera"
+   },
+   "restart": {
+    "en": "The way back to work",
+    "es": "La vuelta al trabajo"
+   }
+  },
+  "missed": {
+   "minute": {
+    "en": "still inside: %d of %d",
+    "es": "seguían dentro: %d de %d"
+   },
+   "count": {
+    "en": "wrong in the count: %d, people on the site: %d",
+    "es": "errores en el recuento: %d, personas en el centro: %d"
+   },
+   "restart": {
+    "en": "checks missed: %d, machines: %d",
+    "es": "comprobaciones sin hacer: %d, máquinas: %d"
+   }
+  },
+  "weak": {
+   "never": {
+    "en": "You have not practised this yet.",
+    "es": "Esto todavía no lo has practicado."
+   },
+   "again": {
+    "en": "It went well once. Do it again with something changed, and see whether it holds.",
+    "es": "Salió bien una vez. Repítelo con algún cambio y mira si vuelve a salir bien."
+   },
+   "untried": {
+    "en": "It holds. You have not tried every hour and every detail yet.",
+    "es": "Sale bien. Todavía no has probado todas las horas y todos los detalles."
+   },
+   "holds": {
+    "en": "It holds, at every hour and with every detail of this exercise. Hold the next one when nobody expects it, or let somebody else lead.",
+    "es": "Sale bien, a todas las horas y con todos los detalles de este ejercicio. Haz el próximo cuando nadie lo espere, o deja que dirija otra persona."
+   }
+  }
  }
 }

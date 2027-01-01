@@ -66,7 +66,7 @@ func _draw() -> void:
 		for cell in model.station_cells(station): draw_rect(box.call(cell),Color("b9c0bd"))
 	for door in [model.receiving_cell(),model.dispatch_cell()]:
 		draw_rect(box.call(door),UiTheme.INK,false,2.0)
-		write(L.t("Door"),box.call(door).position+Vector2(0.0,-2.0))
+		write(L.t("Locked") if door==model.dispatch_cell() and Minute.detail(run)=="door" else L.t("Door"),box.call(door).position+Vector2(0.0,-2.0))
 	var smoke: Rect2=box.call(Vector2i(int(run.smoke[0]),int(run.smoke[1])))
 	draw_rect(smoke.grow(2.0),UiTheme.INK,false,3.0)
 	write(L.t("Smoke"),smoke.position+Vector2(0.0,-4.0))

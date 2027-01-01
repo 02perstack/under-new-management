@@ -116,8 +116,7 @@ static func finish(model) -> String:
 	run.closed=true
 	var found: Dictionary=result(run)
 	var d: Dictionary=Minute.data(model)
-	d.rows.append({"part":"count","at":int(run.at),"people":found.on_site,"missed":found.missed+found.wrong,"words":0,"seconds":found.seconds})
-	d.rows=d.rows.slice(-Minute.MAX_ROWS)
+	Minute.keep(d,{"part":"count","at":int(run.at),"people":found.on_site,"missed":found.missed+found.wrong,"words":0,"seconds":found.seconds,"next":found.next})
 	return "You handed over the count."
 
 ## The count against who is really inside, one line per person where the two matter: {"index","why","right"}.

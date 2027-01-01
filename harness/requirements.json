@@ -37521,5 +37521,70 @@
   "ACC-6706"
  ],
  "next_action": "A named person who supports people after accidents reads the week in both languages."
+},
+{
+ "id": "ACC-6709",
+ "description": "The first minute comes back at another hour, with other people and one changed detail (#1733)",
+ "acceptance": "drill_series_tests.gd what_changes(), what_it_does() and can_hold(): each repeated alarm takes the hour (now, the break, the end of a night shift) and the detail (a locked second door, a loud machine, a telephone that is not in its place) that were drilled least, never those of the last time. The crew stands in other places and from three people on one is away. A floor with one door gets no locked second door. Everybody can be out in every one of these drills on the starting floor. The count and the return change their people and faults with every start, as before, but not the hour. Moves nothing in the game; goes on after saving and loading.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/drill_series.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6710",
+ "description": "A crew leader compares the drills with each other (#1733)",
+ "acceptance": "drill_series_tests.gd comparing(), saves() and screen(): the last six drills of each part stand one under another, each with its change in people missed, time and words against the one before, and from the first to the last. A part holds after two drills in a row with nobody missed; two first minutes that are alike do not count, nor does leaving every machine off. 24 drills are kept, and the part with the most makes room. English, Spanish and 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/drill_series.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/sim/headcount.gd",
+  "game/sim/safe_return.gd"
+ ],
+ "tests": [
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6709"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6711",
+ "description": "The drills suggest the next weak point (#1733)",
+ "acceptance": "drill_series_tests.gd weak_points(): first the part whose last drill missed the largest share, with how often the same point came up in the last three drills, then a part that was never practised, then a second time, then what is left although it holds, then an hour or a detail that was not tried. The same drills always give the same suggestion.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/drill_series.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6710"
+ ],
+ "next_action": "Nobody has played it yet."
 }
 ]

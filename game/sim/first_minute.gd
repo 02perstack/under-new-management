@@ -22,6 +22,14 @@ const KINDS=["crew_busy","crew_free","crew_break","contractor"]
 const MAX_PEOPLE=60
 const MAX_ROWS=24
 const CONTRACTOR="Ines Ward"
+# #1733: the same alarm at another hour, and one detail that is different. Empty or "now" and "none" is the plain drill.
+const HOURS=["now","break","night"]
+const DETAILS=["none","door","loud","phone"]
+const LOUD_EAR=4 # a machine that was not switched off
+const LOOK_FOR_PHONE=10
+const TIRED=3 # seconds more until somebody sets off at the end of a night shift
+const TIRED_OWN=10
+const PARTS={"minute":"minute","count":"count","restart":"back"} # the texts of each kind of row
 const PHONE=["what","where","who","allout","vague"]
 
 static var book: Dictionary={}
@@ -54,17 +62,39 @@ static func refusal(model) -> String:
 	if not model.s.workers.any(func(worker): return on_site(model,worker)): return "Nobody from the crew is at work now. Hold the drill when people are here."
 	return ""
 
-static func start(model) -> String:
+static func detail(run: Dictionary) -> String:
+	return str(run.get("turn",{}).get("detail","none"))
+
+static func tired(run: Dictionary) -> bool:
+	return run.get("turn",{}).get("hour","now")=="night"
+
+static func ear(run: Dictionary) -> int:
+	return LOUD_EAR if detail(run)=="loud" else EAR
+
+static func dial(run: Dictionary) -> int:
+	return DIAL+(LOOK_FOR_PHONE if detail(run)=="phone" else 0)
+
+## `turn` makes it another drill (#1733): {"hour","detail"}. Then the crew has changed places and, from three people on, one is away.
+static func start(model, turn: Dictionary={}) -> String:
 	var problem: String=refusal(model)
 	if not problem.is_empty(): return problem
 	var d: Dictionary=data(model)
 	var doors: Array=[model.receiving_cell(),model.dispatch_cell()]
 	var context: Dictionary=model.path_context()
+	var crew: Array=model.s.workers.filter(func(worker): return on_site(model,worker))
+	var cells: Array=crew.map(func(worker): return model.cell_vec(worker.cell))
+	var away: int=-1
+	if not turn.is_empty():
+		if turn.detail=="door": doors.pop_back()
+		cells=range(cells.size()).map(func(i): return cells[(i+1+int(d.made)%maxi(1,cells.size()-1))%cells.size()])
+		if turn.hour=="break": cells=together(model,cells.reduce(func(far,cell): return cell if reach(doors[0],cell)>reach(doors[0],far) else far,cells[0]),cells.size())
+		if crew.size()>2: away=int(d.made)%crew.size()
 	var people: Array=[]
-	for worker in model.s.workers:
-		if not on_site(model,worker): continue
-		var kind: String="crew_break" if resting(model,worker) else "crew_busy" if int(worker.job)>=0 else "crew_free"
-		people.append(person(model,context,str(worker.name),kind,model.cell_vec(worker.cell),doors))
+	for index in crew.size():
+		var worker: Dictionary=crew[index]
+		if index==away: continue
+		var kind: String="crew_break" if resting(model,worker) or turn.get("hour","")=="break" else "crew_busy" if int(worker.job)>=0 else "crew_free"
+		people.append(person(model,context,str(worker.name),kind,cells[index],doors))
 	var smoke: int=(int(model.s.minute)+int(d.made))%model.s.stations.size()
 	var you: Vector2i=doors[0]
 	var back: Vector2i=you
@@ -75,7 +105,18 @@ static func start(model) -> String:
 	var station: Dictionary=model.s.stations[smoke]
 	d.made=int(d.made)+1
 	d.minute={"at":int(model.s.minute),"you":[you.x,you.y],"smoke":[int(station.cell[0]),int(station.cell[1])],"machine":str(model.station_name(station)),"people":people,"said":[],"closed":false}
+	if not turn.is_empty(): d.minute.turn={"hour":turn.hour,"detail":turn.detail,"away":str(crew[away].name) if away>=0 else ""}
 	return "The alarm sounds. You have one minute."
+
+## Places side by side for a break: the free tiles nearest to `middle`.
+static func together(model, middle: Vector2i, many: int) -> Array:
+	var free: Array=[middle]
+	for ring in range(1,5):
+		for y in range(-ring,ring+1):
+			for x in range(-ring,ring+1):
+				var cell: Vector2i=middle+Vector2i(x,y)
+				if maxi(absi(x),absi(y))==ring and model.floor_has(cell) and not model.blocked(cell): free.append(cell)
+	return range(many).map(func(i): return free[i%free.size()])
 
 static func person(model, context: Dictionary, name: String, kind: String, cell: Vector2i, doors: Array) -> Dictionary:
 	var best: Array=[]
@@ -104,16 +145,16 @@ static func words(id: String) -> int:
 	return 0 if id==LISTEN else int(texts().minute.say[id].words)
 
 ## Seconds a sentence takes: 150 words a minute, 3 seconds to turn to the next person, and the time to dial before the first one on the phone.
-static func takes(said: Array, id: String) -> int:
+static func takes(said: Array, id: String, dialling: int=DIAL) -> int:
 	if id==LISTEN: return LISTEN_SECONDS
-	return ceili(words(id)*0.4)+3+(DIAL if id in PHONE and not said.any(func(one): return one in PHONE) else 0)
+	return ceili(words(id)*0.4)+3+(dialling if id in PHONE and not said.any(func(one): return one in PHONE) else 0)
 
 static func used(run: Dictionary) -> Dictionary:
 	var before: Array=[]
 	var sum: Dictionary={"words":0,"seconds":0}
 	for id in run.said:
 		sum.words+=words(id)
-		sum.seconds=mini(SECONDS,sum.seconds+takes(before,id))
+		sum.seconds=mini(SECONDS,sum.seconds+takes(before,id,dial(run)))
 		before.append(id)
 	return sum
 
@@ -147,7 +188,7 @@ static func say(model, id: String) -> String:
 	if id!=LISTEN and (id in run.said or not possible(run,id)): return "You have said that already."
 	var now: Dictionary=used(run)
 	if now.words+words(id)>WORDS: return "That sentence has more words than you have left."
-	if id!=LISTEN and now.seconds+takes(run.said,id)>SECONDS: return "The minute ends before that sentence does."
+	if id!=LISTEN and now.seconds+takes(run.said,id,dial(run))>SECONDS: return "The minute ends before that sentence does."
 	run.said.append(id)
 	if used(run).seconds>=SECONDS: finish(model)
 	return "You listened for 5 seconds." if id==LISTEN else "Said."
@@ -159,9 +200,19 @@ static func finish(model) -> String:
 	if run.is_empty() or run.closed: return "No drill is running."
 	run.closed=true
 	var found: Dictionary=result(run)
-	d.rows.append({"part":"minute","at":int(run.at),"people":run.people.size(),"missed":found.people.size()-found.out,"words":int(found.words),"seconds":int(found.last)})
-	d.rows=d.rows.slice(-MAX_ROWS)
+	keep(d,{"part":"minute","at":int(run.at),"people":run.people.size(),"missed":found.people.size()-found.out,"words":int(found.words),"seconds":int(found.last),"next":found.next,"hour":str(run.get("turn",{}).get("hour","now")),"detail":detail(run)})
 	return "The minute is over."
+
+## The list is short: the oldest drill of the part with the most drills makes room, so no part is forgotten.
+static func keep(d: Dictionary, row: Dictionary) -> void:
+	d.rows.append(row)
+	if d.rows.size()<=MAX_ROWS: return
+	var many=func(part): return d.rows.filter(func(one): return one.part==part).size()
+	var most: String=PARTS.keys().reduce(func(best,part): return part if many.call(part)>many.call(best) else best)
+	for at in d.rows.size():
+		if d.rows[at].part==most:
+			d.rows.remove_at(at)
+			return
 
 # ---------------------------------------------------------------- what people do
 
@@ -175,7 +226,7 @@ static func play(run: Dictionary) -> Array:
 	var before: Array=[]
 	var at: int=0
 	for id in run.said:
-		at+=takes(before,id)
+		at+=takes(before,id,dial(run))
 		before.append(id)
 		if id==LISTEN or id in PHONE or id=="rumour": continue
 		for index in lives.size():
@@ -187,23 +238,23 @@ static func play(run: Dictionary) -> Array:
 					if word[0]==0: go(run,lives,index,at,"heard","",1)
 					elif word[0]==1 and run.people[index].kind!="contractor": go(run,lives,index,at+PASS_ON,"told",word[1],1)
 					elif word[0]>=1: note(run,lives,index,at+PASS_ON*word[0],"garbled",word[1])
-				"calm": if away<=EAR: go(run,lives,index,at,"slow","",10)
+				"calm": if away<=ear(run): go(run,lives,index,at,"slow","",10)
 				"wait":
-					if away<=EAR and not gone(run,lives,index,at):
+					if away<=ear(run) and not gone(run,lives,index,at):
 						life.held=true
 						life.start=-1
 						life.events.append([at,"waits",""])
 				"fear":
-					if away<=EAR and index==still:
+					if away<=ear(run) and index==still:
 						life.steady=true
 						if life.knows>=0: go(run,lives,index,maxi(at,life.knows),"steadied","",1)
 				"back":
 					var sent: int=runner(run)
-					if index!=sent and away>EAR: go(run,lives,index,at+reach(at_cell(run.people[sent]),at_cell(run.people[index])),"runner",meant(run,id),1)
+					if index!=sent and away>ear(run): go(run,lives,index,at+reach(at_cell(run.people[sent]),at_cell(run.people[index])),"runner",meant(run,id),1)
 				"still","contractor":
 					if index==(still if id=="still" else lives.size()-1):
 						life.steady=true
-						go(run,lives,index,at+PASS_ON*maxi(0,ceili(away/float(EAR))-1),"named","",1)
+						go(run,lives,index,at+PASS_ON*maxi(0,ceili(away/float(ear(run)))-1),"named","",1)
 	for index in lives.size():
 		var life: Dictionary=lives[index]
 		if life.start<0 and own(run,lives,index)>=0:
@@ -220,7 +271,7 @@ static func play(run: Dictionary) -> Array:
 
 ## The second at which somebody goes without a word, -1 for never.
 static func own(run: Dictionary, lives: Array, index: int) -> int:
-	return -1 if lives[index].held or index==frozen(run) else int(OWN.get(run.people[index].kind,-1))
+	return -1 if lives[index].held or index==frozen(run) else int(OWN[run.people[index].kind])+(TIRED_OWN if tired(run) else 0) if run.people[index].kind in OWN else -1
 
 static func gone(run: Dictionary, lives: Array, index: int, at: int) -> bool:
 	var start: int=lives[index].start
@@ -238,16 +289,17 @@ static func go(run: Dictionary, lives: Array, index: int, at: int, key: String, 
 		if life.knows<0: life.events.append([at,"frozen",""])
 		life.knows=at
 		return
+	if tired(run): after+=TIRED
 	if life.start<0 or at+after<life.start: life.start=at+after
 
 ## How a word travels from you: [people it passed through, the name it came from], -1 where it never arrives.
 static func news(run: Dictionary, you: Vector2i) -> Array:
-	var word: Array=run.people.map(func(one): return [0,""] if reach(you,at_cell(one))<=EAR else [-1,""])
+	var word: Array=run.people.map(func(one): return [0,""] if reach(you,at_cell(one))<=ear(run) else [-1,""])
 	for hop in run.people.size():
 		for index in word.size():
 			if word[index][0]>=0: continue
 			for other in word.size():
-				if word[other][0]==hop and reach(at_cell(run.people[other]),at_cell(run.people[index]))<=EAR:
+				if word[other][0]==hop and reach(at_cell(run.people[other]),at_cell(run.people[index]))<=ear(run):
 					word[index]=[hop+1,str(run.people[other].name)]
 					break
 	return word
@@ -270,7 +322,7 @@ static func result(run: Dictionary) -> Dictionary:
 	var before: Array=[]
 	var at: int=0
 	for id in run.said:
-		at+=takes(before,id)
+		at+=takes(before,id,dial(run))
 		before.append(id)
 		if at<=SECONDS/2: early+=words(id)
 		if id in ["what","where","who"]:
@@ -311,6 +363,7 @@ static func valid_minute(run, minute: int) -> bool:
 		var one=run.people[index]
 		if not one is Dictionary or not name_ok(one.get("name")) or one.get("kind") not in KINDS or (one.kind=="contractor")!=(index==run.people.size()-1) or not tile_ok(one.get("cell")): return false
 		if not Units.whole(one.get("far"),0,1000000) or not one.get("path") is Array or one.path.size()!=mini(SECONDS,int(one.far)) or not one.path.all(tile_ok): return false
+	if run.has("turn") and not (run.turn is Dictionary and run.turn.get("hour") in HOURS and run.turn.get("detail") in DETAILS and run.turn.get("away") is String and run.turn.away.length()<=120): return false
 	var seen: Array=[]
 	for id in run.said:
 		if not id is String or id!=LISTEN and (id in seen or not possible(run,id)): return false
@@ -322,6 +375,7 @@ static func valid_state(state: Dictionary) -> bool:
 	var d=state[KEY]
 	if not d is Dictionary or not Units.whole(d.get("made"),0,1000000) or not d.get("rows") is Array or d.rows.size()>MAX_ROWS: return false
 	for row in d.rows:
-		if not row is Dictionary or row.get("part") not in ["minute","count","restart"] or not Units.whole(row.get("at"),0,int(state.minute)): return false
+		if not row is Dictionary or row.get("part") not in PARTS.keys() or not Units.whole(row.get("at"),0,int(state.minute)): return false
+		if row.has("next") and not texts()[PARTS[row.part]].next.has(row.next) or row.get("hour","now") not in HOURS or row.get("detail","none") not in DETAILS: return false
 		for field in ["people","missed","words","seconds"]: if not Units.whole(row.get(field),0,100000): return false
 	return not d.has("minute") or valid_minute(d.minute,int(state.minute))

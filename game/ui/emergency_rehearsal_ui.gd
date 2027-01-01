@@ -1,10 +1,11 @@
 extends "res://game/ui/desk_page.gd"
 ## #1517: the pages of an emergency drill, opened from Safety management, Emergency drills. First the minute after the alarm
-## (#1721), then the count outside (#1724), then the way back to work (#1728) and the week after (#1731). The words are drafts in game/data/emergency_rehearsal.json and every page says so.
+## (#1721), then the count outside (#1724), then the way back to work (#1728) the week after (#1731) and the same drill again until it holds (#1733). The words are drafts in game/data/emergency_rehearsal.json and every page says so.
 
 const Minute=preload("res://game/sim/first_minute.gd")
 const Count=preload("res://game/sim/headcount.gd")
 const Back=preload("res://game/sim/safe_return.gd")
+const Series=preload("res://game/sim/drill_series.gd")
 const Week=preload("res://game/sim/week_after.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Replay=preload("res://game/ui/emergency_replay.gd")
@@ -66,6 +67,7 @@ func first_minute() -> void:
 		else: after(run,lines)
 		var refused: String=Minute.refusal(model())
 		if refused.is_empty(): once(L.t("Sound the drill alarm") if run.is_empty() else L.t("Sound the drill alarm again"),"Alarm",func(): act(Minute.start(model()),first_minute))
+		if not run.is_empty(): link(L.t("Repeat until it holds"),repeat_drills)
 		else: lines.append_array(["",L.t(refused)])
 	else: during(run,lines)
 	back_link()
@@ -75,6 +77,7 @@ func during(run: Dictionary, lines: Array) -> void:
 	var t: Dictionary=Minute.texts().minute
 	var now: Dictionary=Minute.used(run)
 	lines.append(L.f("DRILL · smoke at %s · %s of 1:00 · %d of %d words left",[L.dynamic(run.machine),clock(now.seconds),Minute.WORDS-now.words,Minute.WORDS]))
+	this_time(run,lines)
 	if run.said.is_empty(): lines.append_array(["",words(t.intro)])
 	else: lines.append(L.f("You said last: %s",L.t("nothing, you listened") if run.said.back()==Minute.LISTEN else sentence(run,run.said.back())))
 	lines.append_array(["",L.t("WHAT YOU SEE FROM THE DOOR")])
@@ -83,7 +86,7 @@ func during(run: Dictionary, lines: Array) -> void:
 	for index in lives.size():
 		var one: Dictionary=run.people[index]
 		var at=Minute.where(one,lives[index],now.seconds)
-		if at!=null and Minute.reach(Vector2i(int(run.you[0]),int(run.you[1])),Vector2i(int(at[0]),int(at[1])))>Minute.EAR:
+		if at!=null and Minute.reach(Vector2i(int(run.you[0]),int(run.you[1])),Vector2i(int(at[0]),int(at[1])))>Minute.ear(run):
 			hidden+=1
 			continue
 		lines.append("  %s: %s" % [one.name,words(t.events.out) if at==null else words(t.events.leaves) if lives[index].start>=0 and lives[index].start<=now.seconds else words(t.doing[one.kind])])
@@ -92,7 +95,7 @@ func during(run: Dictionary, lines: Array) -> void:
 		var ids: Array=t.say.keys().filter(func(id): return t.say[id].to==group and Minute.possible(run,id))
 		if ids.is_empty(): continue
 		heading(GROUPS[group])
-		for id in ids: once(L.f("%s · %d words · %d s",[sentence(run,id),Minute.words(id),Minute.takes(run.said,id)]),"Say_"+id,func(): act(Minute.say(model(),id),first_minute)).disabled=id in run.said
+		for id in ids: once(L.f("%s · %d words · %d s",[sentence(run,id),Minute.words(id),Minute.takes(run.said,id,Minute.dial(run))]),"Say_"+id,func(): act(Minute.say(model(),id),first_minute)).disabled=id in run.said
 	heading("Say nothing")
 	once(L.t("Listen for 5 seconds"),"Listen",func(): act(Minute.say(model(),Minute.LISTEN),first_minute))
 	once(L.t("Let the minute run out"),"RunOut",func(): act(Minute.finish(model()),first_minute))
@@ -102,6 +105,7 @@ func after(run: Dictionary, lines: Array) -> void:
 	var t: Dictionary=Minute.texts().minute
 	var found: Dictionary=Minute.result(run)
 	lines.append(L.f("THE DRILL · smoke at %s · %d of %d people were out after one minute",[L.dynamic(run.machine),found.out,run.people.size()]))
+	this_time(run,lines)
 	lines.append(L.f("Words: %d of %d. In the first half of the minute: %d, in the second: %d.",[found.words,Minute.WORDS,found.early,found.late]))
 	if found.late>found.early: lines.append(L.t("You used more words the longer it lasted. Short sentences are easiest to follow when it gets crowded."))
 	lines.append(L.t("The call had none of its three facts.") if found.facts.is_empty() else L.f("The call said: %s.",", ".join(found.facts.map(func(id): return words(t.facts[id])))))
@@ -393,3 +397,57 @@ func month_later(run: Dictionary, lines: Array) -> void:
 	lines.append_array([L.t("And if you had said the other sentence:"),"  "+L.f("“%s”",words(t.promise[other].say)),"  "+words(t.promise[other].month),"",L.t("THE FIRST ORDINARY WEEK")])
 	for item in run.plan: lines.append_array(["  "+words(t.plan[item].do),"    "+words(t.plan[item].month)])
 	lines.append_array(["",L.f("TRY NEXT · %s",words(t.next[found.next])),"",L.t("YOUR VISITS")]+visit_lines(run,0)+visit_lines(run,2)+["",words(t.parts)]+sources(["support"]))
+
+# ---------------------------------------------------------------- the same drill until it holds (#1733)
+
+const SHOWN=6 # drills of each part on the page
+
+func turn_text(hour: String, detail: String) -> String:
+	var t: Dictionary=Series.texts()
+	return "%s · %s" % [words(t.hour[hour]),words(t.detail[detail])]
+
+func this_time(run: Dictionary, lines: Array) -> void:
+	if not run.has("turn"): return
+	lines.append(L.f("THIS TIME · %s",turn_text(run.turn.hour,run.turn.detail)))
+	if run.turn.away!="": lines.append(L.f("%s is away in this drill, and everybody stands somewhere else.",str(run.turn.away)))
+
+func repeat_drills() -> void:
+	var t: Dictionary=Series.texts()
+	begin("REPEAT UNTIL IT HOLDS","repeat_drills")
+	main.report_text.set_meta("story",true)
+	var lines: Array=[words(Minute.texts().draft),"",words(t.intro),words(t.standard),""]
+	var weak: Dictionary=Series.weak(model())
+	lines.append(L.f("PRACTISE NEXT · %s",words(t.part[weak.part])))
+	lines.append("  "+words(t.weak[weak.key] if t.weak.has(weak.key) else Minute.texts()[Minute.PARTS[weak.part]].next[weak.key]))
+	if weak.times>1: lines.append("  "+L.f("The same weak point in %d of the last %d drills.",[weak.times,weak.of]))
+	for part in Minute.PARTS:
+		var done: Array=Series.rows(model(),part)
+		lines.append_array(["",words(t.part[part])+" · "+(L.t("not practised yet") if done.is_empty() else L.t("it holds") if Series.holds(done) else L.f("good drills in a row: %d",Series.in_a_row(done)))])
+		for at in range(maxi(0,done.size()-SHOWN),done.size()): lines.append("  "+row_text(part,done[at],done[at-1] if at>0 else {}))
+		if done.size()>1: lines.append("  "+L.f("From the first of these drills to the last: %s",changes(part,done[-1],done[maxi(0,done.size()-SHOWN)])))
+	lines.append_array(["",words(t.assumed)])
+	var run: Dictionary=Minute.data(model()).get("minute",{})
+	if not run.is_empty() and not run.closed: link(L.t("Go on with the open minute"),first_minute).name="OpenMinute"
+	else:
+		var refused: String=Minute.refusal(model())
+		var turn: Dictionary=Series.next_turn(model())
+		if refused.is_empty(): once(L.f("Sound the next alarm: %s",turn_text(turn.hour,turn.detail)),"NextAlarm",func(): act(Minute.start(model(),turn),first_minute))
+		else: lines.append_array(["",L.t(refused)])
+	link(words(t.part.count),headcount).name="GoCount"
+	link(words(t.part.restart),safe_return).name="GoReturn"
+	back_link()
+	finish(lines)
+
+func row_text(part: String, row: Dictionary, before: Dictionary) -> String:
+	var t: Dictionary=Series.texts()
+	var out: String=L.f("Minute %d",int(row.at))
+	if part=="minute": out+=" · "+turn_text(row.get("hour","now"),row.get("detail","none"))
+	out+=" · "+words(t.missed[part]) % [int(row.missed),int(row.people)]+" · "+clock(int(row.seconds))
+	if part=="minute": out+=" · "+L.f("%d words",int(row.words))
+	return out if before.is_empty() else out+" ("+changes(part,row,before)+")"
+
+## Each measure against an earlier drill, with its sign; less is better in all three.
+func changes(part: String, row: Dictionary, before: Dictionary) -> String:
+	var out: Array=[L.f("missed %+d",int(row.missed)-int(before.missed)),L.f("time %+d s",int(row.seconds)-int(before.seconds))]
+	if part=="minute": out.append(L.f("words %+d",int(row.words)-int(before.words)))
+	return ", ".join(out)
