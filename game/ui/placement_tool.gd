@@ -506,11 +506,6 @@ func take_item(item: Dictionary) -> String:
 ## Something is in the hand, or a rectangle is being drawn.
 func hands_full() -> bool: return main.build_kind>=0 or main.moving or site_tool_active() or not main.pending_paste.is_empty() or selecting_region
 
-## The key the player chose for an action on the Controls page, or 0 when it has none there.
-func own_key(action: String) -> int:
-	var name: String={"turn":"rotate","move":"move","remove":"dismantle"}.get(action,"")
-	return main.shell.shortcut(name) if not name.is_empty() else 0
-
 ## Carries out one action of builder_actions.gd. `pressed` means a button, so nothing is under the pointer yet.
 ## Returns whether there was something to do.
 func act(action: String, pressed: bool=false) -> bool:

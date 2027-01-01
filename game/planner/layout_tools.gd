@@ -107,7 +107,7 @@ func open_blueprints() -> void:
 	for edit in edits.get_children():
 		var action: String=edit.name.trim_prefix("Edit_")
 		edit.disabled=action in Builder.ON_SELECTION and game.selected.items.is_empty()
-		edit.tooltip_text=L.f("Key: %s",[Builder.key_text(action,game.placement_tool.own_key(action))])
+		edit.tooltip_text=Builder.key_hint(action,game.shell.builder_key(action))
 	popup_centered(Vector2i(560,540))
 	DialogFit.settle(weakref(self))
 	blueprint_name.grab_focus.call_deferred()

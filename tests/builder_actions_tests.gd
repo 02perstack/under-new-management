@@ -667,6 +667,67 @@ func copied_room() -> void:
 	check(game.placement_tool.drawable(),"A new room is still painted.")
 	game.cancel_tool()
 
+func editor_key(code: int) -> void:
+	var event=InputEventKey.new()
+	event.physical_keycode=code
+	event.keycode=code
+	event.pressed=true
+	editor._unhandled_key_input(event)
+
+## ACC-6564: the keys a player chose work in both builders, and no button names a key that does something else.
+func own_keys() -> void:
+	fresh_floor()
+	var shell=game.shell
+	game.open_site_setup()
+	await process_frame
+	var opened: Node=game.find_children("SiteEditor","",true,false)[0]
+	check(opened.get("shell")==shell,"The designer knows the keys of the player.")
+	var dialog: Node=opened
+	while not dialog is ConfirmationDialog: dialog=dialog.get_parent()
+	dialog.free()
+	editor.set("shell",shell)
+	editor.show()
+	shell.settings.set_value("controls","rotate",KEY_T)
+	fresh()
+	editor.select([["stations",0]])
+	editor_key(KEY_R)
+	check(int(plan().stations[0].get("rotation",0))==0,"R turns nothing any more.")
+	editor_key(KEY_T)
+	check(int(plan().stations[0].get("rotation",0))==1,"T turns in the designer too.")
+	check(button("Turn").tooltip_text.ends_with(": T") and button("Move").tooltip_text.ends_with(": M"),"The button names it: "+button("Turn").tooltip_text)
+	var copies: int=plan().stations.size()
+	editor_key(KEY_C)
+	check(editor.grid.ghost.has("group") and plan().stations.size()==copies,"Other keys stay.")
+	editor.use_tool("pick")
+	# L belongs to the box: the Controls page says so
+	shell.open_controls()
+	var picker: Button=shell.menu_box.find_child("Key_run",true,false)
+	var event=InputEventKey.new()
+	event.keycode=KEY_L
+	event.pressed=true
+	picker.pressed.emit()
+	picker.gui_input.emit(event)
+	check(shell.shortcut("run")==KEY_SPACE and shell.message.text.contains("Select a box"),"L for Run is refused with the reason: "+shell.message.text)
+	picker=shell.menu_box.find_child("Key_rotate",true,false)
+	event.keycode=KEY_T
+	picker.pressed.emit()
+	picker.gui_input.emit(event)
+	check(shell.shortcut("rotate")==KEY_T and not shell.message.text.contains("assigned"),"The same key again is no conflict: "+shell.message.text)
+	shell.enter_session()
+	# somebody gave it to Run before the box had a key
+	shell.settings.set_value("controls","run",KEY_L)
+	game.blueprint_panel.open_blueprints()
+	var tips: Dictionary={}
+	for action in Builder.ACTIONS: tips[action]=game.blueprint_panel.find_child("Edit_"+action,true,false).tooltip_text
+	check(tips.box.is_empty() and tips.turn.ends_with(": T") and tips.take.ends_with(": I"),"No button names L: %s" % [tips])
+	game.blueprint_panel.hide()
+	editor.pick([])
+	check(button("Box").tooltip_text.is_empty(),"Nor in the designer.")
+	editor_key(KEY_L)
+	check(editor.choosing.is_empty(),"And there L does not start a box.")
+	shell.settings.erase_section("controls")
+	editor.hide()
+
 ## Each action has a button on the floor too, with the same text and its key.
 func floor_buttons() -> void:
 	fresh_floor()
@@ -780,5 +841,6 @@ func run() -> void:
 	bought_at_catalogue_pace()
 	copied_room()
 	await floor_buttons()
+	await own_keys()
 	if failures.is_empty(): print("PASS: ACC-6503, ACC-6506 builder actions %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

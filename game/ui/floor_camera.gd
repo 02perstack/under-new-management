@@ -755,13 +755,8 @@ func _unhandled_key_input(event) -> void:
 		main.queue_redraw()
 		return
 	if main.session_panels.lesson and main.report_panel.visible and pressed!=KEY_ESCAPE: return # T-021: a lesson covers the floor
-	var key: int=pressed
-	for action in main.shell.SHORTCUTS:
-		if action!="floor" and key==main.shell.shortcut(action):
-			key=main.shell.SHORTCUTS[action]
-			break
-	if key==pressed and key in main.shell.SHORTCUTS.values():
-		if not main.shell.SHORTCUTS.keys().any(func(action): return action!="floor" and main.shell.shortcut(action)==key): return
+	var key: int=main.shell.meant_key(pressed)
+	if key==0: return
 	var action: String=Builder.action_of(key,event.ctrl_pressed,event.shift_pressed)
 	if not action.is_empty() and main.placement_tool.act(action):
 		main.queue_redraw()

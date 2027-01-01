@@ -13,6 +13,7 @@ const FirstSession=preload("res://game/ui/first_session_ui.gd")
 const LiveExercisePage=preload("res://game/ui/live_exercise_page.gd")
 const DeliveryRequest=preload("res://game/ui/delivery_request_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
+const Builder=preload("res://game/ui/builder_actions.gd")
 const L=preload("res://game/ui/localization.gd")
 ## Settings note on what the Spanish translation covers (ACC-030); kept in step with ACC-022/030.
 const LOCALE_NOTE="Spanish covers menus, settings, the floor toolbar and HUD, crew screens, the build catalogue, wall view and portable saves. Reports, order lists and other older panels still show English."
@@ -1809,6 +1810,10 @@ func open_controls() -> void:
 				if other!=action and shortcut(other)==key:
 					refuse(L.f("That key is assigned to %s. Choose a different key.",L.t(SHORTCUT_LABELS[other])))
 					return
+			for other in Builder.ACTIONS:
+				if Builder.ACTIONS[other].key==key and key not in SHORTCUTS.values():
+					refuse(L.f("That key is assigned to %s. Choose a different key.",L.t(Builder.ACTIONS[other].text)))
+					return
 			settings.set_value("controls",action,key)
 			save_settings()
 			show_key.call()
@@ -1831,6 +1836,17 @@ func shortcut(action: String) -> int:
 	var fallback: int=SHORTCUTS[action]
 	if action=="floor" and settings.get_value("accessibility","floor_shortcut",KEY_F6)==KEY_F8: fallback=KEY_F8
 	return int(settings.get_value("controls",action,fallback))
+
+## The standard key that a pressed key stands for now, or 0 when the player moved its action to another key.
+func meant_key(pressed: int) -> int:
+	for action in SHORTCUTS: if shortcut(action)==pressed: return SHORTCUTS[action]
+	return 0 if pressed in SHORTCUTS.values() else pressed
+
+## The key of a builder action now, or 0 when the player gave it to something else.
+func builder_key(action: String) -> int:
+	var key: int=Builder.ACTIONS[action].key
+	for name in SHORTCUTS: if SHORTCUTS[name]==key: return shortcut(name)
+	return key if meant_key(key)==key else 0
 
 ## The key an input event stands for: its physical position, or the keycode when only that is set.
 static func event_key(event: InputEventKey) -> int:

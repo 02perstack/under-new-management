@@ -25,8 +25,6 @@ const ON_PLAN=["add","box","take"]
 ## What is selected, as [kind, id] pairs. The kinds and ids belong to the owner.
 var items: Array=[]
 
-static func action_for(event: InputEventKey) -> String: return action_of(event.keycode,event.is_command_or_control_pressed(),event.shift_pressed)
-
 static func action_of(key: int, control: bool, shift: bool) -> String:
 	if control and shift and key==KEY_Z: return "redo"
 	for action in ACTIONS:
@@ -36,6 +34,9 @@ static func action_of(key: int, control: bool, shift: bool) -> String:
 ## How the key of an action is written on a button. `key` is another key that the player chose for it.
 static func key_text(action: String, key: int=0) -> String:
 	return ("Ctrl+" if ACTIONS[action].get("control",false) else "")+L.t(OS.get_keycode_string(key if key!=0 else ACTIONS[action].key))
+
+## What a button says about its key; nothing when the player gave that key to something else (0).
+static func key_hint(action: String, key: int) -> String: return L.f("Key: %s",[key_text(action,key)]) if key!=0 else ""
 
 func has(kind: String, id) -> bool: return [kind,id] in items
 

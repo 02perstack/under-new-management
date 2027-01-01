@@ -35163,5 +35163,28 @@
   "ACC-6504"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6564",
+ "description": "The keys a player chose work in both builders, and no button names a key that does something else (#1910)",
+ "acceptance": "builder_actions_tests.gd: with Turn on T, T turns in the site designer and R does not, and the button names T. The Controls page refuses L for Run and names the box that has it; choosing the same key again is no conflict. With L on Run from an older settings file no button names L for the box, and in the designer L does not start one. The designer that opens from the game has the player's keys.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/shell.gd",
+  "game/ui/builder_actions.gd",
+  "game/ui/floor_camera.gd",
+  "game/planner/site_editor.gd",
+  "game/planner/layout_tools.gd",
+  "game/ui/casual_mode.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6506"
+ ],
+ "next_action": "A person should try it on a keyboard that is not English."
 }
 ]
