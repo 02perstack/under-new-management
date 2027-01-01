@@ -1,7 +1,8 @@
 extends "res://tests/test_case.gd"
-## The rules of the container terminal (#1887, #1890, #1894), without a screen: ACC-6600 to ACC-6605, ACC-6611 and ACC-6613.
+## The rules of the container terminal (#1887, #1890, #1894, #1897), without a screen: ACC-6600 to ACC-6605, ACC-6611 and ACC-6613 to ACC-6616.
 const Yard=preload("res://game/sim/terminal/yard.gd")
 const Events=preload("res://game/sim/terminal/events.gd")
+const Causes=preload("res://game/sim/terminal/causes.gd")
 const Site=preload("res://game/sim/terminal/terminal_site.gd")
 const Plays=preload("res://tests/terminal_plays.gd")
 const FIRST="res://Training/terminal-first-yard.json"
@@ -13,9 +14,9 @@ func run() -> void:
 	check(not read.has("problem"),"the first site is sound: %s" % read.get("problem",""))
 	site=read.get("site",{})
 	if site.is_empty(): return quit(1)
-	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,no_trick_always_wins]:
+	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,one_record_for_each_move,planted_causes,every_late_one_has_a_cause,no_trick_always_wins]:
 		part.call()
-	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605 ACC-6611 ACC-6613 ACC-6614" % checks)
+	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605 ACC-6611 ACC-6613 ACC-6614 ACC-6615 ACC-6616" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func yard(from: Dictionary=site, number: int=1):
@@ -490,6 +491,93 @@ func drivers_are_served() -> void:
 	check(y.lifts(box.call("R1"))==-1 and y.choices().is_empty(),"in a full yard there is no choice before the train comes")
 	y.advance(site.shift.trains[0].arrives)
 	check(y.choices().any(func(one): return one=={"box":box.call("A2"),"to":y.track}),"then the train makes room")
+
+# ------------------------------------------------------------------ ACC-6615: the history of each container
+
+func one_record_for_each_move() -> void:
+	for n in range(1,21):
+		var y=yard(site,n)
+		var orders: int=Plays.play(y,"ahead")
+		var moved: int=y.s.log.filter(func(one): return one.reason in ["placed","moved","loaded","handed"]).size()
+		# Besides the lifts a container has at most: came or called, driver left or too late, left with the train.
+		if moved!=orders or y.s.log.size()>orders+3*y.s.boxes.size(): check(false,"shift %d: %d records for %d lifts" % [n,y.s.log.size(),orders])
+		for entry in y.s.log: if entry.keys()!=["time","box","from","to","reason"]: check(false,"a record holds only time, container, two places and the reason")
+		# The records alone give back the yard of the morning.
+		var start=yard(site,n)
+		var first: Dictionary=Causes.first_stacks(y,Causes.steps(y))
+		check(start.s.stacks.all(func(stack): return first[stack.part]==stack.boxes),"shift %d: the records lead back to the first minute" % n)
+
+# ------------------------------------------------------------------ ACC-6616: the cause
+
+func cause_of(y, name: String) -> Array: return Causes.find(y,number_of(y,name)).most.map(func(one): return [one.kind,y.s.boxes[one.by].name if one.by>=0 else "",one.since,one.seconds])
+
+func planted_causes() -> void:
+	var train: Dictionary=site.shift.trains[0]
+	# From the train's arrival until the last second in which a lift of 376 s (stack 2, 360 s and the way) is in time.
+	var whole: int=train.cutoff-376-train.arrives
+	var y=called(3,[["A1","B1"],["A2"],[]],[])
+	y.advance(train.leaves)
+	check(cause_of(y,"A1")==[["buried","B1",-1,whole]],"B1 stood on it from the start: %s" % [cause_of(y,"A1")])
+	check(cause_of(y,"A2")==[["free","",-1,whole]],"A2 stood free: %s" % [cause_of(y,"A2")])
+	y=called(3,[["A1"],["B1"],[]],[])
+	check(y.act({"box":number_of(y,"B1"),"to":2}).is_empty(),"B1 is put on A1")
+	var landed: int=y.lift_seconds(3,2)
+	y.advance(train.leaves)
+	check(cause_of(y,"A1")==[["buried","B1",landed,whole]],"a choice at a known second: %s" % [cause_of(y,"A1")])
+	check(Causes.journey(y,number_of(y,"A1")).map(func(one): return [one.time,one.what])==[[train.cutoff,"missed_buried"],[landed,"covered"],[0,"start"]],"its journey backwards: %s" % [Causes.journey(y,number_of(y,"A1"))])
+	# Two causes that took the same time: B1 is lifted off exactly in the middle, and A1 stands free for the other half.
+	y=called(3,[["A1","B1"],[],[]],[])
+	var off: int=y.lift_seconds(2,3)
+	y.advance(train.arrives+whole/2-off)
+	check(y.act({"box":number_of(y,"B1"),"to":3}).is_empty(),"B1 is taken off")
+	y.advance(train.leaves-y.s.time)
+	check(whole%2==0 and cause_of(y,"A1")==[["buried","B1",-1,whole/2],["free","",-1,whole/2]],"two equal causes are both named: %s" % [cause_of(y,"A1")])
+	# Both cranes at other work all the time.
+	y=called(5,[["A1"],["B1"],["B2"],[],[]],[])
+	y.advance(train.arrives)
+	while y.s.time<train.cutoff-376:
+		for name in ["B1","B2"]:
+			for to in [3,4,5,6]: if y.crane_free() and y.s.boxes[number_of(y,name)].place>0 and y.kinds[y.s.boxes[number_of(y,name)].place]=="stack" and y.stack_at(to).boxes.is_empty(): y.act({"box":number_of(y,name),"to":to})
+		y.advance_to_next()
+	y.advance(train.leaves-y.s.time)
+	check(cause_of(y,"A1")[0][0]=="busy","both cranes did other work: %s" % [Causes.find(y,number_of(y,"A1")).parts])
+	# On the road, behind the gate, and a full yard.
+	y=called(3,[[],[],[]],[["A4",train.arrives+1000]])
+	y.advance(train.leaves)
+	check(cause_of(y,"A4")[0][0]=="road","its truck came late: %s" % [cause_of(y,"A4")])
+	y=called(3,[["R1"],["R2"],["R3"]],[["R1",10],["R2",10],["R3",20]])
+	y.advance(5000)
+	check(cause_of(y,"R3")[0][0]=="queue" and cause_of(y,"R1")==[["free","",-1,site.work.patience_seconds]],"R3 waited behind the gate: %s" % [cause_of(y,"R3")])
+	y=called(3,[["B1","A1","A2"],["B2","A3","R1"],["R2","R3","C1"]],[["A4",0]])
+	y.advance(site.work.patience_seconds)
+	check(y.s.boxes[number_of(y,"A4")].place==Yard.BACK,"its driver took A4 back")
+	y.advance(train.leaves-y.s.time)
+	check(cause_of(y,"A4")==[["full","",-1,site.work.patience_seconds]],"no stack had room: %s" % [cause_of(y,"A4")])
+	# A driver who comes in the last minutes: nobody could have been quick enough.
+	y=called(3,[["R1"],[],[]],[["R1",10800-60]])
+	y.advance(10800)
+	check(cause_of(y,"R1")==[["short","",-1,60]],"too late to begin: %s" % [cause_of(y,"R1")])
+	var before: String=var_to_str(y.s)
+	Causes.find(y,0)
+	check(var_to_str(y.s)==before,"asking changes nothing")
+
+func every_late_one_has_a_cause() -> void:
+	var late: int=0
+	var seen: Dictionary={}
+	for n in range(1,61):
+		for way in ["near","random","gate"]:
+			var y=yard(site,n)
+			Plays.play(y,way,n)
+			for one in y.result().missed:
+				var cause: Dictionary=Causes.find(y,one.box)
+				late+=1
+				for part in cause.most: seen[part.kind]=true
+				var sum: int=cause.parts.reduce(func(all,part): return all+part.seconds,0)
+				if cause.most.is_empty() or sum!=maxi(cause.until-cause.from,0) and cause.most[0].kind!="short" or cause.parts.any(func(part): return part.kind not in Causes.KINDS): check(false,"shift %d, %s: %s" % [n,y.s.boxes[one.box].name,cause])
+				var way_back: Array=Causes.journey(y,one.box)
+				if way_back.is_empty() or not range(way_back.size()-1).all(func(i): return way_back[i].time>=way_back[i+1].time): check(false,"a journey runs backwards")
+				if one.reason=="missed_buried" and not cause.parts.any(func(part): return part.kind=="buried"): check(false,"shift %d: %s was buried, and the cause does not know" % [n,y.s.boxes[one.box].name])
+	check(late>300 and seen.size()>=5,"%d late containers, every second has one owner; causes: %s" % [late,seen.keys()])
 
 # ------------------------------------------------------------------ ACC-6613: no trick always wins
 

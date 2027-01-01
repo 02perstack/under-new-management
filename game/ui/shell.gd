@@ -800,6 +800,7 @@ func close_menu() -> void:
 			if has_meta("market"): MarketYear.open(self)
 			else: open_door("Play") # the offer to resume a saved market
 		"market_settings": MarketYear.open(self)
+		Terminal.JOURNEY: Terminal.show_result(self)
 		PAUSE:
 			hide()
 			screen=""

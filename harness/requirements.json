@@ -37311,5 +37311,63 @@
   "ACC-6613"
  ],
  "next_action": "Add figures of an inland rail terminal if open ones are found."
+},
+{
+ "id": "ACC-6615",
+ "description": "Each container of the terminal has a short history of its own (#2233)",
+ "acceptance": "terminal_tests.gd: one record with time, container, two places and the reason for each lift, arrival, departure and missed train, and no more than three others for each container. The records alone lead from the last yard back to the first one in 20 shifts. They stay until a new shift begins, so the report can read all of them.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd",
+  "game/sim/terminal/causes.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6616",
+ "description": "The cause of a late container is what held it for the longest time (#2234)",
+ "acceptance": "terminal_tests.gd: every second between the moment a container could first have left and the last moment for a lift belongs to one thing: the road, the queue, a full yard, the container on top and since when, a crane, other work of both cranes, or a free crane that was not used. Small yards with one planted cause name it to the second, two equal causes are both named, and in 180 whole shifts every late container has a cause. Asking changes nothing.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/causes.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6615"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6617",
+ "description": "A late container can be opened and its journey read backwards (#2235)",
+ "acceptance": "terminal_screen_tests.gd: each late container on the result page is a button that works with Enter; its page says what held it longest and since when, which time was counted, and then everything that happened, the last first. Back leads to the result, which stays until the next shift begins. In three whole shifts the words have no gap in English and Spanish and blame nobody.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/shell.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6609",
+  "ACC-6616"
+ ],
+ "next_action": "A native speaker reads the Spanish (#1466). No picture was rendered."
 }
 ]

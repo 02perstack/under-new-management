@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## The page of the container terminal (#2222, #2225, #2227, #2230): ACC-6607 to ACC-6609 and ACC-6612.
+## The page of the container terminal (#2222, #2225, #2227, #2230, #2235): ACC-6607 to ACC-6609, ACC-6612 and ACC-6617.
 const L=preload("res://game/ui/localization.gd")
 const Screen=preload("res://game/ui/terminal_screen.gd")
 const Yard=preload("res://game/sim/terminal/yard.gd")
@@ -27,16 +27,19 @@ func run() -> void:
 	await by_hand("pad")
 	await drivers_who_wait()
 	await a_whole_shift()
+	await why_late()
 	await leave_and_return()
 	await with_the_keys_of_the_browser_test()
 	await it_fits()
 	game.queue_free()
 	await settle()
-	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612" % checks)
+	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func view(): return shell.menu_box.get_node("Terminal")
 func words() -> String: return "\n".join(shell.find_children("*","Label",true,false).filter(func(l): return l.is_visible_in_tree()).map(func(l): return l.text))
+## The lines and the buttons of a page, without those below it.
+func all_words() -> String: return words()+"\n"+"\n".join(shell.menu_box.get_children().filter(func(b): return b is Button).map(func(b): return b.text))
 func bar(caption: String) -> Button: return shell.page_bar.get_children().filter(func(b): return b is Button and b.text==L.t(caption))[0]
 
 func begin(number: int=1):
@@ -50,7 +53,7 @@ func every_sentence_has_spanish() -> void:
 	var keys: Dictionary={}
 	for hit in found.search_all(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")): keys[hit.get_string(1)]=true
 	for file in ["yard.gd","terminal_site.gd"]: for hit in said.search_all(FileAccess.get_file_as_string("res://game/sim/terminal/"+file)): keys[hit.get_string(1)]=true
-	for text in Screen.SHORT.values()+Screen.SHORT.keys()+Screen.MISSED.values(): keys[text]=true
+	for text in Screen.SHORT.values()+Screen.SHORT.keys()+Screen.MISSED.values()+Screen.HELD.values()+Screen.STEPS.values(): keys[text]=true
 	for text in RegEx.create_from_string("\\[\"(Trucks bring[\\s\\S]*?)\\]:").search(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")).get_string(1).trim_suffix("\"").split("\",\n\t\t\""): keys[text]=true
 	check(keys.size()>90,"the texts were found: %d" % keys.size())
 	for text in keys: check(L.has_spanish(text),"has Spanish: "+text)
@@ -287,7 +290,7 @@ func a_whole_shift() -> void:
 	await settle()
 	while not twin.s.over: twin.advance_to_next()
 	check(shell.screen==Screen.RESULT and var_to_str(twin.s)==var_to_str(yard.s),"a whole shift on the page is the shift of the rules, after %d steps" % steps)
-	var seen: String=words()
+	var seen: String=all_words()
 	var result: Dictionary=yard.result()
 	for text in ["What left","What waited","What was not away on time","By road: %d of 4 containers left with their drivers." % result.road.left,"Train A to Ashmere: left with %d of 6 containers." % result.trains[0].left,"Trucks at the gate: 13.","Extra lifts, from one stack to another: %d." % result.extra,"no forecast for a real site"]: check(seen.contains(text),"the result says: "+text)
 	for one in result.missed: check(seen.contains(yard.s.boxes[one.box].name),"and names each that missed its train")
@@ -298,8 +301,8 @@ func a_whole_shift() -> void:
 	yard=await begin(1)
 	var page=view()
 	while shell.screen==Screen.PLAY: page.wait.pressed.emit()
-	check(words().count("could not wait longer and had taken it back")+words().count("still on its truck at the gate")==9 and words().contains("Drivers who could not wait longer and drove back: 9."),"nine drivers left: "+words())
-	check(words().count("Other containers stood on top of")+words().count("stood free and was not loaded")==9,"and nine containers never left the yard")
+	check(all_words().count("could not wait longer and had taken it back")+all_words().count("still on its truck at the gate")==9 and all_words().contains("Drivers who could not wait longer and drove back: 9."),"nine drivers left: "+all_words())
+	check(all_words().count("Other containers stood on top of")+all_words().count("stood free and was not loaded")==9,"and nine containers never left the yard")
 	bar("Next shift").pressed.emit()
 	await settle()
 	check(shell.get_meta(Screen.PLAY).s.number==2 and shell.screen==Screen.PLAY,"the next shift brings other trucks")
@@ -308,6 +311,44 @@ func place(page, yard, part: int, box: int) -> Button:
 	if part==yard.track: return page.train
 	if part==yard.gate: return page.lanes[yard.waiting().map(func(i): return yard.s.trucks[i].box).find(box)]
 	return page.piles[range(5).filter(func(i): return yard.s.stacks[i].part==part)[0]]
+
+## The planted yard: B3 is put on A1's stack, so A1 misses its train under two others.
+func why_late() -> void:
+	var yard=await planted()
+	var page=view()
+	page.piles[2].pressed.emit()
+	page.piles[0].pressed.emit()
+	while shell.screen==Screen.PLAY: page.wait.pressed.emit()
+	await settle()
+	var line: Array=shell.menu_box.get_children().filter(func(one): return one is Button and one.text=="Other containers stood on top of A1.")
+	check(line.size()==1,"each late container is one button: "+words())
+	line[0].grab_focus()
+	await press_key(KEY_ENTER)
+	check(shell.screen==Screen.JOURNEY and shell.heading.text=="Why was A1 late?","Enter opens its journey: "+shell.heading.text)
+	var seen: String=words()
+	for text in ["What held it longest","20 min: B1 stood on top of it. It stood there from the start.","Counted from 06:40, when it could first have left, to 06:59, the last moment for a lift.","07:05 Cut-off: Other containers stood on top of A1.","06:00 B1 stood on top of it.","06:00 It stood on stack 1 when the shift began."]: check(seen.contains(text),"the journey says: %s · %s" % [text,seen])
+	check(seen.find("07:05 Cut-off")<seen.find("06:00 B1 stood"),"the last thing comes first")
+	shell.back_button.pressed.emit()
+	await settle()
+	check(shell.screen==Screen.RESULT and shell.get_meta(Screen.PLAY)==yard,"Back leads to the result")
+	shell.back_button.pressed.emit()
+	await settle()
+	Screen.open(shell)
+	await settle()
+	check(shell.screen==Screen.RESULT and shell.get_meta(Screen.PLAY)==yard,"and the result is still there after the Play page")
+	# Every late container of some shifts, in both languages: no gap in the words, and nobody is blamed.
+	for number in [1,2,3]:
+		yard=await begin(number)
+		Plays.play(yard,["near","gate","random"][number-1],number)
+		for locale in ["en","es"]:
+			L.select_locale(locale)
+			for one in yard.result().missed:
+				Screen.show_journey(shell,one.box)
+				var said: String=words()
+				check(not said.contains("%"),"no gap: "+said)
+				for blame in ["fault","mistake","you ","You ","planner","culpa","error"]: check(not said.contains(blame),"nobody is blamed: %s · %s" % [blame,said])
+				if locale=="es": for english in ["stood","stack","Cut-off","min: it","truck"]: check(not said.contains(english),"Spanish: %s · %s" % [english,said])
+	L.select_locale("en")
 
 func leave_and_return() -> void:
 	var yard=await begin(4)

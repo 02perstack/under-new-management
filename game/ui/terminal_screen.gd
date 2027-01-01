@@ -1,16 +1,18 @@
 extends VBoxContainer
-## #2222, #2225, #2227, #2230: one shift of the container terminal on one page of the menu. The rules live in
+## #2222, #2225, #2227, #2230, #2235: one shift of the container terminal on one page of the menu. The rules live in
 ## game/sim/terminal/yard.gd; this page reads its state and sends choices. Time stands still while the player thinks.
 ## Every place is one button: press it to choose its container, then press where it should go. That is the same for a
 ## mouse, a finger, the keyboard and a controller.
 
 const Yard=preload("res://game/sim/terminal/yard.gd")
+const Causes=preload("res://game/sim/terminal/causes.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 const FIRST="res://Training/terminal-first-yard.json"
 const PLAY="terminal"
 const START="terminal_start"
 const RESULT="terminal_result"
+const JOURNEY="terminal_journey"
 const NEWS=4 # so many of the last events stand in the line above the button
 
 ## What a refusal is called in the narrow space under a stack. Pressing the place says it in full.
@@ -24,6 +26,29 @@ const MISSED={
 	"missed_free":"%s stood free and was not loaded before the cut-off.",
 	"missed_driver":"The driver who came for %s could not wait longer and left without it.",
 	"missed_shift":"The driver who came for %s was still waiting when the shift ended."}
+
+## What held a late container. Each names a choice or a circumstance, never a person.
+const HELD={
+	"road":"its truck was still on the road",
+	"queue":"its truck stood behind the gate, because other trucks filled the lanes",
+	"full":"no stack had room for it",
+	"buried":"%s stood on top of it",
+	"crane":"it hung on a crane",
+	"busy":"every crane did other work",
+	"free":"it could be lifted and a crane was free, but something else or nothing was chosen",
+	"short":"its driver came so late in the shift that no lift could end in time"}
+## What happened to a container, one line for each record.
+const STEPS={
+	"start":"It stood on stack %d when the shift began.",
+	"truck_in":"Its truck came to the gate.",
+	"placed":"It was put on stack %d.",
+	"moved":"It was moved to stack %d.",
+	"called":"A driver came for it.",
+	"covered":"%s was put on top of it.",
+	"uncovered":"%s was taken off it.",
+	"driver_left":"Its driver could not wait longer and took it back.",
+	"missed_driver":"Its driver could not wait longer and left without it.",
+	"missed_shift":"The shift ended while its driver waited."}
 
 var shell
 var yard
@@ -44,9 +69,12 @@ var wait: Button
 
 static func text_of(words: Dictionary) -> String: return words["es" if L.spanish() else "en"]
 
-## The start page, or the shift that is still running.
+## The start page, the shift that is still running, or the result of the last one.
 static func open(host) -> void:
-	if host.has_meta(PLAY) and not host.get_meta(PLAY).s.over: return play(host)
+	if host.has_meta(PLAY):
+		if host.get_meta(PLAY).s.over: show_result(host)
+		else: play(host)
+		return
 	var read: Dictionary=Yard.Site.read(FIRST)
 	host.show_page(START,L.t("Container terminal"),L.t("A training game. What happens here is no forecast for a real site."))
 	if read.has("problem"):
@@ -103,9 +131,37 @@ static func show_result(host) -> void:
 	add_line(host.menu_box,L.f("Extra lifts, from one stack to another: %d.",[result.extra]))
 	add_line(host.menu_box,L.t("What was not away on time"),true)
 	if result.missed.is_empty(): add_line(host.menu_box,L.t("Nothing. Every container left on time."))
-	for one in result.missed: add_line(host.menu_box,L.f(MISSED[one.reason],[done.s.boxes[one.box].name]))
+	else: add_line(host.menu_box,L.t("Choose one to read its journey backwards."))
+	for one in result.missed: host.add_action(L.f(MISSED[one.reason],[done.s.boxes[one.box].name]),func(): show_journey(host,one.box)).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	host.add_action(L.t("Play the same shift again"),func(): begin(host,done.s.site,done.s.number),false,host.page_bar)
 	host.add_action(L.t("Next shift"),func(): begin(host,done.s.site,done.s.number+1),false,host.page_bar).theme_type_variation="AccentButton"
+
+## One late container: what held it longest, then everything that happened to it, the last first.
+static func show_journey(host, box: int) -> void:
+	var done=host.get_meta(PLAY)
+	var one: Dictionary=done.s.boxes[box]
+	host.show_page(JOURNEY,L.f("Why was %s late?",[one.name]))
+	host.page_scroll[JOURNEY]=0
+	add_line(host.menu_box,L.f(MISSED[one.missed],[one.name]))
+	var cause: Dictionary=Causes.find(done,box)
+	add_line(host.menu_box,L.t("What held it longest") if cause.most.size()==1 else L.t("What held it longest: two or more things took the same time"),true)
+	for part in cause.most: add_line(host.menu_box,cause_text(done,part))
+	if cause.most[0].kind!="short": add_line(host.menu_box,L.f("Counted from %s, when it could first have left, to %s, the last moment for a lift.",[clock(done,cause.from),clock(done,cause.until)]))
+	add_line(host.menu_box,L.t("Its journey, the last first"),true)
+	for step in Causes.journey(done,box): add_line(host.menu_box,clock(done,step.time)+" "+step_text(done,box,step))
+	host.add_action(L.t("Back to the result"),func(): show_result(host),false,host.page_bar).theme_type_variation="AccentButton"
+
+static func cause_text(from_yard, part: Dictionary) -> String:
+	var held_it: String=L.f(HELD[part.kind],[from_yard.s.boxes[part.by].name]) if part.by>=0 else L.t(HELD[part.kind])
+	var text: String=L.f("%d min: %s.",[roundi(part.seconds/60.0),held_it])
+	if part.by<0: return text
+	return text+" "+(L.t("It stood there from the start.") if part.since<0 else L.f("It was put there at %s.",[clock(from_yard,part.since)]))
+
+static func step_text(from_yard, box: int, step: Dictionary) -> String:
+	if step.by>=0: return (L.f("%s stood on top of it.",[from_yard.s.boxes[step.by].name]) if step.what=="covered" and step.time==0 else L.f(STEPS[step.what],[from_yard.s.boxes[step.by].name]))
+	if step.what in ["start","placed","moved"]: return L.f(STEPS[step.what],[from_yard.stack_index[step.part]+1])
+	if STEPS.has(step.what): return L.t(STEPS[step.what])
+	return L.f("Cut-off: %s",[L.f(MISSED[step.what],[from_yard.s.boxes[box].name])])
 
 # ------------------------------------------------------------------ the page of the shift
 
