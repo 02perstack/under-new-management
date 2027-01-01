@@ -35203,5 +35203,102 @@
   "ACC-6413"
  ],
  "next_action": "An instructor tries it with a real class."
+},
+{
+ "id": "ACC-6308",
+ "description": "A busy site lowers the detail of its floor step by step before the game becomes slow, and says so in Settings (#1698)",
+ "acceptance": "The target is 30 pictures a second at 1x with 50 people in the browser on the laptop of docs/PERFORMANCE.md. While a shift runs, three seconds under 36 a second take one step of detail away: soft edges, shadows, the size of the 3D picture, then the number of floor pictures. One step comes back after ten counts that were fast enough; if it must go again it stays away. A pause, a menu, a hidden browser tab and the player's own limit of 30 do not count. The next shift of the same site keeps its detail, a smaller site starts with all of it. Every step ends the same shift in the same state. Settings says when the floor shows less, in English and Spanish, and can keep the detail always full.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "game/ui/floor_3d.gd",
+  "game/main.gd",
+  "game/ui/shell.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd",
+  "harness/tests/test_perf_report.py"
+ ],
+ "dependencies": [],
+ "next_action": "Measure each step in a real browser with harness.perf_release and compare the pictures; no gain in speed is claimed before that."
+},
+{
+ "id": "ACC-6309",
+ "description": "Detail that 60x took comes back at 1x on the largest site (#1698)",
+ "acceptance": "A count that is fast enough (36 a second, or 85% of the player's own lower limit) counts towards the return of a step; ten in a row give one step back. At 45 a second all five steps return. One picture that takes long in a count of three seconds does not count as a slow floor. A step that returned and had to go again stays away, so the detail does not go to and fro.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Measure in a real browser with harness.perf_release; no gain in speed is claimed before that."
+},
+{
+ "id": "ACC-6310",
+ "description": "Detail that made no difference comes back, so a screen of 30 frames a second keeps the full floor (#1698)",
+ "acceptance": "Godot cannot tell a browser game how fast the screen is. When the floor is still slow with every step gone, the most frames a second it reached there become the limit for that speed, and the steps return one by one as long as the floor stays at 85% of it. At a steady 30 all steps return and stay; where two steps made it faster, those two stay away; a real slowdown afterwards takes a step again.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Try it on a real screen of 30 frames a second or with a browser's battery saver; only the rule was tested."
+},
+{
+ "id": "ACC-6311",
+ "description": "The arrow of the first shift follows the pace of the floor, so people in 3D keep moving evenly (#1698)",
+ "acceptance": "At steps 4 and 5 the bobbing arrow asks for no floor picture of its own: between two floor pictures nothing starts the wait again, and a due picture is drawn, with and without the arrow. At steps 0 to 3 the arrow moves in every frame as before.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Look at it once on the 3D floor while the detail is at step 4 or 5."
+},
+{
+ "id": "ACC-6312",
+ "description": "The steps of detail are proven on the real 3D floor and in the running game (#1698)",
+ "acceptance": "With the 3D floor and its models loaded, every step sets the soft edges, the shadows and the size that the table in docs/PERFORMANCE.md names, and the picture still fills the window. The game's own frame, run slowly against the real clock, loses the first step by itself. 30 minutes at every step on the 3D floor, paced as in a window, end in one and the same state.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "game/ui/floor_3d.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Compare pictures of steps 0, 2 and 3; the test runs without a screen and sees no picture."
 }
 ]

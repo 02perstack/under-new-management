@@ -81,6 +81,7 @@ func set_away(gone: bool) -> void:
 
 func set_on(setting: bool) -> void:
 	wanted=setting and Scene.available()
+	main.detail.reset()
 	loading=Scene.missing(main.model) if wanted else []
 	show_floor(wanted and loading.is_empty())
 
@@ -167,7 +168,7 @@ func make_label(align: int) -> Label:
 	return label
 
 ## Called before every frame, beside the flat backdrop's own sync.
-func sync(delta: float) -> void:
+func sync(delta: float, due: bool=true) -> void:
 	if wanted and not on: load_some(LOAD_MS)
 	var covered: bool=(main.shell.is_open() and not main.shell.session_open) or is_instance_valid(main.view_3d)  # G-015: the pause menu dims the floor, the title replaces it
 	visible=on and not covered
@@ -186,12 +187,12 @@ func sync(delta: float) -> void:
 	if not visible: return
 	scene.set_night(float(main.floor_painter.daylight().alpha)/0.26)
 	position=Vector2.ZERO
-	Scene.fit_window(self,main.size)
+	Scene.fit_window(self,main.size,main.detail.step().size)
 	if eyes:
 		if not can_stand(Vector2i(at.round())): stand()  # another site, shift or save was opened, or a machine stands here now
 		walk(delta)
 	var changed: bool=scene.follow(main,eyes)
-	var moving: bool=scene.animate_for(main)
+	var moving: bool=(changed or due) and scene.animate_for(main)
 	if eyes: place_eyes()
 	else: place_camera()
 	var picture: Array=[camera.transform,camera.size,camera.projection,size,main.wall_view.mode,main.wall_view.turn]
@@ -251,6 +252,13 @@ func stand() -> void:
 	if not can_stand(Vector2i(at.round())): at=Vector2(free_tile())
 	heading=Scene.facing(Vector2(main.model.site_width(),main.model.site_height())*0.5-at)+PI
 	pitch=-0.08
+
+## #1698: the soft edges, the shadows and the size of the picture (detail_steps.gd).
+func apply_detail(step: Dictionary) -> void:
+	if view==null: return
+	view.msaa_3d=Viewport.MSAA_2X if step.edges else Viewport.MSAA_DISABLED
+	scene.sun.shadow_enabled=step.shadows
+	shown=[]
 
 func leave_eyes() -> void:
 	if not eyes: return

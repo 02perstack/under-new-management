@@ -51,6 +51,9 @@ def render(perf, sizes=()):
               '| Measure | Samples | Median | Mean | p95 | Max |', '|---|---|---|---|---|---|']
     for s in perf.get('frames', []):
         state = 'running at %sx (%s simulated minutes)' % (s['speed'], s['minutes']) if s['speed'] else 'paused'
+        if 'detail' in s:
+            step = 'detail chosen by the game, step %s at the end' % s['detail_at_end'] if s['detail'] < 0 else 'detail step %s' % s['detail']
+            state += ', %s floor, %s, %s draw calls in the last frame' % (s['floor'], step, s['draw_calls'])
         lines.append(stat_row('Frame to frame, game ' + state, s))
     if 'tick_us' in perf:
         lines.append(stat_row('Simulation tick (full shift, %s ticks)' % perf.get('shift_ticks', '?'), perf['tick_us']))
