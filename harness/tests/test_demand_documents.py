@@ -33,6 +33,17 @@ class DemandDocumentsTests(unittest.TestCase):
             self.assertIn(source, lesson.read_text(encoding='utf-8'), 'the lesson records the same source')
             self.assertIn('**None yet**', row)
 
+    def test_full_cost_is_an_estimate_that_adds_up_and_is_not_yet_timed(self):
+        page = read('docs/demand/full-cost.md')
+        rows = re.findall(r'^\| [^|]+ \| (Organiser|Learner) \| ([\d.]+) \| ([\d.]+) \| [^|]+ \| *\|$', page, re.M)
+        self.assertGreaterEqual(len(rows), 6, 'each part has an estimate and an empty measured cell')
+        total = {who: [sum(float(r[i]) for r in rows if r[0] == who) for i in (1, 2)] for who in ('Organiser', 'Learner')}
+        low, high = (total['Organiser'][i] + 4 * total['Learner'][i] for i in (0, 1))
+        self.assertIn(f'**{low:g} to {high:g} person-hours**', page)
+        self.assertIn('estimate', page)
+        self.assertIn('## What stops to make room', page)
+        self.assertIn('(demand/full-cost.md)', read('docs/INTRO_SESSION.md'))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -35834,5 +35834,21 @@
  ],
  "dependencies": [],
  "next_action": "An adopter says which failure they recognise; evidence needs a site and observation."
+},
+{
+ "id": "ACC-6463",
+ "description": "The full cost of a first session in hours, with its range and assumptions, and what would stop to make room (#1535)",
+ "acceptance": "test_demand_documents.py: every part has an estimate and an empty measured cell, and the published range adds up. Still open: time each part in a real session.",
+ "release": "v1",
+ "owner": "Product",
+ "status": "open",
+ "sources": [
+  "docs/demand/full-cost.md"
+ ],
+ "tests": [
+  "harness/tests/test_demand_documents.py"
+ ],
+ "dependencies": [],
+ "next_action": "A person runs a session, times each part and replaces the estimate."
 }
 ]
