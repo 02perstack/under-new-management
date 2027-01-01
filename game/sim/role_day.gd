@@ -402,6 +402,11 @@ static func measures() -> Dictionary:
 		"warned_wrong":func(m): return int(_noted(m,"second idea") in [1,2]),
 		"owner_clamp":func(m): return int([0,1,-2,-1][_noted(m,"first idea")]+[0,0,-2,1][_noted(m,"second idea")]>=0), # #1613: a no costs more than a doubt, and agreeing wins a little back
 		"asks_first":func(m): return int(measures()["warned_right"].call(m)>measures()["warned_wrong"].call(m)),
+		"date_set":func(m): return _noted(m,"date set"),
+		"sam_told":func(m): return _noted(m,"sam told"),
+		"job_end":func(m): return _noted(m,"job end"),
+		"team_word":func(m): return _noted(m,"team word"),
+		"jules_now":func(m): return [0,[0,4,2,1][_noted(m,"date set")],2,3][_noted(m,"job end")], # #1617: 1 makes the list, 2 cuts metal, 3 has gone, 4 still open because the first date came too late
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),

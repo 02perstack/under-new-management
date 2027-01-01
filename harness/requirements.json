@@ -35789,5 +35789,24 @@
   "ACC-4260"
  ],
  "next_action": "A person who has worked under an owner or a board must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6206",
+ "description": "A supervisor can end coaching that is no longer helping (#1617)",
+ "acceptance": "In the dilemma \"A date for a friend\" Jules, a friend, does not reach the standard, and nobody has told Sam that others rebuild the crooked cabinets. The supervisor sets a standard and a date or only talks again, and in the fifth week offers more help, another job or a parting. Without an early date the matter is still open in the ninth week, or the ending costs more; the time at the machine and the openness of Ren and Sam show what waiting does to the others. That rules differ by country is said before the first decision.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_truth_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "An employment lawyer and a people adviser must review the case before anybody teaches with it; it stays a draft until then."
 }
 ]

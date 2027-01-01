@@ -12515,6 +12515,1133 @@
      }
     }
    ]
+  },
+  "a-date-for-a-friend": {
+   "issue": 1617,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "A date for a friend",
+    "es": "Una fecha para un amigo"
+   },
+   "question": {
+    "en": "A friend does not reach the standard, and a colleague has never been told. When does help become a way not to decide, and who pays while you wait?",
+    "es": "Un amigo no llega al listón, y a una persona del equipo nadie se lo ha dicho nunca. ¿Cuándo se convierte la ayuda en una forma de no decidir, y quién paga mientras esperas?"
+   },
+   "play": {
+    "length": 659,
+    "overnight": true,
+    "measures": [
+     "kept",
+     "bank",
+     "date_set",
+     "sam_told",
+     "job_end",
+     "team_word",
+     "jules_now",
+     "extra_minutes",
+     "voice_2",
+     "voice_3"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 2500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "A date for a friend",
+      "owner": "Shift lead"
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 205,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 206,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 425,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 426,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 3,
+      "at": 1
+     },
+     {
+      "do": "pause_machine",
+      "station": 0,
+      "minutes": 45,
+      "if": [
+       {
+        "fact": "date_set",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 222,
+      "after": {
+       "en": "Fifth week. A line is missing in the metal list. The cutting machine stands still for 45 minutes.",
+       "es": "Quinta semana. Falta una línea en la lista de chapa. La máquina de corte está parada 45 minutos."
+      }
+     },
+     {
+      "do": "pause_machine",
+      "station": 0,
+      "minutes": 30,
+      "if": [
+       {
+        "fact": "date_set",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 222,
+      "after": {
+       "en": "Fifth week. A line is missing in the metal list. The cutting machine stands still for 30 minutes.",
+       "es": "Quinta semana. Falta una línea en la lista de chapa. La máquina de corte está parada 30 minutos."
+      }
+     },
+     {
+      "do": "pause_machine",
+      "station": 0,
+      "minutes": 15,
+      "if": [
+       {
+        "fact": "date_set",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 222,
+      "after": {
+       "en": "Fifth week. A line is missing in the metal list. Jules saw it himself at seven; the cutting machine stands still for 15 minutes.",
+       "es": "Quinta semana. Falta una línea en la lista de chapa. Jules la vio él mismo a las siete; la máquina de corte está parada 15 minutos."
+      }
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 1,
+      "if": [
+       {
+        "fact": "sam_told",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 223,
+      "after": {
+       "en": "Sam measures twice, and asks Ren once a day. Ren goes home at five.",
+       "es": "Sam mide dos veces, y pregunta a Ren una vez al día. Ren se va a casa a las cinco."
+      }
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 5,
+      "if": [
+       {
+        "fact": "sam_told",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 223,
+      "after": {
+       "en": "Ren has rebuilt six more cabinets after work. This week he has stopped saying good night.",
+       "es": "Ren ha rehecho seis armarios más después del trabajo. Esta semana ya no da las buenas noches."
+      }
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 2,
+      "if": [
+       {
+        "fact": "sam_told",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 223,
+      "after": {
+       "en": "For two weeks the crooked cabinets stood by the wall. Then Sam asked Ren: \"How long have you been doing this for me?\" Since then they have been measuring together.",
+       "es": "Durante dos semanas los armarios torcidos estuvieron junto a la pared. Luego Sam preguntó a Ren: «¿Cuánto llevas haciendo esto por mí?» Desde entonces miden juntos."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "jules_now",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 442,
+      "after": {
+       "en": "Ninth week. Four lists without a missing line. Jules no longer looks over to see whether you are checking.",
+       "es": "Novena semana. Cuatro listas sin que falte una línea. Jules ya no mira de reojo si lo estás revisando."
+      }
+     },
+     {
+      "do": "pause_machine",
+      "station": 0,
+      "minutes": 10,
+      "if": [
+       {
+        "fact": "jules_now",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "job_end",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 442,
+      "after": {
+       "en": "Ninth week. Of the two lists since then, one was short. Jules put it on your desk himself: \"I am good with metal, not with lists.\" He now works at the cutting machine, and Mara makes the list. She asks him twice, and the machine stands still for 10 minutes.",
+       "es": "Novena semana. De las dos listas desde entonces, en una faltaba una línea. Jules la puso él mismo en tu mesa: «Lo mío es la chapa, no las listas». Ahora trabaja en la máquina de corte, y la lista la hace Mara. Le pregunta dos veces, y la máquina está parada 10 minutos."
+      }
+     },
+     {
+      "do": "pause_machine",
+      "station": 0,
+      "minutes": 10,
+      "if": [
+       {
+        "fact": "jules_now",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "job_end",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 442,
+      "after": {
+       "en": "Ninth week. Jules works at the cutting machine, and Mara makes the list. She asks him twice, and the machine stands still for 10 minutes. You two no longer have lunch together.",
+       "es": "Novena semana. Jules trabaja en la máquina de corte, y la lista la hace Mara. Le pregunta dos veces, y la máquina está parada 10 minutos. Ya no coméis juntos."
+      }
+     },
+     {
+      "do": "pause_machine",
+      "station": 0,
+      "minutes": 25,
+      "if": [
+       {
+        "fact": "jules_now",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 442,
+      "after": {
+       "en": "Ninth week. Friday was Jules's last day. Mara makes the list and has to look everything up, and the cutting machine stands still for 25 minutes.",
+       "es": "Novena semana. El viernes fue el último día de Jules. Mara hace la lista y tiene que buscarlo todo, y la máquina de corte está parada 25 minutos."
+      }
+     },
+     {
+      "do": "away",
+      "worker": 1,
+      "start": 443,
+      "end": 3000,
+      "free": true,
+      "wait": 60,
+      "if": [
+       {
+        "fact": "jules_now",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 443
+     },
+     {
+      "do": "pause_machine",
+      "station": 0,
+      "minutes": 60,
+      "if": [
+       {
+        "fact": "jules_now",
+        "at_least": 4,
+        "at_most": 4
+       }
+      ],
+      "at": 442,
+      "after": {
+       "en": "Ninth week. Of the two lists since then, one was short, and the cutting machine stands still for 60 minutes. On Friday you wanted to decide. The people adviser stops you: two weeks after the first date that he ever heard are too few. Four more weeks.",
+       "es": "Novena semana. De las dos listas desde entonces, en una faltaba una línea, y la máquina de corte está parada 60 minutos. El viernes querías decidir. La asesora de personal te para: dos semanas desde la primera fecha que ha oído son pocas. Cuatro semanas más."
+      }
+     },
+     {
+      "do": "conversation",
+      "worker": 2,
+      "topic": "performance",
+      "approach": "forceful",
+      "told": true,
+      "if": [
+       {
+        "fact": "jules_now",
+        "at_least": 4,
+        "at_most": 4
+       }
+      ],
+      "at": 444
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 0,
+      "if": [
+       {
+        "fact": "sam_told",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 445,
+      "after": {
+       "en": "Of Sam's last twenty cabinets, one was crooked. Sam found it first.",
+       "es": "De los últimos veinte armarios de Sam, uno estaba torcido. Sam lo vio antes que nadie."
+      }
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 6,
+      "if": [
+       {
+        "fact": "sam_told",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 445,
+      "after": {
+       "en": "Somebody in the canteen has asked who rebuilds Sam's cabinets these days. \"Everybody knew,\" says Sam to you, \"except me.\"",
+       "es": "En la cantina alguien preguntó quién rehace ahora los armarios de Sam. «Lo sabía todo el mundo», te dice Sam, «menos yo»."
+      }
+     },
+     {
+      "do": "conversation",
+      "worker": 3,
+      "topic": "performance",
+      "approach": "forceful",
+      "told": true,
+      "if": [
+       {
+        "fact": "sam_told",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 446
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 1,
+      "if": [
+       {
+        "fact": "sam_told",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 445,
+      "after": {
+       "en": "Of Sam's last twenty cabinets, two were crooked. Sam rebuilt both.",
+       "es": "De los últimos veinte armarios de Sam, dos estaban torcidos. Sam rehízo los dos."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "cash",
+      "crew_today"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      },
+      "crew_today": {
+       "en": "At work today",
+       "es": "Hoy en el trabajo"
+      }
+     },
+     "hidden": [
+      {
+       "id": "evenings",
+       "why": {
+        "en": "How many evenings Ren has stayed longer.",
+        "es": "Cuántas tardes se ha quedado Ren más rato."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 30,
+     "prompt": {
+      "en": "First week, half past eight. Every Friday Jules orders the metal. You two started here together, and he was at your wedding. Since spring two lists in five have had a line missing, and then the cutting machine stands still. You have had two good talks about it over coffee. Mara asks: \"And what came of them?\" Then she adds: \"If this can ever end his job, talk to the people adviser now. What a warning must say, and what he is owed, differs from country to country.\"",
+      "es": "Primera semana, las ocho y media. Jules pide la chapa cada viernes. Empezasteis aquí a la vez, y estuvo en tu boda. Desde la primavera, en dos de cada cinco listas falta una línea, y entonces la máquina de corte se para. Lo habéis hablado dos veces, bien, con un café. Mara pregunta: «¿Y qué salió de ahí?» Y añade: «Si esto puede acabar algún día con su puesto, habla ya con la asesora de personal. Qué tiene que decir un aviso, y qué se le debe, cambia de un país a otro»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "A third talk, longer than the last two and without hurry: he knows himself what is at stake",
+        "es": "Una tercera charla, más larga que las dos anteriores y sin prisa: él mismo sabe lo que se juega"
+       },
+       "after": {
+        "en": "It is a good talk, and he thanks you for it. Neither of you has named a date.",
+        "es": "Es una buena charla, y te da las gracias. Ninguno de los dos ha dicho una fecha."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "date set",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "A standard and a date: four Fridays with no line missing, and how he does it is up to him",
+        "es": "Un listón y una fecha: cuatro viernes sin que falte una línea, y el cómo lo decide él"
+       },
+       "after": {
+        "en": "You also say what can follow if not: another job here, or a parting. The people adviser has read that sentence before. He writes down the date. \"I will manage.\" He asks for nothing.",
+        "es": "También dices qué puede pasar si no: otro puesto aquí, o una despedida. La asesora de personal ha leído antes esa frase. Apunta la fecha. «Me apaño». No pide nada."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "date set",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_firm",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "A standard, a date, and every Tuesday an hour with him at the list",
+        "es": "Un listón, una fecha y, cada martes, una hora con él ante la lista"
+       },
+       "after": {
+        "en": "Four Fridays with no line missing. You also say what can follow if not: another job here, or a parting. The people adviser has read that sentence before. Each Tuesday costs you an hour, and him some pride.",
+        "es": "Cuatro viernes sin que falte una línea. También dices qué puede pasar si no: otro puesto aquí, o una despedida. La asesora de personal ha leído antes esa frase. Cada martes te cuesta una hora, y a él algo de orgullo."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "date set",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 60,
+     "prompt": {
+      "en": "The same morning, nine o'clock. Sam has been building cabinets for a year and is proud of it. One in five is crooked. Ren rebuilds it after work, and everybody knows that, except Sam. \"Leave it,\" says Ren. \"It would only hurt.\"",
+      "es": "La misma mañana, las nueve. Sam lleva un año montando armarios, y con orgullo. Uno de cada cinco sale torcido. Ren lo rehace después del trabajo, y lo sabe todo el mundo, menos Sam. «Déjalo», dice Ren. «Solo haría daño»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Show Sam one of the crooked cabinets today, just the two of you, and say who has rebuilt the others",
+        "es": "Enseñarle hoy a Sam uno de los armarios torcidos, a solas, y decirle quién ha rehecho los demás"
+       },
+       "after": {
+        "en": "Sam says nothing for a while. \"A year?\" And then: \"Show me where it goes wrong.\" Until lunch Ren is angry with you.",
+        "es": "Sam calla un rato. «¿Un año?» Y luego: «Enséñame dónde se tuerce». Hasta la hora de comer Ren está enfadado contigo."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "sam told",
+         "value": 1
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 20
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "First settle the matter with Jules, then Sam",
+        "es": "Resolver primero lo de Jules, y luego lo de Sam"
+       },
+       "after": {
+        "en": "Ren nods. This evening he stays longer again.",
+        "es": "Ren asiente. Esta tarde vuelve a quedarse más rato."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "sam told",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Ren to stop rebuilding, so that Sam sees the results",
+        "es": "Pedirle a Ren que deje de rehacerlos, para que Sam vea el resultado"
+       },
+       "after": {
+        "en": "\"And nobody tells Sam why?\" Ren does it, and does not like it.",
+        "es": "«¿Y nadie le dice a Sam por qué?» Ren lo hace, y no le gusta."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "sam told",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "specific_firm",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 250,
+     "prompt": {
+      "en": "Fifth week, half past eight. Jules sits opposite you. \"Tell me straight,\" he says. Whatever you say, he will be at your table or he will not be at your table on Sunday.",
+      "es": "Quinta semana, las ocho y media. Jules está sentado enfrente. «Dímelo claro», pide. Digas lo que digas, el domingo estará en tu mesa o no estará."
+     },
+     "also": [
+      {
+       "fact": "date_set",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "Two of the last four lists were short. What was agreed, each of you remembers in his own way.",
+       "es": "En dos de las últimas cuatro listas faltaba algo. Lo que acordasteis lo recuerda cada uno a su manera."
+      },
+      {
+       "fact": "date_set",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "The date is today. Two of the four lists were short: no better than in spring, and he tried alone.",
+       "es": "La fecha es hoy. En dos de las cuatro listas faltaba algo: no va mejor que en primavera, y lo intentó por su cuenta."
+      },
+      {
+       "fact": "date_set",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "The date is today. One of the four lists was short: better than in spring, and not what you two agreed.",
+       "es": "La fecha es hoy. En una de las cuatro listas faltaba algo: mejor que en primavera, y no lo que acordasteis."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Two more weeks with an hour together each Tuesday, and then it is decided for good",
+        "es": "Dos semanas más con una hora juntos cada martes, y entonces se decide del todo"
+       },
+       "after": {
+        "en": "\"And then it is really decided?\" Yes, you say. The cutting machine will wait for two more Fridays.",
+        "es": "«¿Y entonces se decide de verdad?» Sí, le dices. La máquina de corte esperará dos viernes más."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "job end",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true,
+         "if": [
+          {
+           "fact": "date_set",
+           "at_least": 3,
+           "at_most": 3
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_firm",
+         "told": true,
+         "if": [
+          {
+           "fact": "date_set",
+           "at_least": 1,
+           "at_most": 2
+          }
+         ]
+        }
+       ],
+       "also": [
+        {
+         "fact": "date_set",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "It is the first date that he has heard.",
+         "es": "Es la primera fecha que oye."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Another job for the same pay: he cuts, which he does well, and Mara makes the list",
+        "es": "Otro puesto con el mismo sueldo: él corta, que se le da bien, y Mara hace la lista"
+       },
+       "after": {
+        "en": "He looks at his hands. \"So I go back to the machine.\" Then: \"It is the better place for me. Give me a week before I say so.\"",
+        "es": "Se mira las manos. «Así que vuelvo a la máquina». Y luego: «Es mejor sitio para mí. Dame una semana antes de que lo diga yo»."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "job end",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_firm",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "A parting: a last day, three months' pay and a true reference",
+        "es": "Una despedida: un último día, tres meses de sueldo y una referencia veraz"
+       },
+       "after": {
+        "en": "You say it in the first sentence. The three months cost $3,000.",
+        "es": "Lo dices en la primera frase. Los tres meses cuestan 3000 $."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "job end",
+         "value": 3
+        },
+        {
+         "do": "pay",
+         "amount": 3000
+        },
+        {
+         "do": "pay",
+         "amount": 1500,
+         "if": [
+          {
+           "fact": "date_set",
+           "at_least": 1,
+           "at_most": 1
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true,
+         "if": [
+          {
+           "fact": "date_set",
+           "at_least": 1,
+           "at_most": 1
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true,
+         "if": [
+          {
+           "fact": "date_set",
+           "at_least": 1,
+           "at_most": 1
+          }
+         ]
+        }
+       ],
+       "also": [
+        {
+         "fact": "date_set",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "\"When did you warn me?\" You cannot name a day. The people adviser asks the same, stops the letter and has it put right: $1,500 more. Ren and Sam hear of it and ask each other who is next.",
+         "es": "«¿Cuándo me avisaste?» No puedes decir un día. La asesora de personal pregunta lo mismo, para la carta y la hace corregir: 1500 $ más. Ren y Sam se enteran, y se preguntan quién será el siguiente."
+        },
+        {
+         "fact": "date_set",
+         "at_least": 2,
+         "at_most": 3,
+         "en": "\"You said it in the first week,\" says Jules. \"I hoped that you would forget it.\" Was it the only way? He could have gone back to the machine.",
+         "es": "«Lo dijiste la primera semana», dice Jules. «Esperaba que se te olvidara». ¿Era el único camino? Podría haber vuelto a la máquina."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 470,
+     "prompt": {
+      "en": "Ninth week, half past eight. At the coffee machine the talk stops when you come. Everybody has seen something in these weeks, and nobody has been told anything.",
+      "es": "Novena semana, las ocho y media. Junto a la cafetera la conversación se corta cuando llegas. En estas semanas todo el mundo ha visto algo, y a nadie se le ha dicho nada."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask Ren and Sam what these weeks were like for them, and only listen",
+        "es": "Preguntar a Ren y a Sam cómo han vivido estas semanas, y solo escuchar"
+       },
+       "after": {
+        "en": "Ren needs a moment. \"I have been waiting since spring for you to see it.\" It takes twenty minutes, and Assembly stands still.",
+        "es": "Ren necesita un momento. «Desde la primavera esperaba a que lo vieras». Son veinte minutos, y montaje está parado."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "team word",
+         "value": 1
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 20
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ],
+       "also": [
+        {
+         "fact": "jules_now",
+         "at_least": 4,
+         "at_most": 4,
+         "en": "\"And I am still waiting,\" he says.",
+         "es": "«Y sigo esperando», dice."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say who does which work from today, and that the reasons stay between you and Jules",
+        "es": "Decir quién hace qué a partir de hoy, y que los motivos quedan entre Jules y tú"
+       },
+       "after": {
+        "en": "It takes two minutes. Nobody asks for the reasons.",
+        "es": "Son dos minutos. Nadie pregunta por los motivos."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "team word",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true,
+         "if": [
+          {
+           "fact": "jules_now",
+           "at_least": 1,
+           "at_most": 3
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true,
+         "if": [
+          {
+           "fact": "jules_now",
+           "at_least": 1,
+           "at_most": 3
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true,
+         "if": [
+          {
+           "fact": "jules_now",
+           "at_least": 4,
+           "at_most": 4
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true,
+         "if": [
+          {
+           "fact": "jules_now",
+           "at_least": 4,
+           "at_most": 4
+          }
+         ]
+        }
+       ],
+       "also": [
+        {
+         "fact": "jules_now",
+         "at_least": 4,
+         "at_most": 4,
+         "en": "\"The same as before, then,\" says Ren.",
+         "es": "«O sea, lo mismo que antes», dice Ren."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say nothing: this is about one person, and that person has a right to peace",
+        "es": "No decir nada: es cosa de una persona, y esa persona tiene derecho a que la dejen en paz"
+       },
+       "after": {
+        "en": "By noon there are three versions of it. In the worst one you come off badly, and so does Jules.",
+        "es": "A mediodía circulan tres versiones. En la peor quedas mal tú, y Jules también."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "team word",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Nine weeks have passed, and of three of them you played one day. {kept} orders left on time on those days, and there is ${bank} in the bank. Readiness to speak up: Ren {voice_2}, Sam {voice_3}. It began at 50 out of 100. They are figures in a game, not measures of real people.",
+    "es": "Han pasado nueve semanas; de tres de ellas has jugado un día. En esos días {kept} pedidos salieron a tiempo, y en el banco hay {bank} $. Disposición a hablar: Ren {voice_2}, Sam {voice_3}. Empezó en 50 sobre 100. Son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "jules_now",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Jules makes the list, and it is right. A date and an hour on Tuesdays did what two talks over coffee had not done.",
+     "es": "Jules hace la lista, y está bien. Una fecha y una hora los martes lograron lo que no lograron dos charlas con café."
+    },
+    {
+     "fact": "jules_now",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Jules cuts metal, and does it well. He has lost a task and kept his work.",
+     "es": "Jules corta chapa, y lo hace bien. Ha perdido una tarea y ha conservado el trabajo."
+    },
+    {
+     "fact": "jules_now",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "Jules has gone. On Sunday there was one plate fewer on your table.",
+     "es": "Jules se ha ido. El domingo hubo un plato menos en tu mesa."
+    },
+    {
+     "fact": "jules_now",
+     "at_least": 4,
+     "at_most": 4,
+     "en": "Nine weeks have passed, and it is still open. The first date came in the fifth week, so everything began there. Ren has paid for that, and the cutting machine too.",
+     "es": "Han pasado nueve semanas, y sigue abierto. La primera fecha llegó en la quinta semana, así que todo empezó ahí. Lo ha pagado Ren, y también la máquina de corte."
+    },
+    {
+     "fact": "sam_told",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Sam was spared for nine weeks, and heard it in the canteen.",
+     "es": "A Sam se le ahorró el disgusto nueve semanas, y se enteró en la cantina."
+    },
+    {
+     "fact": "sam_told",
+     "at_least": 1,
+     "en": "Two people got kindness in this story, and both would have needed a clear word as well: one of them a date, the other the truth. Nobody here is lazy, and why Jules misses a line is not in the story. Before you judge it in life, you ask, and you ask what would help.\n\nThere is no score here. No employment lawyer and no people adviser has checked this case; notice, pay and the right to be heard differ from country to country. Whom are you protecting at the moment, and from what?",
+     "es": "En esta historia dos personas recibieron amabilidad, y a las dos les habría hecho falta además una palabra clara: a una, una fecha; a la otra, la verdad. Aquí nadie es vago, y por qué a Jules se le escapa una línea no está en la historia. En la vida, antes de juzgarlo, se pregunta, y se pregunta qué ayudaría.\n\nAquí no hay puntos. Ningún abogado laboralista ni asesor de personal ha revisado este caso; el preaviso, la indemnización y el derecho a ser oído cambian de un país a otro. ¿A quién estás protegiendo ahora mismo, y de qué?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Name a date",
+      "es": "Poner una fecha"
+     },
+     "gain": {
+      "en": "Everybody knows when it will be decided, he too.",
+      "es": "Todo el mundo sabe cuándo se decide, él también."
+     },
+     "cost": {
+      "en": "You have to keep it.",
+      "es": "Tienes que cumplirla."
+     }
+    },
+    {
+     "choice": {
+      "en": "Help once more",
+      "es": "Ayudar una vez más"
+     },
+     "gain": {
+      "en": "It can be enough, when the goal was clear from the start.",
+      "es": "Puede bastar, si la meta estaba clara desde el principio."
+     },
+     "cost": {
+      "en": "The others wait with you.",
+      "es": "Los demás esperan contigo."
+     }
+    },
+    {
+     "choice": {
+      "en": "Another job",
+      "es": "Otro puesto"
+     },
+     "gain": {
+      "en": "What he does well stays in the house.",
+      "es": "Lo que hace bien se queda en la casa."
+     },
+     "cost": {
+      "en": "It feels like a step down, and someone else gets the task.",
+      "es": "Se siente como un paso atrás, y otra persona carga con la tarea."
+     }
+    },
+    {
+     "choice": {
+      "en": "Part",
+      "es": "Separarse"
+     },
+     "gain": {
+      "en": "It is clear, and the others can plan.",
+      "es": "Queda claro, y los demás pueden organizarse."
+     },
+     "cost": {
+      "en": "You lose him, and what he knew.",
+      "es": "Lo pierdes a él, y lo que sabía."
+     }
+    },
+    {
+     "choice": {
+      "en": "Spare somebody the truth",
+      "es": "Ahorrarle la verdad a alguien"
+     },
+     "gain": {
+      "en": "Today nobody is hurt.",
+      "es": "Hoy no le duele a nadie."
+     },
+     "cost": {
+      "en": "The person cannot learn, and hears it later from others.",
+      "es": "La persona no puede aprender, y se entera más tarde por otros."
+     }
+    }
+   ]
   }
  }
 }

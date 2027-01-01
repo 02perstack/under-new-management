@@ -100,6 +100,7 @@ So bold options win less often than chance, and the best course of 18 of the 42 
 - *Before you know how it ends* (#1606): each answer to a helper is asked for before the result is known, and changes what the helper does the next day.
 - *Two who are both right* (#1610): three decisions in one meeting, then a visit a week later. The measure `agreement_held` is a rule of the game: two of three things must be there, and the end names them.
 - *The owner has an idea* (#1613): three ideas of a charming owner, two bad and one good. `owner_clamp` is the chance that objections cost, right or wrong; `warned_right` and `warned_wrong` count them for the last decision and the end.
+- *A date for a friend* (#1617): `jules_now` says what became of him, and stays open when the first date came too late to decide on. The advice to ask a people adviser comes before the first decision. An employment lawyer and a people adviser must read this case before anybody teaches with it.
 
 **Results that arrive later (#1558).** A goal with `later`, the reason in both languages, is not told at the end of the day: "Not known yet". The player may write what they expect. The result comes when the role days are opened on another day, once by itself and afterwards from the start page of the day. `problems()` refuses to withhold a danger, or a result that a decision of the same day depends on. In a career every result is told at once, because the next job needs it.
 
