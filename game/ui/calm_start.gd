@@ -7,10 +7,10 @@ const SECTION="interface"
 ## Screen -> the buttons that wait, by their English caption.
 const LATER={
 	"title":["Create","Load game","Credits"],
-	"door_Learn":["Method modules","Role days","My next cases","My decisions and rules","My practice journal"],
+	"door_Learn":["Method modules","Role days","My next cases","My decisions and rules","A method for somebody else","My practice journal"],
 	"door_Play":["Industry Circuit","Today's challenge","Market","Play together"],
 	"door_Train others":["Run a live exercise","Cohort and course view (instructor)","Team results (class comparison)"],
-	"door_Create":["Make a campaign","Brand pack"]}
+	"door_Create":["Gallery of finished places","Make a campaign","Brand pack"]}
 
 static func on(shell) -> bool: return bool(shell.settings.get_value(SECTION,"calm",false))
 
