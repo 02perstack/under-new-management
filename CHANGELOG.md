@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **People desk, Say thank you:** tell somebody what was good and why it mattered, in front of the crew or alone. People differ in what they like, and you can ask. A thank-you that fits changes what somebody dares to ask you for a week later.
 - **Learn, A method for somebody else:** write one page of steps for a task and let another person follow it, one step at a time. You see at which step your page stopped them, in their own words.
 - **Shift plan, State my intent:** before a shift, write what it is for and what the crew may decide without you. The crew does what the page says and nothing for what it leaves out, and afterwards you see which gap led to what.
 - **Learn, My next cases, My progress in one skill:** a small chart of your own attempts at different cases. Each point says how many cases it rests on and how uncertain it is, and below ten cases the page says that there is too little evidence.

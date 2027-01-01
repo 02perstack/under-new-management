@@ -36639,5 +36639,29 @@
   "ACC-6317"
  ],
  "next_action": "A trainer tries whether learners see the link between a gap and its result. The crew cannot read the sentences."
+},
+{
+ "id": "ACC-6250",
+ "description": "A supervisor says what was good and why, in the way the person likes, and a thank-you that landed changes what somebody dares to ask for a week later (#1624)",
+ "acceptance": "recognition_tests.gd: Say thank you opens from the People desk, the shift huddle and a person's own page. It offers only what the shop recorded for this person in this shift or the last one: an order finished in time, help for a colleague, a concern raised, an idea; and the empty words 'good work'. The supervisor adds what it did for somebody, a comparison with the others or nothing, and says it in front of the crew or alone; everybody who hears it stops for two minutes. Each person likes one of the two, set by roster place and never by name, and says so when asked. The page answers with what could be seen, without a figure. Once a shift and never twice for the same work. Five shifts after a thank-you with its reason, said in the way the person likes, the person asks to learn a step they cannot do yet; the page and the morning say so, with the words that led to it. The same run without it, or with one that did not land, brings no wish. A yes starts the usual supervised practice, five minutes shorter; a no closes the wish. What was said is kept with the person, also on a second site. A save from before it loads; a damaged record is refused. Every control is whole at 800x600 with the largest text in Spanish and takes the keyboard. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/recognition.gd",
+  "game/ui/recognition_ui.gd",
+  "game/sim/simulation.gd",
+  "game/ui/people_surface.gd",
+  "game/ui/shift_rituals.gd",
+  "game/ui/hud_panels.gd",
+  "game/ui/campaign_progress_ui.gd"
+ ],
+ "tests": [
+  "tests/recognition_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-420"
+ ],
+ "next_action": "Somebody who leads a crew reads the eight reactions and the two preferences. A crew member cannot thank another one yet."
 }
 ]

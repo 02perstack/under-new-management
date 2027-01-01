@@ -372,6 +372,7 @@ func talk_to_worker(index: int) -> void:
 			main.report_dialogs.report_navigation_link(L.t("Compare training options"),from_worker,func(): open_training_comparison(index))
 		elif aim=="mentor" or aim=="priorities":
 			main.report_dialogs.report_navigation_link(L.t("Roster board"),from_worker,func(): main.people_surface.show_roster())
+		main.report_dialogs.report_navigation_link("Say thank you",from_worker,func(): preload("res://game/ui/recognition_ui.gd").open(main,index))
 		main.report_dialogs.report_link(L.t("Teach a job (four steps)"),func(): open_teaching(index))
 		main.report_dialogs.report_navigation_link(L.t("Have a difficult conversation"),from_worker,func(): start_conversation(index))
 		for case_id in Leadership.short_cases().get("cases",{}):

@@ -112,6 +112,7 @@ func show_huddle(note: String="") -> void:
 		main.refresh()
 		show_huddle(result.text))
 	link(L.t("Before the shift"),func(): main.preparation_page.open())
+	main.report_navigation_link("Say thank you",show_huddle,func(): preload("res://game/ui/recognition_ui.gd").open(main))
 	link(L.t("Brief a team with several first languages"),show_briefing)
 	if not model().s.get("business",{}).get("daily_actions",[]).is_empty(): link(L.t("Review owned actions"),main.finance_surface.show_actions)
 	back()

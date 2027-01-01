@@ -27,6 +27,7 @@ extends "res://game/ui/desk_page.gd"
 ##                  person is doing now, fatigue and the safety controls in force.
 ##   HC-21          SITE CASES shows the imported case's brief above its scripted disruptions.
 
+const RecognitionUi=preload("res://game/ui/recognition_ui.gd")
 const SkillsMatrix=preload("res://game/sim/skills_matrix.gd")
 const Goals=preload("res://game/planner/scenario_planner.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
@@ -125,6 +126,7 @@ func open_desk() -> void:
 	link(L.t("Roster board"),show_roster)
 	link(L.t("Before the shift"),func(): main.preparation_page.open())
 	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
+	main.report_navigation_link("Say thank you",open_desk,func(): RecognitionUi.open(main))
 	link(L.t("Crew advice"),show_advice)
 	link(L.t("Floor walk"),func(): show_walk())
 	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
