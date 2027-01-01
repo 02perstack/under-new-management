@@ -339,12 +339,16 @@ static func watch_signal(model, record: Dictionary) -> void:
 static func settle_signal(model, record: Dictionary, state: String) -> void:
 	record.state=state
 	var change: int={"kept":KEPT_TRUST,"broken":BROKEN_TRUST}.get(state,0)
+	var gains: Dictionary={} # points: people
 	if change!=0:
 		for at in record.told:
+			var worth: int=Talk.gain(model,int(at),change)
+			gains[worth]=int(gains.get(worth,0))+1
 			var trust: Dictionary=Talk.state_for(model,int(at))
-			trust.trust=clampi(int(trust.trust)+change,0,100)
+			trust.trust=clampi(int(trust.trust)+worth,0,100)
 			Talk.trust_map(model)[str(int(at))]=trust
-	if state=="kept": model.log_event("The plan was stopped at the agreed signal. Trust rises by %d for %d people." % [change,record.told.size()])
+	if state=="kept":
+		for worth in gains: model.log_event("The plan was stopped at the agreed signal. Trust rises by %d for %d people." % [worth,gains[worth]])
 	elif state=="broken": model.log_event("The plan ran on after the agreed signal. Trust falls by %d for %d people." % [-change,record.told.size()])
 
 # ---------------------------------------------------------------- the plan said back (#1723)

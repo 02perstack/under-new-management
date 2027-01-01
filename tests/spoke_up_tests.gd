@@ -48,8 +48,8 @@ func turn(model) -> void:
 
 func texts() -> void:
 	var data: Dictionary=Ui.texts()
-	check(data.steps.size()==Spoke.STEPS.size() and data.ends.keys()==Spoke.ENDS.slice(1) and str(data.status).contains("Nobody has reviewed"),"every step and every end has its text, and the file says that nobody reviewed it")
-	for step in data.steps: for text in [step.seen]+step.do.values()+step.came.values():
+	check(data.steps.size()==Spoke.STEPS.size() and Spoke.ENDS.slice(1).all(func(end): return data.ends.has(end)) and str(data.status).contains("Nobody has reviewed"),"every step and every end has its text, and the file says that nobody reviewed it")
+	for step in data.steps: for text in [step.seen]+step.do.values()+step.came.values()+data.ends.values():
 		for lang in ["en","es"]:
 			var line: String=str(text[lang]).format({"name":"Jules","peer":"Ren","place":"the saw"})
 			check(not line.is_empty() and not line.contains("{") and RegEx.create_from_string("\\b([Hh]e|[Ss]he|[Hh]is|[Hh]er|[Hh]im|él|ella)\\b").search(line)==null,"a text that fits every person: "+line)
@@ -107,6 +107,20 @@ func adds_up() -> void:
 	check(story(late).end=="passed" and not late.s.workers[WHO].wellbeing.has("notice"),"stepping in late keeps the person, and does not undo it: %s" % [story(late)])
 	var quiet=told(["alone","alone","alone","alone","alone"])
 	check(story(quiet).end=="passed" and voice(quiet)<50,"kind words in private change nothing for the others: %d" % voice(quiet))
+	for passed in [late,quiet]:
+		check(Ui.became(passed,WHO).contains("has stopped telling you") and not Talk.will_raise_problem(passed,WHO),"who was passed over no longer tells, in the words and in the crew model: %d" % voice(passed))
+	check(voice(late,2)<50 and Ui.became(late,WHO).contains("tell you less"),"the others saw that nothing was done, and tell less: %d" % voice(late,2))
+	check(voice(quiet,2)==50 and not Ui.became(quiet,WHO).contains("tell you less") and Ui.became(quiet,WHO).contains("nothing has changed"),"after quiet talks nothing changes for the others, and the page says so: %d, %s" % [voice(quiet,2),Ui.became(quiet,WHO)])
+	check(Ui.became(model,WHO).contains("handed in notice"),"notice is said")
+	model.s.workers[WHO].wellbeing.erase("notice") # as Wellbeing does when a retention commitment was kept
+	check(Ui.became(model,WHO).contains("taken the notice back"),"a notice that was withdrawn is said: "+Ui.became(model,WHO))
+	var hurt=shop()
+	speak(hurt)
+	Talk.trust_map(hurt)[str(WHO)]=Talk.state_for(hurt,WHO).merged({"broken":1})
+	turn(hurt)
+	var had: int=int(Talk.state_for(hurt,WHO).trust)
+	Spoke.step_in(hurt,"open")
+	check(int(Talk.state_for(hurt,WHO).trust)==had+1,"after a broken promise stepping in gives half the trust")
 	var once=told(["open","","open","open","alone"])
 	check(story(once).end=="thanked","nobody has to be perfect")
 	var busy=shop()
@@ -204,5 +218,19 @@ func screens() -> void:
 	Ui.report(game)
 	var note=game.session_panels.comparison.find_child("SpokeUp",false,false)
 	check(note!=null and note.text.contains(L.t(Ui.DRAFT)),"the evening report tells it once more")
+	# Somebody who leaves for another reason: no step to take, no "until the shift ends", and the page says it.
+	Wellbeing.depart(model,WHO)
+	for lang in ["en","es"]:
+		L.select_locale(lang)
+		Ui.show(game,WHO)
+		await process_frame
+		var gone: String=game.report_text.text
+		check(gone.contains("for another reason" if lang=="en" else "por otro motivo") and not gone.contains(L.t("If you do nothing until the shift ends, it stays like this.")) and not gone.contains("%"),"who has left for another reason: "+gone)
+		check(game.report_links.find_child("Step_open",true,false)==null and game.report_links.find_child("Step_alone",true,false)==null,"nothing is left to step into")
+		note.free()
+		Ui.report(game)
+		note=game.session_panels.comparison.find_child("SpokeUp",false,false)
+		check(note!=null and note.text.contains("for another reason" if lang=="en" else "por otro motivo") and not note.text.contains(L.t("If you do nothing until the shift ends, it stays like this.")),"and the evening says the same: "+(note.text if note!=null else ""))
+	L.select_locale("en")
 	game.queue_free()
 	await process_frame

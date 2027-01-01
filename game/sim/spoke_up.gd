@@ -27,6 +27,9 @@ static func followed(model) -> int:
 static func weight(rec: Dictionary) -> int:
 	return rec.rows.reduce(func(sum,row): return sum+int(ANSWERS.get(row.answer,0)),0)
 
+## Nothing was left to stand, and nobody else heard most of it.
+static func only_quiet(rec: Dictionary) -> bool: return not rec.rows.any(func(row): return row.answer=="none")
+
 static func waiting(rec: Dictionary) -> bool: return not rec.rows.is_empty() and rec.rows.back().answer==""
 
 static func advance(model) -> void:
@@ -69,7 +72,7 @@ static func step_in(model, how: String) -> String:
 
 static func feel(model, who: int, trust: int, voice: int) -> void:
 	var rec: Dictionary=Talk.state_for(model,who)
-	rec.trust=clampi(int(rec.trust)+trust,0,100)
+	rec.trust=clampi(int(rec.trust)+Talk.gain(model,who,trust),0,100)
 	rec.voice=clampi(int(rec.voice)+voice,0,100)
 	Talk.trust_map(model)[str(who)]=rec
 
@@ -88,7 +91,11 @@ static func settle(model, who: int, how: String) -> void:
 	if rec.rows.size()<STEPS.size(): return
 	var left: int=weight(rec)
 	rec.end="thanked" if left<PASSED else "passed" if left<GOES else "left"
-	others_feel(model,who,{"thanked":8,"passed":-8,"left":-15}[rec.end])
+	others_feel(model,who,{"thanked":8,"passed":0 if only_quiet(rec) else -8,"left":-15}[rec.end])
+	# The page says whether this person still tells you about problems, and the crew model agrees with it.
+	var told: Dictionary=Talk.state_for(model,who)
+	if rec.end!="left": told.voice=maxi(int(told.voice),Talk.TELLS) if rec.end=="thanked" else mini(int(told.voice),Talk.TELLS-1)
+	Talk.trust_map(model)[str(who)]=told
 	var state: Dictionary=model.s.workers[who].get("wellbeing",{})
 	if rec.end=="left" and not state.is_empty() and not state.has("notice"):
 		var shift: int=int(model.s.business.shift)

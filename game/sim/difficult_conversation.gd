@@ -14,6 +14,7 @@ const APPROACHES=["vague_praise","specific_gentle","specific_firm","forceful","l
 const LABEL={"vague_praise":"Reassure without specifics","specific_gentle":"Name the task problem gently and agree a fix","specific_firm":"Name the task problem firmly and agree a fix","forceful":"Press hard on the person","listen_first":"Ask for their view, then agree a fix together"}
 const RECENT_WINDOW=120     # minutes in which earlier talks count as already-given feedback
 const START_TRUST=50
+const TELLS=40 ## from this voice on somebody tells you when something goes wrong
 const MAX_TALKS=8
 const EFFECT_BATCHES=6
 ## #1620: in a campaign one broken promise undoes three of the best talks, and every gain in trust is halved until a later promise is kept.
@@ -29,6 +30,8 @@ static func broken_in(model, index: int) -> int: return int(model.s.get(KEY,{}).
 ## The shift in which that promise was made; 0 when a save from before this rule does not say.
 static func promised_in(model, index: int) -> int: return int(model.s.get(KEY,{}).get("trust",{}).get(str(index),{}).get("promised",0))
 static func hurt(model, index: int) -> bool: return broken_in(model,index)>0
+## What a gain in trust is worth to this person now.
+static func gain(model, index: int, points: int) -> int: return points/2 if points>1 and hurt(model,index) else points
 
 ## An open promise that has to be kept before this shift ends.
 static func due_now(model, index: int) -> bool:
@@ -143,7 +146,7 @@ static func follow_through(model, index: int, kept: bool) -> Dictionary:
 
 ## Willing to raise a problem without being asked: below the line, issues surface late.
 static func will_raise_problem(model, index: int) -> bool:
-	return int(state_for(model,index).voice)>=40
+	return int(state_for(model,index).voice)>=TELLS
 
 ## Extra (or fewer) processing minutes for the next batches after a conversation.
 static func extra_minutes(model, index: int, base: int) -> int:

@@ -28,11 +28,23 @@ static func morning(model) -> String:
 	var rows: Array=model.s.workers[who][Spoke.KEY].rows
 	return say(texts().steps[rows.size()-1].seen,model,who,rows.back())
 
+## What became of this person, "" while the story goes on.
+static func became(model, who: int) -> String:
+	var worker: Dictionary=model.s.workers[who]
+	var rec: Dictionary=worker[Spoke.KEY]
+	var key: String=rec.end
+	if worker.has("departed"):
+		if key!="left" or str(worker.departed.cause)!=Spoke.CAUSE: key="gone"
+	elif key=="left" and not worker.get("wellbeing",{}).has("notice"): key="stayed"
+	elif key=="passed" and Spoke.only_quiet(rec): key="passed_quiet"
+	return "" if key=="" else say(texts().ends[key],model,who)
+
 static func story(model, who: int, at: int) -> String:
 	var row: Dictionary=model.s.workers[who][Spoke.KEY].rows[at]
 	var step: Dictionary=texts().steps[at]
 	var lines: Array=[L.f("Shift %d",[int(row.shift)])+": "+say(step.seen,model,who,row)]
-	if row.answer=="": lines.append(L.t("If you do nothing until the shift ends, it stays like this."))
+	if row.answer=="" and model.s.workers[who].has("departed"): pass
+	elif row.answer=="": lines.append(L.t("If you do nothing until the shift ends, it stays like this."))
 	else:
 		lines.append(L.t("You did nothing.") if row.answer=="none" else L.f("You stepped in: %s",[say(step.do[row.answer],model,who,row)]))
 		lines.append(say(step.came[row.answer],model,who,row))
@@ -47,7 +59,8 @@ static func show(game, who: int, problem: String="") -> void:
 	game.report_text.set_meta("story",true)
 	var lines: Array=[L.dynamic(problem),L.f("In shift %d %s said what was wrong at %s. This page follows what came of it, for twelve shifts.",[int(rec.since),str(model.s.workers[who].name),L.dynamic(rec.place)])]
 	for at in rec.rows.size(): lines.append(story(model,who,at))
-	if rec.end!="": lines.append(L.t("WHAT BECAME OF IT")+"\n"+say(texts().ends[rec.end],model,who))
+	var end: String=became(model,who)
+	if end!="": lines.append(L.t("WHAT BECAME OF IT")+"\n"+end)
 	elif not Spoke.waiting(rec): lines.append(L.t("Nothing to see today. What happens to somebody who spoke up is seldom one big thing."))
 	elif not model.shift_ended():
 		var step: Dictionary=texts().steps[rec.rows.size()-1]
@@ -68,6 +81,6 @@ static func report(game) -> void:
 		var rec: Dictionary=model.s.workers[who].get(Spoke.KEY,{})
 		if rec.get("rows",[]).is_empty() or int(rec.rows.back().shift)!=int(model.s.business.shift): continue
 		var lines: Array=[L.t("SOMEBODY SPOKE UP"),story(model,who,rec.rows.size()-1)]
-		if rec.end!="": lines.append(say(texts().ends[rec.end],model,who))
-		game.session_panels.note(game.session_panels.comparison,"\n\n".join(lines+[L.t(DRAFT)]),UiTheme.CREAM).name="SpokeUp"
+		lines.append(became(model,who))
+		game.session_panels.note(game.session_panels.comparison,"\n\n".join(lines.filter(func(line): return line!="")+[L.t(DRAFT)]),UiTheme.CREAM).name="SpokeUp"
 		offer(game,game.show_report,who)
