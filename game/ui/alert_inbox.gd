@@ -24,11 +24,13 @@ var under_desk: bool=false
 
 
 var messages
+var false_messages
 
 
 func _init(host) -> void:
 	main=host
 	messages=preload("res://game/ui/message_page.gd").new(host)
+	false_messages=preload("res://game/ui/false_message_ui.gd").new(host)
 
 
 static func key_of(alert: Dictionary) -> String:
@@ -259,6 +261,7 @@ func show_inbox() -> void:
 		chip.name="InboxFilter"+name
 	if main.model.s.has(main.model.MessageDesk.KEY): # #1600: what people write, beside what the floor reports by itself
 		dialogs.report_navigation_link(L.f("Messages (%d unread)",main.model.MessageDesk.unread(main.model)),show_inbox,func(): messages.open())
+	dialogs.report_navigation_link(L.t("Practise: is this message real?"),show_inbox,func(): false_messages.open()) # #1737
 	for entry in rows:
 		var status: String=L.t("open") if entry.open else L.f("cleared at minute %d",int(entry.cleared))
 		dialogs.report_navigation_link("%s  ·  %s" % [label(entry),status],show_inbox,func(): jump(entry))

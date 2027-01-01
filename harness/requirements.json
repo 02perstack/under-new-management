@@ -37586,5 +37586,63 @@
   "ACC-6710"
  ],
  "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6750",
+ "description": "A supervisor practises on three false messages of growing quality (#1737)",
+ "acceptance": "false_message_tests.gd screen(): opened from the alert inbox; a crude gift card demand, a request for a password under the owner's name, and a changed bank account in the usual thread that asks not to be checked. Every message offers a check through another channel, never in the same place and never as the longest answer, and the end says what gave each one away. Nothing is saved or moved.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/false-messages.json",
+  "game/ui/false_message_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/false_message_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6751",
+ "description": "A person who reports a mistake is praised (#1737)",
+ "acceptance": "false_message_tests.gd screen(): a crew member who is at work says they typed their password into a page; praising them gets the password changed and the owner admits to having been fooled too, blaming or keeping quiet shows what is lost.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/false-messages.json",
+  "game/ui/false_message_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/false_message_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6750"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6752",
+ "description": "A person who knows fraud by message checks the three false messages and the answers",
+ "acceptance": "A named person from outside the project has read Training/cases/false-messages.json in English and Spanish and said what is wrong; until then the page says it is a draft.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "open",
+ "sources": [
+  "Training/cases/false-messages.json",
+  "game/ui/false_message_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/false_message_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6750"
+ ],
+ "next_action": "Needs a named person; see docs/V1_RELEASE_CHECKLIST.md."
 }
 ]

@@ -5277,6 +5277,7 @@ const HUD={
 	"Change to: %s":"Cambiar a: %s",
 	"Alert inbox":"Bandeja de alertas",
 	"Messages (%d unread)":"Mensajes (%d sin leer)",
+	"Practise: is this message real?":"Practicar: ¿es real este mensaje?",
 	"Messages your filter kept away: %d. Of these, %d mattered.":"Mensajes que tu filtro ha apartado: %d. De ellos, importaban %d.",
 	"Messages you left unread: %d. Of these, %d mattered.":"Mensajes que has dejado sin leer: %d. De ellos, importaban %d.",
 	"A customer asked how many of %s you could make in a week.":"Un cliente preguntó cuántas unidades de %s podrías hacer en una semana.",

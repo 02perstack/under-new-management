@@ -181,6 +181,7 @@
     "factory_edit_tests.gd",
     "failure_costs_tests.gd",
     "fair_trial_tests.gd",
+    "false_message_tests.gd",
     "figure_labels_tests.gd",
     "file_version_tests.gd",
     "finance_module_tests.gd",
@@ -1066,6 +1067,10 @@
     },
     "safe_return_tests.gd": {
       "pattern": "PASS: when it is safe to return",
+      "count": 1
+    },
+    "false_message_tests.gd": {
+      "pattern": "PASS: is this message real",
       "count": 1
     },
     "drill_series_tests.gd": {
