@@ -33,18 +33,29 @@ static func book(model, who: int) -> Dictionary:
 static func deeds(model, who: int) -> Array:
 	var found: Array=[]
 	var shift: int=Prep.shift(model)
-	var since: int=int(model.shift_start())-model.SHIFT_LENGTH
+	var since: int=int(model.s.business.get("last_start",int(model.shift_start())-model.SHIFT_LENGTH))
 	var name: String=str(model.s.workers[who].name)
 	for job in model.s.jobs:
-		if int(job.get("last_operator",-1))==who and int(job.finished)>=maxi(0,since) and int(job.finished)<=int(job.due) and is_same(model.SiteMarket.floor_of(model.s,job),model.s):
+		if int(job.get("last_operator",-1))==who and int(job.finished)>=maxi(0,since) and int(job.finished)<=int(job.due) and not job.has("returned_at") and not job.has("replaced_by") and is_same(model.SiteMarket.floor_of(model.s,job),model.s):
 			found.append({"kind":"order","ref":int(job.id),"name":""})
 	for event in model.s.workers[who].get("wellbeing",{}).get("career",[]):
 		if event.event=="coached" and int(event.shift)>=shift-1: found.append({"kind":"help","ref":int(event.kind),"name":str(model.s.workers[int(event.peer)].name)})
 	for report in model.s.get("safety_reports",{}).get("reports",[]):
 		if int(report.by)==who and int(report.minute)>=since and int(report.station)<model.s.stations.size(): found.append({"kind":"spoke","ref":int(report.id),"name":str(model.station_name(model.s.stations[int(report.station)]))})
-	for idea in model.s.get("improvements",[]):
-		if idea.worker==name and int(idea.raised)>=shift-1: found.append({"kind":"idea","ref":int(idea.id),"name":str(idea.text)})
+	for idea in model.s.get("improvements",[]): # the manager asks for ideas, so one counts once it was tried and measured
+		if idea.worker==name and idea.status=="measured" and int(model.s[model.Wellbeing.Projects.KEY][int(idea.project)].steps.back().minute)>=since: found.append({"kind":"idea","ref":int(idea.id),"name":str(idea.text)})
 	return found.filter(func(deed): return not said(model,who).any(func(rec): return rec.deed.kind==deed.kind and int(rec.deed.ref)==deed.ref and rec.deed.name==deed.name))
+
+## Whether the records show that this deed did something for somebody.
+static func supports(model, who: int, deed: Dictionary) -> bool:
+	match deed.kind:
+		"order": return true # deeds() names only those in time that the customer kept
+		"help": return model.s.workers[who].wellbeing.career.any(func(event): return event.event=="coached" and int(event.kind)==deed.ref and model.s.workers[int(event.peer)].name==deed.name and model.s.workers[int(event.peer)].skills.has(deed.ref))
+		"spoke":
+			var report: Dictionary=model.SafetyIncidents.find_report(model,deed.ref)
+			return report.has("investigation") or not report.history.is_empty()
+		"idea": return model.Wellbeing.idea_result(model,deed.ref).improved
+	return false
 
 static func refusal(model, who: int) -> String:
 	if not model.s.has("business"): return "You can thank your crew in a running business."
@@ -65,6 +76,7 @@ static func say(model, who: int, deed: Dictionary, why: String, place: String) -
 	var no: String=refusal(model,who)
 	if no!="": return no
 	if why not in WHYS or place not in PLACES or not (deed==VAGUE or deed in deeds(model,who)): return "Choose something that this person really did."
+	if why=="helped" and not supports(model,who,deed): return "The records do not show yet what this did for somebody."
 	if thanked_today(model,who): return "You have thanked this person in this shift. Once is enough."
 	var people: Array=listeners(model,who,place)
 	if place=="public" and people.size()<2: return "Nobody else is here to hear it."
@@ -111,7 +123,7 @@ static func answer(model, who: int, yes: bool) -> String:
 		practice.remaining=int(practice.remaining)-WATCHED
 		worker.training=practice.remaining
 		model.s.workers[int(practice.mentor)].training=practice.remaining
-	open[0].said.answer="yes" if yes else "no"
+	for rec in said(model,who): if rec.answer=="": rec.answer="yes" if yes else "no" # one wish for every thank-you up to now
 	return ""
 
 static func valid_state(state: Dictionary) -> bool:

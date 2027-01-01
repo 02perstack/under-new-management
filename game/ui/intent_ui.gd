@@ -47,7 +47,7 @@ static func write(game, problem: String, changed: bool) -> void:
 		if changed: lines.append(L.t("You have changed the page. The crew does not have the changes yet: it works with the page that you gave. Give it to them again."))
 		elif Intent.of_shift(model): lines.append(L.t("The crew has this page. You can change it and give it to them again until the clock runs."))
 		lines.append(L.t("Say what the shift is for and what others may decide without you. The crew does what the page says. Where it says nothing, they do nothing and do not tell you.")+" "+L.t("They act on the choices and the amount. The game cannot read your two sentences: they come back to you beside the result."))
-		lines.append(L.t("Where you write nothing about material, your stock rules and the dispatch lead go on as before. “Ask me first” stops them for the shift, and each request stands under Alerts. The amount limits them too.")+" "+L.t(BACK))
+		lines.append(L.t("Where you write nothing about material, your stock rules, the dispatch lead and the orders that a daily meeting handed over go on as before. “Ask me first” stops them for the shift, and each request stands under Alerts. The amount limits the stock rules and the dispatch lead too.")+" "+L.t(BACK))
 	if not now.is_empty() and (not can_write(model) or not Intent.of_shift(model)): lines.append_array(result(game))
 	lines.append(L.t("Your pages are in the practice journal on this device, and everybody who uses the game here can read them. A save holds the choices and the amount, but no sentence."))
 	game.report_text.text="\n\n".join(lines.filter(func(line): return line!=""))

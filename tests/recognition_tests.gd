@@ -17,6 +17,9 @@ func run() -> void:
 	L.select_locale("en")
 	deeds()
 	saying()
+	supported()
+	long_shift()
+	edges()
 	later()
 	saves()
 	game=load("res://main.tscn").instantiate()
@@ -66,6 +69,105 @@ func deeds() -> void:
 	model.s.business.shift_start=int(model.s.minute)+2*model.SHIFT_LENGTH
 	check(range(4).all(func(who): return Thanks.deeds(model,who).is_empty()),"thanks come while people still remember")
 
+## The edges of what can be thanked, and for how long everybody stands still.
+func edges() -> void:
+	var model=shop()
+	var order: Dictionary=deed_of(model,0,"order")
+	check(Thanks.say(model,0,order,"helped","private")=="","thanked")
+	for minute in Thanks.TALK_MINUTES-1: model.tick()
+	check(Thanks.TALK_MINUTES==2 and not model.within_worker_calendar(model.s.workers[0]),"one minute later they still talk")
+	model.tick()
+	check(model.within_worker_calendar(model.s.workers[0]),"after two minutes the work goes on")
+	model.s.business.shift+=1
+	check(Thanks.deeds(model,0).is_empty() and Thanks.say(model,0,order,"helped","private")=="Choose something that this person really did.","the same work is not thanked twice")
+	var late=shop()
+	while not late.shift_ended(): late.tick()
+	var worked: int=int(late.s.jobs[0].finished)
+	late.next_business_shift()
+	check(int(late.s.minute)>worked and not deed_of(late,0,"order").is_empty(),"the work of the last shift can be thanked")
+	while not late.shift_ended(): late.tick()
+	late.next_business_shift()
+	check(not Thanks.deeds(late,0).any(func(deed): return deed.kind=="order" and deed.ref==0),"the one before that not")
+	L.select_locale("es")
+	var said: Dictionary={"help":{"kind":"help","ref":1,"name":"Jules"},"spoke":{"kind":"spoke","ref":1,"name":model.station_name(model.s.stations[0])}}
+	for kind in said:
+		for why in ["none","helped"]:
+			var words: String=Ui.words(model,said[kind],why)
+			check(RegEx.create_from_string("(?i)\\b(you|this|step|what|here|now|work|could)\\b").search(words)==null and not words.contains(model.TYPES[1]),"%s %s is Spanish: %s" % [kind,why,words])
+	check(Ui.words(model,said.help,"none").contains(L.t(model.TYPES[1])) and L.t(model.TYPES[1])!=model.TYPES[1],"with the step by its Spanish name: "+Ui.words(model,said.help,"none"))
+	L.select_locale("en")
+
+## After a night run the last shift began long before; what was done on its day still counts.
+func long_shift() -> void:
+	var model=shop(true)
+	model.SafetyIncidents.report(model,1,0,model.SafetyIncidents.REPORT_HAZARDS[0],"The guard is loose","concern",false)
+	while not model.shift_ended(): model.tick()
+	for index in 2: model.s.workers[index].skills=[0,1]
+	check(model.Delegation.appoint(model,"floor",0,1,500).contains("Mara") and model.start_night()=="","the crew works through the night")
+	while not model.shift_ended(): model.tick()
+	model.next_business_shift()
+	check(int(model.s.minute)-model.SHIFT_LENGTH>5 and int(model.s.business.shift)==2,"the day before is more than one shift length ago")
+	check(not deed_of(model,0,"order").is_empty() and not deed_of(model,1,"spoke").is_empty(),"and is not forgotten: %s %s" % [Thanks.deeds(model,0),Thanks.deeds(model,1)])
+	var state=Validation.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Validation.check_state(state),"the save is sound")
+	state.business.last_start=int(state.business.shift_start)+1
+	check(not Validation.check_state(state),"a last shift that began after this one is refused")
+	while not model.shift_ended(): model.tick()
+	model.next_business_shift()
+	check(deed_of(model,1,"spoke").is_empty() and not model.s.business.has("last_start"),"after an ordinary day it is over")
+
+## Praise only for what happened, and "what it did for somebody" only where the records show it.
+func supported() -> void:
+	var model=shop()
+	var order: Dictionary=deed_of(model,1,"order")
+	check(Thanks.supports(model,1,order),"an order in time did something for the customer")
+	for key in ["returned_at","replaced_by"]:
+		model.s.jobs[1][key]=int(model.s.minute)
+		check(deed_of(model,1,"order").is_empty(),"but not when it came back (%s)" % key)
+		model.s.jobs[1].erase(key)
+	model.SafetyIncidents.report(model,1,0,model.SafetyIncidents.REPORT_HAZARDS[0],"The guard is loose")
+	var spoke: Dictionary=deed_of(model,1,"spoke")
+	check(not spoke.is_empty() and not Thanks.supports(model,1,spoke),"speaking up is good work, but nobody has looked yet")
+	var before: String=JSON.stringify(model.s)
+	check(Thanks.say(model,1,spoke,"helped","public")=="The records do not show yet what this did for somebody." and JSON.stringify(model.s)==before,"so it cannot be said")
+	model.SafetyIncidents.investigate(model,int(spoke.ref),0,"Pull at the guard")
+	check(Thanks.supports(model,1,spoke) and Thanks.say(model,1,spoke,"helped","public")=="","once somebody looks at it, it can")
+	model.Wellbeing.remember(model,model.s.workers[2],"coached",1,0)
+	model.s.workers[0].skills.erase(1)
+	check(not Thanks.supports(model,2,deed_of(model,2,"help")),"a learner who may not do the step yet stands in for nobody")
+	model.s.workers[0].skills.append(1)
+	check(Thanks.supports(model,2,deed_of(model,2,"help")),"afterwards it is true")
+	check(not Thanks.supports(model,1,Thanks.VAGUE),"and empty words did nothing for anybody")
+	for gain in [false,true]: idea(gain)
+
+## An idea of Mara, asked for by a button: it is hers to be thanked for once it was tried and measured.
+func idea(gain: bool) -> void:
+	var made=shop()
+	made.Wellbeing.ensure(made)
+	made.log_event("Mara waited 12m at the press for a pallet")
+	made.Wellbeing.raise_idea(made,int(made.Wellbeing.idea_sources(made)[0].event),"Remove the cause of this delay")
+	check(made.s.improvements.size()==1 and deed_of(made,0,"idea").is_empty(),"an idea that was only asked for is no deed")
+	var declined=made.copy_model()
+	declined.Wellbeing.respond_idea(declined,0,"decline","Not a priority this shift")
+	check(declined.s.improvements[0].status=="declined" and deed_of(declined,0,"idea").is_empty(),"nor is one that was declined")
+	made.s.completed=2
+	made.s.jobs[3].status="Waiting"
+	made.Wellbeing.respond_idea(made,0,"fund")
+	check(made.s.improvements[0].status=="trial" and deed_of(made,0,"idea").is_empty(),"a trial shows nothing yet")
+	made.s.minute+=1
+	made.Wellbeing.measure_idea(made,0)
+	if gain: made.s.jobs[3].status="Delivered"
+	made.s.business.shift+=1
+	made.Wellbeing.measure_idea(made,0)
+	check(made.s.improvements[0].status=="measured" and not deed_of(made,0,"idea").is_empty(),"a measured one is good work: "+str(made.s.improvements))
+	check(Thanks.supports(made,0,deed_of(made,0,"idea"))==gain,"and it helped only when something got better (gain: %s)" % gain)
+	L.select_locale("es")
+	check(Ui.words(made,deed_of(made,0,"idea"),"none")=="Viniste con una idea: %s." % L.t("Remove the cause of this delay") and L.t("Remove the cause of this delay")!="Remove the cause of this delay","the idea is shown in Spanish: "+Ui.words(made,deed_of(made,0,"idea"),"none"))
+	L.select_locale("en")
+	made.s.business.shift+=3
+	made.s.business.shift_start=int(made.s.minute)+2*made.SHIFT_LENGTH
+	check(deed_of(made,0,"idea").is_empty(),"not for ever")
+
 func saying() -> void:
 	var model=shop()
 	var before: String=JSON.stringify(model.s)
@@ -114,6 +216,27 @@ func later() -> void:
 	Thanks.say(no,1,deed_of(no,1,"order"),"helped","public")
 	no.s.business.shift+=Thanks.LATER
 	check(Thanks.answer(no,1,false)=="" and Thanks.offers(no).is_empty() and not no.s.workers[1].has("practice"),"no is an answer too")
+	for yes in [false,true]: # several thank-yous are one wish, and one answer
+		var often=shop()
+		for day in 3:
+			often.s.jobs[1].finished=int(often.s.minute)
+			often.s.jobs[1].id=day
+			check(Thanks.say(often,1,deed_of(often,1,"order"),"helped","public")=="","thanked on day %d" % day)
+			often.s.business.shift+=1
+		for index in 3: often.s.jobs[index].id=index
+		for minute in 10: often.tick()
+		often.s.business.shift+=Thanks.LATER
+		check(Thanks.offers(often).size()==1 and Thanks.answer(often,1,yes)=="","one wish after three thank-yous")
+		often.s.workers[1].erase("practice")
+		check(Thanks.offers(often).is_empty() and Thanks.answer(often,1,yes)!="","and the answer (yes: %s) closes it: %s" % [yes,Thanks.offers(often)])
+		often.s.jobs[1].finished=int(often.s.minute)
+		often.s.jobs[1].due=int(often.s.minute)
+		often.s.jobs[1].last_operator=1
+		for rec in Thanks.said(often,1): rec.deed.ref=90
+		check(Thanks.say(often,1,deed_of(often,1,"order"),"helped","public")=="","a new one after the answer")
+		check(Thanks.offers(often).is_empty(),"is not a wish at once")
+		often.s.business.shift+=Thanks.LATER
+		check(Thanks.offers(often).size()==1,"but it is a week later: "+str(Thanks.said(often,1)))
 	var busy=shop()
 	Thanks.say(busy,1,deed_of(busy,1,"order"),"helped","public")
 	busy.s.business.shift+=Thanks.LATER
@@ -179,6 +302,14 @@ func screen() -> void:
 	control("AskHow").pressed.emit()
 	await settle()
 	check(text().contains("In front of everybody"),"Jules answers: "+text())
+	choose("Deed","vague:0")
+	var why: OptionButton=control("Why")
+	check(why.is_item_disabled(1) and control("NoProof").visible,"what the records do not show cannot be picked, and the page says why")
+	choose("Deed","order:1")
+	check(not why.is_item_disabled(1) and not control("NoProof").visible,"an order that left in time can be")
+	choose("Why","helped")
+	choose("Deed","vague:0")
+	check(why.get_selected_metadata()=="none","and a choice that is not true any more goes back")
 	choose("Deed","order:1")
 	choose("Why","helped")
 	choose("Place","public")
@@ -203,6 +334,17 @@ func screen() -> void:
 	await settle()
 	for english in ["Order 02","you did","somebody","shift","Thank"]: check(not text().contains(english),"in Spanish too, without '%s': %s" % [english,text()])
 	for event in model.s.event_history.filter(func(row): return str(row.text).contains("thank")): check(not L.dynamic(str(event.text)).contains("thank"),"and in the log: "+L.dynamic(str(event.text)))
+	L.select_locale("en")
+
+	# Only two people: nobody has "two of the others" to look at.
+	var two=shop()
+	for at in range(2,two.s.workers.size()): two.s.workers[at].departed={"minute":0,"shift":1,"cause":"test"}
+	check(Thanks.say(two,1,deed_of(two,1,"order"),"better","public")=="","said in front of one other person")
+	for lang in ["en","es"]:
+		L.select_locale(lang)
+		var seen: String="\n".join(Ui.earlier(two,1))
+		check(not seen.contains("Two of the others") and not seen.contains("Dos del equipo") and seen.contains(L.t(Ui.BETTER_ONE).format({"name":"Jules"})) and (lang=="en" or L.t(Ui.BETTER_ONE)!=Ui.BETTER_ONE),"one other person is one: "+seen)
+		check(L.t("The records of this shift and the last one name nothing that %s did alone. Wait until there is something to name.").contains("alone" if lang=="en" else "sin ayuda"),"and the page says that only work done alone counts")
 	L.select_locale("en")
 
 ## The smallest window, the largest text, Spanish: every control is whole once it is scrolled to, and works without a mouse.

@@ -1,5 +1,5 @@
 extends RefCounted
-## #1627: what a shift did to somebody's evening. As a shift ends, one thing that happened to one person in it is noted, and the report
+## #1627: what a shift did to somebody's evening. As a shift ends, one thing that happened to one person in it who went home is noted, and the report
 ## shows that person at home (game/data/evening_scenes.json, evening_ui.gd). Nothing in the shop follows from it and nothing is counted.
 ## Optional state.evenings: [{"shift", "id", "name"}], the newest last.
 const Units=preload("res://game/sim/units.gd")
@@ -35,11 +35,13 @@ static func advance(model) -> void:
 static func choose(model) -> void:
 	var shift: int=People.current_shift(model)
 	var told: Array=model.s.get(KEY,[])
+	var awake: Array=model.s.business.get("night",{}).get("crew",[]).map(func(who): return str(model.s.workers[who].name))
+	if not told.is_empty() and int(told.back().shift)==shift and told.back().name in awake: told.pop_back() # chosen before the night run
 	if told.any(func(row): return int(row.shift)>=shift-1): return
 	for id in ORDER:
 		if told.any(func(row): return row.id==id and int(row.shift)>shift-REPEAT): continue
 		for who in model.s.workers.size():
-			if model.s.workers[who].has("departed") or not happened(model,who,id): continue
+			if model.s.workers[who].has("departed") or str(model.s.workers[who].name) in awake or not happened(model,who,id): continue
 			told.append({"shift":shift,"id":id,"name":str(model.s.workers[who].name)})
 			if told.size()>KEPT: told.pop_front()
 			model.s[KEY]=told

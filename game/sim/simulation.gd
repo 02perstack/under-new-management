@@ -1989,6 +1989,8 @@ func next_business_shift() -> String:
 	Wellbeing.close_shift(self)
 	PerformanceTrend.record(self,int(business.shift))
 	business.shift+=1
+	if s.minute-shift_start()==SHIFT_LENGTH: business.erase("last_start")
+	else: business.last_start=shift_start() # a night or other hours made the last shift longer or shorter (recognition.gd)
 	business.shift_start=s.minute
 	Wellbeing.open_shift(self)
 	var unattended_night: bool=business.has("night") # its minutes were played, so deliveries have travelled already
