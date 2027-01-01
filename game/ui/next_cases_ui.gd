@@ -23,10 +23,11 @@ static func place(key: String) -> String:
 	if not key.begins_with("daily/"): return JournalUi.subject(key)
 	return "%s (%s)" % [L.t("Today's situation"),DailyUi.say(Habit.habit(key.get_slice("/",1)).title)]
 
-static func reason(row: Dictionary) -> String:
+## Where the kind (MistakeKinds.weak) was met last.
+static func last_place(row: Dictionary) -> String:
 	# The record is the learner's own. The daily situations are in the journal, which everybody at this computer shares.
-	var who: String="Why: on %s somebody at this computer thought “%s” in: %s. Here it is tested in another form." if row.from.begins_with("daily/") else "Why: on %s you thought “%s” in: %s. Here it is tested in another form."
-	return L.f(who,[row.day,DailyUi.say(Kinds.kinds()[row.kind].title),place(row.from)])
+	var who: String="On %s somebody at this computer thought so in: %s." if row.key.begins_with("daily/") else "On %s you thought so in: %s."
+	return " "+L.f(who,[row.day,place(row.key)])
 
 ## Why no case can be offered for this open kind (MistakeKinds.weak), "" when one can.
 static func nothing_left(row: Dictionary, model) -> String:
@@ -43,9 +44,12 @@ static func show(game) -> void:
 	game.report_text.set_meta("story",true) # the reasons are the page, so a small window never folds them away
 	var found: Array=events()
 	var rows: Array=Kinds.suggestions(found,available(game.model))
+	var kinds: Dictionary=Kinds.kinds()
 	for row in rows:
 		var key: String=row.key
-		game.report_link(JournalUi.subject(key)+"\n"+reason(row),func(): game.inspector_history.step(game,"NEXT CASES",func(): show(game),func(): CasesUi.opener(key).call(game))).name="Next_"+key.replace("/","_")
+		var next: Button=game.report_link(JournalUi.subject(key)+"\n"+L.f("Why: “%s”",[DailyUi.say(kinds[row.kind].title)]),func(): game.inspector_history.step(game,"NEXT CASES",func(): show(game),func(): CasesUi.opener(key).call(game)))
+		next.name="Next_"+key.replace("/","_")
+		next.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	game.report_link(L.t("All case files"),func(): game.inspector_history.step(game,"NEXT CASES",func(): show(game),func(): CasesUi.show_list(game)))
 	game.report_link(L.t("All hazard lessons"),func(): game.inspector_history.step(game,"NEXT CASES",func(): show(game),func(): Hazards.show_list(game)))
 	game.report_link(L.t("My progress in one skill"),func(): game.inspector_history.step(game,"NEXT CASES",func(): show(game),func(): load("res://game/ui/skill_curve_ui.gd").show(game))).name="SkillCurve"
@@ -56,8 +60,7 @@ static func show(game) -> void:
 		if weak.is_empty(): lines.append(L.t("No kind of mistake is open. Take any case from the lists below."))
 		else:
 			if not rows.is_empty(): lines.append(L.t("These cases test the kinds of mistake below, each in another form. They are a suggestion: choose any other case if you prefer. A case that goes well takes one mistake off the list, and the same case counts only once."))
-			var kinds: Dictionary=Kinds.kinds()
-			for row in weak: lines.append("“%s”: %d. %s%s" % [DailyUi.say(kinds[row.kind].title),row.open,DailyUi.say(kinds[row.kind].explain),nothing_left(row,game.model)])
+			for row in weak: lines.append("“%s”: %d. %s%s%s" % [DailyUi.say(kinds[row.kind].title),row.open,DailyUi.say(kinds[row.kind].explain),last_place(row),nothing_left(row,game.model)])
 	lines.append(L.t("Counted from your learner record and from the daily situations on this device, whoever answered them. An AI tool sorted the answers into kinds, and no trainer has checked that."))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()

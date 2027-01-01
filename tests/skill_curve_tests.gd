@@ -159,6 +159,7 @@ func screen() -> void:
 	await settle()
 	check(game.report_scroll.get_global_rect().encloses(the_chart().get_global_rect()) and game.report_scroll.scroll_vertical==0,"at 1440x900 the whole chart is seen without scrolling: %s in %s" % [the_chart().get_global_rect(),game.report_scroll.get_global_rect()])
 	check(page.contains("does not show that the game caused a change") and page.contains("compares you with nobody"),"it claims nothing for the game")
+	check(not page.contains("yours alone") and not page.contains("our attempts"),"and it does not call yours what the next learner sees too: "+page)
 	for i in range(4,12): check(record.add_attempt(hazard(i,true,i+1))=="","an answer goes into the record")
 	record.save_record()
 	Ui.show(game)

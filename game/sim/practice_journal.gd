@@ -47,7 +47,7 @@ static func valid(data) -> bool:
 	if not decisions is Array or not decisions.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and ["run","case"].all(func(key): return row.get(key) is String) and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) \
 		and Film.valid_did(row.get("did")) and row.get("at","") is String and row.get("missed") is Array and row.missed.all(Film.valid_clue) and row.get("reason","") is String and row.get("reason","").length()<=LIMIT): return false
 	var rules=data.get("rules",[])
-	if not rules is Array or not rules.all(func(rule): return rule is Dictionary and ["kind","text","at"].all(func(key): return rule.get(key) is String) and rule.text.length()<=LIMIT and rule.get("kept") is Array \
+	if not rules is Array or not rules.all(func(rule): return rule is Dictionary and ["kind","text","at"].all(func(key): return rule.get(key) is String) and rule.get("by","") is String and rule.text.length()<=LIMIT and rule.get("kept") is Array \
 		and rule.kept.all(func(row): return row is Dictionary and row.get("run") is String and row.get("at","") is String and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) and row.get("kept") is bool)): return false
 	return data.practised.values().all(is_day)
 

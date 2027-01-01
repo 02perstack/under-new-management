@@ -122,7 +122,7 @@ static func show_case(game, id: String, told: bool=false) -> void:
 			game.report_link(L.dynamic(next.options[index].text),func():
 				var said: String=Cases.answer(game.model,id,choice)
 				var mistakes: Array=Mistakes.of_answers(id,Cases.answers(game.model,id))
-				if said.is_empty() and Cases.finished(game.model,id): said=LearnerRecord.keep_lesson("case",id,str(data.title),"%s, %d of 8" % ["passed" if Cases.passed(game.model,id) else "not passed yet",Cases.total(game.model,id)],{"mistakes":mistakes}) # an empty list says that no answer was a known mistake
+				if said.is_empty() and Cases.finished(game.model,id): said=LearnerRecord.keep_lesson("case",id,str(data.title),"%s, %d of 8" % ["passed" if Cases.passed(game.model,id) else "not passed yet",Cases.total(game.model,id)],{} if Cases.passed(game.model,id) else {"mistakes":mistakes}) # an empty list says that no answer was a known mistake
 				if Cases.finished(game.model,id): Place.drop("case/"+id)
 				elif said.is_empty(): said=Place.keep("case/"+id,data,{"book":game.model.s[Cases.KEY][id]})
 				game.set_status(L.t(said))
