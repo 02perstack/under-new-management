@@ -135,6 +135,11 @@ func often() -> void:
 	Wellbeing.remember(busy,busy.s.workers[0],"qualified",KIND)
 	busy.s.workers[1].break_until=int(busy.s.minute)+15
 	check(Practice.start(busy,2).contains("Only %s can show this" % busy.s.workers[1].name) and not busy.s.workers[2].has("practice"),"while that person is busy the answer says so")
+	busy.s.workers[2].skills=[2]
+	check(Practice.start(busy,2).contains("Only %s can show this" % busy.s.workers[1].name) and not busy.s.workers[2].has("practice"),"also when somebody else is free to teach another process meanwhile")
+	busy.s.workers[1].personal_leave=[[0,int(busy.s.minute)+500]]
+	Practice.start(busy,2)
+	check(int(busy.s.workers[2].get("practice",{}).get("kind",-1))==0,"but nobody waits all day for a person who is not here")
 
 func both() -> void:
 	var model=shop()

@@ -28,10 +28,15 @@ static func start(model, index: int) -> String:
 	var mentors: Array=leaving+range(model.s.workers.size()).filter(func(at): return at not in leaving)
 	var open: Array=model.training_gaps(learner)
 	var gaps: Array=open.filter(func(kind): return last_chance.has(int(kind)))+open.filter(func(kind): return not last_chance.has(int(kind)))
-	for mentor_index in mentors:
+	for turn in mentors.size()*2: # the last chances first, then the rest
+		var mentor_index: int=mentors[turn%mentors.size()]
+		if turn==mentors.size():
+			# Somebody who is here but busy is worth a few minutes; nobody waits for a person who is away.
+			var here: Array=model.ShiftPreparation.crew(model)
+			for kind in gaps: for at in last_chance.get(int(kind),[]): if at in here: return wait_text(model,at)
 		var mentor: Dictionary=model.s.workers[mentor_index]
 		if mentor_index==index or mentor.has("mentoring_partner"): continue
-		for kind in gaps:
+		for kind in gaps.filter(func(gap): return last_chance.has(int(gap))==(turn<mentors.size())):
 			if mentor_index not in last_chance.get(int(kind),[mentor_index]): continue
 			if not model.available_for_assignment(mentor,kind): continue
 			learner.practice={"kind":kind,"mentor":mentor_index,"remaining":PRACTICE_MINUTES}
@@ -46,8 +51,10 @@ static func start(model, index: int) -> String:
 			RoomAbilities.note_training(model,learner,PRACTICE_MINUTES)
 			return "%s and %s are assigned to %dm of %s practice. Sign-off follows." % [
 				learner.name,mentor.name,PRACTICE_MINUTES,model.TYPES[kind]]
-	for kind in gaps: if last_chance.has(int(kind)): return "Only %s can show this, and is busy now. Try again in a few minutes." % model.s.workers[last_chance[int(kind)][0]].name
+	for kind in gaps: if last_chance.has(int(kind)): return wait_text(model,last_chance[int(kind)][0])
 	return "No available qualified mentor."
+
+static func wait_text(model, at: int) -> String: return "Only %s can show this, and is busy now. Try again in a few minutes." % model.s.workers[at].name
 
 static func advance(model) -> void:
 	for learner in model.s.workers:
