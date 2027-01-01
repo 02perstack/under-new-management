@@ -10,6 +10,7 @@ const PageChart=preload("res://game/ui/page_chart.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const QUESTIONS=[["first_language","First language"],["years_in_job","Years in this kind of job"]]
 const WIDE=520
+const BESIDE="Beside another page, or the same page before somebody joined or left, a figure can still give away one person's score. Do not pass on two such figures."
 
 static func form(dialog_name: String, title: String, intro: String) -> ConfirmationDialog:
 	var dialog=ConfirmationDialog.new()
@@ -95,7 +96,7 @@ static func show_follow_up(game, records: Array, back: Callable) -> void:
 	if seen.assessed==0: lines.append(L.t("No follow-up has been assessed yet. After a run of a new but similar case, turn on Trainer controls and mark it under Score this run on the shift report."))
 	else:
 		lines.append(L.f("Learners with an assessed follow-up: %d. Those who also have an earlier score: %d.",[seen.assessed,seen.paired]))
-		lines.append(L.f("Scores from fewer than %d learners are never shown here, and no two figures that would give away so few, so that nobody can be picked out.",[CohortView.MIN_GROUP]))
+		lines.append(L.f("Scores from fewer than %d learners are never shown here, and no two figures on this page that would give away so few.",[CohortView.MIN_GROUP])+" "+L.t(BESIDE))
 		if seen.after!=null: lines.append(L.f("Mean score at the follow-up: %s, from %d learners.",[points(seen.after),seen.assessed]))
 		if seen.familiar>0: lines.append(L.f("%d of them had met the case before, so their scores may show memory and not the skill.",[seen.familiar]))
 		if seen.before!=null and seen.paired==seen.assessed: lines.append(L.f("The same learners before: %s.",points(seen.before)))
@@ -113,7 +114,7 @@ static func show_groups(game, records: Array, policy: String, question: String, 
 	begin(game,L.t("Results by group"))
 	var found: Dictionary=CohortView.groups(records,question,policy)
 	var lines: Array=[L.f("Question: %s. Each learner with an assessed case counts once, with the mean of their cases.",[L.t(QUESTIONS.filter(func(row): return row[0]==question)[0][1])]),
-		L.f("A group of fewer than %d learners is never shown here, so that nobody can be picked out.",[CohortView.MIN_GROUP])]
+		L.f("A group of fewer than %d learners is never shown here.",[CohortView.MIN_GROUP])+" "+L.t(BESIDE)]
 	for row in found.shown: row.name=L.t(row.name) if question=="years_in_job" else row.name
 	for row in found.shown: lines.append(L.f("%s: mean %s from %d learners, range %s to %s",[row.name,points(row.mean),row.n,points(row.low),points(row.high)]))
 	if found.shown.is_empty(): lines.append(L.f("No group is large enough to show. Learners with an assessed case: %d.",[found.learners]))

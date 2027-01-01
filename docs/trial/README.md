@@ -61,7 +61,7 @@ An instructor should agree the choice before the trial starts; nobody has yet. T
 - each of the nine criteria before and at the follow-up, with what faded most first
 - how many had met the follow-up case before, because their scores may show memory
 
-Scores are shown only when they come from at least 10 learners, so that nobody can be picked out. With fewer, the page shows how many people came back and nothing else.
+Scores are shown only when they come from at least 10 learners, and no two figures on one page give away so few. Two pages together, such as this one and **Results by group**, can still give one person away, so do not publish both. With fewer, the page shows how many people came back and nothing else.
 
 The page gives means without a range. Even with 10 people, a change of a few points can be chance.
 
