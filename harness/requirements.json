@@ -35732,5 +35732,24 @@
   "ACC-4260"
  ],
  "next_action": "An employment lawyer and a people adviser must review the case before anybody teaches with it; it stays a draft until then."
+},
+{
+ "id": "ACC-6203",
+ "description": "A supervisor can judge a helper who left the instruction (#1606)",
+ "acceptance": "In the dilemma \"Before you know how it ends\" Ren stops a machine against an instruction, and Jules leaves out a measurement. The answer is asked for before the result is told. Each answer shapes the next decision: who hears that a reason counts tells the supervisor at once, who hears that an instruction is an instruction follows it to the letter and does harm, and who hears that the result decides keeps quiet. Praise for a lucky guess brings the next one. The end puts reason and result side by side and says that stopping for a danger is always allowed.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who leads a shift must review the case; it stays a draft until then."
 }
 ]

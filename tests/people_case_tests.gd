@@ -1,5 +1,5 @@
 extends "res://tests/dilemma_tests.gd"
-## Epic #1499: people who push back. A veteran who is partly right (#1602). A colleague whose work is the best and who drives others away (#1603). They pass every check of the dilemmas, and these on
+## Epic #1499: people who push back. A veteran who is partly right (#1602). A colleague whose work is the best and who drives others away (#1603). Helpers who leave an instruction (#1606). They pass every check of the dilemmas, and these on
 ## what each choice leads to. Each has more than one road that a fair leader could defend.
 
 func mine(id: String) -> bool:
@@ -9,6 +9,7 @@ func stories() -> void:
 	check(PEOPLE.all(func(id): return RoleDay.dilemmas().has(id)),"#1499: every case is in the file")
 	veteran()
 	star()
+	helper()
 
 var known: Dictionary={}
 func ends(id: String, picks: Array) -> Dictionary: # each road is played once
@@ -71,3 +72,20 @@ func star() -> void:
 	var words: String=JSON.stringify(RoleDay.dilemmas()[CASE]).to_lower()
 	for label in ["narciss","psychopath","toxic","personality","personalidad"]: check(not words.contains(label),"ACC-6202: nobody is given a diagnosis: "+label)
 	check(RoleDay.play(CASE,[0,0,0,0]).debrief.contains("No employment lawyer and no people adviser has checked this case"),"ACC-6202: it says that no expert has checked it")
+
+## #1606 (ACC-6203): helpers leave an instruction or follow it to the letter. The answer comes before the result, and shapes what they do next.
+func helper() -> void:
+	const CASE="before-you-know-how-it-ends"
+	for picks in [[],[0],[0,0]]:
+		var log: Array=RoleDay.play(CASE,picks).log
+		check(not log.any(func(line): return line.contains([ "blue from heat","the customer confirms it","they fit."][picks.size()])),"ACC-6203: the result is not known when the answer is asked: %d" % picks.size())
+	for first in 3: for words in ["blue from heat","the customer confirms it","they fit."]: check(tells(CASE,[first,0,0],words),"ACC-6203: and it is told afterwards: "+words)
+	var next: Array=range(3).map(func(first): return RoleDay.play(CASE,[first]).prompt)
+	check(next[0].contains("told you at once") and next[1].contains("You said that an instruction is an instruction") and next[2].contains("You found that out yourself"),"ACC-6203: each answer shapes what Ren does the next day")
+	check(ends(CASE,[1,0,0]).bank<ends(CASE,[2,0,0]).bank and ends(CASE,[2,0,0]).bank<ends(CASE,[0,0,0]).bank,"ACC-6203: following to the letter does harm, and so does keeping quiet")
+	var fourth: Callable=func(third): return RoleDay.play(CASE,[0,0,third]).log.filter(func(line): return line.begins_with("Fourth day"))[0]
+	check(fourth.call(0).contains("Jules measures, finds thicker metal and changes") and fourth.call(1).contains("leaves the measuring out again") and fourth.call(2).contains("waits for you"),"ACC-6203: praise for a lucky guess brings the next one, and a ban brings waiting")
+	check(ends(CASE,[1,2,0]).van_sent==0 and ends(CASE,[1,1,2]).van_sent==1 and ends(CASE,[0,0,0]).van_sent==1,"ACC-6203: Ren decides alone when he was heard, or when the line was drawn")
+	for first in 3: check(ends(CASE,[first,1,0]).van_sent==1,"ACC-6203: a first answer can be mended: %d" % first)
+	check(RoleDay.play(CASE,[0,0,0]).debrief.contains("a weak reason and a good result") and RoleDay.play(CASE,[1,0,0]).debrief.contains("followed you to the letter, and it did harm"),"ACC-6203: reason and result stand side by side")
+	check(RoleDay.play(CASE,[0,0,0]).debrief.contains("stopping a machine because of a danger is always allowed"),"ACC-6203: nobody learns that safety rules may be left")

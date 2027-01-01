@@ -74,7 +74,7 @@ func result(entry: Dictionary, end: Dictionary) -> Array:
 ## The dilemmas this suite plays; dilemma_limits_tests.gd and people_case_tests.gd play the others, so that neither takes long.
 const APART=["a-hospital-under-water","past-the-limit","a-step-nobody-can-explain"]
 ## Epic #1499: people_case_tests.gd plays these.
-const PEOPLE=["ren-was-there-last-time","the-best-pair-of-hands"]
+const PEOPLE=["ren-was-there-last-time","the-best-pair-of-hands","before-you-know-how-it-ends"]
 
 func mine(id: String) -> bool:
 	return id not in APART+PEOPLE

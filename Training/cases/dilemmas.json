@@ -9806,6 +9806,857 @@
      }
     }
    ]
+  },
+  "before-you-know-how-it-ends": {
+   "issue": 1606,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Before you know how it ends",
+    "es": "Antes de saber cómo acaba"
+   },
+   "question": {
+    "en": "People you trust leave your instruction, or follow it to the letter. You have to answer before anybody knows how it turns out. What do you judge: the reason or the result?",
+    "es": "Personas de tu confianza se apartan de tu instrucción, o la siguen al pie de la letra. Tienes que contestar antes de que nadie sepa cómo acaba. ¿Qué juzgas: el motivo o el resultado?"
+   },
+   "play": {
+    "length": 879,
+    "overnight": true,
+    "measures": [
+     "kept",
+     "bank",
+     "trust_2",
+     "first_reply",
+     "third_reply",
+     "van_sent",
+     "voice_1",
+     "voice_2"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 2500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Before you know how it ends",
+      "owner": "Shift lead"
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 205,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 206,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 425,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 426,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 645,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 646,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 85,
+      "do": "service_idle",
+      "role": "gm",
+      "station": 1,
+      "free": true,
+      "told": true,
+      "wait": 24
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 45,
+      "at": 100
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 150,
+      "after": {
+       "en": "The fitter comes over with the bearing in a cloth. It is blue from heat. \"Another hour, perhaps two. After that you would have waited three days for a shaft.\" The hotel's order leaves forty minutes late.",
+       "es": "El mecánico llega con el rodamiento envuelto en un trapo. Está azul de calor. «Una hora más, quizá dos. Después habríais esperado tres días por un eje». El pedido del hotel sale con cuarenta minutos de retraso."
+      }
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 10,
+      "at": 300,
+      "after": {
+       "en": "Half an hour later the customer confirms it: the door does open on the other side. Order three is made in the afternoon, and is a little late.",
+       "es": "Media hora después el cliente lo confirma: la puerta se abre hacia el otro lado. El pedido tres se hace por la tarde y sale un poco tarde."
+      },
+      "if": [
+       {
+        "fact": "first_reply",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 640,
+      "at": 300,
+      "after": {
+       "en": "Half an hour later the customer confirms it: the door opens on the other side. Six finished panels go to scrap, and new ones cost $640.",
+       "es": "Media hora después el cliente lo confirma: la puerta se abre hacia el otro lado. Seis paneles terminados van a la chatarra, y los nuevos cuestan 640 $."
+      },
+      "if": [
+       {
+        "fact": "first_reply",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 45,
+      "at": 301,
+      "if": [
+       {
+        "fact": "first_reply",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 180,
+      "at": 300,
+      "after": {
+       "en": "Half an hour later the customer confirms it, and is annoyed: nobody had called back since eight. You take $180 off the price. Ren was right about the door. The customer did not know that.",
+       "es": "Media hora después el cliente lo confirma, y está molesto: nadie le había devuelto la llamada desde las ocho. Le descuentas 180 $. Ren tenía razón con la puerta. El cliente no lo sabía."
+      },
+      "if": [
+       {
+        "fact": "first_reply",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 530,
+      "after": {
+       "en": "The customer calls at half past nine. Both doors hang, and they fit.",
+       "es": "El cliente llama a las nueve y media. Las dos puertas están colgadas, y encajan."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 700,
+      "at": 672,
+      "after": {
+       "en": "Fourth day. The van is waiting again, and Jules leaves the measuring out again. This time the metal is thicker. The doors scrape, one cabinet comes back, and the trip costs $700.",
+       "es": "Cuarto día. La furgoneta espera otra vez, y Jules se salta otra vez la medición. Esta vez la chapa es más gruesa. Las puertas rozan, vuelve un armario y el viaje cuesta 700 $."
+      },
+      "if": [
+       {
+        "fact": "third_reply",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "return_order",
+      "order": 2,
+      "told": true,
+      "wait": 60,
+      "at": 673,
+      "if": [
+       {
+        "fact": "third_reply",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 8,
+      "at": 672,
+      "after": {
+       "en": "Fourth day. The van is waiting again. Jules measures, finds thicker metal and changes the setting. The van leaves eight minutes later than planned.",
+       "es": "Cuarto día. La furgoneta espera otra vez. Jules mide, encuentra chapa más gruesa y cambia el ajuste. La furgoneta sale ocho minutos más tarde."
+      },
+      "if": [
+       {
+        "fact": "third_reply",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 55,
+      "at": 672,
+      "after": {
+       "en": "Fourth day. Jules measures, finds thicker metal, and waits for you to come and say what to do. You are with a customer.",
+       "es": "Cuarto día. Jules mide, encuentra chapa más gruesa y espera a que vengas a decirle qué hacer. Tú estás con un cliente."
+      },
+      "if": [
+       {
+        "fact": "third_reply",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ]
+     },
+     {
+      "do": "note",
+      "key": "van sent",
+      "value": 1,
+      "at": 720,
+      "after": {
+       "en": "At nine the hotel's van is at the door, and the lift in the hotel is out of order. Nobody can reach you. Ren sends it to the ground floor store, writes you two lines about it and tells the hotel. It is what you had agreed: he decides, and you hear of it at once.",
+       "es": "A las nueve la furgoneta del hotel está en la puerta, y el ascensor del hotel no funciona. Nadie te localiza. Ren la manda al almacén de la planta baja, te escribe dos líneas y avisa al hotel. Es lo que habíais acordado: él decide, y tú te enteras enseguida."
+      },
+      "if": [
+       {
+        "fact": "line_drawn",
+        "at_least": 1
+       }
+      ]
+     },
+     {
+      "do": "note",
+      "key": "van sent",
+      "value": 1,
+      "at": 720,
+      "after": {
+       "en": "At nine the hotel's van is at the door, and the lift in the hotel is out of order. Nobody can reach you. Ren thinks it over, sends the van to the ground floor store and tells you in the evening.",
+       "es": "A las nueve la furgoneta del hotel está en la puerta, y el ascensor del hotel no funciona. Nadie te localiza. Ren se lo piensa, manda la furgoneta al almacén de la planta baja y te lo cuenta por la tarde."
+      },
+      "if": [
+       {
+        "fact": "line_drawn",
+        "at_least": 0,
+        "at_most": 0
+       },
+       {
+        "fact": "voice_2",
+        "at_least": 55
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 380,
+      "at": 722,
+      "after": {
+       "en": "At nine the hotel's van is at the door, and the lift in the hotel is out of order. Nobody can reach you. Ren leaves the van standing until you are back. The second trip costs $380. \"I did not want to decide that,\" he says.",
+       "es": "A las nueve la furgoneta del hotel está en la puerta, y el ascensor del hotel no funciona. Nadie te localiza. Ren deja la furgoneta parada hasta que vuelves. El segundo viaje cuesta 380 $. «Eso no quería decidirlo yo», dice."
+      },
+      "if": [
+       {
+        "fact": "van_sent",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "result",
+       "why": {
+        "en": "How the decisions of the others will turn out.",
+        "es": "Cómo acabarán las decisiones de los demás."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 110,
+     "prompt": {
+      "en": "First day, ten to ten. \"Assembly runs through until the hotel's order is out.\" That is what you told Ren this morning, before you drove to a customer. Now the machine stands still with its cover off. Ren stopped it a quarter of an hour ago, because the bearing sounded dry. He could not reach you, and told the fitter and the dispatch desk. The order will be late. The fitter does not know yet whether there is anything wrong. You have to answer Ren now.",
+      "es": "Primer día, las diez menos diez. «Montaje no para hasta que salga el pedido del hotel». Eso le dijiste a Ren esta mañana, antes de ir a ver a un cliente. Ahora la máquina está parada y sin tapa. Ren la paró hace un cuarto de hora, porque el rodamiento sonaba seco. No te localizó, y avisó al mecánico y a expedición. El pedido saldrá tarde. El mecánico todavía no sabe si pasa algo. Tienes que contestarle a Ren ahora."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "\"You had a reason, and you told those who needed to know. That was sound, whatever he finds.\"",
+        "es": "«Tenías un motivo y avisaste a quien debía saberlo. Estuvo bien pensado, salga lo que salga»"
+       },
+       "after": {
+        "en": "Ren looks at the open machine. \"And if it is nothing?\" Then it was still right to look, you say.",
+        "es": "Ren mira la máquina abierta. «¿Y si no es nada?» Entonces también estuvo bien mirar, le dices."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "first reply",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "\"An instruction is an instruction. Next time it runs until I say something else.\"",
+        "es": "«Una instrucción es una instrucción. La próxima vez sigue hasta que yo diga otra cosa»"
+       },
+       "after": {
+        "en": "\"Understood,\" says Ren. He says it in the way in which he says it to inspectors.",
+        "es": "«Entendido», dice Ren. Lo dice como se lo dice a los inspectores."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "first reply",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "\"Let us wait for the fitter. Then we will know whether it was right.\"",
+        "es": "«Esperemos al mecánico. Entonces sabremos si estuvo bien»"
+       },
+       "after": {
+        "en": "Ren stays beside the fitter and hopes that something is broken.",
+        "es": "Ren se queda junto al mecánico y espera que haya algo roto."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "first reply",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 265,
+     "prompt": {
+      "en": "Second day, a quarter to nine. Today's instruction was: \"Make the list from top to bottom.\" At eight Sam told Ren that the customer of order three had phoned: perhaps the door has to open on the other side. He would confirm it during the morning.",
+      "es": "Segundo día, las nueve menos cuarto. La instrucción de hoy era: «Haced la lista de arriba abajo». A las ocho Sam le contó a Ren que había llamado el cliente del pedido tres: quizá la puerta tenga que abrirse hacia el otro lado. Lo confirmaría durante la mañana."
+     },
+     "also": [
+      {
+       "fact": "first_reply",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "Ren has put order three at the end of the list, and told you at once. If the customer changes his mind again, it will be late for nothing.",
+       "es": "Ren ha puesto el pedido tres al final de la lista y te lo ha dicho enseguida. Si el cliente vuelve a cambiar de idea, saldrá tarde para nada."
+      },
+      {
+       "fact": "first_reply",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "Ren has made order three as it stood on the list. \"You said that an instruction is an instruction.\" Nobody has told the customer.",
+       "es": "Ren ha hecho el pedido tres tal como estaba en la lista. «Dijiste que una instrucción es una instrucción». Nadie ha avisado al cliente."
+      },
+      {
+       "fact": "first_reply",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "Order three is not on the floor. You found that out yourself. \"I wanted to wait until I know whether I am right,\" says Ren.",
+       "es": "El pedido tres no está en el taller. Te has dado cuenta tú. «Quería esperar a saber si tengo razón», dice Ren."
+      },
+      {
+       "fact": "first_reply",
+       "at_least": 1,
+       "en": "The customer has not called back. What do you say to Ren?",
+       "es": "El cliente todavía no ha llamado. ¿Qué le dices a Ren?"
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Go through what he knew at eight o'clock, and judge only that",
+        "es": "Repasar qué sabía él a las ocho, y juzgar solo eso"
+       },
+       "after": {
+        "en": "It takes five minutes. He names two things he knew and one he could have asked. You name one that you should have told him.",
+        "es": "Son cinco minutos. Él dice dos cosas que sabía y una que podía haber preguntado. Tú dices una que deberías haberle contado."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Draw the line with him: what he decides, what he tells you at once, what he asks first",
+        "es": "Trazar la línea con él: qué decide, qué te cuenta enseguida y qué pregunta antes"
+       },
+       "after": {
+        "en": "Half an hour and one sheet of paper. In the middle column stands: \"Anything that makes an order late.\" Assembly waits while you write.",
+        "es": "Media hora y una hoja de papel. En la columna del medio pone: «Todo lo que retrase un pedido». Montaje espera mientras escribís."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "line drawn",
+         "value": 1
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 30
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Tell him that order three is his to answer for, however it turns out",
+        "es": "Decirle que del pedido tres responde él, salga como salga"
+       },
+       "after": {
+        "en": "\"Of course,\" says Ren. He asks you to put today's instruction in writing.",
+        "es": "«Claro», dice Ren. Te pide la instrucción de hoy por escrito."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 470,
+     "prompt": {
+      "en": "Third day, half past eight. The instruction on the wall says: \"Measure every load before the first cut.\" Jules did not do it this morning. \"The last two loads were the same, and the van was waiting.\" It left on time with two doors from this load. The customer is hanging them now. You have not heard from him. What do you say to Jules?",
+      "es": "Tercer día, las ocho y media. La instrucción de la pared dice: «Medir cada partida antes del primer corte». Jules no lo ha hecho esta mañana. «Las dos últimas partidas eran iguales, y la furgoneta esperaba». Salió a tiempo con dos puertas de esta partida. El cliente las está colgando. No sabes nada de él. ¿Qué le dices a Jules?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "\"That was a guess. Measure what is left, and call the customer before he finds out.\"",
+        "es": "«Eso fue adivinar. Mide lo que queda, y llama al cliente antes de que lo descubra él»"
+       },
+       "after": {
+        "en": "Jules measures. It is the same metal. He calls all the same, and the customer is surprised that anybody asks.",
+        "es": "Jules mide. Es la misma chapa. Llama igualmente, y al cliente le sorprende que alguien pregunte."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "third reply",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "told": true
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 10
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "\"Good: the van left on time, and you thought for yourself.\"",
+        "es": "«Bien: la furgoneta salió a tiempo, y pensaste por tu cuenta»"
+       },
+       "after": {
+        "en": "Jules is pleased. Ren, who has measured every load for years, hears it too.",
+        "es": "Jules se alegra. Ren, que lleva años midiendo cada partida, también lo oye."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "third reply",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "\"From now on nobody leaves an instruction without asking me first.\"",
+        "es": "«Desde ahora nadie se aparta de una instrucción sin preguntarme antes»"
+       },
+       "after": {
+        "en": "It is quiet at the machine. By noon four people have asked you something that they knew.",
+        "es": "En la máquina hay silencio. A mediodía cuatro personas te han preguntado algo que ya sabían."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "third reply",
+         "value": 3
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Four days have passed. {kept} orders left on time, and there is ${bank} in the bank. Readiness to speak up: Jules {voice_1}, Ren {voice_2}. It began at 50 out of 100. They are figures in a game, not measures of real people.",
+    "es": "Han pasado cuatro días. {kept} pedidos salieron a tiempo, y en el banco hay {bank} $. Disposición a hablar: Jules {voice_1}, Ren {voice_2}. Empezó en 50 sobre 100. Son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "first_reply",
+     "at_least": 1,
+     "en": "\n\nReason and result, side by side:\n• Ren and the bearing: a sound reason and a good result. With a healthy bearing the reason would have been just as sound.",
+     "es": "\n\nMotivo y resultado, uno al lado del otro:\n• Ren y el rodamiento: un buen motivo y un buen resultado. Con el rodamiento sano, el motivo habría sido igual de bueno."
+    },
+    {
+     "fact": "first_reply",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "• Ren and order three: he left the list and told you at once. You had shown him that a reason counts.",
+     "es": "• Ren y el pedido tres: se apartó de la lista y te avisó enseguida. Le habías enseñado que un motivo cuenta."
+    },
+    {
+     "fact": "first_reply",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "• Ren and order three: he followed you to the letter, and it did harm. You had shown him that following counts.",
+     "es": "• Ren y el pedido tres: te siguió al pie de la letra, e hizo daño. Le habías enseñado que lo que cuenta es obedecer."
+    },
+    {
+     "fact": "first_reply",
+     "at_least": 3,
+     "en": "• Ren and order three: the right idea, and nobody knew of it. You had shown him that only the result counts, so he waited for it.",
+     "es": "• Ren y el pedido tres: una buena idea de la que nadie sabía nada. Le habías enseñado que solo cuenta el resultado, así que lo esperó."
+    },
+    {
+     "fact": "third_reply",
+     "at_least": 1,
+     "en": "• Jules and the measuring: a weak reason and a good result. Two equal loads say little about the third.",
+     "es": "• Jules y la medición: un motivo débil y un buen resultado. Dos partidas iguales dicen poco de la tercera."
+    },
+    {
+     "fact": "third_reply",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "On the fourth day he did what you had praised.",
+     "es": "El cuarto día hizo lo que le habías alabado."
+    },
+    {
+     "fact": "third_reply",
+     "at_least": 3,
+     "en": "On the fourth day everybody asked first, as you had wanted.",
+     "es": "El cuarto día todos preguntaron antes, como tú querías."
+    },
+    {
+     "fact": "van_sent",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Ren no longer decides when you are away.",
+     "es": "Ren ya no decide cuando tú no estás."
+    },
+    {
+     "fact": "first_reply",
+     "at_least": 1,
+     "en": "\n\nThere is no score here. Some instructions must never be left, for example those that keep people from harm; stopping a machine because of a danger is always allowed. Who around you follows your words although they know better?",
+     "es": "\n\nAquí no hay puntos. De algunas instrucciones no hay que apartarse nunca, por ejemplo de las que protegen a las personas; parar una máquina por un peligro está siempre permitido. ¿Quién sigue tus palabras a tu alrededor aunque sepa más que tú?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Judge the reason before the result",
+      "es": "Juzgar el motivo antes del resultado"
+     },
+     "gain": {
+      "en": "People tell you early what they did and why.",
+      "es": "La gente te cuenta pronto qué hizo y por qué."
+     },
+     "cost": {
+      "en": "You may have praised something that turns out badly, and have to stand by it.",
+      "es": "Puede que hayas alabado algo que acabe mal, y tendrás que mantenerlo."
+     }
+    },
+    {
+     "choice": {
+      "en": "Insist on the instruction",
+      "es": "Insistir en la instrucción"
+     },
+     "gain": {
+      "en": "Everybody knows what happens, also when you are away.",
+      "es": "Todos saben qué va a pasar, también cuando no estás."
+     },
+     "cost": {
+      "en": "They follow it on the day on which it is wrong.",
+      "es": "La siguen también el día en que está equivocada."
+     }
+    },
+    {
+     "choice": {
+      "en": "Wait for the result",
+      "es": "Esperar al resultado"
+     },
+     "gain": {
+      "en": "You say nothing that you have to take back.",
+      "es": "No dices nada que tengas que retirar."
+     },
+     "cost": {
+      "en": "Luck is praised, and bad news reaches you late.",
+      "es": "Se alaba la suerte, y las malas noticias te llegan tarde."
+     }
+    },
+    {
+     "choice": {
+      "en": "Draw the line together",
+      "es": "Trazar la línea juntos"
+     },
+     "gain": {
+      "en": "Both of you know who decides what, before it matters.",
+      "es": "Los dos sabéis quién decide qué, antes de que importe."
+     },
+     "cost": {
+      "en": "It costs half an hour on a full morning, and no sheet names every case.",
+      "es": "Cuesta media hora en una mañana llena, y ninguna hoja prevé todos los casos."
+     }
+    }
+   ]
   }
  }
 }
