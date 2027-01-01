@@ -124,15 +124,24 @@ class LayoutTests(unittest.TestCase):
         """#1849: the terminal is a second simulation, allowed only because neither of the two knows the other."""
         helpers = {'res://game/sim/draws.gd'}  # plain helpers without factory state
         def strangers(text):
-            return [t for t in re.findall(r'(?:res|uid)://[^"\'\s]*', text)
-                    if t not in helpers and not re.fullmatch(r'res://game/sim/terminal/\w+\.gd', t)]
+            # Every text that is loaded or extended counts, so a path beside the file or without res:// is no way around.
+            loaded = re.findall(r'(?:\bpreload|\bload|\.load|\bload_threaded_request)\s*\(\s*([^)]*)\)|^\s*(?:class_name\s+\w+\s+)?extends\s+(["\'][^"\']*["\'])', text, re.M)
+            targets = [(a or b).strip().strip('"\'') for a, b in loaded] + re.findall(r'(?:res|uid)://[^"\'\s]*', text)
+            return [t for t in dict.fromkeys(targets) if t not in helpers and not re.fullmatch(r'res://game/sim/terminal/\w+\.gd', t)]
+        terminal_uids = {path.read_text(encoding='utf-8').strip() for path in (ROOT/'game/sim/terminal').glob('*.uid')}
+        def names_terminal(text):
+            return 'sim/terminal' in text or any(t.startswith('terminal/') or t in terminal_uids for t in strangers(text))
+        self.assertEqual(['../market.gd', 'market.gd', 'path', '../simulation.gd'], strangers(
+            'extends "../simulation.gd"\nvar a=preload("../market.gd")\nvar b=load(\'market.gd\')\nvar c=ResourceLoader.load(path)')[1:] + ['../simulation.gd'])
+        self.assertTrue(terminal_uids and all(names_terminal(f'load("{t}")') for t in ['terminal/yard.gd', 'res://game/sim/terminal/yard.gd', *terminal_uids]))
+        self.assertFalse(names_terminal('load("res://game/sim/draws.gd")'))
         self.assertEqual(['res://game/sim/simulation.gd', 'res://game/ui/localization.gd', 'uid://abc'], strangers(
             'preload("res://game/sim/simulation.gd") load(\'res://game/ui/localization.gd\') load("uid://abc") '
             'preload("res://game/sim/draws.gd") preload("res://game/sim/terminal/events.gd")'))
         found = [f'{path.name} -> {target}' for path in sorted((ROOT/'game/sim/terminal').rglob('*.gd'))
                  for target in strangers(path.read_text(encoding='utf-8'))]
         found += [f'{path.name} -> the terminal' for path in sorted((ROOT/'game/sim').glob('*.gd'))
-                  if 'sim/terminal' in path.read_text(encoding='utf-8')]
+                  if names_terminal(path.read_text(encoding='utf-8'))]
         self.assertEqual([], found)
 
 if __name__ == '__main__': unittest.main()

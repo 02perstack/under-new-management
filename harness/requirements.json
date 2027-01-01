@@ -37100,7 +37100,7 @@
 {
  "id": "ACC-6604",
  "description": "The yard counts the lifts it takes to reach a container (#2226)",
- "acceptance": "terminal_tests.gd: the number of containers on top, the lifts to reach one, what a place would bury and the least extra lifts of the whole yard agree with yards counted by hand. They use the timetable and never the hidden arrival times. In a yard without room for what stands on top the answer is that it cannot be reached. Screen and report ask the same functions.",
+ "acceptance": "terminal_tests.gd: the number of containers on top, the lifts to reach one, what a place would bury and the least extra lifts of the whole yard agree with yards counted by hand. They use the timetable and never the hidden arrival times. In a yard without room for what stands on top the answer is that it cannot be reached. The page shows the lifts to reach a buried container that is asked for, and the extra lifts of the whole yard (terminal_screen_tests.gd).",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37136,7 +37136,7 @@
 {
  "id": "ACC-6606",
  "description": "The terminal is a simulation of its own that the factory does not know (#2218)",
- "acceptance": "docs/TECHNICAL.md names the decision of the owner of 31 December 2026. test_layout.py fails when a file of game/sim/terminal/ loads anything but its own folder and the listed helper draws.gd, or when a file of game/sim/ names the terminal.",
+ "acceptance": "docs/TECHNICAL.md names the decision of the owner of 31 December 2026. test_layout.py fails when a file of game/sim/terminal/ loads anything but its own folder and the listed helper draws.gd, or when a file of game/sim/ names the terminal. A path beside the file, a path without res://, a uid and a load of a variable count too.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37153,7 +37153,7 @@
 {
  "id": "ACC-6607",
  "description": "One page shows the yard, the cranes, the trucks and the train, with the time and the next departure always in view (#2222)",
- "acceptance": "terminal_screen_tests.gd: Play, Container terminal leads to a page that says that it is training, no forecast, and what is invented. The time and the next departure stand above what scrolls. Every place is one button: a container is chosen and put down with a mouse, a finger, the arrow keys and Enter, and the D-pad and A, and every button describes its containers from the top down for a screen reader. Looking, choosing and refused places change nothing in the yard; the page shows no hidden arrival time. Nothing stands outside the window at 1440x900, 960x600 and 800x600, in English and Spanish, with standard and extra large menu text. Every sentence of the page and the rules has Spanish. At a first launch the entry waits behind Show everything (calm_start_tests.gd).",
+ "acceptance": "terminal_screen_tests.gd: Play, Container terminal leads to a page that says that it is training, no forecast, and what is invented. The time and the next departure stand above what scrolls. Every place is one button: a container is chosen and put down with a mouse, a finger, the arrow keys and Enter, and the D-pad and A, and every button describes its containers from the top down for a screen reader. Looking, choosing and refused places change nothing in the yard; the page shows no hidden arrival time. Nothing stands outside the window at 1440x900, 960x600, 800x600 and 844x390, in English and Spanish, with standard and extra large menu text in the size that a window of that size has; every button is at least 44 pixels high on the screen and the yard keeps 130. Every sentence of the page and the rules has Spanish. At a first launch the entry waits behind Show everything (calm_start_tests.gd).",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37176,7 +37176,7 @@
 {
  "id": "ACC-6608",
  "description": "Before a container is put down, each place shows what it would bury (#2227)",
- "acceptance": "terminal_screen_tests.gd: with a container chosen, every stack shows the minutes of the crane, how many containers it would bury and, with “!” in the stack and in words, that it costs at least one more lift. A buried container carries a triangle with the number on top of it, and “!” when one of them leaves later; it is also darker. The numbers are the counts of the yard, and a screen reader gets the same words. A full stack or one with a crane at work says so.",
+ "acceptance": "terminal_screen_tests.gd: with a container chosen, every stack shows the minutes of the crane, how many containers it would bury and, with “!” in the stack and in words, that it costs at least one more lift. A buried container carries a triangle with the number on top of it, and “!” when one of them leaves later; it is also darker. The numbers are the counts of the yard, and a screen reader gets the same words. A full stack or one with a crane at work says so and carries no warning sign.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37195,7 +37195,7 @@
 {
  "id": "ACC-6609",
  "description": "One shift of the terminal can be played from the menu to its result (#2225)",
- "acceptance": "terminal_screen_tests.gd: a whole shift played on the page ends in the same state as the same choices in the rules alone. The result says what left on each train, how long trucks waited and which drivers drove back, what stands in the yard, the extra lifts, and each container that missed its train with the reason; it blames nobody and says that it is no forecast. The same shift can be played again, or the next one with other trucks. Leaving the page keeps the shift while the game is open, and starting again asks first. The Godot suite presses the keys of harness/web_smoke.py terminal(). terminal_tests.gd plays a whole shift on the rules with fixed choices. Not proven yet: terminal() has not run in a browser.",
+ "acceptance": "terminal_screen_tests.gd: a whole shift played on the page ends in the same state as the same choices in the rules alone. The result says what left on each train, how long trucks waited and which drivers drove back, what stands in the yard, the extra lifts, and each container that missed its train with the reason; it blames nobody and says that it is no forecast. The same shift can be played again, or the next one with other trucks. Leaving the page keeps the shift while the game is open, and starting again asks first. The Godot suite presses the keys of harness/web_smoke.py terminal() and finds the sign in the settings that only the page of a shift leaves. terminal_tests.gd plays a whole shift on the rules with fixed choices. Not proven yet: terminal() has not run in a browser.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",

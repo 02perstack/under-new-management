@@ -882,7 +882,7 @@ func update_menu_layout() -> void:
 	var scale_factor=minf(pixels.x/DESIGN_SIZE.x,pixels.y/DESIGN_SIZE.y)
 	# Keep menu text readable when the main game canvas is scaled down.
 	var text_scale=clampf(1.0/maxf(scale_factor,0.01),1.0,2.0)
-	if DisplayServer.get_name()=="headless":
+	if DisplayServer.get_name()=="headless" and not has_meta("real_text_scale"): # a test of small windows asks for the real one
 		text_scale=clampf(900.0/logical_size.y,1.0,2.0)
 	var font_size=roundi(menu_text_size()*text_scale)
 	UiTheme.set_text_size(theme,font_size)
@@ -914,6 +914,7 @@ func update_menu_layout() -> void:
 		# Back, the heading and the note keep their place, so what is left is the most the rows can have.
 		available_height=logical_size.y-2*MENU_MARGIN-90.0-back_button.custom_minimum_size.y
 		for line in [heading,message]+page_bar.get_children():
+			if not line.visible: continue
 			if line is Button: available_height-=line.get_combined_minimum_size().y+8
 			if line is Button or line.text.is_empty(): continue
 			var box: Vector2=line.get_theme_stylebox("normal").get_minimum_size()

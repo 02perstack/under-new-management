@@ -14,7 +14,7 @@ const PLAY="terminal"
 const START="terminal_start"
 const RESULT="terminal_result"
 const JOURNEY="terminal_journey"
-const NEWS=4 # so many of the last events stand in the line above the button
+const NEWS=4 # so many of the last events stand in the line above the button, and half of them in a small window
 
 ## What a refusal is called in the narrow space under a stack. Pressing the place says it in full.
 const SHORT={"This stack is full.":"Full","A crane is working at this stack.":"Crane at work","The container stands there already.":"It is here"}
@@ -63,10 +63,22 @@ var nobody: Label
 var costs: Label
 var cranes: Label
 var timetable: Array=[]
+var recent: Label
 var said: Label
 var wait: Button
 
 # ------------------------------------------------------------------ the three pages
+
+static func scale_of(control: Control) -> float: return minf(1.0,UiTheme.window_scale(UiTheme.window_pixels(control.get_window()))) if control.is_inside_tree() else 1.0
+
+## 44 pixels on the screen, also where a small window shrinks the whole picture.
+static func finger(control: Control) -> float: return ceilf(44.0/maxf(scale_of(control),0.1))
+
+static func for_a_finger(button: Button) -> Button:
+	var fit=func(): button.custom_minimum_size.y=finger(button)
+	fit.call()
+	button.theme_changed.connect(fit) # the text grows when the window shrinks
+	return button
 
 static func text_of(words: Dictionary) -> String: return words["es" if L.spanish() else "en"]
 
@@ -90,7 +102,11 @@ static func open(host) -> void:
 		"A driver waits %d minutes at most, then leaves.",
 		"Time stands still while you think. It goes on when both cranes are at work, or when you press “Wait for the next event”."]:
 		add_line(host.menu_box,L.f(line,[int(read.site.work.patience_seconds)/60]) if line.contains("%d") else L.f(line,[read.site.shift.road.letter]) if line.contains("%s") else L.t(line))
-	host.add_action(L.t("Start the shift"),func(): begin(host,read.site,1),false,host.page_bar).theme_type_variation="AccentButton"
+	for_a_finger(host.add_action(L.t("Start the shift"),func(): begin(host,read.site,last_shift(host)),false,host.page_bar)).theme_type_variation="AccentButton"
+
+static func last_shift(host) -> int:
+	var number=host.settings.get_value("terminal","last_shift",1)
+	return number if number is int and number>0 else 1
 
 static func begin(host, site: Dictionary, number: int) -> void:
 	var made=Yard.new()
@@ -102,6 +118,7 @@ static func begin(host, site: Dictionary, number: int) -> void:
 static func play(host) -> void:
 	host.show_page(PLAY,L.t("Container terminal"))
 	host.page_scroll[PLAY]=0
+	host.heading.visible=scale_of(host)>=0.6 # the yard needs the room; the line with the time stays
 	if host.get_meta(PLAY).s.time==0: host.page_focus.erase(PLAY) # a new shift begins at the gate
 	var view=new()
 	view.name="Terminal"
@@ -133,10 +150,10 @@ static func show_result(host) -> void:
 	add_line(host.menu_box,L.t("What was not away on time"),true)
 	if result.missed.is_empty(): add_line(host.menu_box,L.t("Nothing. Every container left on time."))
 	else: add_line(host.menu_box,L.t("Choose one to read its journey backwards."))
-	for one in result.missed: host.add_action(L.f(MISSED[one.reason],[done.s.boxes[one.box].name]),func(): show_journey(host,one.box)).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	for one in result.missed: for_a_finger(host.add_action(L.f(MISSED[one.reason],[done.s.boxes[one.box].name]),func(): show_journey(host,one.box))).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	beside_the_ghost(host,done,result)
-	host.add_action(L.t("Play the same shift again"),func(): begin(host,done.s.site,done.s.number),false,host.page_bar)
-	host.add_action(L.t("Next shift"),func(): begin(host,done.s.site,done.s.number+1),false,host.page_bar).theme_type_variation="AccentButton"
+	for_a_finger(host.add_action(L.t("Play the same shift again"),func(): begin(host,done.s.site,done.s.number),false,host.page_bar))
+	for_a_finger(host.add_action(L.t("Next shift"),func(): begin(host,done.s.site,done.s.number+1),false,host.page_bar)).theme_type_variation="AccentButton"
 
 ## #2238: the same shift by the rule of the Ghost, number beside number, and what made the difference.
 static func beside_the_ghost(host, done, result: Dictionary) -> void:
@@ -181,8 +198,8 @@ static func verdict(mine: Dictionary, ghost: Dictionary) -> String:
 	if late<0: return L.f("You did better than the Ghost. Containers late: %d with you, %d with the Ghost.",[mine.missed.size(),ghost.missed.size()])
 	if late>0: return L.f("You did worse than the Ghost. Containers late: %d with you, %d with the Ghost.",[mine.missed.size(),ghost.missed.size()])
 	var waited: int=roundi(mine.waited/60.0)-roundi(ghost.waited/60.0)
-	if waited<0: return L.f("As many containers were late as with the Ghost, and drivers waited %d minutes less in all.",[-waited])
-	if waited>0: return L.f("As many containers were late as with the Ghost, and drivers waited %d minutes more in all.",[waited])
+	if waited<0: return L.f("As many containers were late as with the Ghost, and drivers waited %d min less in all.",[-waited])
+	if waited>0: return L.f("As many containers were late as with the Ghost, and drivers waited %d min more in all.",[waited])
 	return L.t("You did exactly as well as the Ghost.")
 
 static func turn_text(from_yard, turn: Dictionary) -> String:
@@ -212,7 +229,7 @@ static func show_journey(host, box: int) -> void:
 	if cause.most[0].kind!="short": add_line(host.menu_box,L.f("Counted from %s, when it could first have left, to %s, the last moment for a lift.",[clock(done,cause.from),clock(done,cause.until)]))
 	add_line(host.menu_box,L.t("Its journey, the last first"),true)
 	for step in Causes.journey(done,box): add_line(host.menu_box,clock(done,step.time)+" "+step_text(done,box,step))
-	host.add_action(L.t("Back to the result"),func(): show_result(host),false,host.page_bar).theme_type_variation="AccentButton"
+	for_a_finger(host.add_action(L.t("Back to the result"),func(): show_result(host),false,host.page_bar)).theme_type_variation="AccentButton"
 
 static func cause_text(from_yard, part: Dictionary) -> String:
 	var held_it: String=L.f(HELD[part.kind],[from_yard.s.boxes[part.by].name]) if part.by>=0 else L.t(HELD[part.kind])
@@ -253,13 +270,14 @@ func setup(host, of_yard) -> void:
 	add_child(waiters)
 	cranes=add_line(self,"")
 	for i in yard.s.trains.size()+1: timetable.append(add_line(self,"")) # the last one is the road
-	shell.add_action(L.t("Start this shift again"),func(): shell.confirm_discard("Start this shift again?",func(): begin(shell,yard.s.site,yard.s.number),"What you did in this shift is lost.",["Start again","Go on"])).name="Again"
+	recent=add_line(self,"")
+	for_a_finger(shell.add_action(L.t("Start this shift again"),func(): shell.confirm_discard("Start this shift again?",func(): begin(shell,yard.s.site,yard.s.number),"What you did in this shift is lost.",["Start again","Go on"]))).name="Again"
 	add_line(shell.menu_box,L.t("Leave this page and come back as you like. Closing the game ends the shift: it is not saved yet."))
 	said=add_line(shell.page_bar,L.t("Choose a container, then the place where it should go."))
 	said.name="Said"
 	said.custom_minimum_size.x=300 # a new line as narrow as one letter would push the whole page off the screen for good
 	said.accessibility_live=AccessibilityServer.LIVE_POLITE
-	wait=shell.add_action(L.t("Wait for the next event"),pass_time,false,shell.page_bar)
+	wait=for_a_finger(shell.add_action(L.t("Wait for the next event"),pass_time,false,shell.page_bar))
 	wait.name="Wait"
 	refresh()
 
@@ -341,7 +359,12 @@ func pass_time() -> void: after(tell(yard.advance_to_next()))
 
 func after(news: Array) -> void:
 	if yard.s.over: return show_result(shell)
-	say(" ".join(news.slice(-NEWS)))
+	if shell.settings.get_value("terminal","last_shift",0)!=yard.s.number: # the browser test also looks for this
+		shell.settings.set_value("terminal","last_shift",yard.s.number)
+		shell.save_settings()
+	var last: String=" ".join(news.slice(-NEWS))
+	recent.text=L.f("Last news: %s",[last])
+	say(last if scale_of(shell)>=0.6 else " ".join(news.slice(-NEWS/2)))
 	refresh()
 
 func say(text: String) -> void:
@@ -452,9 +475,9 @@ func show_waiting(here: Array) -> void:
 		var line:=Button.new()
 		line.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-		line.custom_minimum_size.y=44
 		line.pressed.connect(press_waiter.bind(waiters.get_child_count()))
 		waiters.add_child(line)
+		for_a_finger(line)
 	for i in waiters.get_child_count():
 		var line: Button=waiters.get_child(i)
 		if i>=here.size():
@@ -566,10 +589,12 @@ class Place extends Button:
 	func fit() -> void:
 		var high: float=letter_size()*1.5+GAP
 		var wide: float=letter_size()*(1.9+1.3*int(slots>1 and not sideways))+GAP # a buried box also needs room for its signs
-		custom_minimum_size=Vector2(wide*slots+12,maxf(44,high+12)) if sideways else Vector2(wide+12,maxf(44,high*slots+12))
+		var least: float=ceilf(44.0/maxf(UiTheme.window_scale(UiTheme.window_pixels(get_window())),0.1)) if is_inside_tree() else 44.0
+		least=maxf(44,least)
+		custom_minimum_size=Vector2(wide*slots+12,maxf(least,high+12)) if sideways else Vector2(maxf(least,wide+12),maxf(least,high*slots+12))
 
 	func _notification(what: int) -> void:
-		if what==NOTIFICATION_THEME_CHANGED: fit()
+		if what in [NOTIFICATION_THEME_CHANGED,NOTIFICATION_ENTER_TREE]: fit()
 
 	## The ground of one box: from the bottom up in a stack, from left to right on a train.
 	func ground(index: int) -> Rect2:

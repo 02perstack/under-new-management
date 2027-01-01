@@ -338,7 +338,7 @@ def terminal(player):
     player.keys('Enter')
     after = player.page.screenshot(path=player.out / 'terminal.png')
     check(before != after, 'the terminal does not go on')
-    stored(player, 'view_settings.cfg', 0, 'door_Play')  # the keys went through the Play page
+    stored(player, 'view_settings.cfg', 0, 'last_shift')  # only the page of a shift writes this, when its time goes on
     return 'a shift of the container terminal starts and goes on'
 
 

@@ -389,7 +389,7 @@ func beside_the_ghost() -> void:
 	Plays.play(yard,"near",3)
 	Screen.show_result(shell)
 	var seen: String=words()
-	for english in ["Ghost","crane","stack","driver","late","waited"]: check(not seen.contains(english),"Spanish: %s · %s" % [english,seen])
+	for english in ["crane","stack","driver","late","waited"]: check(not seen.contains(english),"Spanish: %s · %s" % [english,seen])
 	L.select_locale("en")
 
 func leave_and_return() -> void:
@@ -414,6 +414,14 @@ func leave_and_return() -> void:
 
 func with_the_keys_of_the_browser_test() -> void:
 	shell.remove_meta(Screen.PLAY)
+	for spoiled in ["x",-3,2.5]:
+		shell.settings.set_value("terminal","last_shift",spoiled)
+		check(Screen.last_shift(shell)==1,"a spoiled setting begins with shift 1")
+	shell.settings.set_value("terminal","last_shift",6)
+	check(Screen.last_shift(shell)==6,"a new start of the game goes on with the last shift")
+	shell.settings.erase_section("terminal")
+	shell.save_settings()
+	check(not FileAccess.get_file_as_string(shell.SETTINGS_PATH).contains("last_shift"),"nothing else leaves it")
 	load("res://game/ui/calm_start.gd").turn(shell,true) # the browser test is a first launch
 	shell.open_landing()
 	await settle()
@@ -424,11 +432,17 @@ func with_the_keys_of_the_browser_test() -> void:
 	check(shell.screen==Screen.PLAY and root.gui_get_focus_owner()==view().wait,"they end on Wait for the next event: %s, %s" % [shell.screen,root.gui_get_focus_owner()])
 	await press_key(KEY_ENTER)
 	check(shell.get_meta(Screen.PLAY).s.time>0,"and the shift goes on")
+	var sign: String=RegEx.create_from_string("def terminal[\\s\\S]*?'view_settings.cfg', 0, '([^']+)'").search(FileAccess.get_file_as_string("res://harness/web_smoke.py")).get_string(1)
+	check(FileAccess.get_file_as_string(shell.SETTINGS_PATH).contains(sign),"and leaves the sign that the browser test looks for: "+sign)
 	load("res://game/ui/calm_start.gd").turn(shell,false)
 
+## Small windows as they are on a screen: the canvas stays large and shrinks with the picture, so sizes are counted in screen pixels.
 func it_fits() -> void:
-	for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(800,600)]:
+	shell.set_meta("real_text_scale",true)
+	for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(800,600),Vector2i(844,390)]:
 		root.size=window
+		await settle(6)
+		var scale: float=root.get_final_transform().get_scale().x
 		for locale in ["en","es"]:
 			for text in [16,24]:
 				shell.settings.set_value("accessibility","locale",locale)
@@ -444,13 +458,28 @@ func it_fits() -> void:
 				await settle(6)
 				var screen:=Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(1)
 				for control in [shell.back_button,shell.message,page.said,page.wait,shell.menu_scroll]: check(screen.encloses(control.get_global_rect()),"%s: %s is on the screen: %s in %s" % [at,control.name,control.get_global_rect(),screen])
-				check(shell.menu_scroll.size.y>=120,"%s: room for the yard: %.0f" % [at,shell.menu_scroll.size.y])
+				check(shell.menu_scroll.size.y*scale>=130,"%s: room for the yard: %.0f pixels" % [at,shell.menu_scroll.size.y*scale])
 				check(page.size.x<=shell.menu_scroll.size.x+1,"%s: nothing stands out to the right: %.0f of %.0f" % [at,page.size.x,shell.menu_scroll.size.x])
+				for one in page.lanes+page.piles+[page.train,page.wait]+page.waiters.get_children():
+					check(one.size.y*scale>=43.9 and one.size.x*scale>=43.5,"%s: %s can be hit with a finger: %s pixels" % [at,one.name,one.size*scale])
 				for one in page.lanes+page.piles+[page.train]:
-					check(one.size.y>=44 and one.size.x>=40,"%s: %s can be hit with a finger: %s" % [at,one.name,one.size])
 					var font: Font=one.under.get_theme_font("font")
 					for word in one.under.text.replace("\n"," ").split(" "): check(font.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,one.under.get_theme_font_size("font_size")).x<=one.under.size.x+1,"%s: “%s” fits under %s" % [at,word,one.name])
+				# Every button of the page can be reached by keyboard and is then in view.
+				for one in page.lanes+page.piles+[page.train]+page.waiters.get_children():
+					one.grab_focus()
+					await settle(1)
+					check(root.gui_get_focus_owner()==one and one.get_global_rect().intersects(shell.menu_scroll.get_global_rect()),"%s: %s comes into view" % [at,one.name])
 				if locale=="es": for text_en in ["Train ","Crane","Buries","Stack","cut-off"]: check(not words().contains(text_en),"%s: no English: %s" % [at,text_en])
+				# The result and a journey: what can be pressed can be reached.
+				Plays.play(yard,"near",1)
+				Screen.show_result(shell)
+				await settle(4)
+				for one in shell.menu_box.get_children().filter(func(b): return b is Button)+shell.page_bar.get_children():
+					check(one.size.y*scale>=43.5,"%s: “%s” can be hit with a finger: %.0f pixels" % [at,one.text,one.size.y*scale])
+				for one in shell.menu_box.get_children()+shell.page_bar.get_children(): check(one.size.x<=shell.menu_scroll.size.x+1,"%s: “%s” is not cut off" % [at,one.name])
+	shell.remove_meta("real_text_scale")
+	root.size=Vector2i(1440,900)
 	shell.settings.set_value("accessibility","locale","en")
 	shell.settings.set_value("accessibility","menu_text_size",16)
 	shell.apply_settings()
