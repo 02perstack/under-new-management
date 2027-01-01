@@ -54,7 +54,7 @@ const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","sit
 	"equipment","five_s","hazards","maintenance","continuity","public_crisis","neighbours","quality_gates","poka_yoke","outbound","utility_interruption",
 	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles",
 	"floor_walks","safety_walk","claim_walk","energy_walk","safety_drills","kaizen_event","inherited","crew_rapport",
-	"huddle","handover","leadership","delegation","process_audit","weekly_review","passed_on","standards","floor_visits","messages","slow_change"]
+	"huddle","handover","leadership","delegation","process_audit","weekly_review","passed_on","standards","floor_visits","messages","slow_change","crew_standards","preparation","week_promises"]
 const NAMED_HERE="A record on this floor names its crew or machines, so the game could not be saved from the other site. Finish the night run or the open record, then switch."
 ## Business fields that are crew numbers on one floor; they travel with it as its "roles".
 const ROLES=["lead","purchasing_backup"]
@@ -167,6 +167,10 @@ static func run_parked(model) -> void:
 		model.assign_work(rules.restrictions,rules.room_tiles,rules.routes)
 		if model.s.has(Equipment.KEY): Equipment.advance(model)
 		if model.s.has(RoomWorks.KEY): RoomWorks.advance(model)
+		if model.s.has(model.ShiftPreparation.KEY): model.ShiftPreparation.advance(model)
+		model.HarmCheck.advance(model) # the record is one for the whole business, so the result names everybody
+		model.CrewStandards.advance(model)
+		if model.s.has(model.WeekPromises.KEY): model.WeekPromises.advance(model)
 		section.erase("away")
 		swap(model,home)
 
