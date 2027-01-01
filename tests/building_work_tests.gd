@@ -17,6 +17,7 @@ func run() -> void:
 	nothing_beside_cancels_the_work()
 	await on_the_floor()
 	await a_cancelled_work_says_so()
+	await each_work_is_named()
 	await things_arrive()
 	await another_site_stands()
 	await the_caption_is_whole()
@@ -222,15 +223,44 @@ func a_cancelled_work_says_so() -> void:
 		Placement.place(game.model,"s04",Vector2i(9,0),1)
 		check(Placement.succeeded(game.model),"a rack stands beside")
 		game.model.s[Works.KEY]=works
-		game.run_on_to_works(int(Works.works(game.model.s)[0].finish))
+		game.run_on_to_works(int(Works.works(game.model.s)[0].finish),uid(game.model))
 		for frame in 400:
 			if not game.running: break
 			game._process(0.05)
-			if not game.running and game.model.s.has(Works.KEY): game.run_on_to_works(int(Works.works(game.model.s)[0].finish))
+			if not game.running and game.model.s.has(Works.KEY): game.run_on_to_works(int(Works.works(game.model.s)[0].finish),uid(game.model))
 		check(not game.model.s.has(Works.KEY) and game.model.s.site.rooms[0].bounds.map(func(part): return int(part))==[4,0,3,2],"the work ends without the new walls")
 		var want: Array=["was cancelled","is in the way"] if locale=="en" else ["Obra cancelada, redimensionado","estorba"]
 		check(want.all(func(part): return game.status.text.contains(part)) and not game.status.text.contains(L.t("The building work is ready.")),"and the clock stops with the reason: "+game.status.text)
 		L.select_locale("en")
+		game.queue_free()
+		await settle()
+
+## Two rooms under works: what became of the one that was waited for is said, and what went wrong with the other.
+func each_work_is_named() -> void:
+	for waited_fails in [false,true]:
+		var game=await start_game()
+		Placement.place(game.model,"r10",Vector2i(4,0))
+		Placement.place(game.model,"r10",Vector2i(0,7))
+		check(game.model.s.site_items.size()==2,"two rooms stand")
+		for item in game.model.s.site_items: Works.start(game.model,int(item.uid),"renovate","r04")
+		var works: Array=Works.works(game.model.s)
+		check(works.size()==2,"both are under works")
+		if works.size()<2: return
+		var waited: Dictionary=works[0]
+		var other: Dictionary=works[1]
+		other.finish=int(waited.finish)-2
+		for work in ([waited,other] if waited_fails else [other]): # a resize that runs off the site
+			work.merge({"kind":"resize","to":[4,0,40,2],"delta":0,"credit":0},true)
+		var names: Array=[waited.room,other.room]
+		check(names[0]!=names[1],"with names of their own: "+str(names))
+		for frame in 400:
+			if not game.running:
+				if int(game.model.s.minute)>=int(waited.finish): break
+				game.run_on_to_works(int(waited.finish),int(waited.uid))
+			game._process(0.05)
+		var said: String=game.status.text
+		check(said.contains("The building work is ready")!=waited_fails,"what was waited for is ready or not: "+said)
+		check(said.contains(names[1]+" was cancelled") and said.contains(names[0]+" was cancelled")==waited_fails,"and each cancelled work is named: "+said)
 		game.queue_free()
 		await settle()
 

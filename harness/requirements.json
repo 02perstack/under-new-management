@@ -36942,7 +36942,7 @@
 {
  "id": "ACC-6528",
  "description": "Nothing that is put down beside building work cancels it, and cancelled work says why (#1943)",
- "acceptance": "building_work_tests.gd:nothing_beside_cancels_the_work: an item whose tile in front lies where the new floor will be, a whole floor from the library and a belt are refused on those tiles. a_cancelled_work_says_so: when the clock runs on to work that cannot finish, it stops with the reason, in English and Spanish.",
+ "acceptance": "building_work_tests.gd:nothing_beside_cancels_the_work: an item whose tile in front lies where the new floor will be, a whole floor from the library and a belt are refused on those tiles. a_cancelled_work_says_so: when the clock runs on to work that cannot finish, it stops with the reason, in English and Spanish. each_work_is_named: with two rooms under works it says whether the one that was waited for is ready and names every cancelled one.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",

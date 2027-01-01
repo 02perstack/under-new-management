@@ -1766,15 +1766,17 @@ func advance_to_scheduled_order() -> void:
 	toggle_run()
 	if running: advance_until=target
 
+var advance_works: int=-1 # the room whose works are waited for
 const WORKS_NOTE="The building work is ready."
 
 ## #1943: nobody has to watch building work: the clock runs on to its last minute, and stops for whatever it always stops for.
-func run_on_to_works(minute: int) -> void:
+func run_on_to_works(minute: int, uid: int) -> void:
 	if not running: toggle_run()
 	if not running: return
 	advance_until=minute
 	advance_note=WORKS_NOTE
-	model.set_meta("works_cancelled","")
+	advance_works=uid
+	model.set_meta("works_cancelled",[])
 
 ## HF-18: hands the floor to the appointed leads until 08:00, at the fastest clock.
 func run_night() -> void:
@@ -2637,8 +2639,11 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				var cancelled: String=model.get_meta("works_cancelled","") if advance_note==WORKS_NOTE else ""
-				if not cancelled.is_empty(): advance_note=cancelled
+				if advance_note==WORKS_NOTE:
+					var cancelled: Array=model.get_meta("works_cancelled",[])
+					var said: Array=cancelled.map(func(entry): return L.dynamic(entry[1]))
+					if not cancelled.any(func(entry): return entry[0]==advance_works): said.push_front(L.t(WORKS_NOTE))
+					advance_note=" ".join(PackedStringArray(said))
 				show_pause_notice(advance_note if also.is_empty() else L.dynamic(advance_note)+" "+L.t(also))
 				save_game(3)
 				autosave_due=false
