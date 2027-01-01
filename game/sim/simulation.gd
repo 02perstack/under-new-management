@@ -4704,7 +4704,7 @@ static func systems() -> Array[Dictionary]:
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
 		{name="transfer adoption",valid=func(st): return TransferAdoption.valid_state(st)},
 		{name="operating rules",valid=func(st): return OperatingRules.valid_state(st)},
-		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
+		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st),advance=func(sim): DifficultConversation.advance(sim)},
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="shift preparation",valid=func(st): return ShiftPreparation.valid_state(st),advance=func(sim): if sim.s.has(ShiftPreparation.KEY): ShiftPreparation.advance(sim)},
 		{name="thanks",valid=func(st): return Recognition.valid_state(st)},

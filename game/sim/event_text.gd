@@ -967,6 +967,9 @@ const MESSAGES={
 	# The crew follows a written intent (#1589)
 	"The crew asks you first, as your page says: %s":"t",
 	"Order more %s?":"t",
+	# A promise that is open, or was broken long ago (#1620)
+	"%s: You said you would come back to me about it. Is it today?":"o",
+	"%s: In shift %d you let me down. You said you would come back to me.":"on",
 	# Tiredness in how somebody behaves (#1616)
 	"%s answers with one word today. That is unusual.":"o",
 	"%s has gone back twice for a tool that was left behind.":"o",

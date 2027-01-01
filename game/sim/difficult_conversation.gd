@@ -16,6 +16,35 @@ const RECENT_WINDOW=120     # minutes in which earlier talks count as already-gi
 const START_TRUST=50
 const MAX_TALKS=8
 const EFFECT_BATCHES=6
+## #1620: in a campaign one broken promise undoes three of the best talks, and every gain in trust is halved until a later promise is kept.
+const BROKEN=15
+const RETURNS=10 ## shifts after which an old promise comes up by itself, again and again
+
+## Lessons, scenarios and role days keep the figures they were written and measured with.
+static func remembers(model) -> bool:
+	return model.is_campaign() and not model.s.business.has("authored_day") and not model.s.get("casual_factory",false)
+
+## The shift in which a promise to this person was broken and not made good since, or 0.
+static func broken_in(model, index: int) -> int: return int(model.s.get(KEY,{}).get("trust",{}).get(str(index),{}).get("broken",0))
+static func hurt(model, index: int) -> bool: return broken_in(model,index)>0
+
+## A promise holds until the end of the shift after the one it was made in.
+static func advance(model) -> void:
+	if not model.s.has(KEY) or not remembers(model) or not model.shift_ended(): return
+	for key in trust_map(model).keys():
+		var commitment: Dictionary=trust_map(model)[key].get("commitment",{})
+		if int(commitment.get("kept",1))==-1 and int(commitment.minute)<model.shift_start() and not model.s.workers[int(key)].has("departed"): follow_through(model,int(key),false)
+
+## What this person says about a promise without being asked.
+static func notes(model, index: int) -> Array[String]:
+	var found: Array[String]=[]
+	if not remembers(model): return found
+	var person: String=str(model.s.workers[index].name)
+	var commitment: Dictionary=model.s.get(KEY,{}).get("trust",{}).get(str(index),{}).get("commitment",{})
+	if int(commitment.get("kept",1))==-1 and int(commitment.minute)<model.shift_start(): found.append("%s: You said you would come back to me about it. Is it today?" % person)
+	var ago: int=int(model.s.business.shift)-broken_in(model,index)
+	if hurt(model,index) and ago>0 and ago%RETURNS==0: found.append("%s: In shift %d you let me down. You said you would come back to me." % [person,broken_in(model,index)])
+	return found
 
 static func trust_map(model) -> Dictionary:
 	if not model.s.has(KEY): model.s[KEY]={}
@@ -29,7 +58,7 @@ static func recent_talks(talks: Array, minute: int) -> int:
 	return talks.filter(func(m): return minute-int(m)<RECENT_WINDOW).size()
 
 ## Effect of one approach: [trust, voice, clarity, processing percent (negative = faster)].
-static func outcome(approach: String, trust: int, recent: int, topic: String) -> Array:
+static func outcome(approach: String, trust: int, recent: int, topic: String, doubted: bool=false) -> Array:
 	var base: Array
 	match approach:
 		"vague_praise": base=[3,0,0,0]
@@ -43,6 +72,7 @@ static func outcome(approach: String, trust: int, recent: int, topic: String) ->
 		base=base.map(func(v): return v/2 if v>0 else v)
 	elif recent>=2: # a third talk in the window reads as nagging and reverses the gain
 		base=[mini(base[0],0)-3,mini(base[1],0)-3,0,absi(base[3])+2]
+	if doubted and base[0]>1: base[0]/=2
 	return base
 
 static func hold(model, index: int, topic: String, approach: String) -> Dictionary:
@@ -54,7 +84,7 @@ static func hold(model, index: int, topic: String, approach: String) -> Dictiona
 	var rec: Dictionary=state_for(model,index)
 	var minute: int=int(model.s.minute)
 	var recent: int=recent_talks(rec.talks,minute)
-	var result: Array=outcome(approach,int(rec.trust),recent,topic)
+	var result: Array=outcome(approach,int(rec.trust),recent,topic,hurt(model,index))
 	rec.trust=clampi(int(rec.trust)+result[0],0,100)
 	rec.voice=clampi(int(rec.voice)+result[1],0,100)
 	rec.clarity=clampi(int(rec.clarity)+result[2],0,100)
@@ -87,10 +117,13 @@ static func follow_through(model, index: int, kept: bool) -> Dictionary:
 	if commitment.is_empty() or int(commitment.kept)!=-1: return {"ok":false,"text":"No open commitment to follow up."}
 	commitment.kept=1 if kept else 0
 	rec.commitment=commitment
-	rec.trust=clampi(int(rec.trust)+(6 if kept else -12),0,100)
+	var change: int=(3 if hurt(model,index) else 6) if kept else (-BROKEN if remembers(model) else -12)
+	if kept: rec.erase("broken")
+	elif remembers(model): rec.broken=int(model.s.business.shift)
+	rec.trust=clampi(int(rec.trust)+change,0,100)
 	rec.voice=clampi(int(rec.voice)+(3 if kept else -8),0,100)
 	trust_map(model)[str(index)]=rec
-	var text: String="%s: the supervisor %s the agreed commitment: trust %+d, voice %+d." % [model.s.workers[index].name,"kept" if kept else "did not keep",6 if kept else -12,3 if kept else -8]
+	var text: String="%s: the supervisor %s the agreed commitment: trust %+d, voice %+d." % [model.s.workers[index].name,"kept" if kept else "did not keep",change,3 if kept else -8]
 	model.log_event(text)
 	return {"ok":true,"text":text}
 
@@ -130,5 +163,6 @@ static func valid_state(state) -> bool:
 		if not talks is Array or talks.size()>MAX_TALKS: return false
 		for minute in talks:
 			if not Units.whole(minute,0,int(state.minute)): return false
+		if rec.has("broken") and (not state.get("business") is Dictionary or not Units.whole(rec.broken,1,int(state.business.get("shift",1)))): return false
 		if rec.has("commitment") and (not rec.commitment is Dictionary or not Units.whole(rec.commitment.get("kept"),-1,1) or not Units.whole(rec.commitment.get("minute"),0,int(state.minute))): return false
 	return true

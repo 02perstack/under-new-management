@@ -63,6 +63,7 @@
     "brand_pack_tests.gd",
     "breakdown_cause_tests.gd",
     "breakdown_choices_tests.gd",
+    "broken_promise_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
@@ -2521,6 +2522,10 @@
     },
     "escape_keys_tests.gd": {
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
+      "count": 1
+    },
+    "broken_promise_tests.gd": {
+      "pattern": "PASS: \\d+ checks of broken promises",
       "count": 1
     },
     "tired_signs_tests.gd": {

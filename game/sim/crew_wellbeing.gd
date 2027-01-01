@@ -444,7 +444,7 @@ static func observations(model) -> Array[String]:
 	for worker in model.s.workers:
 		if departed(worker): continue
 		var state: Dictionary=worker.wellbeing
-		notes.append_array(TiredSigns.notes(worker))
+		notes.append_array(TiredSigns.notes(worker)+DifficultConversation.notes(model,model.s.workers.find(worker)))
 		var request: Dictionary=state.get("request",{})
 		if not request.is_empty() and request.status=="pending":
 			notes.append("%s: could I have %dm–%dm away for %s?" % [worker.name,int(request.start),int(request.end),request.text])

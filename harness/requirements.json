@@ -37047,5 +37047,25 @@
   "ACC-6251"
  ],
  "next_action": "Somebody who leads a crew reads the three signs and says whether people show tiredness like this. The person's page still shows the figure beside them."
+},
+{
+ "id": "ACC-6227",
+ "description": "A supervisor lives with a broken promise: trust rises slowly, falls quickly, and the person brings the promise up many shifts later (#1620)",
+ "acceptance": "broken_promise_tests.gd: in a campaign a promise to come back to somebody holds until the end of the shift after it was made; the person reminds the supervisor in that shift, and forgetting it counts as breaking it. Broken, it costs at least what three of the best talks gave, and every gain in trust is halved until a later promise is kept, so winning it back takes at least six good talks. The person opens later talks with the shift of the broken promise, answers a new promise with the old one, and says it unasked on the People desk ten shifts later. A kept promise ends this. The talk page shows the same trust as the crew model. Two campaigns of fourteen played shifts, one supervisor who comes back and one who forgets, end with different trust, and a replay is the same. Lessons, scenarios and role days keep the figures they were measured with. A save from before it loads; a damaged memory is refused. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/difficult_conversation.gd",
+  "game/sim/conversation.gd",
+  "game/ui/floor_talk.gd"
+ ],
+ "tests": [
+  "tests/broken_promise_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-309"
+ ],
+ "next_action": "Somebody who leads a crew says whether the cost and the way back feel right. An agreement with somebody under notice has its own rules and does not count here."
 }
 ]
