@@ -172,6 +172,9 @@ static func run_parked(model) -> void:
 		model.HarmCheck.advance(model) # the record is one for the whole business, so the result names everybody
 		model.CrewStandards.advance(model)
 		if model.s.has(model.WeekPromises.KEY): model.WeekPromises.advance(model)
+		if model.shift_ended(): # nothing new begins out of view, but what is open falls due as it does in view
+			model.SpokeUp.advance(model)
+			model.DifficultConversation.advance(model)
 		section.erase("away")
 		swap(model,home)
 

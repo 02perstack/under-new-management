@@ -50,6 +50,7 @@ func run() -> void:
 	a_problem_of_the_shift_lets_them_go()
 	what_still_needs_the_person_says_so()
 	who_pays_out_of_view()
+	what_is_due_at_the_end_of_a_shift()
 	each_crew_has_its_own_agreements()
 	await sites_desk()
 	if failures.is_empty():
@@ -566,6 +567,32 @@ func who_pays_out_of_view() -> void:
 		var paid: Array=model.HarmCheck.paid(model).filter(func(row): return row.kind=="worn" and row.who in names)
 		check(not paid.is_empty() and paid.all(func(row): return int(row.minutes)<=40),"with %s in view the worn out crew of the main site is named, each minute once: %s" % [viewed,paid])
 		check(healthy(model),"and the game can be saved")
+
+## Another site in view at the end of the shift is no way around what was left to stand (#1631) or promised (#1620).
+func what_is_due_at_the_end_of_a_shift() -> void:
+	var model=owner()
+	Safety.report(model,1,0,"Noise","It hurts","concern",false)
+	check(Talk.hold(model,2,"attendance","listen_first").ok,"something is promised")
+	while not model.shift_ended(): model.tick()
+	model.next_business_shift()
+	set_cash(model,90000)
+	model.tick()
+	check(model.s.workers[1].spoke_up.rows.size()==1,"a small thing has happened to the one who spoke up")
+	var guard: int=0
+	while Sites.crew_to_send(model)<0 and guard<200:
+		model.tick()
+		guard+=1
+	check(Sites.open_site(model,"canal").contains("Opened"),"a site opens")
+	while int(model.s.minute)<model.shift_start()+model.SHIFT_LENGTH-3: model.tick()
+	while not Sites.switch(model,"canal").contains("Now running") and not model.shift_ended(): model.tick()
+	var floor: Dictionary=model.s.sites.parked.hq.floor
+	check(floor.workers[1].spoke_up.rows[0].answer=="" and int(floor.leadership.trust["2"].commitment.kept)==-1,"nothing is settled before the shift ends")
+	while not model.shift_ended(): model.tick()
+	floor=model.s.sites.parked.hq.floor
+	check(floor.workers[1].spoke_up.rows[0].answer=="none" and int(floor.leadership.trust["1"].trust)<Talk.START_TRUST,"what was left to stand counts at the site out of view too: %s" % floor.workers[1].spoke_up)
+	check(int(floor.leadership.trust["2"].commitment.kept)==0,"and so does a promise that was due")
+	check(save_problem(model)=="","and the game can be saved: "+save_problem(model))
+
 
 ## What a crew agreed, promised and prepared is its own, and goes on while another site is in view.
 func each_crew_has_its_own_agreements() -> void:
