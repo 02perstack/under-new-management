@@ -463,6 +463,29 @@ func floor_buttons() -> void:
 	game.queue_redraw()
 	for frame in 2: await process_frame
 
+## ACC-6507: a wall over an area takes that tile out of the area, though numbers read from a plan's text have decimals.
+func wall_over_area() -> void:
+	fresh()
+	for tool in ["wall","column"]:
+		for cell in ([Vector2i(1,5),Vector2i(6,8)] if tool=="wall" else [Vector2i(2,5)]):
+			editor.use_tool(tool)
+			press_tile(cell)
+			check(not editor.grid.zones.has(cell) and Scenario.parse(source.text).has("model"),"A %s on the area tile %s leaves a plan that starts: %s" % [tool,cell,Scenario.parse(source.text).get("error","")])
+	check(not plan().site.has("zones") and not plan().site.has("aisle_rules"),"The covered areas and their rule are gone: %s" % [plan().site])
+
+## ACC-6507: a test of the layout ends a move, so the next click moves nothing without its belts and people.
+func test_ends_move() -> void:
+	fresh()
+	var before: String=source.text
+	editor.select([["stations",0]])
+	key(KEY_M)
+	check(editor.moving,"The machine is in the hand.")
+	editor.test.start()
+	check(not editor.moving and editor.grid.ghost.is_empty(),"The test ends the move.")
+	editor.point_at(Vector2i(4,5),editor.grid.iso(Vector2(4,5)),"press")
+	editor.point_at(Vector2i(4,5),editor.grid.iso(Vector2(4,5)),"release")
+	check(source.text==before,"A click after the test moves nothing.")
+
 func run() -> void:
 	root.size=Vector2i(1440,900)
 	source=TextEdit.new()
@@ -477,6 +500,8 @@ func run() -> void:
 	await selecting()
 	await changing()
 	refusing()
+	wall_over_area()
+	test_ends_move()
 	await buttons()
 	fresh()
 	editor.use_tool("wall")

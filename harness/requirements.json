@@ -34343,5 +34343,26 @@
   "ACC-6504"
  ],
  "next_action": "Rooms and other site items cannot join a group on the running floor. A person should try the keys and the tick on selected machines."
+},
+{
+ "id": "ACC-6507",
+ "description": "Faults a second reader found in the building actions of the site designer are repaired (#1888, #1891, #1898)",
+ "acceptance": "builder_actions_tests.gd: a wall or column over an area of an opened plan takes the tile out of the area with its aisle rule, and the plan still starts. A test of the layout ends a move, so the next click moves nothing.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/planner_zones.gd",
+  "game/planner/layout_trial_panel.gd",
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6503"
+ ],
+ "next_action": "A person should try the right button and the two-click box with a real mouse."
 }
 ]
