@@ -20,6 +20,15 @@ const ProcessAudit=preload("res://game/sim/process_audit.gd")
 const Standards=preload("res://game/sim/crew_standards.gd")
 const Prep=preload("res://game/sim/shift_preparation.gd")
 const Week=preload("res://game/sim/week_promises.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
+const SafetyWork=preload("res://game/sim/safety_work.gd")
+const Maintenance=preload("res://game/sim/maintenance.gd")
+const Gates=preload("res://game/sim/quality_gates.gd")
+const Capital=preload("res://game/sim/capital_plan.gd")
+const Live=preload("res://game/sim/live_exercise.gd")
+const Problems=preload("res://game/sim/shift_problems.gd")
+const ProblemCard=preload("res://game/ui/shift_problem_card.gd")
+const PrepPage=preload("res://game/ui/preparation_page.gd")
 
 var game
 
@@ -37,6 +46,9 @@ func run() -> void:
 	an_undone_purchase_leaves_a_game_that_saves()
 	a_sent_crew_member_leaves_a_game_that_saves()
 	people_records_stay_with_their_floor()
+	every_record_lets_the_last_person_go()
+	a_problem_of_the_shift_lets_them_go()
+	what_still_needs_the_person_says_so()
 	who_pays_out_of_view()
 	each_crew_has_its_own_agreements()
 	await sites_desk()
@@ -379,6 +391,165 @@ func people_records_stay_with_their_floor() -> void:
 	check(Sites.open_site(night,"canal").contains("could not be saved") and night.s.cash==had and Sites.count(night.s)==1,"a site that could not be entered is refused before it is paid for")
 	var open=owner()
 	check(Handover.create(open,last,[]).ok and Sites.open_site(open,"canal").contains("still named") and Sites.count(open.s)==1,"a handover nobody has taken over is finished first, before any money goes")
+
+
+## Everything the game writes down about a person by their place in the crew, each finished, each naming the one who goes.
+## A new record of this kind gets a line here: a site could not be opened after one of them three times.
+func finished_records() -> Dictionary:
+	var last: int=3
+	return {
+		"a safety report":func(m):
+			m.s.business.lead=last
+			Safety.report(m,last,0,"Guard fault","The guard is loose")
+			var id: int=Safety.reports(m.s).back().id
+			Safety.investigate(m,id,last,"Look at the guard")
+			SafetyWork.consult(m,id,last,"It rattles")
+			Safety.correct(m,id,"New bolts")
+			Safety.record_evidence(m,id,last,"It is tight")
+			var said: String=Safety.authorise_restart(m,id,last)
+			check(Safety.find_report(m,id).has("restart"),"the report is restarted: "+said)
+			Safety.find_report(m,id).restart.verify_from=int(m.s.minute)
+			Safety.verify_report(m,id,last,true,"Still tight"),
+		"a safety report restarted":func(m):
+			m.s.business.lead=last
+			Safety.report(m,0,1,"Guard fault","The guard is loose")
+			var id: int=Safety.reports(m.s).back().id
+			Safety.investigate(m,id,last,"Look at the guard")
+			Safety.correct(m,id,"New bolts")
+			Safety.record_evidence(m,id,last,"It is tight")
+			var said: String=Safety.authorise_restart(m,id,last)
+			check(Safety.find_report(m,id).has("restart"),"the report is restarted: "+said)
+			Safety.find_report(m,id).restart.verify_from=int(m.s.minute),
+		"a week counted":func(m):
+			Week.start(m)
+			Week.close(m,Week.running(m)),
+		"a week that runs":func(m): Week.start(m),
+		"a failure imagined":func(m):
+			Prep.ask(m)
+			var held: Dictionary=m.s.preparation.failures.back()
+			held.reasons[0].who=last
+			held.reasons.append({"kind":"away","sure":"guessed","who":last,"ref":last,"step":0,"a":0,"b":0,"base":0})
+			held.choice=0,
+		"a stop signal":func(m): Prep.set_signal(m,"floor","cash",0,last,true),
+		"a stop signal that only they know":func(m): Prep.set_signal(m,"floor","cash",0,last,false),
+		"a plan said back":func(m): Prep.repeat_plan(m,[0,last]),
+		"a plan only they said back":func(m):
+			Prep.repeat_plan(m,[0,last])
+			m.s.preparation.repeats.back().people=[last]
+			m.s.preparation.repeats.back().said=m.s.preparation.repeats.back().said.filter(func(row): return row.who==last),
+		"a stand-in for them":func(m): m.s.get_or_add("preparation",{}).spare={"kind":"person","ref":last,"step":0,"on":true,"days":[{"shift":1,"kind":"person","cost":60,"used":-1}]},
+		"an incident":func(m): m.s.safety_incidents=[{"station":0,"minute":1,"hazard":Safety.HAZARDS[0],"control_minutes":1,"absent":last,"absent_minutes":1,"controlled_at":2,"reviewer":last,"evidence":"Dry again",
+			"investigation":{"factors":[SafetyWork.FACTORS[0]],"attempts":1,"action":"Mop","minute":2,"check_from":3,"checked":{"by":last,"minute":3,"held":true,"note":"Dry"}}}],
+		"practice with them":func(m):
+			var kind: int=m.s.workers[last].skills[0]
+			m.s.workers[1].skills.erase(kind)
+			m.s.workers[1].practice={"kind":kind,"mentor":last,"remaining":0},
+		"their own practice and sign-off":func(m):
+			var kind: int=m.s.workers[0].skills[0]
+			m.s.workers[last].skills=m.s.workers[last].skills.filter(func(skill): return skill!=kind)
+			m.s.workers[last].practice={"kind":kind,"mentor":0,"remaining":0}
+			m.s.workers[last].sign_off_window={"assessor":0,"kind":kind,"start":400,"end":410},
+		"a case":func(m): Delegation.ensure(m).cases.append({"id":"SC-900","kind":"absence","owner":"floor","original_owner":"floor","minute":1,"duration":1,"respond_within":5,"worker":last,"station":-1,"state":"verified",
+			"sequence":[],"fired_at":1,"responded_at":2,"resumed_at":3,"verified_at":4,"responder":"A","authority":"owner","verified_by":"A","note":"Back"}),
+		"a work order":func(m):
+			Maintenance.configure(m,{"restart_checks":["Guards refitted"],"policy":"breakdown","threshold":100})
+			m.s[Maintenance.KEY].orders.append({"id":int(m.s[Maintenance.KEY].next),"station":0,"kind":"planned","opened":1,"due":1,"state":"closed","technician":last,"until":2,"spare":false,"checks":{"Guards refitted":last},"downtime":1,"waiting_for":"","restarted":{"by":last,"minute":2}})
+			m.s[Maintenance.KEY].next+=1,
+		"the quality book":func(m):
+			Gates.configure(m,{"gauges":[{"name":"Caliper","interval":100000}],"gates":[{"id":"G1","name":"Assembly gate","stage":1,"every":3,"gauge":"Caliper"}]})
+			var book: Dictionary=m.s.quality_gates
+			book.approvals=[{"gate":"G1","by":last,"minute":1,"gauge":"Caliper","evidence":"ok"}]
+			book.adjustments=[{"gate":"G1","minute":1,"by":last,"evidence":"ok","basis":Gates.BASES[0]}]
+			book.spc={"G1":{"minute":1,"by":last,"n":10,"defects":9,"lower":0.0,"upper":0.5}}
+			book.tests=[{"id":int(book.next_test),"order":0,"gate":"G1","gauge":"Caliper","minute":1,"by":last,"passed":false,"evidence":"ok"}]
+			if m.s.supply.get("lots",[]).is_empty(): return
+			book.ncrs=[{"id":int(book.next_ncr),"test":int(book.next_test),"order":0,"gate":"G1","opened":1,"lots":[0],"orders":[0],"stock_units":0,"dispositions":[{"order":0,"kind":Gates.DISPOSITIONS[0],"by":last,"minute":2,"cost":0,"capacity_minutes":0,"note":"ok","allocations":[]}],
+				"containment":{"scope":"order","by":last,"minute":1,"held":[]},"correction":{"text":"ok","minute":2},"prevention":{"text":"ok","minute":2,"review_from":3},"verification":{"by":last,"minute":3,"tests":1,"failures":0,"held":true},"released":{"by":last,"minute":3,"lots":[]}}]
+			book.next_test+=1
+			book.next_ncr+=1,
+		"a machine they installed":func(m):
+			var project: Dictionary=Capital.plan_project(m,"buy",str(m.s.workers[0].name))
+			project.install={"worker":last,"start":1,"done":Capital.INSTALL_MINUTES,"after":""},
+		"an exercise in which they fell ill":func(m):
+			Live.plan(m,"away",last,1,5)
+			m.s[Live.KEY].faults[0].merge({"fired":2,"text":"Ill"},true),
+	}
+
+
+func every_record_lets_the_last_person_go() -> void:
+	var acts: Dictionary=finished_records()
+	var all=owner(90000,4)
+	for name in acts.keys()+["everything at once"]:
+		var model=owner(90000,4) if acts.has(name) else all
+		var gone: String=model.s.workers[3].name
+		if acts.has(name):
+			acts[name].call(model)
+			if not name.begins_with("a week that") and name not in ["a stop signal that only they know","a plan only they said back","practice with them","their own practice and sign-off"]: acts[name].call(all)
+		check(save_problem(model)=="",name+" can be saved: "+save_problem(model))
+		var guard: int=0
+		while Sites.crew_to_send(model)<0 and guard<200:
+			model.tick()
+			guard+=1
+		var said: String=Sites.open_site(model,"canal")
+		check(said.contains("Opened") and save_problem(model)=="",name+": a site opens all the same: "+said+save_problem(model))
+		if not said.contains("Opened"): continue
+		for minute in 3: model.tick()
+		check(save_problem(model)=="",name+": and both go on: "+save_problem(model))
+		said=Sites.switch(model,"canal")
+		check(said.contains("Now running") and save_problem(model)=="",name+": it can be entered: "+said+save_problem(model))
+		for minute in 3: model.tick()
+		said=Sites.switch(model,"hq")
+		check(said.contains("Now running") and save_problem(model)=="",name+": and left: "+said+save_problem(model))
+		# Nobody else is named in their place, and the pages still open.
+		var page: String="\n".join(PrepPage.summary(model))+"\n".join(Safety.report_lines(model))
+		check(not page.contains(gone) and (name!="a safety report" or page.contains("Someone now at another site")),name+": the pages name nobody by mistake: "+page)
+	var signalled=owner()
+	Prep.set_signal(signalled,"floor","cash",0,3,true)
+	signalled.s.crew_plan=signalled.empty_crew_plan()
+	signalled.s.crew_plan[0]=3
+	signalled.s.preparation.signals[0].mark=Prep.settings(signalled)
+	Sites.open_site(signalled,"canal")
+	var agreed: Dictionary=signalled.s.preparation.signals[0]
+	check(int(agreed.holder)==0 and agreed.told==[0,1,2] and not Prep.plan_stopped(signalled,agreed),"somebody else who heard the signal holds it, and the plan did not stop because a person left")
+
+
+## The announced problem is over for the crew once the shift runs; the page keeps the names it had.
+func a_problem_of_the_shift_lets_them_go() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.Chapters.start(model,0)
+	while int(model.s.business.shift)<Problems.FIRST_SHIFT-1:
+		while not model.shift_ended(): model.tick()
+		model.next_business_shift()
+	while not model.shift_ended(): model.tick()
+	set_cash(model,90000)
+	var gone: String=model.s.workers.back().name
+	var last: int=model.s.workers.size()-1
+	model.s.business[Problems.KEY]={"seed":1,"next":{"kind":"away","worker":last,"step":0,"pupil":last-1,"name":gone,"from":0,"minutes":30,"shift":Problems.FIRST_SHIFT,"answer":"teach"}}
+	model.next_business_shift()
+	check(model.s.business[Problems.KEY].has("now") and save_problem(model)=="","somebody is away in this shift: "+save_problem(model))
+	var pupil: String=model.s.workers[last-1].name
+	while Sites.crew_to_send(model)<0 and not model.shift_ended(): model.tick()
+	var said: String=Sites.open_site(model,"canal")
+	check(said.contains("Opened"),"a site opens in a shift that began with an absence: "+said)
+	said=Sites.switch(model,"canal")
+	check(said.contains("Now running") and save_problem(model)=="","and can be entered: "+said+save_problem(model))
+	check(ProblemCard.today(model).contains(pupil),"the card still names who learned the step: "+ProblemCard.today(model))
+
+
+## An open report needs its people: the refusal says so, and nothing is spent.
+func what_still_needs_the_person_says_so() -> void:
+	var model=owner()
+	Safety.report(model,3,0,"Guard fault","The guard is loose")
+	var had: float=model.s.cash
+	check(Sites.open_site(model,"canal").contains("still named") and model.s.cash==had and Sites.count(model.s)==1,"an open safety report is finished first")
+	# The report goes on after its owner left: a failed correction needs a new owner.
+	var later=owner(90000,4)
+	finished_records()["a safety report restarted"].call(later)
+	Sites.open_site(later,"canal")
+	var id: int=Safety.reports(later.s).back().id
+	Safety.verify_report(later,id,0,false,"Loose again")
+	check(save_problem(later)=="" and "an investigation owner and evidence check" in Safety.restart_blockers(Safety.find_report(later,id)),"somebody who is here takes over the report: "+save_problem(later))
 
 
 ## Somebody who is worn out at the site out of view is named like anybody else (#1633).

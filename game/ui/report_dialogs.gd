@@ -721,7 +721,7 @@ func show_safety_incidents(station_filter: int=-1) -> void:
 		lines.append("Minute %d · %s at %s" % [incident.minute,incident.hazard,machine])
 		if incident.has("controlled_at"):
 			lines.append("Verified by %s at minute %d · %s" % [
-				main.model.s.workers[incident.reviewer].name,incident.controlled_at,incident.evidence])
+				main.model.s.workers[incident.reviewer].name if int(incident.reviewer)>=0 else L.t(main.model.SafetyIncidents.ELSEWHERE),incident.controlled_at,incident.evidence])
 		else:
 			var ready: int=incident.minute+incident.control_minutes
 			lines.append("Work stopped · earliest verification at minute %d" % ready)

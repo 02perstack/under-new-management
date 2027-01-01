@@ -88,8 +88,8 @@ static func sign_off(model, learner_index: int, mentor_index: int) -> String:
 		record_history(model,learner,window,"completed",in_window,mentor.name)
 		learner.erase("sign_off_window")
 	learner.skills.append(kind)
-	var teacher: Dictionary=workers[int(learner.practice.mentor)]
-	if Lost.on(model) and Lost.mastered(model,teacher,kind): learner.get_or_add(Lost.LEARNED,{})[str(kind)]=str(teacher.name)
+	var teacher: Dictionary=workers[int(learner.practice.mentor)] if int(learner.practice.mentor)>=0 else {}
+	if not teacher.is_empty() and Lost.on(model) and Lost.mastered(model,teacher,kind): learner.get_or_add(Lost.LEARNED,{})[str(kind)]=str(teacher.name)
 	model.Wellbeing.remember(model,learner,"qualified",kind)
 	learner.erase("practice")
 	model.s.training+=1
@@ -148,9 +148,10 @@ static func valid_learner(workers: Array, index: int, skill_count: int) -> bool:
 	var learner: Dictionary=workers[index]
 	var practice=learner.practice
 	if not practice is Dictionary or not Units.whole(practice.get("kind"),0,skill_count-1) \
-		or not worker_index(workers,practice.get("mentor")) or practice.mentor==index \
+		or not Units.whole(practice.get("mentor"),-1,workers.size()-1) or practice.mentor==index \
 		or not Units.whole(practice.get("remaining"),0,PRACTICE_MINUTES):
 		return false
+	if int(practice.mentor)<0: return practice.remaining==0 and practice.kind not in learner.skills # the mentor works at another site now
 	var mentor: Dictionary=workers[int(practice.mentor)]
 	if practice.kind in learner.skills or practice.kind not in mentor.skills: return false
 	if practice.remaining==0: return mentor.get("practice_learner",-1)!=index and not learner.has("mentoring_partner")

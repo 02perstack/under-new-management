@@ -379,15 +379,15 @@ static func worker_credits(model, station: int) -> Array:
 		# A later attempt may use the same title, but it is not the original trial.
 		if int(report.action.minute)!=int(idea.minute): continue
 		if int(report.verified.minute)<int(idea.minute): continue
-		rows.append({"report":int(report.id),"worker":int(idea.worker),"name":model.s.workers[int(idea.worker)].name,"control":spec.title})
+		rows.append({"report":int(report.id),"worker":int(idea.worker),"name":model.s.workers[int(idea.worker)].name if int(idea.worker)>=0 else Safety.ELSEWHERE,"control":spec.title})
 	return rows
 
 static func valid_worker_improvement(record: Dictionary, workers: int, minute: int) -> bool:
 	if not record.has("worker_improvement"): return true
 	var idea=record.worker_improvement
-	if not idea is Dictionary or idea.size()!=11 or not record.has("investigation"): return false
-	if not Units.whole(idea.get("worker"),0,workers-1) or int(idea.worker)!=int(record.by): return false
-	if not Units.whole(idea.get("approved_by"),0,workers-1) or not Units.whole(idea.get("area"),1,2147483647): return false
+	if not idea is Dictionary or idea.size()!=11 or (not record.has("investigation") and record.history.is_empty()): return false
+	if not Units.whole(idea.get("worker"),-1,workers-1) or int(idea.worker)!=int(record.by): return false
+	if not Units.whole(idea.get("approved_by"),-1,workers-1) or not Units.whole(idea.get("area"),1,2147483647): return false
 	if not Units.whole(idea.get("minute"),int(record.minute),minute) or not Units.whole(idea.get("minutes"),1,CHALLENGE_MAX_MINUTES): return false
 	var kind: String=""
 	for key in HAZARD_OF_KIND:
@@ -414,7 +414,7 @@ static func valid_state(state: Dictionary) -> bool:
 			if not Safety.note_ok(inv.action) or not Units.whole(inv.get("minute"),0,minute) or not Units.whole(inv.get("check_from"),int(inv.minute)+1,int(inv.minute)+480): return false
 		if inv.has("checked"):
 			var done=inv.checked
-			if not inv.has("action") or not done is Dictionary or done.size()!=4 or not Units.whole(done.get("by"),0,workers-1): return false
+			if not inv.has("action") or not done is Dictionary or done.size()!=4 or not Units.whole(done.get("by"),-1,workers-1): return false
 			if not Units.whole(done.get("minute"),int(inv.check_from),minute) or done.get("held")!=true or not Safety.note_ok(done.get("note")): return false
 	for record in Safety.reports(state):
 		if not valid_worker_improvement(record,workers,minute): return false
@@ -423,5 +423,5 @@ static func valid_state(state: Dictionary) -> bool:
 		var asked=record.get("consulted",[])
 		if not asked is Array or asked.size()>8: return false
 		for entry in asked:
-			if not entry is Dictionary or entry.size()!=3 or not Units.whole(entry.get("worker"),0,workers-1) or not Units.whole(entry.get("minute"),0,minute) or not Safety.note_ok(entry.get("note")): return false
+			if not entry is Dictionary or entry.size()!=3 or not Units.whole(entry.get("worker"),-1,workers-1) or not Units.whole(entry.get("minute"),0,minute) or not Safety.note_ok(entry.get("note")): return false
 	return true

@@ -163,7 +163,7 @@ static func watch_machine(model, now: Dictionary) -> void:
 ## The orders today's problem can hold up: those that still need the step when it begins.
 static func watch(model, now: Dictionary) -> void:
 	if int(now.minutes)==0 or int(model.s.minute)-model.shift_start()!=int(now.from): return
-	if now.kind=="stop": model.log_f("The announced service of %s has begun. The machine is back at %s.",[model.station_name(model.s.stations[int(now.station)]),model.clock_at(int(model.s.minute)+int(now.minutes))])
+	if now.kind=="stop": model.log_f("The announced service of %s has begun. The machine is back at %s.",[now.name,model.clock_at(int(model.s.minute)+int(now.minutes))])
 	for job in model.s.jobs:
 		if job.status in ["Delivered","Consumed","In transit"]: continue
 		var needs: bool=int(now.step) in model.remaining_operations(job) if now.has("step") else (now.kind=="rush" or job.status=="Backlog" and not model.material_shortage(job).is_empty())
@@ -190,6 +190,7 @@ static func open_shift(model) -> void:
 		cost=0
 		model.log_event("There was no cash left for what you prepared. Today's problem stands as announced.")
 	if cost>0 and problem.answer!="other": model.spend(cost,"upkeep") # bought material pays for itself in buy_material
+	for key in ["worker","pupil"]: if problem.has(key): problem[key+"_name"]=str(model.s.workers[int(problem[key])].name) # the crew list may change before the evening
 	problem.paid=cost
 	problem.hit=[]
 	kept.now=problem
@@ -250,6 +251,11 @@ static func apply(model, problem: Dictionary) -> void:
 			job.merge({"name":"Rush batch","customer":problem.name,"sector":int(model.s.business.sector),"units":2,"due":model.shift_start()+int(problem.due),"price":problem.price,"payment_term":model.PAYMENT_TERM,"breach_credit":int(problem.credit)},true)
 			model.s.jobs.append(job)
 			problem.order=int(job.id)
+
+## The name of the person today's problem is about; an older save has only their place in the crew.
+static func person(model, problem: Dictionary, key: String) -> String:
+	var at: int=int(problem.get(key,-1))
+	return str(problem.get(key+"_name",model.s.workers[at].name if at>=0 and at<model.s.workers.size() else ""))
 
 ## What today's problem did, read from the orders themselves: how many still needed the step when it began, how many of
 ## those are late by no more than the problem lasted, and the money those lost. {} when the shift has no problem.
@@ -331,8 +337,9 @@ static func valid_problem(state: Dictionary, problem, shift: int, open: bool) ->
 	if not problem.get("name") is String or problem.name.length()>80: return false
 	if not Units.whole(problem.get("from"),0,220) or not Units.whole(problem.get("minutes"),0,220): return false
 	if not FIELDS[problem.kind].all(func(field): return Units.whole(problem.get(field),0,100000)): return false
-	if int(problem.get("step",0))>=WorkplaceCatalogue.STAGE_NAMES.size() or maxi(int(problem.get("worker",0)),int(problem.get("pupil",0)))>=state.workers.size(): return false
+	if int(problem.get("step",0))>=WorkplaceCatalogue.STAGE_NAMES.size() or (not open and maxi(int(problem.get("worker",0)),int(problem.get("pupil",0)))>=state.workers.size()): return false
 	if problem.kind=="late" and (int(problem.supplier)>2 or int(problem.material)>2 or int(problem.lots)>2 or not state.has("supply")): return false
+	if not ["worker_name","pupil_name"].all(func(key): return problem.get(key,"") is String and problem.get(key,"").length()<=100): return false
 	if not Units.whole(problem.get("order",0),0,state.jobs.size()-1) or not Units.whole(problem.get("broke",0),0,100000): return false
 	if open and not Units.whole(problem.get("paid"),0,1000000): return false
 	return not open or (problem.get("hit") is Array and problem.hit.all(func(id): return Units.whole(id,0,state.jobs.size()-1)))

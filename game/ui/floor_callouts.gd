@@ -111,7 +111,7 @@ func requests(view: Rect2) -> Array:
 		# Recognition never replaces an active machine warning.
 		if issue.is_empty():
 			var credits: Array=SafetyWork.worker_credits(main.model,selected)
-			if not credits.is_empty(): text+="\n"+L.f("Safety improvement: %s",[credits.back().name])
+			if not credits.is_empty(): text+="\n"+L.f("Safety improvement: %s",[L.t(credits.back().name)])
 		found.append({"station":selected,"kind":"selected","text":text})
 	var alerts: Array=[]
 	for index in stations.size():

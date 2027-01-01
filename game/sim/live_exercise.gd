@@ -279,10 +279,10 @@ static func valid_fault(row, minute: int) -> bool:
 	if row.fault=="machine": return row.get("cell") is Array and row.cell.size()==2 and row.cell.all(func(part): return Units.whole(part,0,1000))
 	return row.fault!="power" or Units.whole(row.get("outage"),1,100000)
 
-## Whether the person or the material that a fault is aimed at exists in this save.
+## Whether the person or the material that a fault is aimed at exists in this save. Once it has arrived it keeps only its text.
 static func on_floor(state: Dictionary, row: Dictionary) -> bool:
 	match FAULTS[row.fault].target:
-		"person": return int(row.target)>=0 and int(row.target)<state.workers.size()
+		"person": return int(row.fired)>=0 or int(row.target)>=0 and int(row.target)<state.workers.size()
 		"material": return int(row.target)>=0 and int(row.target)<state.get("supply",{}).get("stock",[]).size()
 	return state.has("supply")
 

@@ -24045,7 +24045,7 @@
   {
     "id": "ACC-4321",
     "description": "#293: a second site can be entered after any everyday crew record at the first, and is never paid for when it cannot",
-    "acceptance": "site_market_tests.gd: after each of a huddle, handover, appointment, talk, lesson and process audit, a second site opens, is entered, saved and left again, with the first site's records as they were; a site that could not be entered is refused before any money is taken.",
+    "acceptance": "site_market_tests.gd: after each of a huddle, handover, appointment, talk, lesson and process audit, a second site opens, is entered, saved and left again, with the first site's records as they were; a site that could not be entered is refused before any money is taken. The same holds for every finished record that names crew by their place: a counted or running week, an imagined failure, a stop signal, a plan said back, a stand-in, safety reports and incidents, practice, a scripted case, a work order, the quality book, an installation, an exercise fault and the announced problem of the shift. They keep what happened and say 'Someone now at another site'. A handover, safety report, repair, case or installation that still needs the person is refused with that reason.",
     "release": "v1",
     "owner": "Simulation",
     "status": "implemented",

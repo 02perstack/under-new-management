@@ -605,11 +605,15 @@ static func clear_alarm(model, gate_id: String, by: int, evidence: String) -> St
 	return text
 
 static func valid_state(state: Dictionary) -> bool:
-	var book=state.get(KEY,null)
+	# An order waits at a gate of the site that makes it, which may not be the site in view.
+	var sites=load("res://game/sim/site_market.gd")
 	for job in state.jobs:
+		if not job is Dictionary: return false
+		var book=sites.floor_of(state,job).get(KEY,null)
 		if job.has("gate_defect") and (book==null or not book.get("plans",{}).has(job.gate_defect)): return false
 		if job.has("gate_due") and (book==null or not job.gate_due is String or not book.gates.any(func(entry): return entry.id==job.gate_due)): return false
 		if job.has("ncr") and (book==null or not Units.whole(job.ncr,1,100000) or not job.has("gate_due")): return false
+	var book=state.get(KEY,null)
 	if book==null: return true
 	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc"))+int(book.has("adjustments"))+int(book.has("environment"))+int(book.has("charts"))+int(book.has("plans"))+int(book.has("inspection")): return false
 	if book.has("environment") and not SectorFloor.valid(book.environment,Catalogue.STAGES.size(),state.jobs.size()): return false
@@ -643,7 +647,7 @@ static func valid_state(state: Dictionary) -> bool:
 	if not approvals is Array or approvals.size()>MAX_TESTS: return false
 	for record in approvals:
 		if not record is Dictionary or record.size()!=5 or record.get("gate") not in gates or record.get("gauge") not in gauges: return false
-		if not Units.whole(record.get("minute"),0,minute) or not Units.whole(record.get("by"),0,workers-1) or not Safety.note_ok(record.get("evidence")): return false
+		if not Units.whole(record.get("minute"),0,minute) or not Units.whole(record.get("by"),-1,workers-1) or not Safety.note_ok(record.get("evidence")): return false
 	var charts=book.get("charts",{})
 	if not charts is Dictionary: return false
 	for id in charts:
@@ -653,7 +657,7 @@ static func valid_state(state: Dictionary) -> bool:
 	if not alarms is Dictionary: return false
 	for id in alarms:
 		var a=alarms[id]
-		if id not in gates or not a is Dictionary or a.size()<6 or a.size()>7 or not Units.whole(a.get("minute"),0,minute) or not Units.whole(a.get("by"),0,workers-1): return false
+		if id not in gates or not a is Dictionary or a.size()<6 or a.size()>7 or not Units.whole(a.get("minute"),0,minute) or not Units.whole(a.get("by"),-1,workers-1): return false
 		if not Units.whole(a.get("n"),1,MAX_TESTS) or not Units.whole(a.get("defects"),0,int(a.n)): return false
 		if not (a.get("lower") is float or a.get("lower") is int) or not (a.get("upper") is float or a.get("upper") is int) or not (0<=a.lower and a.lower<=a.upper and a.upper<=1): return false
 		var rule=a.get("rule","beyond_3_sigma")
@@ -664,13 +668,13 @@ static func valid_state(state: Dictionary) -> bool:
 		# Adjustments saved before #1278 carry no chart.
 		if not entry is Dictionary or entry.size() not in [5,7] or entry.get("gate") not in gates or entry.get("basis") not in BASES or not Safety.note_ok(entry.get("evidence")): return false
 		if entry.size()==7 and (not Units.whole(entry.get("baseline"),MIN_BASELINE,MAX_TESTS) or not Units.whole(entry.get("size"),MIN_SUBGROUP,MAX_SUBGROUP)): return false
-		if not Units.whole(entry.get("minute"),0,minute) or not Units.whole(entry.get("by"),0,workers-1): return false
+		if not Units.whole(entry.get("minute"),0,minute) or not Units.whole(entry.get("by"),-1,workers-1): return false
 	var tests: Dictionary={}
 	for test in book.tests:
 		if not test is Dictionary or test.size()!=8 or not Units.whole(test.get("id"),1,int(book.next_test)-1) or tests.has(test.id): return false
 		var automatic: bool=test.get("gauge")==AUTO_GAUGE
 		if not Units.whole(test.get("order"),0,state.jobs.size()-1) or test.get("gate") not in gates or (not automatic and test.get("gauge") not in gauges): return false
-		if not Units.whole(test.get("minute"),0,minute) or not Units.whole(test.get("by"),-1 if automatic else 0,-1 if automatic else workers-1) or not test.get("passed") is bool or not Safety.note_ok(test.get("evidence")): return false
+		if not Units.whole(test.get("minute"),0,minute) or not Units.whole(test.get("by"),-1,-1 if automatic else workers-1) or not test.get("passed") is bool or not Safety.note_ok(test.get("evidence")): return false
 		tests[test.id]=test
 	var ids: Dictionary={}
 	for ncr in book.ncrs:
@@ -685,14 +689,14 @@ static func valid_state(state: Dictionary) -> bool:
 		if not orders is Array or orders.is_empty() or orders.size()>64 or not orders.all(func(order): return Units.whole(order,0,state.jobs.size()-1)) or int(ncr.order) not in orders: return false
 		if ncr.has("containment"):
 			var c=ncr.containment
-			if not c is Dictionary or c.size()!=4 or c.get("scope") not in SCOPES or not Units.whole(c.get("by"),0,workers-1) or not Units.whole(c.get("minute"),int(ncr.opened),minute): return false
+			if not c is Dictionary or c.size()!=4 or c.get("scope") not in SCOPES or not Units.whole(c.get("by"),-1,workers-1) or not Units.whole(c.get("minute"),int(ncr.opened),minute): return false
 			if not c.get("held") is Array or not c.held.all(func(lot): return lot in lots): return false
 		var dispositions=ncr.get("dispositions")
 		if not dispositions is Array or dispositions.size()>orders.size() or (not dispositions.is_empty() and not ncr.has("containment")): return false
 		var disposed: Array=[]
 		for entry in dispositions:
 			if not entry is Dictionary or entry.size()!=8 or entry.get("kind") not in DISPOSITIONS or not Units.whole(entry.get("order"),0,state.jobs.size()-1): return false
-			if int(entry.order) not in orders or int(entry.order) in disposed or not Units.whole(entry.get("by"),0,workers-1) or not Units.whole(entry.get("minute"),0,minute): return false
+			if int(entry.order) not in orders or int(entry.order) in disposed or not Units.whole(entry.get("by"),-1,workers-1) or not Units.whole(entry.get("minute"),0,minute): return false
 			if not Units.whole(entry.get("cost"),0,10000000) or not Units.whole(entry.get("capacity_minutes"),0,100000) or not Safety.note_ok(entry.get("note")) or not entry.get("allocations") is Array: return false
 			disposed.append(int(entry.order))
 		for pair in [["correction","containment"],["prevention","correction"],["verification","prevention"],["released","correction"]]:
@@ -705,11 +709,11 @@ static func valid_state(state: Dictionary) -> bool:
 			if not p is Dictionary or p.size()!=3 or not Safety.note_ok(p.get("text")) or not Units.whole(p.get("minute"),0,minute) or not Units.whole(p.get("review_from"),int(p.minute)+1,2147483647): return false
 		if ncr.has("verification"):
 			var v=ncr.verification
-			if not v is Dictionary or v.size()!=5 or not Units.whole(v.get("by"),0,workers-1) or not Units.whole(v.get("minute"),int(ncr.prevention.review_from),minute): return false
+			if not v is Dictionary or v.size()!=5 or not Units.whole(v.get("by"),-1,workers-1) or not Units.whole(v.get("minute"),int(ncr.prevention.review_from),minute): return false
 			if not Units.whole(v.get("tests"),1,MAX_TESTS) or not Units.whole(v.get("failures"),0,int(v.tests)) or v.get("held")!=(int(v.failures)==0): return false
 		if ncr.has("released"):
 			var r=ncr.released
-			if not r is Dictionary or r.size()!=3 or not Units.whole(r.get("by"),0,workers-1) or not Units.whole(r.get("minute"),0,minute) or not r.get("lots") is Array: return false
+			if not r is Dictionary or r.size()!=3 or not Units.whole(r.get("by"),-1,workers-1) or not Units.whole(r.get("minute"),0,minute) or not r.get("lots") is Array: return false
 	for job in state.jobs:
-		if job.has("ncr") and not ids.has(job.ncr): return false
+		if job.has("ncr") and is_same(sites.floor_of(state,job),state) and not ids.has(job.ncr): return false
 	return true

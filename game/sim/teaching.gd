@@ -44,7 +44,7 @@ static func begin(model, learner: int) -> String:
 ## Skill ceiling from experience (processes already known), minus workload (fatigue of both people).
 static func capability_cap(model, learner: int) -> int:
 	var worker: Dictionary=model.s.workers[learner]
-	var mentor: Dictionary=model.s.workers[int(worker.practice.mentor)] if worker.has("practice") else {}
+	var mentor: Dictionary=model.s.workers[int(worker.practice.mentor)] if worker.has("practice") and int(worker.practice.mentor)>=0 else {}
 	var load_points: int=int(worker.get("wellbeing",{}).get("fatigue",0))/20+int(mentor.get("wellbeing",{}).get("fatigue",0))/40
 	return clampi(40+20*worker.skills.size()-load_points,10,100)
 

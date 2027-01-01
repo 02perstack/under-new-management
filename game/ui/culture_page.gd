@@ -34,7 +34,7 @@ func show_measure(measure: String) -> void:
 	var lines: Array=[summary(measure)]
 	if measure=="concerns":
 		for report in Culture.concerns(model()).reports.slice(-20):
-			lines.append(L.f("  minute %d · %s · %s · %s",[int(report.minute),worker_name(int(report.by)),L.dynamic(str(report.hazard)),L.dynamic(model().SafetyIncidents.report_status(report))]))
+			lines.append(L.f("  minute %d · %s · %s · %s",[int(report.minute),recorded_name(int(report.by)),L.dynamic(str(report.hazard)),L.dynamic(model().SafetyIncidents.report_status(report))]))
 	else:
 		for event in Culture.events(model(),measure).slice(-20):
 			lines.append(L.f("  shift %d · minute %d · %s · %s",[int(event.shift),int(event.minute),str(event.who),L.t(KIND_TEXT[event.kind])])+("" if event.note=="" else " · "+L.dynamic(event.note)))
