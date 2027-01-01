@@ -98,10 +98,12 @@ static func task(model, index: int, topic: String) -> Dictionary:
 	var recent: int=Talk.recent_talks(rec.talks,int(model.s.minute))
 	var trust: int=int(rec.trust)
 	var f: Dictionary=facts(model,index,topic)
-	var promise: String=" "+L.t(PROMISE) if topic=="attendance" else ""
-	var check: String=" "+L.t(CHECK) if topic=="attendance" else ""
-	f.shift=Talk.broken_in(model,index)
-	var old: bool=f.shift>0 and f.shift<People.current_shift(model) # a promise broken in an earlier shift (#1620)
+	var new: bool=topic=="attendance" and promised(model,index)<0 # one promise at a time: a second one would not be recorded
+	var promise: String=" "+L.t(PROMISE) if new else ""
+	var check: String=" "+L.t(CHECK) if new else ""
+	f.shift=Talk.promised_in(model,index)
+	var broken: int=Talk.broken_in(model,index)
+	var old: bool=broken>0 and broken<People.current_shift(model) # a promise broken in an earlier shift (#1620)
 	# A sentence that leaves the talk open: the answer comes from how this person stands towards you.
 	var open:=func(id: String, text: String, sets: Array, answer: String, why: String) -> Dictionary:
 		return {"id":id,"say":say(text,f),"sets":sets,"replies":[{"text":say(answer,f)}],"why":say(why,f)}
@@ -112,7 +114,7 @@ static func task(model, index: int, topic: String) -> Dictionary:
 		var row: Array=LANDED[approach+("_low" if low else "")]
 		if recent>=2: row=["Again? We keep talking about it. Let me get on with my work.","Too many talks in two hours. By now any sentence sounds like nagging, however good it is."]
 		elif recent==1 and not low: row=["We only just talked. But all right.",row[1]]
-		if old and not low and recent<2 and extra==promise and not extra.is_empty(): row=["You said that in shift {shift} too.",row[1]]
+		if old and not low and recent<2 and extra==promise and not extra.is_empty(): row=["You said that in shift {shift} too." if f.shift>0 else "You said that once before.",row[1]]
 		return {"id":id,"approach":approach,"say":say(text,f)+extra,"sets":["closed"]+sets,"replies":[{"text":say(row[0],f)}],"why":say(row[1],f)}
 	var heard:=Talk.will_raise_problem(model,index)
 	var view: String="{view}" if heard else "Everything's fine. Really."
@@ -148,8 +150,8 @@ static func task(model, index: int, topic: String) -> Dictionary:
 	for i in turns.size():
 		var lines: Array=turns[i].options
 		for step in (index+rec.talks.size()*2+Talk.TOPICS.find(topic)+i)%lines.size(): lines.append(lines.pop_front())
-	var hello: String="Again? I'm in the middle of my work." if recent>=2 else "Is there something else?" if recent==1 else "In shift {shift} you said you would come back to me. You never did. What is it today?" if old else "Not now. I want to get this done." if "avoid" in seen else "Yes?" if curt else "You wanted to talk to me?" if trust>=40 else "What have I done now?"
-	return {"who":f.name,"person":model.s.workers[index],"start":{"trust":trust,"voice":int(rec.voice),"clarity":int(rec.clarity)},"recent":recent,"doubted":f.shift>0,"topic":topic,"open":say(hello,f),"turns":turns,"after":[],"goals":[
+	var hello: String="Again? I'm in the middle of my work." if recent>=2 else "Is there something else?" if recent==1 else ("In shift {shift} you said you would come back to me. You never did. What is it today?" if f.shift>0 else "You said you would come back to me. You never did. What is it today?") if old else "Not now. I want to get this done." if "avoid" in seen else "Yes?" if curt else "You wanted to talk to me?" if trust>=40 else "What have I done now?"
+	return {"who":f.name,"person":model.s.workers[index],"start":{"trust":trust,"voice":int(rec.voice),"clarity":int(rec.clarity)},"recent":recent,"doubted":broken>0,"topic":topic,"open":say(hello,f),"turns":turns,"after":[],"goals":[
 		{"id":"fact","if":{"has":["fact"]},"text":L.t("You named something that can be checked."),"why":say("{name} still does not know what exactly you mean.",f)},
 		{"id":"view","if":{"has":["asked"]},"text":L.t("You heard the other side."),"why":say("You never asked how {name} sees it.",f)},
 		{"id":"next","if":{"has":["agreed"]},"text":L.t("You both know what happens next."),"why":L.t("No next step was said out loud.")}]}
@@ -167,7 +169,8 @@ static func hold(model, index: int, talk: Dictionary, said: Array) -> Dictionary
 	var lines: Array=["The next {batches} batches {name} works on each take a minute less, if they are longer than a minute." if int(now.effect)<0 else "The next {batches} batches {name} works on take {percent}% longer, at least a minute each." if int(now.effect)>0 else "{name} works at the same pace as before."]
 	lines.append("{name} will tell you when something goes wrong." if Talk.will_raise_problem(model,index) else "{name} will not tell you when something goes wrong. You will have to find out yourself.")
 	if recent==1: lines.append("It was the second talk within two hours, so it did only half as much good.")
-	if promised(model,index)>=0: lines.append("You owe {name} something: you said you would come back about it. Do it before the end of the next shift, and trust grows. Forget it, and three good talks are undone." if Talk.remembers(model) else "You owe {name} something: you said you would come back about it. Keep it, and trust grows. Forget it, and it costs twice as much.")
+	if Talk.due_now(model,index): lines.append("You owe {name} something: you said you would come back about it. Do it before this shift ends, and trust grows. Forget it, and three good talks are undone.")
+	elif promised(model,index)>=0: lines.append("You owe {name} something: you said you would come back about it. Do it before the end of the next shift, and trust grows. Forget it, and three good talks are undone." if Talk.remembers(model) else "You owe {name} something: you said you would come back about it. Keep it, and trust grows. Forget it, and it costs twice as much.")
 	out.talk.after=lines.map(func(line): return say(line,f))
 	return out
 

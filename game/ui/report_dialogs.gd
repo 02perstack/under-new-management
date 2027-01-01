@@ -2030,7 +2030,7 @@ func show_report() -> void:
 		if not failed: ShiftProblemCard.show(main)
 		Farewell.report(main)
 		EveningUi.report(main)
-		NaturalStop.report(main)
+		if not failed: NaturalStop.report(main)
 	fold_tools()
 	var not_offered: String=ReplayQuestion.why_not(main)
 	if not not_offered.is_empty(): lines.append(not_offered)

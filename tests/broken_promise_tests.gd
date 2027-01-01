@@ -15,6 +15,7 @@ func run() -> void:
 	slow()
 	elsewhere()
 	words()
+	shifts()
 	saves()
 	campaign()
 	if failures.is_empty(): print("PASS: %d checks of broken promises: trust rises slowly, falls quickly and remembers, across a campaign." % checks)
@@ -92,6 +93,52 @@ func words() -> void:
 		check(not FloorTalk.task(model,1,"performance").open.contains("1"),"once you came back, it is not held against you")
 	L.select_locale("en")
 
+## Made in shift 1, forgotten in shift 2: the words name the shift in which it was made, and the page says when it is due.
+func shifts() -> void:
+	var model=shop()
+	FloorTalk.hold(model,1,FloorTalk.task(model,1,"attendance"),["ask","together_fact"])
+	model.s.business.shift=2
+	model.s.business.shift_start=int(model.s.minute)+1
+	model.s.minute+=Talk.RECENT_WINDOW+1
+	for lang in ["en","es"]:
+		L.select_locale(lang)
+		var task: Dictionary=FloorTalk.task(model,1,"attendance")
+		for turn in task.turns: for option in turn.options: check(not option.say.contains(L.t(FloorTalk.PROMISE)) and not option.say.contains(L.t(FloorTalk.CHECK)),"no second promise while one is open, because only one is recorded: "+option.say)
+		var copy=model.copy_model()
+		var held: Dictionary=FloorTalk.hold(copy,1,task,["ask","together_fact"])
+		check(held.talk.after.any(func(line): return line.contains("before this shift ends" if lang=="en" else "antes de que termine este turno")) and not held.talk.after.any(func(line): return line.contains("next shift") or line.contains("próximo turno")),"a promise of the last shift is due in this one: "+str(held.talk.after))
+	L.select_locale("en")
+	model.s.minute=model.shift_start()+model.SHIFT_LENGTH
+	Talk.advance(model)
+	check(Talk.broken_in(model,1)==2,"forgotten, it breaks as the second shift ends")
+	model.s.business.shift=3
+	model.s.minute+=1
+	for topic in Talk.TOPICS: check(FloorTalk.task(model,1,topic).open.contains("In shift 1 you said"),"the person names the shift of the promise: "+FloorTalk.task(model,1,topic).open)
+	var again: Dictionary=Conversation.play(FloorTalk.task(model,1,"attendance"),["ask","together_fact"])
+	check(again.steps.back().reply.text=="You said that in shift 1 too.","and in the answer too: "+again.steps.back().reply.text)
+	model.s.business.shift=12
+	check(Talk.notes(model,1).any(func(note): return note.contains("In shift 2 you let me down")),"the People desk names the day it was broken")
+	# A save from before the rule holds an old open promise without a shift: it gets this shift and the whole next one.
+	var old=shop()
+	good_talk(old,"attendance")
+	for key in ["shift","until"]: Talk.state_for(old,1).commitment.erase(key)
+	old.s.business.shift=9
+	old.s.business.shift_start=int(old.s.minute)+1
+	old.s.minute=old.shift_start()+old.SHIFT_LENGTH
+	check(Talk.valid_state(old.s),"the old save loads")
+	Talk.advance(old)
+	check(not Talk.hurt(old,1),"nothing breaks in the shift it is loaded in")
+	old.s.business.shift=10
+	old.s.business.shift_start=int(old.s.minute)
+	Talk.advance(old)
+	check(not Talk.hurt(old,1) and Talk.due_now(old,1) and Talk.notes(old,1).any(func(note): return note.contains("Is it today?")),"the next shift is a whole one, with a reminder")
+	old.s.minute=old.shift_start()+old.SHIFT_LENGTH
+	Talk.advance(old)
+	check(Talk.hurt(old,1),"then it is broken")
+	old.s.business.shift=11
+	old.s.minute+=Talk.RECENT_WINDOW
+	check(FloorTalk.task(old,1,"performance").open=="You said you would come back to me. You never did. What is it today?","and no shift is made up: "+FloorTalk.task(old,1,"performance").open)
+
 func saves() -> void:
 	var model=shop()
 	good_talk(model,"attendance")
@@ -103,6 +150,11 @@ func saves() -> void:
 		var broken: Dictionary=state.duplicate(true)
 		broken.leadership.trust["1"].broken=wrong
 		check(not Talk.valid_state(broken),"a damaged memory is refused: "+str(wrong))
+	for change in [["promised",99],["promised","x"],["shift",0],["shift",99],["until",99],["until","x"]]:
+		var broken: Dictionary=state.duplicate(true)
+		if change[0]=="promised": broken.leadership.trust["1"].promised=change[1]
+		else: broken.leadership.trust["1"].commitment[change[0]]=change[1]
+		check(not Talk.valid_state(broken),"a damaged promise is refused: %s" % [change])
 
 ## Fourteen real shifts. `keeps` comes back in the next shift; the other supervisor forgets the first promise.
 func played(keeps: bool) -> Dictionary:

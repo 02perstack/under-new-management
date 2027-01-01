@@ -26,22 +26,30 @@ static func remembers(model) -> bool:
 
 ## The shift in which a promise to this person was broken and not made good since, or 0.
 static func broken_in(model, index: int) -> int: return int(model.s.get(KEY,{}).get("trust",{}).get(str(index),{}).get("broken",0))
+## The shift in which that promise was made; 0 when a save from before this rule does not say.
+static func promised_in(model, index: int) -> int: return int(model.s.get(KEY,{}).get("trust",{}).get(str(index),{}).get("promised",0))
 static func hurt(model, index: int) -> bool: return broken_in(model,index)>0
 
-## A promise holds until the end of the shift after the one it was made in.
+## An open promise that has to be kept before this shift ends.
+static func due_now(model, index: int) -> bool:
+	var commitment: Dictionary=model.s.get(KEY,{}).get("trust",{}).get(str(index),{}).get("commitment",{})
+	return remembers(model) and int(commitment.get("kept",1))==-1 and commitment.has("until") and int(model.s.business.shift)>=int(commitment.until)
+
+## A promise holds until the end of the shift after the one it was made in. One from an older save counts from the shift it is loaded in.
 static func advance(model) -> void:
-	if not model.s.has(KEY) or not remembers(model) or not model.shift_ended(): return
+	if not model.s.has(KEY) or not remembers(model): return
 	for key in trust_map(model).keys():
 		var commitment: Dictionary=trust_map(model)[key].get("commitment",{})
-		if int(commitment.get("kept",1))==-1 and int(commitment.minute)<model.shift_start() and not model.s.workers[int(key)].has("departed"): follow_through(model,int(key),false)
+		if int(commitment.get("kept",1))!=-1: continue
+		if not commitment.has("until"): commitment.until=int(model.s.business.shift)+1
+		if model.shift_ended() and due_now(model,int(key)) and not model.s.workers[int(key)].has("departed"): follow_through(model,int(key),false)
 
 ## What this person says about a promise without being asked.
 static func notes(model, index: int) -> Array[String]:
 	var found: Array[String]=[]
 	if not remembers(model): return found
 	var person: String=str(model.s.workers[index].name)
-	var commitment: Dictionary=model.s.get(KEY,{}).get("trust",{}).get(str(index),{}).get("commitment",{})
-	if int(commitment.get("kept",1))==-1 and int(commitment.minute)<model.shift_start(): found.append("%s: You said you would come back to me about it. Is it today?" % person)
+	if due_now(model,index): found.append("%s: You said you would come back to me about it. Is it today?" % person)
 	var ago: int=int(model.s.business.shift)-broken_in(model,index)
 	if hurt(model,index) and ago>0 and ago%RETURNS==0: found.append("%s: In shift %d you let me down. You said you would come back to me." % [person,broken_in(model,index)])
 	return found
@@ -93,7 +101,9 @@ static func hold(model, index: int, topic: String, approach: String) -> Dictiona
 	rec.talks.append(minute)
 	if rec.talks.size()>MAX_TALKS: rec.talks=rec.talks.slice(rec.talks.size()-MAX_TALKS)
 	# a promise still open stays open: another talk must not wipe it before it is recorded as kept or broken
-	if topic=="attendance" and approach!="vague_praise" and int(rec.get("commitment",{}).get("kept",1))!=-1: rec.commitment={"minute":minute,"kept":-1}
+	if topic=="attendance" and approach!="vague_praise" and int(rec.get("commitment",{}).get("kept",1))!=-1:
+		rec.commitment={"minute":minute,"kept":-1}
+		if remembers(model): rec.commitment.merge({"shift":int(model.s.business.shift),"until":int(model.s.business.shift)+1})
 	trust_map(model)[str(index)]=rec
 	var why: String="%s (%s, %d earlier talks in %dm): trust %+d, voice %+d, clarity %+d, batch time %+d%%." % [LABEL[approach],topic,recent,RECENT_WINDOW,result[0],result[1],result[2],result[3]]
 	var text: String="%s · %s" % [worker.name,why]
@@ -118,8 +128,12 @@ static func follow_through(model, index: int, kept: bool) -> Dictionary:
 	commitment.kept=1 if kept else 0
 	rec.commitment=commitment
 	var change: int=(3 if hurt(model,index) else 6) if kept else (-BROKEN if remembers(model) else -12)
-	if kept: rec.erase("broken")
-	elif remembers(model): rec.broken=int(model.s.business.shift)
+	if kept:
+		rec.erase("broken")
+		rec.erase("promised")
+	elif remembers(model):
+		rec.broken=int(model.s.business.shift)
+		rec.promised=int(commitment.get("shift",0))
 	rec.trust=clampi(int(rec.trust)+change,0,100)
 	rec.voice=clampi(int(rec.voice)+(3 if kept else -8),0,100)
 	trust_map(model)[str(index)]=rec
@@ -163,6 +177,9 @@ static func valid_state(state) -> bool:
 		if not talks is Array or talks.size()>MAX_TALKS: return false
 		for minute in talks:
 			if not Units.whole(minute,0,int(state.minute)): return false
+		var shift: int=int(state.business.get("shift",1)) if state.get("business") is Dictionary else 0
+		if rec.has("promised") and not Units.whole(rec.promised,0,shift): return false
+		if rec.get("commitment") is Dictionary and (rec.commitment.has("shift") and not Units.whole(rec.commitment.shift,1,shift) or rec.commitment.has("until") and not Units.whole(rec.commitment.until,1,shift+1)): return false
 		if rec.has("broken") and (not state.get("business") is Dictionary or not Units.whole(rec.broken,1,int(state.business.get("shift",1)))): return false
 		if rec.has("commitment") and (not rec.commitment is Dictionary or not Units.whole(rec.commitment.get("kept"),-1,1) or not Units.whole(rec.commitment.get("minute"),0,int(state.minute))): return false
 	return true

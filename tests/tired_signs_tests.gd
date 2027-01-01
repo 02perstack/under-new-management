@@ -102,6 +102,16 @@ func mistakes() -> void:
 	model.s.workers[2].remaining=10
 	model.s.minute+=Signs.UNNOTICED
 	check(Wellbeing.processing_adjustment(model,2,model.s.jobs[1])==0,"and one a shift in the whole shop")
+	tire(model,1,0)
+	check(not model.s.workers[1].wellbeing.has(Signs.KEY) and Wellbeing.processing_adjustment(model,2,model.s.jobs[1])==0,"also after the first person has rested")
+	model.s.business.shift_start=int(model.s.minute)
+	check(extra(model,0)==0 and Signs.mistake(model,2,model.s.jobs[1])==0,"a new shift starts the time again")
+	model.s.minute+=Signs.UNNOTICED
+	check(Signs.mistake(model,2,model.s.jobs[1])==Signs.AGAIN,"and can have one of its own")
+	var night=shop()
+	night.s.business.night={"from":int(night.s.minute),"until":int(night.s.minute)+500,"crew":[1]}
+	tire(night,1,460)
+	check(extra(night,Signs.UNNOTICED)==0,"none in an unattended night, where nobody can see the sign")
 	var heard=shop()
 	tire(heard,1,460)
 	Talk.hold(heard,1,"performance","listen_first")
@@ -138,7 +148,7 @@ func saves() -> void:
 	extra(model,Signs.UNNOTICED)
 	var state=Validation.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	check(model.state_problem().is_empty() and Wellbeing.valid(state),"and one with a sign and a mistake: "+model.state_problem())
-	for damage in [func(w): w.signs=3,func(w): w.signs.since=-1,func(w): w.signs.since="x",func(w): w.signs.slip=9999999,func(w): w.signs.erase("since")]:
+	for damage in [func(w): w.signs=3,func(w): w.signs.since=-1,func(w): w.signs.since="x",func(w): w.signs.slip=9999999,func(w): w.signs.erase("since"),func(w): w.slipped="x",func(w): w.slipped=9999999]:
 		var broken: Dictionary=state.duplicate(true)
 		damage.call(broken.workers[1].wellbeing)
 		check(not Wellbeing.valid(broken),"a damaged sign is refused: "+str(broken.workers[1].wellbeing.signs))
@@ -167,6 +177,20 @@ func stops() -> void:
 		var stop: Button=game.session_panels.comparison.find_child("StopForToday",true,false)
 		check(words!=null and stop!=null and words.text.contains("A GOOD PLACE TO STOP" if lang=="en" else "BUEN MOMENTO PARA PARAR") and words.get_line_count()==words.get_visible_line_count(),"after the shift the report says so, whole: %s %s" % [words.text if words!=null else null,stop])
 		if stop==null: continue
+		var cash: float=model.s.cash
+		var level: int=int(model.s.business.difficulty)
+		model.s.cash=-500000.0
+		model.s.business.difficulty=2
+		if model.campaign_cash_blocker()=="closed":
+			game.show_report()
+			for frame in 4: await process_frame
+			check(game.session_panels.comparison.find_children("NaturalStop*","",true,false).filter(func(node): return not node.is_queued_for_deletion()).is_empty(),"a failed business has no next shift to stop before")
+		else: check(false,"the business can fail: "+str(model.campaign_cash_blocker()))
+		model.s.cash=cash
+		model.s.business.difficulty=level
+		game.show_report()
+		for frame in 4: await process_frame
+		stop=game.session_panels.comparison.find_child("StopForToday",true,false)
 		game.report_scroll.ensure_control_visible(stop)
 		for frame in 4: await process_frame
 		check(stop.focus_mode==Control.FOCUS_ALL and game.report_scroll.get_global_rect().grow(1).encloses(stop.get_global_rect()),"the button is whole and takes the keyboard")
