@@ -125,6 +125,8 @@ func input(event: InputEvent) -> void:
 func allowed(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion: return event.button_mask==0
 	if event is InputEventMouse: return session.panel.get_global_rect().has_point(event.position)
+	# These arrive a second time as Enter and Tab (floor_camera.gd), and are judged then.
+	if event is InputEventJoypadButton: return event.button_index in [JOY_BUTTON_A,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]
 	if not event is InputEventKey: return false
 	var focus: Control=session.get_viewport().gui_get_focus_owner()
 	if focus==null or not session.panel.is_ancestor_of(focus):
