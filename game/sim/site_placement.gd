@@ -339,15 +339,16 @@ static func clearance_error(model, blocked: Dictionary, extra_targets: Array=[])
 static func cut_off(model) -> Array:
 	var context: Dictionary=model.path_context(Vector2i(-1,-1),obstacles(model.s))
 	var entry: Vector2i=model.receiving_cell()
-	var reached: Dictionary=model.search_from(context,entry,Vector2i(-1,-1))
-	var lost: Array=clearance_targets(model,[]).filter(func(target): return not reached.has(target) \
+	var came_from: PackedInt32Array=model.search_from(context,entry,Vector2i(-1,-1))
+	var reached=func(tile: Vector2i) -> bool: return Rect2i(0,0,context.width,context.height).has_point(tile) and came_from[tile.y*context.width+tile.x]>=0
+	var lost: Array=clearance_targets(model,[]).filter(func(target): return not reached.call(target) \
 		or not context.directions.is_empty() and target!=entry and model.route_in(context,target,entry).is_empty())
 	var names: Array=[]
 	for room in model.s.get("site",{}).get("rooms",[]):
 		var own: Array=PlannerRooms.cells(room)
 		var floor: Array=own.filter(func(tile): return model.floor_has(tile))
 		var free: Array=floor.filter(func(tile): return not context.blocked.has(tile))
-		if floor.is_empty() or own.any(func(tile): return tile in lost) or not free.is_empty() and not room.has("drawn") and not free.any(func(tile): return reached.has(tile)): names.append(str(room.name))
+		if floor.is_empty() or own.any(func(tile): return tile in lost) or not free.is_empty() and not room.has("drawn") and not free.any(reached): names.append(str(room.name))
 		lost=lost.filter(func(target): return target not in own)
 	return names if lost.is_empty() else names+[""]
 
