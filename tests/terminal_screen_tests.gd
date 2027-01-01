@@ -1,7 +1,8 @@
 extends "res://tests/test_case.gd"
-## The page of the container terminal (#2222, #2225, #2227, #2230, #2235): ACC-6607 to ACC-6609, ACC-6612 and ACC-6617.
+## The page of the container terminal (#2222, #2225, #2227, #2230, #2235): ACC-6607 to ACC-6609, ACC-6612, ACC-6617 and ACC-6621.
 const L=preload("res://game/ui/localization.gd")
 const Screen=preload("res://game/ui/terminal_screen.gd")
+const Ghost=preload("res://game/sim/terminal/ghost.gd")
 const Yard=preload("res://game/sim/terminal/yard.gd")
 const Plays=preload("res://tests/terminal_plays.gd")
 
@@ -28,12 +29,13 @@ func run() -> void:
 	await drivers_who_wait()
 	await a_whole_shift()
 	await why_late()
+	await beside_the_ghost()
 	await leave_and_return()
 	await with_the_keys_of_the_browser_test()
 	await it_fits()
 	game.queue_free()
 	await settle()
-	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617" % checks)
+	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func view(): return shell.menu_box.get_node("Terminal")
@@ -53,7 +55,7 @@ func every_sentence_has_spanish() -> void:
 	var keys: Dictionary={}
 	for hit in found.search_all(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")): keys[hit.get_string(1)]=true
 	for file in ["yard.gd","terminal_site.gd"]: for hit in said.search_all(FileAccess.get_file_as_string("res://game/sim/terminal/"+file)): keys[hit.get_string(1)]=true
-	for text in Screen.SHORT.values()+Screen.SHORT.keys()+Screen.MISSED.values()+Screen.HELD.values()+Screen.STEPS.values(): keys[text]=true
+	for text in Screen.SHORT.values()+Screen.SHORT.keys()+[Ghost.RULE]+Screen.MISSED.values()+Screen.HELD.values()+Screen.STEPS.values(): keys[text]=true
 	for text in RegEx.create_from_string("\\[\"(Trucks bring[\\s\\S]*?)\\]:").search(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")).get_string(1).trim_suffix("\"").split("\",\n\t\t\""): keys[text]=true
 	check(keys.size()>90,"the texts were found: %d" % keys.size())
 	for text in keys: check(L.has_spanish(text),"has Spanish: "+text)
@@ -348,6 +350,46 @@ func why_late() -> void:
 				check(not said.contains("%"),"no gap: "+said)
 				for blame in ["fault","mistake","you ","You ","planner","culpa","error"]: check(not said.contains(blame),"nobody is blamed: %s · %s" % [blame,said])
 				if locale=="es": for english in ["stood","stack","Cut-off","min: it","truck"]: check(not said.contains(english),"Spanish: %s · %s" % [english,said])
+	L.select_locale("en")
+
+func beside_the_ghost() -> void:
+	var said: Dictionary={}
+	for number in range(1,9):
+		var yard=await begin(number)
+		Plays.play(yard,["planned","near"][number%2],number)
+		Screen.show_result(shell)
+		var ghost=Ghost.again(yard)
+		Ghost.finish(ghost)
+		var mine: Dictionary=yard.result()
+		var its: Dictionary=ghost.result()
+		var seen: String=words()
+		check(seen.contains(Ghost.RULE) and seen.contains("The Ghost met the same trucks and trains."),"the rule of the Ghost stands there in words")
+		var table: Array=shell.menu_box.get_node("Ghost").get_children().map(func(cell): return cell.text)
+		for row in [["On train A, of 6",mine.trains[0].left,its.trains[0].left],["Left by road, of 4",mine.road.left,its.road.left],["Not away on time",mine.missed.size(),its.missed.size()],["Extra lifts",mine.extra,its.extra]]:
+			var at: int=table.find(row[0])
+			check(at>=0 and table.slice(at+1,at+3)==[str(row[1]),str(row[2])],"shift %d: %s, got %s" % [number,row,table])
+		var verdict: String=shell.menu_box.get_node("Verdict").text
+		var late: int=mine.missed.size()-its.missed.size()
+		check(verdict.begins_with("You did better than the Ghost" if late<0 else "You did worse than the Ghost" if late>0 else "As many containers were late"),"shift %d says it openly: %s" % [number,verdict])
+		said[signi(late)]=true
+		check(shell.menu_box.get_node("Turn").text.contains("It helped.") or shell.menu_box.get_node("Turn").text.contains("It cost time."),"what made the largest difference: "+shell.menu_box.get_node("Turn").text)
+	check(said.has(-1) and said.has(1),"better and worse both came up: %s" % [said])
+	check(shell.menu_box.get_node("Ghost").get_child(4).accessibility_name.begins_with("On train A, of 6, You: "),"a screen reader hears what a number belongs to: "+shell.menu_box.get_node("Ghost").get_child(4).accessibility_name)
+	# Nobody did anything: the page says since when a crane was free.
+	var yard=await begin(1)
+	while shell.screen==Screen.PLAY: view().wait.pressed.emit()
+	check(shell.menu_box.get_node("Turn").text.begins_with("From 06:") and shell.menu_box.get_node("Turn").text.contains(" a crane was free and waited. It cost time. More containers late: "),"doing nothing is a choice too: "+shell.menu_box.get_node("Turn").text)
+	# Who plays by the rule hears that nothing differs.
+	yard=await begin(2)
+	Ghost.finish(yard)
+	Screen.show_result(shell)
+	check(words().contains("You did exactly as well as the Ghost.") and words().contains("Every choice had the same worth"),"the same play has the same result")
+	L.select_locale("es")
+	yard=await begin(3)
+	Plays.play(yard,"near",3)
+	Screen.show_result(shell)
+	var seen: String=words()
+	for english in ["Ghost","crane","stack","driver","late","waited"]: check(not seen.contains(english),"Spanish: %s · %s" % [english,seen])
 	L.select_locale("en")
 
 func leave_and_return() -> void:

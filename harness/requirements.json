@@ -37369,5 +37369,81 @@
   "ACC-6616"
  ],
  "next_action": "A native speaker reads the Spanish (#1466). No picture was rendered."
+},
+{
+ "id": "ACC-6618",
+ "description": "The Ghost plays the same shift of the terminal with the same trucks and trains (#2236)",
+ "acceptance": "terminal_tests.gd: in ten shifts both yards meet the same trucks in the same second, the same trains and the same containers, whatever the player did. The player's own choices, given again in the same seconds, lead to the same yard.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/ghost.gd",
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6600",
+  "ACC-6611"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6619",
+ "description": "The Ghost of the terminal follows one rule that the player can read (#2237)",
+ "acceptance": "terminal_tests.gd: the Ghost loads the train first, then serves the driver who has waited longest, uses the lowest free stack, and digs only for a train on the track or a driver at the gate. With other times for the trucks still on the road it chooses the same. ACC-6621 shows the sentence on the page.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/ghost.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6618"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6620",
+ "description": "What a choice was worth is counted against the Ghost (#2238)",
+ "acceptance": "terminal_tests.gd: before and after each choice, and after each time in which a crane waited, the Ghost finishes the shift; the difference is the worth of that moment. In 20 shifts all of them together make exactly the difference between the two results, the largest comes first, and who plays like the Ghost has none.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/ghost.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6619"
+ ],
+ "next_action": "The worth depends on the rule of the Ghost: another rule gives other numbers."
+},
+{
+ "id": "ACC-6621",
+ "description": "The result sets the shift beside the Ghost's (#2238)",
+ "acceptance": "terminal_screen_tests.gd: the rule of the Ghost in one sentence, trains, drivers, late containers, minutes of waiting and extra lifts side by side, and a plain sentence that says whether the player did better or worse. Below it stands the choice that made the largest difference, and the largest one the other way. A screen reader hears with each number what it counts and whose it is. English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6609",
+  "ACC-6620"
+ ],
+ "next_action": "A native speaker reads the Spanish (#1466). No picture was rendered. The time it takes in a browser is not measured."
 }
 ]

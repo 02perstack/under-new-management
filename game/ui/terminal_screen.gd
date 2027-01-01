@@ -1,10 +1,11 @@
 extends VBoxContainer
-## #2222, #2225, #2227, #2230, #2235: one shift of the container terminal on one page of the menu. The rules live in
+## #2222, #2225, #2227, #2230, #2235, #2238: one shift of the container terminal on one page of the menu. The rules live in
 ## game/sim/terminal/yard.gd; this page reads its state and sends choices. Time stands still while the player thinks.
 ## Every place is one button: press it to choose its container, then press where it should go. That is the same for a
 ## mouse, a finger, the keyboard and a controller.
 
 const Yard=preload("res://game/sim/terminal/yard.gd")
+const Ghost=preload("res://game/sim/terminal/ghost.gd")
 const Causes=preload("res://game/sim/terminal/causes.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -133,8 +134,70 @@ static func show_result(host) -> void:
 	if result.missed.is_empty(): add_line(host.menu_box,L.t("Nothing. Every container left on time."))
 	else: add_line(host.menu_box,L.t("Choose one to read its journey backwards."))
 	for one in result.missed: host.add_action(L.f(MISSED[one.reason],[done.s.boxes[one.box].name]),func(): show_journey(host,one.box)).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	beside_the_ghost(host,done,result)
 	host.add_action(L.t("Play the same shift again"),func(): begin(host,done.s.site,done.s.number),false,host.page_bar)
 	host.add_action(L.t("Next shift"),func(): begin(host,done.s.site,done.s.number+1),false,host.page_bar).theme_type_variation="AccentButton"
+
+## #2238: the same shift by the rule of the Ghost, number beside number, and what made the difference.
+static func beside_the_ghost(host, done, result: Dictionary) -> void:
+	# Counted once for each shift; the page opens again after every journey.
+	if not host.has_meta("terminal_ghost") or host.get_meta("terminal_ghost")[0]!=done: host.set_meta("terminal_ghost",[done,Ghost.compare(done)])
+	var found: Dictionary=host.get_meta("terminal_ghost")[1]
+	var ghost: Dictionary=found.result
+	add_line(host.menu_box,L.t("The same shift without you"),true)
+	add_line(host.menu_box,L.t("The Ghost met the same trucks and trains.")+" "+L.t(Ghost.RULE))
+	add_line(host.menu_box,verdict(result,ghost)).name="Verdict"
+	var rows: Array=[[L.t("What is counted"),L.t("You"),L.t("The Ghost")]]
+	for i in result.trains.size(): rows.append([L.f("On train %s, of %d",[result.trains[i].letter,result.trains[i].all]),str(result.trains[i].left),str(ghost.trains[i].left)])
+	if result.road.all>0: rows.append([L.f("Left by road, of %d",[result.road.all]),str(result.road.left),str(ghost.road.left)])
+	rows.append([L.t("Not away on time"),str(result.missed.size()),str(ghost.missed.size())])
+	rows.append([L.t("Minutes that all drivers waited"),str(roundi(result.waited/60.0)),str(roundi(ghost.waited/60.0))])
+	rows.append([L.t("Extra lifts"),str(result.extra),str(ghost.extra)])
+	var table:=GridContainer.new()
+	table.name="Ghost"
+	table.columns=3
+	table.add_theme_constant_override("h_separation",18)
+	host.menu_box.add_child(table)
+	for row in rows:
+		for i in 3:
+			var cell:=add_line(table,row[i],row==rows[0])
+			cell.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			cell.size_flags_stretch_ratio=2.0 if i==0 else 1.0
+			if i==0 or row==rows[0]: continue
+			UiTheme.set_accessible(cell,"%s, %s: %s" % [row[0],rows[0][i],row[i]],"")
+	if found.turns.is_empty():
+		add_line(host.menu_box,L.t("Every choice had the same worth as the choice of the Ghost."))
+		return
+	add_line(host.menu_box,L.t("What made the largest difference"),true)
+	add_line(host.menu_box,turn_text(done,found.turns[0])).name="Turn"
+	var other: Array=found.turns.filter(func(turn): return helped(turn)!=helped(found.turns[0]))
+	if not other.is_empty(): add_line(host.menu_box,(L.t("What helped most:") if helped(other[0]) else L.t("What cost most:"))+" "+turn_text(done,other[0]))
+	add_line(host.menu_box,L.t("Counted by letting the Ghost finish the shift, once from before and once from after that moment."))
+
+static func helped(turn: Dictionary) -> bool: return turn.late<0 or turn.late==0 and turn.waited<0
+
+static func verdict(mine: Dictionary, ghost: Dictionary) -> String:
+	var late: int=mine.missed.size()-ghost.missed.size()
+	if late<0: return L.f("You did better than the Ghost. Containers late: %d with you, %d with the Ghost.",[mine.missed.size(),ghost.missed.size()])
+	if late>0: return L.f("You did worse than the Ghost. Containers late: %d with you, %d with the Ghost.",[mine.missed.size(),ghost.missed.size()])
+	var waited: int=roundi(mine.waited/60.0)-roundi(ghost.waited/60.0)
+	if waited<0: return L.f("As many containers were late as with the Ghost, and drivers waited %d minutes less in all.",[-waited])
+	if waited>0: return L.f("As many containers were late as with the Ghost, and drivers waited %d minutes more in all.",[waited])
+	return L.t("You did exactly as well as the Ghost.")
+
+static func turn_text(from_yard, turn: Dictionary) -> String:
+	var at: String=clock(from_yard,turn.time)
+	var what: String
+	if turn.box<0: what=L.f("From %s to %s a crane was free and waited.",[at,clock(from_yard,turn.until)])
+	elif turn.to==from_yard.track: what=L.f("%s: %s went to the train.",[at,from_yard.s.boxes[turn.box].name])
+	elif turn.to==from_yard.gate: what=L.f("%s: %s went to its driver.",[at,from_yard.s.boxes[turn.box].name])
+	else: what=L.f("%s: %s went to stack %d.",[at,from_yard.s.boxes[turn.box].name,from_yard.stack_index[turn.to]+1])
+	var worth: String
+	if turn.late<0: worth=L.f("It helped. Fewer containers late: %d.",[-turn.late])
+	elif turn.late>0: worth=L.f("It cost time. More containers late: %d.",[turn.late])
+	elif turn.waited<0: worth=L.f("It helped. Drivers waited %d min less in all.",[ceili(-turn.waited/60.0)])
+	else: worth=L.f("It cost time. Drivers waited %d min more in all.",[ceili(turn.waited/60.0)])
+	return what+" "+worth
 
 ## One late container: what held it longest, then everything that happened to it, the last first.
 static func show_journey(host, box: int) -> void:

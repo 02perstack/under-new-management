@@ -29,7 +29,7 @@ var track: int=0
 func start(site: Dictionary, number: int) -> String:
 	var refusal: String=Site.problem(site)
 	if not refusal.is_empty(): return refusal
-	s={"site":site.duplicate(true),"number":number,"time":0,"over":false,"events":[],"boxes":[],"stacks":[],"trucks":[],"trains":[],"cranes":[],"log":[]}
+	s={"site":site.duplicate(true),"number":number,"time":0,"over":false,"events":[],"boxes":[],"stacks":[],"trucks":[],"trains":[],"cranes":[],"log":[],"orders":[]}
 	know_site()
 	for part in site.parts:
 		if part.kind=="stack": s.stacks.append({"part":part.id,"boxes":[]})
@@ -287,6 +287,7 @@ func act(choice) -> String:
 	else: stack_at(box.place).boxes.pop_back()
 	box.place=crane.part
 	Events.add(s.events,crane.until,"lift_ends",index)
+	s.orders.append({"time":s.time,"box":choice.box,"to":choice.to})
 	return ""
 
 # ------------------------------------------------------------------ what is buried

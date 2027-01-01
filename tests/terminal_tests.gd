@@ -1,8 +1,9 @@
 extends "res://tests/test_case.gd"
-## The rules of the container terminal (#1887, #1890, #1894, #1897), without a screen: ACC-6600 to ACC-6605, ACC-6611 and ACC-6613 to ACC-6616.
+## The rules of the container terminal (#1887, #1890, #1894, #1897, #1900), without a screen: ACC-6600 to ACC-6605, ACC-6611 and ACC-6613 to ACC-6616, ACC-6618 to ACC-6620.
 const Yard=preload("res://game/sim/terminal/yard.gd")
 const Events=preload("res://game/sim/terminal/events.gd")
 const Causes=preload("res://game/sim/terminal/causes.gd")
+const Ghost=preload("res://game/sim/terminal/ghost.gd")
 const Site=preload("res://game/sim/terminal/terminal_site.gd")
 const Plays=preload("res://tests/terminal_plays.gd")
 const FIRST="res://Training/terminal-first-yard.json"
@@ -14,9 +15,9 @@ func run() -> void:
 	check(not read.has("problem"),"the first site is sound: %s" % read.get("problem",""))
 	site=read.get("site",{})
 	if site.is_empty(): return quit(1)
-	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,one_record_for_each_move,planted_causes,every_late_one_has_a_cause,no_trick_always_wins]:
+	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,one_record_for_each_move,planted_causes,every_late_one_has_a_cause,the_ghost_meets_the_same,the_rule_of_the_ghost,what_a_choice_was_worth,no_trick_always_wins]:
 		part.call()
-	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605 ACC-6611 ACC-6613 ACC-6614 ACC-6615 ACC-6616" % checks)
+	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605 ACC-6611 ACC-6613 ACC-6614 ACC-6615 ACC-6616 ACC-6618 ACC-6619 ACC-6620" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func yard(from: Dictionary=site, number: int=1):
@@ -548,7 +549,7 @@ func planted_causes() -> void:
 	y=called(3,[["R1"],["R2"],["R3"]],[["R1",10],["R2",10],["R3",20]])
 	y.advance(5000)
 	check(cause_of(y,"R3")[0][0]=="queue" and cause_of(y,"R1")==[["free","",-1,site.work.patience_seconds]],"R3 waited behind the gate: %s" % [cause_of(y,"R3")])
-	y=called(3,[["B1","A1","A2"],["B2","A3","R1"],["R2","R3","C1"]],[["A4",0]])
+	y=called(3,[["B1","A1","A2"],["B2","A3","R1"],["R2","R3","B3"]],[["A4",0]])
 	y.advance(site.work.patience_seconds)
 	check(y.s.boxes[number_of(y,"A4")].place==Yard.BACK,"its driver took A4 back")
 	y.advance(train.leaves-y.s.time)
@@ -578,6 +579,85 @@ func every_late_one_has_a_cause() -> void:
 				if way_back.is_empty() or not range(way_back.size()-1).all(func(i): return way_back[i].time>=way_back[i+1].time): check(false,"a journey runs backwards")
 				if one.reason=="missed_buried" and not cause.parts.any(func(part): return part.kind=="buried"): check(false,"shift %d: %s was buried, and the cause does not know" % [n,y.s.boxes[one.box].name])
 	check(late>300 and seen.size()>=5,"%d late containers, every second has one owner; causes: %s" % [late,seen.keys()])
+
+# ------------------------------------------------------------------ ACC-6618 to ACC-6620: the Ghost
+
+func the_ghost_meets_the_same() -> void:
+	for n in range(1,11):
+		var y=yard(site,n)
+		Plays.play(y,"random",n)
+		var before: String=var_to_str(y.s)
+		var ghost=Ghost.again(y)
+		Ghost.finish(ghost)
+		check(ghost.s.trucks.map(func(truck): return [truck.box,truck.came])==y.s.trucks.map(func(truck): return [truck.box,truck.came]),"shift %d: both yards meet the same trucks in the same second" % n)
+		check(ghost.s.site==y.s.site and ghost.s.boxes.map(func(box): return [box.name,box.train])==y.s.boxes.map(func(box): return [box.name,box.train]),"and the same trains and containers")
+		# The player's own choices, given again in the same seconds, lead to the same yard.
+		var twin=Ghost.again(y)
+		for order in y.s.orders:
+			twin.advance(order.time-twin.s.time)
+			twin.act({"box":order.box,"to":order.to})
+		twin.advance(y.s.time-twin.s.time)
+		check(var_to_str(twin.s)==before and var_to_str(y.s)==before,"equal choices give equal results")
+
+func the_rule_of_the_ghost() -> void:
+	# The train before the driver, the longest wait first, the lowest free stack, and digging only for who is here.
+	var name=func(y, choice): return null if choice==null else [y.s.boxes[choice.box].name,choice.to]
+	var y=called(3,[["A1"],["R1"],["R2","A2"]],[["R1",site.shift.trains[0].arrives-30],["R2",site.shift.trains[0].arrives-20]])
+	check(Ghost.pick(y)==null,"before anybody comes the Ghost does nothing")
+	y.advance(site.shift.trains[0].arrives)
+	for wanted in [["A1",y.track],["A2",y.track]]:
+		check(name.call(y,Ghost.pick(y))==wanted,"the train comes first: %s, got %s" % [wanted,name.call(y,Ghost.pick(y))])
+		y.act(Ghost.pick(y))
+	y.advance(400)
+	check(name.call(y,Ghost.pick(y))==["R1",y.gate],"then the driver who has waited longest")
+	y=called(3,[["B1"],["A1","B3"],[]],[["R1",10]])
+	check(Ghost.pick(y)==null,"it does not dig for a train that is not here")
+	y.advance(site.shift.trains[0].arrives)
+	check(name.call(y,Ghost.pick(y))==["B3",4],"it digs now, and puts B3 on the lowest stack: %s" % [name.call(y,Ghost.pick(y))])
+	# It cannot know who comes next: with other times for what is still on the road it chooses the same.
+	var wrong: int=0
+	for n in range(1,11):
+		y=yard(site,n)
+		while not y.s.over:
+			var other=Yard.new()
+			other.s=y.s.duplicate(true)
+			other.know_site()
+			for truck in other.s.trucks: if truck.came<0: truck.arrives+=999
+			for event in other.s.events: if event.kind=="truck_in": event.time+=999
+			var choice=Ghost.pick(y)
+			if choice!=Ghost.pick(other): wrong+=1
+			if choice==null: y.advance_to_next()
+			else: y.act(choice)
+	check(wrong==0,"the Ghost uses nothing that a player cannot see")
+
+func what_a_choice_was_worth() -> void:
+	var better: int=0
+	var worse: int=0
+	var began: int=Time.get_ticks_msec()
+	for n in range(1,21):
+		var y=yard(site,n)
+		Plays.play(y,["planned","near","random","drivers"][n%4],n)
+		var found: Dictionary=Ghost.compare(y)
+		var mine: Array=Ghost.counts(y.result())
+		var its: Array=Ghost.counts(found.result)
+		# What the choices were worth adds up to the whole difference, so none is forgotten or counted twice.
+		var sum: Array=[0,0]
+		for turn in found.turns:
+			sum[0]+=turn.late
+			sum[1]+=turn.waited
+		check([its[0]+sum[0],its[1]+sum[1]]==mine,"shift %d: %s and the turns %s make %s" % [n,its,sum,mine])
+		check(range(found.turns.size()-1).all(func(i): return absi(found.turns[i].late)>=absi(found.turns[i+1].late) or absi(found.turns[i].late)==absi(found.turns[i+1].late)),"the largest difference comes first")
+		better+=int(mine[0]<its[0])
+		worse+=int(mine[0]>its[0])
+	print("the Ghost beside 20 shifts: %d ms each" % [(Time.get_ticks_msec()-began)/20])
+	check(better>=2 and worse>=3,"some ways do better than the Ghost and some worse: %d, %d" % [better,worse])
+	var same=yard(site,4)
+	Ghost.finish(same)
+	check(Ghost.compare(same)=={"result":same.result(),"turns":[]},"who plays like the Ghost differs in nothing")
+	var idle=yard(site,4)
+	idle.advance(100000)
+	var turns: Array=Ghost.compare(idle).turns
+	check(turns.size()==1 and turns[0].box==-1 and turns[0].late==22-same.result().missed.size(),"who does nothing has one turn: time passed: %s" % [turns])
 
 # ------------------------------------------------------------------ ACC-6613: no trick always wins
 
