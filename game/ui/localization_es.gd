@@ -15224,6 +15224,7 @@ const MODELS={
 	"Paused: your first enclosure is assembled. Press Compare the two results on the card.":"En pausa: tu primera carcasa está montada. Pulsa Comparar los dos resultados en la ficha.",
 	"Shift complete. The report compares your shift with the Ghost.":"Turno terminado. El informe compara tu turno con el Ghost.",
 	"Your crew has walked further so far, because it is already carrying the next order.":"Tu equipo ha caminado más hasta ahora porque ya está llevando el siguiente pedido.",
+	"The crew walked %d tiles in all, also for the extra order. The Ghost did not take that order and walked %d.":"El equipo caminó %d casillas en total, también para el pedido extra. El Ghost no aceptó ese pedido y caminó %d.",
 	"The crew walked %d tiles in all. Without your move it was %d.":"El equipo caminó %d casillas en total. Sin tu cambio fueron %d.",
 	"All figures of this shift":"Todas las cifras de este turno",
 	"WHAT YOU DID HAS A NAME":"LO QUE HAS HECHO TIENE UN NOMBRE",

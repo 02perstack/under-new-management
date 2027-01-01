@@ -1807,7 +1807,9 @@ func onward() -> Dictionary:
 			main.shell.campaign_selection=1
 			main.shell.open_campaign()}
 	if main.model.s.get("workshop_guide",{}).get("kind","")!="first_shift" or main.model.s.has("business"): return {}
-	return {"label":"Next: The Rush Order","earned":main.model.on_time()>0 and int(Insights.attempt(main.model).late)==0 and main.model.open_orders()==0,"go":func():
+	# Who took the extra order has earned it with as many promises kept as the shift began with.
+	var extra: int=maxi(0,main.model.s.jobs.size()-main.shell.GUIDE_DUES.size())
+	return {"label":"Next: The Rush Order","earned":main.model.on_time()>0 and int(Insights.attempt(main.model).late)<=extra and main.model.open_orders()==0,"go":func():
 		main.shell.confirm_discard(L.t("Start The Rush Order?"),func():
 			main.shell.campaign_selection=3
 			main.shell.launch_campaign_selection(),
@@ -2048,7 +2050,7 @@ func show_report() -> void:
 	if not FirstHourWords.kind(main).is_empty(): # #1711: a new player reads the result first, and the rest on request
 		main.report_text.set_meta("whole",main.report_text.text)
 		main.report_text.text=FirstHourWords.report(main,lines[0] if lead==1 else "")
-		if not main.session_ended() and main.model.s.completed==0: # #1705: a page of zeros above the one line that matters
+		if lead==1 and not main.session_ended() and main.model.s.completed==0: # #1705: a page of zeros above the one line that matters
 			main.session_panels.comparison.hide()
 			main.session_panels.report_totals.hide()
 	main.refresh()

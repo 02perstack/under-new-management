@@ -515,7 +515,8 @@ func append_first_shift_debrief(lines: Array[String], exercise: Dictionary) -> v
 	if game.shell.guide_step<4 or game.ghost==null or game.model.s.minute!=game.ghost.s.minute: return
 	var observation: String=game.shell.assembly_gain()
 	# T-003: before the end the faster crew has often walked further, because it is already carrying the next order.
-	if game.session_ended(): observation+="\n"+L.f("The crew walked %d tiles in all. Without your move it was %d.",[game.model.s.travel,game.ghost.s.travel])
+	var extra: bool=game.model.s.jobs.size()>game.ghost.s.jobs.size()
+	if game.session_ended(): observation+="\n"+L.f("The crew walked %d tiles in all, also for the extra order. The Ghost did not take that order and walked %d." if extra else "The crew walked %d tiles in all. Without your move it was %d.",[game.model.s.travel,game.ghost.s.travel])
 	elif game.model.s.travel>game.ghost.s.travel: observation+="\n"+L.t("Your crew has walked further so far, because it is already carrying the next order.")
 	if exercise.notes.has("prediction"): observation+="\nPrediction · "+exercise.notes.prediction
 	if exercise.notes.has("debrief"): observation+="\nDebrief · "+exercise.notes.debrief

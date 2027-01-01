@@ -62,7 +62,9 @@ A new player's first hour is the title, the small floor, the first shift and The
 | Invoiced | Facturado | Report | Behind **All figures of this shift** |
 
 - The names of the machines (Cutting, Assembly) and of the materials (electrical kits) stay, because the player points at them.
-- The report of these two shifts shows what happened, which promises were kept and the names. **More, All figures of this shift** has every line that stood there before.
+- The report of these two shifts shows what happened, which promises were kept and the names. Opened in the middle of a shift it says how the orders stand, and a shift played again with a different question keeps the question, its targets and the answer.
+- Who took the extra order in the first shift gets the names with eight of nine promises kept, as many as the shift began with.
+- **More, All figures of this shift** has every line that stood there before.
 - Everybody else, and every later shift, has the full report and ticket. The pages behind the Menu and the desks are not read by the test.
 - Nobody outside the project has read these words yet. Which word a new player stumbles on is a question for a [test session](../ACCESS_SESSIONS.md).
 

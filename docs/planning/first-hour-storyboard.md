@@ -25,7 +25,7 @@
 | 7 | The move | Moves Assembly to the taped tile for $100. May press **Record a prediction** | "Can such a small thing matter?" | The one idea of the first shift. |
 | 8 | The wait | Presses Run and follows the first enclosure | Curious | Needed for the next scene. It runs at 4x at most, so that the player can watch. |
 | 9 | The comparison | Presses **Compare the two results** | "Three minutes! From one move?" | The first surprise: the game also ran the shop without the move. |
-| 10 | Your call | **Take the order** or **Say no** | "Now it is up to me" | The first choice without a right answer. |
+| 10 | Your call | **Take the order** or **Say no** | "Now it is up to me" | The first choice without a right answer. With the extra order eight of nine promises are kept, and that counts as a good shift too. |
 | 11 | The box for the hut | **Put a lamp in the box** or **Send it as it is** | "Why not?" | A choice with a price and no reward. Nothing points at an answer (#1714). |
 | 12 | The end of the shift | Watches the rest and reads the report. Who packed the lamp is called by the hut first | Proud: eight promises, and two without the move. And for some: "Wait, that was my lamp!" | The first win, and the moment to tell a friend. Here the ideas get their names. |
 | 13 | The next order | Presses **Next: The Rush Order** and reads what is wrong today | "Oh no" | The stakes: no parts, a person away, a machine that will stop. |
@@ -39,12 +39,12 @@ On the clock alone, without reading, the first shift runs for 84 seconds at 1x a
 
 | Scene | Why it had none | What was done |
 |---|---|---|
-| The figures above the comparison (scene 9) | No order has left yet, so the page opened with "0 of 0 promises kept" and a row of zeros above the one line that matters | Gone for a new player as long as no order is delivered. Everybody else still has them. |
+| The figures above the comparison (scene 9) | No order has left yet, so the page opened with "0 of 0 promises kept" and a row of zeros above the one line that matters | Gone for a new player in that comparison. A report opened at another moment keeps its figures. Everybody else still has them. |
 | The details under both reports (scenes 9, 12, 15) | More than a thousand characters that answer a question nobody has asked yet | Behind **All figures of this shift** for a new player (#1711) |
 | The four sites after The Rush Order (scene 16) | The player has just chosen "my own shop" and has to choose again, on a page that also offers the shift just played | Left: it is the page of the campaign, and people use it. Which site a new player should get is the owner's decision (#1693). |
 | Two first buttons on the title (scene 2) | Both are a beginning, so the player has to compare them | Left for the same decision (#1693) |
 
-Nothing has been removed.
+Nothing has been removed. So the third point of #1705, no scene without a purpose, is not met yet: two scenes wait for the decision in #1693 (ACC-6360 stays open).
 
 ## What the storyboard shows
 

@@ -57,6 +57,7 @@ func run() -> void:
 		words=""
 		await the_hour(game,lang)
 		if lang=="en": storyboard()
+		await the_extra_order(game)
 	await who_knows_the_game(game)
 	for slot in 4:
 		for path in game.slot_paths(slot): DirAccess.remove_absolute(path)
@@ -85,6 +86,7 @@ func the_hour(game, lang: String) -> void:
 	await read("small floor, result")
 	shell.start_guide()
 	await read("first shift, step 1")
+	await midway(game,"first shift, nothing done yet")
 	for machine in ["Cutting","Assembly"]:
 		game.selected_station=game.foreman.station_index(machine)
 		game.refresh()
@@ -96,6 +98,8 @@ func the_hour(game, lang: String) -> void:
 	game.refresh()
 	shell._process(0.0)
 	await read("first shift, step 3")
+	play(game,func(): return game.model.s.minute>=5)
+	await midway(game,"first shift, minute 5")
 	play(game,func(): return shell.guide_step==4)
 	var card: String=shell.guide_text.text
 	check(card.find("Ghost")>card.find("3 min") and card.find("3 min")>0,"the saving comes first, then the name: "+card)
@@ -111,6 +115,9 @@ func the_hour(game, lang: String) -> void:
 	await read("first shift, the box",["ghost"])
 	shell.guide_take.pressed.emit()
 	await read("first shift, the lamp is in",["ghost"])
+	for minute in [90,160,230]:
+		play(game,func(): return game.model.s.minute>=minute)
+		await midway(game,"first shift, minute %d" % minute,["ghost"])
 	play(game,func(): return game.session_ended())
 	shell.open_end_report()
 	var first: Array=Words.NAMES.first_shift.map(func(row): return row[1])
@@ -124,7 +131,10 @@ func the_hour(game, lang: String) -> void:
 	shell.launch_campaign_selection()
 	check(Words.kind(game)=="rush_order" and game.hud.goals_label.text.contains(L.t(Words.RUSH_GOAL)),"the goal in everyday words: "+game.hud.goals_label.text)
 	await read("The Rush Order, opening",known)
-	play(game,func(): return game.model.s.minute>90)
+	await midway(game,"The Rush Order, nothing done yet",known)
+	for minute in [40,91,140,200]:
+		play(game,func(): return game.model.s.minute>=minute or game.session_ended())
+		if not game.session_ended(): await midway(game,"The Rush Order, minute %d" % minute,known)
 	await read("The Rush Order, running",known)
 	play(game,func(): return game.session_ended())
 	shell.open_end_report()
@@ -133,6 +143,56 @@ func the_hour(game, lang: String) -> void:
 	game.model.s.jobs[0].merge({"status":"Delivered","finished":int(game.model.s.jobs[0].due)},true)
 	game.show_report()
 	await the_names(game,Words.NAMES.rush_order.map(func(row): return row[1]),known)
+
+## The report opened in the middle of a shift says how it stands. Zeros are hidden only under the line of the comparison.
+func midway(game, where: String, allowed: Array=[]) -> void:
+	game.show_report()
+	var text: String=game.report_text.text
+	var insights=Words.Insights
+	check(text.contains(insights.headline(game.model)) and text.contains(insights.suggestion(game.model)) or text.begins_with(game.shell.assembly_gain()),"%s: the report says how the shift stands: \"%s\"" % [where,text])
+	check(text.length()<900,"%s: the report is short: %d" % [where,text.length()])
+	check(game.session_panels.report_totals.visible or text.begins_with(game.shell.assembly_gain()),"%s: the figures are there" % where)
+	await read(where+", report",allowed)
+	game.report_panel.hide()
+	game.refresh()
+
+## The extra order is a free choice: eight of nine kept brings the names too. Then the same shift with another question.
+func the_extra_order(game) -> void:
+	var shell=game.shell
+	shell.start_guide()
+	game.selected_station=game.foreman.station_index("Assembly")
+	game.refresh()
+	shell._process(0.0)
+	check(game.model.place(1,Vector2i(4,3),1).begins_with("Layout updated"),"the move of the lesson")
+	game.refresh()
+	shell._process(0.0)
+	play(game,func(): return shell.guide_step==4)
+	game.show_report()
+	game.report_panel.hide()
+	shell.answer_extra_order(true)
+	shell.answer_lamp(false)
+	play(game,func(): return game.session_ended())
+	shell.open_end_report()
+	check(game.model.on_time()==8 and game.model.s.late==1,"eight of nine: %d, %d late" % [game.model.on_time(),game.model.s.late])
+	check(shell.guide_text.text.contains("8") and game.report_dialogs.onward().earned,"the card names both results: "+shell.guide_text.text)
+	check(game.report_text.text.contains(L.f("The crew walked %d tiles in all, also for the extra order. The Ghost did not take that order and walked %d.",[game.model.s.travel,game.ghost.s.travel])),"the walking is compared with the extra order named: "+game.report_text.text)
+	var keys: Array=Words.NAMES.first_shift.map(func(row): return row[1])
+	await the_names(game,keys,["ghost"])
+	var Question=game.report_dialogs.ReplayQuestion
+	var item: Dictionary=Question.questions(game.model,game.opening_shift)[0]
+	Question.start(game,item)
+	var asked: String=L.f("THIS RUN'S QUESTION: %s",[L.t(item.name)])
+	check(Words.kind(game)=="first_shift" and game.report_text.text.contains(asked) and game.report_text.text.contains(Question.targets(item)),"the question stands in the report before the run: "+game.report_text.text)
+	await read("a different question, before",["ghost"]+earned(keys))
+	game.report_panel.hide()
+	play(game,func(): return game.session_ended())
+	game.show_report()
+	check(game.report_text.text.contains(asked) and game.report_text.text.contains(L.t("What it traded, each on its own:")),"its answer and what it traded stand there after the run: "+game.report_text.text)
+	await read("a different question, after",["ghost"]+earned(keys))
+	game.report_panel.hide()
+	# A first promise lost without an extra order is no success.
+	game.model.s.jobs[0].due=1
+	check(not Words.succeeded(game),"one of eight late is not the same")
 
 ## ACC-6360 (#1705): the storyboard tells the game as it is. Every scene has a feeling and a reason, and its buttons exist.
 func storyboard() -> void:

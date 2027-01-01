@@ -37073,7 +37073,7 @@
 {
  "id": "ACC-6358",
  "description": "A new player's first hour shows no technical name before its idea has been used (#1711)",
- "acceptance": "first_hour_words_tests.gd: the title, the small floor, the first shift and The Rush Order are played in English and Spanish, and every label, button and hint on the screen is compared with the table of technical names in docs/planning/first-hour-screens.md. The report of both shifts is short, and All figures of this shift has every earlier line. Pages behind the Menu and the desks are not read, and no new player has read the words.",
+ "acceptance": "first_hour_words_tests.gd: the title, the small floor, the first shift and The Rush Order are played in English and Spanish, and every label, button and hint on the screen is compared with the table of technical names in docs/planning/first-hour-screens.md. The report of both shifts is short, says how the shift stands when it is opened midway, keeps the question of a shift played again, and All figures of this shift has every earlier line. Pages behind the Menu and the desks are not read, and no new player has read the words.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37096,7 +37096,7 @@
 {
  "id": "ACC-6359",
  "description": "The formal name of an idea follows the player's success with it (#1711)",
- "acceptance": "first_hour_words_tests.gd:the_names: the guide names the Ghost only after it has said what the move saved. The report of the first shift gives two formal names once every order is on time, and The Rush Order two more once the rush order is on time; after a failed shift no name stands there. Who knows the game keeps the earlier ticket and report.",
+ "acceptance": "first_hour_words_tests.gd:the_names: the guide names the Ghost only after it has said what the move saved. The report of the first shift gives two formal names once as many orders are on time as the shift began with (who took the extra order may miss one), and The Rush Order two more once the rush order is on time; after a failed shift no name stands there. Who knows the game keeps the earlier ticket and report.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37116,10 +37116,10 @@
 {
  "id": "ACC-6360",
  "description": "The first hour is drawn scene by scene, with a feeling and a reason for each scene (#1705)",
- "acceptance": "docs/planning/first-hour-storyboard.md has fifteen scenes as the game is now, with the hook, the first win and the setback, and names the scenes without a purpose. first_hour_words_tests.gd:storyboard fails when a scene has no feeling or reason or when one of its buttons is no longer on the screen. For a new player the comparison of the first shift no longer opens with a row of zeros. The feelings are an intention: no new player has been watched.",
+ "acceptance": "docs/planning/first-hour-storyboard.md has sixteen scenes as the game is now, with the hook, the first win and the setback, and names the scenes without a purpose. first_hour_words_tests.gd:storyboard fails when a scene has no feeling or reason or when one of its buttons is no longer on the screen. For a new player the comparison of the first shift no longer opens with a row of zeros. The feelings are an intention: no new player has been watched. Open, because #1705 also asks that scenes without a purpose are removed: two of the four (the choice of site after The Rush Order and the second first button on the title) still stand and wait for the decision in #1693.",
  "release": "v1",
  "owner": "Interface",
- "status": "implemented",
+ "status": "open",
  "sources": [
   "docs/planning/first-hour-storyboard.md",
   "game/ui/report_dialogs.gd"
@@ -37130,7 +37130,7 @@
  "dependencies": [
   "ACC-6358"
  ],
- "next_action": "Watch new players go through the scenes."
+ "next_action": "After the owner's decision in #1693, remove or change the two scenes. Then watch new players go through the scenes."
 },
 {
  "id": "ACC-6361",

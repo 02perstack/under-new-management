@@ -5,6 +5,7 @@ const L=preload("res://game/ui/localization.gd")
 const CalmStart=preload("res://game/ui/calm_start.gd")
 const GuideState=preload("res://game/sim/workshop_guide_state.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
+const ReplayQuestion=preload("res://game/ui/replay_question.gd")
 
 const RUSH_GOAL="Deliver the rush order on time. One machine will stop, one person will be away, and faster parts cost more."
 ## Kind of shift -> [the idea in everyday words, its formal name].
@@ -31,9 +32,11 @@ static func names(game) -> String:
 	if kind(game).is_empty() or not succeeded(game): return ""
 	return "\n".join([L.t("WHAT YOU DID HAS A NAME")]+NAMES[kind(game)].map(func(row): return L.f("%s Its name: %s.",[L.t(row[0]),L.t(row[1])])))
 
-## The short report: what happened, which promises were kept and the names. `lead` is the shift's own first lines.
+## The short report: what happened, the question of a shift played again, which promises were kept and the names.
+## `lead` is the shift's own first lines; in the middle of a shift without them it says how the shift stands.
 static func report(game, lead: String) -> String:
-	var parts: Array=[lead]
+	var parts: Array=[lead]+ReplayQuestion.report_lines(game)
 	if game.session_ended(): parts.append(Insights.promises(Insights.attempt(game.model)))
+	elif lead.is_empty(): parts.append_array([Insights.headline(game.model),Insights.suggestion(game.model)])
 	parts.append(names(game))
 	return "\n\n".join(parts.filter(func(part): return not part.is_empty()))
