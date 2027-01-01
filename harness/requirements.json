@@ -35770,5 +35770,21 @@
  ],
  "dependencies": [],
  "next_action": "Needs a person or the owner; see docs/REGRESSION_EVIDENCE.md."
+},
+{
+ "id": "ACC-6426",
+ "description": "Four suites run ten times one after another and ten times side by side, with each first failure and the unreliable suites recorded (#2159)",
+ "acceptance": "test_flake.py covers counting and the verdict. Still open: the 80 runs on an idle computer and their result in docs/REGRESSION_EVIDENCE.md.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "open",
+ "sources": [
+  "harness/flake.py"
+ ],
+ "tests": [
+  "harness/tests/test_flake.py"
+ ],
+ "dependencies": [],
+ "next_action": "Needs a person or the owner; see docs/REGRESSION_EVIDENCE.md."
 }
 ]

@@ -83,3 +83,9 @@ Compared 37263e8b with 4ee07861: 105 commits, 96 game or harness scripts changed
 **Not tried.** The candidate is `gdlint` from [godot-gdscript-toolkit](https://github.com/Scony/godot-gdscript-toolkit). It is not installed on this computer, and installing it downloads a package, which needs the owner's permission. So there are no findings to sort.
 
 **Decision for now: not adopted.** To try it, install one pinned version outside the repository, run `gdlint` on `game/sim/ledger.gd`, `game/sim/save_validation.gd` and `game/ui/shell.gd`, check first that it parses Godot 4.7.2 scripts, and sort each finding into real and false here. Keep it report only and change no formatting.
+
+## Suites that fail only sometimes (#2159)
+
+`python -m harness.flake` runs `warehouse_tests`, `finance_tests`, `ledger_tests` and `save_recovery_tests` ten times one after another and then ten times two at a time, each worker in its own copy. It records the source digest, engine, system and processor count, keeps the first failure of each suite with its log, and repeats nothing to turn a failure green.
+
+**Not run to the end.** One run, of `warehouse_tests`, passed; the pilot was then stopped because other work on the same computer held the slots for Godot and 80 runs would not have finished. So **no suite is known to be reliable or unreliable**. Run it on an idle computer. Its times include waiting for a free slot when a runner waits.
