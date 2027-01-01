@@ -20,6 +20,7 @@ func run() -> void:
 	clear(FOLDER)
 	clear(Gallery.FOLDER)
 	kept_and_read_back()
+	who_left_stays_away()
 	every_floor_opens()
 	damaged_files_are_named()
 	full_says_so()
@@ -70,6 +71,13 @@ func kept_and_read_back() -> void:
 	check(Gallery.keep("Bay 4 — “new”",model,photo(),FOLDER).path!=kept.path and Gallery.read_all(FOLDER).places.size()==2,"the same name in the same minute is a second entry, not a replacement")
 	check(Gallery.keep("   ",model,photo(),FOLDER).has("error") and Gallery.keep("No picture",model,null,FOLDER).has("error") and Gallery.read_all(FOLDER).places.size()==2,"no name or no picture is refused")
 	check(Gallery.remove(kept.path) and Gallery.read_all(FOLDER).places.size()==1,"one is deleted, the other stays")
+
+func who_left_stays_away() -> void:
+	var model=Model.new()
+	var gone: String=model.s.workers[1].name
+	model.s.workers[1].departed={"minute":3,"shift":1,"cause":"left the company"}
+	var names: Array=JSON.parse_string(Gallery.plan_of(model,"Later")).workers.map(func(worker): return worker.name)
+	check(int(Gallery.results_of(model).crew)==model.s.workers.size()-1 and names.size()==model.s.workers.size()-1 and not names.has(gone),"who left is not counted and not in the copy: "+str(names))
 
 ## Every floor the game ships, at its start and in the middle of a shift, gives a plan the designer opens.
 func every_floor_opens() -> void:
