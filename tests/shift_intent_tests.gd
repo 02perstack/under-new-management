@@ -119,7 +119,7 @@ func screen() -> void:
 	await settle()
 	plan.custom_action.emit("intent")
 	await settle()
-	check(not plan.visible and link("Purpose")!=null and text().contains("they do nothing"),"the shift plan opens the page: "+text())
+	check(not plan.visible and link("Purpose")!=null and text().contains("they do nothing") and text().contains("cannot read your two sentences"),"the shift plan opens the page: "+text())
 	check(link("Tell_repair").item_count==3 and link("Tell_other").item_count==2 and link("GiveIntent").alignment==HORIZONTAL_ALIGNMENT_LEFT,"each line can be left empty, and nobody is told that the crew can settle everything")
 	link("Purpose").grab_focus()
 	check(link("Purpose").has_focus(),"the keys reach the page")

@@ -13976,6 +13976,7 @@ const CLASSROOM={
 	"The crew has your page. It holds until the shift ends, and what is missing on it stays missing. You can still act yourself.":"El equipo tiene tu página. Vale hasta que termine el turno, y lo que falta en ella sigue faltando. Tú aún puedes actuar.",
 	"The shift is over. Write the next page before the next shift.":"El turno ha terminado. Escribe la próxima página antes del próximo turno.",
 	"Say what the shift is for and what others may decide without you. The crew does what the page says. Where it says nothing, they do nothing and do not tell you.":"Di para qué es el turno y qué pueden decidir otros sin ti. El equipo hace lo que dice la página. Donde no dice nada, no hace nada y no te avisa.",
+	"They act on the choices and the amount. The game cannot read your two sentences: they come back to you beside the result.":"Actúa según las opciones y la cantidad. El juego no puede leer tus dos frases: las verás de nuevo junto al resultado.",
 	"The crew has this page. You can change it and give it to them again until the clock runs.":"El equipo tiene esta página. Puedes cambiarla y dársela otra vez hasta que corra el reloj.",
 	"What is this shift for?":"¿Para qué es este turno?",
 	"What should be true at the end?":"¿Qué debe ser verdad al final?",

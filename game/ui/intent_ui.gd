@@ -26,7 +26,7 @@ static func show(game, problem: String="") -> void:
 	elif Intent.fixed(model): lines.append(L.t("The crew has your page. It holds until the shift ends, and what is missing on it stays missing. You can still act yourself."))
 	elif model.shift_ended(): lines.append(L.t("The shift is over. Write the next page before the next shift."))
 	else:
-		lines.append(L.t("Say what the shift is for and what others may decide without you. The crew does what the page says. Where it says nothing, they do nothing and do not tell you."))
+		lines.append(L.t("Say what the shift is for and what others may decide without you. The crew does what the page says. Where it says nothing, they do nothing and do not tell you.")+" "+L.t("They act on the choices and the amount. The game cannot read your two sentences: they come back to you beside the result."))
 		if Intent.of_shift(model): lines.append(L.t("The crew has this page. You can change it and give it to them again until the clock runs."))
 		form(game)
 	if not Intent.data(model.s).is_empty() and (not Intent.of_shift(model) or Intent.fixed(model)): lines.append_array(result(game))
