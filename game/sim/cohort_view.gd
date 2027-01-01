@@ -12,6 +12,7 @@ const GhostVariants=preload("res://game/sim/ghost_variants.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const RunRubric=preload("res://game/sim/run_rubric.gd")
 const Moments=preload("res://game/sim/debrief_moments.gd")
 
 ## One attempt per learner, case and rubric version, chosen by `policy` among that learner's assessed attempts.
@@ -72,34 +73,80 @@ static func by_period(view: Dictionary) -> Dictionary:
 	return out
 
 ## #1790: who came back for a follow-up, beside the scores. Everybody with an attempt was invited; a learner whose record never
-## arrived is unknown here. A missing follow-up is counted as missing and never as zero. `after` and `before` are means over the
-## learners with an assessed follow-up; `before_missing` is the first mean of those without one, because the people who stay away may differ.
+## arrived is unknown here. A missing follow-up is counted as missing and never as zero. `after` is the mean of the assessed follow-ups.
+## `before` and `after_paired` are means over the `paired` learners who also have a score from before it, so the same people are compared;
+## `criteria` does the same for each criterion, what faded most first. `before_missing` is the first mean of those without an assessed
+## follow-up, because the people who stay away may differ. `familiar` learners had met their follow-up case before.
+## `unmarked` learners finished a follow-up case with the class, but no run of theirs has the mark: they came back, without a score.
+## A mean is null when it comes from fewer than MIN_GROUP learners, or when it and a mean already shown would give away so few.
 static func follow_up(records: Array) -> Dictionary:
 	var learners:={}
+	var opened:={}
+	var last:={}
+	var given:={} # follow-up case -> the first day anybody in this list took it
 	for r in records:
 		if not r is Dictionary or not r.get("attempts") is Array: continue
-		for a in r.attempts: if LearnerRecord.is_run(a): learners.get_or_add(str(r.get("learner_id","")),{})[str(a.get("attempt_id",""))]=a
-	var out:={"invited":learners.size(),"returned":0,"stopped":0,"missing":0,"assessed":0,"before":null,"after":null,"before_missing":null}
-	var sums:={"before":[],"after":[],"before_missing":[]}
-	for tries in learners.values():
-		var later: Array=tries.values().filter(func(a): return a.get("follow_up")!=null)
+		var id: String=str(r.get("learner_id",""))
+		opened[id]=LearnerRecord.first_opened(opened.get(id,{}),r.get("opened",{}))
+		last[id]=LearnerRecord.last_opened([{"opened":last.get(id,{})},r])
+		for a in r.attempts:
+			if not LearnerRecord.is_run(a): continue
+			learners.get_or_add(id,{})[str(a.get("attempt_id",""))]=a
+			if a.get("follow_up")!=null: given=LearnerRecord.first_opened(given,{a.scenario:a.follow_up.date})
+	var out:={"invited":learners.size(),"returned":0,"stopped":0,"missing":0,"assessed":0,"paired":0,"familiar":0,"unmarked":0,"before":null,"after":null,"after_paired":null,"before_missing":null,"criteria":[],"criteria_from":0}
+	var sums:={"before":[],"after":[],"after_paired":[],"before_missing":[]}
+	var levels: Array=[] # [before, after] of each learner with both
+	for id in learners:
+		var tries: Array=learners[id].values()
+		var later: Array=tries.filter(func(a): return a.get("follow_up")!=null)
 		var done: Array=later.filter(func(a): return a.get("status")=="completed")
-		out["missing" if later.is_empty() else "stopped" if done.is_empty() else "returned"]+=1
-		var before=_newest_score(tries.values().filter(func(a): return a.get("follow_up")==null))
-		var after=_newest_score(done)
-		if after==null:
-			if before!=null: sums.before_missing.append(before)
+		# Somebody who finished a follow-up case with the class came back, also when the trainer forgot the mark. Only a marked run gives a score.
+		var unmarked: Array=tries.filter(func(a): return a.get("follow_up")==null and a.get("status")=="completed" and given.has(a.scenario) and str(a.get("finished","")).left(10)>=given[a.scenario])
+		if later.is_empty() and not unmarked.is_empty(): out.unmarked+=1
+		# The game records finished runs only, so a follow-up case that was opened with the class and never finished is a person who stopped.
+		var left: bool=later.is_empty() and given.keys().any(func(case): return str(last[id].get(case,""))>=given[case])
+		out["returned" if not done.is_empty() or not unmarked.is_empty() else "stopped" if left or not later.is_empty() else "missing"]+=1
+		var after: Dictionary=_newest(done)
+		# A score from before counts only up to the follow-up that is compared, or else up to the first one without the mark.
+		var ends: Array=[after] if not after.is_empty() else unmarked if later.is_empty() else []
+		var before: Dictionary=_newest(tries.filter(func(a): return a.get("follow_up")==null and not a in unmarked and ends.all(func(end): return str(a.get("finished",""))<=str(end.get("finished","")))))
+		if after.is_empty():
+			if not before.is_empty(): sums.before_missing.append(float(before.process_score))
 			continue
 		out.assessed+=1
-		sums.after.append(after)
-		if before!=null: sums.before.append(before)
-	for key in sums: if not sums[key].is_empty(): out[key]=mean(sums[key])
+		if LearnerRecord.met_before(tries,opened[id],after): out.familiar+=1
+		sums.after.append(float(after.process_score))
+		if before.is_empty(): continue
+		out.paired+=1
+		sums.before.append(float(before.process_score))
+		sums.after_paired.append(float(after.process_score))
+		var pair: Array=[_levels(before),_levels(after)]
+		if not {} in pair: levels.append(pair)
+	# The learners with criteria are among the paired, and those among the assessed: the difference of two shown means is a group too.
+	var shown: Array=[]
+	var large:=func(size: int) -> bool:
+		if size<MIN_GROUP or shown.any(func(other): return other!=size and absi(other-size)<MIN_GROUP): return false
+		shown.append(size)
+		return true
+	if large.call(out.paired): for key in ["before","after_paired"]: out[key]=mean(sums[key])
+	if large.call(out.assessed): out.after=mean(sums.after)
+	if sums.before_missing.size()>=MIN_GROUP: out.before_missing=mean(sums.before_missing)
+	if large.call(levels.size()):
+		out.criteria_from=levels.size()
+		out.criteria=RunRubric.CRITERIA.map(func(c): return {"criterion":c,"before":mean(levels.map(func(pair): return float(pair[0][c]))),"after":mean(levels.map(func(pair): return float(pair[1][c])))})
+		out.criteria.sort_custom(func(x,y): return x.criterion<y.criterion if x.after-x.before==y.after-y.before else x.after-x.before<y.after-y.before)
 	return out
 
-static func _newest_score(attempts: Array):
+static func _newest(attempts: Array) -> Dictionary:
 	var scored: Array=attempts.filter(func(a): return a.get("process_score")!=null)
 	scored.sort_custom(func(x,y): return str(x.get("finished",""))<str(y.get("finished","")))
-	return null if scored.is_empty() else float(scored[-1].process_score)
+	return {} if scored.is_empty() else scored[-1]
+
+## The level of every criterion in the newest assessment, or {} when a file does not give them all.
+static func _levels(attempt: Dictionary) -> Dictionary:
+	var kept=attempt.get("assessments")
+	var given=kept[-1].get("levels") if kept is Array and not kept.is_empty() and kept[-1] is Dictionary else null
+	return given if given is Dictionary and RunRubric.CRITERIA.all(func(c): return Units.whole(given.get(c),0,RunRubric.MAX_LEVEL)) else {}
 
 static func mean(values: Array) -> float:
 	return values.reduce(func(sum,value): return sum+value,0.0)/values.size()

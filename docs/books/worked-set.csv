@@ -1,0 +1,29 @@
+line,amount,working
+Revenue,4870.00,D20 1450 + D21 1120 + D22 2300
+Cost of sales,2204.00,order A 5 x 80 + 288 = 688; order B 6 x 80 + 144 = 624; order C 5 x 80 + 3 x 100 + 192 = 892
+Gross profit,2666.00,4870 - 2204
+Wages,1032.00,D11 192 + D12 672 + D13 168; the 32 hours on orders are in the cost of the orders
+Energy,310.00,D23
+Material lost,0.00,the 2 missing sheets are claimed from the supplier (assumption 4)
+Depreciation,50.00,5200 / 104 weeks; the week of purchase counts in full (assumption 2)
+Other expenses,0.00,none in the documents
+Profit before tax,1274.00,2666 - 1032 - 310 - 50
+Income tax,318.50,25 % of 1274 (assumption 1)
+Profit,955.50,1274 - 318.50
+Cash,7620.00,12000 - 5200 machine - 1440 wages paid - 310 energy + 1450 + 1120 received
+Receivables,2300.00,order C
+Sheets in stock,432.00,first in first out: all 16 + 8 sheets are used; 6 x 72 are left
+Work in progress,396.00,order E 3 x 100 + 96
+Finished goods,248.00,order D 2 x 100 + 48
+Machine,5150.00,5200 - 50
+Total assets,16146.00,7620 + 2300 + 432 + 396 + 248 + 5150
+Suppliers owed,1232.00,D04 800 + D05 576 - 144 claimed (assumptions 3 and 4)
+Wages owed,360.00,D11 192 + D13 168; paid on the next pay day (assumption 5)
+Tax owed,318.50,25 % of 1274 (assumption 1)
+Loans,0.00,none in the documents
+Paid in by the owner,13280.00,D01 12000 + D02 1280
+Profit kept,955.50,nothing is paid out
+Total claims,16146.00,1232 + 360 + 318.50 + 13280 + 955.50
+Cash from operations,820.00,1450 + 1120 - 1440 - 310
+Cash into machines,-5200.00,D03
+Cash from the owner,12000.00,D01

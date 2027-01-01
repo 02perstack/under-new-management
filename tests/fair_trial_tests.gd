@@ -5,6 +5,7 @@ const Record=preload("res://game/sim/learner_record.gd")
 const StudyFile=preload("res://game/sim/study_file.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const TrialUi=preload("res://game/ui/trial_ui.gd")
+const Rubric=preload("res://game/sim/run_rubric.gd")
 const Chart=preload("res://game/ui/page_chart.gd")
 var game
 
@@ -60,11 +61,88 @@ func marking() -> void:
 	check(kept().attempts[0].follow_up=={"date":"2027-01-20","purpose":"The limit in a new shop"},str(kept().attempts[0]))
 	game.report_dialogs.show_cohort_view()
 	press("Follow-up some weeks later")
-	check(text().contains("Invited: 1. Came back: 1. Stopped before the end: 0. Did not come back: 0.") and text().contains("Mean score at the follow-up: 70") and text().contains("The same learners before: 50"),text())
+	check(text().contains("Invited: 1. Came back: 1. Stopped before the end: 0. Did not come back: 0.") and text().contains("Learners with an assessed follow-up: 1. Those who also have an earlier score: 1.") and text().contains("Stopped means that somebody opened a follow-up case"),text())
+	check(text().contains("Scores from fewer than 10 learners are never shown here"),text())
+	for hidden in ["70","50","Mean score","Measurement"]: check(not text().contains(hidden),"one learner can be picked out by "+hidden+": "+text())
+	check(text().contains("1 of them had met the case before"),"the same case twice is not a new one: "+text())
 	game.report_dialogs.show_run_scoring()
+	press("Follow-up attempt: 2027-01-20")
+	check(dialog("FollowUp").find_children("*","Label",true,false).any(func(label): return label.text.begins_with("This learner had met this case before")),"the trainer is told while marking")
+	dialog("FollowUp").hide()
+	dialog("FollowUp").free()
+	speak("es")
+	TrialUi.mark_follow_up(game,record,record.data.attempts[0],func(): pass)
+	check(dialog("FollowUp").find_children("*","Label",true,false).any(func(label): return label.text.begins_with("Este alumno ya conocía este caso")),"and in Spanish")
+	dialog("FollowUp").hide()
+	dialog("FollowUp").free()
+	speak("en")
 	press("Follow-up attempt: 2027-01-20")
 	await answer("FollowUp",{"Purpose":""})
 	check(kept().attempts[0].follow_up==null,"an empty purpose takes the mark away")
+
+## #1782: opening a case is enough to have met it.
+func opening() -> void:
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/short-delivery.json")).is_empty(),"the case starts")
+	check(kept().get("opened",{}).keys()==["The short delivery"] and Record.is_day(kept().opened["The short delivery"]),"an opened case is in the record: "+str(kept().get("opened")))
+
+## #1531: a follow-up that is saved and finished on the next day began on its first day, so the learner had not met the case before.
+func resuming() -> void:
+	var first_day:="2027-01-20T09:00:00"
+	var later: Dictionary=attempt("r1",70.0,"2027-01-21").merged({"scenario":"The short delivery"},true)
+	game.run_started=first_day
+	for text in [game.portable_save_text(),JSON.stringify(game.snapshot_envelope("",{}))]:
+		game.run_started="2027-01-21T09:00:00"
+		game.restore_save_data(game.parse_save_text(text))
+		later.started=game.run_started
+		check(game.run_started==first_day and not Record.met_before([],{"The short delivery":"2027-01-20"},later),"the run keeps its first day: "+game.run_started)
+		check(Record.met_before([],{"The short delivery":"2027-01-19"},later),"opened on an earlier day is still not new")
+	var old: Dictionary=game.parse_save_text(game.portable_save_text())
+	for bad in [null,5,"soon",{}]:
+		old.run_started=bad
+		game.restore_save_data(old)
+		check(Record.is_day(game.run_started.left(10)) and game.run_started!=first_day,"a save without a proper start begins now: "+str(bad))
+
+## Ten learners for each record, all with the same results, because a smaller group is never shown.
+func tens(records: Array) -> Array:
+	var out: Array=[]
+	for i in 10: out.append_array(records.map(func(r): return r.merged({"learner_id":"%s-%d" % [r.learner_id,i]},true)))
+	return out
+
+## #1531: what lasted and what faded, in words, for the people who have both scores.
+func fading() -> void:
+	var marked:=func(id: String, level: float, extra: Dictionary) -> Dictionary:
+		var levels:={}
+		for c in Rubric.CRITERIA: levels[c]=level
+		levels.merge(extra,true)
+		return {"assessments":[{"levels":levels,"total":50.0,"assessed":9.0}]}
+	var records: Array=[{"version":1,"learner_id":"a","display_name":"","attempts":[attempt("a1",60.0).merged(marked.call("a1",1.0,{})),
+		attempt("a2",50.0,"2027-01-20").merged(marked.call("a2",1.0,{"measurement":0.0})).merged({"scenario":"Repair depot","follow_up":{"date":"2027-01-20","purpose":"x"}},true)]},
+		{"version":1,"learner_id":"b","display_name":"","attempts":[attempt("b1",30.0,"2027-01-20").merged({"scenario":"Repair depot","follow_up":{"date":"2027-01-20","purpose":"x"}},true)]}]
+	records=tens(records)
+	records.append({"version":1,"learner_id":"c","display_name":"","attempts":[attempt("c1",null,"2027-01-21").merged({"scenario":"Repair depot"},true)]})
+	TrialUi.show_follow_up(game,records,func(): pass)
+	check(text().contains("10 of them also have an earlier score: 60 before and 50 at the follow-up.") and not text().contains("The same learners before"),text())
+	check(text().contains("Came back: 21.") and text().contains("1 of those who came back finished a follow-up case, but the run is not marked"),text())
+	check(text().contains("What faded most comes first.") and not text().contains("No criterion fell"),text())
+	check(text().find("Measurement: 1 before, 0 at the follow-up")>0 and text().find("Measurement: 1 before")<text().find("Execution: 1 before, 1 at the follow-up"),"what faded most comes first: "+text())
+	speak("es")
+	TrialUi.show_follow_up(game,records,func(): pass)
+	for english in ["earlier score","Scores from","came back","faded","before","follow-up","Measurement"]: check(not text().contains(english),"no English: "+english)
+	speak("en")
+
+## #1531: when nothing faded, the page does not say that something did.
+func rising() -> void:
+	for gain in [0.0,1.0]:
+		var learner: Dictionary={"version":1,"learner_id":"a","display_name":"","attempts":[attempt("a1",50.0),attempt("a2",60.0,"2027-01-20").merged({"scenario":"Repair depot","follow_up":{"date":"2027-01-20","purpose":"x"}},true)]}
+		for i in 2:
+			var levels:={}
+			for c in Rubric.CRITERIA: levels[c]=1.0+i*gain
+			learner.attempts[i].assessments=[{"levels":levels,"total":50.0,"assessed":9.0}]
+		TrialUi.show_follow_up(game,tens([learner]),func(): pass)
+		check(text().contains("No criterion fell, and the one that rose least comes first.") and not text().contains("faded most"),text())
+	speak("es")
+	check(L.t("No criterion fell, and the one that rose least comes first.").begins_with("Ningún criterio bajó"),"and in Spanish")
+	speak("en")
 
 func questions() -> void:
 	game.report_dialogs.show_learner_record()
@@ -154,7 +232,9 @@ func key(code: Key, shift: bool=false) -> void:
 
 ## Tab goes through each dialog and comes round again, and Escape closes it. The problem report has the same kind of text box.
 func keyboard() -> void:
-	for row in [["AboutYou",func(): TrialUi.edit_about(game,func(): pass),4],["StudyFile",func(): TrialUi.open_study(game),3],["ProblemReport",game.shell.open_problem_report,3]]:
+	var record=Record.new()
+	record.add_attempt(attempt("k1",50.0))
+	for row in [["FollowUp",func(): TrialUi.mark_follow_up(game,record,record.data.attempts[0],func(): pass),4],["AboutYou",func(): TrialUi.edit_about(game,func(): pass),4],["StudyFile",func(): TrialUi.open_study(game),3],["ProblemReport",game.shell.open_problem_report,3]]:
 		row[1].call()
 		await process_frame
 		await process_frame
@@ -177,6 +257,10 @@ func run() -> void:
 	await process_frame
 	game.shell.enter_session()
 	await marking()
+	opening()
+	resuming()
+	fading()
+	rising()
 	await questions()
 	await grouped()
 	await study()

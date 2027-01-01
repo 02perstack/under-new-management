@@ -1,0 +1,29 @@
+line,game,sheet,difference,kind,cause
+Revenue,4870.00,4870.00,0.00,same,
+Cost of sales,2204.00,2204.00,0.00,same,
+Gross profit,2666.00,2666.00,0.00,same,
+Wages,1032.00,1032.00,0.00,same,
+Energy,310.00,310.00,0.00,same,
+Material lost,144.00,0.00,144.00,simplification,B
+Depreciation,0.00,50.00,-50.00,simplification,A
+Other expenses,0.00,0.00,0.00,same,
+Profit before tax,1180.00,1274.00,-94.00,simplification,A and B
+Income tax,0.00,318.50,-318.50,simplification,C
+Profit,1180.00,955.50,224.50,simplification,A and B and C
+Cash,5884.00,7620.00,-1736.00,simplification,D and E
+Receivables,2300.00,2300.00,0.00,same,
+Sheets in stock,432.00,432.00,0.00,same,
+Work in progress,396.00,396.00,0.00,same,
+Finished goods,248.00,248.00,0.00,same,
+Machine,5200.00,5150.00,50.00,simplification,A
+Total assets,14460.00,16146.00,-1686.00,simplification,A and D and E
+Suppliers owed,0.00,1232.00,-1232.00,simplification,B and D
+Wages owed,0.00,360.00,-360.00,simplification,E
+Tax owed,0.00,318.50,-318.50,simplification,C
+Loans,0.00,0.00,0.00,same,
+Paid in by the owner,13280.00,13280.00,0.00,same,
+Profit kept,1180.00,955.50,224.50,simplification,A and B and C
+Total claims,14460.00,16146.00,-1686.00,simplification,A and D and E
+Cash from operations,-916.00,820.00,-1736.00,simplification,D and E
+Cash into machines,-5200.00,-5200.00,0.00,same,
+Cash from the owner,12000.00,12000.00,0.00,same,

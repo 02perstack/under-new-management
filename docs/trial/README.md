@@ -48,14 +48,22 @@ If the scores on the 8-point test spread by about 2 points, a medium difference 
 
 ## The follow-up case
 
-The follow-up should measure the skill and not the memory of a case. Choose a case the learner has not opened. The learner's **Completion record** lists every case and lesson they finished with its date.
+The follow-up should measure the skill and not the memory of a case. Choose a case the learner has not opened. The learner's **Completion record** lists every case and lesson they finished with its date, and the cases they opened and did not finish. A case opened in an older version of the game, or on another computer, is not on that list, so ask as well.
 
 | Skill | Practised in | Follow-up case | If they have seen it |
 |---|---|---|---|
 | Find what limits the work | Three shifts: find what limits the work | The wrong bottleneck | The practical test, in the version they had first |
 | Act on missing material | The late kit | The short delivery | The revised ETA |
 
-An instructor should agree the choice before the trial starts; nobody has yet. The learner plays the case without help. With **Trainer controls** on, open **Score this run** on the shift report, score the nine criteria, mark the attempt as **independent transfer** if nobody helped, and use **Follow-up attempt** to write the day and what it checks. **Train others → Cohort and course view → Follow-up some weeks later** then shows how many were invited, came back, stopped or stayed away, beside the mean.
+An instructor should agree the choice before the trial starts; nobody has yet. The learner plays the case without help. With **Trainer controls** on, open **Score this run** on the shift report, score the nine criteria, mark the attempt as **independent transfer** if nobody helped, and use **Follow-up attempt** to write the day and what it checks. **Train others → Cohort and course view → Follow-up some weeks later** then shows how many were invited, came back, stopped or stayed away, beside the mean. It also shows:
+
+- the score before and at the follow-up, for the same people
+- each of the nine criteria before and at the follow-up, with what faded most first
+- how many had met the follow-up case before, because their scores may show memory
+
+Scores are shown only when they come from at least 10 learners, so that nobody can be picked out. With fewer, the page shows how many people came back and nothing else.
+
+The page gives means without a range. Even with 10 people, a change of a few points can be chance.
 
 Never count a missing person as zero, and never leave them out in silence. The people who come back are often the ones who liked it.
 

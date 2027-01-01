@@ -112,16 +112,23 @@ func run() -> void:
 
 	# Keep a version: asked first, then undoable.
 	var floor_before: String=Replay.identity(game.model.s)
+	record.run_started="2027-01-20T09:00:00"
+	Moment.write(record)
+	game.run_started="2027-01-20T10:00:00"
+	Moment.open(game)
+	await settle()
 	await press(screen(),"Carry on with: Limit work in progress to 2")
 	expect(Replay.identity(game.model.s)==floor_before,"ACC-2952: nothing is replaced before the player confirms")
 	await confirm()
 	expect(Replay.identity(game.model.s)==second,"ACC-2952: the floor is now that version's result")
+	expect(game.run_started=="2027-01-20T09:00:00","#1531: a version carried on with began when the marked run began: "+game.run_started)
 	Moment.open(game)
 	await settle()
 	await press(screen(),"Undo carrying on: back to "+L.clock(marked))
 	expect(game.get_node("DecisionMomentQuestion").dialog_text.contains("What it costs"),"ACC-2953: undo states its cost")
 	await confirm()
 	expect(Replay.identity(game.model.s)==floor_before,"ACC-2953: undo puts the earlier floor back")
+	expect(game.run_started=="2027-01-20T10:00:00","#1531: and the earlier floor keeps its own start: "+game.run_started)
 
 	# Trying both versions in turn must not replace the floor that undo returns to.
 	for choice in ["Limit work in progress to 2","Keep the current plan"]:

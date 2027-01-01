@@ -1594,7 +1594,13 @@ func book_direct_labor(job: Dictionary, worker: Dictionary) -> void:
 	job.labor_micro=int(job.get("labor_micro",0))+roundi(wage*100.0*Ledger.MICRO)
 	job.direct_minutes=int(job.get("direct_minutes",0))+1 # #137: actual direct labour, for standard-cost variances
 	job.labour_paid_micro=int(job.get("labour_paid_micro",0))+roundi(wage*100.0*Ledger.MICRO)
-	# The last minute is paid after the order finished (or was delivered): carry it on through the same boundaries.
+	if job.status=="Consumed":
+		Parts.pass_labour(s.jobs,job)
+		job=s.jobs[int(job.component_for)]
+	settle_order_labor(job)
+
+## The last minute is paid after the order finished (or was delivered): carry it on through the same boundaries.
+func settle_order_labor(job: Dictionary) -> void:
 	if job.status=="Delivered": recognise_sale(job)
 	elif int(job.get("fg_cents",0))>0: book_finished_goods(job)
 
@@ -3949,6 +3955,11 @@ func pay_crew() -> void:
 			direct+=worker_wage(worker)
 			book_routed_labor(work_orders[routed],worker)
 	spend(wages-minf(wages,direct),"labor")
+	if int(s.minute)%Ledger.WEEK_MINUTES==Ledger.WEEK_MINUTES-1 and s.has("finance"): # #1538: the week closes, so labour on unfinished orders stays in it
+		for job in s.jobs:
+			release_direct_labor(job)
+			settle_order_labor(job)
+		for order in s.get(RouteModel.KEY,{}).get("work_orders",[]): settle_work_order(order)
 
 ## Deliveries, spare parts, servicing, wages and carrying costs, logistics and vehicles.
 func advance_supply_and_costs() -> void:
@@ -4581,7 +4592,7 @@ static func systems() -> Array[Dictionary]:
 		{name="warehouse",valid=func(st): return Warehouse.valid_state(st,MAX_SITE_SIZE,SHIFT_LENGTH)},
 		{name="shipping",valid=func(st): return Shipping.valid_state(st,SHIFT_LENGTH)},
 		{name="safety incident",valid=func(st): return SafetyIncidents.valid_state(st,SHIFT_LENGTH,MAX_SITE_SIZE)},
-		{name="spare parts",valid=func(st): return Parts.valid_state(st)},
+		{name="spare parts",valid=func(st): return Parts.valid_state(st),migrate=func(st): Parts.migrate(st)},
 		{name="route",valid=func(st): return routed_state_valid(st),migrate=func(st): RouteModel.migrate(st)},
 		{name="inventory policy",valid=func(st): return InventoryPolicy.valid_state(st),migrate=func(st): InventoryPolicy.migrate(st)},
 		{name="stock tracking",valid=func(st): return StockTracking.valid_state(st)},

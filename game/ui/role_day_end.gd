@@ -7,6 +7,7 @@ const L=preload("res://game/ui/localization.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const Days=preload("res://game/ui/role_day_ui.gd")
+const Challenge=preload("res://game/ui/answer_challenge.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Own=preload("res://game/ui/role_day_own.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
@@ -202,6 +203,7 @@ static func explain(ctx: Dictionary) -> void:
 	# T-037: the figures can reward a lie, so the page asks before anybody closes it.
 	if ctx.dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
 	lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))
+	lines.append(Challenge.decision(ctx.role))
 	begin(ctx,lines)
 	for loop in day.loops: draw_loop(game,loop)
 	if not waiting.is_empty(): ask_expectation(ctx)
@@ -215,10 +217,16 @@ static func explain(ctx: Dictionary) -> void:
 		for example in ctx.role.get("play_examples",[]): game.report_link(RoleDay.text(example.title,L.spanish()),func(): show_example(ctx,example))
 	if ctx.job.is_empty() and not RoleDay.assessed.has(ctx.id): game.report_link(L.t("Play the day again"),func(): Days.show_day(game,ctx.id,[],ctx.back,ctx.home,{},ctx.version))
 	if game.shell.settings.get_value("gameplay","trainer_controls",false): game.report_navigation_link(L.t("Question the learner aloud"),func(): explain(ctx),func(): preload("res://game/ui/oral_exam_ui.gd").of_case(game,ctx.id,RoleDay.text(ctx.role.title,L.spanish()),ctx.picks,ctx.dilemma))
+	if not ctx.dilemma and not RoleDay.assessed.has(ctx.id): game.report_link(L.t(Challenge.LINK),func(): Challenge.open(game,challenge(ctx),func(): explain(ctx)))
 	if not ctx.job.is_empty(): game.report_link(L.t("Your career"),func(): game.inspector_history.up(game,"CAREER",ctx.job.back))
 	elif ctx.dilemma: game.report_link(L.t(ctx.home),ctx.back)
 	else: game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): Days.show_list(game)))
 	finish(ctx)
+
+## #1773: which day, which text of it and which answers; never what the player wrote.
+static func challenge(ctx: Dictionary) -> Dictionary:
+	return Challenge.fields("role_day/"+ctx.id,ctx.role,Days.heading(ctx.role,ctx.version,ctx.id),
+		range(ctx.picks.size()).map(func(at): return "%d. %s" % [at+1,RoleDay.text(ctx.role.moments[at].options[ctx.picks[at]].text,L.spanish())]))
 
 ## #1814: one version a step with a drawn frame between them, so the page answers while they are played. Leaving the page stops it.
 static func play_range(ctx: Dictionary, link: Button) -> void:

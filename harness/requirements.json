@@ -34820,5 +34820,247 @@
  ],
  "dependencies": [],
  "next_action": "None."
+},
+{
+ "id": "ACC-6300",
+ "description": "Every numbered version of a role day can be won in more than one way (#1555)",
+ "acceptance": "test_role_days.py fails when any measured version of a day has fewer than two winning sets. Versions 2, 4 and 11 of the quality manager day had one: they promised orders too early. The limits of its two changing facts are narrower now, no goal is lowered, and every set was played again on every version. On each version of that day, measuring five sheets first and measuring everything both win, and leaving the measuring to the supplier never does.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/roles/role-days.json",
+  "harness/role-day-sets.json"
+ ],
+ "tests": [
+  "harness/tests/test_role_days.py",
+  "tests/role_day_versions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5930",
+  "ACC-5933"
+ ],
+ "next_action": "A quality manager must check the second route (#1822); the day stays a draft until then."
+},
+{
+ "id": "ACC-5904",
+ "description": "Each figure or rule in a hazard lesson says how real it is (#1527)",
+ "acceptance": "Every measure in the 32 hazard lessons is called real, simplified or invented in the data and beside the figure on the page and in the guide, with a sign and a word in English and Spanish. A real one needs a source of the lesson with the date it was read, shown on the page. A method lesson has the same shape and check (US9 has labels); one without labels says that nobody has labelled it.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/figure_labels.gd",
+  "game/ui/plant_hazard_ui.gd",
+  "game/ui/module_player.gd",
+  "game/sim/hazard_results.gd",
+  "game/sim/method_module.gd",
+  "docs/REVIEW_POLICY.md"
+ ],
+ "tests": [
+  "tests/figure_labels_tests.gd",
+  "tests/plant_hazard_cases_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner confirms the three words; people who know the subject check the labels (#1411)."
+},
+{
+ "id": "ACC-5905",
+ "description": "A learner can challenge an answer, and the decision stays with the lesson (#1544)",
+ "acceptance": "The result page of a role day and of a hazard lesson prepares a public form with the lesson, its version and the chosen answer, shows every word before the browser opens, and neither adds a name nor keeps anything. The issue form asks what seems wrong and how the work is really done. The newest decision in the lesson data shows on the result page with its date and issue number and without a person.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/ui/answer_challenge.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/plant_hazard_ui.gd",
+  ".github/ISSUE_TEMPLATE/answer_challenge.yml",
+  "harness/reviews.py",
+  "docs/REVIEW_POLICY.md"
+ ],
+ "tests": [
+  "tests/answer_challenge_tests.gd",
+  "harness/tests/test_reviews.py"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who knows the work decides the first challenge."
+},
+{
+ "id": "ACC-5906",
+ "description": "An accountant can compare one week of the game's books with a set worked from the documents (#1538)",
+ "acceptance": "docs/books holds the documents of one invented week, every ledger entry the game posts for them, a set of accounts worked from the documents alone and each difference with its cause. A test plays the week twice with the same entries and fails when a difference is not the one written down. Hours on an unfinished order stay in the week they were worked.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "docs/books/README.md",
+  "docs/books/source-documents.csv",
+  "docs/books/worked-set.csv",
+  "docs/books/ledger-entries.csv",
+  "docs/books/differences.csv",
+  "game/sim/simulation.gd",
+  "docs/KNOWN_LIMITATIONS.md"
+ ],
+ "tests": [
+  "tests/worked_books_tests.gd",
+  "tests/statements_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An accountant checks the worked set and the causes."
+},
+{
+ "id": "ACC-6301",
+ "description": "A follow-up compares the same people, shows what lasted and what faded, and says who had met the case before or stopped (#1531, #1782)",
+ "acceptance": "cohort_view_tests.gd: the means before and after come from the same learners, a score from after the follow-up is not a score before it, each criterion is compared with what faded most first, and a follow-up case opened with the class and not finished counts as stopped. learner_record_tests.gd: the first day a case was opened is kept, survives an import, and records from before stay valid. fair_trial_tests.gd: the trainer is told when the case is not new, in English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cohort_view.gd",
+  "game/sim/learner_record.gd",
+  "game/ui/trial_ui.gd",
+  "game/main.gd",
+  "docs/trial/README.md",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/cohort_view_tests.gd",
+  "tests/learner_record_tests.gd",
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6302",
+ "description": "The labour of a component follows it into the order it joins, so a save after the week's end opens again (#1538)",
+ "acceptance": "stock_labour_valuation_tests.gd: an order made of two components is played past the end of a trading week, in a new run, from an older save whose joined components still hold their labour, and from an older save whose order had already left. The save opens each time, the cost of sales is the material and labour of the order and its components, no labour of a delivered order stays in work in progress, and cash, ledger and statements agree.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/production_parts.gd",
+  "game/sim/simulation.gd",
+  "docs/books/README.md"
+ ],
+ "tests": [
+  "tests/stock_labour_valuation_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-3056"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6303",
+ "description": "The follow-up page never shows the scores of fewer than 10 learners (#1531)",
+ "acceptance": "cohort_view_tests.gd: with 1 or 9 learners no mean and no criterion is given, with 10 they are, and two means are never given together when their difference would be the scores of 1 to 9 learners. fair_trial_tests.gd: with one learner the page shows how many came back and no score, and says why.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cohort_view.gd",
+  "game/ui/trial_ui.gd",
+  "docs/trial/README.md"
+ ],
+ "tests": [
+  "tests/cohort_view_tests.gd",
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6304",
+ "description": "A learner who finished the follow-up case counts as come back, also without the trainer's mark (#1531)",
+ "acceptance": "cohort_view_tests.gd: a case finished on or after the first day of the follow-up counts as come back and never as missing, its score and later ones are not used as a score from before. fair_trial_tests.gd: the page says how many runs still need the mark, in English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cohort_view.gd",
+  "game/ui/trial_ui.gd"
+ ],
+ "tests": [
+  "tests/cohort_view_tests.gd",
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6305",
+ "description": "A learner who opens the follow-up case again with the class and leaves it counts as stopped (#1531)",
+ "acceptance": "learner_record_tests.gd: the first and the last day a case was opened are kept, also through an import, and a bad list is refused. cohort_view_tests.gd: a case met weeks before, finished then or not, and opened again at the follow-up without finishing it is stopped and not missing.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd",
+  "game/sim/cohort_view.gd",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd",
+  "tests/cohort_view_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6306",
+ "description": "A run that is saved and resumed on another day keeps its first day, so its case is not called one the learner had met before (#1531)",
+ "acceptance": "fair_trial_tests.gd: the start of a run survives a saved game and a portable save, the follow-up case stays new, and a save without a proper start begins now. decision_moment_ui_tests.gd: a version carried on with and the floor that undo brings back keep their own start. passed_on_tests.gd: a shift handed to another learner begins when they take over.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd",
+  "game/ui/decision_moment_ui.gd",
+  "game/ui/passed_on_ui.gd",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/fair_trial_tests.gd",
+  "tests/decision_moment_ui_tests.gd",
+  "tests/passed_on_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6307",
+ "description": "The follow-up page says that something faded only when a criterion fell (#1531)",
+ "acceptance": "fair_trial_tests.gd: with every criterion equal or higher the page says that none fell, in English and Spanish, and with one lower it says that what faded most comes first. The warning that a case is not new is read in both languages, and the follow-up dialog can be used with the keyboard alone.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/ui/trial_ui.gd"
+ ],
+ "tests": [
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
 }
 ]

@@ -85,6 +85,7 @@ static func file_text(game, from: String, lines: Array) -> Dictionary:
 	data.ghost=null
 	data.opening_shift={}
 	data.tracked_order=-1
+	data.erase("run_started") # the next learner's run begins when they take over
 	data.name=L.f("Shift left by %s",[copy.s[Passed.KEY].from]).left(40)
 	var text: String=JSON.stringify(data)
 	return {"text":text} if not game.parse_save_text(text).is_empty() else {"error":"This shift cannot be handed on because its saved state did not validate."}

@@ -81,6 +81,42 @@ func follow_up() -> void:
 	assert(r.update_attempt("w1",{"follow_up":null})=="" and Record.validate(JSON.parse_string(r.export_text()))=="" and not Record.completion_record(r.data).text.contains("Follow-up"),"the mark can be taken away")
 	DirAccess.remove_absolute(r.path)
 
+## #1782: the first day a case was opened is kept, also when it is never finished, so a follow-up can use one the learner has not met.
+func opened() -> void:
+	var path:="user://learner_record_test_opened.json"
+	assert(Record.note_opened("The late kit","2026-12-05",path)=="" and Record.note_opened("The late kit","2026-12-09",path)=="")
+	var r=Record.new(path)
+	assert(r.load_record()=="" and r.data.opened=={"The late kit":"2026-12-05"},"the first day stays: "+str(r.data.get("opened")))
+	assert(r.data.reopened=={"The late kit":"2026-12-09"},"the last day is kept too: "+str(r.data.get("reopened")))
+	assert(Record.note_opened("The late kit","2026-12-07",path)=="" and r.load_record()=="" and r.data.reopened=={"The late kit":"2026-12-09"},"an earlier day is not the last")
+	var page: Dictionary=Record.completion_record(r.data)
+	assert(page.text.contains("Cases opened and not finished\nThe late kit, 2026-12-05") and page.html.contains("<li>The late kit, 2026-12-05</li>"),page.text)
+	var done: Dictionary=attempt("k1")
+	done.scenario="The late kit"
+	r.add_attempt(done)
+	assert(not Record.completion_record(r.data).text.contains("Cases opened"),"a finished case is listed once")
+	r.data.opened["A & B <x>"]="2026-12-06"
+	assert(Record.completion_record(r.data).html.contains("<li>A &amp; B &lt;x&gt;, 2026-12-06</li>"),"the name of a case is text on the page, never code")
+	r.data.opened.erase("A & B <x>")
+	var again: Dictionary=attempt("k2").merged({"scenario":"The late kit","started":"2027-01-20T09:00:00","finished":"2027-01-20T09:30:00"},true)
+	assert(Record.met_before([],{"The late kit":"2026-12-05"},again) and not Record.met_before([],{"The late kit":"2027-01-20"},again),"a case opened on an earlier day is not new")
+	again.scenario="campaign"
+	assert(not Record.met_before([],{"campaign":"2026-12-05"},again),"a game mode has new problems each time")
+	var other=Record.new("user://learner_record_test_opened_b.json")
+	other.data.opened={"The late kit":"2026-12-07","Repair depot":"2026-12-08"}
+	assert(other.import_text(r.export_text())==1 and other.data.opened=={"The late kit":"2026-12-05","Repair depot":"2026-12-08"},"an import keeps the earlier day")
+	assert(other.data.reopened=={"The late kit":"2026-12-09"},"and the last day")
+	assert(other.import_text(JSON.stringify({"version":1,"learner_id":"b","display_name":"","attempts":[],"opened":{"Repair depot":"2027-01-20"}}))==0 and other.data.opened["Repair depot"]=="2026-12-08" and other.data.reopened["Repair depot"]=="2027-01-20","a first day on another computer can be the last day of the learner")
+	assert(other.import_text(JSON.stringify({"version":1,"learner_id":"old","display_name":"","attempts":[]}))==0,"a record from before it is still read")
+	for bad in ["x",{"":"2026-12-05"},{"The late kit":"soon"},{"The late kit":5}]:
+		var data: Dictionary=r.data.duplicate(true)
+		data.opened=bad
+		assert(Record.validate(data)=="bad list of opened cases",str(bad))
+		data.opened={}
+		data.reopened=bad
+		assert(Record.validate(data)=="bad list of opened cases","reopened "+str(bad))
+	DirAccess.remove_absolute(path)
+
 ## #1783: two optional answers; empty ones leave no trace, and no printed page repeats them.
 func about() -> void:
 	var r=Record.new("user://learner_record_test_about.json")
@@ -99,6 +135,7 @@ func run() -> void:
 	follow_up()
 	about()
 	older_export()
+	opened()
 	completion_record()
 	transfer_evidence()
 	var path="user://learner_record_test.json"
@@ -230,7 +267,9 @@ func older_export() -> void:
 		sam.set_display_name("Sam")
 		sam.add_attempt(attempt("one"))
 		if stamped: sam.data.saved="2026-12-08T10:00:00"
+		sam.data.opened={"only in the older file":"2026-12-07"}
 		var old: String=sam.export_text()
+		sam.data.erase("opened")
 		sam.data.attempts[0].merge({"process_score":70.0,"assessments":[{"at":"2026-12-09T10:00:00"}]},true)
 		sam.set_display_name("Sam B")
 		sam.add_attempt(attempt("two"))
@@ -238,6 +277,7 @@ func older_export() -> void:
 		for text in [sam.export_text(),old]: assert(Record.add_to_cohort(text,folder))
 		assert(DirAccess.get_files_at(folder).size()==1 and kept.call().attempts.size()==2,"the newer attempt stays")
 		assert(kept.call().attempts[0].process_score==70.0 and kept.call().display_name=="Sam B","and so do the newer assessment and name")
+		assert(kept.call().get("opened",{}).has("only in the older file"),"a case opened on another computer stays known")
 		sam.data.attempts.remove_at(0)
 		sam.add_attempt(attempt("three"))
 		sam.data.attempts[-1].finished="2026-12-10T10:00:00"

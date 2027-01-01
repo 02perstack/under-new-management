@@ -1,0 +1,45 @@
+name: Challenge an answer
+description: A lesson, a role day or a hazard case marks an answer in a way that does not fit how the work is done
+labels: ["area:content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. The link "Challenge this answer" on a result page in the game fills in the first three fields. This page is public. Leave out the names of people and employers, and anything from an incident record.
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson
+      description: The title of the lesson, the role day or the hazard case.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The game fills this in. Leave it empty if you do not know it.
+  - type: textarea
+    id: chosen
+    attributes:
+      label: Chosen answer
+      description: The answer you gave, or the one you want to talk about.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What seems wrong
+    validations:
+      required: true
+  - type: textarea
+    id: practice
+    attributes:
+      label: How the work is really done
+      description: In your own words, without naming an employer. A public source helps, if there is one.
+    validations:
+      required: true
+  - type: input
+    id: job
+    attributes:
+      label: Job title (optional)
+      description: The kind of work you know this from. No name and no employer.
