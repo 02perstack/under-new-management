@@ -573,7 +573,6 @@ static func compare_horizon(model, shifts: int) -> Dictionary:
 			"maintenance_cost":0,"cash":0.0,"complete":true,"stop_reason":"","opening":state}
 		var cash: float=float(sample.s.cash)
 		var spent: int=int(sample.s[KEY].spent)
-		var shipped_before: int=0
 		var seen: Dictionary={}
 		var closed: Dictionary={}
 		for order in sample.s[KEY].orders:

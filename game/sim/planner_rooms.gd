@@ -49,7 +49,6 @@ static func valid_tiles(room: Dictionary) -> bool:
 static func valid_doors(room: Dictionary, site: Dictionary) -> bool:
 	var doors=room.get("doors",[])
 	if not doors is Array or doors.size()>64: return false
-	var b: Array=room.bounds
 	var own: Array=cells(room)
 	var extent=Rect2i(0,0,int(site.width),int(site.height))
 	for door in doors:

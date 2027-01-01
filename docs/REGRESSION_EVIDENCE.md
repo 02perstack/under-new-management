@@ -80,9 +80,18 @@ Compared 37263e8b with 4ee07861: 105 commits, 96 game or harness scripts changed
 
 ## A checker for the game's scripts (#2161)
 
-**Not tried.** The candidate is `gdlint` from [godot-gdscript-toolkit](https://github.com/Scony/godot-gdscript-toolkit). It is not installed on this computer, and installing it downloads a package, which needs the owner's permission. So there are no findings to sort.
+**Tried** on 31 December 2026: `gdlint` 4.8.0 from [godot-gdscript-toolkit](https://github.com/Scony/godot-gdscript-toolkit) with its standard rules, installed outside the repository. All 451 scripts in `game/` took 23 seconds.
 
-**Decision for now: not adopted.** To try it, install one pinned version outside the repository, run `gdlint` on `game/sim/ledger.gd`, `game/sim/save_validation.gd` and `game/ui/shell.gd`, check first that it parses Godot 4.7.2 scripts, and sort each finding into real and false here. Keep it report only and change no formatting.
+| Finding | Number | Real or false |
+|---|---|---|
+| Script cannot be read | 14 files | **False.** Godot 4.7.2 runs them. The checker does not understand, for example, a function without a name followed by `if` in the same argument. `simulation.gd`, `receiving.gd` and `shell.gd` are among them, so the most important scripts are not checked at all |
+| Line length, order of definitions, number of returns, file length, number of public functions, names | 24,169 | Style. This project writes longer lines on purpose; none points to a wrong result |
+| Unused variable | 3 | **Real,** harmless leftovers. Removed from `maintenance.gd`, `planner_rooms.gd` and `quality_gates.gd` |
+| Unused argument | 7 | Real, harmless. They stay, because callers pass them |
+| The same file loaded twice in a script | 18 | Real, harmless. Godot keeps one copy of a loaded file |
+| Expression without effect | 2 | **False.** Both choose between two calls with `if` and `else` |
+
+**Decision: not adopted.** It found no wrong behaviour, cannot read 14 scripts, and would hide three useful lines among 24,000. Try it again when a version reads all scripts; then switch on only the rules for unused names. An AI tool sorted the findings, and no person has checked them.
 
 ## Suites that fail only sometimes (#2159)
 

@@ -35758,10 +35758,10 @@
 {
  "id": "ACC-6425",
  "description": "A checker for the game's scripts is tried on a sample, its findings sorted and the decision recorded (#2161)",
- "acceptance": "docs/REGRESSION_EVIDENCE.md records the decision for now: not adopted, not tried. Still open: the owner permits installing gdlint, then findings are sorted.",
+ "acceptance": "docs/REGRESSION_EVIDENCE.md names the version, the numbers by kind, which are real or false, and the decision: not adopted.",
  "release": "v1",
  "owner": "Harness",
- "status": "open",
+ "status": "implemented",
  "sources": [
   "docs/REGRESSION_EVIDENCE.md"
  ],
@@ -35769,7 +35769,7 @@
   "tests/state_invariant_tests.gd"
  ],
  "dependencies": [],
- "next_action": "Needs a person or the owner; see docs/REGRESSION_EVIDENCE.md."
+ "next_action": "Try again when a version of the checker reads every script in game/."
 },
 {
  "id": "ACC-6426",

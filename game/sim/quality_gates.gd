@@ -156,7 +156,6 @@ static func advance(model) -> void:
 		var order: int=int(job.id)
 		var earlier: int=model.s[KEY].tests.filter(func(test): return int(test.order)==order and test.gate==entry.id).size()
 		var held: bool=Draws.chance(AUTO_FALSE_REJECT,int(model.s.get("class_seed",1)),"false reject",entry.id,order*100+earlier)
-		var count: int=model.s[KEY].tests.size()
 		var next_test: int=int(model.s[KEY].next_test)
 		record_test(model,order,-1,not held,"Automatic measurement: %s." % ("outside limits" if held else "within limits"),true)
 		if int(model.s[KEY].next_test)!=next_test: job.auto_checked=true
