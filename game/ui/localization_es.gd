@@ -5049,6 +5049,11 @@ const UI={
 	"%d people practise the paper way for %d minutes.":"%d personas practican el trabajo en papel durante %d minutos.",
 	"%s practises the paper way for %d minutes.":"%s practica el trabajo en papel durante %d minutos.",
 	"The records system stopped without a warning. At work and sure of the paper way: %d of %d.":"El sistema de registros se ha parado sin avisar. En el trabajo y con dominio del papel: %d de %d.",
+	"Nobody who is still inside can hear you.":"Nadie de los que siguen dentro puede oírte.",
+	"Nobody near you can be sent to them: whoever goes must be inside and hear you.":"No puedes enviar a nadie a avisarles: quien vaya tiene que estar dentro y oírte.",
+	"Inside, once people may go in":"Dentro, cuando ya se pueda entrar",
+	"SOMEBODY WENT IN TOO EARLY":"ALGUIEN ENTRÓ DEMASIADO PRONTO",
+	"Still open then: %s.":"Aún faltaba: %s.",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

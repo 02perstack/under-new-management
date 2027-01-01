@@ -37705,5 +37705,46 @@
   "ACC-6753"
  ],
  "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6756",
+ "description": "In the restart drill nobody goes in before everybody is counted and the fire service allows it (#1728)",
+ "acceptance": "safe_return_tests.gd not_allowed_yet() and screen(): a check, a repair or a start inside before the count and the permission are in order shows its harm at once, is the next point to practise and never counts as a good drill, also when every check is done in the end. A missing person is reported to the fire service, not searched for by the crew, and only somebody qualified makes the cause safe. A drill from an older save is read by the order of its checks.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/safe_return.gd",
+  "game/sim/drill_series.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/safe_return_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6704"
+ ],
+ "next_action": "A qualified person must check the order of the steps and the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6757",
+ "description": "Only somebody who is inside and hears the leader can be sent to the people at the back (#1721)",
+ "acceptance": "first_minute_tests.gd errands(): the nearest person inside and within reach of the voice goes from where they are at that second, walks to everybody who cannot hear the leader, tells them face to face and walks out; the replay and the words show it and it costs them that time. Nobody is sent back in, nobody goes past the smoke, and with nobody in reach the sentence is not offered. An older save with such a sentence loads.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6701"
+ ],
+ "next_action": "A qualified person must check whether anybody should be sent at all. Nobody has played it yet."
 }
 ]

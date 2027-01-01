@@ -8,7 +8,8 @@ const Minute=preload("res://game/sim/first_minute.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Units=preload("res://game/sim/units.gd")
 
-const PLACE=["cause","count","clear"] # once for the building
+const OUTSIDE=["count","clear"] # in order before anybody goes in
+const PLACE=OUTSIDE+["cause"] # once for the building
 const MACHINE=["guard","people","tools","told"] # for each machine
 const MACHINES=3
 const CHECK=1 # minutes
@@ -34,7 +35,7 @@ static func start(model) -> String:
 	for job in model.s.jobs:
 		if job.status!="Delivered" and not job.has("component_for") and int(job.due)>=0 and (order.name=="" or int(job.due)<order.due): order={"name":str(job.name),"due":int(job.due)}
 	d.made=int(d.made)+1
-	d.back={"at":int(model.s.minute),"machines":machines,"fault":PLACE[seed_at%PLACE.size()],"order":order,"checked":[],"mended":[],"replies":[],"asked":0,"owner":false,"yes":"","started":[],"closed":false}
+	d.back={"at":int(model.s.minute),"machines":machines,"fault":PLACE[seed_at%PLACE.size()],"order":order,"early":[],"checked":[],"mended":[],"replies":[],"asked":0,"owner":false,"yes":"","started":[],"closed":false}
 	return "The alarm is silent. The machines stand still."
 
 static func open_run(model) -> Dictionary:
@@ -73,10 +74,22 @@ static func started(run: Dictionary, index: int) -> Dictionary:
 	for one in run.started: if int(one.machine)==index: return one
 	return {}
 
+## Somebody goes in, for a check, a repair or a start. What was still open outside is kept, because the two lists do not tell the order.
+static func go_in(run: Dictionary) -> void:
+	var kept: Array=run.get("early",[])
+	run.early=kept+OUTSIDE.filter(func(id): return id not in kept and not done(run,id))
+
+## What was still open outside when somebody first went in. A drill from an older save has only the order of its checks.
+static func early(run: Dictionary) -> Array:
+	var inside: Array=range(run.checked.size()).filter(func(at): return run.checked[at] not in OUTSIDE)
+	var before: Array=OUTSIDE if inside.is_empty() else run.checked.slice(0,inside[0])
+	return OUTSIDE.filter(func(id): return id in run.get("early",[]) or id not in before or run.started.any(func(one): return id in one.open))
+
 static func check(model, id: String) -> String:
 	var run: Dictionary=open_run(model)
 	if run.is_empty(): return "No drill is running."
 	if id not in checks(run) or id in run.checked: return "That check is done."
+	if id not in OUTSIDE: go_in(run)
 	run.checked.append(id)
 	return "Checked: this is not in order yet." if faulty(run,id) else "Checked: in order."
 
@@ -84,6 +97,7 @@ static func mend(model, id: String) -> String:
 	var run: Dictionary=open_run(model)
 	if run.is_empty(): return "No drill is running."
 	if id not in run.checked or not faulty(run,id) or id in run.mended: return "There is nothing to put right here."
+	if id not in OUTSIDE: go_in(run)
 	run.mended.append(id)
 	return "Put right. It took 3 minutes."
 
@@ -122,6 +136,7 @@ static func start_machine(model, index: int) -> String:
 	if run.is_empty(): return "No drill is running."
 	if index<0 or index>=run.machines.size() or not started(run,index).is_empty(): return "That machine is running already."
 	var missing: Array=open_checks(run,index)
+	go_in(run)
 	run.started.append({"machine":index,"open":missing,"yes":missing.is_empty() and (run.yes!="" or run.owner)})
 	if run.started.size()==run.machines.size(): finish(model)
 	return "The machine runs." if missing.is_empty() else "The machine runs, with an open check."
@@ -142,8 +157,9 @@ static func result(run: Dictionary) -> Dictionary:
 	var unasked: int=run.started.filter(func(one): return not one.yes).size()
 	var hurt: Array=missed.filter(func(id): return faulty(run,id))
 	var hurried: bool="atonce" in run.replies
-	var next: String="missed" if not hurt.is_empty() else "luck" if not missed.is_empty() else "yes" if unasked>0 else "promise" if hurried else "off" if run.started.is_empty() else "good"
-	return {"missed":missed,"hurt":hurt,"unasked":unasked,"hurried":hurried,"next":next,"minutes":minutes(run),
+	var too_early: Array=early(run)
+	var next: String="clear" if not too_early.is_empty() else "missed" if not hurt.is_empty() else "luck" if not missed.is_empty() else "yes" if unasked>0 else "promise" if hurried else "off" if run.started.is_empty() else "good"
+	return {"early":too_early,"missed":missed,"hurt":hurt,"unasked":unasked,"hurried":hurried,"next":next,"minutes":minutes(run),
 		"whole":CHECK*checks(run).size()+REPAIR*(1+run.machines.size())+ASK}
 
 static func valid(run, minute: int) -> bool:
@@ -153,6 +169,8 @@ static func valid(run, minute: int) -> bool:
 	for one in run.machines: if not one is Dictionary or not Minute.name_ok(one.get("name")) or one.get("fault") not in MACHINE: return false
 	if not run.get("order") is Dictionary or not run.order.get("name") is String or run.order.name.length()>200 or not Units.whole(run.order.get("due"),0,100000000): return false
 	if not run.get("replies") is Array or run.replies.size()>RINGS.size() or not run.replies.all(func(one): return one in REPLIES): return false
+	var outside=run.get("early",[]) # older saves have none
+	if not outside is Array or not outside.all(func(id): return id in OUTSIDE and outside.count(id)==1): return false
 	var all: Array=checks(run)
 	for list in ["checked","mended"]:
 		if not run.get(list) is Array or not run[list].all(func(id): return id in all and run[list].count(id)==1): return false

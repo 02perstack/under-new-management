@@ -30,7 +30,8 @@ func back_link() -> void:
 
 func sentence(run: Dictionary, id: String) -> String:
 	var text: String=words(Minute.texts().minute.say[id].text)
-	return text % Minute.meant(run,id) if text.contains("%s") else text
+	var name: String=Minute.meant(run,id) # "" in an older save that sent somebody who could not be sent
+	return text.replace("%s, ","") if name=="" else text % name
 
 func event_text(event: Array) -> String:
 	var text: String=words(Minute.texts().minute.events[event[1]])
@@ -89,10 +90,11 @@ func during(run: Dictionary, lines: Array) -> void:
 		if at!=null and Minute.reach(Vector2i(int(run.you[0]),int(run.you[1])),Vector2i(int(at[0]),int(at[1])))>Minute.ear(run):
 			hidden+=1
 			continue
-		lines.append("  %s: %s" % [one.name,words(t.events.out) if at==null else words(t.events.leaves) if lives[index].start>=0 and lives[index].start<=now.seconds else words(t.doing[one.kind])])
+		lines.append("  %s: %s" % [one.name,words(t.events.out) if at==null else words(t.events.sent) if lives[index].has("walk") else words(t.events.leaves) if lives[index].start>=0 and lives[index].start<=now.seconds else words(t.doing[one.kind])])
 	if hidden>0: lines.append("  "+L.f("%d more are too far away to see or to hear you.",hidden))
+	if hidden>0 and Minute.possible(run,"back") and not Minute.offered(run,"back"): lines.append("  "+L.t("Nobody near you can be sent to them: whoever goes must be inside and hear you."))
 	for group in GROUPS:
-		var ids: Array=t.say.keys().filter(func(id): return t.say[id].to==group and Minute.possible(run,id))
+		var ids: Array=t.say.keys().filter(func(id): return t.say[id].to==group and Minute.offered(run,id))
 		if ids.is_empty(): continue
 		heading(GROUPS[group])
 		for id in ids: once(L.f("%s · %d words · %d s",[sentence(run,id),Minute.words(id),Minute.takes(run.said,id,Minute.dial(run))]),"Say_"+id,func(): act(Minute.say(model(),id),first_minute)).disabled=id in run.said
@@ -245,6 +247,7 @@ func returning(run: Dictionary, lines: Array) -> void:
 	var found: Array=run.checked.filter(func(id): return Back.faulty(run,id) and not Back.done(run,id))
 	if not found.is_empty(): lines.append_array(["",L.t("NOT IN ORDER")])
 	for id in found: lines.append("  "+(machine_name(run,id.to_int())+": " if id.contains(":") else "")+words(t.checks[Back.kind_of(id)].found))
+	lines.append_array(too_early(run))
 	lines.append_array(["",L.t("WHO MAY SAY YES"),"  "+(L.f("%s, to each machine without an open check.",run.yes) if run.yes!="" else L.t("The owner, on the telephone, to each machine without an open check.") if run.owner else L.t("Nobody has said yes yet."))])
 	if not model().s.has("delegation") and int(model().s.get("business",{}).get("lead",-1))<0: lines.append("  "+L.t("No floor lead or general manager is named here, so anybody at work may decide. On a real site that person is named before the day it matters."))
 	lines.append_array(["",L.t("THE MACHINES")])
@@ -256,7 +259,7 @@ func returning(run: Dictionary, lines: Array) -> void:
 		heading("The telephone")
 		for answer in Back.REPLIES: once(words(t.replies[answer]),"Reply_"+answer,func(): act(Back.reply(model(),answer),safe_return))
 	heading("Before anybody goes in")
-	check_links(run,Back.PLACE)
+	check_links(run,Back.OUTSIDE)
 	if run.yes=="" and not run.owner:
 		heading("Who says yes?")
 		var crew: Array=range(model().s.workers.size()).filter(func(index): return Safety.present(model(),index))
@@ -267,6 +270,8 @@ func returning(run: Dictionary, lines: Array) -> void:
 				safe_return()).name="Person"
 			once(L.f("Ask %s to decide · 1 min",worker_name(person)),"AskYes",func(): act(Back.ask(model(),person),safe_return))
 		if not Back.somebody_may(model()): once(L.t("Nobody here may decide: call the owner · 5 min"),"AskOwner",func(): act(Back.ask_owner(model()),safe_return))
+	heading("Inside, once people may go in")
+	check_links(run,["cause"])
 	for index in run.machines.size():
 		if not Back.started(run,index).is_empty(): continue
 		heading(machine_name(run,index))
@@ -275,6 +280,12 @@ func returning(run: Dictionary, lines: Array) -> void:
 		once(L.f("Start %s with %d checks open",[machine_name(run,index),missing]) if missing>0 else L.f("Start %s",machine_name(run,index)) if run.yes!="" or run.owner else L.f("Start %s without a yes",machine_name(run,index)),"Start_%d" % index,func(): act(Back.start_machine(model(),index),safe_return))
 	heading("Or not today")
 	once(L.t("Leave the other machines off and end the drill"),"LeaveOff",func(): act(Back.finish(model()),safe_return))
+
+## Somebody went in before it was allowed. What a start shows already is not said twice.
+func too_early(run: Dictionary) -> Array:
+	var ids: Array=Back.early(run).filter(func(id): return not run.started.any(func(one): return id in one.open))
+	if ids.is_empty(): return []
+	return ["",L.t("SOMEBODY WENT IN TOO EARLY")]+ids.map(func(id): return "  "+L.f("Still open then: %s.",words(Back.texts().checks[id].name))+" "+words(Back.texts().checks[id].harm))
 
 ## What an open check would have found. Where nothing was wrong, that was luck, and the page says so.
 func harm(run: Dictionary, missed: Array) -> Array:
@@ -291,6 +302,7 @@ func returned(run: Dictionary, lines: Array) -> void:
 	lines.append(L.f("THE RETURN · %d of %d machines started · %d minutes",[run.started.size(),run.machines.size(),found.minutes]))
 	lines.append(L.f("Every check, every repair and the yes take %d minutes together.",found.whole))
 	if not found.hurt.is_empty(): lines.append(words(t.cost))
+	lines.append_array(too_early(run))
 	lines.append_array(["",L.t("THE MACHINES")])
 	var told: Array=[]
 	for index in run.machines.size():

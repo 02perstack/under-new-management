@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Emergency drills, safer lessons:** in the restart drill nobody goes in before everybody is counted and the fire service allows it, and only somebody who is inside and hears you can be sent to the people at the back (#1517).
 - **Business continuity, Work without the system:** the crew forgets the paper way when nobody uses it. Let free people practise on a quiet day, then have the system stop on a busy one without a warning.
 - **Alert inbox, Is this message real?:** three false messages in the owner's name, each better made than the last, and a colleague who reports a mistake. A draft that no person who knows the subject has checked.
 - **Emergency drills, Practise the first minute:** an alarm sounds on your own floor. You have one minute and 40 words, and a replay from above shows what each person did.

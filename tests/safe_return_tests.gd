@@ -4,6 +4,7 @@ extends "res://tests/safety_management_tests.gd"
 ## halfway, a machine sold meanwhile, a second press, Spanish and a phone.
 const Minute=preload("res://game/sim/first_minute.gd")
 const Back=preload("res://game/sim/safe_return.gd")
+const Series=preload("res://game/sim/drill_series.gd")
 
 func run() -> void:
 	L.install()
@@ -12,6 +13,7 @@ func run() -> void:
 	checks_and_yes()
 	pressure()
 	one_missed()
+	not_allowed_yet()
 	authority()
 	saves()
 	await screen()
@@ -47,10 +49,14 @@ func checks_and_yes() -> void:
 	var run: Dictionary=drill(m)
 	check(run.machines.size()==mini(3,m.s.stations.size()) and Back.checks(run).size()==3+4*run.machines.size(),"each machine has its own four checks, the building three")
 	check(Back.checks(run).filter(func(id): return Back.faulty(run,id)).size()==1+run.machines.size(),"one thing is wrong in the building and at each machine")
+	for id in Back.OUTSIDE:
+		Back.check(m,id)
+		Back.mend(m,id)
+	var spent: int=Back.minutes(run)
 	var wrong: String="0:"+run.machines[0].fault
 	check(Back.mend(m,wrong).contains("nothing to put right"),"nobody mends what nobody has found")
 	check(Back.check(m,wrong).contains("not in order") and not Back.done(run,wrong) and Back.check(m,wrong).contains("is done"),"a check that finds something is still open")
-	check(Back.mend(m,wrong).contains("Put right") and Back.done(run,wrong) and Back.minutes(run)==4,"until it is put right, and both take time")
+	check(Back.mend(m,wrong).contains("Put right") and Back.done(run,wrong) and Back.minutes(run)==spent+4,"until it is put right, and both take time")
 	check(Back.check(m,"9:guard").contains("is done") and Back.check(m,"nothing").contains("is done"),"an unknown check changes nothing")
 	all_checks(m)
 	check(Back.open_checks(run,0).is_empty() and Back.ask(m,0).contains("may decide"),"a person decides, by name")
@@ -74,7 +80,9 @@ func pressure() -> void:
 	check(run.order.name!="" and m.s.jobs.any(func(job): return job.name==run.order.name and int(job.due)==run.order.due),"the customer waits for a real open order")
 	check(Back.ringing(run) and Back.reply(m,"shout").contains("silent") and Back.reply(m,"honest").contains("answered") and not Back.ringing(run),"the telephone rings at once, and is silent after an answer")
 	check(Back.reply(m,"honest").contains("silent"),"nobody answers a silent telephone")
-	for id in Back.PLACE: Back.check(m,id)
+	for id in Back.PLACE:
+		Back.check(m,id)
+		Back.mend(m,id)
 	check(Back.ringing(run),"it rings again")
 	Back.reply(m,"atonce")
 	for id in Back.of_machine(0): Back.check(m,id)
@@ -104,6 +112,48 @@ func one_missed() -> void:
 	Back.start_machine(m,0)
 	Back.finish(m)
 	check(Back.result(run).hurt.is_empty() and Back.result(run).next=="luck","where nothing was wrong it was luck")
+
+## A drill where `fault` is what is wrong in the building.
+func with_fault(m, fault: String) -> Dictionary:
+	var run: Dictionary=drill(m)
+	run.fault=fault
+	return run
+
+## Everybody waits outside: no check, repair or start inside comes before the count and the word of the fire service.
+func not_allowed_yet() -> void:
+	var m=business()
+	for fault in Back.PLACE:
+		var run: Dictionary=with_fault(m,fault)
+		for id in Back.checks(run).slice(2)+Back.OUTSIDE:
+			Back.check(m,id)
+			Back.mend(m,id)
+		Back.ask(m,0)
+		for index in run.machines.size(): Back.start_machine(m,index)
+		check(Back.result(run).missed.is_empty() and Back.result(run).early==Back.OUTSIDE and Back.result(run).next=="clear","every check, but the permission last, is not good")
+		check(not Series.good(m.s[Minute.KEY].rows.back()) and Model.valid_systems(m.s),"and no drill that holds")
+		run=with_fault(m,fault)
+		all_checks(m)
+		Back.ask(m,0)
+		for index in run.machines.size(): Back.start_machine(m,index)
+		check(Back.result(run).early.is_empty() and Back.result(run).next=="good","the permission first is good")
+	var waiting: Dictionary=with_fault(m,"clear")
+	Back.check(m,"count")
+	Back.check(m,"clear")
+	check(Back.early(waiting).is_empty(),"asking goes nowhere")
+	Back.check(m,"0:people")
+	Back.mend(m,"clear")
+	check(Back.early(waiting)==["clear"],"going in while the fire service still looks round is remembered after they allow it")
+	var old: Dictionary=with_fault(m,"cause")
+	old.erase("early")
+	old.checked=["cause","count","clear"]
+	check(Back.valid_state(m.s) and Back.early(old)==Back.OUTSIDE,"a drill from an older save is read by the order of its checks")
+	old.checked=["count","clear","cause"]
+	check(Back.early(old).is_empty(),"in both directions")
+	for broken in [["cause"],["clear","clear"],1]:
+		old.early=broken
+		check(not Back.valid_state(m.s),"refused: %s" % str(broken))
+	var t: Dictionary=Back.texts().checks
+	check(t.count.mend.en.contains("fire service") and not t.count.mend.en.begins_with("find") and t.cause.mend.en.contains("qualified"),"the crew does not search and not everybody repairs")
 
 func authority() -> void:
 	var m=business()
@@ -175,6 +225,11 @@ func screen() -> void:
 	named("LeaveOff").pressed.emit()
 	check(page().contains("PRACTISE NEXT") and page().contains("stayed off") and page().contains("One check takes a minute"),"the end: "+page())
 	for banned in ["blood","dead","death","kill","scream"]: check(not page().to_lower().contains(banned),"nothing frightens for show: "+banned)
+	named("StartReturn").pressed.emit()
+	named("Check_0_guard").pressed.emit()
+	check(page().contains("SOMEBODY WENT IN TOO EARLY") and page().contains("declared safe yet"),"a check inside before the permission shows its harm at once: "+page())
+	named("LeaveOff").pressed.emit()
+	check(page().contains("SOMEBODY WENT IN TOO EARLY") and page().contains("Nobody goes in, not even for a check"),"and at the end")
 	root.size=Vector2i(844,390)
 	named("StartReturn").pressed.emit()
 	for frame in 4: await process_frame

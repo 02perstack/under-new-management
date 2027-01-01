@@ -96,12 +96,14 @@ func what_people_do() -> void:
 	var said: Dictionary=drill([near,middle,back,Vector2i(19,0)],["leave"])
 	check(heard(said,0,"heard") and heard(said,1,"told") and heard(said,2,"garbled"),"news goes from person to person and loses something on the way")
 	check(Minute.result(said).next=="back","and the drill names the people at the back")
-	said.said=["leave","back"]
+	said=drill([near,Vector2i(5,0),back,Vector2i(19,0)],["leave","back"])
+	said.smoke=[9,9]
 	check(heard(said,2,"runner") and heard(said,3,"runner") and Minute.result(said).out==4-1,"somebody sent to the back brings the whole message, and the one who stands still is left: %s" % Minute.result(said).out)
 	said.said=["leave","back","fear"]
 	check(heard(said,0,"frozen") and heard(said,0,"steadied") and Minute.result(said).out==4,"hearing that you are worried too gets that person moving")
 	said.said=["leave","back","still"]
 	check(heard(said,0,"named") and Minute.result(said).out==4,"so does their own name")
+	errands()
 	var quiet: Dictionary=drill([near,near],[],["crew_busy"])
 	check(Minute.play(quiet)[0].start==30 and Minute.play(quiet)[1].out==-1,"without a word the crew finishes first, and the contractor waits for the end of a break")
 	check(Minute.result(quiet).next=="leave","the first sentence is what is missing")
@@ -128,6 +130,43 @@ func what_people_do() -> void:
 	var far: Dictionary=drill([Vector2i(90,0),near],["leave"])
 	check(Minute.result(far).out==1 and heard(far,0,"own") and heard(far,0,"inside") and Minute.valid_minute(far,0),"on a big floor a minute is not enough, and the save stays small")
 	for m in [said,quiet,far]: for life in Minute.play(m): for event in life.events: check(Minute.texts().minute.events.has(event[1]) and event[0]<=60,"every event has its words: "+event[1])
+
+func at_second(run: Dictionary, index: int, second: int):
+	return Minute.where(run.people[index],Minute.play(run)[index],second)
+
+## Who is sent to the back is inside, hears you, walks there and out again, and nobody goes past the smoke.
+func errands() -> void:
+	# After "leave" the nearest would be out at 0:10. Sent at 0:06, that person stays for the sentence and goes the other way.
+	var run: Dictionary=drill([Vector2i(3,0),Vector2i(8,0),Vector2i(13,0)],["leave"])
+	run.smoke=[9,9]
+	check(Minute.play(run)[0].out==10 and Minute.runner(run)==0,"the nearest can be sent while still inside")
+	run.said=["leave","back"]
+	var life: Dictionary=Minute.play(run)[0]
+	check(range(6,13).all(func(second): return at_second(run,0,second)==[3,0]) and at_second(run,0,14)==[5,0],"from where they are at that second")
+	check(life.events.map(func(event): return event[1])==["alarm_free","heard","sent","turns","out"],"with a line for each step: %s" % str(life.events))
+	var told_at: int=Minute.play(run)[2].events.filter(func(event): return event[1]=="runner")[0][0]
+	check(Minute.reach(Vector2i(int(at_second(run,0,told_at)[0]),0),Vector2i(13,0))<=1 and told_at==12+9,"the word arrives when they do: %d" % told_at)
+	check(life.out==told_at+12 and at_second(run,0,life.out-1)==[1,0] and at_second(run,0,life.out)==null,"and it costs them the way there and back: %d" % life.out)
+	for index in 3: for second in range(0,60): check(at_second(run,index,second)!=null or at_second(run,index,second+1)==null,"nobody comes back in")
+	# Later on everybody near is out or out of hearing, and nobody can be sent.
+	run.said=["leave",Minute.LISTEN]
+	check(Minute.runner(run)==-1 and not Minute.offered(run,"back"),"nobody is sent back in")
+	# An older save may have said it all the same.
+	run.said=["leave",Minute.LISTEN,"back"]
+	check(Minute.valid_minute(run,0) and Minute.meant(run,"back")=="" and not Minute.play(run).any(func(one): return one.has("walk") or one.events.any(func(event): return event[1]=="runner")),"and an older save with such a sentence loads, and nobody hears it")
+	var beyond: Dictionary=drill([Vector2i(9,0),Vector2i(10,0),Vector2i(11,0)])
+	check(Minute.runner(beyond)==-1,"who cannot hear you cannot be sent")
+	beyond.people[0].cell=[6,0]
+	check(Minute.runner(beyond)==0,"at six tiles they can")
+	beyond.turn={"hour":"now","detail":"loud","away":""}
+	check(Minute.runner(beyond)==-1,"but not beside a loud machine")
+	var smoky: Dictionary=drill([Vector2i(3,0),Vector2i(5,0),Vector2i(13,0)],["back"])
+	smoky.smoke=[8,1]
+	check(not heard(smoky,2,"runner") and heard(smoky,0,"smoke") and range(60).all(func(second): return at_second(smoky,0,second)==null or at_second(smoky,0,second)[0]<7),"nobody walks past the smoke")
+	var m=business()
+	Minute.start(m)
+	m.s[Minute.KEY].minute=beyond
+	check(Minute.say(m,"back").contains("can hear you") and beyond.said.is_empty(),"and the sentence is refused without a cost")
 
 func who_is_here() -> void:
 	var m=business()

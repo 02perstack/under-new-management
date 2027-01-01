@@ -214,6 +214,18 @@
    "stands": {
     "en": "has not moved when the minute ends",
     "es": "no se ha movido cuando acaba el minuto"
+   },
+   "sent": {
+    "en": "is sent by you and goes to the people at the back",
+    "es": "va hasta los del fondo, porque tú se lo has pedido"
+   },
+   "smoke": {
+    "en": "does not go past the smoke",
+    "es": "no pasa más allá del humo"
+   },
+   "turns": {
+    "en": "turns round and walks out too",
+    "es": "da la vuelta y sale también"
    }
   },
   "facts": {
@@ -244,8 +256,8 @@
     "es": "Una persona se quedó quieta. Oír su nombre, o que a ti también te preocupa, puede ayudar a que se mueva."
    },
    "back": {
-    "en": "The people at the back got only a part of it. Send one person to them.",
-    "es": "A los del fondo solo les llegó una parte. Envía a una persona."
+    "en": "The people at the back got only a part of it. Send one person to them early, while that person still hears you and no smoke is in the way.",
+    "es": "A los del fondo solo les llegó una parte. Envía pronto a una persona, mientras aún te oiga y no haya humo en el camino."
    },
    "sooner": {
     "en": "Everybody knew, but too late to be out. Speak to people first and keep the first sentence short.",
@@ -540,8 +552,8 @@
      "es": "El cable que echaba humo sigue conectado."
     },
     "mend": {
-     "en": "disconnect the cable and mark it",
-     "es": "desconectar el cable y marcarlo"
+     "en": "let somebody qualified for it disconnect the cable and mark it",
+     "es": "pedir a una persona cualificada que desconecte el cable y lo marque"
     },
     "harm": {
      "en": "It smokes again, and everybody has to leave a second time.",
@@ -558,8 +570,8 @@
      "es": "Un nombre de la lista sigue sin respuesta."
     },
     "mend": {
-     "en": "find the person who did not answer",
-     "es": "encontrar a la persona que no contestó"
+     "en": "tell the fire service who is missing and wait until that person is found",
+     "es": "decir a los bomberos quién falta y esperar a que encuentren a esa persona"
     },
     "harm": {
      "en": "Somebody may still be inside while the machines start, and nobody is looking.",
@@ -576,8 +588,8 @@
      "es": "Alguien solo ha apagado el sonido. Los bomberos siguen revisando."
     },
     "mend": {
-     "en": "wait for the word of the fire service",
-     "es": "esperar la palabra de los bomberos"
+     "en": "wait until the fire service allows it",
+     "es": "esperar a que los bomberos den permiso"
     },
     "harm": {
      "en": "People walk into a place that nobody has declared safe yet.",
@@ -723,6 +735,10 @@
    "good": {
     "en": "Every machine you started had its checks and a yes. Try it with other machines.",
     "es": "Cada máquina que arrancaste tenía sus comprobaciones y un permiso. Repítelo con otras máquinas."
+   },
+   "clear": {
+    "en": "Nobody goes in, not even for a check, before everybody is counted and whoever leads the emergency allows it. Ask for that first.",
+    "es": "Nadie entra, ni siquiera para comprobar algo, antes de que todos estén contados y de que lo permita quien dirige la emergencia. Pide eso primero."
    }
   }
  },

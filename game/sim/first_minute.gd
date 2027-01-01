@@ -137,7 +137,10 @@ static func reach(a: Vector2i, b: Vector2i) -> int:
 	return maxi(absi(a.x-b.x),absi(a.y-b.y))
 
 static func at_cell(one: Dictionary) -> Vector2i:
-	return Vector2i(int(one.cell[0]),int(one.cell[1]))
+	return tile(one.cell)
+
+static func tile(at: Array) -> Vector2i:
+	return Vector2i(int(at[0]),int(at[1]))
 
 # ---------------------------------------------------------------- what the leader says
 
@@ -167,25 +170,40 @@ static func meant(run: Dictionary, id: String) -> String:
 	match id:
 		"contractor": return str(run.people.back().name)
 		"still": return str(run.people[frozen(run)].name)
-		"back": return str(run.people[runner(run)].name)
+		"back": return str(run.people[runner(run)].name) if runner(run)>=0 else ""
 	return ""
 
-## The one you send to the back: the nearest to you who is not the one that stands still.
+## The one you send to the back, or have sent; -1 where nobody can be sent.
 static func runner(run: Dictionary) -> int:
-	var you:=Vector2i(int(run.you[0]),int(run.you[1]))
+	var before: Dictionary=run.duplicate()
+	if "back" in run.said: before.said=run.said.slice(0,run.said.find("back"))
+	return nearest(before,play(before),used(before).seconds)
+
+## The nearest to you who is still inside, hears you and is not the one that stands still.
+static func nearest(run: Dictionary, lives: Array, second: int) -> int:
+	var you: Vector2i=tile(run.you)
 	var best: int=-1
+	var least: int=ear(run)+1
 	for index in run.people.size()-1:
-		if index!=frozen(run) and (best<0 or reach(you,at_cell(run.people[index]))<reach(you,at_cell(run.people[best]))): best=index
+		var at=place(run,lives,index,second)
+		if index==frozen(run) or at==null or reach(you,tile(at))>=least: continue
+		best=index
+		least=reach(you,tile(at))
 	return best
 
 ## Whether this floor has somebody to whom the sentence can be said.
 static func possible(run: Dictionary, id: String) -> bool:
 	return id in texts().minute.say and (id!="still" or frozen(run)>=0) and (id!="back" or run.people.size()>2)
 
+## Whether it can be said now: to send somebody to the back, that person must be inside and hear you.
+static func offered(run: Dictionary, id: String) -> bool:
+	return possible(run,id) and (id!="back" or id in run.said or runner(run)>=0)
+
 static func say(model, id: String) -> String:
 	var run: Dictionary=data(model).get("minute",{})
 	if run.is_empty() or run.closed: return "No drill is running."
 	if id!=LISTEN and (id in run.said or not possible(run,id)): return "You have said that already."
+	if id!=LISTEN and not offered(run,id): return "Nobody who is still inside can hear you."
 	var now: Dictionary=used(run)
 	if now.words+words(id)>WORDS: return "That sentence has more words than you have left."
 	if id!=LISTEN and now.seconds+takes(run.said,id,dial(run))>SECONDS: return "The minute ends before that sentence does."
@@ -216,7 +234,8 @@ static func keep(d: Dictionary, row: Dictionary) -> void:
 
 # ---------------------------------------------------------------- what people do
 
-## Every person's minute: {"start","out","events":[[second, key, name]]}; out is -1 for somebody who has not set off.
+## Every person's minute: {"start","out","events":[[second, key, name]]}; out is -1 for somebody who has not set off. Whoever was
+## sent to the back has a "walk" too (see send).
 static func play(run: Dictionary) -> Array:
 	var you:=Vector2i(int(run.you[0]),int(run.you[1]))
 	var still: int=frozen(run)
@@ -226,15 +245,20 @@ static func play(run: Dictionary) -> Array:
 	var before: Array=[]
 	var at: int=0
 	for id in run.said:
+		var from: int=at
 		at+=takes(before,id,dial(run))
 		before.append(id)
 		if id==LISTEN or id in PHONE or id=="rumour": continue
+		if id=="back":
+			send(run,lives,from,at)
+			continue
+		var words_of: Array=news(run,lives,you,at) if id=="leave" else []
 		for index in lives.size():
 			var life: Dictionary=lives[index]
 			var away: int=reach(you,at_cell(run.people[index]))
 			match id:
 				"leave":
-					var word: Array=news(run,you)[index]
+					var word: Array=words_of[index]
 					if word[0]==0: go(run,lives,index,at,"heard","",1)
 					elif word[0]==1 and run.people[index].kind!="contractor": go(run,lives,index,at+PASS_ON,"told",word[1],1)
 					elif word[0]>=1: note(run,lives,index,at+PASS_ON*word[0],"garbled",word[1])
@@ -248,26 +272,85 @@ static func play(run: Dictionary) -> Array:
 					if away<=ear(run) and index==still:
 						life.steady=true
 						if life.knows>=0: go(run,lives,index,maxi(at,life.knows),"steadied","",1)
-				"back":
-					var sent: int=runner(run)
-					if index!=sent and away>ear(run): go(run,lives,index,at+reach(at_cell(run.people[sent]),at_cell(run.people[index])),"runner",meant(run,id),1)
 				"still","contractor":
 					if index==(still if id=="still" else lives.size()-1):
 						life.steady=true
 						go(run,lives,index,at+PASS_ON*maxi(0,ceili(away/float(ear(run)))-1),"named","",1)
 	for index in lives.size():
 		var life: Dictionary=lives[index]
-		if life.start<0 and own(run,lives,index)>=0:
+		if life.has("walk"):
+			if life.walk.before>=0 and life.walk.before<life.walk.from: life.events.append([life.walk.before,"leaves",""])
+		elif life.start<0 and own(run,lives,index)>=0:
 			life.start=own(run,lives,index)
 			life.events.append([life.start,"own",""])
 		elif life.start>=0: life.events.append([life.start,"leaves",""])
-		life.out=life.start+int(run.people[index].far) if life.start>=0 else -1
+		if not life.has("walk"): life.out=life.start+int(run.people[index].far) if life.start>=0 else -1
 		if life.out>=0 and life.out<=SECONDS: life.events.append([life.out,"out",""])
 		else: life.events.append([SECONDS,"stands" if life.start<0 or life.start>=SECONDS else "inside",""])
-		life.events=life.events.filter(func(event): return event[0]<=SECONDS and (event[1] not in ["leaves","own"] or event[0]<SECONDS))
+		life.events=life.events.filter(func(event): return event[0]<=SECONDS and (event[1] not in ["leaves","own"] or event[0]<SECONDS) and (event[1]!="runner" or life.start<0 or event[0]<=life.start))
 		for order in life.events.size(): life.events[order].append(order)
 		life.events.sort_custom(func(a,b): return a[0]<b[0] or a[0]==b[0] and a[3]<b[3]) # sorting alone may swap what happens in one second
 	return lives
+
+## The one you send hears the name as you begin to speak and stays for the sentence. Then that person walks, one tile a second,
+## to everybody who cannot hear you, tells each of them face to face and walks out. Nobody goes past the smoke.
+static func send(run: Dictionary, lives: Array, from: int, at: int) -> void:
+	var sent: int=nearest(run,lives,from)
+	if sent<0: return
+	var here: Vector2i=tile(place(run,lives,sent,from))
+	var life: Dictionary=lives[sent]
+	var tiles: Array=[]
+	life.walk={"before":life.start if life.start>=0 else own(run,lives,sent),"from":from,"stand":[here.x,here.y],"tiles":tiles}
+	life.start=at+(TIRED if tired(run) else 0)
+	life.events.append([at,"sent",""])
+	var second: int=life.start
+	var left: Array=range(run.people.size()).filter(func(index): return index!=sent and reach(tile(run.you),at_cell(run.people[index]))>ear(run))
+	var last: int=sent # whose way out the walk follows
+	var goal: int=-1
+	var way: Array=[]
+	while second<SECONDS:
+		for index in left.duplicate():
+			var beside: bool=reach(here,at_cell(run.people[index]))<=1
+			if beside and not gone(run,lives,index,second):
+				go(run,lives,index,second,"runner",str(run.people[sent].name),1)
+				last=index
+			if beside or gone(run,lives,index,second): left.erase(index)
+		if goal not in left:
+			goal=-1
+			for index in left.duplicate():
+				var there: Array=way_to(here,run.people[index])
+				if there.any(func(cell): return reach(tile(cell),tile(run.smoke))<=1):
+					left.erase(index)
+					if not life.events.any(func(event): return event[1]=="smoke"): life.events.append([second,"smoke",""])
+				elif goal<0 or there.size()<way.size():
+					goal=index
+					way=there
+			if goal<0: break
+		var step: Array=way.pop_front()
+		here=tile(step)
+		tiles.append(step)
+		second+=1
+	if second<SECONDS: life.events.append([second,"turns",""])
+	var line: Array=line_of(run.people[last])
+	var join: int=closest(here,line)
+	tiles.append_array(straight(here,tile(line[join]))+line.slice(join+1))
+	life.out=int(life.start)+tiles.size()+int(run.people[last].far)-run.people[last].path.size()
+
+## Somebody's place and their way to the door, tile by tile.
+static func line_of(one: Dictionary) -> Array:
+	return ([one.cell]+one.path).map(func(at): return [int(at[0]),int(at[1])])
+
+static func closest(here: Vector2i, line: Array) -> int:
+	return range(line.size()).reduce(func(best,at): return at if reach(here,tile(line[at]))<reach(here,tile(line[best])) else best,0)
+
+## The way from `here` to somebody: to the nearest tile of their way to the door, then along it.
+## shortcut: the first tiles are a straight line and may cross a machine; store routes between people when that looks wrong.
+static func way_to(here: Vector2i, one: Dictionary) -> Array:
+	var line: Array=line_of(one)
+	var join: int=closest(here,line)
+	var back: Array=line.slice(0,join)
+	back.reverse()
+	return straight(here,tile(line[join]))+back
 
 ## The second at which somebody goes without a word, -1 for never.
 static func own(run: Dictionary, lives: Array, index: int) -> int:
@@ -293,21 +376,34 @@ static func go(run: Dictionary, lives: Array, index: int, at: int, key: String, 
 	if life.start<0 or at+after<life.start: life.start=at+after
 
 ## How a word travels from you: [people it passed through, the name it came from], -1 where it never arrives.
-static func news(run: Dictionary, you: Vector2i) -> Array:
-	var word: Array=run.people.map(func(one): return [0,""] if reach(you,at_cell(one))<=ear(run) else [-1,""])
+static func news(run: Dictionary, lives: Array, you: Vector2i, at: int) -> Array:
+	var spots: Array=range(run.people.size()).map(func(index): return place(run,lives,index,at))
+	var word: Array=spots.map(func(spot): return [0,""] if spot!=null and reach(you,tile(spot))<=ear(run) else [-1,""])
 	for hop in run.people.size():
 		for index in word.size():
-			if word[index][0]>=0: continue
+			if word[index][0]>=0 or spots[index]==null: continue
 			for other in word.size():
-				if word[other][0]==hop and reach(at_cell(run.people[other]),at_cell(run.people[index]))<=ear(run):
+				if word[other][0]==hop and reach(tile(spots[other]),tile(spots[index]))<=ear(run):
 					word[index]=[hop+1,str(run.people[other].name)]
 					break
 	return word
 
+## Where somebody is at a second while the minute is still being worked out.
+static func place(run: Dictionary, lives: Array, index: int, second: int):
+	var life: Dictionary=lives[index].duplicate()
+	if life.start<0: life.start=own(run,lives,index)
+	if not life.has("walk"): life.out=life.start+int(run.people[index].far) if life.start>=0 else -1
+	return where(run.people[index],life,second)
+
 ## Where somebody is at a second: a tile, or null once they are out.
 static func where(one: Dictionary, life: Dictionary, second: int):
 	if life.out>=0 and second>=life.out: return null
-	var steps: int=second-int(life.start) if life.start>=0 else 0
+	var start: int=int(life.start)
+	if life.has("walk"):
+		if second>start: return life.walk.tiles[mini(second-start,life.walk.tiles.size())-1]
+		if second>=life.walk.from: return life.walk.stand
+		start=life.walk.before
+	var steps: int=second-start if start>=0 else 0
 	return one.cell if steps<=0 or one.path.is_empty() else one.path[mini(steps,one.path.size())-1]
 
 static func result(run: Dictionary) -> Dictionary:
