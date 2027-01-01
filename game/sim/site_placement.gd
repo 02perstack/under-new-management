@@ -466,6 +466,8 @@ static func check(model, id: String, cell: Vector2i, rotation: int=0, size: Vect
 			var extra: Array=[]
 			if kind=="object":
 				var access: Vector2i=access_tile(cell,dims,rotation)
+				var building: String=works_error(model,[access])
+				if not building.is_empty(): return building
 				if not model.floor_has(access) or blocked.has(access) or station_tiles(model).get(access,"")=="station": return L.t("Leave the access tile in front of it clear (R turns it).")
 				extra.append(access)
 			if effect=="rack":
@@ -568,6 +570,8 @@ static func belt_blocker(model, links: Array) -> String:
 	for link in links:
 		for tile in link.get("route",[]).slice(1,-1):
 			if taken.has(model.cell_vec(tile)): return L.t("A placed item is there; dismantle or move it first.")
+		var building: String=works_error(model,link.get("route",[]).map(func(tile): return model.cell_vec(tile)))
+		if not building.is_empty(): return building
 	return "" if items(model.s).is_empty() else clearance_error(model,obstacles(model.s))
 
 ## Extra rule for machines placed through the Build screen: keep off placed obstacles, walls, doors,

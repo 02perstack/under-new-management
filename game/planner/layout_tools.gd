@@ -280,7 +280,7 @@ static func from_model(model, item_name: String) -> Dictionary:
 	var stations: Array=[]
 	for station in model.s.stations:
 		var design={"kind":station.kind,"cell":station.cell.duplicate(),"rotation":station.get("rotation",0)}
-		for key in ["footprint","shape","name","process_minutes","infeed","outfeed","utilities","attachment"]:
+		for key in ["footprint","shape","name","process_minutes","infeed","outfeed","utilities","attachment","max_workpiece","output_buffer"]:
 			if station.has(key): design[key]=station[key].duplicate() if station[key] is Array else station[key]
 		stations.append(design)
 	return {"version":1,"name":item_name,"stations":stations}
@@ -319,7 +319,8 @@ static func apply_to(model, blueprint: Dictionary) -> String:
 	for station in blueprint.stations.map(Partial.sold):
 		var cell=Vector2i(int(station.cell[0]),int(station.cell[1]))
 		var box_size=staged.cell_vec(station.get("footprint",[1,1]))
-		var message: String=staged.place(int(station.kind),cell,-1,int(station.rotation),false,box_size,int(station.get("cost",-1)))
+		var message: String=SitePlacement.machine_blocker(staged,cell,int(station.rotation),box_size)
+		if message.is_empty(): message=staged.place(int(station.kind),cell,-1,int(station.rotation),false,box_size,int(station.get("cost",-1)))
 		if not message.begins_with("Layout updated"):
 			return "Blueprint could not be built: "+message
 		for key in ["name","process_minutes","shape","infeed","outfeed","utilities","attachment","max_workpiece","output_buffer"]:

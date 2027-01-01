@@ -145,6 +145,11 @@ func on_the_floor() -> void:
 	var walls: Array=WallView.new().segments(game.model).filter(func(wall): return wall.kind=="room")
 	check(not walls.is_empty() and walls.all(func(wall): return wall.paint==PlannerRooms.FINISHES.wall.sky.colour),"the walls are painted")
 	check(Scene3D.walls(game.model).any(func(wall): return wall[5]==PlannerRooms.FINISHES.wall.sky.colour) and Scene3D.surroundings(game.model).any(func(piece): return piece[0]=="kit_floor_tile"),"on the 3D floor too")
+	var tiles: Array=Scene3D.surroundings(game.model).filter(func(piece): return piece[0]=="kit_floor_tile")
+	check(not tiles.is_empty() and tiles.all(func(piece): return piece.size()==3 and piece[2]=="blue"),"and Blue tiles get blue paint there")
+	var mesh: Mesh=Scene3D.make("kit_floor_tile").find_children("*","MeshInstance3D",true,false)[0].mesh
+	var tone: Color=mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][0].srgb_to_linear()*Scene3D.BLUE_TILES
+	check(tone.b>tone.r*1.5 and tone.b>tone.g,"which makes them blue: %s" % tone)
 	check(Scene3D.things(game.model)["crew:0"].get("company")==Company.SIGNS[4][1],"with the clothing")
 	check(game.floor_painter.crew_cloth()=={"cloth":Company.SIGNS[4][1]},"and on the drawn floor")
 	game.queue_redraw()

@@ -12,14 +12,15 @@ const NEAR=2               # a machine so many tiles outside the room is still h
 const LOUD_AT=2            # so many working machines make a work room loud; one does in any other room
 const TIGHT_PERCENT=35
 const ROOMY_PERCENT=75
+const ROOMY_TILES=6        # a smaller room is never called roomy
 const LONG_WALK=16
 const SHORT_WALK=6
 
 ## Measure and whether it is liked -> [the sentence, where it comes from, what the builder can do]. The cause takes the
 ## numbers of remarks() in that order.
 const SAID={
-	"light:miss":["I never see daylight in here.","Windows in this room: %d, for %d tiles.","Put in a window: Build, Draw room, Window in a wall."],
-	"light:like":["It is nice and bright in here.","Windows in this room: %d, for %d tiles.",""],
+	"light:miss":["I never see daylight in here.","Windows to the outside: %d, for %d tiles.","Daylight comes only through an outer wall: put a window there (Build, Draw room, Window in a wall) or move the room to one."],
+	"light:like":["It is nice and bright in here.","Windows to the outside: %d, for %d tiles.",""],
 	"noise:miss":["It is hard to hear each other in here.","Machines at work in this room or up to %d tiles from it: %d.","Move a machine away, or use the room for something else."],
 	"noise:like":["It is lovely and quiet in here.","Machines in this room or up to %d tiles from it: %d.",""],
 	"space:miss":["There is hardly room to turn around in here.","Free floor in this room: %d of %d tiles.","Pull a wall out or move something."],
@@ -29,11 +30,10 @@ const SAID={
 	"look:like":["I like how it looks in here.","The floor or the walls of this room have a finish of their own.",""]}
 
 
-## The counts of a room: windows, tiles, free tiles, machines heard and at work, steps to the break room (-1: no way or none).
+## The counts of a room: windows to the outside, tiles, free tiles, machines heard and at work, steps to the break room (-1: no way or none).
 static func measure(model, room: Dictionary) -> Dictionary:
 	var tiles: Dictionary={}
 	for cell in PlannerRooms.cells(room): if model.floor_has(cell): tiles[cell]=true
-	var panes: Array=room.get("windows",[])+model.s.get("site",{}).get("windows",[]).filter(func(pane): return tiles.has(Vector2i(int(pane[0]),int(pane[1]))))
 	var taken: Dictionary=Placement.obstacles(model.s)
 	var heard: int=0
 	var working: int=0
@@ -44,7 +44,7 @@ static func measure(model, room: Dictionary) -> Dictionary:
 		heard+=1
 		if model.station_activity(index)=="Working": working+=1
 	var free: Array=tiles.keys().filter(func(cell): return not taken.has(cell))
-	return {"tiles":tiles.size(),"windows":panes.size(),"free":free.size(),"heard":heard,"working":working,"walk":steps_to_break(model,room,free)}
+	return {"tiles":tiles.size(),"windows":PlannerRooms.daylight(model,tiles),"free":free.size(),"heard":heard,"working":working,"walk":steps_to_break(model,room,free)}
 
 
 static func steps_to_break(model, room: Dictionary, free: Array) -> int:
@@ -74,6 +74,6 @@ static func remarks(model, room: Dictionary) -> Array:
 	if room.has("look"): say.call("look:like",[])
 	if m.windows*TILES_PER_WINDOW>=m.tiles: say.call("light:like",[m.windows,m.tiles])
 	if m.heard==0: say.call("noise:like",[NEAR,0])
-	if share>=ROOMY_PERCENT: say.call("space:like",[m.free,m.tiles])
+	if share>=ROOMY_PERCENT and m.tiles>=ROOMY_TILES: say.call("space:like",[m.free,m.tiles])
 	if m.walk>=0 and m.walk<=SHORT_WALK: say.call("walk:like",[m.walk,SHORT_WALK])
 	return found

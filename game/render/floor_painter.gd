@@ -485,6 +485,7 @@ func _draw() -> void:
 	bar_rects.clear()
 	name_rects.clear()
 	icon_rects.assign(main.inventory_surface.pictogram_marks().map(main.inventory_surface.pictogram_rect))
+	if not main.build_mode: for mark in main.floor_signals.emergencies(): icon_rects.append(main.floor_signals.icon_rect(mark).grow(3))
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	if RealArt.on:

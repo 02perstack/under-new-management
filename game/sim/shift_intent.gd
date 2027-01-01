@@ -36,6 +36,10 @@ static func number(model) -> int:
 	if not model.is_sandbox(): return Delegation.shift(model)
 	return int(data(model.s).get("shift",0))+(0 if of_shift(model) else 1)
 
+## Which page of the journal the crew has.
+static func set_page(model, at: String) -> void:
+	model.s[KEY].page=at
+
 ## Gives the page to the crew. `limit` is -1 when no amount was written. "" or why not.
 static func give(model, told: Dictionary, limit: int, first: String) -> String:
 	if not model.s.has("supply"): return "A crew can follow an intent in a running business."

@@ -119,6 +119,13 @@ static func combined(mesh: Mesh) -> ArrayMesh:
 	return made
 
 static var _paints: Dictionary={}
+## #1940: the tiles of the model are beige, so the finish called Blue tiles is the same model under blue paint.
+const BLUE_TILES=Color(0.36,0.62,1.0)
+static func blue_tiles() -> StandardMaterial3D:
+	if not _paints.has("blue"):
+		_paints.blue=point_paint(false).duplicate()
+		_paints.blue.albedo_color=BLUE_TILES.linear_to_srgb()
+	return _paints.blue
 static func point_paint(metal: bool) -> StandardMaterial3D:
 	if not _paints.has(metal):
 		var paint:=StandardMaterial3D.new()
@@ -348,6 +355,7 @@ static func surroundings(model) -> Array:
 	var lay=func(id: String, cell: Vector2, lift: float):
 		placed.append([id,Transform3D(Basis.from_scale(Vector3(fit,1,fit)),spot(cell,size,lift))])
 	var floors: Dictionary={}
+	var blue: Dictionary={}
 	var zones: Dictionary=Zones.tiles(site)
 	for cell in zones: if ZONE_FLOORS.has(zones[cell]): floors[cell]=ZONE_FLOORS[zones[cell]]
 	for room in site.get("rooms",[]):
@@ -355,7 +363,10 @@ static func surroundings(model) -> Array:
 		var chosen: Dictionary=PlannerRooms.finish_of(room,"floor")
 		if kind.is_empty() and chosen.is_empty(): continue
 		var cells: Array=FloorArt.room_tiles(model,room)
-		for cell in cells: floors[cell]=chosen.get("model",ROOM_FLOORS.get(kind,"tile"))
+		for cell in cells:
+			floors[cell]=chosen.get("model",ROOM_FLOORS.get(kind,"tile"))
+			if chosen.get("model","")=="tile": blue[cell]=true
+			else: blue.erase(cell)
 		if kind.is_empty(): continue
 		var taken: bool=cells.any(func(cell): return model.s.stations.any(func(station): return cell in model.station_cells(station)))
 		if cells.is_empty() or taken: continue  # a machine stands in it: the room keeps its floor only
@@ -372,7 +383,9 @@ static func surroundings(model) -> Array:
 				for x in range(-1,2):
 					var near: Vector2i=model.cell_vec(tile)+Vector2i(x,y)
 					if model.floor_has(near) and not floors.has(near): floors[near]="cleanroom"
-	for cell in floors: lay.call("kit_floor_"+floors[cell],Vector2(cell),0.004)
+	for cell in floors:
+		lay.call("kit_floor_"+floors[cell],Vector2(cell),0.004)
+		if blue.has(cell) and floors[cell]=="tile": placed.back().append("blue")
 	var bay: Rect2=Rect2(SectorArt.CraneBay.bay(model.s)) # G-065
 	if bay.has_area():
 		var crane_scale: float=fitted("h07",bay.size*size)
@@ -623,11 +636,12 @@ func refresh_shell(model) -> void:
 		if str(piece[0]).begins_with("world_"):  # scenery is left out with the wall it stands behind
 			var from:=Vector2(piece[1].origin.x-width*0.5,piece[1].origin.z-depth*0.5)
 			side=Vector2(signf(from.x),0) if absf(from.x)/width>absf(from.y)/depth else Vector2(0,signf(from.y))
-		groups.get_or_add([piece[0],side],[]).append(piece[1])
+		groups.get_or_add([piece[0],side]+piece.slice(2),[]).append(piece[1])
 	for group in groups:
 		var holder:=Node3D.new()
 		shell.add_child(holder)
 		scatter(group[0],groups[group],holder)
+		if group.size()>2: for part in holder.get_children(): part.material_override=blue_tiles()
 		if group[1]!=Vector2.ZERO: shell_walls.append([holder,group[1],true])
 
 var _finishes: Dictionary={}
@@ -669,6 +683,19 @@ func add_bench_lamp(stand: Dictionary) -> void:
 	light.omni_range=tile*2.2
 	shell.add_child(light)
 
+const PANE_PAINTS={"builder_frame":Color("2b2622"),"builder_glass":Color("6fb6c4")}
+## #1935: a window of the builder as [paint, middle, size]: glass with a bar in the middle and a frame round it, which stand
+## out of the wall on both sides. Inner walls are low here, so their windows are low too.
+static func pane_boxes(pane: Vector2, along_x: bool, outer: bool, size: float) -> Array:
+	var wide: float=size*PlannerRooms.PANE_REACH*2.0
+	var sill: float=1.3 if outer else 0.3
+	var lintel: float=2.5 if outer else ROOM_HEIGHT-0.15
+	var deep: float=0.5 if outer else 0.24
+	var found: Array=[]
+	for part in [["builder_frame",wide+0.16,lintel-sill+0.16,deep],["builder_glass",wide,lintel-sill,deep+0.04],["builder_frame",0.06,lintel-sill,deep+0.08]]:
+		found.append([part[0],Vector3(pane.x,(sill+lintel)*0.5,pane.y),Vector3(part[1] if along_x else part[3],part[2],part[3] if along_x else part[1])])
+	return found
+
 func add_wall(wall: Array) -> void:
 	var a: Vector2=wall[0]
 	var b: Vector2=wall[1]
@@ -678,10 +705,8 @@ func add_wall(wall: Array) -> void:
 	var middle: Vector2=(a+b)*0.5
 	var holder:=Node3D.new()
 	shell.add_child(holder)
-	for pane in wall[4] if wall[6]==1.0 else []: # #1935: the builder's own windows stand out of the wall on both sides
-		var wide: float=tile*0.68
-		var deep: float=0.5 if wall[3] else 0.2
-		box(holder,Vector3(pane.x,1.55,pane.y),Vector3(wide if along_x else deep,1.0,deep if along_x else wide),flat("builder_glass",Color("9fcfd0"),0.15))
+	for pane in wall[4] if wall[6]==1.0 else []:
+		for part in pane_boxes(pane,along_x,wall[3],tile): box(holder,part[1],part[2],flat(part[0],PANE_PAINTS[part[0]],0.15 if part[0]=="builder_glass" else 0.95))
 	if not wall[3]:
 		shell_walls.append([holder,Vector2.ZERO,false]) # G-044: goes with Walls down, never for the camera's sake
 		var high: float=maxf(0.05,ROOM_HEIGHT*wall[6]) # #1943
@@ -695,7 +720,8 @@ func add_wall(wall: Array) -> void:
 	for index in count:
 		var at: Vector2=a.lerp(b,(index+0.5)/count)
 		var turn: Basis=Basis(Vector3.UP,facing(-wall[2]))*Basis.from_scale(Vector3(run/count/4.0,WALL_HEIGHT/6.0,0.6))
-		panels["world_clerestory" if index%3==1 else "world_clad"].append(Transform3D(turn,Vector3(at.x,0,at.y)))
+		var covered: bool=wall[4].any(func(pane): return pane.distance_to(at)<run/count*0.5+tile*PlannerRooms.PANE_REACH) # a window of the builder is there
+		panels["world_clerestory" if index%3==1 and not covered else "world_clad"].append(Transform3D(turn,Vector3(at.x,0,at.y)))
 	for id in panels: scatter(id,panels[id],holder)
 
 const SHAPES=["box","can","dome","patch","haze"]

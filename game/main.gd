@@ -1759,12 +1759,15 @@ func advance_to_scheduled_order() -> void:
 	toggle_run()
 	if running: advance_until=target
 
+const WORKS_NOTE="The building work is ready."
+
 ## #1943: nobody has to watch building work: the clock runs on to its last minute, and stops for whatever it always stops for.
 func run_on_to_works(minute: int) -> void:
 	if not running: toggle_run()
 	if not running: return
 	advance_until=minute
-	advance_note="The building work is ready."
+	advance_note=WORKS_NOTE
+	model.set_meta("works_cancelled","")
 
 ## HF-18: hands the floor to the appointed leads until 08:00, at the fastest clock.
 func run_night() -> void:
@@ -2620,7 +2623,9 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				show_pause_notice(advance_note if also.is_empty() else L.t(advance_note)+" "+L.t(also))
+				var cancelled: String=model.get_meta("works_cancelled","") if advance_note==WORKS_NOTE else ""
+				if not cancelled.is_empty(): advance_note=cancelled
+				show_pause_notice(advance_note if also.is_empty() else L.dynamic(advance_note)+" "+L.t(also))
 				save_game(3)
 				autosave_due=false
 				refresh()
@@ -2989,7 +2994,7 @@ func open_casual_orders() -> void: casual_mode.open_casual_orders()
 
 func fit_site_camera() -> void: floor_camera.fit_site_camera()
 
-func open_site_setup() -> void: casual_mode.open_site_setup()
+func open_site_setup(copy: String="") -> void: casual_mode.open_site_setup(copy)
 
 func open_workplace_import(site_setup: bool=false) -> void: casual_mode.open_workplace_import(site_setup)
 

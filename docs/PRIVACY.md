@@ -26,6 +26,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Team results you import to compare a class | `user://class_results` |
 | Results of timed workshops | `user://workshop-result-*` |
 | The lines people write on the debrief board ("One line from everybody") | Not stored. They stay in memory until you delete them, start another workshop or close the game |
+| Places you keep in the gallery: a picture, the name you type, the date, the results of that moment and the plan of the floor with the names of the crew. At most 24; **Delete** in the gallery removes one | `user://gallery` |
 | Photos you take in the game, and plan pictures you place under a floor | `user://photos`, `user://underlays` |
 | The tests you design yourself for a Ghost experiment: your question, what you expected, what you measured and the result, for the last 100 tests. No save or learner record contains them; a report or trial file that you export contains the test it belongs to. You can delete each test under My earlier tests | `user://test_log.json` |
 | Your own plans, blueprints, Ghost experiments, trial setups and variants, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `ghost_trial_setups.cfg`, `ghost_variants`, `brand.json`, `translations`, `content-packs.json` |

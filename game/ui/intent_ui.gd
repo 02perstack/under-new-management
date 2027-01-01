@@ -114,7 +114,7 @@ static func form(game, open_page: Dictionary) -> bool:
 		if refused=="": refused=Intent.give(game.model,written.told,limit,written.first)
 		if refused=="":
 			var kept: Dictionary=Log.hand(run,shift,written,had)
-			game.model.s[Intent.KEY].page=kept.at
+			Intent.set_page(game.model,kept.at)
 			refused=kept.problem
 			state.closed=refused==""
 		show(game,L.dynamic(refused))
