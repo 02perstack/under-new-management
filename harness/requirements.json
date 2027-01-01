@@ -35694,5 +35694,24 @@
  ],
  "dependencies": [],
  "next_action": "The owner decides about the plan for issue 1695: which limits of a site are raised, and whether the simulation gets a thread of its own."
+},
+{
+ "id": "ACC-6201",
+ "description": "A supervisor can win over an experienced worker who opposes a change (#1602)",
+ "acceptance": "In the dilemma \"Ren was there last time\" the page first says who gains and who pays. Ren's objection is partly right: thinner metal comes, and a cabinet is returned unless the supervisor used the objection. Jules, Ren and Sam move towards the new way and away from it over six months, and the page shows who stands where. In the sixth month the extra minutes at Assembly follow from who still uses the sheet. Every beginning can be mended, and no list of names lasts.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who leads a shift must review the case; it stays a draft until then."
 }
 ]

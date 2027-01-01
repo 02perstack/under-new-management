@@ -11218,7 +11218,7 @@ const PRODUCTION={
 	"Try the case again":"Repetir el caso",
 	"Dilemma: %s (draft, not reviewed)":"Dilema: %s (borrador, sin revisar)",
 	"Practise it first: a negotiation in which the others answer (draft, not reviewed)":"Practicarlo antes: una negociación en la que los demás responden (borrador, sin revisar)",
-	"This dilemma is a draft. Nobody has reviewed it.":"Este dilema es un borrador. Nadie lo ha revisado.",
+	"This dilemma is a draft made by an AI tool. Nobody has reviewed it.":"Este dilema es un borrador hecho por una herramienta de IA. Nadie lo ha revisado.",
 	"All case files":"Todos los casos",
 	"Choose one of the case files.":"Elige uno de los casos.",
 	"This case is finished.":"Este caso está terminado.",

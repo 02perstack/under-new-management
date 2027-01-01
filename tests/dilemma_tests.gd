@@ -71,11 +71,13 @@ func follow(id: String, entry: Dictionary) -> void:
 func result(entry: Dictionary, end: Dictionary) -> Array:
 	return entry.play.measures.map(func(key): return end.counts[key])
 
-## The dilemmas this suite plays; dilemma_limits_tests.gd plays the others, so that neither takes long.
+## The dilemmas this suite plays; dilemma_limits_tests.gd and people_case_tests.gd play the others, so that neither takes long.
 const APART=["a-hospital-under-water","past-the-limit","a-step-nobody-can-explain"]
+## Epic #1499: people_case_tests.gd plays these.
+const PEOPLE=["ren-was-there-last-time"]
 
 func mine(id: String) -> bool:
-	return id not in APART
+	return id not in APART+PEOPLE
 
 func stories() -> void:
 	var honest: Dictionary=RoleDay.play(ID,HONEST).counts
@@ -207,13 +209,13 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 	press(L.t("Dilemmas"))
 	press(RoleDay.text(entry.title,spanish))
 	for moment in entry.moments:
-		check(game.report_text.text.contains(RoleDay.text(moment.prompt,spanish).get_slice("{",0)) and game.report_text.text.contains(L.t("This dilemma is a draft. Nobody has reviewed it.")),"ACC-4103: each step shows its question and that it is a draft: %s %s" % [id,locale])
+		check(game.report_text.text.contains(RoleDay.text(moment.prompt,spanish).get_slice("{",0)) and game.report_text.text.contains(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.")),"ACC-4103: each step shows its question and that it is a draft: %s %s" % [id,locale])
 		press(RoleDay.text(moment.options[0].text,spanish))
 		await process_frame
-	check(not game.report_text.text.contains(RoleDay.play(id,picks,spanish).debrief) and game.report_text.text.contains(L.t("This dilemma is a draft. Nobody has reviewed it.")),"#1561: the player may explain it first: "+id)
+	check(not game.report_text.text.contains(RoleDay.play(id,picks,spanish).debrief) and game.report_text.text.contains(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.")),"#1561: the player may explain it first: "+id)
 	press(L.t("Skip this question"))
 	var shown: String=game.report_text.text
-	check(shown.contains(RoleDay.play(id,picks,spanish).debrief) and shown.contains(L.t("This dilemma is a draft. Nobody has reviewed it.")),"ACC-4103: the results are on screen: %s %s" % [id,locale])
+	check(shown.contains(RoleDay.play(id,picks,spanish).debrief) and shown.contains(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.")),"ACC-4103: the results are on screen: %s %s" % [id,locale])
 	check(shown.contains(L.t("Who pays for this choice, and do they know it yet?")),"ACC-5738: a result ends with questions, because its figures can reward a lie: "+id)
 	check(not shown.contains(L.t("Met: %s").trim_suffix("%s")) and not shown.contains(L.t("Not met: %s").trim_suffix("%s")) and not game.shell.settings.has_section_key("role_days",id),"ACC-4103: no goals ticked and no best kept: "+id)
 	if spanish: check(not shown.contains("What happened") and not shown.contains("This dilemma"),"ACC-4103: no English left: "+id)

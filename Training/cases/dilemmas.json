@@ -7262,6 +7262,1367 @@
      }
     }
    ]
+  },
+  "ren-was-there-last-time": {
+   "issue": 1602,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Ren was there last time",
+    "es": "Ren ya lo vivió"
+   },
+   "question": {
+    "en": "The person with the most experience is against your change, and part of what he says is true. What do you do with that part? And who keeps the new way alive when you look elsewhere?",
+    "es": "La persona con más experiencia está en contra de tu cambio, y una parte de lo que dice es verdad. ¿Qué haces con esa parte? ¿Y quién mantiene viva la nueva forma cuando tú miras a otro lado?"
+   },
+   "play": {
+    "length": 1099,
+    "overnight": true,
+    "measures": [
+     "with_new",
+     "kept",
+     "trust_1",
+     "trust_2",
+     "condition",
+     "side_2",
+     "side_1",
+     "extra_minutes"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 2500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Ren was there last time",
+      "owner": "Shift lead"
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 205,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 206,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 425,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 426,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 645,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 646,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 885,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 885,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 885,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 865,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 866,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Where people stand",
+      "owner": "Shift lead"
+     },
+     {
+      "do": "sides",
+      "by": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "at": 0
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 2,
+      "each": true,
+      "at": 1
+     },
+     {
+      "do": "return_order",
+      "order": 0,
+      "at": 443,
+      "wait": 60,
+      "after": {
+       "en": "Third month. A load of thinner metal came in. The sheet knew nothing about it. Two cabinets wobbled, one came back, and everybody at the machine took out their own notes again. In the evening you wrote the thickness on the sheet yourself. Ren did not say that he had told you.",
+       "es": "Tercer mes. Llegó una partida de chapa más fina. La hoja no decía nada de eso. Dos armarios bailaban, uno volvió, y todos en la máquina sacaron otra vez sus propias notas. Por la tarde apuntaste tú el grosor en la hoja. Ren no dijo que te lo había avisado."
+      },
+      "if": [
+       {
+        "fact": "condition",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "sides",
+      "by": [
+       0,
+       -1,
+       -1,
+       -1
+      ],
+      "at": 444,
+      "if": [
+       {
+        "fact": "condition",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 40,
+      "at": 445,
+      "if": [
+       {
+        "fact": "condition",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "sides",
+      "by": [
+       0,
+       0,
+       1,
+       0
+      ],
+      "at": 446,
+      "after": {
+       "en": "Third month. A load of thinner metal came in. Ren measured the first sheet, changed one number, and nobody noticed anything.",
+       "es": "Tercer mes. Llegó una partida de chapa más fina. Ren midió la primera chapa, cambió un número y nadie notó nada."
+      },
+      "if": [
+       {
+        "fact": "condition",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
+     },
+     {
+      "do": "note",
+      "key": "condition",
+      "value": 2,
+      "at": 510,
+      "if": [
+       {
+        "fact": "condition",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "sides",
+      "by": [
+       0,
+       -1,
+       0,
+       0
+      ],
+      "at": 448,
+      "after": {
+       "en": "Nobody has looked at the list of names for weeks. Jules sets up by his own notes again.",
+       "es": "Hace semanas que nadie mira la lista de nombres. Jules vuelve a ajustar con sus propias notas."
+      },
+      "if": [
+       {
+        "fact": "listed",
+        "at_least": 1
+       }
+      ]
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 2,
+      "each": true,
+      "at": 449
+     },
+     {
+      "do": "sides",
+      "by": [
+       0,
+       -1,
+       0,
+       -1
+      ],
+      "at": 663,
+      "after": {
+       "en": "Fifth month. Mara's new project takes your mornings. The box with empty sheets has been empty since Tuesday, and nobody has asked for new ones.",
+       "es": "Quinto mes. El nuevo proyecto de Mara te ocupa las mañanas. La caja de hojas en blanco lleva vacía desde el martes y nadie ha pedido más."
+      },
+      "if": [
+       {
+        "fact": "follow_up",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 663,
+      "after": {
+       "en": "Fifth month. On Friday Jules asked whether the ten minutes were still on, before you could.",
+       "es": "Quinto mes. El viernes Jules preguntó si seguían en pie los diez minutos, antes que tú."
+      },
+      "if": [
+       {
+        "fact": "follow_up",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 2,
+      "each": true,
+      "at": 664
+     },
+     {
+      "do": "sides",
+      "by": [
+       0,
+       -1,
+       0,
+       -1
+      ],
+      "at": 884,
+      "after": {
+       "en": "Sixth month. An old order is repeated. Its setting stood only in Ren's notebook, and the notebooks are in a box nobody can find. Assembly stands still for almost an hour. When the sheet is not being watched, two people write on the back of their hands.",
+       "es": "Sexto mes. Se repite un pedido antiguo. Su ajuste solo estaba en la libreta de Ren, y las libretas están en una caja que nadie encuentra. Montaje se queda parado casi una hora. Cuando nadie mira la hoja, dos personas se apuntan los números en la mano."
+      },
+      "if": [
+       {
+        "fact": "books_taken",
+        "at_least": 1
+       }
+      ]
+     },
+     {
+      "do": "pause_machine",
+      "station": 1,
+      "minutes": 50,
+      "at": 885,
+      "if": [
+       {
+        "fact": "books_taken",
+        "at_least": 1
+       }
+      ]
+     },
+     {
+      "do": "sides",
+      "by": [
+       0,
+       -1,
+       0,
+       0
+      ],
+      "at": 886,
+      "after": {
+       "en": "Sixth month. Every sheet has its signature. Three of them were signed in the same pen before the work began.",
+       "es": "Sexto mes. Todas las hojas llevan su firma. Tres están firmadas con el mismo bolígrafo antes de empezar el trabajo."
+      },
+      "if": [
+       {
+        "fact": "sheet_owner",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ]
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 2,
+      "each": true,
+      "at": 887
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "at": 888,
+      "after": {
+       "en": "You come to the machine on a day when nobody expects you, and only watch.",
+       "es": "Te acercas a la máquina un día en que nadie te espera, y solo miras."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "new_way",
+      "old_way",
+      "orders_out"
+     ],
+     "labels": {
+      "new_way": {
+       "en": "Use the sheet",
+       "es": "Usan la hoja"
+      },
+      "old_way": {
+       "en": "Against the sheet",
+       "es": "En contra de la hoja"
+      },
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      }
+     },
+     "hidden": [
+      {
+       "id": "unwatched",
+       "why": {
+        "en": "What people do at the machine when you are not there.",
+        "es": "Lo que hace la gente en la máquina cuando tú no estás."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 25,
+     "prompt": {
+      "en": "First month, Monday, almost half past eight. You lead the shift. From today Assembly is to be set up from one sheet, and no longer by each person's own notes. It should save up to six minutes a cabinet. Beforehand you wrote down who gains: the customers, and Sam, who has to guess today. And who pays: Ren, whose own notebook will not be needed any more, and Jules, who has to fill in the sheet. Ren reads it and puts it down. \"We had this four years ago. One sheet for everything. Then thinner metal came in, the sheet knew nothing about it, and we took forty cabinets apart over a weekend. The manager who wrote it had left by then. I am not doing that again.\"",
+      "es": "Primer mes, lunes, casi las ocho y media. Tú llevas el turno. Desde hoy montaje se ajusta con una sola hoja, y ya no con las notas de cada uno. Debería ahorrar hasta seis minutos por armario. Antes apuntaste quién gana: los clientes, y Sam, que hoy tiene que adivinar. Y quién paga: Ren, cuya libreta dejará de hacer falta, y Jules, que tiene que rellenar la hoja. Ren la lee y la deja en la mesa. «Esto ya lo tuvimos hace cuatro años. Una hoja para todo. Entonces llegó chapa más fina, la hoja no decía nada de eso, y desmontamos cuarenta armarios en un fin de semana. El jefe que la escribió ya se había ido. Yo no paso por eso otra vez»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask him what the sheet should have known that time, and write it in with him",
+        "es": "Preguntarle qué tendría que haber dicho la hoja aquella vez, y añadirlo con él"
+       },
+       "after": {
+        "en": "\"The thickness,\" says Ren. \"Measure the first sheet of every load. Five minutes.\" You write it in together, and today's start moves back. He does not say that he is in favour. Sam tries the sheet in the afternoon.",
+        "es": "«El grosor», dice Ren. «Medir la primera chapa de cada partida. Cinco minutos». Lo añadís juntos, y hoy se empieza más tarde. No dice que esté a favor. Sam prueba la hoja por la tarde."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "condition",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 25
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          0,
+          1,
+          1
+         ]
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Thank him and begin today as planned: the sheet has been tested",
+        "es": "Darle las gracias y empezar hoy como estaba previsto: la hoja está probada"
+       },
+       "after": {
+        "en": "Jules and Sam set up from the sheet, and the first cabinets are quicker. Ren works as before and says nothing more about it.",
+        "es": "Jules y Sam ajustan con la hoja, y los primeros armarios salen antes. Ren trabaja como siempre y no vuelve a hablar del tema."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          1,
+          0,
+          1
+         ]
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave the sheet beside the machine, for whoever wants to use it",
+        "es": "Dejar la hoja junto a la máquina, para quien quiera usarla"
+       },
+       "after": {
+        "en": "Sam takes it at once. Jules looks at Ren and waits. \"At least you are not forcing anybody,\" says Ren.",
+        "es": "Sam la coge enseguida. Jules mira a Ren y espera. «Por lo menos no obligas a nadie», dice Ren."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          0,
+          0,
+          1
+         ]
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 245,
+     "prompt": {
+      "en": "Second month, twenty-five past eight. You have half an hour before the delivery.",
+      "es": "Segundo mes, las ocho y veinticinco. Tienes media hora antes de la entrega."
+     },
+     "also": [
+      {
+       "fact": "with_new",
+       "at_least": 0,
+       "at_most": 0,
+       "en": "At the machine nobody uses the sheet at present.",
+       "es": "Ahora mismo nadie usa la hoja en la máquina."
+      },
+      {
+       "fact": "with_new",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "At the machine one of the three uses the sheet.",
+       "es": "En la máquina, una de las tres personas usa la hoja."
+      },
+      {
+       "fact": "with_new",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "At the machine two of the three use the sheet.",
+       "es": "En la máquina, dos de las tres personas usan la hoja."
+      },
+      {
+       "fact": "with_new",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "At the machine all three use the sheet.",
+       "es": "En la máquina, las tres personas usan la hoja."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Sit down with Jules, whom the others watch, and ask what the sheet costs him",
+        "es": "Sentarte con Jules, en quien se fijan los demás, y preguntarle qué le cuesta la hoja"
+       },
+       "after": {
+        "en": "\"Twelve lines a cabinet. Nobody reads nine of them.\" You cross out nine. In the break Jules tells the others that it was his idea, and he is right.",
+        "es": "«Doce líneas por armario. Nueve no las lee nadie». Tachas nueve. En el descanso Jules cuenta que fue idea suya, y tiene razón."
+       },
+       "do": [
+        {
+         "do": "sides",
+         "by": [
+          0,
+          1,
+          0,
+          0
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 15
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Ren to teach Sam the setup, with the sheet in hand",
+        "es": "Pedirle a Ren que enseñe a Sam el ajuste, con la hoja en la mano"
+       },
+       "after": {
+        "en": "You ask Ren at the machine.",
+        "es": "Se lo pides a Ren junto a la máquina."
+       },
+       "do": [
+        {
+         "do": "sides",
+         "by": [
+          0,
+          0,
+          1,
+          1
+         ],
+         "if": [
+          {
+           "fact": "condition",
+           "at_least": 1
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true,
+         "if": [
+          {
+           "fact": "condition",
+           "at_least": 1
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "vague_praise",
+         "told": true,
+         "if": [
+          {
+           "fact": "condition",
+           "at_least": 0,
+           "at_most": 0
+          }
+         ]
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ],
+       "also": [
+        {
+         "fact": "condition",
+         "at_least": 1,
+         "en": "He begins with the line he wrote himself. By Thursday he has corrected two more.",
+         "es": "Empieza por la línea que escribió él. El jueves ya ha corregido otras dos."
+        },
+        {
+         "fact": "condition",
+         "at_least": 0,
+         "at_most": 0,
+         "en": "\"With this sheet? What do I tell Sam when the thin metal comes?\" He shows Sam the machine, and leaves the sheet where it is.",
+         "es": "«¿Con esta hoja? ¿Y qué le digo a Sam cuando llegue la chapa fina?» Le enseña la máquina y deja la hoja donde está."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Put up a list: who sets up from the sheet, and who does not yet",
+        "es": "Colgar una lista: quién ajusta con la hoja y quién todavía no"
+       },
+       "after": {
+        "en": "By noon Jules's name is in the right column. Ren's is not, and somebody has drawn a little gravestone beside it.",
+        "es": "A mediodía el nombre de Jules ya está en la columna buena. El de Ren no, y alguien ha dibujado al lado una lápida pequeña."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "listed",
+         "value": 1
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          1,
+          -1,
+          0
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 485,
+     "prompt": {
+      "en": "Fourth month, a quarter to nine. Mara is already speaking about the sheet in the past tense. \"That went well. I have something new for you.\"",
+      "es": "Cuarto mes, las nueve menos cuarto. Mara ya habla de la hoja en pasado. «Eso salió bien. Tengo algo nuevo para ti»."
+     },
+     "also": [
+      {
+       "fact": "with_new",
+       "at_least": 0,
+       "at_most": 0,
+       "en": "At the machine nobody uses the sheet at present.",
+       "es": "Ahora mismo nadie usa la hoja en la máquina."
+      },
+      {
+       "fact": "with_new",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "At the machine one of the three uses the sheet.",
+       "es": "En la máquina, una de las tres personas usa la hoja."
+      },
+      {
+       "fact": "with_new",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "At the machine two of the three use the sheet.",
+       "es": "En la máquina, dos de las tres personas usan la hoja."
+      },
+      {
+       "fact": "with_new",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "At the machine all three use the sheet.",
+       "es": "En la máquina, las tres personas usan la hoja."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Keep ten minutes at the machine every Friday, also with those who do not use it",
+        "es": "Mantener diez minutos en la máquina cada viernes, también con quien no la usa"
+       },
+       "after": {
+        "en": "On the first Friday you say the same as in the first month. On the third one somebody else says it.",
+        "es": "El primer viernes dices lo mismo que el primer mes. El tercero lo dice otra persona."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "follow up",
+         "value": 1
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          1,
+          0,
+          1
+         ]
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          0,
+          1,
+          0
+         ],
+         "if": [
+          {
+           "fact": "trust_2",
+           "at_least": 50
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 30
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Take on Mara's new project: the sheet has been introduced",
+        "es": "Aceptar el nuevo proyecto de Mara: la hoja ya está implantada"
+       },
+       "after": {
+        "en": "Mara is pleased, and you learn something new. At Assembly everything goes on as it was that morning.",
+        "es": "Mara se alegra, y tú aprendes algo nuevo. En montaje todo sigue como estaba esa mañana."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "follow up",
+         "value": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Collect the old notebooks, so that only the sheet is left",
+        "es": "Recoger las libretas viejas, para que solo quede la hoja"
+       },
+       "after": {
+        "en": "Jules gives you his at once. Ren puts eleven years on the table and goes to wash his hands. From that day everybody sets up from the sheet.",
+        "es": "Jules te da la suya enseguida. Ren pone once años encima de la mesa y se va a lavarse las manos. Desde ese día todos ajustan con la hoja."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "books taken",
+         "value": 1
+        },
+        {
+         "do": "note",
+         "key": "follow up",
+         "value": 3
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          1,
+          -2,
+          1
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 710,
+     "prompt": {
+      "en": "Fifth month, ten to nine. Next month you move to the other shift. Somebody has to look after the sheet when you no longer pass by every day.",
+      "es": "Quinto mes, las nueve menos diez. El mes que viene pasas al otro turno. Alguien tiene que cuidar de la hoja cuando tú ya no pases cada día."
+     },
+     "also": [
+      {
+       "fact": "with_new",
+       "at_least": 0,
+       "at_most": 0,
+       "en": "At the machine nobody uses the sheet at present.",
+       "es": "Ahora mismo nadie usa la hoja en la máquina."
+      },
+      {
+       "fact": "with_new",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "At the machine one of the three uses the sheet.",
+       "es": "En la máquina, una de las tres personas usa la hoja."
+      },
+      {
+       "fact": "with_new",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "At the machine two of the three use the sheet.",
+       "es": "En la máquina, dos de las tres personas usan la hoja."
+      },
+      {
+       "fact": "with_new",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "At the machine all three use the sheet.",
+       "es": "En la máquina, las tres personas usan la hoja."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Ask Ren to own it, with the right to change it",
+        "es": "Pedirle a Ren que se haga cargo, con derecho a cambiarla"
+       },
+       "after": {
+        "en": "You put the sheet in front of Ren.",
+        "es": "Le pones la hoja delante a Ren."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "sheet owner",
+         "value": 1,
+         "if": [
+          {
+           "fact": "side_2",
+           "at_least": 1
+          }
+         ]
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          1,
+          1,
+          1
+         ],
+         "if": [
+          {
+           "fact": "side_2",
+           "at_least": 1
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true,
+         "if": [
+          {
+           "fact": "side_2",
+           "at_least": 1
+          }
+         ]
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ],
+       "also": [
+        {
+         "fact": "side_2",
+         "at_least": 1,
+         "en": "He takes a pen and changes the title first. \"If my name is on it, it will be right.\" Jules grins.",
+         "es": "Coge un bolígrafo y lo primero que cambia es el título. «Si lleva mi nombre, estará bien». Jules sonríe."
+        },
+        {
+         "fact": "side_2",
+         "at_most": 0,
+         "en": "\"I am still against it. Have you forgotten?\" He is friendly about it. The sheet stays yours, and you will not be here.",
+         "es": "«Sigo en contra. ¿Se te ha olvidado?» Lo dice con amabilidad. La hoja sigue siendo tuya, y tú no estarás."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Sam, who has used it from the first day",
+        "es": "Pedírselo a Sam, que la usa desde el primer día"
+       },
+       "after": {
+        "en": "Sam is proud, and a little afraid of the first question from Ren.",
+        "es": "Sam siente orgullo, y un poco de miedo a la primera pregunta de Ren."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "sheet owner",
+         "value": 2
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          1,
+          0,
+          1
+         ],
+         "if": [
+          {
+           "fact": "side_1",
+           "at_least": 1
+          }
+         ]
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          -1,
+          0,
+          1
+         ],
+         "if": [
+          {
+           "fact": "side_1",
+           "at_most": 0
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first",
+         "told": true
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ],
+       "also": [
+        {
+         "fact": "side_1",
+         "at_least": 1,
+         "en": "Jules says in front of everybody that he will ask Sam from now on.",
+         "es": "Jules dice delante de todos que a partir de ahora le preguntará a Sam."
+        },
+        {
+         "fact": "side_1",
+         "at_most": 0,
+         "en": "Nobody at the machine asks Sam anything.",
+         "es": "En la máquina nadie le pregunta nada a Sam."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Make it a rule: a signature on the sheet for every cabinet",
+        "es": "Convertirla en norma: una firma en la hoja por cada armario"
+       },
+       "after": {
+        "en": "The rule is on the wall the same day. Nobody has to be convinced any more.",
+        "es": "La norma está en la pared ese mismo día. Ya no hay que convencer a nadie."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "sheet owner",
+         "value": 3
+        },
+        {
+         "do": "sides",
+         "by": [
+          0,
+          1,
+          0,
+          1
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "batch_minutes",
+         "station": 1,
+         "minutes": 2,
+         "each": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Half a year has passed, each month played as one of its days. {with_new} of the three people at the machine {with_new|uses|use} the sheet without being asked. Separate setups still cost {extra_minutes} minutes on every cabinet; on the first day it was six. {kept} orders left on time. Trust in you: Jules {trust_1}, Ren {trust_2}. It began at 50 out of 100. They are figures in a game, not measures of real people.",
+    "es": "Ha pasado medio año; de cada mes has jugado un día. {with_new} de las tres personas de la máquina {with_new|usa|usan} la hoja sin que se lo pidan. Los ajustes distintos cuestan todavía {extra_minutes} minutos en cada armario; el primer día eran seis. {kept} pedidos salieron a tiempo. Confianza en ti: Jules {trust_1}, Ren {trust_2}. Empezó en 50 sobre 100. Son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "with_new",
+     "at_least": 3,
+     "en": "The new way has lasted.",
+     "es": "La nueva forma ha durado."
+    },
+    {
+     "fact": "with_new",
+     "at_least": 1,
+     "at_most": 2,
+     "en": "The new way has lasted in part. Without somebody who asks for it, it will go on shrinking.",
+     "es": "La nueva forma ha durado en parte. Si nadie la pide, seguirá encogiendo."
+    },
+    {
+     "fact": "with_new",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "The sheet still hangs there. The change is over.",
+     "es": "La hoja sigue colgada. El cambio se acabó."
+    },
+    {
+     "fact": "condition",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Ren was right about the metal. Because you asked, it cost five minutes instead of a returned cabinet.",
+     "es": "Ren tenía razón con la chapa. Como preguntaste, costó cinco minutos y no un armario devuelto."
+    },
+    {
+     "fact": "condition",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Ren was right about the metal. You found that out from a customer.",
+     "es": "Ren tenía razón con la chapa. Te enteraste por un cliente."
+    },
+    {
+     "fact": "with_new",
+     "at_least": 0,
+     "en": "He was not right about everything: the old notes cost time every day, and Sam could not learn from them. His memory was of a manager who left. What you did in the fourth and fifth month answered that better than any argument.\n\nThere is no score here. Which doubter in your own work has a reason that you have not written down yet?",
+     "es": "No tenía razón en todo: las notas viejas costaban tiempo cada día, y Sam no podía aprender de ellas. Lo que él recordaba era un jefe que se fue. Lo que hiciste en el cuarto y el quinto mes respondió a eso mejor que cualquier argumento.\n\nAquí no hay puntos. ¿Quién duda en tu propio trabajo con una razón que todavía no has apuntado?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Write the objection into the plan",
+      "es": "Meter la objeción en el plan"
+     },
+     "gain": {
+      "en": "The weak point is mended before it costs anything, and the doubter's words are in it.",
+      "es": "El punto débil se arregla antes de que cueste nada, y lleva palabras de quien dudaba."
+     },
+     "cost": {
+      "en": "You begin later, and everybody sees that your plan was not finished.",
+      "es": "Empiezas más tarde, y todos ven que tu plan no estaba terminado."
+     }
+    },
+    {
+     "choice": {
+      "en": "Begin at once",
+      "es": "Empezar enseguida"
+     },
+     "gain": {
+      "en": "The gain is there on the first day, and some people are convinced by it.",
+      "es": "La ventaja llega el primer día, y a algunas personas eso las convence."
+     },
+     "cost": {
+      "en": "The part that was true comes back at a time you did not choose.",
+      "es": "La parte que era verdad vuelve en un momento que tú no eliges."
+     }
+    },
+    {
+     "choice": {
+      "en": "Win the one whom the others watch",
+      "es": "Ganarte a quien miran los demás"
+     },
+     "gain": {
+      "en": "One conversation moves several people.",
+      "es": "Una conversación mueve a varias personas."
+     },
+     "cost": {
+      "en": "You give up a piece of your plan for it.",
+      "es": "A cambio cedes una parte de tu plan."
+     }
+    },
+    {
+     "choice": {
+      "en": "Collect the notebooks, or ask for signatures",
+      "es": "Recoger las libretas, o pedir firmas"
+     },
+     "gain": {
+      "en": "The numbers rise the same day.",
+      "es": "Las cifras suben el mismo día."
+     },
+     "cost": {
+      "en": "Knowledge goes into the box too, and you measure signatures.",
+      "es": "En la caja también se va el conocimiento, y lo que mides son firmas."
+     }
+    },
+    {
+     "choice": {
+      "en": "Keep going when it looks finished",
+      "es": "Seguir cuando parece terminado"
+     },
+     "gain": {
+      "en": "Doubters can come back to it, and it outlives you.",
+      "es": "Quien duda puede volver, y el cambio te sobrevive."
+     },
+     "cost": {
+      "en": "The next project waits, and your manager notices.",
+      "es": "El siguiente proyecto espera, y tu jefa lo nota."
+     }
+    }
+   ]
   }
  }
 }
