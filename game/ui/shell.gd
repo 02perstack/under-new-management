@@ -1,6 +1,7 @@
 extends Control
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
+const EveningUi=preload("res://game/ui/evening_ui.gd")
 const Reviews=preload("res://game/sim/review_register.gd")
 const Company=preload("res://game/sim/company.gd")
 const SiteLook=preload("res://game/sim/site_look.gd")
@@ -1535,6 +1536,9 @@ func open_settings() -> void:
 	add_action(L.f("Hazard lessons: %s",L.t("only reviewed ones") if only else L.t("all, drafts too")),func(): # #1533
 		settings.set_value("gameplay","reviewed_only",not only)
 		store_settings()
+		open_settings())
+	add_action(L.f("Evenings at home after a shift: %s",L.t("On" if EveningUi.wanted(game) else "Off")),func(): # #1627
+		EveningUi.want(game,not EveningUi.wanted(game))
 		open_settings())
 	var places: Array=LegalBasis.PROFILES.keys().filter(func(id): return id!="generic") # #1541: the first and the last row are no profile
 	add_choice("Where you work (for lessons that rest on law)",["Not said"]+places.map(func(id): return LegalBasis.PROFILES[id].title)+["Another place"],([""]+places+["elsewhere"]).find(LegalBasis.here),func(index: int):

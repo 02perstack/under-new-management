@@ -84,6 +84,7 @@ const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const ShiftPreparation=preload("res://game/sim/shift_preparation.gd")
 const Recognition=preload("res://game/sim/recognition.gd")
+const Evenings=preload("res://game/sim/evenings.gd")
 const WeekPromises=preload("res://game/sim/week_promises.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
@@ -4703,6 +4704,7 @@ static func systems() -> Array[Dictionary]:
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="shift preparation",valid=func(st): return ShiftPreparation.valid_state(st),advance=func(sim): if sim.s.has(ShiftPreparation.KEY): ShiftPreparation.advance(sim)},
 		{name="thanks",valid=func(st): return Recognition.valid_state(st)},
+		{name="evenings",valid=func(st): return Evenings.valid_state(st),advance=func(sim): Evenings.advance(sim)},
 		{name="week promises",valid=func(st): return WeekPromises.valid_state(st),advance=func(sim): if sim.s.has(WeekPromises.KEY): WeekPromises.advance(sim)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="utility interruption",valid=func(st): return UtilityInterruption.valid_state(st)},

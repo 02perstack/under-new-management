@@ -36663,5 +36663,28 @@
   "ACC-420"
  ],
  "next_action": "Somebody who leads a crew reads the eight reactions and the two preferences. A crew member cannot thank another one yet."
+},
+{
+ "id": "ACC-6251",
+ "description": "Some shifts end with a short scene at somebody's home that shows what the shift left behind, without a score, and it can be switched off (#1627)",
+ "acceptance": "evenings_tests.gd: six scenes, one each for a talk that went badly, a thank-you that landed, a refused and an approved wish for time away, an exhausted person and overtime. As a campaign shift ends, one is chosen from what really happened to one person in it, and a replay chooses the same; an ordinary shift has none, never two evenings in a row, and the same scene not again within six shifts. It stands under the shift report with what led to it and the note that an AI tool wrote it and nobody has reviewed it. No scene has a figure, names an illness or gives advice, and nothing in the shop follows from it. A button under it and a line in Settings switch the scenes off and on for this computer. Role days have none. A save from before it loads; a damaged entry is refused. No line is cut and the button is whole at 800x600 with the largest text in Spanish. English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/data/evening_scenes.json",
+  "game/sim/evenings.gd",
+  "game/ui/evening_ui.gd",
+  "game/sim/simulation.gd",
+  "game/ui/report_dialogs.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/evenings_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6250"
+ ],
+ "next_action": "A person who leads a crew reads the six drafts before anybody calls them reviewed."
 }
 ]
