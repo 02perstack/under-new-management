@@ -243,7 +243,7 @@ func follow_fingers(event) -> void:
 func finger_mouse(event) -> bool:
 	if not event is InputEventMouse or event.device!=InputEvent.DEVICE_ID_EMULATION: return false
 	if pinched and not (event is InputEventMouseButton and not event.pressed): return true
-	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_LEFT or main.placement_tool.drawable(): return false
+	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_LEFT or main.placement_tool.drawable() or not main.placement_tool.pulling.is_empty(): return false
 	if event.pressed:
 		tap=event
 		pan_press=event.position
@@ -263,6 +263,7 @@ func _gui_input(event) -> void:
 	if finger_mouse(event): return
 	if event is InputEventMouseMotion:
 		if area_start!=NO_CELL: drag_area(from_screen(event.position))
+		if event.button_mask&MOUSE_BUTTON_MASK_LEFT: main.placement_tool.pull_to(from_screen(event.position))
 		var held_left: bool=event.button_mask&MOUSE_BUTTON_MASK_LEFT and pan_press!=Vector2.INF
 		if held_left and not panning and event.position.distance_to(pan_press)>PAN_SLOP:
 			panning=true
@@ -283,6 +284,7 @@ func _gui_input(event) -> void:
 		pan_press=Vector2.INF
 		panning=false
 		if area_start!=NO_CELL: finish_area()
+		main.placement_tool.pulling.erase("press")
 		finish_drag(from_screen(event.position))
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_WHEEL_UP: zoom_camera(0.1,event.position)
@@ -316,6 +318,10 @@ func _gui_input(event) -> void:
 				and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and station_on(pressed_cell)<0:
 				var hit: int=station_at_point(event.position)
 				if hit>=0: pressed_cell=main.model.cell_vec(main.model.s.stations[hit].cell)
+			if not main.placement_tool.pulling.is_empty():
+				main.placement_tool.take_wall(from_screen(event.position))
+				pan_press=Vector2.INF
+				return
 			# A room or zone is drawn by dragging and placed on release.
 			if main.placement_tool.drawable():
 				start_area(pressed_cell,event.ctrl_pressed)

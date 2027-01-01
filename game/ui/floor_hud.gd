@@ -762,6 +762,9 @@ func build_map_and_status() -> void:
 		if not host.placement_tool.painted.is_empty():
 			host.placement_tool.build_painted()
 			return
+		if not host.placement_tool.pulling.is_empty():
+			host.placement_tool.build_pull()
+			return
 		host.cancel_tool()
 		shelf.rooms_open=not shelf.rooms_open
 		host.refresh())
@@ -1837,7 +1840,7 @@ func sync() -> void:
 	if not host.build_mode or host.build_kind>=0 or host.moving: shelf.rooms_open=false
 	if not host.build_mode or shelf.rooms_open: shelf.family=-1
 	var painting: bool=not host.placement_tool.painted.is_empty()
-	rooms_button.text=L.f("Build · %s",L.money(host.placement_tool.paint_price())) if painting else L.t("Draw room")
+	rooms_button.text=L.f("Build · %s",L.money(host.placement_tool.paint_price())) if painting else L.t("Draw room" if host.placement_tool.pulling.is_empty() else "Build")
 	# The floor stays clear while a room is being painted.
 	shelf.sync(shelf.ROOMS if shelf.rooms_open else shelf.family)
 	# #1223: once a machine or item is picked, the shelf and family buttons leave the floor until it is placed or cancelled.
@@ -1847,7 +1850,7 @@ func sync() -> void:
 	host.build_hint.position=hint_home+Vector2(0,tools_depth if placing else 0.0)
 	rooms_button.position=rooms_home+Vector2(0,tools_depth if placing else 0.0)
 	for tool in host.build_tools: tool.visible=host.build_mode and not placing and tool in bar_tools
-	if placing: rooms_button.visible=painting
+	if placing: rooms_button.visible=painting or not host.placement_tool.pulling.is_empty()
 	fit_tools()
 	rotate_button.position=Vector2(1410.0-rotate_slot.size.x+host.extra_width,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
 	cancel_move_button.text=L.t("Cancel placement" if placing and not host.moving and host.site_moving<0 else "Cancel move")

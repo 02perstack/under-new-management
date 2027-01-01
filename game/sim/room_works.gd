@@ -150,7 +150,7 @@ static func quote(model, uid: int, kind: String, arg=null) -> Dictionary:
 				result.error=error
 				return result
 			var cut: Dictionary=cut_by(model,old,target)
-			result.blockers=names(cut,["machines","stock","items"])
+			result.blockers=names(cut,["machines","stock","items"])+crossed(model,old,target)
 			var delta: int=Placement.price(id,target.size)-Placement.price(id,old.size)
 			result.delta=delta
 			if target.size.x*target.size.y>old.size.x*old.size.y or delta==0: result.cost=maxi(Placement.MOVE_COST,delta)
@@ -183,7 +183,7 @@ static func _summary(kind: String, quote: Dictionary) -> String:
 	var parts: Array=[L.f("Takes %d minutes",quote.minutes)]
 	if int(quote.cost)>0: parts.append(L.f("costs %s",L.money(quote.cost)))
 	if int(quote.credit)>0: parts.append(L.f("refunds %s",L.money(quote.credit)))
-	if kind!="resize": parts.append(L.t("the room is closed meanwhile"))
+	parts.append(L.t("work in the room goes on meanwhile") if kind=="resize" else L.t("the room is closed meanwhile"))
 	return ", ".join(PackedStringArray(parts))+"."
 
 
@@ -197,6 +197,22 @@ static func cut_by(model, old: Rect2i, target: Rect2i) -> Dictionary:
 	return {"machines":found.machines.filter(func(name): return _inside(model,gone,str(name))),
 		"stock":found.stock.filter(func(name): return _location_in(model,gone,str(name))),
 		"items":found.items.filter(func(name): return _item_in(model,gone,str(name))),"crew":[]}
+
+
+## #1936: what a pulled wall would run through: machines and placed items, each with the tile people use in front of it.
+## What the walls of `old` already cut, and what cut_by() names, is left out.
+static func crossed(model, old: Rect2i, target: Rect2i) -> Array:
+	var things: Array=[]
+	for index in model.s.stations.size():
+		things.append([model.station_name(model.s.stations[index]),model.station_cells(model.s.stations[index])+[model.service_cell(index)]])
+	for item in Placement.items(model.s):
+		if Placement.layer(str(item.id))!="object": continue
+		things.append([Placement.label(item),Placement.item_cells(item)+[Placement.access_tile(model.cell_vec(item.cell),Vector2i(int(item.size[0]),int(item.size[1])),int(item.rotation))]])
+	return things.filter(func(thing):
+		var body: Array=thing[1].slice(0,-1)
+		if body.any(func(cell): return old.has_point(cell) and not target.has_point(cell)): return false
+		return [old,target].map(func(rect): return thing[1].any(func(cell): return rect.has_point(cell)) and not thing[1].all(func(cell): return rect.has_point(cell)))==[false,true]
+	).map(func(thing): return str(thing[0]))
 
 
 static func _inside(model, tiles: Array, station_name: String) -> bool:
@@ -275,7 +291,7 @@ static func _complete(model, work: Dictionary, item: Dictionary, room: Dictionar
 			var target: Rect2i=rect_of(work.to)
 			var error: String=Placement.check(model,str(item.id),target.position,0,target.size,int(work.uid))
 			if error.is_empty():
-				var cut: Array=names(cut_by(model,rect_of(room.bounds),target),["machines","stock","items"])
+				var cut: Array=names(cut_by(model,rect_of(room.bounds),target),["machines","stock","items"])+crossed(model,rect_of(room.bounds),target)
 				if not cut.is_empty(): error=L.f("%s is in the way.",", ".join(PackedStringArray(cut)))
 			if error.is_empty():
 				var old: Dictionary=room.duplicate(true)

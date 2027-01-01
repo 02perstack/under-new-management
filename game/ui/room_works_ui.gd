@@ -15,7 +15,7 @@ const WALLS=[["West wall out",[-1,0,1,0]],["West wall in",[1,0,-1,0]],["East wal
 	["North wall out",[0,-1,0,1]],["North wall in",[0,1,0,-1]],["South wall out",[0,0,0,1]],["South wall in",[0,0,0,-1]]]
 
 
-static func open(parent: Node, current: Callable, uid: int, done: Callable) -> AcceptDialog:
+static func open(parent: Node, current: Callable, uid: int, done: Callable, pull: Callable=Callable()) -> AcceptDialog:
 	var item: Dictionary=Works.room_item(current.call().s,uid)
 	var room: Dictionary=Works.room_of(current.call().s,item)
 	if room.is_empty(): return null
@@ -50,6 +50,13 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable) -> A
 		preview.text=L.f("New size %d × %d tiles",[int(target[2]),int(target[3])])+" · "+(str(offer.summary) if offer.ok else str(offer.error))
 		start.disabled=not offer.ok
 	content.add_child(section(L.t("Resize: move a wall")))
+	if pull.is_valid() and not room.has("tiles"):
+		var on_floor=Button.new()
+		on_floor.text=L.t("Pull the walls on the floor")
+		on_floor.pressed.connect(func():
+			dialog.queue_free()
+			pull.call())
+		content.add_child(on_floor)
 	var grid=GridContainer.new()
 	grid.columns=4
 	content.add_child(grid)

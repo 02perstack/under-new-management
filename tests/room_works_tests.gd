@@ -21,7 +21,9 @@ func run() -> void:
 	demolition_blocks_then_closes_refunds_and_opens_floor()
 	undo_before_time_passes_and_no_silent_loss()
 	save_reload_and_ghost_determinism()
+	walls_keep_off_machines()
 	await dialog_from_the_floor()
+	await walls_pulled_on_the_floor()
 	if failures.is_empty():
 		print("PASS: room works: resize, renovation and demolition quote cost, refund, time and blockers; closed rooms switch work and abilities off; refunds balance the books; undo, save, reload and Ghost copies agree; the Room works dialog drives them from the floor (%d checks)" % checks)
 	quit(1 if not failures.is_empty() else 0)
@@ -313,6 +315,89 @@ func dialog_from_the_floor() -> void:
 	var spanish: Array=game.find_children("RoomWorksDialog","AcceptDialog",true,false)
 	check(not spanish.is_empty() and spanish.back().find_children("*","Label",true,false).any(func(label): return str(label.text).contains("en curso")),"the dialog is in Spanish while works are under way")
 	L.select_locale("en")
+	game.queue_free()
+	await settle()
+
+
+## #1936, ACC-6518: machines stay where they are, and the one a pulled wall would run through is named.
+func walls_keep_off_machines() -> void:
+	var model=site_model()
+	var checked: int=0
+	for index in model.s.stations.size():
+		var body: Array=model.station_cells(model.s.stations[index])
+		var service: Vector2i=model.service_cell(index)
+		var far:=Rect2i(-9,-9,1,1)
+		var name: String=model.station_name(model.s.stations[index])
+		var half:=Rect2i(body[0],Vector2i.ONE)
+		check(name in Works.crossed(model,far,half),"a wall between %s and its operator names it" % name)
+		var whole:=Rect2i(mini(body[0].x,service.x)-3,mini(body[0].y,service.y)-3,12,12)
+		check(name not in Works.crossed(model,far,whole),"a wall around both does not")
+		check(name not in Works.crossed(model,half,half),"a wall that stands already is no news")
+		checked+=1
+	check(checked>=3,"all machines were tried")
+
+
+func walls_pulled_on_the_floor() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.restart()
+	game.shell.enter_session()
+	set_cash(game.model,60000)
+	Placement.place(game.model,"r10",Vector2i(4,0))
+	var uid: int=room_uid(game.model)
+	var tool=game.placement_tool
+	game.set_build_mode(true)
+	tool.open_room_works(uid)
+	await settle()
+	var button: Array=game.find_children("*","Button",true,false).filter(func(one): return one.text=="Pull the walls on the floor")
+	check(button.size()==1,"Room works leads to the walls on the floor")
+	button[0].pressed.emit()
+	await settle()
+	check(game.site_build_id=="pull" and game.hud.rooms_button.visible and game.hud.rooms_button.text=="Build" and game.hud.rotate_button.visible and game.hud.cancel_move_button.visible,"Build, Rotate and Cancel are on the screen")
+	var cash: float=game.model.s.cash
+	var stood: String=JSON.stringify(game.model.s.stations.map(func(station): return station.cell))
+	var event:=InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_LEFT
+	event.pressed=true
+	event.position=game.floor_camera.iso(Vector2(6,1))
+	game.floor_camera._gui_input(event)
+	check(tool.pulling.has("press") and game.placement_rotation==3,"a press takes the nearest wall: %d" % game.placement_rotation)
+	tool.pull_to(Vector2i(8,1))
+	check(tool.pulling.to==[4,0,5,2] and game.build_hint.text.contains("5 × 2") and game.build_hint.text.contains("Takes 1h 10m") and game.build_hint.text.contains("costs $400") and game.build_hint.text.contains("goes on meanwhile"),"size, price and time follow the wall: "+game.build_hint.text)
+	check(game.model.s.cash==cash and not game.model.s.has(Works.KEY),"looking costs nothing")
+	tool.pull_to(Vector2i(30,1))
+	check(tool.pulling.to[0]+tool.pulling.to[2]<=game.model.site_width() and tool.pulling.to[2]<=Placement.MAX_AREA,"a wall stops at the edge and at the limit: "+str(tool.pulling.to))
+	tool.pull_to(Vector2i(-30,1))
+	check(tool.pulling.to==[4,0,1,2],"and leaves one tile")
+	tool.pulling.erase("press")
+	tool.pulling.to=[4,0,3,2]
+	tool.resize_site_tool(Vector2i(1,0))
+	check(tool.pulling.to==[4,0,4,2],"the keys [ and ] move the wall too")
+	game.floor_camera.rotate_tool()
+	game.floor_camera.rotate_tool()
+	tool.resize_site_tool(Vector2i(1,0))
+	check(game.placement_rotation==1 and tool.pulling.to==[3,0,5,2],"R chooses another wall, which goes out to its own side")
+	var station: Vector2i=game.model.cell_vec(game.model.s.stations[0].cell)
+	tool.pulling.to=[station.x,station.y,1,1]
+	tool.update_placement()
+	check(game.build_hint.text.contains(game.model.station_name(game.model.s.stations[0])) and not game.placement_error.is_empty(),"what is in the way is named: "+game.build_hint.text)
+	game.queue_redraw()
+	await settle()
+	game.hud.rooms_button.pressed.emit()
+	check(not game.model.s.has(Works.KEY) and not tool.pulling.is_empty(),"and Build does not start then: "+game.status.text)
+	tool.pulling.to=[4,0,4,2]
+	tool.update_placement()
+	game.queue_redraw()
+	await settle()
+	game.hud.rooms_button.pressed.emit()
+	check(game.model.s.has(Works.KEY) and game.site_build_id.is_empty() and game.model.s.cash<cash and game.status.text.contains("Started"),"Build starts the work: "+game.status.text)
+	check(JSON.stringify(game.model.s.stations.map(func(one): return one.cell))==stood,"no machine moved")
+	Placement.undo(game.model)
+	check(not game.model.s.has(Works.KEY) and is_equal_approx(game.model.s.cash,cash),"undo takes the work back")
+	tool.begin_pull(uid)
+	game.cancel_tool()
+	check(tool.pulling.is_empty() and game.site_build_id.is_empty(),"Cancel leaves the room as it was")
 	game.queue_free()
 	await settle()
 

@@ -1293,6 +1293,19 @@ func draw_selected_worker() -> void:
 	Batched.arc(main,point+Vector2(0,3),15*main.zoom,0,TAU,28,UiTheme.TANGERINE,2.0,true)
 
 
+## #1936: the room as it would be, with the wall in hand as a bar.
+func draw_pulled_room() -> void:
+	var area: Rect2i=RoomWorks.rect_of(main.placement_tool.pulling.to)
+	var tint: Color=FLOOR_TEAL if main.placement_error.is_empty() else FLOOR_GOLD if main.placement_tool.pulling.to==main.placement_tool.pulling.from else WARNING_RED
+	for cell in SitePlacement.cells_of(area.position,area.size):
+		diamond(main.floor_camera.iso(Vector2(cell)),Color(tint,0.22),tint)
+		if tint==WARNING_RED: mark_tile(main.floor_camera.iso(Vector2(cell)),"cross",tint)
+	var low:=Vector2(area.position)-Vector2(0.5,0.5)
+	var high:=Vector2(area.end)-Vector2(0.5,0.5)
+	var wall: Array=[[Vector2(low.x,high.y),high],[low,Vector2(low.x,high.y)],[low,Vector2(high.x,low.y)],[Vector2(high.x,low.y),high]][main.placement_rotation%4]
+	for stroke in [[UiTheme.INK,11.0],[tint,6.0]]: Batched.line(main,main.floor_camera.iso(wall[0]),main.floor_camera.iso(wall[1]),stroke[0],stroke[1],true)
+
+
 ## Ghost footprint, access tile and sprite for the site tool; outline for the selected placed item.
 func draw_site_preview() -> void:
 	if main.selected_item>=0 and not main.placement_tool.site_tool_active():
@@ -1308,6 +1321,9 @@ func draw_site_preview() -> void:
 		if main.floor_camera.area_start==main.floor_camera.NO_CELL: return
 	if not main.placement_tool.site_tool_active() or not Rect2i(0,0,main.model.site_width(),main.model.site_height()).has_point(main.hover): return
 	var id: String=main.placement_tool.site_tool_id()
+	if id==main.placement_tool.PULL:
+		draw_pulled_room()
+		return
 	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
 	var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
 	if main.floor_camera.area_start!=main.floor_camera.NO_CELL and main.floor_camera.erasing: color=WARNING_RED

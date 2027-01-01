@@ -35701,5 +35701,29 @@
   "ACC-6506"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6518",
+ "description": "A builder pulls the walls of a finished room on the floor (#1936)",
+ "acceptance": "room_works_tests.gd:walls_keep_off_machines and walls_pulled_on_the_floor: Room works leads to the floor, where a drag, or R with the [ and ] keys, moves one wall up to the edge of the site and the size limit. The new size, price, minutes and that work goes on stand there before anything is paid. A machine or placed item that the wall would cut off, or part from the tile people use in front of it, stays and is named, and Build does not start. Build starts the timed work of ACC-620, undo takes it back with the money, Cancel leaves the room as it was. Doors and windows go along with their wall (ACC-6517).",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/room_works.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/room_works_ui.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/floor_hud.gd",
+  "game/render/floor_painter.gd"
+ ],
+ "tests": [
+  "tests/room_works_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-620",
+  "ACC-6517"
+ ],
+ "next_action": "None."
 }
 ]
