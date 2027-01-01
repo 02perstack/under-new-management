@@ -9,6 +9,7 @@ const Model = preload("res://game/sim/simulation.gd")
 const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const LessonLink=preload("res://game/ui/lesson_link.gd")
 const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const DecisionFilm=preload("res://game/sim/decision_film.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
@@ -30,6 +31,7 @@ const FLOOR_GOLD = UiTheme.FLOOR_GOLD
 const FLOOR_TEAL = UiTheme.FLOOR_TEAL
 var model = Model.new()
 var ghost = null
+var scratch = null ## The model of a shop that is never autosaved, so that it cannot replace the player's last shift (#1696).
 var running = false
 var speed = 1
 var accumulator = 0.0
@@ -507,6 +509,7 @@ func _ready() -> void:
 		shell.open_start()
 	set_status("Welcome to First Shift. Press Run to observe, or save a Ghost before changing the layout.")
 	Scorm.launch(start_workplace_case,func(): return model,set_status,open_hazard_lesson) # #145: a learning package opens its case
+	LessonLink.launch(self) # #1696: a link opens its lesson
 	if "--qa" in OS.get_cmdline_user_args():
 		for i in range(60): model.tick()
 		refresh()
@@ -2207,6 +2210,7 @@ var save_checked: Dictionary={}
 var history_log: Dictionary={}
 
 func save_game(slot: int=0, item_name: String="") -> bool:
+	if slot==3 and is_same(model,scratch): return true
 	var paths=slot_paths(slot)
 	var history=history_commit()
 	if history.has("error"):

@@ -36588,5 +36588,46 @@
   "ACC-6519"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6350",
+ "description": "One link opens a named lesson in place of the title screen and ends with one next step (#1696)",
+ "acceptance": "lesson_link_tests.gd:every_kind and last_page: ?lesson=<id> in the web address opens a hazard lesson, a case file or a method module without the title screen. Its last page shows one next step above its other links, another lesson ends as before, and closing the lesson leads to Learn. The address itself is replaced in the test: no browser has opened such a link yet.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/lesson_link.gd",
+  "game/main.gd",
+  "game/ui/plant_hazard_ui.gd",
+  "game/ui/method_cases_ui.gd",
+  "game/ui/module_player.gd"
+ ],
+ "tests": [
+  "tests/lesson_link_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-1600"
+ ],
+ "next_action": "Open one such link in a real browser build."
+},
+{
+ "id": "ACC-6351",
+ "description": "A lesson link opens only listed lessons and never starts, overwrites or deletes a save (#1696)",
+ "acceptance": "lesson_link_tests.gd:nothing_else: paths, saves, JSON, mark-up, other spellings and a hundred thousand characters lead to the list of lessons with one fixed sentence in English or Spanish, and nothing of the address is shown. All four save slots and their backups keep their bytes, also when the game asks for an autosave behind an open linked lesson.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/lesson_link.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/lesson_link_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6350"
+ ],
+ "next_action": "None."
 }
 ]

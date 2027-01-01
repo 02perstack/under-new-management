@@ -45,6 +45,24 @@ python -m harness.scorm hazard:machine-guarding --web <web folder> --out machine
 
 The platform receives "completed" after the learner's first answer, whichever it is. A hazard lesson has no score, so it never reports pass or fail. The package holds the whole game, so each one is large.
 
+## Send learners one link to a lesson (#1696)
+
+Where the browser build is on a website, add `?lesson=` and the lesson's id to its address. The game then opens that lesson in place of the title screen, without a menu or an account, and its last page offers one next step.
+
+```
+https://your-address.example/?lesson=machine-guarding
+```
+
+| Lesson | Where the ids are | Example |
+|---|---|---|
+| Hazard lesson | the `id` of each case in `Training/plant-hazards/` | `machine-guarding` |
+| Case file | the keys of `Training/cases/method-cases.json` | `the_faster_machine` |
+| Method module | the file names in `Training/modules/`, without `.json` | `ma12-mtbf-mttr` |
+
+- Write the id exactly. With an unknown id the game opens its list of lessons and says so.
+- The link only chooses a lesson. It cannot carry text, start or change a saved game, or open anything that the game does not list for every player. What the learner answers is kept on their device, as always.
+- A browser that has not loaded the game yet still asks before the download. Nobody has tried such a link with a class yet.
+
 ## Record an assessed result in a supervised room
 
 Use this when a result counts for something. The evidence is **your own judgement of how the learner reasoned**, not the number the game shows. Nobody outside the project has tried this text yet, and no assessment specialist has reviewed it.

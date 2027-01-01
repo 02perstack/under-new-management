@@ -24,6 +24,7 @@ const SharedIdeas=preload("res://game/sim/shared_ideas.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const Glossary=preload("res://game/ui/glossary.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
+const LessonLink=preload("res://game/ui/lesson_link.gd")
 const TARGET=44
 const QUESTION=760 # widest question before it wraps beside its answer box
 const MARGINS=Vector2i(32,48) # of the screen left free around a lesson
@@ -616,6 +617,7 @@ static func result_card(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		var at: int=order.find(ctx.scenario)
 		var left: Array=(order.slice(at+1)+order.slice(0,at)).filter(func(sid): return not last.has(sid) or not last[sid].metrics.get("done",true))
 		if not left.is_empty(): button(L.f("Next: %s",[Text.pick(Module.scenario(ctx.module,left[0]).title,lang())]),"NextPart",lines,func(): go_to(ctx,left[0])).theme_type_variation="AccentButton"
+		elif str(ctx.module.id)==LessonLink.opened: button(LessonLink.next_caption(),"NextLesson",lines,func(): leave(ctx,func(): LessonLink.go_on(ctx.game))).theme_type_variation="AccentButton"
 		else: button(L.t("Choose the next lesson"),"NextLesson",lines,func(): leave(ctx,func(): show_list(ctx.game))).theme_type_variation="AccentButton"
 	bring_into_view(ctx.body.get_parent(),card)
 

@@ -13,6 +13,7 @@ const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const Lessons=preload("res://game/ui/lesson_list.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
+const LessonLink=preload("res://game/ui/lesson_link.gd")
 const Mistakes=preload("res://game/sim/mistake_kinds.gd")
 
 static func status(model, id: String) -> String:
@@ -142,6 +143,7 @@ static func show_case(game, id: String, told: bool=false) -> void:
 				Cases.retry(game.model,id)
 				show_case(game,id))
 		lines=result.slice(0,1)+lines+result.slice(1)
+		LessonLink.finish(game,id)
 		game.report_scroll.set_deferred("scroll_vertical",0)
 	game.report_link(L.t("My notes"),func(): JournalUi.open(game,"case/"+id))
 	game.report_link(L.t("All case files"),func(): game.inspector_history.up(game,"CASE FILES",func(): show_list(game)))

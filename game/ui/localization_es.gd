@@ -4341,6 +4341,8 @@ const UI={
 	"Best price":"Mejor precio",
 	"The Rush Order":"El pedido urgente",
 	"Start your first shift":"Empieza tu primer turno",
+	"Next: start your first shift":"Siguiente: empieza tu primer turno",
+	"This version of the game does not have the lesson in your link. Choose one here.":"Esta versión del juego no tiene la lección de tu enlace. Elige una aquí.",
 	"Case files":"Casos prácticos",
 	"A problem from the floor, four decisions, then the method behind them.":"Un problema del taller, cuatro decisiones y después el método que hay detrás.",
 	"A scenario, the work itself, then feedback. No subject expert has reviewed these yet.":"Un escenario, el trabajo en sí y después la valoración. Ningún experto en la materia los ha revisado todavía.",

@@ -259,6 +259,7 @@
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
     "lesson_3d_tests.gd",
+    "lesson_link_tests.gd",
     "lesson_list_tests.gd",
     "lesson_place_tests.gd",
     "lesson_record_tests.gd",
@@ -2360,6 +2361,10 @@
     },
     "flow_modules_tests.gd": {
       "pattern": "PASS: flow modules \\d+ checks: ACC-4760",
+      "count": 1
+    },
+    "lesson_link_tests.gd": {
+      "pattern": "PASS: lesson link \\d+ checks: ACC-6350 ACC-6351",
       "count": 1
     },
     "lesson_list_tests.gd": {

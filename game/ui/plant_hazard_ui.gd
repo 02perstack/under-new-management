@@ -13,6 +13,7 @@ const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Results=preload("res://game/sim/hazard_results.gd")
 const Reviews=preload("res://game/sim/review_register.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
+const LessonLink=preload("res://game/ui/lesson_link.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Workshop3D=preload("res://game/ui/workshop_3d.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -329,6 +330,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		for source in entry.get("sources",[]):
 			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return L.t(str(source.get(key,""))) if key in ["jurisdiction","type","version"] else str(source.get(key,""))))
 		game.session_panels.note(foot,basis+"\n\n"+L.t("Sources (not legal advice)")+"\n"+"\n".join(sources))
+		LessonLink.finish(game,id)
 		game.report_link(L.t("Try another response"),func(): show_case(game,id,-1,from))
 		game.report_link(L.t(Challenge.LINK),func(): Challenge.open(game,Challenge.fields("hazard/"+id,entry,str(text(entry,"title")),[str(text(entry.responses[chosen],"label"))]),func(): show_case(game,id,chosen,from)))
 	if not model_for(id).is_empty():
