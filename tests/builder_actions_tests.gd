@@ -8,6 +8,7 @@ const Builder=preload("res://game/ui/builder_actions.gd")
 const Group=preload("res://game/planner/plan_group.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const LayoutTools=preload("res://game/planner/layout_tools.gd")
+const SitePlacement=preload("res://game/sim/site_placement.gd")
 
 var editor: Editor
 var source: TextEdit
@@ -440,6 +441,33 @@ func floor_refuses() -> void:
 	for action in ["add","box","take","move","remove"]: floor_press(action)
 	check(model.s.stations==before and not game.moving and game.placement_tool.choosing.is_empty() and not game.placement_tool.selecting_region,"Outside Build these keys change nothing.")
 
+## ACC-6560: a group, a saved part and a starter cell keep off placed racks and dock doors, as one machine does.
+func groups_keep_off() -> void:
+	fresh_floor()
+	var model=game.model
+	check(SitePlacement.place(model,"s00",Vector2i(4,4)).begins_with("Placed") and SitePlacement.place(model,"y00",Vector2i(0,7)).begins_with("Placed"),"A rack and a dock door stand on the floor.")
+	var taken: Array=[]
+	for item in model.s.site_items: taken+=SitePlacement.item_cells(item)
+	game.selected.items=[["stations",0],["stations",1]]
+	floor_press("move")
+	var moves: Dictionary=game.pending_paste
+	game.cancel_tool()
+	game.selected.items=[["stations",0],["stations",1]]
+	floor_press("copy")
+	var copies: Dictionary=game.pending_paste
+	game.cancel_tool()
+	for held in [moves,copies,LayoutTools.starter_cell("line")]:
+		var fits: int=0
+		var covered: int=0
+		for y in model.site_height():
+			for x in model.site_width():
+				var sample=model.copy_model()
+				var error: String=LayoutTools.move_together(sample,held,Vector2i(x,y)) if held.has("move") else LayoutTools.paste_at(sample,held,Vector2i(x,y))
+				if not error.is_empty(): continue
+				fits+=1
+				covered+=int(sample.s.stations.any(func(station): return sample.station_cells(station).any(func(cell): return cell in taken)))
+		check(fits>0 and covered==0,"%s stands on a placed item in %d of %d places." % [held.name,covered,fits])
+
 ## Each action has a button on the floor too, with the same text and its key.
 func floor_buttons() -> void:
 	fresh_floor()
@@ -548,6 +576,7 @@ func run() -> void:
 	editor.hide()
 	await floor_by_keyboard()
 	floor_refuses()
+	groups_keep_off()
 	await floor_buttons()
 	if failures.is_empty(): print("PASS: ACC-6503, ACC-6506 builder actions %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

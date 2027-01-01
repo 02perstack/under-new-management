@@ -5,6 +5,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Units=preload("res://game/sim/units.gd")
+const SitePlacement=preload("res://game/sim/site_placement.gd")
 const COPY_KEYS=["footprint","shape","name","process_minutes","max_workpiece","output_buffer","cost","infeed","outfeed","utilities","attachment"]
 
 static func point(value, size: Vector2i) -> bool:
@@ -165,7 +166,8 @@ static func paste(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 	var before_context=model.layout_context()
 	var before_cash: float=model.s.cash
 	for station in blueprint.stations:
-		var message: String=staged.place(int(station.kind),anchor+vec(station.cell),-1,int(station.rotation),false,vec(station.get("footprint",[1,1])),int(station.get("cost",-1)))
+		var message: String=SitePlacement.machine_blocker(staged,anchor+vec(station.cell),int(station.rotation),vec(station.get("footprint",[1,1])))
+		if message.is_empty(): message=staged.place(int(station.kind),anchor+vec(station.cell),-1,int(station.rotation),false,vec(station.get("footprint",[1,1])),int(station.get("cost",-1)))
 		if not message.begins_with("Layout updated"): return "Blueprint could not be placed: "+message
 		for key in COPY_KEYS:
 			if station.has(key): staged.s.stations.back()[key]=station[key].duplicate(true) if station[key] is Array or station[key] is Dictionary else station[key]

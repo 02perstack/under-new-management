@@ -35083,5 +35083,24 @@
   "ACC-6408"
  ],
  "next_action": "An instructor tries it with the files of a real class. Only generated files were read."
+},
+{
+ "id": "ACC-6560",
+ "description": "Machines that are moved or placed together keep off placed racks and dock doors, as one machine does (#1910)",
+ "acceptance": "builder_actions_tests.gd: with a rack and a dock door on the running floor, a moved group, a pasted group and a starter cell are tried on every tile. Where they are accepted, no machine covers a placed item, and there are places where they fit.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/layout_tools.gd",
+  "game/sim/partial_blueprints.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6506"
+ ],
+ "next_action": "None."
 }
 ]
