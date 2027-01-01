@@ -40,6 +40,67 @@ static func run(plan: String) -> Dictionary:
 	result.finding=finding(result,end)
 	return result
 
+## A guess at the walking, quick enough to follow the mouse (#1904): the steps of one order from the entry through the
+## three stages to the exit by the shortest ways, -1 when it cannot get there, and the machines nobody can walk to.
+## shortcut: every order is taken through all three stages, use the routes of the orders when plans skip stages.
+## `model` is the plan as it was last read, and `plan` that plan with something placed or moved.
+static func outlook(model, plan: Dictionary) -> Dictionary:
+	var kept: Dictionary=model.s
+	model.s=kept.duplicate()
+	model.s.links=plan.get("links",[])
+	model.s.stations=plan.stations.map(func(item): return item.merged({"cell":[int(item.x),int(item.y)],"kind":int(item.kind),"rotation":int(item.get("rotation",0))},true))
+	var ways: Dictionary=model.path_context()
+	var entry: Vector2i=model.receiving_cell()
+	var walked: Dictionary=steps_from(ways,{entry:0})
+	var result: Dictionary={"cut":{}}
+	var stages: Array=range(model.CORE_STAGES).map(func(_stage): return [])
+	for index in model.s.stations.size():
+		var work: Vector2i=model.service_cell(index)
+		if not walked.has(work): result.cut[index]=shown_name(model.station_name(model.s.stations[index]))
+		if int(model.s.stations[index].kind)<stages.size(): stages[int(model.s.stations[index].kind)].append(work)
+	for places in stages:
+		var next: Dictionary={}
+		for work in places: if walked.has(work): next[work]=walked[work]
+		walked=steps_from(ways,next)
+	result.steps=walked.get(model.dispatch_cell(),-1)
+	model.s=kept
+	return result
+
+## The fewest steps to every tile from these places, each with the steps already walked: {tile: steps}. It walks by the
+## rules of simulation.gd search_from(), but once for all places instead of once for each.
+static func steps_from(ways: Dictionary, places: Dictionary) -> Dictionary:
+	var found: Dictionary={}
+	var front: Array=[]
+	var steps: int=places.values().min() if not places.is_empty() else 0
+	var last: int=places.values().max() if not places.is_empty() else 0
+	while not front.is_empty() or steps<=last:
+		for place in places:
+			if places[place]==steps and not found.has(place) and not ways.blocked.has(place):
+				found[place]=steps
+				front.append(place)
+		steps+=1
+		var next: Array=[]
+		for here in front:
+			for way in Scenario.Model.STEPS:
+				var to: Vector2i=here+way
+				if found.has(to) or ways.blocked.has(to) or to.x<0 or to.y<0 or to.x>=ways.width or to.y>=ways.height: continue
+				if not ways.mask.is_empty() and ways.mask[to.y][to.x]!=".": continue
+				if not ways.boundaries.get(here+to,true) or not Scenario.Model.Zones.allows_step(ways.directions,here,to): continue
+				found[to]=steps
+				next.append(to)
+		front=next
+	return found
+
+## What changes between two outlooks, good or bad, in one sentence.
+static func outlook_text(before: Dictionary, after: Dictionary) -> String:
+	for index in after.cut:
+		if not before.cut.has(index): return L.f("Route blocked: nobody can walk to %s.",after.cut[index])
+	if before.steps<0: return ""
+	if after.steps<0: return L.t("Route blocked: the work cannot get from the entry to the exit.")
+	var change: int=after.steps-before.steps
+	if change==0: return L.t("Estimate: the walk of an order stays the same.")
+	return L.f("Estimate: %d steps less for each order." if change<0 else "Estimate: %d steps more for each order.",absi(change))
+
 ## A machine's name in the player's language; a name the player made up stays as it is.
 static func shown_name(name: String) -> String:
 	for machine in Catalogue.machines():

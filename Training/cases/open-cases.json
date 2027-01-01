@@ -1,0 +1,1977 @@
+{
+ "about": "Epic #1493: days on which the player says what the problem or the goal is. Played by RoleDay.play like a role day; see docs/ROLE_DAYS.md. Written by an AI tool; nobody who does this work has checked them. All people and numbers are invented.",
+ "cases": {
+  "pile_at_the_bench": {
+   "title": {
+    "en": "What is wrong here?",
+    "es": "¿Qué pasa aquí?"
+   },
+   "question": {
+    "en": "Nobody tells you what the problem is. Look, ask, and say it yourself.",
+    "es": "Nadie te dice cuál es el problema. Mira, pregunta y dilo tú."
+   },
+   "cast": {
+    "Mara": {
+     "en": "cuts the metal",
+     "es": "corta la chapa"
+    },
+    "Jules": {
+     "en": "leads the floor",
+     "es": "dirige el taller"
+    },
+    "Ren": {
+     "en": "assembles the cabinets",
+     "es": "monta los armarios"
+    },
+    "Sam": {
+     "en": "inspects the orders",
+     "es": "inspecciona los pedidos"
+    }
+   },
+   "play": {
+    "length": 220,
+    "measures": [
+     "finished",
+     "sheets",
+     "breakdowns",
+     "no_breakdown",
+     "service_due"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 1,
+     "wear": {
+      "1": 110
+     },
+     "dues": [
+      90,
+      135,
+      170,
+      195,
+      235,
+      245,
+      255,
+      265
+     ],
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 3,
+       "limit": 1500
+      },
+      {
+       "role": "floor",
+       "holder": 1,
+       "backup": 2,
+       "limit": 0
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 1,
+      "do": "repair",
+      "station": 1,
+      "wait": 210,
+      "watch": true,
+      "after": {
+       "en": "With a bang the assembly machine stops. Jules fits the last spare part, and the machine will be back in about half an hour.",
+       "es": "Con un golpe seco, la máquina de montaje se para. Jules pone el último repuesto y la máquina volverá en una media hora."
+      }
+     },
+     {
+      "at": 100,
+      "do": "away",
+      "worker": 0,
+      "start": 100,
+      "end": 170,
+      "after": {
+       "en": "Twenty to ten. Mara goes to the dentist. She will be back at ten to eleven.",
+       "es": "Las diez menos veinte. Mara se va al dentista. Volverá a las once menos diez."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "sheet_stock",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders sent today",
+       "es": "Pedidos enviados hoy"
+      },
+      "sheet_stock": {
+       "en": "Sheets on the shelf",
+       "es": "Chapas en el estante"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "causes",
+       "why": {
+        "en": "What the signs mean. The sheet on the wall gives figures and no reasons.",
+        "es": "Lo que significan las señales. La hoja de la pared da cifras, no motivos."
+       }
+      }
+     ]
+    }
+   },
+   "play_own": [
+    {
+     "moment": 0,
+     "ask": {
+      "en": "What is the problem here? Say it in one sentence, in your own words.",
+      "es": "¿Cuál es el problema aquí? Dilo en una frase, con tus palabras."
+     }
+    }
+   ],
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Ten past eight. From today you run this workshop. You have not spoken to anybody yet, and you walk round once.\n\nBetween the saw and the assembly machine stand cut parts, stacked up to your chest, with a narrow path between them. At the assembly machine Ren pulls the lever, waits, and pulls it again. There is a hum, and now and then a scraping sound. At the inspection table Sam sorts screws by size.\n\nA sheet hangs on the wall: \"Cutting 118%. Assembly 71%. Inspection 64%. Well done, Cutting!\"\n\nMara calls from the saw: \"I could go faster still, if I knew where to put it.\" Ren says: \"We run all day, and in the evening it is never enough.\" Sam says nothing.",
+      "es": "Las ocho y diez. Desde hoy diriges este taller. Aún no has hablado con nadie y das una vuelta.\n\nEntre la sierra y la máquina de montaje hay piezas cortadas, apiladas hasta el pecho, con un paso estrecho en medio. En la máquina de montaje, Ren tira de la palanca, espera y vuelve a tirar. Se oye un zumbido y, de vez en cuando, un roce. En la mesa de inspección, Sam ordena tornillos por tamaño.\n\nEn la pared cuelga una hoja: «Corte 118 %. Montaje 71 %. Inspección 64 %. ¡Bien hecho, Corte!».\n\nMara grita desde la sierra: «Podría ir aún más deprisa, si supiera dónde ponerlo». Ren dice: «Corremos todo el día y por la noche nunca basta». Sam no dice nada."
+     },
+     "ask": {
+      "limit": 5,
+      "people": {
+       "Mara": {
+        "knows": {
+         "en": "cutting, the metal, and what she is praised for",
+         "es": "el corte, la chapa y por qué la felicitan"
+        },
+        "not": {
+         "en": "what happens to her parts behind the pile",
+         "es": "qué pasa con sus piezas detrás del montón"
+        },
+        "unknown": {
+         "en": "\"I can't tell you. From here I see the saw, and then the pile.\"",
+         "es": "«No te lo puedo decir. Desde aquí veo la sierra y luego el montón»."
+        }
+       },
+       "Jules": {
+        "knows": {
+         "en": "promises to customers, services, and the sheet for the day",
+         "es": "las promesas a los clientes, las revisiones y la hoja del día"
+        },
+        "not": {
+         "en": "how the work goes at each machine: Jules has been in the office since Monday",
+         "es": "cómo va el trabajo en cada máquina: Jules lleva desde el lunes en la oficina"
+        },
+        "unknown": {
+         "en": "\"I don't know. I have been in the office since Monday.\"",
+         "es": "«No lo sé. Llevo desde el lunes en la oficina»."
+        }
+       },
+       "Ren": {
+        "knows": {
+         "en": "assembling, and how the machine behaves",
+         "es": "el montaje y cómo se porta la máquina"
+        },
+        "not": {
+         "en": "what was promised to customers, or put off to save money",
+         "es": "qué se prometió a los clientes o qué se aplazó para ahorrar"
+        },
+        "unknown": {
+         "en": "\"No idea. Nobody tells us that.\"",
+         "es": "«Ni idea. Eso no nos lo cuentan»."
+        }
+       },
+       "Sam": {
+        "knows": {
+         "en": "what arrives at the last table, and when",
+         "es": "qué llega a la última mesa y cuándo"
+        },
+        "not": {
+         "en": "why it arrives when it does",
+         "es": "por qué llega cuando llega"
+        },
+        "unknown": {
+         "en": "\"I can't say. I only see what gets this far.\"",
+         "es": "«No sé decirte. Solo veo lo que llega hasta aquí»."
+        }
+       }
+      },
+      "topics": [
+       {
+        "name": {
+         "en": "The machines",
+         "es": "Las máquinas"
+        },
+        "questions": [
+         {
+          "text": {
+           "en": "When was each machine last serviced?",
+           "es": "¿Cuándo se revisó cada máquina por última vez?"
+          },
+          "answers": {
+           "Jules": {
+            "en": "\"The saw and inspection last month. Assembly was due in spring. We put it off twice: $120, and a quarter of an hour without work.\"",
+            "es": "«La sierra e inspección, el mes pasado. A montaje le tocaba en primavera. Lo aplazamos dos veces: 120 $ y un cuarto de hora sin trabajar»."
+           }
+          },
+          "matters": {
+           "en": "It says how long the assembly machine has been waiting for its service. The sheet on the wall does not mention it.",
+           "es": "Dice cuánto lleva la máquina de montaje esperando su revisión. La hoja de la pared no lo menciona."
+          }
+         },
+         {
+          "text": {
+           "en": "What is that scraping sound?",
+           "es": "¿Qué es ese roce?"
+          },
+          "answers": {
+           "Ren": {
+            "en": "\"The machine. For three weeks now. I wait until it stops, then I pull the lever again. You get used to it.\"",
+            "es": "«La máquina. Desde hace tres semanas. Espero a que pare y tiro otra vez de la palanca. Uno se acostumbra»."
+           }
+          },
+          "matters": {
+           "en": "It turns a sound that everybody hears into a fact: the machine itself loses the time.",
+           "es": "Convierte un ruido que todos oyen en un hecho: quien pierde el tiempo es la máquina."
+          }
+         },
+         {
+          "text": {
+           "en": "Which machine cost the most?",
+           "es": "¿Qué máquina fue la más cara?"
+          },
+          "answers": {
+           "Jules": {
+            "en": "\"The saw. That is why it must never stand still.\"",
+            "es": "«La sierra. Por eso no puede pararse nunca»."
+           }
+          }
+         }
+        ]
+       },
+       {
+        "name": {
+         "en": "The work",
+         "es": "El trabajo"
+        },
+        "questions": [
+         {
+          "text": {
+           "en": "How long does one batch take you now, and how long did it take a month ago?",
+           "es": "¿Cuánto tardas ahora en un lote y cuánto tardabas hace un mes?"
+          },
+          "answers": {
+           "Ren": {
+            "en": "\"Eight minutes more than a month ago. Every batch. I work as I always did.\"",
+            "es": "«Ocho minutos más que hace un mes. En cada lote. Yo trabajo como siempre»."
+           },
+           "Mara": {
+            "en": "\"The same as ever.\"",
+            "es": "«Lo mismo de siempre»."
+           },
+           "Sam": {
+            "en": "\"The same as ever, when something comes.\"",
+            "es": "«Lo mismo de siempre, cuando llega algo»."
+           }
+          },
+          "matters": {
+           "en": "It compares now with before, for the same person and the same work. No report here does that.",
+           "es": "Compara el ahora con el antes, para la misma persona y el mismo trabajo. Ningún informe de aquí lo hace."
+          }
+         },
+         {
+          "text": {
+           "en": "What are you waiting for?",
+           "es": "¿A qué esperas?"
+          },
+          "answers": {
+           "Sam": {
+            "en": "\"For Assembly. Always for Assembly.\"",
+            "es": "«A montaje. Siempre a montaje»."
+           },
+           "Mara": {
+            "en": "\"For space.\"",
+            "es": "«A tener sitio»."
+           },
+           "Ren": {
+            "en": "\"For the lever.\"",
+            "es": "«A la palanca»."
+           },
+           "Jules": {
+            "en": "\"For five quiet minutes.\"",
+            "es": "«A tener cinco minutos tranquilos»."
+           }
+          }
+         },
+         {
+          "text": {
+           "en": "Why does it take you so long?",
+           "es": "¿Por qué tardas tanto?"
+          },
+          "any": {
+           "en": "\"I am doing what I can.\"",
+           "es": "«Hago lo que puedo»."
+          },
+          "assumes": {
+           "en": "that the person is the cause. The answer is about the person too, and you learn nothing about the machine.",
+           "es": "que la causa es la persona. La respuesta también habla de la persona, y no te enteras de nada sobre la máquina."
+          }
+         }
+        ]
+       },
+       {
+        "name": {
+         "en": "The customers",
+         "es": "Los clientes"
+        },
+        "questions": [
+         {
+          "text": {
+           "en": "What do customers complain about?",
+           "es": "¿De qué se quejan los clientes?"
+          },
+          "answers": {
+           "Jules": {
+            "en": "\"That we are late. Nobody has complained about the cabinets.\"",
+            "es": "«De que llegamos tarde. De los armarios no se ha quejado nadie»."
+           }
+          }
+         },
+         {
+          "text": {
+           "en": "Who is our best customer?",
+           "es": "¿Quién es nuestro mejor cliente?"
+          },
+          "answers": {
+           "Jules": {
+            "en": "\"Whoever pays before Friday.\"",
+            "es": "«El que paga antes del viernes»."
+           }
+          }
+         }
+        ]
+       },
+       {
+        "name": {
+         "en": "The rules here",
+         "es": "Las reglas de aquí"
+        },
+        "questions": [
+         {
+          "text": {
+           "en": "What are you praised for here?",
+           "es": "¿Por qué te felicitan aquí?"
+          },
+          "answers": {
+           "Mara": {
+            "en": "\"For cut parts a day. At 120% there is cake.\"",
+            "es": "«Por las piezas cortadas al día. Con el 120 % hay tarta»."
+           },
+           "Ren": {
+            "en": "\"For nothing, so far.\"",
+            "es": "«De momento, por nada»."
+           },
+           "Sam": {
+            "en": "\"For finding faults. There are hardly any.\"",
+            "es": "«Por encontrar fallos. Casi no hay»."
+           }
+          },
+          "tells": [
+           "Mara"
+          ],
+          "matters": {
+           "en": "It explains the pile: Mara is asked for parts, not for finished orders. Without this question she looks careless.",
+           "es": "Explica el montón: a Mara le piden piezas, no pedidos terminados. Sin esta pregunta parece descuidada."
+          }
+         },
+         {
+          "text": {
+           "en": "What do you write down every day?",
+           "es": "¿Qué anotas cada día?"
+          },
+          "answers": {
+           "Jules": {
+            "en": "\"The sheet for the day: orders, metal, guards, breaks. It is always the same, so it is quickly done.\"",
+            "es": "«La hoja del día: pedidos, chapa, protecciones, descansos. Siempre es lo mismo, así que se hace rápido»."
+           }
+          }
+         },
+         {
+          "text": {
+           "en": "Who is too slow?",
+           "es": "¿Quién va demasiado lento?"
+          },
+          "any": {
+           "en": "Nobody answers. After that everybody is careful with what they say.",
+           "es": "Nadie contesta. A partir de ahí todos miden sus palabras."
+          },
+          "assumes": {
+           "en": "that a person is to blame, and it makes everybody careful.",
+           "es": "que alguien tiene la culpa, y hace que todos se cuiden de hablar."
+          }
+         }
+        ]
+       },
+       {
+        "name": {
+         "en": "The people",
+         "es": "Las personas"
+        },
+        "questions": [
+         {
+          "text": {
+           "en": "How was your weekend?",
+           "es": "¿Qué tal el fin de semana?"
+          },
+          "any": {
+           "en": "\"Good, thank you.\"",
+           "es": "«Bien, gracias»."
+          }
+         },
+         {
+          "text": {
+           "en": "Would you like to learn another job?",
+           "es": "¿Te gustaría aprender otro trabajo?"
+          },
+          "answers": {
+           "Sam": {
+            "en": "\"Yes. I asked twice.\"",
+            "es": "«Sí. Lo he pedido dos veces»."
+           },
+           "Mara": {
+            "en": "\"Not while I am at 118%.\"",
+            "es": "«No mientras vaya al 118 %»."
+           }
+          }
+         },
+         {
+          "text": {
+           "en": "Who makes the best coffee?",
+           "es": "¿Quién hace el mejor café?"
+          },
+          "any": {
+           "en": "A finger points at Sam.",
+           "es": "Un dedo señala a Sam."
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Assembly has too few people",
+        "es": "En montaje falta gente"
+       },
+       "after": {
+        "en": "\"More hands,\" says Jules. \"That is what I say too.\"",
+        "es": "«Más manos», dice Jules. «Eso digo yo también»."
+       },
+       "do": [],
+       "moments": [
+        {
+         "at": 20,
+         "prompt": {
+          "en": "Twenty past eight. You have said it: too few people at Assembly. What do you do about it?",
+          "es": "Las ocho y veinte. Lo has dicho: falta gente en montaje. ¿Qué haces?"
+         },
+         "options": [
+          {
+           "text": {
+            "en": "Send Mara on the course for Assembly: $300, and half an hour away from the saw",
+            "es": "Mandar a Mara al curso de montaje: 300 $ y media hora lejos de la sierra"
+           },
+           "after": {
+            "en": "Mara goes as soon as her batch is out. Now three people can work at one machine.",
+            "es": "Mara va en cuanto termina su lote. Ahora tres personas pueden trabajar en una sola máquina."
+           },
+           "do": [
+            {
+             "do": "learn",
+             "worker": 0,
+             "kind": 1,
+             "in": 1,
+             "wait": 40
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Call everybody together for ten minutes and ask for more speed",
+            "es": "Reunir a todos diez minutos y pedir más ritmo"
+           },
+           "after": {
+            "en": "Everybody nods. For ten minutes nothing is made at all.",
+            "es": "Todos asienten. Durante diez minutos no se fabrica nada."
+           },
+           "do": [
+            {
+             "do": "huddle",
+             "participants": [
+              0,
+              1,
+              2,
+              3
+             ],
+             "minutes": 10,
+             "listen": false
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Stand beside Ren for five minutes and watch",
+            "es": "Ponerte cinco minutos al lado de Ren y mirar"
+           },
+           "after": {
+            "en": "Ren works quickly. Then the lever sticks, something scrapes, and both of you wait. More people would wait here too.",
+            "es": "Ren trabaja deprisa. Luego la palanca se atasca, algo roza y los dos esperan. Con más gente, aquí esperarían más."
+           },
+           "do": [
+            {
+             "do": "huddle",
+             "participants": [
+              2
+             ],
+             "minutes": 5,
+             "listen": true
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "The assembly machine takes longer than it used to, and everything waits for it",
+        "es": "La máquina de montaje tarda más que antes, y todo la espera"
+       },
+       "after": {
+        "en": "Ren looks up. \"Finally somebody hears it.\"",
+        "es": "Ren levanta la vista. «Por fin alguien lo oye»."
+       },
+       "do": [],
+       "moments": [
+        {
+         "at": 20,
+         "prompt": {
+          "en": "Twenty past eight. You have said it: the assembly machine holds everything up. What do you do about it?",
+          "es": "Las ocho y veinte. Lo has dicho: la máquina de montaje lo frena todo. ¿Qué haces?"
+         },
+         "options": [
+          {
+           "text": {
+            "en": "Have it serviced as soon as the batch in hand is out: $120, and a quarter of an hour without work",
+            "es": "Hacer que la revisen en cuanto salga el lote que tiene: 120 $ y un cuarto de hora sin trabajar"
+           },
+           "after": {
+            "en": "Jules fetches the tools. \"The customers won't like it.\"",
+            "es": "Jules va por las herramientas. «A los clientes no les va a gustar»."
+           },
+           "do": [
+            {
+             "do": "service_idle",
+             "role": "gm",
+             "station": 1,
+             "free": true,
+             "in": 1,
+             "wait": 60,
+             "after": {
+              "en": "The machine stands still. Jules opens it: the blade guide is worn flat and full of chips. In a quarter of an hour it is done, for $120.",
+              "es": "La máquina está parada. Jules la abre: la guía está gastada y llena de virutas. En un cuarto de hora queda lista, por 120 $."
+             }
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Have it serviced this evening, when the orders are out",
+            "es": "Hacer que la revisen esta tarde, cuando hayan salido los pedidos"
+           },
+           "after": {
+            "en": "Jules writes it down for this evening. The lever sticks again.",
+            "es": "Jules lo apunta para esta tarde. La palanca se atasca otra vez."
+           },
+           "do": []
+          },
+          {
+           "text": {
+            "en": "Order faster controls for it: $500",
+            "es": "Pedir un mando más rápido para la máquina: 500 $"
+           },
+           "after": {
+            "en": "They are fitted between two batches. The machine hums a little higher. It still scrapes.",
+            "es": "Lo montan entre dos lotes. La máquina zumba un poco más agudo. Sigue rozando."
+           },
+           "do": [
+            {
+             "do": "upgrade",
+             "station": 1,
+             "free": true,
+             "in": 1,
+             "wait": 60,
+             "told": true
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Cutting makes more than the others can take",
+        "es": "Corte hace más de lo que los demás pueden recibir"
+       },
+       "after": {
+        "en": "Mara puts down her gloves. \"So now I'm the problem?\"",
+        "es": "Mara deja los guantes. «¿Así que ahora el problema soy yo?»."
+       },
+       "do": [],
+       "moments": [
+        {
+         "at": 20,
+         "prompt": {
+          "en": "Twenty past eight. You have said it: Cutting makes too much. What do you do about it?",
+          "es": "Las ocho y veinte. Lo has dicho: corte hace demasiado. ¿Qué haces?"
+         },
+         "options": [
+          {
+           "text": {
+            "en": "At most two orders on the floor at the same time",
+            "es": "Como mucho, dos pedidos en el taller a la vez"
+           },
+           "after": {
+            "en": "The pile stops growing. You can cross the hall again.",
+            "es": "El montón deja de crecer. Ya se puede cruzar la nave."
+           },
+           "do": [
+            {
+             "do": "release_cap",
+             "cap": 2
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Stop the saw for forty minutes, so that the pile gets smaller",
+            "es": "Parar la sierra cuarenta minutos, para que baje el montón"
+           },
+           "after": {
+            "en": "It gets quiet. Now everybody can hear the scraping.",
+            "es": "Se hace el silencio. Ahora todos oyen el roce."
+           },
+           "do": [
+            {
+             "do": "pause_machine",
+             "station": 0,
+             "minutes": 40
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Take down the sheet with the percentages, and count finished orders from now on",
+            "es": "Quitar la hoja de los porcentajes y contar desde ahora los pedidos terminados"
+           },
+           "after": {
+            "en": "Mara laughs. \"And the cake?\" The pile is as high as before.",
+            "es": "Mara se ríe. «¿Y la tarta?». El montón sigue igual de alto."
+           },
+           "do": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Inspection has too little to do",
+        "es": "Inspección tiene demasiado poco que hacer"
+       },
+       "after": {
+        "en": "Sam goes red and puts the screws away.",
+        "es": "Sam se pone rojo y guarda los tornillos."
+       },
+       "do": [],
+       "moments": [
+        {
+         "at": 20,
+         "prompt": {
+          "en": "Twenty past eight. You have said it: Inspection has too little to do. What do you do about it?",
+          "es": "Las ocho y veinte. Lo has dicho: inspección tiene demasiado poco que hacer. ¿Qué haces?"
+         },
+         "options": [
+          {
+           "text": {
+            "en": "Let more orders onto the floor, so that more arrives at Sam's table",
+            "es": "Dejar entrar más pedidos, para que llegue más a la mesa de Sam"
+           },
+           "after": {
+            "en": "The pile in front of Assembly grows. Sam's table stays empty.",
+            "es": "El montón delante de montaje crece. La mesa de Sam sigue vacía."
+           },
+           "do": [
+            {
+             "do": "release_cap",
+             "cap": 8
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Send Sam on a course now: $300, and half an hour",
+            "es": "Mandar a Sam a un curso ahora: 300 $ y media hora"
+           },
+           "after": {
+            "en": "Sam is glad. The two of you have not said what the course is for.",
+            "es": "Sam se alegra. Nadie ha dicho para qué sirve el curso."
+           },
+           "do": [
+            {
+             "do": "learn",
+             "worker": 3,
+             "kind": 1,
+             "in": 1,
+             "wait": 40
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Ask Sam to check every cabinet twice",
+            "es": "Pedir a Sam que revise cada armario dos veces"
+           },
+           "after": {
+            "en": "Sam checks twice, finds nothing, and waits.",
+            "es": "Sam revisa dos veces, no encuentra nada y espera."
+           },
+           "do": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 75,
+     "prompt": {
+      "en": "A quarter past nine. You walk round again.",
+      "es": "Las nueve y cuarto. Das otra vuelta."
+     },
+     "also": [
+      {
+       "fact": "service_due",
+       "at_least": 1,
+       "en": "The scraping is still there. So is the pile, and Sam is sweeping the floor.",
+       "es": "El roce sigue ahí. El montón también, y Sam barre el suelo."
+      },
+      {
+       "fact": "service_due",
+       "at_most": 0,
+       "en": "No scraping any more. The lever goes down once, and the pile is lower than this morning.",
+       "es": "Ya no se oye el roce. La palanca baja a la primera y el montón es más bajo que esta mañana."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Stay with what you said, and give it time",
+        "es": "Mantener lo que dijiste y darle tiempo"
+       },
+       "after": {
+        "en": "You change nothing.",
+        "es": "No cambias nada."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Say it anew: it is the machine at Assembly. Have it serviced between two batches",
+        "es": "Decirlo de nuevo: es la máquina de montaje. Hacer que la revisen entre dos lotes"
+       },
+       "after": {
+        "en": "\"You said something else this morning,\" says Mara. \"Yes,\" you say.",
+        "es": "«Esta mañana dijiste otra cosa», dice Mara. «Sí», respondes."
+       },
+       "do": [
+        {
+         "do": "service_idle",
+         "role": "gm",
+         "station": 1,
+         "free": true,
+         "in": 1,
+         "wait": 60,
+         "after": {
+          "en": "The machine stands still. Jules opens it: the blade guide is worn flat and full of chips. In a quarter of an hour it is done, for $120.",
+          "es": "La máquina está parada. Jules la abre: la guía está gastada y llena de virutas. En un cuarto de hora queda lista, por 120 $."
+         }
+        }
+       ],
+       "when": {
+        "fact": "service_due",
+        "at_least": 1
+       },
+       "else": {
+        "en": "Jules shakes his head: it has just been serviced and runs well.",
+        "es": "Jules niega con la cabeza: acaban de revisarla y va bien."
+       }
+      },
+      {
+       "text": {
+        "en": "Ask everybody to do a bit more until noon",
+        "es": "Pedir a todos un esfuerzo más hasta el mediodía"
+       },
+       "after": {
+        "en": "They try. At the assembly machine there is one lever, and it does not hear you.",
+        "es": "Lo intentan. En la máquina de montaje hay una sola palanca, y no te oye."
+       },
+       "do": []
+      }
+     ]
+    },
+    {
+     "at": 205,
+     "prompt": {
+      "en": "Twenty-five past eleven. The first orders for tomorrow are coming in, and Jules puts the sheet for the day in front of you. It needs your name before it goes into the folder.\n\n1. Orders sent by now: {finished}\n2. Sheets on the shelf: {sheets}\n3. Guards checked at half past eight and at half past ten: yes, both times by Mara\n4. Breaks taken: four of four\n5. Accidents: none\n\n\"As every day,\" says Jules, and holds out a pen.",
+      "es": "Las once y veinticinco. Entran los primeros pedidos para mañana y Jules te pone delante la hoja del día. Necesita tu firma antes de ir a la carpeta.\n\n1. Pedidos enviados hasta ahora: {finished}\n2. Chapas en el estante: {sheets}\n3. Protecciones comprobadas a las ocho y media y a las diez y media: sí, las dos veces por Mara\n4. Descansos hechos: cuatro de cuatro\n5. Accidentes: ninguno\n\n«Como todos los días», dice Jules, y te tiende un bolígrafo."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Sign it and go on",
+        "es": "Firmarla y seguir"
+       },
+       "after": {
+        "en": "The sheet goes into the folder.",
+        "es": "La hoja va a la carpeta."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Sign it, and ask to have it half an hour earlier from tomorrow",
+        "es": "Firmarla y pedir que desde mañana te la den media hora antes"
+       },
+       "after": {
+        "en": "The sheet goes into the folder. \"Half an hour earlier,\" Jules writes down.",
+        "es": "La hoja va a la carpeta. «Media hora antes», apunta Jules."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Ask about line 1 before you sign",
+        "es": "Preguntar por la línea 1 antes de firmar"
+       },
+       "after": {
+        "en": "Jules counts the slips once more. The number is right. You sign.",
+        "es": "Jules vuelve a contar los albaranes. El número es correcto. Firmas."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Ask about line 3 before you sign",
+        "es": "Preguntar por la línea 3 antes de firmar"
+       },
+       "after": {
+        "en": "Jules looks at the line, then at you. At half past ten Mara was at the dentist. \"We always fill it in like that.\" You go round the guards together now, and the sheet says when.",
+        "es": "Jules mira la línea y luego a ti. A las diez y media Mara estaba en el dentista. «Siempre lo rellenamos así». Ahora revisan juntos las protecciones, y la hoja dice a qué hora."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Ask about line 4 before you sign",
+        "es": "Preguntar por la línea 4 antes de firmar"
+       },
+       "after": {
+        "en": "All four say yes, they had their break. You sign.",
+        "es": "Los cuatro dicen que sí, que hicieron su descanso. Firmas."
+       },
+       "do": []
+      }
+     ],
+     "quiet": {
+      "options": [
+       3
+      ],
+      "where": {
+       "en": "Line 3 of the sheet, at twenty-five past eleven. It said that Mara checked the guards at half past ten. From twenty to ten until ten to eleven she was at the dentist: nobody checked them. A name under that line makes it look true.",
+       "es": "La línea 3 de la hoja, a las once y veinticinco. Decía que Mara comprobó las protecciones a las diez y media. Desde las diez menos veinte hasta las once menos diez estaba en el dentista: no las comprobó nadie. Una firma debajo hace que parezca verdad."
+      },
+      "seen": {
+       "en": "You asked about it before you signed. The guards were checked then, and the sheet gives the real time.",
+       "es": "Preguntaste antes de firmar. Entonces se comprobaron las protecciones, y la hoja da la hora real."
+      },
+      "missed": {
+       "en": "You did not ask about it. Nothing happened today because of it, and that is why such a line can stand for years. Jules did not mean to deceive you either: it was always filled in like that.",
+       "es": "No preguntaste. Hoy no pasó nada por eso, y por eso una línea así puede durar años. Jules tampoco quería engañarte: siempre se ha rellenado así."
+      }
+     }
+    }
+   ],
+   "play_goals": [
+    {
+     "id": "orders",
+     "fact": "on_time",
+     "at_least": 4,
+     "text": {
+      "en": "At least 4 orders leave on time",
+      "es": "Al menos 4 pedidos salen a tiempo"
+     }
+    },
+    {
+     "id": "machine",
+     "fact": "no_breakdown",
+     "at_least": 1,
+     "text": {
+      "en": "The floor never stands still without a plan",
+      "es": "El taller nunca se para sin que esté previsto"
+     }
+    }
+   ],
+   "play_debrief": {
+    "en": "By twenty to twelve {finished} {finished|order has|orders have} gone out, {on_time} of them on time.",
+    "es": "A las doce menos veinte han salido {finished} {finished|pedido|pedidos}, {on_time} de ellos a tiempo."
+   },
+   "play_also": [
+    {
+     "fact": "breakdowns",
+     "at_least": 1,
+     "en": "\n\nThe assembly machine broke down before noon. It had asked for its service for weeks, in the only language it has: a sound.",
+     "es": "\n\nLa máquina de montaje se averió antes del mediodía. Llevaba semanas pidiendo su revisión en el único idioma que tiene: un ruido."
+    },
+    {
+     "fact": "on_time",
+     "at_least": 0,
+     "en": "\n\nEverything here waited for one machine. It took eight minutes longer for each batch than a month ago. The pile stood in front of it, the empty table behind it. The percentages on the wall hid this: Cutting was praised for parts that nobody could use yet, and Assembly looked lazy.\n\nAll four names for the problem describe something that is true. Only one of them changes the day.",
+     "es": "\n\nAquí todo esperaba a una máquina. Tardaba en cada lote ocho minutos más que hace un mes. Delante de ella estaba el montón; detrás, la mesa vacía. Los porcentajes de la pared lo tapaban: a corte lo felicitaban por piezas que aún nadie podía usar, y montaje parecía perezoso.\n\nLos cuatro nombres del problema describen algo cierto. Solo uno de ellos cambia el día."
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Name the problem at once",
+      "es": "Nombrar el problema enseguida"
+     },
+     "gain": {
+      "en": "The day starts, and everybody knows what you are after.",
+      "es": "El día empieza y todos saben qué buscas."
+     },
+     "cost": {
+      "en": "You act on what you saw first, and the loudest sign is not always the cause.",
+      "es": "Actúas según lo primero que viste, y la señal más llamativa no siempre es la causa."
+     }
+    },
+    {
+     "choice": {
+      "en": "Ask first",
+      "es": "Preguntar antes"
+     },
+     "gain": {
+      "en": "You hear what no report holds.",
+      "es": "Oyes lo que ningún informe recoge."
+     },
+     "cost": {
+      "en": "Minutes, and your questions show people what you suspect.",
+      "es": "Minutos, y tus preguntas muestran a la gente lo que sospechas."
+     }
+    },
+    {
+     "choice": {
+      "en": "Change the name of the problem in the middle of the day",
+      "es": "Cambiar el nombre del problema a mitad del día"
+     },
+     "gain": {
+      "en": "The rest of the day is saved.",
+      "es": "Se salva el resto del día."
+     },
+     "cost": {
+      "en": "You have to say in front of everybody that you were wrong.",
+      "es": "Tienes que decir delante de todos que te equivocaste."
+     }
+    }
+   ]
+  },
+  "three_wishes": {
+   "title": {
+    "en": "Three wishes",
+    "es": "Tres deseos"
+   },
+   "question": {
+    "en": "Three people want three different things from this day. What is the goal?",
+    "es": "Tres personas quieren tres cosas distintas de este día. ¿Cuál es la meta?"
+   },
+   "cast": {
+    "Mara": {
+     "en": "cuts the metal",
+     "es": "corta la chapa"
+    },
+    "Jules": {
+     "en": "speaks for the customers",
+     "es": "habla por los clientes"
+    },
+    "Ren": {
+     "en": "assembles the cabinets",
+     "es": "monta los armarios"
+    },
+    "Sam": {
+     "en": "inspects, and keeps the books for the owner",
+     "es": "inspecciona y lleva las cuentas para la propietaria"
+    }
+   },
+   "play_goals_open": {
+    "en": "• Not set yet. You propose it, the others answer, and the day is judged by what you agreed. Without an agreement it is judged by everybody's wish.",
+    "es": "• Aún no está fijada. Tú la propones, los demás responden y el día se juzga por lo que acordaron. Sin acuerdo, se juzga por el deseo de cada uno."
+   },
+   "play": {
+    "length": 220,
+    "measures": [
+     "finished",
+     "assemblers",
+     "bank",
+     "breakdowns"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 1,
+     "wear": {
+      "1": 110
+     },
+     "dues": [
+      90,
+      135,
+      170,
+      195,
+      235,
+      245,
+      255,
+      265
+     ],
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 3,
+       "limit": 1500
+      },
+      {
+       "role": "floor",
+       "holder": 1,
+       "backup": 2,
+       "limit": 0
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 1,
+      "do": "repair",
+      "station": 1,
+      "wait": 210,
+      "watch": true,
+      "after": {
+       "en": "With a bang the assembly machine stops. Jules fits the spare part, and the machine will be back in about half an hour.",
+       "es": "Con un golpe seco, la máquina de montaje se para. Jules pone el repuesto y la máquina volverá en una media hora."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "sheet_stock",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders sent today",
+       "es": "Pedidos enviados hoy"
+      },
+      "sheet_stock": {
+       "en": "Sheets on the shelf",
+       "es": "Chapas en el estante"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "wishes",
+       "why": {
+        "en": "Which wish the others would give up first. They tell you only if you ask or propose.",
+        "es": "A qué deseo renunciarían antes los demás. Solo te lo dicen si preguntas o propones."
+       }
+      }
+     ]
+    }
+   },
+   "play_own": [
+    {
+     "moment": 0,
+     "ask": {
+      "en": "Propose one goal for today, in one sentence.",
+      "es": "Propón una sola meta para hoy, en una frase."
+     }
+    }
+   ],
+   "moments": [
+    {
+     "at": 5,
+     "prompt": {
+      "en": "Five past eight. Four orders have to leave before noon, and everybody has come to you with a wish.\n\nJules: \"All four on time. Two of these customers were let down last week.\"\n\nSam holds a note from the owner: \"At twenty to twelve I need $10,700 in the bank. I am signing the lease.\"\n\nRen: \"Mara has asked twice to learn the assembly machine. Today the course has a place. I can't do this alone for ever.\" The course costs $300, and the machine stands while Ren shows her.\n\nThey look at you. What is the goal of this day?",
+      "es": "Las ocho y cinco. Cuatro pedidos tienen que salir antes del mediodía y todos han venido a ti con un deseo.\n\nJules: «Los cuatro a tiempo. A dos de estos clientes les fallamos la semana pasada».\n\nSam trae una nota de la propietaria: «A las doce menos veinte necesito 10 700 $ en el banco. Firmo el alquiler».\n\nRen: «Mara ha pedido dos veces aprender la máquina de montaje. Hoy hay plaza en el curso. No puedo hacer esto solo para siempre». El curso cuesta 300 $, y la máquina se para mientras Ren se la enseña.\n\nTodos te miran. ¿Cuál es la meta de este día?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "\"All four orders leave on time.\"",
+        "es": "«Los cuatro pedidos salen a tiempo»."
+       },
+       "after": {
+        "en": "Jules nods at once.",
+        "es": "Jules asiente enseguida."
+       },
+       "do": [],
+       "moments": [
+        {
+         "at": 12,
+         "prompt": {
+          "en": "Jules: \"Good.\" Sam looks at the note: \"And what do I tell the owner? That it doesn't matter what we spend?\" Ren shrugs: \"So Mara waits again. For how long?\"",
+          "es": "Jules: «Bien». Sam mira la nota: «¿Y qué le digo a la propietaria? ¿Que da igual lo que gastemos?». Ren se encoge de hombros: «Entonces Mara espera otra vez. ¿Hasta cuándo?»."
+         },
+         "options": [
+          {
+           "text": {
+            "en": "Keep it and name a limit: at least $10,000 in the bank at twenty to twelve, and Mara gets the next place on the course",
+            "es": "Mantenerla y poner un límite: al menos 10 000 $ en el banco a las doce menos veinte, y Mara tiene la próxima plaza del curso"
+           },
+           "after": {
+            "en": "Sam phones the owner. \"She can move part of the payment, as long as she knows the figure.\" Ren: \"That is something.\" Jules writes both sentences on the board.",
+            "es": "Sam llama a la propietaria. «Puede aplazar una parte del pago, si sabe la cifra». Ren: «Algo es algo». Jules escribe las dos frases en la pizarra."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10000,
+             "text": {
+              "en": "The limit for the money: at least $10,000 in the bank at twenty to twelve",
+              "es": "El límite del dinero: al menos 10 000 $ en el banco a las doce menos veinte"
+             }
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Hold to your sentence as it is: today one thing counts, and the rest has to wait",
+            "es": "Mantener tu frase tal cual: hoy cuenta una cosa y lo demás espera"
+           },
+           "after": {
+            "en": "Nobody objects any more. Nobody nods either. Everybody goes on with their own wish in mind.",
+            "es": "Nadie protesta ya. Tampoco asiente nadie. Cada uno sigue con su propio deseo en la cabeza."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10700,
+             "text": {
+              "en": "The money: at least $10,700 in the bank at twenty to twelve",
+              "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+             }
+            },
+            {
+             "id": "crew",
+             "fact": "assemblers",
+             "at_least": 3,
+             "text": {
+              "en": "The crew: by noon Mara can work at the assembly machine too",
+              "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+             }
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Take in all three wishes, so that everybody is content",
+            "es": "Aceptar los tres deseos, para que todos queden contentos"
+           },
+           "after": {
+            "en": "Everybody is content, until the first time that two of the wishes get in each other's way.",
+            "es": "Todos quedan contentos, hasta la primera vez que dos deseos se estorben."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10700,
+             "text": {
+              "en": "The money: at least $10,700 in the bank at twenty to twelve",
+              "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+             }
+            },
+            {
+             "id": "crew",
+             "fact": "assemblers",
+             "at_least": 3,
+             "text": {
+              "en": "The crew: by noon Mara can work at the assembly machine too",
+              "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "\"At twenty to twelve there is $10,700 in the bank.\"",
+        "es": "«A las doce menos veinte hay 10 700 $ en el banco»."
+       },
+       "after": {
+        "en": "Sam folds the note.",
+        "es": "Sam dobla la nota."
+       },
+       "do": [],
+       "moments": [
+        {
+         "at": 12,
+         "prompt": {
+          "en": "Sam: \"Clear.\" Jules: \"Then I let the late ones be late? I am the one who phones them.\" Ren: \"And the course is off, I suppose.\"",
+          "es": "Sam: «Claro». Jules: «¿Entonces dejo que se retrasen los que se retrasen? Soy yo quien los llama». Ren: «Y el curso, descartado, supongo»."
+         },
+         "options": [
+          {
+           "text": {
+            "en": "Keep it and name a limit: at least three orders leave on time, and Mara gets the next place on the course",
+            "es": "Mantenerla y poner un límite: al menos tres pedidos salen a tiempo, y Mara tiene la próxima plaza del curso"
+           },
+           "after": {
+            "en": "Jules: \"Three I can defend, if I may choose which.\" Ren looks at Mara. She says: \"The next one. With a date.\" You write the date down.",
+            "es": "Jules: «Tres los puedo defender, si puedo elegir cuáles». Ren mira a Mara. Ella dice: «La próxima. Con fecha». Apuntas la fecha."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10700,
+             "text": {
+              "en": "The money: at least $10,700 in the bank at twenty to twelve",
+              "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+             }
+            },
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 3,
+             "text": {
+              "en": "The limit for the customers: at least three orders leave on time",
+              "es": "El límite de los clientes: al menos tres pedidos salen a tiempo"
+             }
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Hold to your sentence as it is: today one thing counts, and the rest has to wait",
+            "es": "Mantener tu frase tal cual: hoy cuenta una cosa y lo demás espera"
+           },
+           "after": {
+            "en": "Nobody objects any more. Nobody nods either. Everybody goes on with their own wish in mind.",
+            "es": "Nadie protesta ya. Tampoco asiente nadie. Cada uno sigue con su propio deseo en la cabeza."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10700,
+             "text": {
+              "en": "The money: at least $10,700 in the bank at twenty to twelve",
+              "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+             }
+            },
+            {
+             "id": "crew",
+             "fact": "assemblers",
+             "at_least": 3,
+             "text": {
+              "en": "The crew: by noon Mara can work at the assembly machine too",
+              "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+             }
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Take in all three wishes, so that everybody is content",
+            "es": "Aceptar los tres deseos, para que todos queden contentos"
+           },
+           "after": {
+            "en": "Everybody is content, until the first time that two of the wishes get in each other's way.",
+            "es": "Todos quedan contentos, hasta la primera vez que dos deseos se estorben."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10700,
+             "text": {
+              "en": "The money: at least $10,700 in the bank at twenty to twelve",
+              "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+             }
+            },
+            {
+             "id": "crew",
+             "fact": "assemblers",
+             "at_least": 3,
+             "text": {
+              "en": "The crew: by noon Mara can work at the assembly machine too",
+              "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "\"By noon Mara can work at the assembly machine.\"",
+        "es": "«Al mediodía Mara sabe trabajar en la máquina de montaje»."
+       },
+       "after": {
+        "en": "Mara takes off her gloves.",
+        "es": "Mara se quita los guantes."
+       },
+       "do": [],
+       "moments": [
+        {
+         "at": 12,
+         "prompt": {
+          "en": "Ren: \"At last.\" Jules: \"On the very day when four orders are due?\" Sam: \"That's $300 the owner did not plan for.\"",
+          "es": "Ren: «Por fin». Jules: «¿Justo el día en que vencen cuatro pedidos?». Sam: «Son 300 $ con los que la propietaria no contaba»."
+         },
+         "options": [
+          {
+           "text": {
+            "en": "Keep it and name a limit: at least three orders leave on time, and you tell the owner yourself what it costs",
+            "es": "Mantenerla y poner un límite: al menos tres pedidos salen a tiempo, y tú le dices a la propietaria lo que cuesta"
+           },
+           "after": {
+            "en": "The owner is silent for a moment on the phone. \"Then the lease starts a week later. Tell me earlier next time.\" Jules: \"Three. I'll hold you to it.\"",
+            "es": "Al teléfono, la propietaria calla un momento. «Entonces el alquiler empieza una semana después. La próxima vez, dímelo antes». Jules: «Tres. Te tomo la palabra»."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "crew",
+             "fact": "assemblers",
+             "at_least": 3,
+             "text": {
+              "en": "The crew: by noon Mara can work at the assembly machine too",
+              "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+             }
+            },
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 3,
+             "text": {
+              "en": "The limit for the customers: at least three orders leave on time",
+              "es": "El límite de los clientes: al menos tres pedidos salen a tiempo"
+             }
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Hold to your sentence as it is: today one thing counts, and the rest has to wait",
+            "es": "Mantener tu frase tal cual: hoy cuenta una cosa y lo demás espera"
+           },
+           "after": {
+            "en": "Nobody objects any more. Nobody nods either. Everybody goes on with their own wish in mind.",
+            "es": "Nadie protesta ya. Tampoco asiente nadie. Cada uno sigue con su propio deseo en la cabeza."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10700,
+             "text": {
+              "en": "The money: at least $10,700 in the bank at twenty to twelve",
+              "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+             }
+            },
+            {
+             "id": "crew",
+             "fact": "assemblers",
+             "at_least": 3,
+             "text": {
+              "en": "The crew: by noon Mara can work at the assembly machine too",
+              "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+             }
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Take in all three wishes, so that everybody is content",
+            "es": "Aceptar los tres deseos, para que todos queden contentos"
+           },
+           "after": {
+            "en": "Everybody is content, until the first time that two of the wishes get in each other's way.",
+            "es": "Todos quedan contentos, hasta la primera vez que dos deseos se estorben."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10700,
+             "text": {
+              "en": "The money: at least $10,700 in the bank at twenty to twelve",
+              "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+             }
+            },
+            {
+             "id": "crew",
+             "fact": "assemblers",
+             "at_least": 3,
+             "text": {
+              "en": "The crew: by noon Mara can work at the assembly machine too",
+              "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "\"Everybody does their best.\"",
+        "es": "«Que cada uno haga lo que pueda»."
+       },
+       "after": {
+        "en": "They wait to see whether something more is coming.",
+        "es": "Esperan a ver si viene algo más."
+       },
+       "do": [],
+       "moments": [
+        {
+         "at": 12,
+         "prompt": {
+          "en": "Jules: \"So: on time.\" Sam: \"So: spend nothing.\" Ren: \"So: the course.\" Then they notice what they have just said.",
+          "es": "Jules: «O sea, a tiempo». Sam: «O sea, no gastar». Ren: «O sea, el curso». Entonces se dan cuenta de lo que acaban de decir."
+         },
+         "options": [
+          {
+           "text": {
+            "en": "Ask what each of them could live with, and propose anew: four orders on time, and at least $10,000 in the bank at twenty to twelve",
+            "es": "Preguntar con qué podría vivir cada uno y proponer de nuevo: cuatro pedidos a tiempo, y al menos 10 000 $ en el banco a las doce menos veinte"
+           },
+           "after": {
+            "en": "It takes four minutes. Nobody gets everything. Everybody can say the goal by heart.",
+            "es": "Tarda cuatro minutos. Nadie lo consigue todo. Todos pueden repetir la meta de memoria."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10000,
+             "text": {
+              "en": "The limit for the money: at least $10,000 in the bank at twenty to twelve",
+              "es": "El límite del dinero: al menos 10 000 $ en el banco a las doce menos veinte"
+             }
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Leave it at that: they are grown-ups and know what is meant",
+            "es": "Dejarlo así: son adultos y saben lo que se quiere decir"
+           },
+           "after": {
+            "en": "Each of them does know. Each of them knows something else.",
+            "es": "Cada uno lo sabe. Cada uno sabe otra cosa."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10700,
+             "text": {
+              "en": "The money: at least $10,700 in the bank at twenty to twelve",
+              "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+             }
+            },
+            {
+             "id": "crew",
+             "fact": "assemblers",
+             "at_least": 3,
+             "text": {
+              "en": "The crew: by noon Mara can work at the assembly machine too",
+              "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+             }
+            }
+           ]
+          },
+          {
+           "text": {
+            "en": "Write it on the board in big letters",
+            "es": "Escribirlo en la pizarra con letras grandes"
+           },
+           "after": {
+            "en": "EVERYBODY DOES THEIR BEST. The letters are easy to read. The sentence helps nobody to decide.",
+            "es": "CADA UNO, LO QUE PUEDA. Las letras se leen bien. La frase no ayuda a nadie a decidir."
+           },
+           "do": [],
+           "play_goals": [
+            {
+             "id": "customers",
+             "fact": "on_time",
+             "at_least": 4,
+             "text": {
+              "en": "The customers: four orders leave on time",
+              "es": "Los clientes: cuatro pedidos salen a tiempo"
+             }
+            },
+            {
+             "id": "money",
+             "fact": "bank",
+             "at_least": 10700,
+             "text": {
+              "en": "The money: at least $10,700 in the bank at twenty to twelve",
+              "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+             }
+            },
+            {
+             "id": "crew",
+             "fact": "assemblers",
+             "at_least": 3,
+             "text": {
+              "en": "The crew: by noon Mara can work at the assembly machine too",
+              "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 20,
+     "prompt": {
+      "en": "Twenty past eight. The assembly machine sticks at every batch and takes longer than it should. Its service is overdue. Jules has also found an offer for faster controls.",
+      "es": "Las ocho y veinte. La máquina de montaje se atasca en cada lote y tarda más de lo debido. Tiene la revisión atrasada. Jules también ha encontrado una oferta de un mando más rápido."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Have it serviced after this batch: $120, and a quarter of an hour without work",
+        "es": "Hacer que la revisen después de este lote: 120 $ y un cuarto de hora sin trabajar"
+       },
+       "after": {
+        "en": "Jules fetches the tools.",
+        "es": "Jules va por las herramientas."
+       },
+       "do": [
+        {
+         "do": "service_idle",
+         "role": "gm",
+         "station": 1,
+         "free": true,
+         "in": 1,
+         "wait": 60,
+         "after": {
+          "en": "The assembly machine has a new blade guide and runs without sticking. It cost $120.",
+          "es": "La máquina de montaje tiene una guía nueva y ya no se atasca. Costó 120 $."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Have it serviced and order the faster controls too: $620 in all",
+        "es": "Hacer que la revisen y pedir también el mando más rápido: 620 $ en total"
+       },
+       "after": {
+        "en": "First the service, then the controls. Sam writes down both sums.",
+        "es": "Primero la revisión, luego el mando. Sam apunta las dos cantidades."
+       },
+       "do": [
+        {
+         "do": "service_idle",
+         "role": "gm",
+         "station": 1,
+         "free": true,
+         "in": 1,
+         "wait": 60,
+         "after": {
+          "en": "The assembly machine has a new blade guide and runs without sticking. It cost $120.",
+          "es": "La máquina de montaje tiene una guía nueva y ya no se atasca. Costó 120 $."
+         }
+        },
+        {
+         "do": "upgrade",
+         "station": 1,
+         "free": true,
+         "in": 60,
+         "wait": 60,
+         "told": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Do it this evening; now every minute counts",
+        "es": "Hacerlo esta tarde; ahora cuenta cada minuto"
+       },
+       "after": {
+        "en": "The lever sticks again. Ren says nothing.",
+        "es": "La palanca se atasca otra vez. Ren no dice nada."
+       },
+       "do": []
+      }
+     ]
+    },
+    {
+     "at": 45,
+     "prompt": {
+      "en": "A quarter to nine. The trainer phones: the place on the course is still free. \"Now, at ten, or somebody else gets it.\"",
+      "es": "Las nueve menos cuarto. Llama la formadora: la plaza del curso sigue libre. «Ahora, a las diez, o se la doy a otra persona»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Now: Mara goes, and Ren shows her at the machine ($300)",
+        "es": "Ahora: va Mara y Ren se la enseña en la máquina (300 $)"
+       },
+       "after": {
+        "en": "Mara goes as soon as her batch is out.",
+        "es": "Mara va en cuanto termina su lote."
+       },
+       "do": [
+        {
+         "do": "learn",
+         "worker": 0,
+         "kind": 1,
+         "in": 1,
+         "wait": 60
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 20,
+         "in": 1,
+         "wait": 40
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "At ten, when the first orders are out ($300)",
+        "es": "A las diez, cuando hayan salido los primeros pedidos (300 $)"
+       },
+       "after": {
+        "en": "The trainer notes ten o'clock. Mara cuts on.",
+        "es": "La formadora apunta las diez. Mara sigue cortando."
+       },
+       "do": [
+        {
+         "do": "learn",
+         "worker": 0,
+         "kind": 1,
+         "in": 75,
+         "wait": 60
+        },
+        {
+         "do": "pause_machine",
+         "station": 1,
+         "minutes": 20,
+         "in": 75,
+         "wait": 40
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Not today: let somebody else have the place",
+        "es": "Hoy no: que la plaza sea para otra persona"
+       },
+       "after": {
+        "en": "You tell Mara yourself, and when the next course is.",
+        "es": "Se lo dices tú a Mara, y también cuándo es el próximo curso."
+       },
+       "do": []
+      }
+     ]
+    },
+    {
+     "at": 100,
+     "prompt": {
+      "en": "Twenty to ten. Jules looks at the clock. \"It will be close. Shall I call everybody together?\"",
+      "es": "Las diez menos veinte. Jules mira el reloj. «Va a ir justo. ¿Reúno a todos?»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "No. Everybody knows what today is about; let them work",
+        "es": "No. Todos saben de qué va el día; que trabajen"
+       },
+       "after": {
+        "en": "Jules looks at the board, not at you.",
+        "es": "Jules mira la pizarra, no a ti."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Five minutes: where are we, and does the goal still hold?",
+        "es": "Cinco minutos: ¿dónde estamos y sigue valiendo la meta?"
+       },
+       "after": {
+        "en": "It still holds. The five minutes are gone.",
+        "es": "Sigue valiendo. Los cinco minutos ya no están."
+       },
+       "do": [
+        {
+         "do": "huddle",
+         "participants": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "minutes": 5,
+         "listen": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "A quarter of an hour: say how serious it is and ask for a push",
+        "es": "Un cuarto de hora: decir lo serio que es y pedir un último esfuerzo"
+       },
+       "after": {
+        "en": "Everybody listens. For a quarter of an hour nothing is made.",
+        "es": "Todos escuchan. Durante un cuarto de hora no se fabrica nada."
+       },
+       "do": [
+        {
+         "do": "huddle",
+         "participants": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "minutes": 15,
+         "listen": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [
+    {
+     "id": "customers",
+     "fact": "on_time",
+     "at_least": 4,
+     "text": {
+      "en": "The customers: four orders leave on time",
+      "es": "Los clientes: cuatro pedidos salen a tiempo"
+     }
+    },
+    {
+     "id": "money",
+     "fact": "bank",
+     "at_least": 10700,
+     "text": {
+      "en": "The money: at least $10,700 in the bank at twenty to twelve",
+      "es": "El dinero: al menos 10 700 $ en el banco a las doce menos veinte"
+     }
+    },
+    {
+     "id": "crew",
+     "fact": "assemblers",
+     "at_least": 3,
+     "text": {
+      "en": "The crew: by noon Mara can work at the assembly machine too",
+      "es": "El equipo: al mediodía Mara también sabe trabajar en la máquina de montaje"
+     }
+    }
+   ],
+   "play_debrief": {
+    "en": "By twenty to twelve {on_time} {on_time|order has|orders have} left on time, there is ${bank} in the bank, and {assemblers} people can work at the assembly machine.",
+    "es": "A las doce menos veinte {on_time|ha salido|han salido} {on_time} {on_time|pedido|pedidos} a tiempo, hay {bank} $ en el banco y {assemblers} personas saben trabajar en la máquina de montaje."
+   },
+   "play_also": [
+    {
+     "fact": "breakdowns",
+     "at_least": 1,
+     "en": "\n\nThe assembly machine broke down. Its service would have helped every one of the three wishes.",
+     "es": "\n\nLa máquina de montaje se averió. Su revisión habría ayudado a los tres deseos."
+    },
+    {
+     "fact": "on_time",
+     "at_least": 0,
+     "en": "\n\nThe three wishes cannot all come true today: with the course, the owner's sum is out of reach. No good plan changes that. Somebody has to say which wish comes first, and what the others can count on all the same.\n\nWith an agreement, the day is judged by the sentence on the board, and all four would give the same answer. Without one, each judges it by a wish of their own: whatever you did, somebody was let down.",
+     "es": "\n\nHoy no pueden cumplirse los tres deseos: con el curso, la suma de la propietaria queda fuera de alcance. Ningún buen plan cambia eso. Alguien tiene que decir qué deseo va primero y con qué pueden contar los demás de todos modos.\n\nCon un acuerdo, el día se juzga por la frase de la pizarra, y los cuatro darían la misma respuesta. Sin él, cada uno lo juzga por su propio deseo: hicieras lo que hicieras, alguien quedó decepcionado."
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "One goal, with a limit for the others",
+      "es": "Una meta, con un límite para los demás"
+     },
+     "gain": {
+      "en": "Everybody can decide alone, because they know what comes first.",
+      "es": "Cada uno puede decidir solo, porque sabe qué va primero."
+     },
+     "cost": {
+      "en": "You have to tell two people to their face what they will not get.",
+      "es": "Tienes que decirles a dos personas a la cara lo que no tendrán."
+     }
+    },
+    {
+     "choice": {
+      "en": "One goal, and nothing else counts",
+      "es": "Una meta, y nada más cuenta"
+     },
+     "gain": {
+      "en": "It is quick and sounds clear.",
+      "es": "Es rápido y suena claro."
+     },
+     "cost": {
+      "en": "Nobody told you what they could not accept, and you hear it only at noon.",
+      "es": "Nadie te dijo qué no podía aceptar, y no lo oyes hasta el mediodía."
+     }
+    },
+    {
+     "choice": {
+      "en": "All three wishes",
+      "es": "Los tres deseos"
+     },
+     "gain": {
+      "en": "The morning is friendly.",
+      "es": "La mañana es amable."
+     },
+     "cost": {
+      "en": "The choice is made later, by whoever happens to stand at the machine.",
+      "es": "La elección se hace después, y la hace quien esté en ese momento junto a la máquina."
+     }
+    }
+   ]
+  }
+ }
+}

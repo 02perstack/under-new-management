@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Model=preload("res://game/sim/simulation.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const PlannerTerrain=preload("res://game/sim/planner_terrain.gd")
 const PlannerZones=preload("res://game/sim/planner_zones.gd")
 const PlannerStructure=preload("res://game/sim/planner_structure.gd")
@@ -70,6 +71,9 @@ static func check_state(state) -> bool:
 
 ## The first broken save rule, in plain words, or "" when the save is valid.
 static func problem(state) -> String:
+	# First: a newer game may have records and modes that the rules below call broken.
+	var wrong_version: String=FileVersion.refusal(state.get("save_format"),Model.SAVE_FORMAT,Model.SAVE_FORMAT) if state is Dictionary else ""
+	if not wrong_version.is_empty(): return wrong_version
 	if state is Dictionary and not (Model.Ledger.valid_snapshot(state) and valid_entries(state)): return "The ledger record is invalid."
 	if state is Dictionary and state.has("plan_adoption"):
 		var record=state.plan_adoption

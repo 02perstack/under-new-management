@@ -8,6 +8,7 @@ const LegalBasis=preload("res://game/sim/safety_basis.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
+const Figures=preload("res://game/sim/figure_labels.gd")
 
 ## Modules with three university or institute sources recorded. Pinned by name, so losing a source shows up here.
 # One name a line, in order, so that two branches that each add a lesson merge cleanly.
@@ -168,7 +169,7 @@ func charts(game, cases: Array) -> void:
 		check(game.report_text.get_meta("links_first",false),entry.id+" keeps the next steps above the long text in a small window")
 		check(game.report_text.get_meta("story",false),entry.id+" keeps its text open in a small window")
 		var page: String=game.report_text.text
-		check(page.find(str(entry.responses[1].debrief))<page.find(str(entry.situation)),entry.id+" gives the answer before the case the player has already read")
+		check(page.contains(str(Figures.marked(entry).situation)) and page.find(str(Figures.marked(entry).responses[1].debrief))<page.find(str(Figures.marked(entry).situation)),entry.id+" gives the answer before the case the player has already read")
 	var written: Dictionary=cases.filter(func(e): return e.id=="near-miss-learning")[0].duplicate(true)
 	written.erase("sim")
 	for response in written.responses: response.erase("sim")
@@ -289,7 +290,7 @@ func run() -> void:
 			Ui.show_topic(game,topic)
 		check((link(game,str(entry.title))!=null)==Ui.sourced(entry),"a player is offered %s only when it is sourced" % entry.id)
 		Ui.show_case(game,str(entry.id))
-		check(game.report_text.text.contains(str(entry.evidence_trail[0]))==Ui.sourced(entry),"a player can open %s only when it is sourced" % entry.id)
+		check(game.report_text.text.contains(str(Figures.marked(entry).evidence_trail[0]))==Ui.sourced(entry),"a player can open %s only when it is sourced" % entry.id)
 	var source:=func(n: int, kind: String="university"): return {"jurisdiction":"Test","type":kind,"title":"Fixture","version":"1","url":"https://example.test/%d" % n,"checked":"2026-12-17"}
 	var three: Array=[source.call(1),source.call(2,"professional institute"),source.call(3)]
 	check(Ui.sourced({"sources":three}),"three checked university or institute sources are enough")
@@ -315,23 +316,25 @@ func run() -> void:
 		check(link(game,str(entry.title))!=null or link(game,str(entry.title)+"\nDone")!=null,"the list offers "+str(entry.id))
 	await topics(game,cases)
 	for entry in cases:
+		var read: Dictionary=Figures.marked(entry) # the page shows each figure with its label (#1527)
 		Ui.show_case(game,str(entry.id),-1,cases)
-		check(game.report_text.text.contains(str(entry.evidence_trail[0])) and game.report_text.text.contains(label()),str(entry.id)+" shows its evidence and review status")
+		check(game.report_text.text.contains(str(read.evidence_trail[0])) and game.report_text.text.contains(label()),str(entry.id)+" shows its evidence and review status")
 		var basis: String=Ui.basis_line(entry)
 		check(basis.contains("New South Wales") and basis.contains("federal OSHA") and basis.contains(label()) and foot(game).contains(basis),str(entry.id)+" names the jurisdictions it rests on, unreviewed")
-		check(entry.responses.all(func(r): return link(game,str(r.label))!=null),str(entry.id)+" offers every response")
+		check(read.responses.all(func(r): return link(game,str(r.label))!=null),str(entry.id)+" offers every response")
 		var bad: Dictionary=entry.responses.filter(func(r): return not r.defensible)[0]
-		link(game,str(bad.label)).pressed.emit()
-		check(game.report_text.text.contains("What does yours cost?") and not game.report_text.text.contains(str(bad.debrief)) and entry.responses.all(func(r): return link(game,str(r.cost))!=null),str(entry.id)+" asks what the choice costs before it says anything")
-		link(game,str(bad.cost)).pressed.emit()
+		var said: Dictionary=read.responses[entry.responses.find(bad)]
+		link(game,str(said.label)).pressed.emit()
+		check(game.report_text.text.contains("What does yours cost?") and not game.report_text.text.contains(str(said.debrief)) and read.responses.all(func(r): return link(game,str(r.cost))!=null),str(entry.id)+" asks what the choice costs before it says anything")
+		link(game,str(said.cost)).pressed.emit()
 		if entry!=cases[0]: link(game,L.t("Skip this and show the result")).pressed.emit()
 		else: guessing(game,entry,entry.responses.find(bad),cases)
 		var shown: String=game.report_text.text
-		check(shown.contains(L.t(Ui.Results.judgement(bad))) and shown.contains(str(bad.outcome.en)) and shown.contains(str(bad.debrief)) and shown.contains(str(bad.cost)),str(entry.id)+" debriefs the response with its cost")
-		check(foot(game).contains(str(entry.follow_up.situation)) and not foot(game).contains(str(entry.follow_up.principle)),str(entry.id)+" asks its follow-up question without the answer")
+		check(shown.contains(L.t(Ui.Results.judgement(bad))) and shown.contains(str(said.outcome.en)) and shown.contains(str(said.debrief)) and shown.contains(str(said.cost)),str(entry.id)+" debriefs the response with its cost")
+		check(foot(game).contains(str(read.follow_up.situation)) and not foot(game).contains(str(read.follow_up.principle)),str(entry.id)+" asks its follow-up question without the answer")
 		game.session_panels.story.get_node("FollowUpAnswer").pressed.emit()
 		var below: String=foot(game)
-		check(below.contains(str(entry.follow_up.principle)) and below.contains("federal OSHA") and below.contains("New South Wales") and below.contains("not legal advice"),str(entry.id)+" shows the follow-up and labelled sources")
+		check(below.contains(str(read.follow_up.principle)) and below.contains("federal OSHA") and below.contains("New South Wales") and below.contains("not legal advice"),str(entry.id)+" shows the follow-up and labelled sources")
 		check(entry.sources.all(func(s): return below.contains(str(s.url)) and below.contains(str(s.type))),str(entry.id)+" shows each source's link and type")
 		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
 		measured_result(entry,bad,shown)
@@ -350,7 +353,7 @@ func run() -> void:
 	var floor_before: String=JSON.stringify(game.model.s)
 	Ui.show_case(game,"heat-and-deadline",2,cases)
 	check(not foot(game).contains("no date shown"),"a source without a date says so in Spanish")
-	check(game.report_text.text.contains("Una ilustración de la simulación") and game.report_text.text.contains(str(heat.sim.es.note)) and not game.report_text.text.contains("Minutes"),"the measured result reads in Spanish")
+	check(game.report_text.text.contains("Una ilustración de la simulación") and game.report_text.text.contains(str(Figures.marked(heat).sim.es.note)) and not game.report_text.text.contains("Minutes"),"the measured result reads in Spanish")
 	check(JSON.stringify(game.model.s)==floor_before,"playing a lesson leaves the player's own business as it was")
 	Ui.show_case(game,str(cases[0].id),0,cases)
 	check(game.report_text.text.contains(str(cases[0].responses[0].es.benefit)) and foot(game).contains("Nueva Gales del Sur"),"the benefit, cost and places read in Spanish")

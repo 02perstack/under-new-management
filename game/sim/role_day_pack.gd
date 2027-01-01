@@ -6,6 +6,7 @@ const Pack=preload("res://game/sim/content_pack.gd")
 const Units=preload("res://game/sim/units.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const FORMAT="under-new-management-role-day"
+const FileVersion=preload("res://game/sim/file_version.gd")
 const MAX_LENGTH=960 # minutes of one day
 const MAX_NUMBER=100000
 const MAX_MOMENTS=8
@@ -21,6 +22,8 @@ static func parse(text: String) -> Dictionary:
 	var json:=JSON.new()
 	if json.parse(text.trim_prefix("\uFEFF"))!=OK or not json.data is Dictionary: return {"error":"The file is damaged or is not a role day."}
 	var file: Dictionary=json.data
+	var wrong_version: String=FileVersion.refusal(file.get("version") if file.get("format")==FORMAT else null)
+	if not wrong_version.is_empty(): return {"error":wrong_version}
 	if file.get("format")!=FORMAT or not Units.whole(file.get("version"),1,1) or not Pack.only_keys(file,["format","version","id","goals_shown","day"]): return {"error":"The file is damaged or is not a role day."}
 	if not Pack.valid_id(file.get("id")) or not file.get("goals_shown",false) is bool: return {"error":"The day needs an id of small letters, digits and hyphens."}
 	if not file.get("day") is Dictionary or not Pack.data_only(file.day): return {"error":"A role day holds data only: no scripts, files or web addresses."}
@@ -28,6 +31,7 @@ static func parse(text: String) -> Dictionary:
 	for pair in [["question","play_question"],["debrief","play_debrief"],["goals","play_goals"],["tradeoffs","play_tradeoffs"]]: if not day.has(pair[0]) and day.has(pair[1]): day[pair[0]]=day[pair[1]]
 	day.review={"status":RoleDay.UNCHECKED} # a file cannot claim a check, as no built-in day can
 	for left_out in ["vary","examples"]: if day.has("play_"+left_out) or day.get("play") is Dictionary and day.play.has(left_out): return {"error":"An assessed day has no versions and no examples."}
+	day.erase("play_goals_open")
 	day.erase("play_own") # an assessed day asks for picks only
 	var bad: String=shape(day)
 	if bad.is_empty(): bad=", ".join(RoleDay.problems(file.id,day).slice(0,1))
@@ -67,10 +71,11 @@ static func shape(day: Dictionary) -> String:
 		if not Units.whole(moment.get("at"),before+1,int(play.length)): return "the decisions are not in order"
 		before=int(moment.at)
 		if not moment.get("options") is Array or moment.options.size()<2 or moment.options.size()>MAX_OPTIONS or not lines(moment.get("also",[])): return "a decision has 2 to %d options" % MAX_OPTIONS
-		moment.erase("apart")
+		for key in ["apart","ask","quiet"]: moment.erase(key)
 		for option in moment.options:
 			if not option is Dictionary or not option.get("do",[]) is Array or not lines(option.get("also",[])): return "an option is incomplete"
 			if option.has("when") and not (option.when is Dictionary and option.when.get("fact") is String and Units.whole(option.when.get("at_least"),-MAX_NUMBER,MAX_NUMBER)): return "an option is incomplete"
+			if option.has("moments") or option.has("play_goals"): return "a choice of a file cannot change the decisions or goals that follow"
 			option.erase("join") # a joined answer of a file is one more answer in the list
 			decisions.append_array(option.get("do",[]))
 	if not lines(day.get("play_also",[])): return "play_also is incomplete"

@@ -34200,5 +34200,1479 @@
  ],
  "dependencies": [],
  "next_action": "An expert in environmental claims must check the sorting, the proofs and the notes on the law (#1763). Until then the lesson stays a draft."
+},
+{
+ "id": "ACC-6092",
+ "description": "A learner names the problem themselves from raw signs (#1556)",
+ "acceptance": "open_case_tests.gd: the first page of the case shows signs and names no problem; the learner writes it, then takes one of four names, and each name opens decisions of its own; 36 ways through the day end in a valid state, and only the machine as the problem, serviced at once, meets both goals. In English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/open-cases.json",
+  "game/sim/role_day.gd",
+  "game/ui/role_day_ui.gd",
+  "game/ui/role_day_own.gd",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/open_case_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who runs a small workshop should read the signs and the four names."
+},
+{
+ "id": "ACC-6093",
+ "description": "A learner asks the crew questions of their own choice and sees which were never asked (#1562)",
+ "acceptance": "open_case_tests.gd: each person has a list of what they know and do not know; at least twelve questions by topic, many of them useless, with five to ask; afterwards the page names a question that was never asked, one asked of the wrong person and one that assumed its answer; a question of the learner's own goes into the private journal. Works with the keys alone at three window sizes, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/open-cases.json",
+  "game/ui/role_day_own.gd",
+  "game/ui/role_day_end.gd",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/open_case_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who interviews crews should say which useful question is missing."
+},
+{
+ "id": "ACC-6094",
+ "description": "One untrue line hides in a routine sheet, and the debrief points to it (#1568)",
+ "acceptance": "open_case_tests.gd: nothing on the page of the sheet points to the line; the learner record keeps whether the learner noticed, as true or false; the debrief names the decision, the time and the line. role_day_pack_tests.gd: a trainer's file cannot use it.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/open-cases.json",
+  "game/sim/learner_record.gd",
+  "game/ui/role_day_own.gd",
+  "game/ui/role_day_end.gd",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/open_case_tests.gd",
+  "tests/role_day_pack_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watch learners: do they feel tricked or caught out fairly?"
+},
+{
+ "id": "ACC-6095",
+ "description": "A learner agrees the goal of a day with people who want different things (#1570)",
+ "acceptance": "open_case_tests.gd: three wishes that no course of the day fulfils together, each reachable alone; every proposed goal is answered by all three people; with an agreement the day is judged by the agreed goals, reached by one to seven of 27 courses, and without one by all three wishes.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/open-cases.json",
+  "game/sim/role_day.gd",
+  "game/ui/role_day_ui.gd",
+  "docs/ROLE_DAYS.md"
+ ],
+ "tests": [
+  "tests/open_case_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who sets goals with a team should read the replies."
+},
+{
+ "id": "ACC-6200",
+ "description": "A learner designs a test before seeing any choice, the factory runs it, and a log keeps what each test ruled out (#1560)",
+ "acceptance": "own_test_tests.gd: the button for a Ghost experiment first asks for a question, a measure, an expectation and the result that would change the learner's mind; an unfinished test does not go on. The experiment runs on copies and answers by the learner's own rule and the figures alone; two equal floors rule nothing out. The log keeps the last 100 tests in a file of its own and lists what each ruled out. The keys alone do it at 960x600, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/ui/own_experiment.gd",
+  "game/sim/experiment_log.gd",
+  "game/sim/experiment.gd",
+  "game/ui/experiment_ui.gd",
+  "docs/TRAINING.md"
+ ],
+ "tests": [
+  "tests/own_test_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watch learners: do they write questions that the four measures can answer?"
+},
+{
+ "id": "ACC-6100",
+ "description": "An instructor plans faults that a playing team meets as ordinary trouble and finds marked at the review (#1569)",
+ "acceptance": "In a workshop session Shift+F8 opens a panel that nothing on the team's screen mentions. It lists the faults that this floor can have (a breakdown, a power failure, a wrong stock count, a later delivery, a person who falls ill), what each hits, when it arrives and how large it is; one that has not arrived can be taken back. The fault arrives with the log line of ordinary trouble, in the unchanged Ghost too, survives a save, and stays unnamed until the last step. Then the debrief board, the printed debrief and the exported timeline name it with its planned minute, what the team met and a question.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/sim/live_exercise.gd",
+  "game/ui/live_exercise_ui.gd",
+  "game/ui/workshop_session_ui.gd",
+  "game/ui/debrief_board.gd",
+  "game/ui/session_debrief.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/live_exercise_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must try it with a real group: does the team stay unaware, and do the questions start a good talk?"
+},
+{
+ "id": "ACC-6101",
+ "description": "A team prepares its crew and then watches without controls (#1584)",
+ "acceptance": "The instructor starts a preparation with a time limit, during which the clock of the shift stands still and the team can tell its crew to repair, to service and to order material, and name the leads and stock rules. When the limit ends the clock runs and no key or click reaches the game, except the session's own bar, for the chosen minutes of the shift. The crew carries out its instructions through its leads, within their limits. Afterwards a page, the debrief board and the printed debrief say which instruction worked, which did not and why, and which trouble lasted because nobody had been told what to do.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/sim/live_exercise.gd",
+  "game/ui/live_exercise_ui.gd",
+  "game/ui/workshop_session_ui.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/live_exercise_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must try the length of the preparation and of the time without controls with a real group."
+},
+{
+ "id": "ACC-6103",
+ "description": "People in the room play three existing cases from role cards (#1587)",
+ "acceptance": "Three dilemmas have a scene with a role card for every player and three questions for the people who watch, in English and Spanish. One card of each scene carries a silence, which the sheets do not point out. Cards can be read one at a time on the screen or saved as one printed sheet per player. What was decided aloud is entered as the first choice of the case, which goes on from there. The page and the sheets say that nobody has reviewed the cards.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/data/live_scenes.json",
+  "game/ui/live_scene_ui.gd",
+  "game/ui/live_exercise_page.gd",
+  "game/ui/shell.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/live_scene_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must play the scenes with a real group, and a native speaker should read the Spanish cards."
+},
+{
+ "id": "ACC-6105",
+ "description": "An instructor questions a learner aloud about a finished case and keeps a judgement with its reason (#1575)",
+ "acceptance": "Each of the seven kinds of decision has three questions in English and Spanish. For a shift, a role day or a dilemma the page and its printed form set the learner's own decisions beside them, with what the learner had expected if it was written down. A judgement in one of three levels is kept in the learner record only with a reason and the name of who judges; a later one is added and never replaces an earlier one, no score changes, and a file with a judgement without a reason is refused on import.",
+ "release": "v1",
+ "owner": "Classroom",
+ "status": "implemented",
+ "sources": [
+  "game/sim/oral_exam.gd",
+  "game/sim/learner_record.gd",
+  "game/ui/oral_exam_ui.gd",
+  "game/ui/report_dialogs.gd",
+  "game/ui/role_day_end.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/oral_exam_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An instructor must use the questions with a real learner and say which of them bring out the reasoning."
+},
+{
+ "id": "ACC-6500",
+ "description": "Painting walls, floor and areas in the site designer follows the mouse on every size of plan, and each stroke is written once (#1888)",
+ "acceptance": "site_editor_speed_tests.gd: the middle of all painted tiles takes at most 16 ms on a small, a well-filled and the largest site; while the button is down nothing is written and the tiles look the same as after a full redraw; letting go writes the text and the kept plan once, as one step to undo and redo; the right button, a key, another tool, another window, closing the game, hiding or leaving the page write the stroke too; a refusal stays readable; a wall never covers the entry or the exit.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/site_editor_speed_tests.gd",
+  "tests/site_plan_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner must name the slowest laptop that has to feel smooth; until then the limit is 16 ms on the present test computer."
+},
+{
+ "id": "ACC-6501",
+ "description": "The messages on the site designer's plan are only about what is so: nothing red on a machine that was just placed, names side by side, and the note about a tile away from the pointer (#1891)",
+ "acceptance": "site_plan_tests.gd messages(): after a machine is placed with the mouse or the keyboard no preview stands over it until another tile is reached, and Undo brings the preview back; machines side by side all keep their names and no name covers another; the note about a tile stands at the edge of the plan that is farther from the tile, inside the view and never under the pointer, for the corners, the sides and the middle of the plan, with text of 16 and of 24 at 900 x 600.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/site_plan_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A player should say whether the note is found at the edge of the plan."
+},
+{
+ "id": "ACC-6502",
+ "description": "The plan is the largest part of the site designer, any place on it can be seen up close, and every group of tools has its own name (#1895)",
+ "acceptance": "site_plan_tests.gd closer(): the wheel, + and -, and two buttons enlarge the plan up to three times; the place under the pointer stays within two pixels at each size and every tile still answers to its own place; the middle button moves the plan, the view follows the arrow keys, and Home or a button shows the whole site again. ux_faults_tests.gd planner_order(): the plan has at least 40% of the window at 1440 x 900 and a third of it at 960 x 600, where text grows by half, in English and Spanish; the panel beside it keeps at least 150 units of height; eight named groups are all in view and none is behind More.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd",
+  "game/ui/casual_mode.gd"
+ ],
+ "tests": [
+  "tests/site_plan_tests.gd",
+  "tests/ux_faults_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Try the wheel and the middle button with a real mouse and a touchpad; only sent events were tried."
+},
+{
+ "id": "ACC-6503",
+ "description": "Several machines, people and area tiles of the site designer are selected and changed as one step (#1898)",
+ "acceptance": "builder_actions_tests.gd: a box, Shift and a click, Shift and Enter, two single clicks or one click after another select machines, people and area tiles, marked with a tick and named beside the plan; the group moves, turns, is copied or goes away as one step, and one undo gives back the same text; belts, area rules and the people who start at a machine go along, and the page says when a belt loses its drawn way or goes away with its machine; when one thing does not fit it is named with what is in its way and nothing changes; things of the group do not block each other; every action has a button and a key of its own.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/builder_actions.gd",
+  "game/planner/plan_group.gd",
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "#1910 gives the running floor the same actions, keys and selection."
+},
+{
+ "id": "ACC-6504",
+ "description": "A builder repeats any part with one key, finds the parts used last first, and has one library of saved groups in both builders (#1901)",
+ "acceptance": "builder_repeat_tests.gd: I or the button Pick up a copy takes the machine, person or whole area under the pointer or the keyboard with its settings, from any tool, and it stays in the hand; on the running floor I takes a machine, which R turns, or an item of the site; the last six parts placed stand first on both shelves, kept with the view settings and not in the plan; saved groups are pictures with a name; a group saved in the designer is on the shelf of the floor with its catalogue price and can be built, and one saved on the floor opens in the designer with belts, areas and aisle rules; the first file format opens; a damaged library file is not opened, and its content stays under another name when the next group is saved.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/used_parts.gd",
+  "game/ui/group_picture.gd",
+  "game/ui/build_shelf.gd",
+  "game/ui/placement_tool.gd",
+  "game/planner/plan_group.gd",
+  "game/planner/layout_tools.gd",
+  "game/planner/site_editor.gd"
+ ],
+ "tests": [
+  "tests/builder_repeat_tests.gd",
+  "tests/layout_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6503"
+ ],
+ "next_action": "A person should look at the pictures of small and large groups; only their size and place were checked."
+},
+{
+ "id": "ACC-6505",
+ "description": "A builder sees the way of the work and the change in walking before a machine is placed (#1904)",
+ "acceptance": "builder_outlook_tests.gd: while a machine is held or dragged over the plan, arrows with a head and a dark edge lead from where its work comes from and to where it goes, along its belts and handoffs or else the nearest machine of the step before and after, the entry or the exit; the note at the edge of the plan says in one line, in English and Spanish, how many steps more or less an order walks, that nothing changes, or which machine nobody can walk to; the number is that of the finished plan and of the crew's own routes; nothing is said where the machine does not fit. On ten plans the estimate is compared with the whole played shift and points the same way on at least three of four; the line calls itself an estimate. site_editor_speed_tests.gd: one estimate takes at most 16 ms on the largest site.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_trial.gd",
+  "game/planner/plan_group.gd",
+  "game/planner/site_plan.gd",
+  "game/planner/site_editor.gd"
+ ],
+ "tests": [
+  "tests/builder_outlook_tests.gd",
+  "tests/site_editor_speed_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6504"
+ ],
+ "next_action": "The running floor names a longer walk after a machine is placed, not before. A person should say whether the arrows are clear."
+},
+{
+ "id": "ACC-6506",
+ "description": "Selecting, turning, moving, copying, removing and undoing work with the same keys in the site designer and on the running floor (#1910)",
+ "acceptance": "builder_actions_tests.gd: every action of the shared list is carried out with its key in both builders, and an action without a key or without its place in the test fails; each has a button with the same text and its key. On the running floor a group of machines moves, turns, is copied and is removed for the sum of the usual prices and refunds, as one step that one undo brings back; when one machine cannot take part it is named, nothing changes and nothing is paid. Outside Build the keys change nothing.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/builder_actions.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/floor_camera.gd",
+  "game/planner/layout_tools.gd",
+  "game/planner/site_editor.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6503",
+  "ACC-6504"
+ ],
+ "next_action": "Rooms and other site items cannot join a group on the running floor. A person should try the keys and the tick on selected machines."
+},
+{
+ "id": "ACC-6507",
+ "description": "Faults a second reader found in the building actions of the site designer are repaired (#1888, #1891, #1898)",
+ "acceptance": "builder_actions_tests.gd: a wall or column over an area of an opened plan takes the tile out of the area with its aisle rule, and the plan still starts. A test of the layout ends a move, so the next click moves nothing. The right button during a drag puts one machine or a group back, and letting go then changes nothing. A slip of one tile on the second corner of a two-click box keeps the selection and moves nothing. Names of chosen people give way to each other. site_editor_speed_tests.gd: letting go after a stroke or a click takes at most 200 ms on every size of plan, and the faster check of walking access gives the same answer for every tile, with and without a one-way aisle.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/planner_zones.gd",
+  "game/sim/scenario_preflight.gd",
+  "game/planner/layout_trial_panel.gd",
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd",
+  "tests/site_editor_speed_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6503"
+ ],
+ "next_action": "A person should try the right button and the two-click box with a real mouse."
+},
+{
+ "id": "ACC-6400",
+ "description": "The record of a version says what changed in it and where to report a fault (#1545)",
+ "acceptance": "test_release_gates.py: the record holds the entries of its own version from the changelog, or says that the version has no section yet and lists the unreleased entries; it gives the public address for faults and the private one for security problems, the same two that the support guide and the security policy give, and it promises no answer time.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "harness/release_record.py",
+  "docs/MAINTENANCE.md"
+ ],
+ "tests": [
+  "harness/tests/test_release_gates.py"
+ ],
+ "dependencies": [
+  "ACC-5993"
+ ],
+ "next_action": "The owner approves the support promise (#1791). No version has been released."
+},
+{
+ "id": "ACC-6401",
+ "description": "The supervised route for an assessed result works by the buttons its guide names, a correction included (#1548, #1797)",
+ "acceptance": "run_record_tests.gd: every button that the route in docs/CLASSROOM.md names for scoring, saving, correcting and exporting is in the game; a run that is scored again keeps the first assessment, counts the latest one, and the exported record holds both with their levels and times, without the name of an assessor, as the guide says.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "docs/CLASSROOM.md",
+  "game/ui/report_dialogs.gd",
+  "game/sim/learner_record.gd"
+ ],
+ "tests": [
+  "tests/run_record_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5995"
+ ],
+ "next_action": "Somebody who has not used the game tries the route with learners (#1797). No assessment specialist has reviewed it."
+},
+{
+ "id": "ACC-6402",
+ "description": "Two more rules of the accessibility report are tested, and the report cannot be carried over to a new version unread (#1564, #1804, #1806)",
+ "acceptance": "input_rules_tests.gd: on five menu pages, the top bar, Build and five panels, changing a list, a tick, a number or a text opens nothing, starts nothing and keeps the focus in its row, also when the page is built again (3.2.2); a hint stays while the pointer rests and closes with Escape, and it closes when the pointer moves onto it, which the report counts as a failure (1.4.13). test_accessibility_report.py: the first page names the version of project.godot and a date, so a new version number fails until the report is made again; README.md and docs/ACCESSIBILITY.md link it.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "docs/ACCESSIBILITY_REPORT.md",
+  "docs/ACCESSIBILITY.md",
+  "docs/MAINTENANCE.md"
+ ],
+ "tests": [
+  "tests/input_rules_tests.gd",
+  "harness/tests/test_accessibility_report.py"
+ ],
+ "dependencies": [
+  "ACC-5997"
+ ],
+ "next_action": "The owner confirms the standard (#1800); disabled players test the game and the flash rule 2.3.1 is measured on a frozen version (#1804)."
+},
+{
+ "id": "ACC-6403",
+ "description": "The parts list of a candidate is compared with its packages, and names menu pictures, fonts, tools and what is not known.",
+ "acceptance": "The build stops when a package holds a font, picture or sound the list does not name, or when a checksum differs; each font's version and hash match the font file; unknown versions say NOASSERTION.",
+ "release": "v1",
+ "owner": "Integrator",
+ "status": "implemented",
+ "sources": [
+  "harness/sbom.py",
+  "harness/release.py",
+  "THIRD_PARTY_NOTICES.md",
+  "docs/MAINTENANCE.md"
+ ],
+ "tests": [
+  "harness/tests/test_sbom.py",
+  "harness/tests/test_integrator_scripts.py"
+ ],
+ "next_action": "The maintainer runs the comparison on the first real candidate and reads what stays unknown."
+},
+{
+ "id": "ACC-6404",
+ "description": "A maintainer can assess known warnings for the exact versions in a candidate, with the date, an answer to each and what could not be checked.",
+ "acceptance": "docs/MAINTENANCE.md lists the engine, its libraries and every tool with version, answers each warning found and names what was not checked; a new tool or engine version without an entry fails a test.",
+ "release": "v1",
+ "owner": "Integrator",
+ "status": "implemented",
+ "sources": [
+  "docs/MAINTENANCE.md",
+  "harness/sbom.py"
+ ],
+ "tests": [
+  "harness/tests/test_sbom.py"
+ ],
+ "next_action": "The maintainer checks the answers and repeats the lookup on the first real candidate."
+},
+{
+ "id": "ACC-6405",
+ "description": "A maintainer can explain which files work with a release, and a file of another version is refused with what to do next.",
+ "acceptance": "docs/RELEASE_NOTES.md lists the version of each file a player opens; an older and a newer number of each are refused in English and Spanish with a way forward, and the table's numbers equal the game's.",
+ "release": "v1",
+ "owner": "Integrator",
+ "status": "implemented",
+ "sources": [
+  "game/sim/file_version.gd",
+  "game/main.gd",
+  "game/sim/save_validation.gd",
+  "docs/RELEASE_NOTES.md"
+ ],
+ "tests": [
+  "tests/file_version_tests.gd"
+ ],
+ "next_action": "The maintainer opens a file from another version on a release package and reads the advice."
+},
+{
+ "id": "ACC-6406",
+ "description": "Learners who share a computer each have a learner record with an id and runs of their own.",
+ "acceptance": "New learner on this computer asks first, keeps the record shown in the cohort folder, starts an empty one with a new id and asks for a name; the exports of two learners stay two files in a cohort. docs/CLASSROOM.md names the button.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd",
+  "game/ui/report_dialogs.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "next_action": "A trainer tries it with two learners on one computer. The practice journal is still shared on a computer."
+},
+{
+ "id": "ACC-6083",
+ "description": "A season links cases into one story, shares its clues out among the players and holds the makers' answers to ideas (#1719)",
+ "acceptance": "season_tests.gd: the story stands before and after each case; each of three players sees only their own clues and one person alone sees all; a question is refused unless two players have clues, its answers are not readable in the file, and the right one opens a piece of the story; the report shows what the makers answered and saves an idea to a file without sending it; a later part with the same identifier goes on where the player stands; the campaign builder writes and edits all of it, in English and Spanish.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/season.gd",
+  "game/ui/season_ui.gd",
+  "game/sim/player_campaign.gd",
+  "game/ui/player_campaign_ui.gd",
+  "Training/library/who-was-here.json",
+  "docs/SHARED_CASES.md"
+ ],
+ "tests": [
+  "tests/season_tests.gd",
+  "tests/player_campaign_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person writes and publishes a real season with players who answer. The one in the library is an invented example."
+},
+{
+ "id": "ACC-6134",
+ "description": "The owner sells one order in another currency and chooses who carries the risk of the rate (#1747)",
+ "acceptance": "Between shift 2 and shift 8 of a campaign a customer abroad offers one order in crowns, paid two shifts after delivery. The rate moves every shift and is the same after a reload. Three ways to share the risk, the firm, half each or the customer, have three prices and are compared at three rates before the signature, and at the real rate after the payment. The invoice takes its new value at the payment and the difference is revenue in the ledger and in the result of the shift; cash, ledger and result agree after a reload, a late delivery and a return. Without a signature no order and no money changes. If nobody signs, a rival abroad has the customer. Older saves load.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/foreign_order.gd",
+  "game/sim/cash_calendar.gd",
+  "game/sim/simulation.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/foreign_order_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Country, firms and rates are invented; a player must say whether the three ways are understood."
+},
+{
+ "id": "ACC-6407",
+ "description": "An owner finds a small pattern in the slips of small purchases, separates three duties and asks before accusing (#1744)",
+ "acceptance": "In a campaign or sandbox business the owner can open a book of small purchases; until then no money changes. One person orders, receives and pays. Honest mistakes go both ways; from the fourth shift one kind is mostly too dear and never too cheap. Behind it is a person with at least two of the three duties, or a supplier's new price list. The owner compares the papers, asks the supplier, gives each duty to somebody and reads what can still go wrong. A question in private brings the reason and the money back; an accusation hurts the whole crew, and an innocent person most. Cash, ledger, expenses and the result of the shift agree, also after a reload. The page is marked as a draft, in English and Spanish, by mouse and keyboard.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/small_purchases.gd",
+  "game/sim/simulation.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/small_purchases_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A named person who knows fraud prevention and staff talks checks the draft; the figures and the reasons are invented."
+},
+{
+ "id": "ACC-6408",
+ "description": "An older export never takes results out of a cohort (#1548)",
+ "acceptance": "learner_record_tests.gd: whichever of two files of one learner is imported last, every attempt stays and the newer file decides the name and the assessments, also for files from before a record carried the time of its last change.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None. The newer file is told by the clock of the computer that wrote it."
+},
+{
+ "id": "ACC-6409",
+ "description": "A run of the learner before can still be scored after New learner on this computer (#1548)",
+ "acceptance": "learner_record_tests.gd: scoring a run of an earlier learner names that learner, saves into their record in the cohort folder and leaves the new learner's record untouched; without a record on this computer the page says so before anybody scores.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer tries it with two learners on one computer."
+},
+{
+ "id": "ACC-6410",
+ "description": "Opening the question of a season does not change its clues (#1719)",
+ "acceptance": "season_tests.gd: somebody who plays alone opens the question in the second and the third case, sees every earlier clue, goes back and reads the same report as before.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/season.gd"
+ ],
+ "tests": [
+  "tests/season_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6411",
+ "description": "An answer to a season's question belongs to one playing of the case (#1719)",
+ "acceptance": "season_tests.gd: after one player has answered, another player and a replay at the same computer find the question open and the solution hidden; the answer is saved with the shift, and a damaged mark is refused.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/ui/season_ui.gd",
+  "game/sim/player_campaign.gd"
+ ],
+ "tests": [
+  "tests/season_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6412",
+ "description": "A season in another order still tells about the case that is being played (#1719)",
+ "acceptance": "season_tests.gd: while a shift of the second case is open, a file with another order is installed; the story, the clue, the question and the earlier clues stay those of the cases that were played, and a case that left the file has no story.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/player_campaign.gd",
+  "game/ui/season_ui.gd"
+ ],
+ "tests": [
+  "tests/season_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6300",
+ "description": "Every numbered version of a role day can be won in more than one way (#1555)",
+ "acceptance": "test_role_days.py fails when any measured version of a day has fewer than two winning sets. Versions 2, 4 and 11 of the quality manager day had one: they promised orders too early. The limits of its two changing facts are narrower now, no goal is lowered, and every set was played again on every version. On each version of that day, measuring five sheets first and measuring everything both win, and leaving the measuring to the supplier never does.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "Training/roles/role-days.json",
+  "harness/role-day-sets.json"
+ ],
+ "tests": [
+  "harness/tests/test_role_days.py",
+  "tests/role_day_versions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5930",
+  "ACC-5933"
+ ],
+ "next_action": "A quality manager must check the second route (#1822); the day stays a draft until then."
+},
+{
+ "id": "ACC-5904",
+ "description": "Each figure or rule in a hazard lesson says how real it is (#1527)",
+ "acceptance": "Every measure in the 32 hazard lessons is called real, simplified or invented in the data and beside the figure on the page and in the guide, with a sign and a word in English and Spanish. A real one needs a source of the lesson with the date it was read, shown on the page. A method lesson has the same shape and check (US9 has labels); one without labels says that nobody has labelled it.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/figure_labels.gd",
+  "game/ui/plant_hazard_ui.gd",
+  "game/ui/module_player.gd",
+  "game/sim/hazard_results.gd",
+  "game/sim/method_module.gd",
+  "docs/REVIEW_POLICY.md"
+ ],
+ "tests": [
+  "tests/figure_labels_tests.gd",
+  "tests/plant_hazard_cases_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner confirms the three words; people who know the subject check the labels (#1411)."
+},
+{
+ "id": "ACC-5905",
+ "description": "A learner can challenge an answer, and the decision stays with the lesson (#1544)",
+ "acceptance": "The result page of a role day and of a hazard lesson prepares a public form with the lesson, its version and the chosen answer, shows every word before the browser opens, and neither adds a name nor keeps anything. The issue form asks what seems wrong and how the work is really done. The newest decision in the lesson data shows on the result page with its date and issue number and without a person.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/ui/answer_challenge.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/plant_hazard_ui.gd",
+  ".github/ISSUE_TEMPLATE/answer_challenge.yml",
+  "harness/reviews.py",
+  "docs/REVIEW_POLICY.md"
+ ],
+ "tests": [
+  "tests/answer_challenge_tests.gd",
+  "harness/tests/test_reviews.py"
+ ],
+ "dependencies": [],
+ "next_action": "Somebody who knows the work decides the first challenge."
+},
+{
+ "id": "ACC-5906",
+ "description": "An accountant can compare one week of the game's books with a set worked from the documents (#1538)",
+ "acceptance": "docs/books holds the documents of one invented week, every ledger entry the game posts for them, a set of accounts worked from the documents alone and each difference with its cause. A test plays the week twice with the same entries and fails when a difference is not the one written down. Hours on an unfinished order stay in the week they were worked.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "docs/books/README.md",
+  "docs/books/source-documents.csv",
+  "docs/books/worked-set.csv",
+  "docs/books/ledger-entries.csv",
+  "docs/books/differences.csv",
+  "game/sim/simulation.gd",
+  "docs/KNOWN_LIMITATIONS.md"
+ ],
+ "tests": [
+  "tests/worked_books_tests.gd",
+  "tests/statements_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "An accountant checks the worked set and the causes."
+},
+{
+ "id": "ACC-6301",
+ "description": "A follow-up compares the same people, shows what lasted and what faded, and says who had met the case before or stopped (#1531, #1782)",
+ "acceptance": "cohort_view_tests.gd: the means before and after come from the same learners, a score from after the follow-up is not a score before it, each criterion is compared with what faded most first, and a follow-up case opened with the class and not finished counts as stopped. learner_record_tests.gd: the first day a case was opened is kept, survives an import, and records from before stay valid. fair_trial_tests.gd: the trainer is told when the case is not new, in English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cohort_view.gd",
+  "game/sim/learner_record.gd",
+  "game/ui/trial_ui.gd",
+  "game/main.gd",
+  "docs/trial/README.md",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/cohort_view_tests.gd",
+  "tests/learner_record_tests.gd",
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6302",
+ "description": "The labour of a component follows it into the order it joins, so a save after the week's end opens again (#1538)",
+ "acceptance": "stock_labour_valuation_tests.gd: an order made of two components is played past the end of a trading week, in a new run, from an older save whose joined components still hold their labour, and from an older save whose order had already left. The save opens each time, the cost of sales is the material and labour of the order and its components, no labour of a delivered order stays in work in progress, and cash, ledger and statements agree.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/production_parts.gd",
+  "game/sim/simulation.gd",
+  "docs/books/README.md"
+ ],
+ "tests": [
+  "tests/stock_labour_valuation_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-3056"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6303",
+ "description": "The follow-up page never shows the scores of fewer than 10 learners (#1531)",
+ "acceptance": "cohort_view_tests.gd: with 1 or 9 learners no mean and no criterion is given, with 10 they are, and two means are never given together when their difference would be the scores of 1 to 9 learners. fair_trial_tests.gd: with one learner the page shows how many came back and no score, and says why.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cohort_view.gd",
+  "game/ui/trial_ui.gd",
+  "docs/trial/README.md"
+ ],
+ "tests": [
+  "tests/cohort_view_tests.gd",
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6304",
+ "description": "A learner who finished the follow-up case counts as come back, also without the trainer's mark (#1531)",
+ "acceptance": "cohort_view_tests.gd: a case finished on or after the first day of the follow-up counts as come back and never as missing, its score and later ones are not used as a score from before. fair_trial_tests.gd: the page says how many runs still need the mark, in English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cohort_view.gd",
+  "game/ui/trial_ui.gd"
+ ],
+ "tests": [
+  "tests/cohort_view_tests.gd",
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6305",
+ "description": "A learner who opens the follow-up case again with the class and leaves it counts as stopped (#1531)",
+ "acceptance": "learner_record_tests.gd: the first and the last day a case was opened are kept, also through an import, and a bad list is refused. cohort_view_tests.gd: a case met weeks before, finished then or not, and opened again at the follow-up without finishing it is stopped and not missing.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd",
+  "game/sim/cohort_view.gd",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd",
+  "tests/cohort_view_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6306",
+ "description": "A run that is saved and resumed on another day keeps its first day, so its case is not called one the learner had met before (#1531)",
+ "acceptance": "fair_trial_tests.gd: the start of a run survives a saved game and a portable save, the follow-up case stays new, and a save without a proper start begins now. decision_moment_ui_tests.gd: a version carried on with and the floor that undo brings back keep their own start. passed_on_tests.gd: a shift handed to another learner begins when they take over.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd",
+  "game/ui/decision_moment_ui.gd",
+  "game/ui/passed_on_ui.gd",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/fair_trial_tests.gd",
+  "tests/decision_moment_ui_tests.gd",
+  "tests/passed_on_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6307",
+ "description": "The follow-up page says that something faded only when a criterion fell (#1531)",
+ "acceptance": "fair_trial_tests.gd: with every criterion equal or higher the page says that none fell, in English and Spanish, and with one lower it says that what faded most comes first. The warning that a case is not new is read in both languages, and the follow-up dialog can be used with the keyboard alone.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/ui/trial_ui.gd"
+ ],
+ "tests": [
+  "tests/fair_trial_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6413",
+ "description": "An instructor reads a whole folder of learner records in one step and gets one table of the class, with every file that was not used in full named (#1573)",
+ "acceptance": "class_folder_tests.gd: a thousand generated files become one table; damaged, repeated, older and other-version files, other kinds of file and inner folders are named; a damaged file changes nothing, and an attempt that only an older file has is kept. The page counts while it reads, can be stopped and names what was not read, in English and Spanish. The order is by name, and a spread needs at least ten scores.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/class_folder.gd",
+  "game/ui/class_folder_ui.gd",
+  "game/ui/document_exchange.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/class_folder_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6408"
+ ],
+ "next_action": "An instructor tries it with the files of a real class. Only generated files were read."
+},
+{
+ "id": "ACC-6414",
+ "description": "Only somebody who had a duty on the slips that were too dear can be asked about them or accused (#1744)",
+ "acceptance": "small_purchases_tests.gd and cash_guard_ui_tests.gd: when the first person gives away all three duties before the first slip, the question stays open but the page names nobody, neither as a suspect nor as cleared, and the supplier still answers it. Somebody who held the papers of older slips can be asked until those slips are gone.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/small_purchases.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/small_purchases_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6407"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6415",
+ "description": "The six-week calendar counts an open book of small purchases and the money that comes back from it (#1744, #1738)",
+ "acceptance": "cash_calendar_tests.gd and cash_guard_ui_tests.gd: from the next shift on, every day of the calendar holds the usual sum of the small purchases and the cost of sharing the duties, and the money that is due back stands on the days the game pays it. Over 29 shifts the game's own purchases stay within six percent of it. Without an open book the calendar has no such rows. The page says before the book is opened that it cannot be closed again, in English and Spanish.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cash_calendar.gd",
+  "game/sim/small_purchases.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/cash_calendar_tests.gd",
+  "tests/cash_guard_ui_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6407",
+  "ACC-6131"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6418",
+ "description": "Before a new learner starts, the question says that unsaved ratings would be lost (#1548)",
+ "acceptance": "learner_record_tests.gd: with a criterion rated after the last saved assessment, New learner on this computer first says that the scores are not saved and would be lost, and Cancel keeps them. Without ratings, or when they are saved, it does not say so.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6406",
+  "ACC-6409"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6417",
+ "description": "After a late delivery, the page of the foreign order explains the deduction and compares the three ways with it (#1747)",
+ "acceptance": "cash_guard_ui_tests.gd and foreign_order_tests.gd: for each way to share the risk, an order delivered late shows the signed price, the lower invoice and the reason, and the amount beside the chosen way is the amount that came in. On time, the page speaks of no deduction. No money changes.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/foreign_order.gd",
+  "game/ui/cash_guard_ui.gd"
+ ],
+ "tests": [
+  "tests/cash_guard_ui_tests.gd",
+  "tests/foreign_order_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6134"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6416",
+ "description": "The six-week calendar pays an open order after the payment term of that order (#1747, #1738)",
+ "acceptance": "cash_calendar_tests.gd: an open order whose term is two shifts longer is paid two days later and the other orders keep their day; delivered on its date, its invoice has the same day.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cash_calendar.gd"
+ ],
+ "tests": [
+  "tests/cash_calendar_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6131",
+  "ACC-6134"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6419",
+ "description": "The cohort view of a large class opens quickly, because it shows fifty learners at a time (#1573)",
+ "acceptance": "class_folder_tests.gd: with 991 learners, each page has the lines and buttons of at most fifty, by name; twenty pages reach every learner, Back from a completion record leads to the same page, and the mean of a case still counts the whole class. On one developer laptop the view with a thousand learners went from about 6 seconds to 0.5 seconds.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/ui/report_dialogs.gd",
+  "docs/CLASSROOM.md"
+ ],
+ "tests": [
+  "tests/class_folder_tests.gd",
+  "tests/cohort_view_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6413"
+ ],
+ "next_action": "An instructor tries it with a real class."
+},
+{
+ "id": "ACC-6308",
+ "description": "A busy site lowers the detail of its floor step by step before the game becomes slow, and says so in Settings (#1698)",
+ "acceptance": "The target is 30 pictures a second at 1x with 50 people in the browser on the laptop of docs/PERFORMANCE.md. While a shift runs, three seconds under 36 a second take one step of detail away: soft edges, shadows, the size of the 3D picture, then the number of floor pictures. One step comes back after ten counts that were fast enough; if it must go again it stays away. A pause, a menu, a hidden browser tab and the player's own limit of 30 do not count. The next shift of the same site keeps its detail, a smaller site starts with all of it. Every step ends the same shift in the same state. Settings says when the floor shows less, in English and Spanish, and can keep the detail always full.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "game/ui/floor_3d.gd",
+  "game/main.gd",
+  "game/ui/shell.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd",
+  "harness/tests/test_perf_report.py"
+ ],
+ "dependencies": [],
+ "next_action": "Measure each step in a real browser with harness.perf_release and compare the pictures; no gain in speed is claimed before that."
+},
+{
+ "id": "ACC-6309",
+ "description": "Detail that 60x took comes back at 1x on the largest site (#1698)",
+ "acceptance": "A count that is fast enough (36 a second, or 85% of the player's own lower limit) counts towards the return of a step; ten in a row give one step back. At 45 a second all five steps return. One picture that takes long in a count of three seconds does not count as a slow floor. A step that returned and had to go again stays away, so the detail does not go to and fro.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Measure in a real browser with harness.perf_release; no gain in speed is claimed before that."
+},
+{
+ "id": "ACC-6310",
+ "description": "Detail that made no difference comes back, so a screen of 30 frames a second keeps the full floor (#1698)",
+ "acceptance": "Godot cannot tell a browser game how fast the screen is. When the floor is still slow with every step gone, the most frames a second it reached there become the limit for that speed, and the steps return one by one as long as the floor stays at 85% of it. At a steady 30 all steps return and stay; where two steps made it faster, those two stay away; a real slowdown afterwards takes a step again.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Try it on a real screen of 30 frames a second or with a browser's battery saver; only the rule was tested."
+},
+{
+ "id": "ACC-6311",
+ "description": "The arrow of the first shift follows the pace of the floor, so people in 3D keep moving evenly (#1698)",
+ "acceptance": "At steps 4 and 5 the bobbing arrow asks for no floor picture of its own: between two floor pictures nothing starts the wait again, and a due picture is drawn, with and without the arrow. At steps 0 to 3 the arrow moves in every frame as before.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Look at it once on the 3D floor while the detail is at step 4 or 5."
+},
+{
+ "id": "ACC-6312",
+ "description": "The steps of detail are proven on the real 3D floor and in the running game (#1698)",
+ "acceptance": "With the 3D floor and its models loaded, every step sets the soft edges, the shadows and the size that the table in docs/PERFORMANCE.md names, and the picture still fills the window. The game's own frame, run slowly against the real clock, loses the first step by itself. 30 minutes at every step on the 3D floor, paced as in a window, end in one and the same state.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "game/ui/floor_3d.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Compare pictures of steps 0, 2 and 3; the test runs without a screen and sees no picture."
+},
+{
+ "id": "ACC-6560",
+ "description": "Machines that are moved or placed together keep off placed racks and dock doors, as one machine does (#1910)",
+ "acceptance": "builder_actions_tests.gd: with a rack and a dock door on the running floor, a moved group, a pasted group and a starter cell are tried on every tile. Where they are accepted, no machine covers a placed item, and there are places where they fit.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/layout_tools.gd",
+  "game/sim/partial_blueprints.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6506"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6561",
+ "description": "A change of several machines is one step: undo gives back exactly what was paid, in any order (#1910)",
+ "acceptance": "builder_actions_tests.gd: the credit of two sold machines pays a room, and undo takes the room back first and then the sale. Twelve moves of three machines are twelve steps, and twelve undos give back the money of all of them. One machine, a group, a rack and a sale are undone and redone back and forth, and the machines, the site and the money are right at each step. Without the money an undo changes nothing. A save holds the changed floor and the money, and after loading there is no step to take back. A change of forty single steps is undone at once.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd",
+  "game/ui/placement_tool.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6506"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6562",
+ "description": "A machine bought in a group works at the catalogue's pace, as a machine bought alone, and the preview says so (#1910)",
+ "acceptance": "builder_actions_tests.gd: a plain machine and a catalogue machine set to one minute in the site designer are saved as a group and bought on the running floor: both cost and work what the catalogue says, and the preview names how many change, in English and Spanish. The saved group keeps its minutes for the designer. A copy of one changed machine of the floor is an ordinary new machine, ordinary machines get no note, and a moved machine stays as it is.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/partial_blueprints.gd",
+  "game/planner/layout_tools.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6504",
+  "ACC-6506"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6563",
+ "description": "A copied room is put down in its own size and shape, with one click or Enter (#1901)",
+ "acceptance": "builder_actions_tests.gd: a room of four by three tiles and a painted room with a corner are copied with the key on the running floor. The preview names the price, a click and Enter each put down the same tiles for that price, and the hand is empty then. A copied shape says that it keeps its size, and a new room is still painted.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/placement_tool.gd",
+  "game/render/floor_painter.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6504"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6564",
+ "description": "The keys a player chose work in both builders, and no button names a key that does something else (#1910)",
+ "acceptance": "builder_actions_tests.gd: with Turn on T, T turns in the site designer and R does not, and the button names T. The Controls page refuses L for Run and names the box that has it; choosing the same key again is no conflict. With L on Run from an older settings file no button names L for the box, and in the designer L does not start one. The designer that opens from the game has the player's keys.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/shell.gd",
+  "game/ui/builder_actions.gd",
+  "game/ui/floor_camera.gd",
+  "game/planner/site_editor.gd",
+  "game/planner/layout_tools.gd",
+  "game/ui/casual_mode.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6506"
+ ],
+ "next_action": "A person should try it on a keyboard that is not English."
+},
+{
+ "id": "ACC-6565",
+ "description": "The tests of the estimate see the arrows that are drawn and the number the document tells (#1904)",
+ "acceptance": "builder_outlook_tests.gd: each way of the work has an arrow that was drawn with its head toward where the work goes. The number of plans on which the estimate agrees with the played shift is the one in docs/KNOWN_LIMITATIONS.md.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_plan.gd",
+  "docs/KNOWN_LIMITATIONS.md"
+ ],
+ "tests": [
+  "tests/builder_outlook_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6505"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6508",
+ "description": "Every page has the screen and the input to itself, by one rule for all of them (#62)",
+ "acceptance": "overlay_tests.gd at 1440x900, 960x600, 800x600 and 844x390, in English and in Spanish with large text, on a fresh campaign with a Ghost, a broken machine and a lens on: the report, Business, stock, crew, Finance, field guide, save, Products, experiment and debrief pages, the build catalogue, and the pages for a live exercise, oral questions, a class folder, a season, a challenge and earlier tests. The mouse meets only the page, each button in view answers at its middle and is not cut at the side, words and buttons do not cover each other, no part of the floor is drawn over the page or cut by it, no key changes the floor behind it, Tab stays in it, and Escape brings back the same floor controls with the focus on one of them. The same for a part of the pages while a workshop, the first-shift guide or a walk runs: at 1440x900 and 800x600, in both languages.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_hud.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/session_panels.gd",
+  "game/ui/debrief_board.gd",
+  "game/ui/workshop_session_ui.gd",
+  "game/ui/live_exercise_ui.gd",
+  "game/ui/workshop_guide.gd",
+  "game/ui/shell.gd",
+  "game/ui/floor_signals.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/overlay_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-1975",
+  "ACC-3682"
+ ],
+ "next_action": "Pictures in three window sizes are in docs/media/pages-and-floor.jpg. The mouse is moved by the test; nobody has tried a real one."
+},
+{
+ "id": "ACC-6509",
+ "description": "The line that explains a view of the floor is whole on its plate in every window (#62)",
+ "acceptance": "overlay_tests.gd:lens_words: at the same four sizes, in English and in Spanish with large text, the words of each of the five views are on the screen with every line shown, and clear of the tool rail, top strip, speed buttons, map and camera buttons.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/ui_theme.gd",
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "tests/overlay_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6510",
+ "description": "The time that a team has to prepare stays in view beside every page (#62)",
+ "acceptance": "overlay_tests.gd:preparation at 1440x900 and 800x600, in English and in Spanish with large text: while a team prepares to take its hands off, each page that a workshop can open leaves one line of the workshop's bar on the screen, with the countdown, the time of the workshop, Pause timer and the instructions for the crew. No button of the page lies under it. At zero the page closes and the bar says when the controls come back.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/workshop_session_ui.gd",
+  "game/ui/live_exercise_ui.gd"
+ ],
+ "tests": [
+  "tests/overlay_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6511",
+ "description": "Escape goes up one page at a time from the debrief board (#62)",
+ "acceptance": "debrief_talk_tests.gd:escape_in_class: with sent keys, Escape on a moment and on the lines goes back to the board, then to the team results, then to the menu Train others.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_camera.gd"
+ ],
+ "tests": [
+  "tests/debrief_talk_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6566",
+ "description": "A whole floor built from the library costs what its summary says and works at the catalogue's pace (#1910)",
+ "acceptance": "builder_actions_tests.gd: a saved floor with a Fibre laser cutter and an assembly machine, both set to one minute, costs the price in the summary, and both work at the catalogue's pace. The cutter has the workpiece limits and the output buffer of the one in the catalogue. The summary names how many machines change. Undo and redo move exactly that amount, the saved floor keeps its own minutes, and a scenario starts with the minutes written in it.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/layout_tools.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6562"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6567",
+ "description": "A new edit of a machine or of a placed item ends what could be redone of both (#1910)",
+ "acceptance": "builder_actions_tests.gd: a rack is placed and undone and a machine moves onto its tiles; redo brings no rack back and costs nothing, and the move itself can be undone and redone. The same with a machine move that is undone before a rack takes the tiles.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6561"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6568",
+ "description": "The belts of a pasted group keep off placed items and dock doors (#1910)",
+ "acceptance": "builder_actions_tests.gd: two machines with a drawn belt are pasted at every tile of a floor with a rack and a dock door, in four directions; no belt lies on the rack, on its access tile or on the door, and the group still fits elsewhere.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/partial_blueprints.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6560"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6569",
+ "description": "Undo stops where a step was forgotten, so nothing comes back onto something else (#1910)",
+ "acceptance": "builder_actions_tests.gd: a machine moves away, a rack takes its place and 32 more items follow: 32 undos give back exactly what was paid and further ones change nothing. The same when the site changed in between, and with a sold rack, a machine in its place and 32 more moves. Every undone item can be redone.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6561",
+  "ACC-6567"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6514",
+ "description": "The message line has room for its words (#62)",
+ "acceptance": "floor_clear_tests.gd:message_line at 1440x900, 960x600 and 800x500, in English and Spanish, with normal and large text: a long message shows two whole lines on its plate, and the plate touches no button above it and nothing of the crew below it.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_hud.gd",
+  "game/ui/floor_callouts.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6512",
+ "description": "The words of a floor view share no space with an alert card (#62)",
+ "acceptance": "floor_clear_tests.gd:lens_words in the same windows, languages and text sizes: with two alert cards open, the words of every view are whole and clear of the cards, the machine callouts, the tool rail, the order book and the card of a case.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_hud.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6513",
+ "description": "The name of an area is readable or it is not there (#62)",
+ "acceptance": "floor_clear_tests.gd:area_names in the same windows, languages and text sizes: no name of an area lies under a card, a button, a callout or the words of a view. Beside the card of Your First Shift Away both RECEIVING and DISPATCH find a free place; beside the order book a name without one is left out.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/render/floor_painter.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6515",
+ "description": "The bottom row of the floor stands above the bar of a workshop (#62)",
+ "acceptance": "floor_clear_tests.gd:workshop_bar in the same windows, languages and text sizes: in the first steps, with the order book, the card of a person and Build open, in a preparation and while the controls are locked, the ticket, Alerts, the other buttons, the map, the crew and the message line are above the bar and clear of each other and of the alert cards. The bar shows the time of the workshop, and the countdown or the lock. In a small window it is lower. Without the bar the row goes back down.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/workshop_session_ui.gd",
+  "game/ui/floor_hud.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6516",
+ "description": "Each heading of the oral questions begins with a capital (#62)",
+ "acceptance": "oral_exam_tests.gd:headings: every kind of decision, with and without a detail, in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/oral_exam_ui.gd"
+ ],
+ "tests": [
+  "tests/oral_exam_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6105"
+ ],
+ "next_action": "None."
 }
 ]

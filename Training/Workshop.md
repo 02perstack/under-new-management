@@ -55,7 +55,7 @@ Open **Train others → Workshop scenarios → Your First Shift Away**. Ask the 
 
 - At shift close, open **Business → Shift report** and choose **Save one-page debrief**. Where the report offers **Save team result file**, save that too. Keep both with your notes.
 - The comparison exports (`factory_comparison.json`, the HTML report and the CSV) are developer tools in a debug menu. Players' builds do not show them.
-- To replay an exported trial file, open **Business → Shift report → Run Ghost experiment → Replay exported comparison → Open JSON file…** during an aligned business or workshop shift with time remaining. Select the file and choose **Replay**. Use **Replay from shift opening** to repeat the workshop itself.
+- To replay an exported trial file, open **Business → Shift report → Run Ghost experiment → Go on without a question → Replay exported comparison → Open JSON file…** during an aligned business or workshop shift with time remaining. Select the file and choose **Replay**. Use **Replay from shift opening** to repeat the workshop itself.
 
 ## The Rush Order
 

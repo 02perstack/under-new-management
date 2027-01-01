@@ -11,6 +11,24 @@ func link(game, text: String) -> Button:
 		if node is Button and node.text.begins_with(text): return node
 	return null
 
+## ACC-6401 (#1797): the supervised route of docs/CLASSROOM.md, by the buttons it names. The assessor scores the same run again;
+## the first assessment stays, the latest one counts, and the file for the instructor holds both.
+func correction(game) -> void:
+	var guide: String=FileAccess.get_file_as_string("res://docs/CLASSROOM.md").get_slice("## Record an assessed result in a supervised room",1).get_slice("\n## ",0)
+	for button in ["Back to shift results","Score this run (process rubric)"]:
+		check(guide.contains("**%s**" % button) and link(game,button)!=null,"ACC-6401: the guide and the game both name \"%s\"" % button)
+		link(game,button).pressed.emit()
+	for tap in 2: link(game,"Problem identification").pressed.emit() # 2, then not scored, then 0
+	check(guide.contains("**Save this assessment to the learner record**"),"ACC-6401: the guide names the button that saves")
+	link(game,"Save this assessment to the learner record").pressed.emit()
+	check(guide.contains("**Export learner record**") and link(game,"Export learner record")!=null,"ACC-6401: the file for the instructor is one button away")
+	var record=Record.new()
+	record.load_record()
+	var run_now: Dictionary=JSON.parse_string(record.export_text()).attempts[0]
+	check(run_now.assessments.size()==2 and int(run_now.assessments[0].total)==100 and int(run_now.assessments[1].total)==85 and run_now.process_score==run_now.assessments[1].total,"ACC-6401: a correction counts and the first assessment stays: %s" % [run_now.assessments])
+	check(run_now.assessments.all(func(entry): return not str(entry.at).is_empty() and entry.keys().size()==4),"ACC-6401: levels, total, count and time, and no name of the assessor, as the guide says")
+	check(guide.contains("The game does not record who the assessor was"),"ACC-6401: the guide says so")
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -45,6 +63,7 @@ func run() -> void:
 	record.load_record()
 	check(record.data.attempts.size()==1 and record.data.attempts[0].process_score==100.0 and record.data.attempts[0].assessments.size()==1,"the rubric result is stored with the run, not as a new attempt")
 	check(game.report_text.text.contains("process score 100/100"),"the learner record screen shows it apart from the game outcome")
+	correction(game)
 	game.reset_shift(false)
 	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/first-shift-away.json")).is_empty(),"a second run starts")
 	while not game.session_ended():
@@ -58,5 +77,5 @@ func run() -> void:
 	var result: Dictionary=Leadership.run_short("shift_start_stop_handover")
 	check(result.get("complete",false) and result.valid,"the shift-start case runs every decision (refused: %s)" % str(result.get("refused")))
 	check(result.debrief.process.contains("1 huddle") and result.debrief.process.contains("1 machine") and result.debrief.process.contains("custody|0|"),"the debrief names the huddle, the stop and the omitted handover fact")
-	if failures.is_empty(): print("PASS: run record %d checks: ACC-317 attempts written from finished runs, ACC-318 scoring screen stores rubric, ACC-310 shift-start case." % checks)
+	if failures.is_empty(): print("PASS: run record %d checks: ACC-317 attempts written from finished runs, ACC-318 scoring screen stores rubric, ACC-6401 supervised route, ACC-310 shift-start case." % checks)
 	quit(0 if failures.is_empty() else 1)

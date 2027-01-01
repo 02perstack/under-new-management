@@ -532,6 +532,7 @@ static func walls(model) -> Array:
 # ------------------------------------------------------------------ drawing it
 
 var air:=Environment.new()
+var sun:=DirectionalLight3D.new()
 
 func _init() -> void:
 	var world:=WorldEnvironment.new()
@@ -544,7 +545,6 @@ func _init() -> void:
 	air.tonemap_exposure=1.0
 	world.environment=air
 	add_child(world)
-	var sun:=DirectionalLight3D.new()
 	sun.rotation_degrees=Vector3(-52,-58,0)
 	sun.light_color=Color("ffedcf")
 	sun.light_energy=0.62
@@ -564,13 +564,13 @@ const SHARPEST=2.0  # shortcut: full sharpness up to 2880 x 1800; measure a 4K s
 
 ## A 3D picture is as large as its holder, in units of the 1440 x 900 interface. A larger window stretched it, so
 ## the holder gets the window's own pixels and is scaled back to `room`.
-static func fit_window(holder: SubViewportContainer, room: Vector2) -> void:
-	var sharp: float=clampf(UiTheme.window_scale(holder.get_window().size),1.0,SHARPEST)
+static func fit_window(holder: SubViewportContainer, room: Vector2, share: float=1.0) -> void:
+	var sharp: float=clampf(UiTheme.window_scale(holder.get_window().size),1.0,SHARPEST)*share
 	holder.size=room*sharp
 	holder.scale=Vector2.ONE/sharp
 
 func set_shadow_reach(metres: float) -> void:
-	for light in get_children(): if light is DirectionalLight3D and light.shadow_enabled: light.directional_shadow_max_distance=metres
+	sun.directional_shadow_max_distance=metres
 
 static func finish(id: String, metres: float) -> StandardMaterial3D:
 	var paint: StandardMaterial3D=load("%s/materials/%s/%s.tres" % [FOLDER,id,id]).duplicate()

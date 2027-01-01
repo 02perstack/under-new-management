@@ -3,6 +3,7 @@ extends RefCounted
 const Receipt=preload("res://game/sim/receiving.gd")
 const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
 
 static func valid_size(value) -> bool:
 	return value is Dictionary and Units.whole(value.get("kg"),1,10000) and Units.whole(value.get("cm"),1,2000)
@@ -22,10 +23,28 @@ static func consume(model, job: Dictionary) -> void:
 	for id in job.get("components",[]):
 		var component: Dictionary=model.s.jobs[id]
 		component.status="Consumed"
-		# The component's cost stays in work in progress and joins the parent order's cost.
+		# The component's cost, with the labour paid so far, stays in work in progress and joins the parent order's cost.
+		model.release_direct_labor(component)
+		pass_labour(model.s.jobs,component)
 		job.cost_cents=int(job.get("cost_cents",0))+int(component.get("cost_cents",0))
 		model.trace_order(component,"Issued to order %02d · %s." % [job.id+1,job.name])
 		model.trace_order(job,"Joined component %02d · %s." % [id+1,component.name])
+
+## #1538: labour of a joined component that is not in its cost yet belongs to the order it joined: a part of a cent, its last
+## minute (paid after it joined), or all of it in a save from before this rule.
+static func pass_labour(jobs: Array, component: Dictionary) -> void:
+	var parent: Dictionary=jobs[int(component.component_for)]
+	parent.labor_micro=int(parent.get("labor_micro",0))+int(component.get("labor_micro",0))
+	component.labor_micro=0
+
+## Runs before validation, so a damaged record is left for the validator to refuse.
+static func migrate(state: Dictionary) -> void:
+	var jobs=state.get("jobs")
+	if not jobs is Array: return
+	for job in jobs:
+		if not job is Dictionary or not job.get("status") is String or job.status!="Consumed" or not Units.whole(job.get("labor_micro"),1,Ledger.MAX_MICRO) or not Units.whole(job.get("component_for"),0,jobs.size()-1): continue
+		var parent=jobs[int(job.component_for)]
+		if parent is Dictionary and Units.whole(parent.get("labor_micro",0),0,Ledger.MAX_MICRO): pass_labour(jobs,job)
 
 static func valid_state(state: Dictionary) -> bool:
 	var jobs: Array=state.jobs

@@ -7,6 +7,7 @@ extends RefCounted
 
 const OrderPath=preload("res://game/ui/order_path.gd")
 const SessionDebrief=preload("res://game/ui/session_debrief.gd")
+const LiveExercise=preload("res://game/sim/live_exercise.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Explain=preload("res://game/ui/explain.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
@@ -15,6 +16,7 @@ const ReplayQuestion=preload("res://game/ui/replay_question.gd")
 const ShiftProblemCard=preload("res://game/ui/shift_problem_card.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L = preload("res://game/ui/localization.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
@@ -38,7 +40,9 @@ const HazardResults=preload("res://game/sim/hazard_results.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
 const TrialUi=preload("res://game/ui/trial_ui.gd")
+const ClassFolderUi=preload("res://game/ui/class_folder_ui.gd")
 const TrainerTools=preload("res://game/ui/trainer_tools.gd")
+const OralExamUi=preload("res://game/ui/oral_exam_ui.gd")
 const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
@@ -1174,16 +1178,21 @@ const LEVEL_WORDS={
 ## #142: the assessor rates the nine criteria (tap to cycle not assessed, 0, 1, 2) and saves; process and outcome stay apart.
 ## shortcut: levels only, no evidence text per criterion; add a text field when assessors need to cite evidence on screen.
 func show_run_scoring() -> void:
+	# After New learner on this computer, the run on screen may belong to the learner before.
+	var record=LearnerRecord.holding(recorded_attempt)
+	if record==null:
+		main.refuse("The learner record with this run is not on this computer, so the run cannot be scored.")
+		return
+	var earlier: bool=record.path!=LearnerRecord.new().path
 	clear_report_links()
 	main.session_panels.set_report_style("RUN SCORING")
-	var record=LearnerRecord.new()
-	record.load_record()
 	var run: Dictionary={"process":{},"outcome":{}}
 	for c in rubric_levels: run.process[c]={"level":rubric_levels[c],"evidence":""}
 	for a in record.data.attempts:
 		if a.attempt_id==recorded_attempt and a.outcome_score!=null: run.outcome={"on_time":a.outcome_score,"orders":100}
 	var result: Dictionary=RunRubric.score(run)
 	var lines: Array[String]=[L.t("Rate how the learner reasoned, from evidence you saw. The game outcome below is separate and is never mixed in."),L.t("Press a criterion to go from not scored to 0, 1 and 2.")]
+	if earlier: lines.push_front(L.f("This run belongs to an earlier learner on this computer: %s. The scores go to that record.",[record.data.display_name if not record.data.display_name.is_empty() else str(record.data.learner_id).left(6)]))
 	for c in RunRubric.CRITERIA:
 		var criterion: String=c
 		var words: Array=LEVEL_WORDS[c]
@@ -1213,7 +1222,8 @@ func show_run_scoring() -> void:
 	var save: Callable=func():
 		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
 		main.answer(problem,L.t("Assessment saved."))
-		show_learner_record()
+		if earlier: show_cohort_view()
+		else: show_learner_record()
 	report_link(L.t("Save this assessment to the learner record")+("" if open==0 else "\n"+L.f("%d not scored",[open])),func():
 		if open==0: save.call()
 		else: main.shell.confirm_discard(L.t("Save this assessment?"),save,L.f("%d of %d criteria are not scored. Without them there is no process score. You can come back and finish it.",[open,RunRubric.CRITERIA.size()])))
@@ -1241,10 +1251,12 @@ func show_learner_record() -> void:
 			continue
 		if a.has("lesson"):
 			lines.append("%s (%s): %s, %s" % [a.lesson.title,LearnerRecord.LESSON_KINDS[a.lesson.kind],a.lesson.result,str(a.get("finished","")).left(10)])
+			lines.append_array(OralExamUi.record_lines(a))
 			continue
 		var process: String="not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)
 		var outcome: String="not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score)
 		lines.append("%s (%s): game outcome %s | process score %s | hints %d | competency %s" % [a.scenario,a.status,outcome,process,int(a.get("hints_used",0)),"verified by "+str(a.competency.verified_by) if a.competency.verified else "not verified"])
+		lines.append_array(OralExamUi.record_lines(a))
 	lines.append("\nA process score rates the reasoning; the game outcome rates the simulation, including luck. Neither is a certificate.")
 	lines.append("\nTEACHING NOTES")
 	for f in TeachingNotes.case_files():
@@ -1252,6 +1264,7 @@ func show_learner_record() -> void:
 		if not TeachingNotes.problem(f,n).is_empty(): continue
 		lines.append("\n%s\n%s\n%s\n%s" % [L.t(n.title),L.f("Objectives: %s","; ".join(n.learning_objectives.map(func(text): return L.t(text)))),L.f("Prerequisite: %s",L.t(n.prerequisite)),L.f("Cannot claim: %s",L.t(n.assessment_cannot_claim))])
 	report_link(L.t("Set learner name"),edit_learner_name)
+	report_link(L.t("New learner on this computer"),start_next_learner)
 	report_link(L.t("Questions about you (optional)"),func(): TrialUi.edit_about(main,show_learner_record))
 	report_link(L.t("Export learner record"),export_learner_record)
 	report_link(L.t("Take part in a study (optional)"),func(): TrialUi.open_study(main))
@@ -1287,6 +1300,29 @@ func edit_learner_name() -> void:
 	popup_work_dialog(dialog)
 
 
+## True when a criterion was rated on the scoring page after the last saved assessment of that run.
+func unsaved_scores() -> bool:
+	var saved: Dictionary={}
+	var record=LearnerRecord.holding(recorded_attempt)
+	for attempt in record.data.attempts if record!=null else []:
+		if attempt.attempt_id==recorded_attempt and not attempt.get("assessments",[]).is_empty(): saved=attempt.assessments[-1].levels
+	return not rubric_levels.is_empty() and (rubric_levels.size()!=saved.size() or rubric_levels.keys().any(func(c): return int(saved.get(c,-1))!=int(rubric_levels[c])))
+
+
+## ACC-6406: every learner on a shared computer has a record and an id of their own.
+func start_next_learner() -> void:
+	main.shell.confirm_discard(L.t("Start a record for a new learner?"),func():
+		var record=LearnerRecord.new()
+		record.load_record()
+		if not record.start_next_learner():
+			main.refuse("Could not save the learner record.")
+			return
+		recorded_attempt=""
+		rubric_levels={}
+		show_learner_record()
+		edit_learner_name(),(L.t("The scores on the scoring page are not saved and would be lost. Cancel and save them first if you need them.")+"\n\n" if unsaved_scores() else "")+L.t("The record shown now is kept in the cohort view on this computer, and nothing is deleted. The new learner starts with an empty one. Saved games and the practice journal stay as they are, so start a new game for the new learner."))
+
+
 func export_learner_record() -> void:
 	var record=LearnerRecord.new()
 	record.load_record()
@@ -1302,13 +1338,17 @@ func import_cohort_record() -> void:
 	DocumentExchange.open_json(main,4194304,func(result: Dictionary):
 		if result.has("error"): main.refuse(result.error)
 		elif LearnerRecord.add_to_cohort(result.text): main.set_status(L.t("Learner record added to the cohort."))
-		else: main.refuse("That file is not a valid learner record.")
+		else:
+			var wrong_version: String=FileVersion.unmarked(LearnerRecord.quiet_parse(result.text))
+			main.refuse("That file is not a valid learner record." if wrong_version.is_empty() else wrong_version)
 		show_cohort_view())
 
 
 ## #143/#144: the instructor's cohort. Reads this learner's record plus any exported records dropped in user://cohort/.
 ## Which attempt counts (latest, best, first) is chosen on screen and always shown; the course rule is a proposal.
 var cohort_policy: String="latest"
+const COHORT_PAGE=50 ## learners shown at a time: a thousand took seconds to lay out, and their buttons could not be walked by keyboard
+var cohort_from: int=0
 
 ## This learner's record first, then every valid record in user://cohort/.
 func cohort_records() -> Array:
@@ -1329,7 +1369,22 @@ func show_cohort_view() -> void:
 	var rule: Dictionary=CohortView.load_rule()
 	var lines: Array[String]=[L.t("Instructor view. Import each learner's exported record below."),
 		L.f("Counting the %s assessed attempt per learner and case; unassessed attempts are shown but never counted as zero.",L.t(cohort_policy)),""]
+	# A large class is shown by name, a part at a time. What is said of the whole class still counts everybody.
+	var by_id:={} # one link per learner, however many times their file is read
+	for r in records: if not r.attempts.is_empty() or not by_id.has(r.learner_id): by_id[r.learner_id]=r
+	var people: Array=by_id.values()
+	if cohort_from>=people.size(): cohort_from=0
+	var parts: Array=[]
+	if people.size()>COHORT_PAGE:
+		people.sort_custom(func(a,b): return (a.display_name+a.learner_id).naturalnocasecmp_to(b.display_name+b.learner_id)<0)
+		var part_name=func(start: int) -> String: return L.f("Learners %d to %d of %d",[start+1,mini(start+COHORT_PAGE,by_id.size()),by_id.size()])
+		lines.append(part_name.call(cohort_from))
+		for start in [cohort_from-COHORT_PAGE,cohort_from+COHORT_PAGE]: if start>=0 and start<people.size(): parts.append([part_name.call(start),start])
+		people=people.slice(cohort_from,cohort_from+COHORT_PAGE)
+	var on_page:={}
+	for r in people: on_page[r.learner_id]=true
 	for row in view.rows:
+		if not on_page.has(row.learner_id): continue
 		var shown: Array=[row.first,row.latest,row.best].map(func(v): return L.t("not assessed") if v==null else "%d/100" % int(v))
 		lines.append(L.f("%s · %s: %s (first %s, latest %s, best %s; %d attempts)",[row.name if not row.name.is_empty() else row.learner_id.left(6),row.case,
 			L.t("not assessed") if row.score==null else "%d/100" % int(row.score),shown[0],shown[1],shown[2],row.attempts]))
@@ -1344,6 +1399,7 @@ func show_cohort_view() -> void:
 		var needed: Dictionary=CohortView.level_rule(rule,level)
 		lines.append(L.f("%s: at least %d/100 on average, no case below %d, on %s",[L.t(str(level).capitalize()),int(needed.min_score),int(needed.case_floor),", ".join(needed.mandatory_cases.map(func(name): return L.t(name)))]))
 		for r in records:
+			if not on_page.has(r.learner_id): continue
 			var verdict: Dictionary=CohortView.evaluate(r,needed)
 			var who: String=r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)
 			lines.append("  %s: %s %s" % [who,L.t("passes") if verdict.passes else L.t("does not pass"),"; ".join(verdict.reasons.map(func(reason): return L.dynamic(reason)))])
@@ -1357,18 +1413,22 @@ func show_cohort_view() -> void:
 			cohort_policy=policy
 			show_cohort_view())
 	report_link(L.t("Import a learner record"),import_cohort_record)
+	report_link(L.t("Read a folder of learner records"),func(): ClassFolderUi.choose(main,cohort_policy,show_cohort_view))
 	report_link(L.t("Follow-up some weeks later"),func(): TrialUi.show_follow_up(main,records,show_cohort_view))
 	report_link(L.t("Results by group"),func(): TrialUi.show_groups(main,records,cohort_policy,TrialUi.QUESTIONS[0][0],show_cohort_view))
 	report_link(L.t("Wrong ideas that learners share"),func(): TrainerTools.show_ideas(main,records,show_cohort_view))
 	report_link(L.t("Team results (class comparison)"),show_team_results)
 	report_link(L.t("Hazard training report"),func(): HazardReportUi.show(main,records,show_cohort_view))
+	for part in parts:
+		var start: int=part[1]
+		report_link(part[0],func():
+			cohort_from=start
+			show_cohort_view())
 	for row in passed:
 		var entry: Array=row
 		report_link(L.f("Certificate for %s: %s",[entry[3],L.t(str(entry[1]).capitalize())]),func(): show_certificate(entry[0],entry[1],entry[2]))
-	var printable:={} # one link per learner, however many times their file is read
-	for r in records:
-		if not r.attempts.is_empty(): printable[r.learner_id]=r
-	for r in printable.values():
+	for r in people:
+		if r.attempts.is_empty(): continue
 		var learner: Dictionary=r
 		report_link(L.f("Completion record for %s",r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)),func(): show_completion_record(learner,show_cohort_view))
 	if main.model.shift_ended(): report_link("Back to shift results",show_report)
@@ -1749,6 +1809,7 @@ var next_shift_link: Button
 func show_report() -> void:
 	clear_report_links()
 	next_shift_link=null
+	if main.session_ended() and not main.has_node("WorkshopSession"): LiveExercise.show_team(main.model.s) # #1569: a saved exercise opened without its session is reviewed here
 	main.session_panels.set_report_style("SHIFT REPORT")
 	main.session_panels.set_report_totals(main.model.on_time(),main.model.s.late,main.model.open_orders())
 	main.product_panel.hide()
@@ -1876,6 +1937,7 @@ func show_report() -> void:
 	if main.session_ended():
 		record_finished_run()
 		if trainer and not recorded_attempt.is_empty(): report_link(L.t("Score this run (process rubric)"),show_run_scoring)
+		if trainer and main.model.s.has("supply") and not main.opening_shift.is_empty(): report_navigation_link(L.t("Question the learner aloud"),show_report,func(): OralExamUi.of_shift(main,recorded_attempt))
 	report_link("Learner record and teaching notes",show_learner_record)
 	if trainer:
 		report_link(L.t("Teaching notes by case"),show_teaching_notes)

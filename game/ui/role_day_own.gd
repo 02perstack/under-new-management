@@ -1,22 +1,26 @@
 extends RefCounted
 ## Epic #1493: what a learner does before picking an answer of a role day. For a decision named in `play_own` the answers wait until the
 ## learner wrote their own or went past the line (#1549). The words go into the private journal and are never marked. Where the day allows
-## it, two answers can be joined into one, at the cost of both (#1552).
+## it, two answers can be joined into one, at the cost of both (#1552). In an open case the learner asks the crew questions (#1562).
 
 const L=preload("res://game/ui/localization.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 
-static var visit: Dictionary={} # of the day on the screen: {"id", "said": {decision: words}}; closing the game forgets it
-static var staying: bool=false # the first page is shown again after something was done on it
+static var visit: Dictionary={} # of the day on the screen: {"id", "said": {decision: words}, "asked": [[decision, person, topic,
+## question]]}; closing the game forgets it
+static var kept: Dictionary={} # the visit that the saved place belongs to; a day started again and left does not replace it
+static var staying: bool=false # the page follows from the one on the screen
 
-## A day opened at its first decision starts with an empty page.
-static func enter(id: String, picks: Array) -> void:
-	if visit.get("id","")!=id or picks.is_empty() and not staying: visit={"id":id,"said":{}}
+## A day opened at its first decision starts with an empty page. One opened at a later decision goes on with its kept visit, whatever
+## the door (#1562); `asked` is what a day that was cut off had kept (#1689).
+static func enter(id: String, picks: Array, asked: Array=[]) -> void:
+	if not staying and not picks.is_empty(): visit=kept
+	if visit.get("id","")!=id or picks.is_empty() and not staying: visit={"id":id,"said":{},"asked":[] if picks.is_empty() else asked.map(func(row): return [int(row[0]),str(row[1]),int(row[2]),int(row[3])])}
 	staying=false
 
-## Shows the decision once more, with what the learner did on it.
+## Shows the decision once more, or the next one, with what the learner did before.
 static func again(show: Callable) -> void:
 	staying=true
 	show.call()
@@ -73,6 +77,19 @@ static func offer_copy(game, moment: int) -> void:
 static func offer_join(game, id: String, moment: Dictionary, prompt: String, choose: Callable, show: Callable) -> void:
 	if moment.options.any(func(option): return option.has("join")): game.report_link(L.t("Join two of these answers…"),func(): join_page(game,id,moment,prompt,choose,show))
 
+## A page beside the decision, under the same heading.
+static func page(game, words: String) -> void:
+	var header: String=game.session_panels.report_header.text
+	game.clear_report_links()
+	game.session_panels.set_report_style("ROLE DAYS")
+	game.session_panels.other_floor=true
+	game.session_panels.directory=true
+	game.session_panels.report_header.text=header
+	game.report_text.text=words
+	game.report_text.set_meta("story",true)
+	game.session_panels.story.hide()
+	game.report_scroll.set_deferred("scroll_vertical",0)
+
 static func price_text(price: Dictionary) -> String:
 	var parts: Array=[]
 	if int(price.dollars)>0: parts.append(L.money(int(price.dollars)))
@@ -90,16 +107,8 @@ static func joined(moment: Dictionary, pair: Array) -> Dictionary:
 	return {}
 
 static func join_page(game, id: String, moment: Dictionary, prompt: String, choose: Callable, show: Callable) -> void:
-	var header: String=game.session_panels.report_header.text
 	var plain: Array=range(moment.options.size()).filter(func(index): return not moment.options[index].has("join"))
-	game.clear_report_links()
-	game.session_panels.set_report_style("ROLE DAYS")
-	game.session_panels.other_floor=true
-	game.session_panels.directory=true
-	game.session_panels.report_header.text=header
-	game.report_text.text=prompt+"\n\n"+L.t("Choose two answers. You get what is useful in both, and you pay for both.")
-	game.report_text.set_meta("story",true)
-	game.session_panels.story.hide()
+	page(game,prompt+"\n\n"+L.t("Choose two answers. You get what is useful in both, and you pay for both."))
 	var chosen: Array=[]
 	var found: Array=[{}]
 	var toggles: Dictionary={}
@@ -126,5 +135,82 @@ static func join_page(game, id: String, moment: Dictionary, prompt: String, choo
 			go.disabled=not found[0].has("index")
 			verdict.text=L.t("Two answers are needed.") if found[0].is_empty() else L.f("These two cannot go together. %s",[found[0].why]) if found[0].has("why") else L.f("Together they cost %s: %s and %s.",[price_text(found[0].price)]+chosen.map(func(part): return price_text(moment.options[part].price))))
 	game.report_link(L.t("Back to the answers"),func(): again(show))
-	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()
+
+## #1562: whom to ask, and what. An `ask` of a decision holds what each person knows and does not know, and questions by topic. A question
+## costs one of a few, tells something or nothing, and changes neither the floor nor the answers that can be picked.
+static func offer_crew(game, id: String, role: Dictionary, moment: int, show: Callable) -> void:
+	if role.moments[moment].has("ask"): game.report_link(L.f("Ask the crew (%d questions left)",[questions_left(role.moments[moment])]),func(): crew_page(game,id,role,moment,show))
+
+static func questions_left(moment: Dictionary) -> int:
+	return int(moment.ask.limit)-visit.asked.size()
+
+static func answer(ask: Dictionary, row: Array) -> String:
+	var question: Dictionary=ask.topics[row[2]].questions[row[3]]
+	return RoleDay.text(question.get("answers",{}).get(row[1],question.get("any",ask.people[row[1]].unknown)),L.spanish())
+
+## What was asked so far, with the answers; "" when nothing was.
+static func heard(moment: Dictionary) -> String:
+	if not moment.has("ask") or visit.asked.is_empty(): return ""
+	return L.t("What you asked")+"\n"+"\n".join(visit.asked.map(func(row): return "• "+L.f("You to %s: %s",[row[1],RoleDay.text(moment.ask.topics[row[2]].questions[row[3]].text,L.spanish())])+"\n   "+answer(moment.ask,row)))
+
+static func crew_page(game, id: String, role: Dictionary, moment: int, show: Callable) -> void:
+	var ask: Dictionary=role.moments[moment].ask
+	page(game,"\n\n".join([L.f("Whom do you ask? You have %d of %d questions left.",[questions_left(role.moments[moment]),int(ask.limit)]),heard(role.moments[moment])]).strip_edges())
+	for person in ask.people:
+		var link: Button=game.report_link(L.f("%s (%s)\nKnows: %s\nDoes not know: %s",[person,RoleDay.text(role.cast[person],L.spanish()),RoleDay.text(ask.people[person].knows,L.spanish()),RoleDay.text(ask.people[person]["not"],L.spanish())]),func(): person_page(game,id,role,moment,show,person))
+		link.disabled=questions_left(role.moments[moment])<=0
+	game.report_link(L.t("Back to the decision"),func(): again(show))
+	game.open_detail_report()
+
+static func person_page(game, id: String, role: Dictionary, moment: int, show: Callable, person: String) -> void:
+	var ask: Dictionary=role.moments[moment].ask
+	page(game,L.f("What do you ask %s? You have %d of %d questions left.",[person,questions_left(role.moments[moment]),int(ask.limit)]))
+	for topic in ask.topics.size():
+		game.session_panels.note(game.report_links,RoleDay.text(ask.topics[topic].name,L.spanish()))
+		for index in ask.topics[topic].questions.size():
+			var row: Array=[moment,person,topic,index]
+			var link: Button=game.report_link(RoleDay.text(ask.topics[topic].questions[index].text,L.spanish()),func():
+				visit.asked.append(row)
+				crew_page(game,id,role,moment,show))
+			link.disabled=row in visit.asked
+	var own: LineEdit=ProjectPanel.add_input(game.report_links,"OwnQuestion",L.t("A question that is missing here. The game cannot answer it; it goes into your private practice journal, for your own workplace."))
+	own.max_length=Journal.LIMIT-40
+	var keep=func():
+		var problem: String="Write something first." if own.text.strip_edges().is_empty() else Journal.add("role_day/"+id,L.f("My question for %s: %s",[person,own.text.strip_edges()]))
+		if problem.is_empty(): own.clear()
+		game.set_status(L.t("Saved in your practice journal" if problem.is_empty() else problem))
+	own.text_submitted.connect(func(_text): keep.call())
+	game.report_link(L.t("Keep my question"),keep)
+	game.report_link(L.t("Ask somebody else"),func(): crew_page(game,id,role,moment,show))
+	game.open_detail_report()
+
+## After the day: which questions that lead somewhere were asked, asked of somebody who could not know, or never asked; "" without `ask`.
+static func questions(role: Dictionary, asked: Array) -> String:
+	var lines: Array=[]
+	for moment in role.moments:
+		if not moment.has("ask"): continue
+		for topic in moment.ask.topics.size(): for index in moment.ask.topics[topic].questions.size():
+			var question: Dictionary=moment.ask.topics[topic].questions[index]
+			var to: Array=asked.filter(func(row): return row[2]==topic and row[3]==index).map(func(row): return row[1])
+			var words: String=RoleDay.text(question.text,L.spanish())
+			if question.has("assumes") and not to.is_empty(): lines.append(L.f("You asked: %s It assumes %s",[words,RoleDay.text(question.assumes,L.spanish())]))
+			if not question.has("matters"): continue
+			var why: String=RoleDay.text(question.matters,L.spanish())
+			var knows: Array=question.get("tells",question.answers.keys()) # `tells`: whose answer holds the fact, when not everybody's does
+			var who: String=", ".join(knows)
+			if to.any(func(person): return person in knows): lines.append(L.f("You asked: %s %s",[words,why]))
+			elif not to.is_empty(): lines.append(L.f("You asked somebody who could not know: %s To ask: %s. %s",[words,who,why]))
+			else: lines.append(L.f("You never asked: %s To ask: %s. %s",[words,who,why]))
+	return "" if lines.is_empty() else L.t("Your questions")+"\n"+"\n".join(lines.map(func(line): return "• "+line))
+
+## #1568: whether this choice shows that the learner saw what a routine task hid.
+static func noticed(moment: Dictionary, pick: int) -> bool:
+	return pick in moment.quiet.options.map(func(option): return int(option))
+
+static func unnoticed(role: Dictionary, picks: Array) -> String:
+	for index in picks.size():
+		if role.moments[index].has("quiet"):
+			var quiet: Dictionary=role.moments[index].quiet
+			return "\n".join([L.t("What nobody pointed out"),RoleDay.text(quiet.seen if noticed(role.moments[index],int(picks[index])) else quiet.missed,L.spanish()),L.f("Where it was: decision %d. %s",[index+1,RoleDay.text(quiet.where,L.spanish())])])
+	return ""

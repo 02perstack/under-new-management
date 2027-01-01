@@ -22,6 +22,7 @@ Under New Management is a free, open-source factory simulation. Learners run a s
 3. Run the shift. Buy parts, train someone or move a machine, as you see fit.
 4. Open **Menu → Shift report**. It compares your shift with the **Ghost**, a copy of the same factory that got none of your decisions.
 5. Ask: which decision made the difference, what did it cost, and what would you try next?
+6. Before the end of a shift, let learners design a test: **Run Ghost experiment** in the shift report first asks for a question, a measure and the result that would change their mind. The report answers by the learner's own rule, and **My earlier tests** lists what each test ruled out.
 
 The [workshop pack](../Training/Workshop.md) has a brief, debrief questions and a marking guide for this case and others. It allows 30 to 45 minutes a case.
 
@@ -81,7 +82,7 @@ The game keeps two results apart, because a good decision can still have a poor 
 - **Game outcome:** what happened in the simulation, such as orders delivered on time. Luck can affect it.
 - **Process score:** how the learner reasoned. You rate nine criteria from 0 to 2, using evidence you saw.
 
-Each learner's record stays on their own computer until they export it. You can import those records into a cohort view, compare team results and print completion records. The game can also print a certificate at a pass level. That page is provisional. It records practice and is not an accreditation, and its [pass marks](PASS_MARKS.md) are drafts.
+Each learner's record stays on their own computer until they export it. You can import those records into a cohort view, one at a time or [a whole folder at once](CLASSROOM.md#collect-the-results-of-a-large-class), compare team results and print completion records. The game can also print a certificate at a pass level. That page is provisional. It records practice and is not an accreditation, and its [pass marks](PASS_MARKS.md) are drafts.
 
 ## Privacy and hosting
 

@@ -181,6 +181,144 @@ func geometry() -> void:
 	await process_frame
 	check(editor.grid.s.site.rooms.is_empty() and editor.grid.dispatch_cell()==Vector2i(-1,-1),"A plan with faults is still drawn, without them.")
 
+func hover(at: Vector2) -> void:
+	var move=InputEventMouseMotion.new()
+	move.position=at
+	move.global_position=at
+	root.push_input(move)
+	for frame in 2: await process_frame
+
+func screen(cell: Vector2i) -> Vector2: return editor.grid.get_global_transform_with_canvas()*editor.grid.iso(Vector2(cell))
+
+## ACC-6501, #1891: the plan says only what is so, beside the place it is about and never over it.
+func messages() -> void:
+	editor.open_plan(Scenario.template())
+	editor.show_group("Machines")
+	var asked: Array=[]
+	editor.grid.ghost_problem=func(cell: Vector2i):
+		asked.append(cell)
+		return editor.ghost_problem(cell)
+	editor.use_tool("machine:m00")
+	await hover(screen(Vector2i(5,5)))
+	check(Vector2i(5,5) in asked,"The preview follows the pointer.")
+	await drag([Vector2i(5,5)])
+	asked.clear()
+	for frame in 3: await process_frame
+	await hover(screen(Vector2i(6,5)))
+	check(plan().stations.size()==4 and asked.is_empty(),"What was just placed has no preview over it: %s" % [asked])
+	await hover(screen(Vector2i(5,7)))
+	check(Vector2i(5,7) in asked and editor.ghost_problem(Vector2i(5,7)).is_empty(),"The preview is back on another tile.")
+	await hover(screen(Vector2i(5,5)))
+	check(Vector2i(5,5) in asked and editor.ghost_problem(Vector2i(5,5)).contains("already"),"A machine that would not fit there is marked again.")
+	await hover(Vector2.ZERO)
+	editor.use_tool("machine:m50")
+	editor.grid.tile_at(Vector2i(10,3)).grab_focus()
+	press_tile(Vector2i(10,3))
+	asked.clear()
+	for frame in 3: await process_frame
+	check(plan().stations.size()==5 and asked.is_empty(),"The same holds with the keyboard.")
+	editor.undo_button.pressed.emit()
+	for frame in 3: await process_frame
+	check(Vector2i(10,3) in asked,"After Undo the tile is free, so its preview shows.")
+	editor.grid.ghost_problem=editor.ghost_problem
+	editor.use_tool("pick")
+	var close: Dictionary=JSON.parse_string(Scenario.template())
+	close.stations=[{"kind":0,"x":4,"y":4,"name":"Horizontal band saw"},{"kind":1,"x":5,"y":4,"name":"Assembly bench of the night shift"},{"kind":2,"x":6,"y":4,"name":"Inspection bench"},{"kind":2,"x":5,"y":6}]
+	editor.open_plan(JSON.stringify(close))
+	for frame in 3: await process_frame
+	var plates: Array=editor.grid.plates
+	check(plates.size()==6,"Machines side by side all keep their names: %d of 6 with the entry and the exit." % plates.size())
+	check(range(plates.size()).all(func(a): return range(a).all(func(b): return not plates[a].grow(-1.0).intersects(plates[b].grow(-1.0)))),"No name covers another: %s" % [plates])
+	for view in [[Vector2(1200,640),16],[Vector2(900,600),24]]:
+		editor.theme=Theme.new()
+		editor.theme.default_font_size=view[1]
+		editor.size=view[0]
+		for frame in 4: await process_frame
+		var covered: Array=[]
+		var told: int=0
+		for cell in [Vector2i(0,0),Vector2i(5,0),Vector2i(11,0),Vector2i(11,5),Vector2i(11,9),Vector2i(5,9),Vector2i(0,9),Vector2i(0,5),Vector2i(5,4)]:
+			var at: Vector2=screen(cell)
+			if not editor.grid_scroll.get_global_rect().has_point(at): continue
+			await hover(at)
+			told+=1
+			var tile: Button=editor.grid.tile_at(cell)
+			if not editor.note.visible or editor.note.text!=tile.tooltip_text or editor.note.get_global_rect().has_point(at) or not editor.plan_view.get_global_rect().grow(1.0).encloses(editor.note.get_global_rect()): covered.append([cell,editor.note.text,editor.note.get_global_rect(),at])
+			if not tile._get_tooltip(Vector2.ZERO).is_empty(): covered.append([cell,"a second note"])
+		check(told>=7 and covered.is_empty(),"The note stands away from the pointer at %s with text of %d: %s" % [view[0],view[1],covered])
+	await hover(Vector2.ZERO)
+	root.gui_release_focus()
+	await process_frame
+	check(not editor.note.visible,"Without a tile in use there is no note.")
+	editor.theme=null
+	editor.size=Vector2(1200,640)
+	await process_frame
+
+func wheel(at: Vector2, up: bool) -> void:
+	var event=InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+	event.position=at
+	event.global_position=at
+	event.pressed=true
+	root.push_input(event)
+
+func view() -> Rect2: return editor.grid_scroll.get_global_rect().grow(1.0)
+
+func in_view(cell: Vector2i) -> bool: return view().encloses(editor.grid.tile_at(cell).get_global_rect())
+
+func all_in_view() -> bool: return editor.grid.get_children().all(func(tile): return view().encloses(tile.get_global_rect()))
+
+## ACC-6502, #1895: any part of the plan up close, and the whole of it again with one key.
+func closer() -> void:
+	editor.open_plan(Scenario.template())
+	editor.show_group("Machines")
+	key(KEY_HOME)
+	for frame in 3: await process_frame
+	check(all_in_view() and not editor.enlarged,"The plan opens whole.")
+	var whole: float=editor.grid.zoom
+	for cell in [Vector2i(5,4),Vector2i(1,8),Vector2i(10,1)]:
+		var at: Vector2=screen(cell)
+		await hover(at)
+		var held: Array=[]
+		for turn in 8:
+			wheel(at,turn<5)
+			held.append(screen(cell).distance_to(at))
+			if turn%2==0: await process_frame
+			held.append(screen(cell).distance_to(at))
+			for index in editor.grid.get_child_count():
+				if editor.grid.cell_at(editor.grid.get_child(index).get_rect().get_center())!=Vector2i(index%12,int(index/12.0)): held.append(999.0)
+		check(held.max()<2.0 and editor.grid.zoom>whole,"The place under the pointer stays there at each size, and each tile answers for itself: %s" % [held])
+		await drag([cell])
+		check(editor.grid.picked==editor.grid.standing(plan(),cell),"A click on the enlarged plan finds its tile.")
+		for turn in 9: wheel(at,false)
+		check(is_equal_approx(editor.grid.zoom,whole) and not editor.enlarged,"The wheel back ends at the whole plan.")
+	for turn in 12: key(KEY_EQUAL)
+	check(is_equal_approx(editor.grid.zoom,Editor.MAX_ZOOM) and not all_in_view(),"The plus key enlarges up to a limit.")
+	var before: Vector2=screen(Vector2i(5,5))
+	var move=InputEventMouseMotion.new()
+	move.position=view().get_center()
+	move.global_position=move.position
+	move.relative=Vector2(-60,-40)
+	move.button_mask=MOUSE_BUTTON_MASK_MIDDLE
+	root.push_input(move)
+	check((screen(Vector2i(5,5))-before).distance_to(Vector2(-60,-40))<2.0,"The middle button moves the plan: %s" % (screen(Vector2i(5,5))-before))
+	editor.grid.tile_at(Vector2i(0,5)).grab_focus()
+	for step in 11:
+		var arrow=InputEventKey.new()
+		arrow.keycode=KEY_RIGHT
+		arrow.pressed=true
+		root.push_input(arrow)
+		await process_frame
+		check(editor.grid.tile_at(Vector2i(step+1,5)).has_focus() and in_view(Vector2i(step+1,5)),"The view follows the arrow keys to column %d." % (step+1))
+	key(KEY_HOME)
+	for frame in 2: await process_frame
+	check(all_in_view() and is_equal_approx(editor.grid.zoom,whole),"Home shows the whole plan again.")
+	for name in ["ZoomIn","ZoomOut","WholeSite"]: check(editor.find_child(name,true,false).focus_mode==Control.FOCUS_ALL,"%s is a button for the keyboard too." % name)
+	editor.find_child("ZoomIn",true,false).pressed.emit()
+	check(editor.grid.zoom>whole,"A button enlarges it.")
+	editor.find_child("WholeSite",true,false).pressed.emit()
+	check(is_equal_approx(editor.grid.zoom,whole),"A button shows it whole.")
+	editor.grid.tile_at(Vector2i(0,5)).release_focus()
+
 func run() -> void:
 	root.size=Vector2i(1440,900)
 	source=TextEdit.new()
@@ -196,6 +334,8 @@ func run() -> void:
 	await people()
 	await painting()
 	await easier()
+	await messages()
+	await closer()
 	await geometry()
-	if failures.is_empty(): print("PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 site designer plan %d checks" % checks)
+	if failures.is_empty(): print("PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 ACC-6501 ACC-6502 site designer plan %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

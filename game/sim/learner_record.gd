@@ -5,6 +5,7 @@ extends RefCounted
 ## process_score (an assessor's rubric result, null = not assessed, never zero) and competency, which only a human
 ## review may set and which this file never infers. Nothing here is a certificate or accredited qualification.
 const Units=preload("res://game/sim/units.gd")
+const OralExam=preload("res://game/sim/oral_exam.gd")
 const VERSION=1
 const NAME_MAX=40
 const REFLECTION_MAX=2000
@@ -52,7 +53,9 @@ func load_record() -> String:
 	data=_fresh()
 	return "Record could not be read (%s) and was kept as %s; starting a new record." % [problem,aside.get_file()]
 
-func save_record() -> bool:
+## `at` is the moment of the last change. A copy keeps the moment of its original, so the newer of two copies can be told.
+func save_record(at: String=Time.get_datetime_string_from_system()) -> bool:
+	data.saved=at
 	var tmp: String=path+".tmp"
 	var file=FileAccess.open(tmp,FileAccess.WRITE)
 	if file==null: return false
@@ -104,6 +107,34 @@ static func keep_lesson(kind: String, id: String, title: String, result: String,
 		"game_version":str(ProjectSettings.get_setting("application/config/version")),"lesson":{"kind":kind,"id":id,"title":title,"result":result}.merged(extra)})
 	return note if problem.is_empty() and record.save_record() else "Could not save the learner record."
 
+## #1782: remembers the first day a case was opened, because a learner who left it unfinished has met it too, and in `reopened`
+## the last later day, because a learner can also leave it unfinished at the follow-up (#1531). Returns "" or what to tell the player.
+static func note_opened(case: String, day: String=Time.get_date_string_from_system(), file_path: String="user://learner_record.json") -> String:
+	var record=new(file_path)
+	var note: String=record.load_record()
+	var last: String=str(last_opened([record.data]).get(case,""))
+	if day<=last: return note
+	record.data.get_or_add("opened" if last.is_empty() else "reopened",{})[case]=day
+	return note if record.save_record() else "Could not save the learner record."
+
+## Two lists of opened cases as one, each case with its earlier day.
+static func first_opened(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out: Dictionary=a.duplicate()
+	for case in b: if not out.has(case) or str(b[case])<str(out[case]): out[case]=b[case]
+	return out
+
+## The last day each case was opened, in any of these files of one learner.
+static func last_opened(records: Array) -> Dictionary:
+	var out:={}
+	for record in records: for days in [record.get("opened",{}),record.get("reopened",{})]: for case in days: if str(days[case])>str(out.get(case,"")): out[case]=days[case]
+	return out
+
+## #1782: whether the learner had finished or opened the case of this attempt before. A game mode has new problems each time.
+static func met_before(attempts: Array, opened: Dictionary, attempt: Dictionary) -> bool:
+	if MODES.has(attempt.scenario): return false
+	var started: String=str(attempt.get("started",attempt.get("finished",""))).left(10)
+	return str(opened.get(attempt.scenario,started))<started or attempts.any(func(a): return a.scenario==attempt.scenario and is_run(a) and str(a.get("finished",""))<str(attempt.get("finished","")))
+
 ## Lesson answers have pages of their own and are never counted as a run of a case.
 static func is_run(a: Dictionary) -> bool:
 	return not a.has("hazard") and not a.has("lesson")
@@ -133,14 +164,53 @@ func update_attempt(attempt_id: String, changes: Dictionary) -> String:
 		return "" if save_record() else "could not save"
 	return "no such attempt"
 
-## Instructor side: keeps an exported record in the cohort folder, one file per learner, so a newer export replaces it.
+## The moment of the last change. Files from before `saved` was written have only the days of their attempts and assessments.
+static func changed_at(record: Dictionary) -> String:
+	var moments: Array=[str(record.get("saved",""))]
+	for a in record.attempts:
+		moments.append(str(a.get("finished","")))
+		var rated=a.get("assessments")
+		if rated is Array and not rated.is_empty() and rated[-1] is Dictionary: moments.append(str(rated[-1].get("at","")))
+	return moments.max()
+
+static func cohort_path(learner_id: String, folder: String) -> String:
+	return folder.path_join(learner_id.sha256_text()+".json") # hashed: the id comes from the file
+
+## Instructor side: keeps an exported record in the cohort folder, one file per learner. The newer of two files decides, and
+## attempts that only the older one has are added to it, so no order of importing loses a result.
 static func add_to_cohort(text: String, folder: String="user://cohort") -> bool:
 	var parsed=quiet_parse(text)
 	if not parsed is Dictionary or not validate(parsed).is_empty(): return false
 	if DirAccess.make_dir_recursive_absolute(folder)!=OK: return false
-	var copy=new(folder.path_join(parsed.learner_id.sha256_text()+".json")) # hashed: the id comes from the file
-	copy.data=parsed
-	return copy.save_record()
+	var copy=new(cohort_path(parsed.learner_id,folder))
+	copy.load_record()
+	var kept: Dictionary=copy.data
+	var newer: bool=kept.learner_id!=parsed.learner_id or changed_at(parsed)>=changed_at(kept)
+	if newer: copy.data=parsed
+	copy.import_text(JSON.stringify(kept if newer else parsed)) # adds only the attempts and opened cases that are missing
+	return copy.save_record(changed_at(copy.data))
+
+## The next learner on a shared computer (ACC-6406): this record moves to the cohort folder, so nothing is lost, and an empty
+## one with an id of its own starts. Without the copy nothing changes.
+func start_next_learner(folder: String="user://cohort") -> bool:
+	if FileAccess.file_exists(path) and not (save_record() and add_to_cohort(export_text(),folder)): return false
+	data=_fresh()
+	return save_record()
+
+## The record on this computer that holds an attempt: the one in use, else the newest copy in the cohort folder. Null when none does.
+static func holding(attempt_id: String, folder: String="user://cohort"):
+	var own=new()
+	own.load_record()
+	var holds=func(record: Dictionary) -> bool: return record.attempts.any(func(a): return a.attempt_id==attempt_id)
+	if holds.call(own.data): return own
+	var found=null
+	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+		var copy=new(folder.path_join(file))
+		var parsed=quiet_parse(FileAccess.get_file_as_string(copy.path))
+		if not parsed is Dictionary or not validate(parsed).is_empty() or not holds.call(parsed): continue
+		copy.data=parsed
+		if found==null or changed_at(parsed)>changed_at(found.data): found=copy
+	return found
 
 ## Export for the instructor and import of such a file: attempts are merged by attempt_id; the learner id and name
 ## of the importing record are kept. Returns the number of attempts added, or -1 if the text is not a valid record.
@@ -152,15 +222,21 @@ func import_text(text: String) -> int:
 	if not parsed is Dictionary or not validate(parsed).is_empty(): return -1
 	var added:=0
 	for a in parsed.attempts: if add_attempt(a).is_empty(): added+=1
+	if parsed.has("opened"):
+		var last: Dictionary=last_opened([data,parsed])
+		data.opened=first_opened(data.get("opened",{}),parsed.opened)
+		for case in last: if str(last[case])>str(data.opened.get(case,"")): data.get_or_add("reopened",{})[case]=last[case]
 	return added
 
 static func validate(d: Dictionary) -> String:
 	if not Units.whole(d.get("version"),VERSION,VERSION): return "unsupported version"
 	if not d.get("learner_id","") is String or d.get("learner_id","").is_empty(): return "missing learner_id"
 	if not d.get("display_name",null) is String or d.get("display_name","").length()>NAME_MAX: return "bad display_name"
+	if not d.get("saved","") is String: return "bad saved time"
 	if not d.get("attempts",null) is Array: return "attempts must be a list"
 	var about=d.get("about",{})
 	if not about is Dictionary or not about.get("first_language","") is String or about.get("first_language","").length()>LANGUAGE_MAX or not about.get("years_in_job",YEARS[0]) in YEARS: return "bad answers about the learner"
+	for opened in [d.get("opened",{}),d.get("reopened",{})]: if not opened is Dictionary or not opened.keys().all(func(case): return case is String and not case.is_empty() and is_day(opened[case])): return "bad list of opened cases"
 	var seen:={}
 	for a in d.attempts:
 		if not a is Dictionary: return "attempt is not an object"
@@ -202,6 +278,8 @@ static func _attempt_problem(a: Dictionary) -> String:
 		if lesson.has("version") and not Units.whole(lesson.version,1,99): return "bad lesson"
 		# #1756: the ideas behind the first tries of a method lesson, by their ids in the lesson file.
 		if lesson.has("ideas") and (not lesson.ideas is Array or lesson.ideas.size()>IDEAS_MAX or not lesson.ideas.all(func(id): return id is String and id.length()<=NAME_MAX)): return "bad lesson"
+		if lesson.has("noticed") and not lesson.noticed is bool: return "bad lesson" # #1568: only a day that hides something has it
+	if a.has("oral") and not OralExam.valid(a.oral): return "bad oral judgement" # #1575
 	var c=a.get("competency",null)
 	if not c is Dictionary or not c.get("verified",null) is bool: return "bad competency"
 	if c.verified and c.get("verified_by",null)==null: return "verified competency needs a human reviewer"
@@ -250,7 +328,7 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	var lessons: Array=hazards.keys().map(func(name): return "%s: first answer %s, %d answers in all" % [name,"not defensible" if not hazards[name][0].hazard.defensible else "defensible" if hazards[name][0].hazard.get("cost_named",true) else "defensible, its cost not named",hazards[name].size()])
 	var finished:={} # one line per lesson: its latest result
 	for a in record.attempts.filter(func(a): return a.has("lesson")): finished.get_or_add(a.scenario,[]).append(a)
-	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [L.dynamic(tries[-1].lesson.title),L.t(LESSON_KINDS[tries[-1].lesson.kind]),L.dynamic(tries[-1].lesson.result)+("" if not tries[-1].lesson.has("reasoning") else ", "+L.dynamic(tries[-1].lesson.reasoning))+("" if not tries[-1].lesson.has("use") else ", "+L.t("assessed day" if tries[-1].lesson.use=="assessed" else "practice day")),str(tries[-1].get("finished","")).left(10),
+	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [L.dynamic(tries[-1].lesson.title),L.t(LESSON_KINDS[tries[-1].lesson.kind]),L.dynamic(tries[-1].lesson.result)+("" if not tries[-1].lesson.has("reasoning") else ", "+L.dynamic(tries[-1].lesson.reasoning))+("" if not tries[-1].lesson.has("noticed") else ", "+L.t("noticed what nobody pointed out" if tries[-1].lesson.noticed else "did not notice what nobody pointed out"))+("" if not tries[-1].lesson.has("use") else ", "+L.t("assessed day" if tries[-1].lesson.use=="assessed" else "practice day")),str(tries[-1].get("finished","")).left(10),
 		"" if tries.size()==1 else L.f(", finished %d times",[tries.size()])])
 	# One line per case, its latest run last; every run an assessor scored keeps a line of its own.
 	var groups:={}
@@ -271,10 +349,12 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	var notice: String="This is a completion record. It is not proof of accreditation or competence."
 	var transfer: Array=transfer_lines(record)
 	var later: Array=follow_up_lines(record)
+	var unfinished: Array=record.get("opened",{}).keys().filter(func(case): return not cases.has(case)).map(func(case): return "%s, %s" % [L.dynamic(case),record.opened[case]])
 	var lines: Array=[title,notice,summary]
 	if hidden>0: lines.append("%d earlier attempts are not listed." % hidden)
 	for row in rows: lines.append("%s (version %s), completed %s: game result %s, assessed score %s" % row)
 	if not other.is_empty(): lines.append_array(["Lessons finished"]+other)
+	if not unfinished.is_empty(): lines.append_array([L.t("Cases opened and not finished")]+unfinished)
 	if not practised.is_empty(): lines.append_array(["Concepts practised"]+practised)
 	if not lessons.is_empty(): lines.append_array(["Hazard lessons answered"]+lessons)
 	lines.append_array(transfer+later)
@@ -282,6 +362,7 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	if hidden>0: body.append("<p>%s</p>" % said("%d earlier attempts are not listed." % hidden))
 	body.append(table(heads,rows.map(func(row): return row.map(func(cell): return L.dynamic(cell)))))
 	if not other.is_empty(): body.append("<h2>%s</h2><ul>" % said("Lessons finished")+"".join(other.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
+	if not unfinished.is_empty(): body.append("<h2>%s</h2><ul>" % said("Cases opened and not finished")+"".join(unfinished.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
 	if not practised.is_empty(): body.append("<h2>%s</h2><ul>" % said("Concepts practised")+"".join(practised.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
 	if not lessons.is_empty(): body.append("<h2>%s</h2><ul>" % said("Hazard lessons answered")+"".join(lessons.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
 	body.append("<h2>%s</h2>" % Report.escape(transfer[0])+"".join(transfer.slice(1).map(func(line): return "<p>"+Report.escape(line)+"</p>")))

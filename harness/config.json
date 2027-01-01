@@ -5,6 +5,7 @@
   "jobs": null,
   "serial_suites": {
     "market_performance_tests.gd": "Measures wall-clock tick time; run without competing game suites.",
+    "site_editor_speed_tests.gd": "#1888: measures how long one painted tile takes; run without competing game suites.",
     "speed_tests.gd": "Checks per-minute wall-clock time; run without competing game suites.",
     "performance_tests.gd": "Measures wall-clock tick, draw, save and load budgets; run without competing game suites to avoid benchmark contamination.",
     "campaign_end_to_end_functioning_tests.gd": "#1177: one origin of the campaign matrix with the per-minute state check; run without competing game suites.",
@@ -15,6 +16,8 @@
     "godot-import": 300,
     "finance_surface_tests.gd": 240,
     "phone_screen_tests.gd": 240,
+    "overlay_tests.gd": 240,
+    "floor_clear_tests.gd": 240,
     "spanish_screens_tests.gd": 240,
     "controller_tests.gd": 30,
     "market_demand_tests.gd": 300,
@@ -44,6 +47,7 @@
     "activity_costing_tests.gd",
     "after_sales_tests.gd",
     "aisle_rule_ui_tests.gd",
+    "answer_challenge_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
     "back_button_tests.gd",
@@ -57,6 +61,9 @@
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
+    "builder_actions_tests.gd",
+    "builder_outlook_tests.gd",
+    "builder_repeat_tests.gd",
     "building_gap_tests.gd",
     "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
@@ -91,6 +98,7 @@
     "catalogue_money_tests.gd",
     "change_rule_tests.gd",
     "changeover_live_tests.gd",
+    "class_folder_tests.gd",
     "cleaner_method_lesson_tests.gd",
     "cohort_view_tests.gd",
     "colour_cues_tests.gd",
@@ -130,6 +138,7 @@
     "delivery_request_tests.gd",
     "demand_tests.gd",
     "department_measure_tests.gd",
+    "detail_steps_tests.gd",
     "diagram_tests.gd",
     "difficult_conversation_tests.gd",
     "dilemma_limits_tests.gd",
@@ -155,6 +164,8 @@
     "factory_edit_tests.gd",
     "failure_costs_tests.gd",
     "fair_trial_tests.gd",
+    "figure_labels_tests.gd",
+    "file_version_tests.gd",
     "finance_module_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
@@ -165,6 +176,7 @@
     "five_s_tests.gd",
     "floor_3d_tests.gd",
     "floor_art_tests.gd",
+    "floor_clear_tests.gd",
     "floor_feel_tests.gd",
     "floor_handling_tests.gd",
     "floor_look_tests.gd",
@@ -175,6 +187,7 @@
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
     "focus_rules_tests.gd",
+    "foreign_order_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
@@ -203,6 +216,7 @@
     "improvement_modules_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
+    "input_rules_tests.gd",
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
     "insurance_tests.gd",
@@ -239,6 +253,8 @@
     "lesson_list_tests.gd",
     "lesson_place_tests.gd",
     "lesson_record_tests.gd",
+    "live_exercise_tests.gd",
+    "live_scene_tests.gd",
     "localization_coverage_tests.gd",
     "localization_money_tests.gd",
     "localization_tests.gd",
@@ -287,11 +303,15 @@
     "new_stage_content_tests.gd",
     "next_shift_warning_tests.gd",
     "no_pass_by_clicking_tests.gd",
+    "open_case_tests.gd",
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
+    "oral_exam_tests.gd",
     "order_allocation_tests.gd",
     "order_path_tests.gd",
     "organisation_tests.gd",
+    "overlay_tests.gd",
+    "own_test_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
     "panel_callbacks_tests.gd",
@@ -435,6 +455,7 @@
     "scorm_tests.gd",
     "scrap_trail_tests.gd",
     "screen_reader_tests.gd",
+    "season_tests.gd",
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
@@ -453,6 +474,7 @@
     "shift_summary_tests.gd",
     "signals_and_spares_modules_tests.gd",
     "simple_mode_tests.gd",
+    "site_editor_speed_tests.gd",
     "site_editor_tests.gd",
     "site_market_tests.gd",
     "site_operations_editor_tests.gd",
@@ -462,6 +484,7 @@
     "skills_matrix_tests.gd",
     "slow_change_tests.gd",
     "small_bets_tests.gd",
+    "small_purchases_tests.gd",
     "soundscape_trace_tests.gd",
     "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
@@ -509,6 +532,7 @@
     "warehouse_tests.gd",
     "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
+    "worked_books_tests.gd",
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
     "workshop_3d_tests.gd",
@@ -592,6 +616,18 @@
     },
     "build_shelf_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "builder_actions_tests.gd": {
+      "pattern": "PASS: ACC-6503, ACC-6506 builder actions \\d+ checks",
+      "count": 1
+    },
+    "builder_outlook_tests.gd": {
+      "pattern": "PASS: ACC-6505 builder outlook \\d+ checks",
+      "count": 1
+    },
+    "builder_repeat_tests.gd": {
+      "pattern": "PASS: ACC-6504 builder repeat \\d+ checks",
       "count": 1
     },
     "building_gap_tests.gd": {
@@ -712,6 +748,10 @@
     },
     "cleaner_method_lesson_tests.gd": {
       "pattern": "PASS: cleaner method lesson \\d+ checks: ACC-6172\\b",
+      "count": 1
+    },
+    "class_folder_tests.gd": {
+      "pattern": "PASS: class folder",
       "count": 1
     },
     "cohort_view_tests.gd": {
@@ -966,6 +1006,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "floor_clear_tests.gd": {
+      "pattern": "PASS: ACC-6512 to ACC-6515 [^\\n]*, \\d+ checks",
+      "count": 1
+    },
     "floor_feel_tests.gd": {
       "pattern": "PASS: floor feel",
       "count": 1
@@ -1098,6 +1142,10 @@
       "pattern": "(?:packaging-changeover|plastics-tooling|assurance-release):",
       "count": 3
     },
+    "input_rules_tests.gd": {
+      "pattern": "PASS: input rules \\d+ checks: ACC-6402",
+      "count": 1
+    },
     "inspector_card_tests.gd": {
       "pattern": "PASS: a worker and a machine fill the same inspector card",
       "count": 1
@@ -1204,6 +1252,14 @@
     },
     "lesson_3d_tests.gd": {
       "pattern": "PASS: lesson 3D \\(\\d+ checks\\)",
+      "count": 1
+    },
+    "live_exercise_tests.gd": {
+      "pattern": "PASS: planned faults arrive as ordinary trouble",
+      "count": 1
+    },
+    "live_scene_tests.gd": {
+      "pattern": "PASS: role cards for three cases are complete",
       "count": 1
     },
     "localization_coverage_tests.gd": {
@@ -1370,12 +1426,20 @@
       "pattern": "PASS: next shift warning",
       "count": 1
     },
+    "open_case_tests.gd": {
+      "pattern": "PASS: open case \\d+ checks",
+      "count": 1
+    },
     "operations_desk_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
     "operations_effects_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "oral_exam_tests.gd": {
+      "pattern": "PASS: a finished case prints its decisions",
       "count": 1
     },
     "order_allocation_tests.gd": {
@@ -1388,6 +1452,14 @@
     },
     "organisation_tests.gd": {
       "pattern": "PASS: [0-9]+ organisation checks",
+      "count": 1
+    },
+    "overlay_tests.gd": {
+      "pattern": "PASS: ACC-6508 overlays \\d+ checks",
+      "count": 1
+    },
+    "own_test_tests.gd": {
+      "pattern": "PASS: own test \\d+ checks",
       "count": 1
     },
     "owner_observation_tests.gd": {
@@ -1854,6 +1926,10 @@
       "pattern": "PASS: save and file faults",
       "count": 1
     },
+    "file_version_tests.gd": {
+      "pattern": "PASS: file versions",
+      "count": 1
+    },
     "save_format_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1930,6 +2006,10 @@
       "pattern": "PASS: screen reader text: \\d+ focusable controls named",
       "count": 1
     },
+    "season_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "sector_floor_tests.gd": {
       "pattern": "PASS: sector floors \\d+ checks: ACC-1360 .*ACC-1365 .*ACC-1405 ",
       "count": 1
@@ -1994,6 +2074,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "site_editor_speed_tests.gd": {
+      "pattern": "PASS: ACC-6500 painting on the plan \\d+ checks",
+      "count": 1
+    },
     "site_editor_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -2020,6 +2104,10 @@
     },
     "small_bets_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "small_purchases_tests.gd": {
+      "pattern": "PASS: small purchases \\d+ checks",
       "count": 1
     },
     "soundscape_trace_tests.gd": {
@@ -2351,7 +2439,7 @@
       "count": 1
     },
     "site_plan_tests.gd": {
-      "pattern": "PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 site designer plan [0-9]+ checks",
+      "pattern": "PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 ACC-6501 ACC-6502 site designer plan [0-9]+ checks",
       "count": 1
     },
     "layout_studies_tests.gd": {
@@ -2436,6 +2524,26 @@
     },
     "uncertain_case_tests.gd": {
       "pattern": "PASS: uncertain case \\d+ checks: ACC-6111 ACC-6115 ACC-6117",
+      "count": 1
+    },
+    "foreign_order_tests.gd": {
+      "pattern": "PASS: foreign order \\d+ checks",
+      "count": 1
+    },
+    "answer_challenge_tests.gd": {
+      "pattern": "PASS: answer challenge \\d+ checks",
+      "count": 1
+    },
+    "figure_labels_tests.gd": {
+      "pattern": "PASS: figure labels \\d+ checks",
+      "count": 1
+    },
+    "worked_books_tests.gd": {
+      "pattern": "PASS: worked books \\d+ checks",
+      "count": 1
+    },
+    "detail_steps_tests.gd": {
+      "pattern": "PASS: detail steps \\d+ checks",
       "count": 1
     }
   }

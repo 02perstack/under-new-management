@@ -64,6 +64,31 @@ A group that may only see signed hazard lessons sets "Hazard lessons: only revie
 
 An AI tool may make pages, list corrections and find errors. It never writes a verdict and never adds a record on its own.
 
+## How real is a figure?
+
+Each technical figure or rule in a lesson has one of three labels ([#1527](https://github.com/02perstack/under-new-management/issues/1527)). The label stands beside the figure on the page, as a sign and a word. **The owner has not confirmed this wording yet.**
+
+| Label | What it promises the learner | Example |
+|---|---|---|
+| `= real` | The source named on the page was read on the date given there, and it says this. It can still have changed, or not apply where you work | Above about 35 degrees Celsius, moving more air stops helping (University of Connecticut, read on 21 December 2026) |
+| `≈ simplified` | It is modelled on real work, but shortened or rounded so that the game can play it. Do not use the number at work | A week of trying gloves is played as 25 minutes |
+| `* invented` | Made up for the story. It says nothing about real work | The forecast is 36 degrees for the week |
+
+- A value called real needs a source of the same lesson and the date it was read. The game and the tests refuse it otherwise.
+- The label says where a figure comes from. It does not say that a qualified person approved it: "not reviewed" stays.
+- In a lesson file: `"figures": [{"text": {"en": "...", "es": "..."}, "kind": "real", "source": "<url of one of its sources>"}]`. The text must stand in the lesson word for word.
+- Every hazard lesson has labels. `tests/plant_hazard_cases_tests.gd` fails when a measure has none. Of the method lessons, only US9 (overtime pay) has them; the others say that nobody has labelled their figures yet.
+
+## When a learner doubts an answer
+
+The result page of a role day and of a hazard lesson has the link **Challenge this answer**. It shows a text with the lesson, its version and the chosen answer, and then opens a public form in the browser. The game adds no name and keeps nothing.
+
+Somebody who knows the work decides, and writes the reason in the issue. The decision then goes into the lesson, with the day and the issue number but without a person's name:
+
+`"challenges": [{"date": "2027-01-31", "issue": 123, "decision": {"en": "...", "es": "..."}}]`
+
+The next learner reads the newest decision on the result page. `python -m harness trace` refuses a decision without a date, an issue or one of the two languages. A decision is not a review, and it does not take the "not reviewed" label off. No decision exists yet.
+
 ## What does not change
 
 - A lesson is called reviewed only with a real reviewer's name and date. In a method module `review.state` may stay `draft`: the record is enough.

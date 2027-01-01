@@ -9,6 +9,8 @@
 - The public browser preview downloads about 43 MB. On one laptop it was ready in 10 to 20 seconds and held 60 frames a second on the first floor.
 - A Windows build has been timed only without a screen, so its frame rate is unknown.
 
+- The target is 30 frames a second at 1× with 50 workers in the browser. When the game comes close to missing it, the floor shows less detail, step by step. How much each step gains has not been measured yet.
+
 These are measurements on single computers, not a promise for yours. No worker count is claimed as supported. No minimum hardware has been set.
 
 ## Computers the game was tried on
@@ -32,6 +34,48 @@ To add a computer, follow the [method](#method) and send the result with the mod
 
 ## Method
 `python -m harness.perf_release --target web --sizes <real export folder>` exports a staging copy of the game as a **release** build with `tests/performance_tests.gd` as its main loop, and runs it on `Training/mature-workshop.json` (50 workers, 22 stations). The game packages hold no benchmark. `--target windows` does the same for Windows and needs the Windows export template.
+
+The rendered run also times 1× at every [step of detail](#less-detail-before-the-game-gets-slow) and once with the game choosing the step itself. The report gives the draw calls of the last frame beside each time.
+
+## Less detail before the game gets slow
+For [#1698](https://github.com/02perstack/under-new-management/issues/1698).
+
+**Target:** 30 frames a second at 1× on the largest sample site (50 workers, 22 stations) in the browser. **Test computer:** the Intel Iris Xe laptop with Windows 11 in the table above, in Chrome at 1440 × 900. It is an ordinary laptop without a graphics card of its own, and the only computer with earlier figures. 30 is a project target, not a standard: people and machines on the floor walk and turn, and 60 was out of reach on this laptop.
+
+While a shift runs, the game counts its frames for three seconds at a time. Under 36 a second, before the target is missed, the floor loses one step:
+
+| Step | What the floor leaves out |
+|---|---|
+| 0 | Nothing |
+| 1 | The soft edges of the 3D floor |
+| 2 | Its shadows too |
+| 3 | The 3D picture has about half the points and is stretched |
+| 4 | The floor is drawn at most 20 times a second |
+| 5 | The floor is drawn at most ten times a second |
+
+- The drawn and the realistic floor have no 3D edges or shadows, so they go straight to step 4.
+- At steps 4 and 5 the arrow of the First Shift guide moves at the floor's pace too.
+- **It does not swing.** A step comes back after about 30 seconds at 36 frames a second or more. If it has to go again, it stays away until you choose another speed or another kind of floor, or open a smaller site.
+- **Detail that gains nothing comes back.** A browser does not tell the game how fast its screen is ([Godot](https://docs.godotengine.org/en/stable/classes/class_displayserver.html#class-displayserver-method-screen-get-refresh-rate) always answers -1 there), so a screen of 30 frames a second first looks like a slow computer and loses all five steps in about 15 seconds. When the last step is still slow, the best it reached becomes the limit for that speed, and the steps return one by one, in about two and a half minutes. Steps that did help stay away. Nobody has tried this on such a screen.
+- **It does not count** the longest frame of each three seconds (a save, for example), a pause, an open menu, a hidden browser tab or your own limit of 30 frames a second.
+- **It changes only the picture.** Labels, warnings and panels keep their full sharpness, and keys and clicks work as before. `tests/detail_steps_tests.gd` plays 30 minutes at every step on the 3D floor, paced as in a window but without a screen, and compares the whole state: all are the same.
+- **You can switch it off:** Settings, Window and performance, **Detail of the floor**, **Always full**. The same page says when the floor shows less at the moment.
+
+The most expensive part of a 3D picture, counted from the models without a graphics card (`tests/detail_steps_tests.gd` prints it). A surface is at least one draw call:
+
+| 50 workers, 22 stations | Surfaces | Triangles |
+|---|---|---|
+| People | 662 | 327,136 |
+| Building and surroundings | 214 | 425,052 |
+| Machines | 149 | 96,124 |
+| Lamps | 132 | 99,968 |
+| Parts, racks and docks | 92 | 57,600 |
+| All | 1,249 | 1,005,880 |
+| The same again for the shadows | 1,249 | 1,005,880 |
+
+The people need more than half of the draw calls, and the shadows can need everything a second time. The building has the most triangles. The edges go first because their loss shows least, not because they cost most. These are counts of the whole site, not times; a picture leaves out what is outside it.
+
+**Not measured:** the frame rate at each step, in a browser or in a window, and so whether the target is reached. The older figures on this page were taken before the steps existed.
 
 ## The public browser preview, 2026-12-25
 Measured at the public address (commits `6e0157a` and `6cced61`) in Chrome 159 and Edge 159, both without a visible window, at 1440 × 900 on one laptop (Intel Iris Xe), one run each.
@@ -71,6 +115,20 @@ The whole game from source (debug build) in a window on one laptop (Intel Iris X
 | Realistic | 25.4 ms (25.9 ms at 1920 × 1080) | 435 MB |
 
 The realistic floor loads a picture when it is first needed and lets go of machine pictures that have not been drawn for 600 frames. Its pictures add about 86 MB to the Windows package. The browser version fetches them only when a player chooses them; its memory use and speed with them have not been measured.
+
+## Painting in the site designer, 2026-12-31
+
+How long the game works on one painted tile, as the middle of nine strokes with the wall, the storage area and the floor tool. Measured without a renderer on the development laptop, so the time to draw the picture is not in it. Before this change every tile cost what the end of a stroke costs now, because each tile wrote and redrew the whole plan.
+
+| Site | Things on it | One tile | The end of a stroke |
+|---|---|---|---|
+| 12 × 12 | 4 machines, 4 people | 0.5 ms | 20 ms |
+| 16 × 16 | 32 machines, 30 people | 1.8 ms | 88 ms |
+| 24 × 24, the largest | 32 machines, 50 people | 2.7 ms | 169 ms |
+
+The estimate that follows a machine over the plan takes 3 ms for one tile on each of the two smaller sites and 6 ms on the largest, with 31 machines.
+
+`tests/site_editor_speed_tests.gd` fails when one tile or one estimate takes longer than 16 ms. An older laptop has not been tried.
 
 ## Browser release build, 2026-12-11
 Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 workers, 22 stations. "Before" is commit `50567ed`, "after" is `943c437`, run back to back. A leftover test process was using one processor core during both; the machine was otherwise quiet (1–7% load at the start of each run). Frames are timed over up to 15 seconds.

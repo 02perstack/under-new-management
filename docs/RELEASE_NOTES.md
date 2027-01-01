@@ -15,6 +15,9 @@ This is not a release. Only a [development preview for browsers](https://02perst
 - Build on the floor from a picture shelf or a mail-order catalogue, and draw rooms by dragging.
 - Production routing: draw which operations must finish before which, and build new work orders that way.
 - A site designer, scenario packs and a brand pack.
+- While a machine follows the mouse in the site designer, arrows show where its work comes from and goes to, and one line estimates how many steps an order gains or loses.
+- The site designer and the running floor have the same building keys. On the running floor you can now select several machines with **A**, **L** or **Shift** and a click, and move, turn, copy or remove them as one step, at the usual price of each. In the designer **L** now selects a box (it was **B**).
+- **I** picks up a copy of what is under the mouse, in the site designer and on the running floor. The parts you placed last stand first on the shelf. Groups you save in one builder are on the shelf of the other, as pictures.
 - After **Test this layout** in the site designer, **Look closer before you build** runs the plan through ten bad days of your choice, such as a blocked walkway or a double order, and names the first one that breaks it. **Walk one shift** follows one worker at eye height in the 3D floor and lists the three places that are hardest on them: out of sight, blind corners, long reaches and walking. It compares places in the game and is not a safety or ergonomic assessment. **What the crew says** puts what each person of the game likes and fears beside the figures of two versions, and prices the change now, on the drawing, and later, day by day on the finished floor. **Print one sheet** saves the plan as one A4 page for somebody who has never seen the game, with the open questions and what the model leaves out.
 
 **Learn (drafts that no subject expert has reviewed)**
@@ -37,6 +40,23 @@ The aim, approved by the owner on 19 December 2026 ([#1023](https://github.com/0
 - A save from an earlier format (the original 18 November 2026 campaign save, format 2 and format 3) is migrated to the current format 4 when it loads. Tests: `tests/save_format_tests.gd` with `fixtures/baseline-2026-11-18-campaign-save.json` and the three `fixtures/format2-*-save.json` saves, loaded through an empty slot.
 - A save from a newer format is refused, not downgraded. Saves are not promised to open in older versions.
 - Not checked on a release package: opening a save made by an earlier published build, because none has been published.
+
+## Which files work with this version
+| File | Version this game reads |
+|---|---|
+| Save | 1, holding a factory in format 4 (formats before it are upgraded) |
+| Scenario | 1 |
+| Layout | 1 |
+| Scenario pack | 1 to 2 |
+| Assessed role day | 1 |
+| Session pack | 1 |
+| Brand pack | 1 |
+| Translation pack | 1 |
+| Comparison export | 1 |
+| Team result | 1 |
+| Learner record | 1 |
+
+A file with a higher number was made by a newer game: update the game and open it again. A file with a lower number that is not listed here still opens in the version that made it; saving it again there does not help, because that version writes the same number. In both cases the file is not changed. The game also keeps files for itself (practice notes, blueprints, the pack library, class and market sessions); they are not meant to be moved between versions, and a newer one is not promised to open.
 
 ## How the packages are made
 - The Web page now says so when a game file fails to load, and when the browser blocks storage.

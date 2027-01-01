@@ -1,0 +1,24 @@
+document,minute,type,party,description,quantity,unit_price,amount
+D01,0,owner_cash,Owner,Money paid into the bank,1,12000.00,12000.00
+D02,0,owner_stock,Owner,Sheets the owner brings into the business,16,80.00,1280.00
+D03,100,machine,Machine dealer,Press bought and paid from the bank,1,5200.00,5200.00
+D04,120,supplier_invoice,Express,8 sheets; all 8 arrive in minute 132,8,100.00,800.00
+D05,2000,supplier_invoice,Economy,8 sheets invoiced; only 6 arrive in minute 2048,8,72.00,576.00
+D06,500,timesheet,Ana,Hours on order A,12,24.00,288.00
+D07,1500,timesheet,Ana,Hours on order B,6,24.00,144.00
+D08,3000,timesheet,Ana,Hours on order C,8,24.00,192.00
+D09,5000,timesheet,Ana,Hours on order D,2,24.00,48.00
+D10,7000,timesheet,Ana,Hours on order E,4,24.00,96.00
+D11,8000,timesheet,Ana,Hours on no order; the last working day of the week,8,24.00,192.00
+D12,500,timesheet,Ben,Office and store; the first four working days,32,21.00,672.00
+D13,8000,timesheet,Ben,Office and store; the last working day of the week,8,21.00,168.00
+D14,500,material_slip,Order A,Sheets taken from the store,5,,
+D15,1500,material_slip,Order B,Sheets taken from the store,6,,
+D16,3000,material_slip,Order C,Sheets taken from the store,8,,
+D17,5000,material_slip,Order D,Sheets taken from the store,2,,
+D18,7000,material_slip,Order E,Sheets taken from the store,3,,
+D19,5300,finished,Order D,Finished and put into the store; no customer yet,1,,
+D20,3900,sale,Order A,Delivered on time; full price; the customer pays 25 minutes later,1,1450.00,1450.00
+D21,6500,sale,Order B,Agreed price 1600.00; delivered 500 minutes late; the contract then pays 70 %; the customer pays 25 minutes later,1,1600.00,1120.00
+D22,10070,sale,Order C,Delivered on time; full price; the customer pays 25 minutes later and so in the next week,1,2300.00,2300.00
+D23,9000,energy_bill,Power company,Office electricity for the week; paid from the bank,1,310.00,310.00

@@ -5,6 +5,8 @@ const Model=preload("res://game/sim/simulation.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Units=preload("res://game/sim/units.gd")
+const SitePlacement=preload("res://game/sim/site_placement.gd")
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const COPY_KEYS=["footprint","shape","name","process_minutes","max_workpiece","output_buffer","cost","infeed","outfeed","utilities","attachment"]
 
 static func point(value, size: Vector2i) -> bool:
@@ -32,11 +34,14 @@ static func service(station: Dictionary) -> Vector2i:
 			if Model.shape_filled(station,inward+along*step): return vec(station.cell)+offset+along*step
 	return vec(station.cell)+offset
 
-static func capture(model, name: String, area: Rect2i) -> Dictionary:
+## `only` keeps these machines by their place in the list, with the links between them and no zones.
+static func capture(model, name: String, area: Rect2i, only: Array=[]) -> Dictionary:
 	if area.size.x<1 or area.size.y<1 or area.position.x<0 or area.position.y<0 or area.end.x>model.site_width() or area.end.y>model.site_height(): return {}
 	var result={"version":2,"partial":true,"name":name.strip_edges(),"size":pair(area.size),"stations":[],"links":[],"zones":{},"aisle_rules":[]}
 	var endpoints: Dictionary={}
-	for station in model.s.stations:
+	for index in model.s.stations.size():
+		if not only.is_empty() and index not in only: continue
+		var station: Dictionary=model.s.stations[index]
 		var bounds=Rect2i(model.cell_vec(station.cell),model.footprint_size(station))
 		if not area.encloses(bounds): continue
 		var design={"kind":int(station.kind),"cell":pair(bounds.position-area.position),"rotation":int(station.get("rotation",0))}
@@ -56,6 +61,7 @@ static func capture(model, name: String, area: Rect2i) -> Dictionary:
 			for tile in link.route: design.route.append(pair(vec(tile)-area.position))
 			design.buffer=int(link.get("buffer",1))
 		result.links.append(design)
+	if not only.is_empty(): return result if validate(result) else {}
 	for kind in model.s.get("site",{}).get("zones",{}):
 		var tiles: Array=[]
 		for tile in model.s.site.zones[kind]:
@@ -145,10 +151,26 @@ static func rotate(blueprint: Dictionary, quarter_turns: int=1) -> Dictionary:
 		result.size=[size.y,size.x]
 	return result if validate(result) else {}
 
+## The machine the floor sells for this one of a blueprint (#1910): at the catalogue's pace, as a machine bought alone,
+## whatever a plan or a changed machine says. Without a row in the catalogue it is the plain one of its kind.
+static func sold(station: Dictionary) -> Dictionary:
+	var machine: Dictionary=station.duplicate(true)
+	machine.erase("process_minutes")
+	for row in Catalogue.machines(int(station.kind)):
+		if row.name==station.get("name",""): machine.merge({"process_minutes":int(row.minutes),"cost":Catalogue.game_price(row)})
+	return machine
+
+## How many machines of a blueprint work at another pace once they are bought.
+static func retimed(model, blueprint: Dictionary) -> int:
+	var rates: Array=model.s.get("workplace",{}).get("process_minutes",[])
+	return blueprint.stations.filter(func(station):
+		var kind: int=int(station.kind)
+		return station.has("process_minutes") and int(station.process_minutes)!=int(sold(station).get("process_minutes",rates[kind] if kind<rates.size() else model.DURATIONS[kind]))).size()
+
 static func cost(model, blueprint: Dictionary) -> int:
 	if not validate(blueprint): return 0
 	var total=0
-	for station in blueprint.stations: total+=int(station.get("cost",model.PRICES[int(station.kind)]))
+	for station in blueprint.stations.map(sold): total+=int(station.get("cost",model.PRICES[int(station.kind)]))
 	return total
 
 static func paste(model, blueprint: Dictionary, anchor: Vector2i) -> String:
@@ -160,8 +182,9 @@ static func paste(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 	var before_stations: Array=model.s.stations.duplicate(true)
 	var before_context=model.layout_context()
 	var before_cash: float=model.s.cash
-	for station in blueprint.stations:
-		var message: String=staged.place(int(station.kind),anchor+vec(station.cell),-1,int(station.rotation),false,vec(station.get("footprint",[1,1])),int(station.get("cost",-1)))
+	for station in blueprint.stations.map(sold):
+		var message: String=SitePlacement.machine_blocker(staged,anchor+vec(station.cell),int(station.rotation),vec(station.get("footprint",[1,1])))
+		if message.is_empty(): message=staged.place(int(station.kind),anchor+vec(station.cell),-1,int(station.rotation),false,vec(station.get("footprint",[1,1])),int(station.get("cost",-1)))
 		if not message.begins_with("Layout updated"): return "Blueprint could not be placed: "+message
 		for key in COPY_KEYS:
 			if station.has(key): staged.s.stations.back()[key]=station[key].duplicate(true) if station[key] is Array or station[key] is Dictionary else station[key]
@@ -185,6 +208,7 @@ static func paste(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 		links.append(design)
 	if not blueprint.links.is_empty():
 		var error: String=Scenario.apply_links(staged,links)
+		if error.is_empty(): error=SitePlacement.belt_blocker(staged,staged.s.links.slice(-blueprint.links.size()))
 		if not error.is_empty(): return "Blueprint could not be placed: "+error
 	if not staged.valid_layout() or not staged.validate_state(): return "Blueprint would block access or create an invalid factory."
 	model.s=staged.s

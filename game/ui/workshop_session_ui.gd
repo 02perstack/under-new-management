@@ -11,6 +11,7 @@ const ModulePlayer=preload("res://game/ui/module_player.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Casual=preload("res://game/ui/casual_mode.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
+const LiveUi=preload("res://game/ui/live_exercise_ui.gd")
 const NODE="WorkshopSession"
 ## Case sections that put safety into a session.
 const SAFETY=["hazards","safety_incidents"]
@@ -30,6 +31,8 @@ var next_step: Button
 var time_plan: Button
 var clock: Label
 var panel: PanelContainer
+var one_line: bool=false # a page is open while the team prepares
+var live: LiveUi # planned faults and the time without controls
 
 static func open(host, chosen: Dictionary={}) -> void:
 	var dialog=ConfirmationDialog.new()
@@ -190,6 +193,9 @@ func _ready() -> void:
 		row.add_child(pause)
 	time_plan=button.call("TimePlanButton","Time plan",open_plan)
 	button.call("EndSession","End session",confirm_end)
+	live=LiveUi.new(self)
+	live.build(page,row)
+	panel.resized.connect(make_room)
 	show_clock()
 
 func share(index: int) -> int:
@@ -311,6 +317,7 @@ func open_lesson() -> void:
 ## Plan beside Ghost for the group to talk about; a lesson has no shift to compare.
 func show_board() -> void:
 	game.running=false
+	live.reveal()
 	if not pack.has("scenario"): # a lesson: everybody writes one line
 		game.debrief_board.open_class([],game.debrief_board.hide,"lines")
 		return
@@ -355,26 +362,68 @@ func _process(_delta: float) -> void:
 	var now: int=Time.get_ticks_msec()
 	advance(now-last_msec)
 	last_msec=now
+	yield_to_page()
+
+func make_room() -> void:
+	game.session_panels.place_board() # it ends where this bar begins
+	game.build_catalogue.offset_bottom=-panel.size.y if one_line else 0.0 # it fills the window
+	lift_floor(panel.size.y)
+
+## #62: the bottom row of the floor stands on the bar: the alerts, the ticket, the map and the crew stay in sight.
+func lift_floor(height: float) -> void:
+	if game.hud.bar_height==height: return
+	game.hud.bar_height=height
+	game.hud.layout(game.hud.compact,game.hud.text_extra)
+
+func _exit_tree() -> void:
+	game.build_catalogue.offset_bottom=0.0
+	lift_floor(0.0)
+
+## #62: a page that reaches down to this bar owns the place, as it does over the floor's own controls. The time runs on. While nobody can touch
+## the controls the bar stays, because it is all that can be pressed then.
+## While the team prepares it stays too, as one line under the page: a deadline that nobody sees is no deadline.
+func yield_to_page() -> void:
+	var pages: Array=(game.hud.dock_panels()+[game.build_catalogue]).filter(func(page): return page.visible)
+	var short: bool=live.prep_left>=0 and not pages.is_empty()
+	if short!=one_line:
+		one_line=short
+		for part in clock.get_parent().get_children(): part.visible=not short or part==clock or part.name=="PauseTimer"
+		live.refresh()
+		if not expired: show_clock()
+	# In a small window the floor needs the lines: while the team prepares or only looks on, that stands here instead of the step.
+	task.visible=not one_line and not (low() and live.state.visible)
+	panel.visible=live.locked() or live.prep_left>=0 or not pages.any(func(page): return page.get_global_rect().intersects(panel.get_global_rect()))
+
+func _input(event: InputEvent) -> void:
+	live.input(event)
 
 func advance(msec: int) -> void:
 	if expired or paused:
 		game.running=false
 		return
+	live.advance(msec)
 	left_msec=maxi(0,left_msec-msec)
 	step_left-=msec
 	while step_left<=0 and step<Session.STEPS.size()-1: move_on()
 	show_clock()
 	if left_msec==0: expire()
 
+func low() -> bool: return UiTheme.compact_window(UiTheme.window_pixels(get_window()))
+
 func show_clock() -> void:
 	var seconds: int=ceili(left_msec/1000.0)
 	clock.text=L.f("Workshop %s · %02d:%02d left",[Session.code(pack),seconds/60,seconds%60])
+	if low(): clock.text=L.f("%02d:%02d left",[seconds/60,seconds%60]) # beside the buttons in one row; the code begins the line below
+	if one_line: clock.text=live.countdown()+" · "+L.f("workshop %02d:%02d",[seconds/60,seconds%60])
 	var here: int=ceili(maxi(0,step_left)/1000.0)
 	task.text=L.f("Step %d of %d · %s · %02d:%02d",[step+1,Session.STEPS.size(),L.t(Session.STEPS[step][0]),here/60,here%60])+"\n"+L.t(Session.STEPS[step][2])
+	if low(): task.text=L.f("Workshop %s",[Session.code(pack)])+" · "+task.text.replace("\n"," · ")
 	next_step.disabled=step>=Session.STEPS.size()-1 or expired
 
 func expire() -> void:
 	expired=true
+	live.prep_left=-1 # nobody can take the controls any more
+	live.refresh()
 	time_plan.disabled=true
 	game.running=false
 	game.refresh()
@@ -405,7 +454,7 @@ func confirm_end() -> void:
 	dialog.theme=panel.theme
 	add_child(dialog)
 	dialog.confirmed.connect(func():
-		show_board()
-		queue_free())
+		queue_free()
+		show_board()) # after it, so the board takes the place of this bar
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()

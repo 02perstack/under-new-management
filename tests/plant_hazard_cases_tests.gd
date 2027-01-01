@@ -4,11 +4,14 @@ extends SceneTree
 
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
+const Figures=preload("res://game/sim/figure_labels.gd")
 const FILE="res://Training/plant-hazards/plant-hazard-cases.json"
 const DIR="res://Training/plant-hazards/"
 const ISSUES=[497,498,499,500,501,502,503,504]
 const DRAFTS=[506,507,508,509,510,511,512,513,515,516,517,518,519,520,521,522,524,525,526,527,528,529,530,531]
 const REVIEW="not reviewed by a qualified person"
+const MEASURE={"en":"(?i)\\d|\\b(two|three|four|five|six|seven|eight|nine|ten|few|several|half an)[ -](minute|hour|day|week|month|degree|page|percent)|\\b(fifth|fortnight)\\b",
+	"es":"(?i)\\d|\\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|unos|unas|media) (minuto|hora|día|semana|mes|grado|página)|quinta parte"}
 const GRAPHIC="\\b(blood|dead|death|killed|amput\\w*|fatal\\w*|gore|crush\\w*)\\b"
 var failures: Array[String]=[]
 var checks: int=0
@@ -93,11 +96,30 @@ func content(entry: Dictionary) -> void:
 	var graphic=RegEx.create_from_string(GRAPHIC).search(text)
 	check(graphic==null,id+" avoids graphic harm")
 	check(not text.contains("reviewed by a qualified person\"") or text.contains(REVIEW),id+" never claims review")
+	check(entry.has("figures") and Figures.problem(entry)=="",id+": "+Figures.problem(entry))
+	for word in ["en","es"]: labelled(entry,word)
 	var defensible: Array=entry.responses.filter(func(r): return r.defensible)
 	check(entry.responses.size()==3 and defensible.size()==2,id+" has two defensible responses and one that is not")
 	for response in entry.responses:
 		for key in ["label","benefit","cost","debrief"]: check(str(response[key]).length()>10,"%s %s states its %s" % [id,response.id,key])
 		check(response.es.label!=response.label and response.es.debrief!=response.debrief,"%s %s has Spanish" % [id,response.id])
+
+## #1527: what is left of a text after its labelled figures holds no measure, and a rule "on the date checked" has a real label.
+func labelled(entry: Dictionary, word: String) -> void:
+	var said:=func(part: Dictionary, key: String): return part.get("es",{}).get(key,"") if word=="es" else part.get(key,"")
+	var texts: Array=[said.call(entry,"situation"),said.call(entry.follow_up,"situation"),said.call(entry.follow_up,"principle"),said.call(entry.get("sim",{}),"note")]+Array(said.call(entry,"evidence_trail"))
+	for response in entry.responses: texts+=["label","benefit","cost","debrief"].map(func(key): return said.call(response,key))+[response.get("outcome",{}).get(word,"")]
+	var measure:=RegEx.create_from_string(MEASURE[word])
+	for text in texts:
+		var left: String=str(text)
+		var real: bool=false
+		for figure in entry.figures:
+			real=real or (figure.kind=="real" and left.contains(figure.text[word]))
+			left=left.replace(figure.text[word],"")
+		var found=measure.search(left)
+		check(found==null,"%s (%s): a figure without a label: %s" % [entry.id,word,left if found!=null else ""])
+		if str(text).contains({"en":"on the date checked","es":"en la fecha"}[word]): check(real,"%s (%s): a rule without a real label: %s" % [entry.id,word,text])
+	for figure in entry.figures: check(texts.any(func(text): return str(text).contains(figure.text[word])),"%s (%s): the lesson says “%s”" % [entry.id,word,figure.text[word]])
 
 func one_case(entry: Dictionary) -> void:
 	var id: String=str(entry.id)

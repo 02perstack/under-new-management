@@ -3,6 +3,7 @@ extends RefCounted
 ## and delete them. The store is practice_journal.gd. Notes are shown only here, never in the report panel.
 const L=preload("res://game/ui/localization.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const Module=preload("res://game/sim/method_module.gd")
 const Text=preload("res://game/sim/module_text.gd")
 const Cases=preload("res://game/sim/method_cases.gd")
@@ -128,18 +129,7 @@ static func render(ctx: Dictionary, editing: Dictionary={}, message: String="") 
 		field.caret_column=field.text.length()
 	else: ctx.dialog.get_ok_button().grab_focus()
 
-## A deleted note is gone, so the button asks once more; moving on puts the question away.
 static func ask_delete(ctx: Dictionary, note: Dictionary, index: int) -> void:
-	var remove: Button=ctx.body.find_child("DeleteNote%d" % index,true,false)
-	if not remove.has_meta("asked"):
-		var before: Array=[remove.text,remove.accessibility_name]
-		remove.set_meta("asked",true)
-		remove.text=L.t("Press again to delete for good")
-		remove.accessibility_name=remove.text
-		remove.focus_exited.connect(func():
-			remove.remove_meta("asked")
-			remove.text=before[0]
-			remove.accessibility_name=before[1],CONNECT_ONE_SHOT)
-		return
+	if not ProjectPanel.confirmed(ctx.body.find_child("DeleteNote%d" % index,true,false)): return
 	var refused: String=Journal.delete(note)
 	render(ctx,{},L.t("Note deleted.") if refused=="" else L.t(refused))

@@ -65,6 +65,8 @@ func refusals() -> void:
 	refused("a text without Spanish",func(f): f.day.title.erase("es"))
 	refused("a best course that loses",func(f): f.day.play_best=[2,0,0])
 	refused("a best course that does not exist",func(f): f.day.play_best=[9,0,0])
+	refused("a choice that adds decisions",func(f): first.call(f).moments=[7])
+	refused("a choice that sets goals",func(f): first.call(f).play_goals="x")
 	refused("a day with versions",func(f): f.day.play.vary=[])
 	for key in RoleDay.roles()[DAY]: for wrong in [null,7,"x",[7],{"a":7}]:
 		var value: Dictionary=file(DAY)
@@ -74,9 +76,12 @@ func refusals() -> void:
 	for wrong in [null,7,"x",[7],{"a":7}]: # #1552: a file cannot join answers; what it says about that is left out
 		var value: Dictionary=file(DAY)
 		value.day.moments[0].apart=wrong
+		value.day.moments[0].ask=wrong
+		value.day.moments[0].quiet=wrong
+		value.day.play_goals_open=wrong
 		first.call(value).join=wrong
 		var found: Dictionary=opened(value)
-		check(found.has("id") and not RoleDay.entry_for(found.id).moments[0].has("apart") and not RoleDay.entry_for(found.id).moments[0].options[0].has("join"),"joined answers of a file are plain answers: %s" % [found])
+		check(found.has("id") and not RoleDay.entry_for(found.id).moments[0].keys().any(func(key): return key in ["apart","ask","quiet"]) and not RoleDay.entry_for(found.id).moments[0].options[0].has("join"),"joined answers of a file are plain answers: %s" % [found])
 	RoleDay.assessed.clear()
 	for key in file(DAY).day.play: for wrong in [null,"x",[7],{"a":7}]:
 		var value: Dictionary=file(DAY)

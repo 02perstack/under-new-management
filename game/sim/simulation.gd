@@ -69,6 +69,7 @@ const SitePlacement=preload("res://game/sim/site_placement.gd")
 const CraneBay=preload("res://game/sim/crane_bay.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
+const LiveExercise=preload("res://game/sim/live_exercise.gd")
 const WeeklyReview=preload("res://game/sim/weekly_review.gd")
 const PassedOn=preload("res://game/sim/passed_on.gd")
 const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
@@ -134,6 +135,7 @@ var crane_lifts: int=0
 const LAYOUT_HISTORY_LIMIT = 32
 var layout_history: Array[Dictionary]=[]
 var layout_redo: Array[Dictionary]=[]
+var layout_joining: bool=false
 const SERVICE_DIRECTIONS = [Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP,Vector2i.RIGHT]
 const Handling=preload("res://game/sim/handling.gd")
 const CraneZones=preload("res://game/sim/crane_zones.gd")
@@ -195,7 +197,9 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const LatePayers=preload("res://game/sim/late_payers.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
+const ForeignOrder=preload("res://game/sim/foreign_order.gd")
 const Insurance=preload("res://game/sim/insurance.gd")
+const SmallPurchases=preload("res://game/sim/small_purchases.gd")
 const LosingOrder=preload("res://game/sim/losing_order.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const CHANGEOVER_TIME=3
@@ -1246,6 +1250,7 @@ func advance_logistics() -> void:
 		elif job.status=="Ready to dispatch" and SiteMarket.takes(s,job) and not job.has("outbound_handed") and held_material_lots(job).is_empty() and not PublicCrisis.dispatch_waits(s,job) and not CraneBay.waits(s,job) and (next_job.is_empty() or job.due<next_job.due):
 			next_job=job
 		if job.status=="Delivered" and job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at") and job.payment_due<=s.minute and not LatePayers.holds(self,job):
+			ForeignOrder.settle(self,job)
 			var owed: int=LatePayers.owed(job)
 			job.paid_at=s.minute
 			s.finance.receivables-=owed
@@ -1590,7 +1595,13 @@ func book_direct_labor(job: Dictionary, worker: Dictionary) -> void:
 	job.labor_micro=int(job.get("labor_micro",0))+roundi(wage*100.0*Ledger.MICRO)
 	job.direct_minutes=int(job.get("direct_minutes",0))+1 # #137: actual direct labour, for standard-cost variances
 	job.labour_paid_micro=int(job.get("labour_paid_micro",0))+roundi(wage*100.0*Ledger.MICRO)
-	# The last minute is paid after the order finished (or was delivered): carry it on through the same boundaries.
+	if job.status=="Consumed":
+		Parts.pass_labour(s.jobs,job)
+		job=s.jobs[int(job.component_for)]
+	settle_order_labor(job)
+
+## The last minute is paid after the order finished (or was delivered): carry it on through the same boundaries.
+func settle_order_labor(job: Dictionary) -> void:
 	if job.status=="Delivered": recognise_sale(job)
 	elif int(job.get("fg_cents",0))>0: book_finished_goods(job)
 
@@ -1993,6 +2004,7 @@ func next_business_shift() -> String:
 	begin_shift_finances()
 	WageTax.next_shift(self,closing_wages)
 	Insurance.next_shift(self)
+	SmallPurchases.next_shift(self)
 	business.demand_level=demand_level()
 	var orders: int=demand_orders(business.demand_level)
 	if business.demand_level=="leaving": log_f("Customers are leaving: %d orders this shift, and each one that is late costs you %s.",[orders,dollars(leaving_credit())])
@@ -2014,6 +2026,7 @@ func next_business_shift() -> String:
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
 	LosingOrder.next_shift(self)
+	ForeignOrder.next_shift(self)
 	MarketPlan.next_shift(self)
 	MessageDesk.open_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
@@ -2611,8 +2624,10 @@ func fail_station(index: int, order: int=-1) -> void:
 
 func finish_station_batch(index: int, job: Dictionary, operator_name: String="") -> void:
 	var station: Dictionary=s.stations[index]
-	if s.has("supply") and (Maintenance.fails(self,index) if s.has(Maintenance.KEY) else station.get("wear",0)>=FAILURE_WEAR):
+	var planned: Dictionary=LiveExercise.breakdown(self,index)
+	if s.has("supply") and (not planned.is_empty() or (Maintenance.fails(self,index) if s.has(Maintenance.KEY) else station.get("wear",0)>=FAILURE_WEAR)):
 		fail_station(index,int(job.id))
+		if not planned.is_empty(): LiveExercise.mark(self,planned,index)
 	advance_operation(job)
 	job.erase("automated_this_step")
 	job.status="Waiting"
@@ -3729,9 +3744,31 @@ func station_records_from(index: int) -> bool:
 func record_layout(before: Array, cost: float, removed: int=-1) -> void:
 	if not layout_history.is_empty() and (layout_history.back().minute!=s.minute or layout_history.back().after!=before):
 		layout_history.clear()
+		SitePlacement.drop_oldest(self)
 	layout_redo.clear()
+	SitePlacement.redo_stack(self).clear()
 	layout_history.append({"minute":s.minute,"before":before,"after":s.stations.duplicate(true),"cost":cost,"removed":removed})
-	if layout_history.size()>LAYOUT_HISTORY_LIMIT: layout_history.pop_front()
+	if layout_history.size()>LAYOUT_HISTORY_LIMIT and not layout_joining:
+		layout_history.pop_front()
+		SitePlacement.drop_oldest(self)
+
+## Tries a change of several machines on a copy, then makes it, as one step of the history (#1910). `work` takes the model
+## and returns why it cannot, or "".
+func layout_together(work: Callable) -> String:
+	var refused: String=work.call(copy_model())
+	if not refused.is_empty(): return refused
+	var earlier: Array[Dictionary]=layout_history
+	layout_history=[]
+	layout_joining=true
+	work.call(self)
+	layout_joining=false
+	var steps: Array[Dictionary]=layout_history
+	layout_history=earlier
+	if steps.is_empty(): return ""
+	record_layout(steps[0].before,steps.reduce(func(sum,step): return sum+step.cost,0.0))
+	layout_history.back().steps=steps
+	if steps[0].has("context_before"): layout_history.back().merge({"context_before":steps[0].context_before,"context_after":steps[-1].context_after})
+	return ""
 
 ## Blueprint history includes link and zone topology; unrelated edits invalidate undo.
 func layout_context() -> Dictionary:
@@ -3750,6 +3787,7 @@ func undo_layout() -> String:
 	var edit: Dictionary=layout_history.back()
 	if s.minute!=edit.minute or s.stations!=edit.after or (edit.has("context_after") and layout_context()!=edit.context_after):
 		return "Undo requires an unchanged floor and no elapsed time."
+	if edit.has("closed"): return "There is no layout edit to undo."
 	if edit.cost<0 and s.cash < -edit.cost: return "Insufficient cash to reverse the resale credit. Wait for customer payments or choose a cheaper option."
 	var error=apply_layout_history(edit,false)
 	if not error.is_empty(): return error
@@ -3772,6 +3810,13 @@ func redo_layout() -> String:
 	return "Layout change redone."
 
 func apply_layout_history(edit: Dictionary, forward: bool) -> String:
+	if edit.has("steps"):
+		for model in [copy_model(),self]: # first on a copy: all of the group or none
+			for index in edit.steps.size():
+				var step: Dictionary=edit.steps[index if forward else -1-index]
+				var refused: String=model.apply_layout_history(step if model==self else step.duplicate(true),forward)
+				if not refused.is_empty(): return refused
+		return ""
 	if not routed_tasks().is_empty():
 		return "Wait for the station's current work to finish."
 	var going: Array=range((edit.after if forward else edit.before).size(),s.stations.size()) if edit.removed<0 else ([edit.removed] if forward else [])
@@ -3941,6 +3986,11 @@ func pay_crew() -> void:
 			direct+=worker_wage(worker)
 			book_routed_labor(work_orders[routed],worker)
 	spend(wages-minf(wages,direct),"labor")
+	if int(s.minute)%Ledger.WEEK_MINUTES==Ledger.WEEK_MINUTES-1 and s.has("finance"): # #1538: the week closes, so labour on unfinished orders stays in it
+		for job in s.jobs:
+			release_direct_labor(job)
+			settle_order_labor(job)
+		for order in s.get(RouteModel.KEY,{}).get("work_orders",[]): settle_work_order(order)
 
 ## Deliveries, spare parts, servicing, wages and carrying costs, logistics and vehicles.
 func advance_supply_and_costs() -> void:
@@ -4573,7 +4623,7 @@ static func systems() -> Array[Dictionary]:
 		{name="warehouse",valid=func(st): return Warehouse.valid_state(st,MAX_SITE_SIZE,SHIFT_LENGTH)},
 		{name="shipping",valid=func(st): return Shipping.valid_state(st,SHIFT_LENGTH)},
 		{name="safety incident",valid=func(st): return SafetyIncidents.valid_state(st,SHIFT_LENGTH,MAX_SITE_SIZE)},
-		{name="spare parts",valid=func(st): return Parts.valid_state(st)},
+		{name="spare parts",valid=func(st): return Parts.valid_state(st),migrate=func(st): Parts.migrate(st)},
 		{name="route",valid=func(st): return routed_state_valid(st),migrate=func(st): RouteModel.migrate(st)},
 		{name="inventory policy",valid=func(st): return InventoryPolicy.valid_state(st),migrate=func(st): InventoryPolicy.migrate(st)},
 		{name="stock tracking",valid=func(st): return StockTracking.valid_state(st)},
@@ -4623,6 +4673,7 @@ static func systems() -> Array[Dictionary]:
 		{name="method case files",valid=func(st): return MethodCases.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
+		{name="live exercise",valid=func(st): return LiveExercise.valid_state(st),advance=func(sim): if sim.s.has(LiveExercise.KEY): LiveExercise.advance(sim)},
 		{name="weekly review",valid=func(st): return WeeklyReview.valid_state(st)},
 		{name="shift from another learner",valid=func(st): return PassedOn.valid_state(st),advance=func(sim): if sim.s.has(PassedOn.KEY): PassedOn.advance(sim)},
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},
@@ -4637,7 +4688,9 @@ static func systems() -> Array[Dictionary]:
 		{name="small bets",valid=func(st): return SmallBets.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
 		{name="financing",valid=func(st): return Financing.valid_state(st),advance=func(sim): if sim.s.has(Financing.KEY): Financing.advance(sim)},
+		{name="foreign order",valid=func(st): return ForeignOrder.valid_state(st)},
 		{name="insurance",valid=func(st): return Insurance.valid_state(st)},
+		{name="small purchases",valid=func(st): return SmallPurchases.valid_state(st)},
 		{name="large order",valid=func(st): return LosingOrder.valid_state(st)},
 		{name="wage tax",valid=func(st): return WageTax.valid_state(st)},
 		{name="late payer",valid=func(st): return LatePayers.valid_state(st)},

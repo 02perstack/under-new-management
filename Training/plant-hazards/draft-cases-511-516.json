@@ -17,6 +17,10 @@
       "id": "fatigue-in-roster",
       "issue": 511,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "for three weeks", "es": "desde hace tres semanas"}, "kind": "invented"},
+       {"text": {"en": "above 55 hours a week", "es": "las 55 horas semanales"}, "kind": "invented"}
+      ],
       "title": "A roster that runs on overtime",
       "station": 0,
       "sim_hazard": null,
@@ -219,6 +223,9 @@
       "id": "bullying-report",
       "issue": 512,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "starts at 50", "es": "empieza en 50"}, "kind": "invented"}
+      ],
       "title": "The complaint about a top performer",
       "station": 0,
       "sim_hazard": null,
@@ -410,6 +417,7 @@
       "id": "biological-exposure",
       "issue": 513,
       "place": "generic",
+      "figures": [],
       "title": "A cleaning task turns up a risk",
       "station": 0,
       "sim_hazard": "Biological",
@@ -592,6 +600,9 @@
       "id": "near-miss-learning",
       "issue": 515,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "for ten minutes", "es": "durante diez minutos"}, "kind": "simplified"}
+      ],
       "title": "The near miss nobody wants to open",
       "station": 0,
       "sim_hazard": "Near miss",
@@ -774,6 +785,9 @@
       "id": "injury-response",
       "issue": 516,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "a notifiable incident site is otherwise left undisturbed", "es": "el lugar de un incidente notificable no se altera en lo demás"}, "kind": "real", "source": "https://www.safework.nsw.gov.au/notify-safework/incident-notification"}
+      ],
       "title": "Someone is hurt on a busy shift",
       "station": 0,
       "sim_hazard": "Spill",

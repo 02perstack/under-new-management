@@ -3,6 +3,21 @@
 	"kind": "method_module",
 	"method_id": "US9",
 	"place": "us_federal",
+	"figures": [
+	 {"text": {"en": "over 40", "es": "por encima de 40"}, "kind": "real", "source": "https://www.law.cornell.edu/cfr/text/29/778.110"},
+	 {"text": {"en": "at 1.5 x", "es": "a 1,5 x"}, "kind": "real", "source": "https://www.law.cornell.edu/cfr/text/29/778.110"},
+	 {"text": {"en": "168 hours", "es": "168 horas"}, "kind": "real", "source": "https://www.law.cornell.edu/cfr/text/29/778.105"},
+	 {"text": {"en": "29 CFR part 778 prints these cases", "es": "La parte 778 del título 29 del CFR publica estos casos"}, "kind": "real", "source": "https://www.law.cornell.edu/cfr/text/29/778.110"},
+	 {"text": {"en": "42 hours at $20 an hour", "es": "42 horas a 20 $ la hora"}, "kind": "invented"},
+	 {"text": {"en": "45 hours at $20 an hour", "es": "45 horas a 20 $ la hora"}, "kind": "invented"},
+	 {"text": {"en": "38 hours at $18 an hour", "es": "38 horas a 18 $ la hora"}, "kind": "invented"},
+	 {"text": {"en": "52 hours at $16 an hour", "es": "52 horas a 16 $ la hora"}, "kind": "invented"},
+	 {"text": {"en": "a 15-minute break", "es": "un descanso de 15 minutos"}, "kind": "invented"},
+	 {"text": {"en": "four more 5-hour blocks", "es": "cuatro bloques más de 5 horas"}, "kind": "invented"},
+	 {"text": {"en": "$450 of extra pay", "es": "450 $ de pago extra"}, "kind": "invented"},
+	 {"text": {"en": "more than 2 extra blocks", "es": "más de 2 bloques extra"}, "kind": "invented"},
+	 {"text": {"en": "Cost of one 5-hour block", "es": "Coste de un bloque de 5 horas"}, "kind": "invented"}
+	],
 	"tier": "C",
 	"wave": 4,
 	"title": {

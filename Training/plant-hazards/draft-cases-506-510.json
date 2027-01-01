@@ -17,6 +17,9 @@
       "id": "noise-exposure",
       "issue": 506,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "14 minutes", "es": "14 minutos"}, "kind": "simplified"}
+      ],
       "title": "The press that is wearing down hearing",
       "station": 0,
       "sim_hazard": "Noise",
@@ -208,6 +211,7 @@
       "id": "airborne-contaminant",
       "issue": 507,
       "place": "generic",
+      "figures": [],
       "title": "The haze that comes with output",
       "station": 0,
       "sim_hazard": "Dust",
@@ -381,6 +385,10 @@
       "id": "hazardous-chemical-intake",
       "issue": 508,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "runs to four pages", "es": "tiene cuatro páginas"}, "kind": "invented"},
+       {"text": {"en": "seven-page data sheet", "es": "ficha de siete páginas"}, "kind": "invented"}
+      ],
       "title": "The cheaper product with the unfamiliar label",
       "station": 0,
       "sim_hazard": "Chemical",
@@ -547,6 +555,11 @@
       "id": "repetitive-manual-task",
       "issue": 509,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "risen by a fifth", "es": "ha subido una quinta parte"}, "kind": "invented"},
+       {"text": {"en": "over three months", "es": "durante tres meses"}, "kind": "invented"},
+       {"text": {"en": "35 minutes", "es": "35 minutos"}, "kind": "simplified"}
+      ],
       "title": "The station where shoulders ache",
       "station": 0,
       "sim_hazard": "Lifting",
@@ -746,6 +759,12 @@
       "id": "heat-and-deadline",
       "issue": 510,
       "place": "generic",
+      "figures": [
+       {"text": {"en": "36 degrees", "es": "36 grados"}, "kind": "invented"},
+       {"text": {"en": "above about 35 degrees Celsius, moving more air stops helping", "es": "por encima de unos 35 grados Celsius, mover más aire deja de ayudar"}, "kind": "real", "source": "https://ehs.media.uconn.edu/wp-content/uploads/sites/3238/2026/02/heat-stress-2026-web.pdf"},
+       {"text": {"en": "30 minutes in", "es": "a los 30 minutos"}, "kind": "simplified"},
+       {"text": {"en": "20 more minutes", "es": "20 minutos más"}, "kind": "simplified"}
+      ],
       "title": "A hot week and a large order",
       "station": 0,
       "sim_hazard": "Heat",

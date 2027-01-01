@@ -26,9 +26,9 @@ const MAX_LIMIT=100000
 const MAX_TEXT=160
 const ROLES={
 	"dock":{"title":"Dock lead","scope":["purchase"],"recovery":["supplier_delay"]},
-	"floor":{"title":"Floor lead","scope":["stop_work","service","overtime"],"recovery":["absence","injury","breakdown"]},
+	"floor":{"title":"Floor lead","scope":["stop_work","service","spare_part","overtime"],"recovery":["absence","injury","breakdown"]},
 	"quality":{"title":"Quality lead","scope":["quality_hold"],"recovery":["quality_hold"]},
-	"gm":{"title":"General manager","scope":["purchase","stop_work","service","overtime","quality_hold"],
+	"gm":{"title":"General manager","scope":["purchase","stop_work","service","spare_part","overtime","quality_hold"],
 		"recovery":["absence","injury","breakdown","supplier_delay","quality_hold"]},
 }
 const ROLE_ORDER=["dock","floor","quality","gm"]
@@ -250,6 +250,8 @@ static func action_cost(model, action: String, target: int, minutes: int) -> int
 		"service":
 			if target<0 or target>=model.s.stations.size(): return -1
 			return 0 if model.s.stations[target].get("broken",false) else model.SERVICE_COST
+		"spare_part":
+			return model.SPARE_COST
 		"stop_work":
 			return 0 if target>=0 and target<model.s.stations.size() else -1
 		"overtime":
@@ -339,6 +341,7 @@ static func target_text(model, action: String, target: int) -> String:
 		"service","stop_work": return model.station_name(model.s.stations[target]) if target>=0 and target<model.s.stations.size() else "no station"
 		"overtime": return worker_name(model,target)
 		"quality_hold": return "Assembly release"
+		"spare_part": return "Spare part"
 	return ""
 
 static func perform(model, action: String, target: int, minutes: int, actor: String) -> Dictionary:
@@ -355,6 +358,11 @@ static func perform(model, action: String, target: int, minutes: int, actor: Str
 			var text: String=model.service_station(target)
 			var ok: bool=int(station.get("service_left",0))>0
 			return {"ok":ok,"text":"%s: %s" % [actor,text] if ok else text,"before":before,"after":"%s offline %dm" % [model.station_name(station),int(station.get("service_left",0))]}
+		"spare_part":
+			var before: String="Cash: %s" % model.dollars(int(model.s.cash))
+			var text: String=model.buy_spare()
+			var ok: bool=text.begins_with("Spare part ordered.")
+			return {"ok":ok,"text":"%s: %s" % [actor,text] if ok else text,"before":before,"after":"Cash: %s" % model.dollars(int(model.s.cash))}
 		"stop_work":
 			var station: Dictionary=model.s.stations[target]
 			if model.shift_ended(): return {"ok":false,"text":"Start an active shift first.","before":"","after":""}

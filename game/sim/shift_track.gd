@@ -34,14 +34,33 @@ static func valid_state(state: Dictionary) -> bool:
 static func did(opening: Dictionary, state: Dictionary) -> Array:
 	var out: Array=[]
 	if state.stations.size()>opening.stations.size(): out.append(DID[0])
-	if state.stations.any(func(st): return int(st.get("equipment_level",1))>1): out.append(DID[1])
+	if not upgraded(opening,state).is_empty(): out.append(DID[1])
 	if state.workers.size()>opening.workers.size(): out.append(DID[2])
-	for i in opening.workers.size():
-		if int(state.workers[i].get("training",0))>0 or state.workers[i].skills.size()>opening.workers[i].skills.size():
-			out.append(DID[3])
-			break
+	if not trained(opening,state).is_empty(): out.append(DID[3])
 	if int(state.supply.get("spend",0))>int(opening.supply.get("spend",0)): out.append(DID[4])
 	return out if not out.is_empty() else [DID[5]]
+
+## The places in the crew of the people who began to learn since the opening. A course that was running then belongs to whoever began it (#1575).
+static func trained(opening: Dictionary, state: Dictionary) -> Array:
+	return range(opening.workers.size()).filter(func(index):
+		var old: Dictionary=opening.workers[index]
+		var now: Dictionary=state.workers[index]
+		var on_course: bool=int(old.get("training",0))>0
+		var same: bool=on_course and int(now.get("train_kind",-1))==int(old.get("train_kind",-1))
+		return int(now.get("training",0))>(int(old.training) if same else 0) or now.skills.any(func(skill): return skill not in old.skills and not (on_course and int(skill)==int(old.get("train_kind",-1)))))
+
+## The machines that were upgraded since the opening. A machine has no number of its own: one that stayed is known by its place, one that
+## was moved by its kind.
+static func upgraded(opening: Dictionary, state: Dictionary) -> Array:
+	var before: Array=opening.stations.filter(func(st): return int(st.get("equipment_level",1))>1)
+	var now: Array=state.stations.filter(func(st): return int(st.get("equipment_level",1))>1)
+	for same in [["kind","equipment_level","cell"],["kind","equipment_level"]]:
+		for station in now.duplicate():
+			var at: int=before.find_custom(func(old): return same.all(func(part): return old[part]==station[part]))
+			if at<0: continue
+			before.remove_at(at)
+			now.erase(station)
+	return now
 
 ## The next shift's scenario text, with this shift added to the history.
 static func next_source(model, opening: Dictionary, hints: int, skipped: bool) -> String:

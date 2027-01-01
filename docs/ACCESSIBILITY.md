@@ -14,6 +14,10 @@
 | Remapping keys | `tests/keyboard_journey_tests.gd` |
 | Focus moves into dialogs and tab cycles stay inside them | `tests/keyboard_journey_tests.gd` |
 | Tab leaves every text box, so the keyboard is never stuck | `tests/accessibility_combined_tests.gd` |
+| Several things are selected and changed without a drag, with the same keys in the site designer and in Build on the running floor: **A** (then **Enter** on each) or **Shift+Enter** adds what is on the tile in use, **L** selects between two corners, then **R** turns, **M** moves, **Ctrl+C** copies and **Delete** removes them; **Ctrl+Z** and **Ctrl+Y** undo and redo. Each has a button too: beside the plan in the designer, in the **Blueprints** window on the floor. On the running floor a group holds machines only. Keys chosen on the Controls page work in both builders | `tests/builder_actions_tests.gd` |
+| **I** picks up a copy of what is on the tile in use, in the site designer and on the running floor; the designer has a button for it too. Each saved group is a picture with its name as text | `tests/builder_repeat_tests.gd` |
+| The plan in the site designer grows to 300% with **+** and **-**, the wheel or two buttons, follows the arrow keys, and shows whole again with **Home** | `tests/site_plan_tests.gd` |
+| The note about a tile in the site designer stands away from the pointer, also with text of 150% | `tests/site_plan_tests.gd` |
 | Largest menu text (24 px, from 16, 20 or 24), large floor text and reduced motion on together: no clipped buttons or labels on the title, the floor, Build and the shift report, in English | `tests/accessibility_combined_tests.gd` |
 | The same screens in the smallest and largest supported window (960 × 600, 1920 × 1200 and 1920 × 1080) | `tests/accessibility_combined_tests.gd` |
 | The report, business, materials, crew and experiment panels grow with the menu text, and nothing on them is cut off at the largest size (960 × 600 and 1440 × 900). The captions under key figures grow by two points only | `tests/accessibility_combined_tests.gd` |
@@ -23,7 +27,10 @@
 | A Back button on every menu except the title | `tests/back_button_tests.gd` |
 | English and Spanish text, numbers and money ([limits](#partly-covered)) | `tests/localization_tests.gd`, `localization_coverage_tests.gd`, `localization_money_tests.gd` |
 | Theme button text at 4.5:1 contrast in every active state. The colour of the focus ring is at least 3:1 against the cream and sand panels; whether people see it in play is not tested | `tests/theme_contrast_tests.gd` |
+| An open page has the screen, the mouse and the keyboard to itself: Tab stays in it, no key changes the floor behind it, and Escape goes back to the floor with the focus on a control. Ten pages, the build catalogue and six pages for instructors, in four windows, in English and in Spanish with large text. The countdown of a team that prepares stays in view beside each of them | `tests/overlay_tests.gd` |
+| What lies over the floor leaves its words whole: the words of a floor view, the names of areas, the message line, and the bottom row while a workshop runs. Three windows from 1440x900 to 800x500, English and Spanish, normal and large text. Measured from positions; [pictures of 31 December 2026](media/pages-and-floor.jpg) show three windows | `tests/floor_clear_tests.gd` |
 | A control with the focus can be seen, moving the focus starts nothing, and the name of a button holds the text on it: menus, top bar, Build and five panels | `tests/focus_rules_tests.gd` |
+| Changing a field, a tick, a number or a list opens nothing, starts nothing and keeps the focus in its row: five menu pages, top bar, Build and five panels. A hint stays while the pointer rests and closes with Escape | `tests/input_rules_tests.gd` |
 | A room can be drawn with clicks instead of dragging | `tests/focus_rules_tests.gd` |
 | No colour stands alone: each colour that depends on a state has a shape, a pattern or a word, and no text points by colour alone ([the places](#colour-is-never-alone)) | `tests/colour_cues_tests.gd` |
 | Menus, HUD and five panels have no unnamed focusable control | `tests/screen_reader_tests.gd` |
@@ -69,6 +76,7 @@ Each barrier with its state and a way past it. This is the one public list: what
 | The whole game | Flicker was never measured | Eyes sensitive to light | Not tried | None known. Ask somebody to look first. **Motion: Reduced** in the settings stops much of the movement, not all of it for certain | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | The floor | Space does not always run the shift | Keyboard | Open | Press Tab until **Run** has the focus, then Enter | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | The whole game | The mark around the control in use is hard to see | Keyboard | Open | None known | [#42](https://github.com/02perstack/under-new-management/issues/42) |
+| The whole game | A hint closes when the pointer moves onto it, so a magnifier may not reach all of it | Large text | Open | None known | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | Menus and desks | Text grows to 150%, not more | Large text | Open | A magnifier of the system, such as Windows key and + | [#42](https://github.com/02perstack/under-new-management/issues/42) |
 | Lessons | Japanese and other foreign words are not marked as such | Screen reader | Open | None known | [#1690](https://github.com/02perstack/under-new-management/issues/1690) |
 | The whole game | Controllers, switches and voice control | Anything but keyboard and mouse | Not tried | Equipment that acts as a keyboard may work | [#42](https://github.com/02perstack/under-new-management/issues/42) |

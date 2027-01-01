@@ -7,6 +7,8 @@ const Campaign=preload("res://game/sim/player_campaign.gd")
 const ContentPack=preload("res://game/sim/content_pack.gd")
 const CaseLibrary=preload("res://game/sim/case_library.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
+const SeasonUi=preload("res://game/ui/season_ui.gd")
+const Season=preload("res://game/sim/season.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
@@ -14,46 +16,52 @@ const Sound=preload("res://game/audio/workshop_audio.gd")
 ## Starts an installed campaign at its first scenario. Returns why not, or "".
 static func start(game, pack_id: String) -> String:
 	var found: Dictionary=Campaign.find(pack_id,pack_id)
-	return found.error if found.has("error") else open_stage(game,found.pack,0,[])
+	if found.has("error"): return found.error
+	if Season.players(found.pack.get("season",{}))<2: return open_stage(game,found.pack,0,[])
+	SeasonUi.ask_player(game,found.pack,func(player: int):
+		var error: String=open_stage(game,found.pack,0,[],player)
+		if not error.is_empty(): game.refuse(error))
+	return ""
 
-static func open_stage(game, pack: Dictionary, index: int, history: Array) -> String:
+static func open_stage(game, pack: Dictionary, index: int, history: Array, player: int=0) -> String:
 	var error: String=game.start_workplace_case(JSON.stringify(Campaign.stages(pack)[index].scenario))
 	if not error.is_empty(): return error
-	game.model.set_record(Campaign.KEY,Campaign.context_for(pack,index,history))
+	game.model.set_record(Campaign.KEY,Campaign.context_for(pack,index,history,player))
 	game.ghost=game.model.copy_model()
 	game.opening_shift=game.model.s.duplicate(true)
 	game.save_game(3)
 	game.set_status(place(game.model))
 	game.refresh()
+	SeasonUi.show_before(game)
 	return ""
 
 ## "My campaign · scenario 2 of 3: Night shift", or "" outside a player's campaign.
 static func place(model) -> String:
 	var context: Dictionary=model.s.get(Campaign.KEY,{})
-	return "" if context.is_empty() else L.f("%s · scenario %d of %d: %s",[context.name,int(context.stage)+1,context.digests.size(),context.scenario])
+	return "" if context.is_empty() else L.f("%s · scenario %d of %d: %s",[L.t(context.name),int(context.stage)+1,context.digests.size(),L.t(context.scenario)])
 
 static func advance(game) -> void:
 	var context: Dictionary=game.model.s.get(Campaign.KEY,{})
-	if context.is_empty() or not game.session_ended() or int(context.stage)>=context.digests.size()-1: return
+	if context.is_empty() or not game.session_ended() or Campaign.at_end(context): return
 	var next: Dictionary=Campaign.next_stage(context)
 	var error: String=next.get("error","")
-	if error.is_empty(): error=open_stage(game,next.pack,int(context.stage)+1,context.history+[Campaign.result(game.model)])
+	if error.is_empty(): error=open_stage(game,next.pack,int(context.stage)+1,context.history+[Campaign.result(game.model)],int(context.get("player",0)))
 	if not error.is_empty(): game.refuse(error)
 
 ## The last scenario is also the end of the campaign, so the report opens on that (T-116): [headline, totals], or [].
 static func ending(game) -> Array:
 	var context: Dictionary=game.model.s.get(Campaign.KEY,{})
-	if context.is_empty() or not game.session_ended() or int(context.stage)<context.digests.size()-1: return []
+	if context.is_empty() or not game.session_ended() or not Campaign.at_end(context): return []
 	var played: Array=context.history+[Campaign.result(game.model)]
 	var total=func(key: String) -> int: return played.reduce(func(sum,row): return sum+int(row[key]),0)
-	return [L.f("Campaign finished: %s",[context.name]),L.f("%d scenarios played. %d of %d orders on time in all. %s closing cash, all scenarios added together.",[played.size(),total.call("on_time"),total.call("orders"),L.money(total.call("cash"))])]
+	return [L.f("Campaign finished: %s",[L.t(context.name)]),L.f("%d scenarios played. %d of %d orders on time in all. %s closing cash, all scenarios added together.",[played.size(),total.call("on_time"),total.call("orders"),L.money(total.call("cash"))])]
 
 static func append_report(game, lines: Array[String]) -> void:
 	var context: Dictionary=game.model.s.get(Campaign.KEY,{})
 	if context.is_empty(): return
 	var ended: bool=game.session_ended()
 	var told: Array[String]=[place(game.model)]
-	if ended and int(context.stage)==context.digests.size()-1:
+	if ended and int(context.stage)==context.digests.size()-1 and Campaign.at_end(context):
 		told.append(L.f("Campaign complete. You played all %d scenarios.",[context.digests.size()]))
 		game.session_panels.pin_report_action(game.report_link(L.t("Play this campaign again"),func():
 			var error: String=start(game,context.pack)
@@ -62,13 +70,14 @@ static func append_report(game, lines: Array[String]) -> void:
 		var next: Dictionary=Campaign.next_stage(context)
 		if next.has("error"): told.append(L.dynamic(next.error))
 		else:
-			told.append(L.f("Next: %s. It opens with its own floor, cash and stock.",[next.entry.name]))
+			told.append(L.f("Next: %s. It opens with its own floor, cash and stock.",[L.t(next.entry.name)]))
 			if next.changed: told.append(L.t("This scenario changed after you started the campaign. You will play the new version."))
-			game.session_panels.pin_report_action(game.report_link(L.f("Continue to %s",[next.entry.name]),func(): advance(game)))
+			game.session_panels.pin_report_action(game.report_link(L.f("Continue to %s",[L.t(next.entry.name)]),func(): advance(game)))
 	var played: Array=context.history+([Campaign.result(game.model)] if ended else [])
 	for index in played.size():
 		var row: Dictionary=played[index]
-		told.append(L.f("%d. %s: %d of %d orders on time, %s closing cash.",[index+1,row.name,int(row.on_time),int(row.orders),L.money(int(row.cash))]))
+		told.append(L.f("%d. %s: %d of %d orders on time, %s closing cash.",[index+1,L.t(row.name),int(row.on_time),int(row.orders),L.money(int(row.cash))]))
+	SeasonUi.append_report(game,told)
 	for index in told.size(): lines.insert(1+index,told[index])
 
 ## Names of the open shift and the saves that are part-way through this campaign and could not go on in `pack`.
@@ -86,7 +95,9 @@ static func open_builder(game, parent: Node, saved: Callable, editing: Dictionar
 	var offered: Array=ContentPack.scenarios()
 	for row in game.casual_mode.built_in_cases():
 		offered.append({"name":L.t(row[0]).left(80),"pack_id":L.t("built in"),"scenario":JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % row[1]))})
-	var chosen: Array=[] if editing.is_empty() else Campaign.stages(editing).map(func(entry): return {"name":entry.name,"scenario":entry.scenario})
+	var chosen: Array=[] if editing.is_empty() else Campaign.stages(editing).map(func(entry): return {"name":entry.name,"scenario":entry.scenario,"season":Season.part(editing.get("season",{}),entry.id).duplicate(true)})
+	var season: Dictionary=editing.get("season",{}).duplicate(true)
+	season.erase("cases") # each scenario in the list carries its own part of the story
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Make a campaign" if editing.is_empty() else "Edit campaign"
 	dialog.ok_button_text="Save campaign" if editing.is_empty() else "Save changes"
@@ -128,6 +139,10 @@ static func open_builder(game, parent: Node, saved: Callable, editing: Dictionar
 	var up: Button=button(order_row,"MoveUp","Move up")
 	var down: Button=button(order_row,"MoveDown","Move down")
 	var remove: Button=button(order_row,"RemoveScenario","Remove")
+	var story: Button=button(order_row,"StoryOfCase","Story and clues…")
+	var whole: Button=button(order_row,"StoryOfSeason","The season…")
+	whole.tooltip_text="Tell one story over several scenarios, share out clues, and answer the players."
+	whole.pressed.connect(func(): SeasonUi.edit_season(dialog,season))
 	var feedback: Label=wrapped(body,"")
 	feedback.name="CampaignFeedback"
 	var selected=func() -> int: return -1 if list.get_selected_items().is_empty() else list.get_selected_items()[0]
@@ -136,6 +151,7 @@ static func open_builder(game, parent: Node, saved: Callable, editing: Dictionar
 		up.disabled=index<1
 		down.disabled=index<0 or index>=chosen.size()-1
 		remove.disabled=index<0
+		story.disabled=index<0
 	var show_order=func(index: int):
 		list.clear()
 		for at in chosen.size(): list.add_item("%d. %s" % [at+1,chosen[at].name])
@@ -145,7 +161,7 @@ static func open_builder(game, parent: Node, saved: Callable, editing: Dictionar
 		if chosen.size()>=Campaign.MAX_STAGES:
 			feedback.text=Sound.refused(dialog,L.f("A campaign holds at most %d scenarios.",[Campaign.MAX_STAGES]))
 			return
-		chosen.append({"name":name,"scenario":scenario})
+		chosen.append({"name":name,"scenario":scenario,"season":{}})
 		show_order.call(chosen.size()-1)
 		feedback.text=""
 	var move=func(offset: int):
@@ -163,6 +179,7 @@ static func open_builder(game, parent: Node, saved: Callable, editing: Dictionar
 			add.call(scenario.name,scenario)))
 	up.pressed.connect(func(): move.call(-1))
 	down.pressed.connect(func(): move.call(1))
+	story.pressed.connect(func(): SeasonUi.edit_case(dialog,chosen[selected.call()].name,chosen[selected.call()].season))
 	remove.pressed.connect(func():
 		var index: int=selected.call()
 		chosen.remove_at(index)
@@ -180,11 +197,11 @@ static func open_builder(game, parent: Node, saved: Callable, editing: Dictionar
 		var taken: Array=CaseLibrary.available().map(func(row): return row.id)
 		if name.is_empty(): feedback.text=Sound.refused(dialog,L.t("Give the campaign a name."))
 		elif chosen.size()<Campaign.MIN_STAGES: feedback.text=Sound.refused(dialog,L.t("Add at least two scenarios."))
-		elif editing.is_empty(): store.call(Campaign.make(name,chosen,taken))
+		elif editing.is_empty(): store.call(Campaign.make(name,chosen,taken,season))
 		elif copy and name==editing.name: feedback.text=Sound.refused(dialog,L.t("Give the copy a name of its own."))
-		elif copy: store.call(Campaign.edited(editing,name,chosen,taken))
+		elif copy: store.call(Campaign.edited(editing,name,chosen,taken,season))
 		else:
-			var pack: Dictionary=Campaign.edited(editing,name,chosen)
+			var pack: Dictionary=Campaign.edited(editing,name,chosen,[],season)
 			var lost: Array=stranded(game,pack)
 			if lost.is_empty(): store.call(pack)
 			else:

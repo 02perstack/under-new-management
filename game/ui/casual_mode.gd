@@ -105,7 +105,7 @@ func open_workshop_library(campaign: String="", use: Callable=Callable()) -> Con
 	var cases: Array=built_in_cases()
 	var installed: Array=ContentPack.load_installed().packs.map(func(pack): return pack.id)
 	var packs: Array=CaseLibrary.available()
-	for entry in ContentPack.scenarios(packs):
+	for entry in ContentPack.scenarios(packs.filter(func(pack): return not pack.has("season"))): # a case of a season is half a story on its own
 		cases.append([entry.name,"",L.f("Imported data-only case from %s",[entry.pack_id]),JSON.stringify(entry.scenario),entry.pack_id])
 	# #207: a campaign is one entry; its scenarios are also listed above, to play on their own.
 	for pack in packs:
@@ -965,7 +965,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var scroller=ScrollContainer.new()
 	scroller.name="ScenarioSetupScroll"
 	scroller.follow_focus=true
-	scroller.custom_minimum_size=Vector2(clampf(main.ui.size.x-90.0,1030.0,1260.0),640) if site_setup else Vector2(1030,430)
+	scroller.custom_minimum_size=Vector2(maxf(main.ui.size.x-64.0,1030.0),640) if site_setup else Vector2(1030,430)
 	scroller.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(scroller)
 	var content=VBoxContainer.new()
@@ -990,9 +990,9 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		var kept: String=LayoutTest.kept()
 		input.text=kept if not kept.is_empty() else start_plan
 		editor=SiteEditor.new()
+		editor.shell=main.shell
 		content.add_child(editor)
 		editor.setup(input)
-		editor.custom_minimum_size.y=scroller.custom_minimum_size.y # one page; the picture comes below it
 		editor.test.still=main.reduced_motion
 		var raw=CheckButton.new()
 		raw.name="EditScenarioText"
@@ -1001,7 +1001,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 			input.visible=show
 			if show: scroller.ensure_control_visible.call_deferred(input)
 		)
-		editor.pages["More"].add_child(raw)
+		editor.pages["Checks"].add_child(raw)
 		input.hide()
 	input.custom_minimum_size=Vector2(660,230 if site_setup else 350)
 	content.add_child(input)
@@ -1058,6 +1058,10 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var close=func():
 		main.report_dialogs.close_work_dialog(dialog,null if return_to_title else opener)
 		if return_to_title: main.shell.open_title()
+	if site_setup: # the designer takes the window; the picture comes below it
+		var around: float=dialog.get_contents_minimum_size().y-scroller.custom_minimum_size.y+dialog.get_theme_constant("title_height")
+		scroller.custom_minimum_size.y=maxf(640.0,main.ui.size.y-around-32.0)
+		editor.custom_minimum_size.y=scroller.custom_minimum_size.y
 	dialog.canceled.connect(close)
 	dialog.close_requested.connect(close)
 	dialog.confirmed.connect(func():

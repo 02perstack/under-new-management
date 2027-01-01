@@ -72,7 +72,11 @@ func planner_order(game) -> void:
 		var hidden: int=editor.grid.get_children().filter(func(tile): return not seen.encloses(tile.get_global_rect())).size()
 		check(editor.grid.get_child_count()==120 and hidden==0,"V14: every plan tile shows without scrolling at %s, %d hidden" % [where,hidden])
 		check(scroller.get_h_scroll_bar().max_value<=scroller.get_h_scroll_bar().page,"V14: the planner fits its width at "+where)
-		check(editor.rail.get_child_count()==5,"T-111: four named tool groups and More at "+where)
+		var filled: float=editor.plan_view.get_global_rect().get_area()/Vector2(root.get_visible_rect().size).x/root.get_visible_rect().size.y
+		print("The plan has %d%% of the window at %s, drawn at %.2f" % [roundi(filled*100.0),where,editor.grid.zoom])
+		check(filled>=(0.4 if view[0].x==1440 else 1.0/3.0),"#1895: the plan has the largest part of the window at %s: %.2f" % [where,filled])
+		check(editor.side.size.y>=150.0,"#1895: the panel beside the plan keeps room to read at %s: %s" % [where,editor.side.size])
+		check(editor.rail.get_child_count()==8 and not editor.pages.has("More"),"#1895: every group of tools has its own name, none is behind More, at "+where)
 		for open in editor.rail.get_children():
 			open.pressed.emit()
 			await settle(3)

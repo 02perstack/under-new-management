@@ -3,6 +3,7 @@ extends RefCounted
 ## spreadsheet; and the facilitator guide of one lesson. An answer has no score: it was defensible or it was not, and
 ## that is practice, never proof of competence. Pure functions over LearnerRecord.data and the lesson files.
 
+const Figures=preload("res://game/sim/figure_labels.gd")
 const L=preload("res://game/ui/localization.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
@@ -143,6 +144,7 @@ static func csv(records: Array, cases: Array, client: String="") -> String:
 ## The facilitator guide of one lesson, as markdown in the chosen language. It contains the answers.
 static func guide(entry: Dictionary) -> String:
 	var out: Array=["# "+str(text(entry,"title")),"**%s**" % status(entry),Reviews.place_line("hazard/"+str(entry.id),entry),L.t("Facilitator guide. It contains the answers, so do not hand it to learners.")]
+	entry=Figures.marked(entry)
 	var section:=func(title: String, lines: Array) -> void: out.append("\n## %s\n%s" % [L.t(title),"\n".join(lines)])
 	var bullets:=func(lines: Array) -> Array: return lines.map(func(line): return "- "+str(line))
 	section.call("Before the session",bullets.call(["Find the site's own procedure and rule for this hazard. They come before anything in this lesson.",
@@ -162,5 +164,6 @@ static func guide(entry: Dictionary) -> String:
 		[L.t("Where could this happen at your site, and what is different there?")]))
 	var follow: Dictionary=entry.get("follow_up",{})
 	if not follow.is_empty(): section.call("Follow-up",["**%s**" % str(text(follow,"title")),str(text(follow,"situation")),L.f("Listen for: %s",[str(text(follow,"principle"))])])
+	section.call("Figures and rules",[Figures.legend(entry)])
 	section.call("Sources (not legal advice)",entry.get("sources",[]).map(func(source): return "- %s · %s · [%s](%s) · %s\n  %s" % [L.t(str(source.get("jurisdiction",""))),L.t(str(source.get("type",""))),str(source.get("title","")),str(source.get("url","")),L.f("checked %s",str(source.get("checked",""))),str(source.get("claim",""))]))
 	return "\n".join(out)+"\n"

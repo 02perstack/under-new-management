@@ -51,7 +51,7 @@ Use this when a result counts for something. The evidence is **your own judgemen
 
 **Before**
 
-1. Use a computer you control, with the game started by you. Turn on **Settings → Trainer controls**. Give each learner a new learner record under their name or course number.
+1. Use a computer you control, with the game started by you. Turn on **Settings → Trainer controls**. Give each learner a record of their own: open the learner record, press **New learner on this computer**, confirm, and type their name or course number. The record of the learner before stays in **Cohort and course view** on that computer, where the next learner can open it too. Then start a new game, because a saved one goes on counting for whoever plays it.
 2. Choose the case, and tell the learners which one it is and that you will ask for their reasons.
 3. Decide who watches. One assessor can follow about four learners. That number is a starting point, not a tested limit.
 
@@ -62,15 +62,26 @@ Use this when a result counts for something. The evidence is **your own judgemen
 
 **After**
 
-6. **Score at once,** at that computer, on the shift report and before another run starts: nine criteria, each 0, 1 or 2. Leave a criterion open if you did not see it. An open one is "not assessed", never zero, and the total stays pending. Save the assessment to the learner record.
-7. Choose **Export learner record** and take the file yourself. Import it on your own computer in **Cohort and course view**.
+6. **Score at once,** at that computer, on the shift report and before another run starts. Press **Score this run (process rubric)**: nine criteria, each 0, 1 or 2. Leave a criterion open if you did not see it. An open one is "not assessed", never zero, and the total stays pending. Press **Save this assessment to the learner record**.
+7. Choose **Export learner record** and take the file yourself. Import it on your own computer in **Cohort and course view**. For a large class, see [below](#collect-the-results-of-a-large-class).
 8. Keep your notes with the date, the version on the title screen, the case, your name and the learner's.
 
 **What is recorded:** the levels you gave, the total, and the time. The game does not record who the assessor was, so your notes must.
 
-**Who may correct it:** only the assessor, or the person your organisation names. While the shift report is still open, score the run again: the earlier assessment stays in the record and the latest one counts. Later the game cannot score that run again. Then write the correction in your notes, with the date and the reason.
+**Who may correct it:** only the assessor, or the person your organisation names. Before you start another run, press **Back to shift results** and score the run again: the earlier assessment stays in the record and the latest one counts. If you already took the file, take it again. Later the game cannot score that run again. Then write the correction in your notes, with the date and the reason.
 
 **What this does not give you:** the file on the learner's computer can be edited, so your imported copy and your notes are the record. It is not a certificate, and the [pass marks](PASS_MARKS.md) are drafts.
+
+## Collect the results of a large class
+
+1. Put the learners' exported records in one folder on your computer.
+2. Open **Cohort and course view** and press **Read a folder of learner records**. This needs the desktop version: in a browser you can only import one record at a time.
+3. The page counts the files while it reads. **Stop reading** keeps what was read and names the rest. Opening another page also stops it.
+4. Read the list at the top first. It names each file that was damaged, repeated, older than another result of the same learner, or from a version the game cannot read. Nothing is taken from a damaged file, so ask for it again.
+5. Below it you see each case for the whole class, and then one line for each learner and case, by name. There is no ranking, because differences between learners can be chance.
+6. **Back** leads to the cohort view. It shows 50 learners at a time, by name; a button opens the next 50. The mean of each case counts the whole class.
+
+The records are added to the cohort on your computer. Folders inside the folder are named but not opened. This was tested with a thousand generated files, not with a real class.
 
 ## Hazard lessons with a group
 
@@ -118,6 +129,21 @@ After a timed lesson the board opens with the lines only. No trainer has tried t
 
 For instructors with people in the room. Every tool is on **Train others → Run a live exercise**. No instructor has tried them with a real group yet.
 
+### Plan a fault that the team does not expect (#1569)
+
+1. Start a session with **Run a workshop**, and press **Shift+F8** while the team is not looking. The instructor's panel opens and the clock stops. Nothing on the team's screen mentions this key.
+2. Choose a fault: a machine breaks down, the power fails, the stock count is wrong, deliveries on the road come later, or someone falls ill. Choose what it hits and in how many minutes of the shift it arrives. An exercise has at most eight.
+3. Close the panel. The fault arrives like any other trouble. A breakdown shows when the machine finishes its batch, and a later delivery waits until something is on the road. The unchanged Ghost gets the same fault, so the comparison stays fair.
+4. The last step of the session, or **End session**, shows the debrief board. It names every planned fault with its minute, what the team met and one question. The printed debrief and the exported timeline name them too. If the game was saved in the middle and is opened later without the session, the shift report at the end of the shift names them. A session of a lesson has no floor to review, so it cannot have planned faults.
+
+Do not tell the team beforehand that a fault may come if that is part of the exercise, but do tell them at the review that you planned it.
+
+### Take the controls away (#1584)
+
+In the same panel, choose how many real minutes the team gets to prepare and how many minutes of the shift it will only watch. During the preparation the clock of the shift stands still. The team opens **Instructions for the crew** and chooses what the crew does alone: repair, service, order material. It also names the leads and their limits, because an instruction that nobody may carry out does nothing. A spare part for a repair costs $150 of the floor lead's limit.
+
+Then no key or click reaches the game. The session's bar still answers, so you can pause or end the session, and Shift+F8 lets you give the controls back early. Afterwards the team sees which instruction worked, which did not and why, and which trouble lasted because nobody had been told what to do. An instruction that was still waiting, for a part or for a free machine, counts as one that did not work, also when it had worked for another machine before; then the review says both. A power failure is listed as trouble that lasted: there is no instruction for the restart.
+
 ### Chair a weekly review (#1590)
 
 **Weekly review** is on the same page and on the People desk. It is about the shop that is on the floor now.
@@ -138,6 +164,18 @@ Play on. The next review brings every action back and asks whether it is done. T
 4. When the second shift is over, the learner opens **The note I was left** and compares it with what was needed. Both learners read the page together, and you can print it.
 
 A case ends when every order is delivered, so hand on a shift that still has open orders. In a campaign, a finished shift can be handed on too: the second learner starts the next one. The game knows what a line is about, not whether it is right. That is for the two of them to talk about.
+
+### Question a learner aloud (#1575)
+
+Turn on **Settings → Trainer controls**. After a shift, a role day or a dilemma, **Question the learner aloud** sets three questions beside each decision that the learner made. Print the page and leave the screen. If the learner wrote a prediction before the case, it is on the page too.
+
+Ask one question at a time and wait for the answer. Then choose **Judge the answers**: write the reason, your name, and one of three levels. The judgement goes into the learner record beside the attempt and is exported with it. It changes no score, and a later judgement does not replace an earlier one. The questions are drafts that no instructor has tried, and a judgement is not a certificate.
+
+### Play a case with people (#1587)
+
+**Play a case with people** has three scenes from the game's dilemmas: a sales manager who wants another number, a crew that must hear what went wrong, and time off that was promised. Print the sheets, or let each player read one card on the screen while the others look away. The people who watch get three questions.
+
+One player in every scene has a reason to stay silent. Do not say so before the talk; ask at the end who noticed. Then enter what was decided aloud, and the case goes on from that choice. Tell the players beforehand that they play a role and may stop at any time. The cards are drafts that nobody has reviewed.
 
 ## A class market on your own computer (#132)
 

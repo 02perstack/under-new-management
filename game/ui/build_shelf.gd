@@ -5,6 +5,9 @@ const MachineArt=preload("res://game/render/machine_art.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Templates=preload("res://game/sim/planner_equipment_templates.gd")
 const L=preload("res://game/ui/localization.gd")
+const UsedParts=preload("res://game/ui/used_parts.gd")
+const GroupPicture=preload("res://game/ui/group_picture.gd")
+const LayoutTools=preload("res://game/planner/layout_tools.gd")
 
 var host
 ## The kind of machine whose cards are out, or -1.
@@ -49,7 +52,7 @@ func sync(kind: int) -> void:
 	if kind!=shown: fill(kind)
 	for card in cards.get_children():
 		if kind==ROOMS: continue
-		var reason: String=host.build_catalogue.site_blocker(host.model.PRICES[kind]) if not card.has_meta("template") else host.build_catalogue.place_blocker(Templates.all_process()[card.get_meta("template")])
+		var reason: String=host.build_catalogue.site_blocker(card.get_meta("cost",host.model.PRICES[kind])) if not card.has_meta("template") else host.build_catalogue.place_blocker(Templates.all_process()[card.get_meta("template")])
 		card.disabled=not reason.is_empty()
 		card.tooltip_text=str(card.get_meta("facts"))+("" if reason.is_empty() else "\n"+reason)
 
@@ -77,6 +80,7 @@ func fill(kind: int) -> void:
 		var index: int=offer[1]
 		if index<0:
 			var plain:=add_card(MachineArt.texture(MachineArt.machine_id({"kind":kind})),"%s\n%s\n%s" % [L.f("Standard %s station",L.t(host.model.TYPES[kind])),L.money(offer[0]),L.f("%d min · any size",int(host.model.DURATIONS[kind]))])
+			plain.set_meta("part","kind%d" % kind)
 			plain.set_meta("facts",L.t("Takes work of any weight and length."))
 			plain.pressed.connect(func(): host.placement_tool.begin_build(kind))
 			continue
@@ -84,8 +88,21 @@ func fill(kind: int) -> void:
 		var spec: Array=Templates.all_process()[template]
 		var card:=add_card(MachineArt.texture(str(all[index].id)),"%s\n%s\n%s" % [L.row_text(all[index],"name"),L.money(offer[0]),L.f("%d min · up to %d kg",[spec[4],spec[5]])])
 		card.set_meta("template",template)
+		card.set_meta("part",str(all[index].name))
 		card.set_meta("facts","%s · %d × %d · %s" % [L.row_text(all[index],"name"),spec[2],spec[3],L.f("Up to %d kg and %d cm",[spec[5],spec[6]])])
 		card.pressed.connect(func(): host.placement_tool.begin_catalogue_build(spec))
+	# #1901: saved groups with a machine of this kind, or with areas only; then what was placed last goes to the front.
+	for saved in LayoutTools.load_library():
+		if not saved.get("partial",false) or not saved.stations.is_empty() and not saved.stations.any(func(station): return int(station.kind)==kind): continue
+		var cost: int=LayoutTools.paste_cost(host.model,saved)
+		var card:=add_card(GroupPicture.new(saved),"%s\n%s\n%s" % [saved.name,L.money(cost),L.f("Machines: %d",saved.stations.size())])
+		card.set_meta("part","saved:"+saved.name)
+		card.set_meta("cost",cost)
+		card.set_meta("facts",L.f("Saved group: %s",saved.name))
+		card.pressed.connect(func():
+			host.placement_tool.begin_paste(saved,"saved:"+saved.name)
+			host.refresh())
+	UsedParts.to_front(cards)
 
 ## The shelf follows the Build bar's text size.
 func fit(body: int, width: float) -> float:

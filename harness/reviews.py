@@ -234,12 +234,25 @@ def signed(register, subject, entry):
             and (not place or record.get('place_version') == place_version(place))}
 
 
+def decision_problems(entry):
+    """`challenges` keeps what was decided about a doubted answer: a day, the public issue and the reason, never a person (#1780)."""
+    out = []
+    for one in entry.get('challenges', []):
+        if not isinstance(one, dict) or set(one) != {'date', 'issue', 'decision'}: out.append('a decision has a date, an issue and a decision, and nothing else'); continue
+        try: datetime.date.fromisoformat(str(one['date']))
+        except ValueError: out.append('a decision needs a day such as 2027-01-31')
+        if not isinstance(one['issue'], int) or one['issue'] < 1: out.append('a decision names its issue by number')
+        if not isinstance(one['decision'], dict) or not all(str(one['decision'].get(lang, '')).strip() for lang in ('en', 'es')): out.append('a decision is written in English and Spanish')
+    return out
+
+
 def problems(root=ROOT):
     """Faults that would let the game or a file say "reviewed" without a named person. `trace` runs this."""
     if not (root/REGISTER).is_file(): return []
     register, known = read_json(root/REGISTER), subjects(root)
     bad = [f'review register: {problem}' for record in register['reviews'] for problem in record_problems(record, known)]
     for subject, entry in known.items():
+        bad += [f'{subject}: {problem}' for problem in decision_problems(entry)]
         review, kind = entry.get('review', {}), subject.split('/')[0]
         if kind == 'module':
             if review.get('state') == 'draft': continue

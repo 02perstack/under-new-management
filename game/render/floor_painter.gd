@@ -232,6 +232,7 @@ func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT, canva
 const TILE_MARKS={
 	"cross":[[Vector2(-10,-5),Vector2(10,5)],[Vector2(-10,5),Vector2(10,-5)]],
 	"ring":[[Vector2(0,-6),Vector2(8.5,-4.2),Vector2(12,0),Vector2(8.5,4.2),Vector2(0,6),Vector2(-8.5,4.2),Vector2(-12,0),Vector2(-8.5,-4.2),Vector2(0,-6)]],
+	"tick":[[Vector2(-8,0),Vector2(-2,4),Vector2(9,-5)]],
 	"bars":[[Vector2(-12,-1),Vector2(0,5)],[Vector2(0,-5),Vector2(12,1)]],
 	"notice":[[Vector2(0,-7),Vector2(0,2)],[Vector2(0,5),Vector2(0,6.5)]],
 	"alarm":[[Vector2(-4,-7),Vector2(-4,2)],[Vector2(-4,5),Vector2(-4,6.5)],[Vector2(4,-7),Vector2(4,2)],[Vector2(4,5),Vector2(4,6.5)]]}
@@ -495,7 +496,14 @@ func _draw() -> void:
 func dock_label(at: Vector2,caption: String,size: int,ink: Color) -> void:
 	var extent=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
 	var top=at-Vector2(0,main.font.get_ascent(size))
-	add_sign(below(Rect2(top,extent).grow(3),dock_labels+icon_rects),caption,size,ink)
+	place_sign(below(Rect2(top,extent).grow(3),dock_labels+icon_rects),caption,size,ink)
+
+## #62: a name that a card, a button or a callout would cut goes to a free place close by, or is left out.
+func place_sign(sign: Rect2, caption: String, size: int, ink: Color) -> void:
+	var taken: Array[Rect2]=dock_labels+icon_rects
+	for cover in label_obstacles(): taken.append(cover)
+	sign=free_spot(sign,taken)
+	if sign.has_area(): add_sign(sign,caption,size,ink)
 
 func add_sign(sign: Rect2, caption: String, size: int, ink: Color) -> void:
 	dock_labels.append(sign)
@@ -513,6 +521,7 @@ func plate_text_extra() -> int: return floor_text_extra()-maxi(0,small_window_ex
 func place_name_plates() -> void:
 	if plate_requests.is_empty(): return
 	var taken: Array[Rect2]=dock_labels+caption_rects+icon_rects
+	for cover in label_obstacles(): taken.append(cover)
 	for name_rect in name_rects: taken.append(name_rect.grow(3))
 	for entry in plate_requests:
 		var extent: Vector2=main.font.get_string_size(entry[1],HORIZONTAL_ALIGNMENT_LEFT,-1,entry[2])
@@ -547,7 +556,7 @@ func draw_room_names(walls: Array, wall_focus) -> void:
 		var top: Vector2=main.floor_camera.iso(room.at)-Vector2(extent.x*0.5,WallView.FULL_HEIGHT*main.zoom+extent.y)
 		var plate: Rect2=Rect2(top,extent).grow(3)
 		var sign: Rect2=free_spot(plate,dock_labels)
-		add_sign(sign if sign.has_area() else WallView.clear_of(plate,dock_labels),room.text,size,LABEL_INK)
+		place_sign(sign if sign.has_area() else WallView.clear_of(plate,dock_labels),room.text,size,LABEL_INK)
 
 ## #62: drawn after the walls, so the front wall never crosses out a dock sign.
 func draw_dock_signs() -> void:
@@ -1301,7 +1310,8 @@ func draw_site_preview() -> void:
 	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
 	var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
 	if main.floor_camera.area_start!=main.floor_camera.NO_CELL and main.floor_camera.erasing: color=WARNING_RED
-	for cell in SitePlacement.cells_of(main.hover,dims):
+	var copied: Array=main.placement_tool.copied_at(main.hover)
+	for cell in SitePlacement.cells_of(main.hover,dims) if copied.is_empty() else copied:
 		diamond(main.floor_camera.iso(Vector2(cell)),Color(color,0.22),color)
 		if color==WARNING_RED: mark_tile(main.floor_camera.iso(Vector2(cell)),"cross",color)
 	if SitePlacement.layer(id)=="object":

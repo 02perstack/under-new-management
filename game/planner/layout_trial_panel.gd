@@ -74,6 +74,7 @@ func start() -> void:
 	last=tested.duplicate()
 	last.erase("frames")
 	editor.feedback.text=""
+	editor.stop_moving()
 	editor.grid.picked=[]
 	editor.grid.walked=tested.walked
 	editor.grid.notes={}

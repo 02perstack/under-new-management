@@ -64,7 +64,8 @@ static func drop_station(state: Dictionary, index: int) -> void:
 	for outage in data.outages: outage.stations=data.circuits[outage.circuit].duplicate()
 
 ## Schedule a power loss on a circuit from `start` (inclusive) for `duration` minutes. Refused with no change on any overlap.
-static func schedule(model, circuit: String, start: int, duration: int) -> Dictionary:
+## `announced`: whether the log says that it was scheduled.
+static func schedule(model, circuit: String, start: int, duration: int, announced: bool=true) -> Dictionary:
 	var data: Dictionary=section(model)
 	if not data.circuits.has(circuit): return {"ok":false,"text":"Define the circuit first."}
 	if start<int(model.s.minute) or duration<1 or duration>model.MINUTES_PER_DAY: return {"ok":false,"text":"Start now or later and last 1 to 1,440 minutes."}
@@ -81,7 +82,7 @@ static func schedule(model, circuit: String, start: int, duration: int) -> Dicti
 	data.next=int(data.next)+1
 	data.outages.append(outage)
 	var text: String="Power loss %d on %s scheduled from minute %d to %d." % [outage.id,circuit,start,end]
-	model.log_event(text)
+	if announced: model.log_event(text)
 	return {"ok":true,"text":text,"id":outage.id}
 
 ## Optional seeded timing: the start is a keyed draw, so any branch with the same seed sees the same outage.

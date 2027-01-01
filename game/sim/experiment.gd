@@ -79,7 +79,48 @@ static func statement(record: Dictionary) -> Dictionary:
 	var earlier=record.get("builds_on")
 	if earlier is Dictionary and earlier.get("title") is String and not earlier.title.is_empty() and (earlier.get("start") is int or earlier.get("start") is float):
 		said.builds_on={"title":earlier.title.left(60),"start":int(earlier.start)}
+	var test: Dictionary=own_test(record.get("test"))
+	if not test.is_empty(): said.test=test
 	return said
+
+## #1560: a test that the learner designed, {} when it is incomplete or damaged: {"question", "expects", "measure": one of MEASURES,
+## "than": "less" or "more", "limit"}. The difference between the learner's floor and the Ghost beyond that limit changes their mind.
+const MEASURES={"on_time":"Orders on time","open":"Open orders","cash":"Closing cash","travel":"Tiles walked"}
+const LIMIT_MOST=1000000
+static func own_test(test) -> Dictionary:
+	if not test is Dictionary or not test.get("measure") is String or not MEASURES.has(test.measure) or not test.get("than") is String or test.than not in ["less","more"]: return {}
+	if not (test.get("limit") is int or test.get("limit") is float) or not absf(test.limit)<=LIMIT_MOST: return {}
+	for key in ["question","expects"]: if not test.get(key) is String or test[key].strip_edges().is_empty(): return {}
+	return {"question":test.question.strip_edges().left(160),"expects":test.expects.strip_edges().left(160),"measure":test.measure,"than":test.than,"limit":int(test.limit)}
+
+## What the log keeps of a finished test of the learner's own. `same` is true when the two floors did not differ in anything.
+static func own_outcome(record: Dictionary) -> Dictionary:
+	var measure: String=record.test.measure
+	var cases: Array=record.trials.filter(func(trial): return not trial.get("unmatched",false)).map(func(trial): return {"stress":stress_of(trial),"difference":roundi(float(trial.plan[measure])-float(trial.baseline[measure]))})
+	return {"test":record.test,"minutes":int(record.minutes),"cases":cases,"same":record.changes.is_empty() and cases.all(func(row): return row.difference==0)}
+
+static func named_stress(stress: Dictionary, t: Callable) -> String:
+	if stress.is_empty(): return t.call("no stress")
+	return " + ".join(stress.keys().map(func(key): return "%s %d%s" % [t.call(STRESS_NAMES[key]),int(stress[key]),"" if key=="rush_orders" else " min"]))
+
+## The answer to a test of the learner's own. Only the learner's own rule and the figures decide; the words are never judged.
+static func own_answer(outcome: Dictionary, f: Callable, t: Callable, money: Callable) -> Array[String]:
+	var test: Dictionary=outcome.test
+	var less: bool=test.than=="less"
+	var amount=func(value) -> String: return money.call(int(value)) if test.measure=="cash" else "%+d" % int(value)
+	var shown=func(rows: Array) -> String: return "; ".join(rows.map(func(row): return "%s: %s" % [named_stress(row.stress,t),amount.call(row.difference)]))
+	var lines: Array[String]=[f.call("Your question: %s",[test.question]),f.call("You expected: %s",[test.expects]),
+		f.call("It changes your mind if your floor minus the Ghost is less than %s. Measure: %s." if less else "It changes your mind if your floor minus the Ghost is more than %s. Measure: %s.",[amount.call(test.limit),t.call(MEASURES[test.measure])])]
+	if outcome.cases.is_empty():
+		lines.append(t.call("The two floors could not be compared, so this test rules nothing out."))
+		return lines
+	lines.append(f.call("Measured in %d minutes: %s.",[int(outcome.minutes),shown.call(outcome.cases)]))
+	var hits: Array=outcome.cases.filter(func(row): return row.difference<test.limit if less else row.difference>test.limit)
+	if outcome.same: lines.append(t.call("Your floor and the Ghost are the same, so this test rules nothing out. Change something on your floor first."))
+	elif hits.is_empty(): lines.append(f.call("Ruled out for these cases: a difference of less than %s." if less else "Ruled out for these cases: a difference of more than %s.",[amount.call(test.limit)]))
+	elif hits.size()==outcome.cases.size(): lines.append(f.call("Ruled out by your own rule: “%s” A result that changes your mind is a useful one.",[test.expects]))
+	else: lines.append(f.call("Ruled out: that it is the same in every case. These change your mind: %s.",[shown.call(hits)]))
+	return lines
 
 ## Why a trial that is expected to break may not start, "" when it may. It runs on copies, so orders and money are safe; a danger
 ## or a worn-out crew on the real floor comes first.
@@ -148,8 +189,9 @@ static func stress_of(trial: Dictionary) -> Dictionary:
 ## `f` fills a sentence, `t` translates a word and `money` writes an amount, so the screen and the exported report tell the same.
 static func verdict(record: Dictionary, f: Callable, t: Callable, money: Callable) -> Array[String]:
 	var lines: Array[String]=[]
+	if record.has("test"): lines.append_array(own_answer(own_outcome(record),f,t,money))
 	if record.has("builds_on"): lines.append(f.call("Builds on the trial “%s” from minute %d.",[record.builds_on.title,int(record.builds_on.start)]))
-	var named=func(row): return " + ".join(row.stress.keys().map(func(key): return "%s %d%s" % [t.call(STRESS_NAMES[key]),int(row.stress[key]),"" if key=="rush_orders" else " min"]))
+	var named=func(row): return named_stress(row.stress,t)
 	var broken: Array=record.get("breaks",[])
 	if not record.has("teaches"):
 		for row in broken: lines.append(f.call("Unplanned break. Cause: %s. Orders on time: %d fewer than without it.",[named.call(row),int(row.fewer)]))

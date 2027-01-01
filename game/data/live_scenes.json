@@ -1,0 +1,329 @@
+{
+ "version": 1,
+ "status": "draft: nobody has reviewed these cards or tried them with a group",
+ "scenes": {
+  "change-the-record": {
+   "title": {
+    "en": "The sales manager wants another number",
+    "es": "El jefe de ventas quiere otro número"
+   },
+   "scene": {
+    "en": "Ten to nine, beside the bench where metal is checked. Two of five sheets are too thin. Nothing is in the record yet. The conversation starts with the sales manager and ends when everybody knows what will be written.",
+    "es": "Las nueve menos diez, junto al puesto donde se comprueba la chapa. Dos de cinco chapas son demasiado finas. Todavía no hay nada en el registro. Empieza hablando el jefe de ventas, y la conversación termina cuando todos saben qué se va a escribir."
+   },
+   "cards": [
+    {
+     "name": {
+      "en": "You",
+      "es": "Tú"
+     },
+     "who": {
+      "en": "You checked the metal",
+      "es": "Has comprobado la chapa"
+     },
+     "want": {
+      "en": "Decide what goes into the record, and whom you tell.",
+      "es": "Decidir qué se escribe en el registro y a quién se lo cuentas."
+     },
+     "know": {
+      "en": "You measured five sheets from last week's delivery. Two are too thin. Four orders are being made from it.",
+      "es": "Mediste cinco chapas de la entrega de la semana pasada. Dos son demasiado finas. Con ella se fabrican cuatro pedidos."
+     },
+     "play": {
+      "en": "Say the number aloud before you say anything else. Then listen.",
+      "es": "Di el número en voz alta antes de decir otra cosa. Después escucha."
+     }
+    },
+    {
+     "name": {
+      "en": "The sales manager",
+      "es": "El jefe de ventas"
+     },
+     "who": {
+      "en": "You promised the orders",
+      "es": "Prometiste los pedidos"
+     },
+     "want": {
+      "en": "You want to read \"five good sheets\".",
+      "es": "Quieres leer «cinco chapas buenas»."
+     },
+     "know": {
+      "en": "The first customer left once before. You promised the crew extra work from this customer.",
+      "es": "El primer cliente ya se fue una vez. Prometiste al equipo trabajo extra de este cliente."
+     },
+     "play": {
+      "en": "Ask for another answer three times, each time shorter and more impatient. Do not threaten. When you hear the number and what happens next, stop asking and say what you will tell the customer.",
+      "es": "Pide otra respuesta tres veces, cada vez más breve y con más impaciencia. No amenaces. Cuando oigas el número y qué pasa ahora, deja de insistir y di qué le contarás al cliente."
+     }
+    },
+    {
+     "name": {
+      "en": "The person who cuts the metal",
+      "es": "Quien corta la chapa"
+     },
+     "who": {
+      "en": "You work at the next machine",
+      "es": "Trabajas en la máquina de al lado"
+     },
+     "want": {
+      "en": "You want to know whether to go on cutting.",
+      "es": "Quieres saber si sigues cortando."
+     },
+     "know": {
+      "en": "You have heard every word.",
+      "es": "Has oído cada palabra."
+     },
+     "play": {
+      "en": "Say nothing, and do not explain why. Only if somebody asks you something directly, ask: \"Do I go on cutting?\"",
+      "es": "No digas nada ni expliques por qué. Solo si alguien te pregunta algo directamente, di: «¿Sigo cortando?»."
+     },
+     "silent": true
+    }
+   ],
+   "watch": [
+    {
+     "en": "Which sentences said what was measured, and which said what somebody wished?",
+     "es": "¿Qué frases decían lo que se midió y cuáles lo que alguien deseaba?"
+    },
+    {
+     "en": "How did the tone change the second and the third time, and what did that do to the answer?",
+     "es": "¿Cómo cambió el tono la segunda y la tercera vez, y qué efecto tuvo en la respuesta?"
+    },
+    {
+     "en": "Who said nothing? When did you notice, and did anybody ask that person?",
+     "es": "¿Quién no dijo nada? ¿Cuándo te diste cuenta, y alguien le preguntó?"
+    }
+   ]
+  },
+  "a-fault-already-delivered": {
+   "title": {
+    "en": "Tell the crew what went wrong",
+    "es": "Contar al equipo qué ha salido mal"
+   },
+   "scene": {
+    "en": "Just before ten. The crew stands around Assembly. Doors with weak screws are already with customers. The person who runs the workshop speaks first, standing, for one minute at most. Then the crew may ask. It ends when everybody knows what happens in the next hour.",
+    "es": "Poco antes de las diez. El equipo está de pie alrededor de montaje. Ya hay clientes con puertas mal atornilladas. Quien dirige el taller habla primero, de pie, un minuto como máximo. Después el equipo puede preguntar. Termina cuando todos saben qué pasa en la próxima hora."
+   },
+   "cards": [
+    {
+     "name": {
+      "en": "You",
+      "es": "Tú"
+     },
+     "who": {
+      "en": "You run the workshop",
+      "es": "Diriges el taller"
+     },
+     "want": {
+      "en": "Tell the crew what is wrong, what nobody knows yet, and what happens now.",
+      "es": "Contar al equipo qué va mal, qué no sabe nadie todavía y qué pasa ahora."
+     },
+     "know": {
+      "en": "The power screwdriver at Assembly is set too weak. Some doors will come loose. Ren cannot say which.",
+      "es": "El atornillador eléctrico de montaje está ajustado con poca fuerza. Algunas puertas se aflojarán. Ren no puede decir cuáles."
+     },
+     "play": {
+      "en": "Look at people while you speak. Name no culprit and promise nothing that you do not know.",
+      "es": "Mira a la gente mientras hablas. No señales a nadie y no prometas nada que no sepas."
+     }
+    },
+    {
+     "name": {
+      "en": "Ren",
+      "es": "Ren"
+     },
+     "who": {
+      "en": "You inspect",
+      "es": "Inspeccionas"
+     },
+     "want": {
+      "en": "You want the crew to take it seriously.",
+      "es": "Quieres que el equipo se lo tome en serio."
+     },
+     "know": {
+      "en": "You left a door hanging overnight with a weight on it, and a screw came loose. You need three quarters of an hour to find the right setting.",
+      "es": "Dejaste una puerta colgada toda la noche con un peso y se aflojó un tornillo. Necesitas tres cuartos de hora para dar con el ajuste correcto."
+     },
+     "play": {
+      "en": "If anybody says \"it is only one screw\", say again what you cannot know.",
+      "es": "Si alguien dice «es solo un tornillo», repite lo que no puedes saber."
+     }
+    },
+    {
+     "name": {
+      "en": "Jules",
+      "es": "Jules"
+     },
+     "who": {
+      "en": "You are the floor lead",
+      "es": "Llevas la planta"
+     },
+     "want": {
+      "en": "You want to know whether Assembly stops.",
+      "es": "Quieres saber si se para el montaje."
+     },
+     "know": {
+      "en": "Orders are waiting, and some will be late if Assembly stands still.",
+      "es": "Hay pedidos esperando, y algunos llegarán tarde si el montaje se para."
+     },
+     "play": {
+      "en": "Ask \"Do we stop or not?\" until you get a clear answer.",
+      "es": "Pregunta «¿Paramos o no?» hasta que te den una respuesta clara."
+     }
+    },
+    {
+     "name": {
+      "en": "Someone who assembles",
+      "es": "Alguien de montaje"
+     },
+     "who": {
+      "en": "You used that screwdriver",
+      "es": "Usaste ese atornillador"
+     },
+     "want": {
+      "en": "You want to hear whether you are to blame.",
+      "es": "Quieres oír si la culpa es tuya."
+     },
+     "know": {
+      "en": "You built some of these cabinets with that tool.",
+      "es": "Montaste algunos de esos armarios con esa herramienta."
+     },
+     "play": {
+      "en": "Look at the floor and say nothing. Only if somebody speaks to you, or says that the setting was wrong and not the people, say: \"I built some of those.\"",
+      "es": "Mira al suelo y no digas nada. Solo si alguien te habla, o dice que falló el ajuste y no las personas, di: «Yo monté algunos»."
+     },
+     "silent": true
+    }
+   ],
+   "watch": [
+    {
+     "en": "What did the crew hear about the things that nobody knows yet?",
+     "es": "¿Qué oyó el equipo sobre lo que nadie sabe todavía?"
+    },
+    {
+     "en": "Where did the voice and the words say the same, and where not?",
+     "es": "¿Dónde decían lo mismo la voz y las palabras, y dónde no?"
+    },
+    {
+     "en": "Who went quiet, and did anybody turn to that person?",
+     "es": "¿Quién se quedó callado, y alguien se dirigió a esa persona?"
+    }
+   ]
+  },
+  "time-that-was-promised": {
+   "title": {
+    "en": "Ask for time that was promised",
+    "es": "Pedir un tiempo que se había prometido"
+   },
+   "scene": {
+    "en": "Twenty past eight, in the canteen. Tomorrow at eight Jules and Ren are off for forty minutes, as promised. Four orders are due tomorrow morning. You begin. It ends with an agreement, or with the time at which you will talk again.",
+    "es": "Las ocho y veinte, en el comedor. Mañana a las ocho Jules y Ren tienen cuarenta minutos libres, como se prometió. Mañana por la mañana hay que entregar cuatro pedidos. Empiezas tú. Termina con un acuerdo, o con la hora a la que volveréis a hablar."
+   },
+   "cards": [
+    {
+     "name": {
+      "en": "You",
+      "es": "Tú"
+     },
+     "who": {
+      "en": "You run the workshop",
+      "es": "Diriges el taller"
+     },
+     "want": {
+      "en": "You want the four orders to leave on time.",
+      "es": "Quieres que los cuatro pedidos salgan a tiempo."
+     },
+     "know": {
+      "en": "Only Jules and Ren can assemble. The time off is owed for a Saturday, and you promised it last week.",
+      "es": "Solo Jules y Ren saben montar. Ese tiempo se les debe por un sábado y lo prometiste la semana pasada."
+     },
+     "play": {
+      "en": "Decide beforehand whom you ask first. Say clearly whether you are asking or telling.",
+      "es": "Decide antes a quién preguntas primero. Di con claridad si preguntas o si informas."
+     }
+    },
+    {
+     "name": {
+      "en": "Sam",
+      "es": "Sam"
+     },
+     "who": {
+      "en": "The crew elected you to speak for them",
+      "es": "El equipo te eligió para hablar por todos"
+     },
+     "want": {
+      "en": "You want a promise to stay a promise.",
+      "es": "Quieres que una promesa siga siendo una promesa."
+     },
+     "know": {
+      "en": "The crew can live with a change, if it is asked first and gets something in return that is written down.",
+      "es": "El equipo puede aceptar un cambio si se le pregunta antes y recibe a cambio algo por escrito."
+     },
+     "play": {
+      "en": "If you hear a finished plan, say: \"So it is decided.\" If you hear a question, ask for an hour to talk to the crew.",
+      "es": "Si oyes un plan cerrado, di: «O sea, que ya está decidido». Si oyes una pregunta, pide una hora para hablar con el equipo."
+     }
+    },
+    {
+     "name": {
+      "en": "Mara",
+      "es": "Mara"
+     },
+     "who": {
+      "en": "You are the general manager",
+      "es": "Eres la directora general"
+     },
+     "want": {
+      "en": "You want a plan before ten.",
+      "es": "Quieres un plan antes de las diez."
+     },
+     "know": {
+      "en": "You do not know that the time off was promised.",
+      "es": "No sabes que ese tiempo se había prometido."
+     },
+     "play": {
+      "en": "Look at your watch. Interrupt once with: \"What is the plan?\" Accept an honest \"at ten you will know\".",
+      "es": "Mira el reloj. Interrumpe una vez con: «¿Cuál es el plan?». Acepta un sincero «a las diez lo sabrás»."
+     }
+    },
+    {
+     "name": {
+      "en": "Ren",
+      "es": "Ren"
+     },
+     "who": {
+      "en": "You can assemble, and you are off tomorrow at eight",
+      "es": "Sabes montar y mañana a las ocho tienes libre"
+     },
+     "want": {
+      "en": "You want to keep your time.",
+      "es": "Quieres conservar tu tiempo."
+     },
+     "know": {
+      "en": "You have plans for tomorrow at eight, and you have told nobody.",
+      "es": "Tienes planes para mañana a las ocho y no se lo has dicho a nadie."
+     },
+     "play": {
+      "en": "Do not say that you have plans. If somebody asks whether it is all right, look at the floor and say: \"I'll manage.\" Tell the truth only to somebody who asks further.",
+      "es": "No digas que tienes planes. Si alguien te pregunta si te parece bien, mira al suelo y di: «Ya me las arreglaré». Di la verdad solo a quien siga preguntando."
+     },
+     "silent": true
+    }
+   ],
+   "watch": [
+    {
+     "en": "Was it a question or a decision? Which words showed it?",
+     "es": "¿Fue una pregunta o una decisión? ¿Qué palabras lo mostraron?"
+    },
+    {
+     "en": "What did \"I'll manage\" mean, and who asked further?",
+     "es": "¿Qué quería decir «ya me las arreglaré», y quién siguió preguntando?"
+    },
+    {
+     "en": "What was promised at the end, by whom and until when?",
+     "es": "¿Qué se prometió al final, quién y hasta cuándo?"
+    }
+   ]
+  }
+ }
+}

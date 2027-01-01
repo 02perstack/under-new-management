@@ -9,6 +9,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 const FORMAT="work-in-motion-brand"
 const VERSION=1
+const FileVersion=preload("res://game/sim/file_version.gd")
 const PATH="user://brand.json"
 const MAX_LOGO_BYTES=262144
 const MAX_FILE_BYTES=360448
@@ -22,6 +23,8 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK or not json.data is Dictionary: return {"error":"Brand pack is not valid JSON."}
 	var data: Dictionary=json.data
+	var wrong_version: String=FileVersion.refusal(data.get("version") if data.get("format")==FORMAT else null)
+	if not wrong_version.is_empty(): return {"error":wrong_version}
 	if not Pack.only_keys(data,["format","version","name","logo"]) or data.get("format")!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
 		return {"error":"Expected a version 1 brand pack with a name and a logo."}
 	if not Pack.valid_name(data.get("name")) or data.name.length()>60 or not Pack.data_only(data.name): return {"error":"The provider name is 1–60 characters without links."}

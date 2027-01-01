@@ -317,6 +317,7 @@ var caption_until_ms: int=0
 var captions_shown: Array=[]  ## {"cue","text","kind","ms","until"}: what the HUD showed and when
 var compact: bool=false
 var least_text: int=0  ## #62: the font size a small window draws at 11 pixels; 0 at full size
+var bar_height: float=0.0 # of the bar of a running workshop, which the bottom row stands on (#62)
 var text_extra: int=0
 var focus_signature: String=""
 var top_buttons: Array[Button]=[]  ## #68: the icon buttons on the right of the top strip
@@ -562,6 +563,7 @@ func install_docking() -> void:
 	for panel in dock_panels():
 		panel.mouse_force_pass_scroll_events=false # G-016: a list at its end does not zoom the floor behind it
 		panel.visibility_changed.connect(dock.bind(panel))
+		panel.visibility_changed.connect(host.queue_redraw) # #62: a paused floor too takes its machine callouts off the page
 		# #62: at once, so focus can go back to the control the desk stood on.
 		panel.visibility_changed.connect(func(): if not panel.visible: yield_to_desk())
 
@@ -1205,16 +1207,17 @@ func layout(is_compact: bool, extra: int) -> void:
 	host.compare.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
 	host.compare.add_theme_font_override("font",UiTheme.strong_font())
 	var overlay_top: float=under
-	place(host.overlay_legend,Rect2(360+wide*0.5,under+(54 if compact else 38),720,24),caption+1)
+	place(host.overlay_legend,Rect2(360+wide*0.5,under+4.0,720,24),caption+1)
 	host.overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	host.floor_camera.show_legend()
 	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
+	var bottom: float=886.0 if bar_height==0.0 else 892.0-bar_height
 	# Left floor-tool rail.
 	var rail_top: float=overlay_top
 	# A compact rail shows icons only, square, and names each tool on hover.
 	var rail_size: Vector2=Vector2.ONE*maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else Vector2(60,58)
 	# The whole rail fits above the bottom edge, even in the smallest window.
-	if compact: rail_size=Vector2.ONE*maxf(44.0,minf(rail_size.x,floorf((886.0-rail_top)/rail.size())-6.0))
+	if compact: rail_size=Vector2.ONE*maxf(44.0,minf(rail_size.x,floorf((bottom-rail_top)/rail.size())-6.0))
 	# #62: the order book starts at 98, so a widened rail moves towards the edge instead of under it.
 	var rail_left: float=clampf(92.0-rail_size.x,2.0,20.0)
 	# #326: everything on the left starts clear of the rail, which a small window widens.
@@ -1235,7 +1238,6 @@ func layout(is_compact: bool, extra: int) -> void:
 		glyph.offset_top=-side*0.5 if compact else 6.0
 		glyph.offset_bottom=side*0.5 if compact else 28.0
 	# Bottom: walls and camera, crew bar, mini-map, status line.
-	var bottom: float=886.0
 	walls_caption.add_theme_font_size_override("font_size",caption)
 	for button in wall_buttons+camera_buttons:
 		button.add_theme_font_size_override("font_size",body-1 if button in wall_buttons else body+4)
@@ -1254,10 +1256,12 @@ func layout(is_compact: bool, extra: int) -> void:
 	# On a phone the row keeps room for two lines of a long notice, so the second one covers nothing.
 	var status_height: float=38.0 if compact else 32.0
 	if UiTheme.window_scale(window)<0.5: status_height=ceilf(UiTheme.on_screen(12.0,window)*2.2)
+	status_font=(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra
+	# #62: larger text goes to two lines at once; what the gaps of 8 above and below do not hold is kept free here.
+	if extra>0: status_height=maxf(status_height,notice_lines(status_font)-16.0)
 	var status_top: float=crew_box.position.y-8.0-status_height
 	place(status_box,Rect2(left,status_top,1200+wide-left,status_height))
-	place(host.status,Rect2(left+12,status_top+4,1176+wide-left,status_height-8.0),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
-	status_font=host.status.get_theme_font_size("font_size")
+	place(host.status,Rect2(left+12,status_top+4,1176+wide-left,status_height-8.0),status_font)
 	place(next_goal,Rect2(left,status_top,1200+wide-left,status_box.size.y),host.status.get_theme_font_size("font_size"))
 	notice_rect=status_box.get_rect()
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1376,7 +1380,7 @@ func layout_order_book(left: float, top: float, bottom: float, extra: int) -> vo
 	host.orders_drawer[4].modulate.a=0.0 if compact else 1.0  # its caption gives its place to the list
 	host.order_box.add_theme_constant_override("separation",6 if compact else 10)
 	host.order_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
-	if not compact:
+	if not compact and bar_height==0.0:
 		# Larger floor text makes the first row of buttons taller, so it moves up off the second.
 		var over: float=maxf(0.0,maxf(host.cap_button.get_rect().end.y,host.policy_button.get_rect().end.y)+2.0-host.release_rule_button.position.y)
 		for button in [host.cap_button,host.policy_button]: button.position.y-=over
@@ -1783,6 +1787,7 @@ func sync() -> void:
 	if change_marker==null:
 		change_marker=ChangeMarker.new(func(): return host.model,host.iso)
 		host.ui.add_child(change_marker)
+		host.ui.move_child(change_marker,0) # #62: a note on the floor, so pages cover it
 	change_marker.sync()
 	sync_cash_slip()
 	ontime_caption.text=L.t("ON TIME") if compact else L.f("ON TIME · %d OPEN",host.model.open_orders())
@@ -2018,8 +2023,16 @@ func guide_cards() -> Array:
 func card_places() -> Array:
 	return (guide_cards()+([worker_card] if worker_card.visible else [])).map(func(card): return card.get_global_rect())
 
+## #62: where the words of a view may stand: right of the tool rail, the cards beside it and an open order book.
+func legend_room() -> Vector2:
+	var left: float=rail[0].get_global_rect().end.x+10.0
+	for card in guide_cards()+[host.orders_drawer[0]]:
+		if card.visible: left=maxf(left,card.get_global_rect().end.x+10.0)
+	return Vector2(left,1420.0+host.extra_width)
+
 func layout_floor_shortcuts() -> void:
 	if ghost_button==null or camera_box==null: return
+	host.floor_camera.show_legend()
 	var buttons=[host.alerts_button,happening_button,ghost_button]
 	var start: float=goals_box.position.x+goals_box.size.x+10.0
 	# #62: an open drawer stands over the ticket's place; the shortcuts start clear of its actions.
@@ -2074,6 +2087,11 @@ func shift_complete_message() -> String:
 ## the gap between the shortcuts and the crew bar before it is cut short.
 var notice_rect: Rect2
 
+## The height of two close lines. A label leaves out a line that has less.
+func notice_lines(size: int) -> float: return 2.0*host.status.get_theme_font("font").get_height(size)+notice_spacing(size)
+
+func notice_spacing(size: int) -> int: return mini(0,ceili(size*1.1-host.status.get_theme_font("font").get_height(size)))
+
 func fit_notice() -> void:
 	var font: Font=host.status.get_theme_font("font")
 	var room: float=1200.0+host.extra_width-notice_left
@@ -2086,12 +2104,12 @@ func fit_notice() -> void:
 	host.status.add_theme_font_size_override("font_size",fitted)
 	host.status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
 	host.status.max_lines_visible=2 if wraps else -1
-	host.status.add_theme_constant_override("line_spacing",mini(0,ceili(fitted*1.1-font.get_height(fitted))) if wraps else 0)
+	host.status.add_theme_constant_override("line_spacing",notice_spacing(fitted) if wraps else 0)
 	# A second line grows down into the gap above the crew first, so an open desk above does not hide the answer (#69).
-	var grow: float=maxf(0.0,ceilf(fitted*2.2)-3.0-notice_rect.size.y) if wraps else 0.0
+	var grow: float=maxf(0.0,notice_lines(fitted)-notice_rect.size.y) if wraps else 0.0
 	status_box.position=notice_rect.position-Vector2(0,maxf(0.0,grow-8.0))
 	status_box.size=Vector2(minf(wide,room),notice_rect.size.y+grow)
-	host.status.size=Vector2(status_box.size.x-24.0,0.0)
+	host.status.size=Vector2(status_box.size.x-24.0,notice_lines(fitted) if wraps else 0.0)
 	host.status.position=Vector2(status_box.position.x+12.0,status_box.get_rect().get_center().y-host.status.size.y*0.5)
 
 
@@ -2409,6 +2427,10 @@ var yielded: Array[Control]=[]
 
 func yield_to_desk() -> void:
 	var desks: Array=(dock_panels()+[worker_card]).filter(func(panel: Control) -> bool: return panel!=null and panel.visible)
+	# An alert count hangs over the edge of its rail button, the note of a delivery stands on the floor and the
+	# words of a lens above it: a page would cut them in half.
+	for mark in rail.map(host.hud_panels.alert_badge)+[change_marker,host.overlay_legend]:
+		if mark!=null: mark.modulate.a=0.0 if desks.any(func(desk): return desk.get_global_rect().intersects(mark.get_global_rect())) else 1.0
 	if desks.is_empty() and yielded.is_empty(): return
 	var under: Array[Control]=[]
 	# Back returns to an order book under the report, so the book stays open and only leaves the screen.
@@ -2658,8 +2680,7 @@ func collect(parent: Node) -> Array:
 func collect_into(parent: Node, found: Array[Control], skip: Array[Control]) -> void:
 	for child in parent.get_children():
 		if not child is Control: continue
-		if child is PanelContainer and host.session_panels!=null and child in host.session_panels.panels(): continue
-		if child==host.build_catalogue or child==host.help_panel or child==host.product_panel or child==host.experiment_panel or child==host.save_panel: continue
+		if child==host.build_catalogue or child in dock_panels(): continue
 		if focusable(child) and not skip.has(child): found.append(child)
 		collect_into(child,found,skip)
 

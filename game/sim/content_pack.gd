@@ -3,10 +3,12 @@ extends RefCounted
 const Units=preload("res://game/sim/units.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const PlayerCampaign=preload("res://game/sim/player_campaign.gd")
+const Season=preload("res://game/sim/season.gd")
 const FORMAT="work-in-motion-content-pack"
 ## Version 1 is a list of scenarios. Version 2 (#207) adds the order a campaign plays them in.
 const VERSION=2
 const LIBRARY_VERSION=1
+const FileVersion=preload("res://game/sim/file_version.gd")
 const STORAGE_PATH="user://content-packs.json"
 const MAX_BYTES=2097152
 const MAX_PACKS=16
@@ -62,7 +64,9 @@ static func parse(text: String) -> Dictionary:
 	return validate_pack(json.data)
 
 static func validate_pack(value) -> Dictionary:
-	if not value is Dictionary or not only_keys(value,["format","version","id","name","scenarios","campaign","about"]): return {"error":"This file is not a scenario pack. Choose a file that was saved with Save pack to a file."}
+	var wrong_version: String=FileVersion.refusal(value.get("version"),1,VERSION) if value is Dictionary and value.get("format")==FORMAT else ""
+	if not wrong_version.is_empty(): return {"error":wrong_version}
+	if not value is Dictionary or not only_keys(value,["format","version","id","name","scenarios","campaign","about","season"]): return {"error":"This file is not a scenario pack. Choose a file that was saved with Save pack to a file."}
 	if value.get("format")!=FORMAT or not Units.whole(value.get("version"),1,VERSION): return {"error":"Unsupported content pack format or version."}
 	if value.has("campaign")!=(int(value.version)==2): return {"error":"A version 2 pack holds a campaign, and a version 1 pack does not."}
 	if not valid_id(value.get("id")) or not valid_name(value.get("name")): return {"error":"Pack needs a safe lowercase identifier and a readable name."}
@@ -80,6 +84,10 @@ static func validate_pack(value) -> Dictionary:
 	if value.has("campaign"):
 		var campaign_error: String=PlayerCampaign.problem(value.campaign,ids.keys())
 		if not campaign_error.is_empty(): return {"error":campaign_error}
+	if value.has("season"):
+		var season_error: String=Season.problem(value.season,value.campaign.stages) if value.has("campaign") else "Only a campaign can be a season."
+		if season_error.is_empty() and not data_only(value.season): season_error="A season holds texts only: no scripts, files or web addresses."
+		if not season_error.is_empty(): return {"error":season_error}
 	if value.has("about"):
 		var about_error: String=about_problem(value.about)
 		if not about_error.is_empty(): return {"error":about_error}

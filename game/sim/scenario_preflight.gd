@@ -154,6 +154,8 @@ static func check_access(model, findings: Array[Dictionary], connected_links: bo
 	var entry: Vector2i=model.receiving_cell()
 	var exit: Vector2i=model.dispatch_cell()
 	var blocked_tiles: Dictionary=model.belt_occupancy()
+	var ways: Dictionary=model.path_context()
+	ways.single=false # one search from the entry answers for every tile
 	for index in model.s.stations.size():
 		var machine: Dictionary=model.s.stations[index]
 		var label: String=L.t(model.station_name(machine))
@@ -163,15 +165,15 @@ static func check_access(model, findings: Array[Dictionary], connected_links: bo
 				add(findings,"Floor access",true,L.f("%s has an obstructed footprint at (%d, %d).",[label,cell.x,cell.y]),"stations",cell,index)
 				break
 		for cell in model.station_cells(machine): blocked_tiles[cell]=true
-		if not reachable(model,service):
+		if not reachable(model,service,ways):
 			add(findings,"Floor access",true,L.f("%s service tile (%d, %d) needs walking access to and from Receiving.",[label,service.x,service.y]),"stations",service,index)
 		elif open_neighbours(model,service)<2:
 			add(findings,"Floor access",false,"%s service tile has fewer than two usable exits." % label,"stations",service,index)
-	if exit!=entry and not reachable(model,exit):
+	if exit!=entry and not reachable(model,exit,ways):
 		add(findings,"Floor access",true,L.t("Dispatch needs walking access to and from Receiving."),"floor",exit)
 	for worker in model.s.workers:
 		var start: Vector2i=model.cell_vec(worker.cell)
-		if not reachable(model,start):
+		if not reachable(model,start,ways):
 			add(findings,"Crew and safety",true,L.f("%s starts on a tile without walking access to and from Receiving.",[worker.name]),"source",start)
 	if not connected_links: return
 	var marked=Zones.tiles(model.s.get("site",{}))
@@ -180,10 +182,11 @@ static func check_access(model, findings: Array[Dictionary], connected_links: bo
 		if marked.get(cell)=="aisle" and belt_occupancy.has(cell):
 			add(findings,"Floor access",false,"A belt occupies marked aisle tile (%d, %d)." % [cell.x,cell.y],"links",cell,link_at(model,cell))
 
-static func reachable(model, tile: Vector2i) -> bool:
+## Without one-way aisles a way there is also a way back.
+static func reachable(model, tile: Vector2i, ways: Dictionary=model.path_context()) -> bool:
 	var entry: Vector2i=model.receiving_cell()
 	return (not model.blocked(tile) and not model.blocked(entry)
-		and (tile==entry or (not model.path_between(entry,tile).is_empty() and not model.path_between(tile,entry).is_empty())))
+		and (tile==entry or (not model.route_in(ways,entry,tile).is_empty() and (ways.directions.is_empty() or not model.route_in(ways,tile,entry,false).is_empty()))))
 
 static func rack_reachable(model, tile: Vector2i) -> bool:
 	return tile!=model.receiving_cell() and tile!=model.dispatch_cell() and not model.has_service_endpoint(tile) and reachable(model,tile)

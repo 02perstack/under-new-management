@@ -65,6 +65,7 @@ static func set_tile(site: Dictionary, cell: Vector2i, kind: String) -> void:
 	var point=[cell.x,cell.y]
 	for old_kind in zones.keys():
 		zones[old_kind].erase(point)
+		zones[old_kind].erase([float(cell.x),float(cell.y)]) # a list read from a text has decimals, and [1.0,5.0] never equals [1,5]
 		if zones[old_kind].is_empty(): zones.erase(old_kind)
 	if not kind.is_empty():
 		if not zones.has(kind): zones[kind]=[]

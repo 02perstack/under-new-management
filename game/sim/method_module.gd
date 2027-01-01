@@ -5,6 +5,7 @@ extends RefCounted
 ## a draft-or-reviewed label and the instructor pack. This file reads and checks that data and turns a player's response into
 ## evidence for rubric_engine.gd. It never changes the simulation and uses no random numbers.
 ## Review label: a module is "draft, sources not yet recorded" (or, with its sources recorded, "research-based, not reviewed by a qualified person") until review.state is "reviewed" with a named reviewer and a date.
+const Figures=preload("res://game/sim/figure_labels.gd")
 const Text=preload("res://game/sim/module_text.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Reviews=preload("res://game/sim/review_register.gd")
@@ -967,6 +968,7 @@ static func module_issue(m: Dictionary) -> String:
 	if not m.has("place") and m.get("sources",[]) is Array and m.get("sources",[]).any(func(source): return source is Dictionary and str(source.get("type",""))=="law"): return "%s: a lesson that rests on law names its place, or generic" % id
 	if str(review.state)=="reviewed" and not is_reviewed(m): return "%s: a module is labelled reviewed only with a named reviewer and a date" % id
 	if str(review.state)=="draft" and (str(review.get("reviewer","")).strip_edges()!="" or str(review.get("date","")).strip_edges()!=""): return "%s: a draft names no reviewer or date" % id
+	if not Figures.problem(m).is_empty(): return "%s: %s" % [id,Figures.problem(m)]
 	if m.get("outcomes",[]).is_empty(): return "%s: needs learning outcomes" % id
 	var outcome_ids: Array=[]
 	for o in m.outcomes:

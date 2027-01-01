@@ -35,14 +35,18 @@ static func from_text(text: String) -> Dictionary:
 	if not saved is Dictionary or not Model.Units.whole(saved.get("format"),FORMAT,FORMAT): return {"error":"This is not a saved decision moment."}
 	if str(saved.get("engine_version",""))!=Experiment.ENGINE_VERSION: return {"error":"This moment was saved by another simulation version. Replay it from a new save."}
 	if not StrategyLedger.NAMES.has(saved.get("decision")) or not Model.Units.whole(saved.get("horizon"),1,MAX_HORIZON): return {"error":"This decision cannot be replayed."}
-	var state=saved.get("state")
-	if not SaveValidation.check_state(state): return {"error":"The saved factory data is invalid."}
+	if not saved.get("state") is Dictionary: return {"error":"The saved factory data is invalid."}
 	saved=SaveValidation.normalize(saved)
+	# The identity belongs to the state as it was written, so it is checked before an older state is brought up to date (#1538).
+	if identity(saved.state)!=str(saved.get("identity","")): return {"error":"The saved moment was changed after it was saved."}
+	Model.migrate_state(saved.state)
+	if not SaveValidation.check_state(saved.state): return {"error":"The saved factory data is invalid."}
+	saved.identity=identity(saved.state)
 	var check=Model.new()
 	check.s=saved.state.duplicate(true)
 	var problem: String=check.state_problem()
 	if not problem.is_empty(): return {"error":"The saved factory state is invalid: %s" % problem}
-	if identity(saved.state)!=str(saved.get("identity","")) or int(saved.state.minute)!=int(saved.get("minute",-1)): return {"error":"The saved moment was changed after it was saved."}
+	if int(saved.state.minute)!=int(saved.get("minute",-1)): return {"error":"The saved moment was changed after it was saved."}
 	return {"bookmark":saved}
 
 ## Runs one decision from the saved moment for up to its horizon. A refused decision runs nothing.

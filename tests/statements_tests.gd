@@ -23,6 +23,7 @@ func run() -> void:
 	limit()
 	weeks()
 	cutoff()
+	unfinished_labour()
 	depreciation()
 	migration()
 	if failures.is_empty(): print("PASS: %d accrual finance checks: wage rounding, balance limit, migration, weekly statements." % checks)
@@ -94,6 +95,22 @@ func cutoff() -> void:
 	var saved=Model.new()
 	saved.s=JSON.parse_string(JSON.stringify(model.s))
 	check(JSON.stringify(Statements.week(saved.s,1))==JSON.stringify(Statements.week(model.s,1)),"a saved and reloaded journal gives the same statements")
+
+## #1538: labour on an order that is still unfinished when the week closes stays in that week, also when the order is read later.
+func unfinished_labour() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.workers=[]
+	var job: Dictionary=model.s.jobs[0]
+	model.s.minute=9000
+	for minute in 60: model.book_direct_labor(job,{"wage":0.4})
+	model.s.minute=Ledger.WEEK_MINUTES-1
+	model.pay_crew()
+	var closed: String=JSON.stringify(Statements.week(model.s,0))
+	model.s.minute=Ledger.WEEK_MINUTES+100
+	model.book_finished_goods(job)
+	var later: Dictionary=Statements.week(model.s,0)
+	check(int(job.cost_cents)==2400 and later.balance.assets.wip==2400 and JSON.stringify(later)==closed,"week one keeps its 24 dollars of work in progress: %s" % str(later.balance.assets))
 
 ## Owner decision on #101: straight-line depreciation, 1/104 of cost per full week after purchase, no salvage value.
 func depreciation() -> void:

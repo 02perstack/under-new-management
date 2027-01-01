@@ -73,6 +73,7 @@ func hand_on() -> void:
 	dialog.free()
 	var before: String=JSON.stringify(game.model.s)
 	var made: Dictionary=Ui.file_text(game,"Ana",[{"about":"floor:0","text":"All fine"}])
+	check(not JSON.parse_string(made.text).has("run_started"),"the next learner's run begins when they take over")
 	check(made.has("text") and JSON.stringify(game.model.s)==before,"the file is made and this game stays as it is: "+str(made.get("error","")))
 	check(Ui.file_text(game,"",[]).has("error"),"a file needs a name")
 	check(Ui.check_file(game,"{}")!="" and Ui.check_file(game,game.portable_save_text()).contains("no handover note"),"another file is refused")

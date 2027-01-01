@@ -13,6 +13,7 @@ const FirstSession=preload("res://game/ui/first_session_ui.gd")
 const LiveExercisePage=preload("res://game/ui/live_exercise_page.gd")
 const DeliveryRequest=preload("res://game/ui/delivery_request_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
+const Builder=preload("res://game/ui/builder_actions.gd")
 const L=preload("res://game/ui/localization.gd")
 ## Settings note on what the Spanish translation covers (ACC-030); kept in step with ACC-022/030.
 const LOCALE_NOTE="Spanish covers menus, settings, the floor toolbar and HUD, crew screens, the build catalogue, wall view and portable saves. Reports, order lists and other older panels still show English."
@@ -534,7 +535,7 @@ func open_door(id: String) -> void:
 			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
 			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
 			add_mode("Run a workshop","One case, its objectives and a timer.",func(): WorkshopSession.open(game))
-			add_mode("Run a live exercise","A weekly review, and a shift that one learner leaves to another, for an instructor with people in the room.",func(): open_learning(LiveExercisePage.show,"Train others"))
+			add_mode("Run a live exercise","Planned faults, hands off, role cards, a weekly review and a shift handed on, for an instructor with people in the room.",func(): open_learning(LiveExercisePage.show,"Train others"))
 			add_mode("One request, three levels","Decide on one customer's request as supervisor, plant manager and chief executive.",func(): DeliveryRequest.open(game))
 			add_mode("Learner record","The lessons and cases finished on this device, with a completion record to print.",func(): open_learning(func(_game): game.report_dialogs.show_learner_record(),"Train others"))
 			add_mode("Cohort and course view (instructor)","Import learners' records, then see results, completion records and the hazard report.",func(): open_learning(func(_game): game.report_dialogs.show_cohort_view(),"Train others"))
@@ -1230,7 +1231,7 @@ func update_guide() -> void:
 	guide_goal.text=L.f("Goal: all %d orders on time.\nSo far: %d",[game.model.s.jobs.size(),game.model.on_time()])
 	game.hud.gate_guide()
 	var walking: bool=game.floor_3d!=null and game.floor_3d.walk_pad!=null and game.floor_3d.walk_pad.visible  # the card would lie on the walking buttons
-	guide_card.visible=not visible and not walking and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
+	guide_card.visible=not visible and not walking and game.active_drawer!="orders" and not game.hud.desk_open()
 
 const RUSH_BRIEF="The control module is due at 11:10. It has no kits. Only one person, Ren, can run Assembly. Sam, who can inspect, is away from 09:05 to 09:30. Can you also ship the guard batch, due at 11:37?"
 
@@ -1588,6 +1589,13 @@ func open_display_settings() -> void:
 			return
 		game.floor_camera.set_floor_look(index)
 		open_display_settings()) # without the 3D models the choice falls back
+	add_choice("Detail of the floor",["Less when the game gets slow","Always full"],int(not game.detail.automatic),func(index: int): change_setting("display","full_detail",index==1))
+	if not game.detail.words().is_empty():
+		var now:=Label.new()
+		now.name="DetailNow"
+		now.text=L.t(game.detail.words())
+		now.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		menu_box.add_child(now)
 	add_settings_section("Readability and motion")
 	add_action(L.f("Motion: %s",L.t("Reduced" if game.reduced_motion else "Smooth")),func(): game.toggle_motion(); open_display_settings())
 	add_action(L.f("Grid contrast: %s",L.t("High" if game.strong_grid else "Normal")),func(): game.toggle_grid_contrast(); open_display_settings())
@@ -1722,6 +1730,8 @@ func apply_settings() -> void:
 		if DisplayServer.window_get_mode()!=mode: DisplayServer.window_set_mode(mode)
 		if DisplayServer.window_get_vsync_mode()!=vsync: DisplayServer.window_set_vsync_mode(vsync)
 	Engine.max_fps=int(settings.get_value("display","cap",60))
+	var automatic: bool=not settings.get_value("display","full_detail",false)
+	if game.detail.automatic!=automatic: game.detail.set_automatic(automatic)
 	apply_audio_settings()
 	var box_size=menu_text_size()
 	UiTheme.menu_growth=box_size-MENU_TEXT_SIZES[0]
@@ -1809,6 +1819,10 @@ func open_controls() -> void:
 				if other!=action and shortcut(other)==key:
 					refuse(L.f("That key is assigned to %s. Choose a different key.",L.t(SHORTCUT_LABELS[other])))
 					return
+			for other in Builder.ACTIONS:
+				if Builder.ACTIONS[other].key==key and key not in SHORTCUTS.values():
+					refuse(L.f("That key is assigned to %s. Choose a different key.",L.t(Builder.ACTIONS[other].text)))
+					return
 			settings.set_value("controls",action,key)
 			save_settings()
 			show_key.call()
@@ -1831,6 +1845,17 @@ func shortcut(action: String) -> int:
 	var fallback: int=SHORTCUTS[action]
 	if action=="floor" and settings.get_value("accessibility","floor_shortcut",KEY_F6)==KEY_F8: fallback=KEY_F8
 	return int(settings.get_value("controls",action,fallback))
+
+## The standard key that a pressed key stands for now, or 0 when the player moved its action to another key.
+func meant_key(pressed: int) -> int:
+	for action in SHORTCUTS: if shortcut(action)==pressed: return SHORTCUTS[action]
+	return 0 if pressed in SHORTCUTS.values() else pressed
+
+## The key of a builder action now, or 0 when the player gave it to something else.
+func builder_key(action: String) -> int:
+	var key: int=Builder.ACTIONS[action].key
+	for name in SHORTCUTS: if SHORTCUTS[name]==key: return shortcut(name)
+	return key if meant_key(key)==key else 0
 
 ## The key an input event stands for: its physical position, or the keycode when only that is set.
 static func event_key(event: InputEventKey) -> int:

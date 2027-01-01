@@ -3,6 +3,7 @@ extends RefCounted
 ## (LearnerRecord.data, e.g. read from exported files). Only assessed attempts carry a process score; null is never zero.
 ## Attempts are identified by (learner_id, attempt_id), so importing the same file twice changes nothing. Not a certificate.
 const Units=preload("res://game/sim/units.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const POLICIES=["latest","best","first"]
 const RULE_FILE="res://Training/course-rule.json"
 ## #1016: per-level pass marks (draft, docs/PASS_MARKS.md). They replace the rule file's min_score.
@@ -11,6 +12,7 @@ const GhostVariants=preload("res://game/sim/ghost_variants.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const RunRubric=preload("res://game/sim/run_rubric.gd")
 const Moments=preload("res://game/sim/debrief_moments.gd")
 
 ## One attempt per learner, case and rubric version, chosen by `policy` among that learner's assessed attempts.
@@ -19,6 +21,7 @@ static func cohort(records: Array, policy: String="latest") -> Dictionary:
 	var seen:={}
 	var learners:={}
 	var cells:={} # "learner|case|rubric" -> {row, picks}
+	var last_cell:={} # "learner|case" -> the cell made last, so a class of a thousand is not searched for each attempt
 	for r in records:
 		if not r is Dictionary or not r.get("attempts") is Array: continue
 		var lid: String=str(r.get("learner_id",""))
@@ -31,7 +34,8 @@ static func cohort(records: Array, policy: String="latest") -> Dictionary:
 			seen[key]=true
 			var cell_key: String="%s|%s|%s" % [lid,a.get("scenario",""),a.get("rubric_version",null)]
 			if a.get("rubric_version")==null: # an unassessed attempt joins the learner's cell for that case
-				for k in cells: if k.begins_with("%s|%s|" % [lid,a.get("scenario","")]): cell_key=k
+				cell_key=last_cell.get("%s|%s" % [lid,a.get("scenario","")],cell_key)
+			if not cells.has(cell_key): last_cell["%s|%s" % [lid,a.get("scenario","")]]=cell_key
 			var cell: Dictionary=cells.get_or_add(cell_key,{"learner_id":lid,"name":learners[lid],"case":a.get("scenario",""),"rubric_version":a.get("rubric_version",null),"attempts":[]})
 			cell.attempts.append(a)
 	var rows: Array=[]
@@ -71,34 +75,80 @@ static func by_period(view: Dictionary) -> Dictionary:
 	return out
 
 ## #1790: who came back for a follow-up, beside the scores. Everybody with an attempt was invited; a learner whose record never
-## arrived is unknown here. A missing follow-up is counted as missing and never as zero. `after` and `before` are means over the
-## learners with an assessed follow-up; `before_missing` is the first mean of those without one, because the people who stay away may differ.
+## arrived is unknown here. A missing follow-up is counted as missing and never as zero. `after` is the mean of the assessed follow-ups.
+## `before` and `after_paired` are means over the `paired` learners who also have a score from before it, so the same people are compared;
+## `criteria` does the same for each criterion, what faded most first. `before_missing` is the first mean of those without an assessed
+## follow-up, because the people who stay away may differ. `familiar` learners had met their follow-up case before.
+## `unmarked` learners finished a follow-up case with the class, but no run of theirs has the mark: they came back, without a score.
+## A mean is null when it comes from fewer than MIN_GROUP learners, or when it and a mean already shown would give away so few.
 static func follow_up(records: Array) -> Dictionary:
 	var learners:={}
+	var opened:={}
+	var last:={}
+	var given:={} # follow-up case -> the first day anybody in this list took it
 	for r in records:
 		if not r is Dictionary or not r.get("attempts") is Array: continue
-		for a in r.attempts: if LearnerRecord.is_run(a): learners.get_or_add(str(r.get("learner_id","")),{})[str(a.get("attempt_id",""))]=a
-	var out:={"invited":learners.size(),"returned":0,"stopped":0,"missing":0,"assessed":0,"before":null,"after":null,"before_missing":null}
-	var sums:={"before":[],"after":[],"before_missing":[]}
-	for tries in learners.values():
-		var later: Array=tries.values().filter(func(a): return a.get("follow_up")!=null)
+		var id: String=str(r.get("learner_id",""))
+		opened[id]=LearnerRecord.first_opened(opened.get(id,{}),r.get("opened",{}))
+		last[id]=LearnerRecord.last_opened([{"opened":last.get(id,{})},r])
+		for a in r.attempts:
+			if not LearnerRecord.is_run(a): continue
+			learners.get_or_add(id,{})[str(a.get("attempt_id",""))]=a
+			if a.get("follow_up")!=null: given=LearnerRecord.first_opened(given,{a.scenario:a.follow_up.date})
+	var out:={"invited":learners.size(),"returned":0,"stopped":0,"missing":0,"assessed":0,"paired":0,"familiar":0,"unmarked":0,"before":null,"after":null,"after_paired":null,"before_missing":null,"criteria":[],"criteria_from":0}
+	var sums:={"before":[],"after":[],"after_paired":[],"before_missing":[]}
+	var levels: Array=[] # [before, after] of each learner with both
+	for id in learners:
+		var tries: Array=learners[id].values()
+		var later: Array=tries.filter(func(a): return a.get("follow_up")!=null)
 		var done: Array=later.filter(func(a): return a.get("status")=="completed")
-		out["missing" if later.is_empty() else "stopped" if done.is_empty() else "returned"]+=1
-		var before=_newest_score(tries.values().filter(func(a): return a.get("follow_up")==null))
-		var after=_newest_score(done)
-		if after==null:
-			if before!=null: sums.before_missing.append(before)
+		# Somebody who finished a follow-up case with the class came back, also when the trainer forgot the mark. Only a marked run gives a score.
+		var unmarked: Array=tries.filter(func(a): return a.get("follow_up")==null and a.get("status")=="completed" and given.has(a.scenario) and str(a.get("finished","")).left(10)>=given[a.scenario])
+		if later.is_empty() and not unmarked.is_empty(): out.unmarked+=1
+		# The game records finished runs only, so a follow-up case that was opened with the class and never finished is a person who stopped.
+		var left: bool=later.is_empty() and given.keys().any(func(case): return str(last[id].get(case,""))>=given[case])
+		out["returned" if not done.is_empty() or not unmarked.is_empty() else "stopped" if left or not later.is_empty() else "missing"]+=1
+		var after: Dictionary=_newest(done)
+		# A score from before counts only up to the follow-up that is compared, or else up to the first one without the mark.
+		var ends: Array=[after] if not after.is_empty() else unmarked if later.is_empty() else []
+		var before: Dictionary=_newest(tries.filter(func(a): return a.get("follow_up")==null and not a in unmarked and ends.all(func(end): return str(a.get("finished",""))<=str(end.get("finished","")))))
+		if after.is_empty():
+			if not before.is_empty(): sums.before_missing.append(float(before.process_score))
 			continue
 		out.assessed+=1
-		sums.after.append(after)
-		if before!=null: sums.before.append(before)
-	for key in sums: if not sums[key].is_empty(): out[key]=mean(sums[key])
+		if LearnerRecord.met_before(tries,opened[id],after): out.familiar+=1
+		sums.after.append(float(after.process_score))
+		if before.is_empty(): continue
+		out.paired+=1
+		sums.before.append(float(before.process_score))
+		sums.after_paired.append(float(after.process_score))
+		var pair: Array=[_levels(before),_levels(after)]
+		if not {} in pair: levels.append(pair)
+	# The learners with criteria are among the paired, and those among the assessed: the difference of two shown means is a group too.
+	var shown: Array=[]
+	var large:=func(size: int) -> bool:
+		if size<MIN_GROUP or shown.any(func(other): return other!=size and absi(other-size)<MIN_GROUP): return false
+		shown.append(size)
+		return true
+	if large.call(out.paired): for key in ["before","after_paired"]: out[key]=mean(sums[key])
+	if large.call(out.assessed): out.after=mean(sums.after)
+	if sums.before_missing.size()>=MIN_GROUP: out.before_missing=mean(sums.before_missing)
+	if large.call(levels.size()):
+		out.criteria_from=levels.size()
+		out.criteria=RunRubric.CRITERIA.map(func(c): return {"criterion":c,"before":mean(levels.map(func(pair): return float(pair[0][c]))),"after":mean(levels.map(func(pair): return float(pair[1][c])))})
+		out.criteria.sort_custom(func(x,y): return x.criterion<y.criterion if x.after-x.before==y.after-y.before else x.after-x.before<y.after-y.before)
 	return out
 
-static func _newest_score(attempts: Array):
+static func _newest(attempts: Array) -> Dictionary:
 	var scored: Array=attempts.filter(func(a): return a.get("process_score")!=null)
 	scored.sort_custom(func(x,y): return str(x.get("finished",""))<str(y.get("finished","")))
-	return null if scored.is_empty() else float(scored[-1].process_score)
+	return {} if scored.is_empty() else scored[-1]
+
+## The level of every criterion in the newest assessment, or {} when a file does not give them all.
+static func _levels(attempt: Dictionary) -> Dictionary:
+	var kept=attempt.get("assessments")
+	var given=kept[-1].get("levels") if kept is Array and not kept.is_empty() and kept[-1] is Dictionary else null
+	return given if given is Dictionary and RunRubric.CRITERIA.all(func(c): return Units.whole(given.get(c),0,RunRubric.MAX_LEVEL)) else {}
 
 static func mean(values: Array) -> float:
 	return values.reduce(func(sum,value): return sum+value,0.0)/values.size()
@@ -195,7 +245,10 @@ static func team_export(model, ghost) -> String:
 static func team_result(text: String) -> Dictionary:
 	if text.to_utf8_buffer().size()>GhostVariants.MAX_BYTES: return {"error":"The file is too large."}
 	var parser=JSON.new()
-	if parser.parse(text)!=OK or not parser.data is Dictionary or not Units.whole(parser.data.get("format_version"),1,1):
+	var read:=parser.parse(text)
+	var wrong_version: String=FileVersion.refusal(parser.data.get("format_version")) if read==OK and parser.data is Dictionary else ""
+	if not wrong_version.is_empty(): return {"error":wrong_version}
+	if read!=OK or not parser.data is Dictionary or not Units.whole(parser.data.get("format_version"),1,1):
 		return {"error":"This is not a comparison export."}
 	var data: Dictionary=SaveValidation.normalize(parser.data)
 	if data.get("record_type")!="shift_snapshot": return {"error":"This is a Ghost trial. Export the shift's comparison instead."}

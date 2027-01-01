@@ -7,6 +7,7 @@ extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const Network=preload("res://game/network_policy.gd")
 const Text=preload("res://game/sim/module_text.gd")
+const Figures=preload("res://game/sim/figure_labels.gd")
 const Module=preload("res://game/sim/method_module.gd")
 const Modules=preload("res://game/sim/method_modules.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -258,13 +259,13 @@ static func render(ctx: Dictionary) -> void:
 	body.add_child(facts)
 	var card:=VBoxContainer.new()
 	facts.add_child(card)
-	label(Text.pick(s.brief,lang()),card)
+	label(Figures.mark(Text.pick(s.brief,lang()),m.get("figures",[])),card)
 	if s.has("walk"): card.add_child(PageChart.walk(L.t("Your walk"),s.walk.map(func(stop): return [Text.pick(stop.place,lang()),Text.pick(stop.seen,lang())])))
 	for one in s.get("tables",[]): facts_table(one,card)
-	if s.has("sheet"): label("\n".join(s.sheet.map(func(line): return Text.pick(line,lang()))),card) # the facts, in both languages
+	if s.has("sheet"): label(Figures.mark("\n".join(s.sheet.map(func(line): return Text.pick(line,lang()))),m.get("figures",[])),card) # the facts, in both languages
 	elif not s.has("tables") and not s.get("data",{}).is_empty(): label("\n".join(data_lines(s.data)),card)
 	if s.get("data",{}).has("readings"): card.add_child(PageChart.readings(L.t("The readings in time order"),s.data.readings))
-	label("%s: %s" % [L.t("What is imperfect"),Text.pick(s.imperfect,lang())],card)
+	label("%s: %s" % [L.t("What is imperfect"),Figures.mark(Text.pick(s.imperfect,lang()),m.get("figures",[]))],card)
 	var words: Array=Module.words(m,str(s.id),lang())
 	if not words.is_empty():
 		label(L.t("Hard words here. Choose one to see what it means."),card)
@@ -275,6 +276,7 @@ static func render(ctx: Dictionary) -> void:
 		meaning.name="WordMeaning"
 		Glossary.show_words(row,meaning,words)
 		for b in row.get_children(): b.theme_type_variation="ChipButton"
+	label(Figures.legend(m),card).name="Figures"
 	if s.has("trial"): show_trial(ctx,s.trial)
 	var feedback:=VBoxContainer.new()
 	feedback.name="Feedback"

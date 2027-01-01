@@ -27,7 +27,7 @@ static func problem(campaign, ids: Array) -> String:
 	return ""
 
 ## A version 2 pack from a name and [{"name","scenario"}] in playing order. `taken` are identifiers already in use.
-static func make(name: String, entries: Array, taken: Array) -> Dictionary:
+static func make(name: String, entries: Array, taken: Array, season: Dictionary={}) -> Dictionary:
 	var base: String=""
 	for character in name.to_lower():
 		base+=character if character in "abcdefghijklmnopqrstuvwxyz0123456789" else "-"
@@ -41,12 +41,20 @@ static func make(name: String, entries: Array, taken: Array) -> Dictionary:
 	var scenarios: Array=[]
 	for index in entries.size():
 		scenarios.append({"id":"scenario-%d" % (index+1),"name":entries[index].name,"scenario":entries[index].scenario})
-	return {"format":_packs().FORMAT,"version":2,"id":id,"name":name,"scenarios":scenarios,"campaign":{"stages":scenarios.map(func(entry): return entry.id)}}
+	var pack: Dictionary={"format":_packs().FORMAT,"version":2,"id":id,"name":name,"scenarios":scenarios,"campaign":{"stages":scenarios.map(func(entry): return entry.id)}}
+	# #1719: each entry brings its own part of the story, because the identifiers are numbered again here.
+	var told: Dictionary=season.duplicate(true)
+	var cases: Dictionary={}
+	for index in entries.size():
+		if not entries[index].get("season",{}).is_empty(): cases[scenarios[index].id]=entries[index].season
+	if not cases.is_empty(): told.cases=cases
+	if not told.is_empty(): pack.season=told
+	return pack
 
 ## `pack` edited: its new name and order. Scenarios of the pack that its campaign never played are kept. With `taken`
 ## it is a copy with an identifier of its own.
-static func edited(pack: Dictionary, name: String, entries: Array, taken: Array=[]) -> Dictionary:
-	var result: Dictionary=make(name,entries,taken)
+static func edited(pack: Dictionary, name: String, entries: Array, taken: Array=[], season: Dictionary={}) -> Dictionary:
+	var result: Dictionary=make(name,entries,taken,season)
 	if taken.is_empty(): result.id=pack.id
 	if pack.has("about"): result.about=pack.about.duplicate(true)
 	for entry in pack.scenarios:
@@ -66,10 +74,12 @@ static func find(pack_id: String, name: String) -> Dictionary:
 	return {"error":"The campaign “%s” is no longer in the library. Import its pack again to go on." % name}
 
 ## What the running shift remembers about its campaign.
-static func context_for(pack: Dictionary, index: int, history: Array) -> Dictionary:
+static func context_for(pack: Dictionary, index: int, history: Array, player: int=0) -> Dictionary:
 	var entries: Array=stages(pack)
-	return {"pack":pack.id,"name":pack.name,"scenario":entries[index].name,"stage":index,
+	var context: Dictionary={"pack":pack.id,"name":pack.name,"scenario":entries[index].name,"stage":index,
 		"digests":entries.map(func(entry): return digest(entry.scenario)),"history":history.duplicate(true)}
+	if player>0: context.player=player # #1719: which player of the season this is; 0 plays alone
+	return context
 
 ## What follows the running scenario: {"error"}, or {"pack","entry","changed"}.
 static func next_stage(context: Dictionary) -> Dictionary:
@@ -86,7 +96,21 @@ static func next_in(pack: Dictionary, context: Dictionary) -> Dictionary:
 	var names: Array=context.history.map(func(row): return row.name)+[context.scenario]
 	if range(index).any(func(at): return marks[at]!=context.digests[at] and (context.digests[at] in marks or entries[at].name!=names[at])):
 		return {"error":"The order of the campaign “%s” changed and your place in it is gone. You can finish this shift, but to go on, start the campaign again from the library." % context.name}
-	return {"pack":pack,"entry":entries[index],"changed":marks[index]!=context.digests[index]}
+	return {"pack":pack,"entry":entries[index],"changed":index<context.digests.size() and marks[index]!=context.digests[index]}
+
+## Where the scenario that was played at `index` stands in the pack now, or -1: the same content, first at the same place and then
+## anywhere, else an edited one under its name.
+static func place(pack: Dictionary, context: Dictionary, index: int) -> int:
+	var entries: Array=stages(pack)
+	var order: Array=([index] if index<entries.size() else [])+range(entries.size())
+	var name: String=context.scenario if index==int(context.stage) else context.history[index].name
+	for same in [func(entry): return digest(entry.scenario)==context.digests[index],func(entry): return entry.name==name]:
+		for at in order: if same.call(entries[at]): return at
+	return -1
+
+## #1719: a season comes out in parts. True for the last scenario, unless the pack in the library goes on after it by now.
+static func at_end(context: Dictionary) -> bool:
+	return int(context.stage)>=context.digests.size()-1 and next_stage(context).has("error")
 
 static func result(model) -> Dictionary:
 	return {"name":model.s[KEY].scenario,"orders":model.s.jobs.filter(func(job): return not job.has("component_for")).size(),
@@ -98,6 +122,8 @@ static func valid(state: Dictionary) -> bool:
 	if not context is Dictionary or not _text(context.get("pack"),48) or not _text(context.get("name"),80) or not _text(context.get("scenario"),80): return false
 	if not context.get("digests") is Array or context.digests.size()<MIN_STAGES or context.digests.size()>MAX_STAGES \
 		or not context.digests.all(func(mark): return mark is String and mark.length()==64): return false
+	if context.has("solved") and not (context.solved is bool and context.solved): return false # #1719: the question of this case is answered
+	if context.has("player") and not Units.whole(context.player,1,4): return false
 	if not Units.whole(context.get("stage"),0,context.digests.size()-1) or not context.get("history") is Array or context.history.size()!=int(context.stage): return false
 	return state.get("workplace") is Dictionary and context.history.all(func(row): return row is Dictionary and _text(row.get("name"),80) \
 		and Units.whole(row.get("orders"),0,MAX_AMOUNT) and Units.whole(row.get("on_time"),0,int(row.orders)) and Units.whole(row.get("cash"),-MAX_AMOUNT,MAX_AMOUNT))

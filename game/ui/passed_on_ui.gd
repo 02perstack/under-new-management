@@ -85,6 +85,7 @@ static func file_text(game, from: String, lines: Array) -> Dictionary:
 	data.ghost=null
 	data.opening_shift={}
 	data.tracked_order=-1
+	data.erase("run_started") # the next learner's run begins when they take over
 	data.name=L.f("Shift left by %s",[copy.s[Passed.KEY].from]).left(40)
 	var text: String=JSON.stringify(data)
 	return {"text":text} if not game.parse_save_text(text).is_empty() else {"error":"This shift cannot be handed on because its saved state did not validate."}
@@ -102,7 +103,7 @@ static func open_file(game) -> void:
 
 static func check_file(game, text: String) -> String:
 	var data: Dictionary=game.parse_save_text(text)
-	if data.is_empty(): return "This file is not a shift that this version can open."
+	if data.is_empty(): return game.save_problem if game.save_problem in [game.FileVersion.NEWER,game.FileVersion.OLDER] else "This file is not a shift that this version can open."
 	if not data.current.has(Passed.KEY): return "This saved game has no handover note. Open it as a portable save."
 	return "" if int(data.current[Passed.KEY].opened)<0 else "Somebody has taken over this shift already. Use the file that the first learner saved."
 

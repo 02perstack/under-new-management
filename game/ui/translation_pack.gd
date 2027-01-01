@@ -11,9 +11,10 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Interface=preload("res://game/ui/interface_strings.gd")
 const FORMAT="work-in-motion-translation"
 const VERSION=1
+const FileVersion=preload("res://game/sim/file_version.gd")
 const FOLDER="user://translations"
 const MAX_BYTES=8388608 # a full pack holds the English and the translation, which may take two bytes or more a letter
-const MAX_MESSAGES=20000
+const MAX_MESSAGES=25000
 const MAX_LENGTH=4000
 const MAX_PACKS=8
 
@@ -57,6 +58,8 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK or not json.data is Dictionary: return {"error":"Translation pack is not valid JSON."}
 	var data: Dictionary=json.data
+	var wrong_version: String=FileVersion.refusal(data.get("version") if data.get("format")==FORMAT else null)
+	if not wrong_version.is_empty(): return {"error":wrong_version}
 	if not Pack.only_keys(data,["format","version","locale","name","messages","formats"]) or data.get("format")!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
 		return {"error":"Expected a version 1 translation pack."}
 	var locale=data.get("locale")
@@ -64,7 +67,7 @@ static func parse(text: String) -> Dictionary:
 		return {"error":"Use a language code such as fr or pt_BR. English and Spanish are built in."}
 	if not Pack.valid_name(data.get("name")) or data.name.length()>40: return {"error":"The language needs a name of up to 40 characters."}
 	var messages=data.get("messages")
-	if not messages is Dictionary or messages.size()>MAX_MESSAGES: return {"error":"A pack holds up to 20000 messages."}
+	if not messages is Dictionary or messages.size()>MAX_MESSAGES: return {"error":"A pack holds up to 25000 messages."}
 	var kept: Dictionary={}
 	for key in messages:
 		var value=messages[key]

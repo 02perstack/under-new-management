@@ -102,8 +102,8 @@ static func panel_style(fill: Color=CREAM, radius: int=16, shadow: Color=INK, ou
 
 
 ## #62: a small plate under text that floats over the floor, so trees, walls and machines never run through it.
-## The label becomes as wide as its text and is centred on `centre_x`.
-static func fit_plate(label: Label, centre_x: float) -> void:
+## The label becomes as wide as its text and is centred on `centre_x`. Words too long for the room between the tool rails wrap.
+static func fit_plate(label: Label, centre_x: float, most: float=INF) -> void:
 	if not label.has_theme_stylebox_override("normal"):
 		var style: StyleBoxFlat=panel_style(CREAM,8,INK,1,0)
 		style.set_content_margin_all(4)
@@ -111,7 +111,14 @@ static func fit_plate(label: Label, centre_x: float) -> void:
 		label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	var font: Font=label.get_theme_font("font")
 	var font_size: int=label.get_theme_font_size("font_size")
-	label.size=Vector2(ceilf(font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)+20.0,ceilf(font.get_height(font_size))+8.0)
+	var words: Vector2=font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size)
+	var room: float=minf(most,label.get_viewport_rect().size.x-260.0 if label.is_inside_tree() else words.x)
+	var lines: int=1
+	if words.x>room:
+		words=font.get_multiline_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,room,font_size,-1,TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND)
+		lines=roundi(words.y/font.get_height(font_size))
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD if lines>1 else TextServer.AUTOWRAP_OFF
+	label.size=Vector2(ceilf(words.x)+20.0,ceilf(font.get_height(font_size)*lines+label.get_theme_constant("line_spacing")*(lines-1))+8.0)
 	label.position.x=centre_x-label.size.x*0.5
 
 

@@ -12,7 +12,9 @@ const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
+const BuilderActions = preload("res://game/ui/builder_actions.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
+const FileVersion=preload("res://game/sim/file_version.gd")
 const FloorGeometry = preload("res://game/render/floor_geometry.gd")
 const UiTheme = preload("res://game/ui/ui_theme.gd")
 const WallView = preload("res://game/ui/wall_view.gd")
@@ -51,7 +53,12 @@ var paced: bool=DisplayServer.get_name()!="headless"
 var refreshed_ms: int=0
 var floor_drawn_ms: int=0
 var autosaved_ms: int=-AUTOSAVE_REAL_MS
-var selected_station = -1
+## What is selected on the floor, as ["stations", index] or ["items", uid]. While building it can be several machines;
+## `selected_station` and `selected_item` are the one selected thing, else -1 (#1910).
+var selected=BuilderActions.new()
+var selected_station: int:
+	get: return selected.only("stations")
+	set(value): selected.choose("stations",value)
 var selected_worker: int=-1
 var wall_view=WallView.new()
 var hud
@@ -60,10 +67,12 @@ var build_catalogue
 var build_footprint: Vector2i=Vector2i.ONE
 var pending_template: Array=[]
 ## Site placement tool: the catalogue id being placed, its area size (rooms, crane bays, markings),
-## the selected placed item's uid and the uid being moved (-1 when none).
+## the selected placed item's uid (kept in `selected`) and the uid being moved (-1 when none).
 var site_build_id: String=""
 var site_size: Vector2i=Vector2i.ONE
-var selected_item: int=-1
+var selected_item: int:
+	get: return selected.only("items")
+	set(value): selected.choose("items",value)
 var site_moving: int=-1
 var top_panel: Panel
 var status_panel: Panel
@@ -119,6 +128,7 @@ const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 var pan = Vector2.ZERO
 var floor_backdrop
 var floor_3d  ## the same floor in 3D models, behind everything the painter draws
+var detail    ## how much of its detail the floor shows (#1698)
 ## A paused floor is redrawn when what it shows changes, and at least this often as a backstop.
 const PAUSED_REDRAW_MS=3000
 var paused_floor_key: int=0
@@ -179,11 +189,13 @@ const FinanceSurface=preload("res://game/ui/finance_surface.gd")
 const PipelinePage=preload("res://game/ui/pipeline_page.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const Floor3D=preload("res://game/ui/floor_3d.gd")
+const DetailSteps=preload("res://game/ui/detail_steps.gd")
 const FloorBackdrop=preload("res://game/render/floor_backdrop.gd")
 const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
 const SessionPanels=preload("res://game/ui/session_panels.gd")
 const FieldGuide=preload("res://game/ui/field_guide.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const ActionSearch=preload("res://game/ui/action_search.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
@@ -434,6 +446,7 @@ func _ready() -> void:
 	add_child(floor_backdrop)
 	move_child(floor_backdrop,0)
 	floor_3d=Floor3D.new(self)
+	detail=DetailSteps.new(self)
 	add_child(floor_3d)
 	move_child(floor_3d,0)
 	make_ui()
@@ -974,7 +987,7 @@ func make_report_panel() -> void:
 	var trials_button=Button.new()
 	trials_button.name="RunExperiment"
 	trials_button.text="Run Ghost experiment"
-	trials_button.pressed.connect(experiment_ui.open_experiment)
+	trials_button.pressed.connect(experiment_ui.OwnTest.open.bind(experiment_ui))
 	content.add_child(trials_button)
 	var moment_button=Button.new()
 	moment_button.name="TryDifferentDecision"
@@ -1275,7 +1288,7 @@ func point_at_repair(interrupt: bool=true, without_part: bool=false) -> void:
 	for index in model.s.stations.size():
 		var station: Dictionary=model.s.stations[index]
 		if not station.get("broken",false) or int(station.get("service_left",0))>0: continue
-		if interrupt or not (moving or build_kind>=0 or placement_tool.site_tool_active() or session_panels.panels().any(func(panel): return panel.visible)):
+		if interrupt or not (moving or build_kind>=0 or placement_tool.site_tool_active() or hud.desk_open()):
 			selected_station=index
 			set_floor_drawer("machine",false)
 			refresh()
@@ -2212,7 +2225,7 @@ func save_game(slot: int=0, item_name: String="") -> bool:
 	return true
 
 func snapshot_envelope(item_name: String, history: Dictionary) -> Dictionary:
-	var envelope={"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"name":item_name,"current":OrderLog.snapshot(model.s,history.get("current",0)),"ghost":OrderLog.snapshot(ghost.s,history.get("ghost",0)) if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}
+	var envelope={"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"run_started":run_started,"name":item_name,"current":OrderLog.snapshot(model.s,history.get("current",0)),"ghost":OrderLog.snapshot(ghost.s,history.get("ghost",0)) if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}
 	if not history.is_empty(): envelope["history"]=history
 	return envelope
 
@@ -2330,6 +2343,7 @@ func parse_save_text(text: String, allow_history: bool=false) -> Dictionary:
 	var parser=JSON.new()
 	if parser.parse(text)!=OK: return {}
 	var data=parser.data
+	save_problem=FileVersion.unmarked(data)
 	if not data is Dictionary or not Units.whole(data.get("version"),1,1): return {}
 	if not data.get("name","") is String: return {}
 	if data.has("history"):
@@ -2364,7 +2378,7 @@ func parse_save_text(text: String, allow_history: bool=false) -> Dictionary:
 
 func portable_save_text() -> String:
 	return JSON.stringify({"version":1,"build":ProjectSettings.get_setting("application/config/version"),
-		"name":save_name.text.strip_edges(),"current":model.s,"ghost":ghost.s if ghost!=null else null,
+		"run_started":run_started,"name":save_name.text.strip_edges(),"current":model.s,"ghost":ghost.s if ghost!=null else null,
 		"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()})
 
 func export_portable_save() -> void:
@@ -2422,7 +2436,9 @@ func load_game(slot: int=0) -> void:
 func restore_save_data(data: Dictionary) -> void:
 	advance_until=-1
 	product_panel.hide()
-	run_started=Time.get_datetime_string_from_system()
+	# #1531: a run that is resumed on another day began on its first day. A save from before this was kept begins now.
+	var began=data.get("run_started")
+	run_started=began if began is String and LearnerRecord.is_day(began.left(10)) else Time.get_datetime_string_from_system()
 	model=Model.new()
 	model.s=data.current
 	tracked_order=int(data.get("tracked_order",-1))
@@ -2655,11 +2671,13 @@ func _process(delta) -> void:
 			var c=owner_path.pop_front()
 			owner_pos=Vector2(c[0],c[1])
 	floor_backdrop.sync()
-	floor_3d.sync(delta)
-	var key: int=floor_painter.paused_key() if not running else 0
+	detail.watch(Time.get_ticks_msec())
 	# At 12x and faster a walking worker crosses tiles between frames, so a few pictures a second show as much.
-	var moving_floor: bool=running and (not paced or speed<12 or Time.get_ticks_msec()-floor_drawn_ms>=FAST_REDRAW_MS)
-	if moving_floor or floor_signals.fading or foreman.animating or (not running and (key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS)):
+	var due: bool=detail.due(Time.get_ticks_msec()-floor_drawn_ms,0 if speed<12 else FAST_REDRAW_MS)
+	floor_3d.sync(delta,due or speed>=12 and int(detail.step().gap)==0)
+	var key: int=floor_painter.paused_key() if not running else 0
+	var moving_floor: bool=running and due
+	if moving_floor or (floor_signals.fading or foreman.animating) and (due or int(detail.step().gap)==0) or (not running and (key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS)):
 		floor_drawn_ms=Time.get_ticks_msec()
 		paused_floor_key=key
 		paused_floor_drawn_ms=Time.get_ticks_msec()
@@ -2878,7 +2896,8 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	set_status(L.f("Welcome to %s.",L.dynamic(L.t(model.s.workplace.name))))
+	var record_note: String=LearnerRecord.note_opened(str(model.s.workplace.name)) # #1782
+	set_status(L.f("Welcome to %s.",L.dynamic(L.t(model.s.workplace.name))) if record_note.is_empty() else record_note)
 	if shell.is_open(): shell.enter_session()
 	refresh()
 	return ""
