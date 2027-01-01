@@ -4687,7 +4687,6 @@ const UI={
 	"What you did in this shift is lost.":"Se pierde lo que hiciste en este turno.",
 	"Start again":"Empezar de nuevo",
 	"Go on":"Seguir",
-	"Leave this page and come back as you like. Closing the game ends the shift: it is not saved yet.":"Sal de esta página y vuelve cuando quieras. Si cierras el juego, el turno se acaba: todavía no se guarda.",
 	"Choose a container, then the place where it should go.":"Elige un contenedor y después el sitio adonde debe ir.",
 	"Wait for the next event":"Esperar al próximo suceso",
 	"Train %s to %s":"Tren %s a %s",
@@ -5025,6 +5024,13 @@ const UI={
 	"A question needs 1 to 8 accepted answers.":"Una pregunta necesita de 1 a 8 respuestas que valgan.",
 	"Before a question is asked, at least two players must have a clue. Otherwise nobody needs the others.":"Antes de hacer una pregunta, al menos dos jugadores deben tener una pista. Si no, nadie necesita a los demás.",
 	"Each answered idea has an idea and an answer.":"Cada idea respondida tiene una idea y una respuesta.",
+	"This shift is saved on this computer after everything you do. Close the game and go on later as you like.":"Este turno se guarda en este equipo después de todo lo que haces. Cierra el juego y sigue más tarde cuando quieras.",
+	"This shift could not be saved on this computer. You can go on playing, but closing the game loses what you did since the last save.":"Este turno no se pudo guardar en este equipo. Puedes seguir jugando, pero si cierras el juego pierdes lo que hiciste desde la última vez que se guardó.",
+	"The saved shift is damaged.":"El turno guardado está dañado.",
+	"The saved shift could not be read.":"No se pudo leer el turno guardado.",
+	"The saved shift was made by another version of the game.":"El turno guardado se hizo con otra versión del juego.",
+	"The saved shift is damaged, or the rules have changed since it was saved.":"El turno guardado está dañado, o las reglas han cambiado desde que se guardó.",
+	"The file stays on this computer, also when you start a new shift.":"El archivo se queda en este equipo, también cuando empiezas un turno nuevo.",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

@@ -33,6 +33,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Your own plans, blueprints, Ghost experiments, trial setups and variants, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `ghost_trial_setups.cfg`, `ghost_variants`, `brand.json`, `translations`, `content-packs.json` |
 | The moment you mark under "Try a different decision", with what you wrote there, and observations you enter for the calibration report | `user://decision_moment.json`, `user://calibration.json` |
 | Market against computer rivals: the saved market, its backup and a copy from the start of each quarter | `user://market` |
+| Container terminal: the shift you have not finished, and a file that could not be read | `user://terminal` |
 | Class market session (instructor only) | `user://market_session` |
 | A factory you share with other players: the save and their codes (the host only) | `user://shared_factory` (older ones: `shared_factory-*`) |
 | Class save host: learner codes and each learner's latest save (provider only) | the host's `folder`, default `user://class_saves` |

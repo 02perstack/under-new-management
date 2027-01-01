@@ -1,10 +1,11 @@
 extends "res://tests/test_case.gd"
-## The rules of the container terminal (#1887, #1890, #1894, #1897, #1900), without a screen: ACC-6600 to ACC-6605, ACC-6611 and ACC-6613 to ACC-6616, ACC-6618 to ACC-6620.
+## The rules of the container terminal (#1887, #1890, #1894, #1897, #1900), without a screen: ACC-6600 to ACC-6605, ACC-6611 and ACC-6613 to ACC-6616, ACC-6618 to ACC-6620, ACC-6622 to ACC-6624 (#1903).
 const Yard=preload("res://game/sim/terminal/yard.gd")
 const Events=preload("res://game/sim/terminal/events.gd")
 const Causes=preload("res://game/sim/terminal/causes.gd")
 const Ghost=preload("res://game/sim/terminal/ghost.gd")
 const Site=preload("res://game/sim/terminal/terminal_site.gd")
+const Save=preload("res://game/sim/terminal/terminal_save.gd")
 const Plays=preload("res://tests/terminal_plays.gd")
 const FIRST="res://Training/terminal-first-yard.json"
 
@@ -15,9 +16,10 @@ func run() -> void:
 	check(not read.has("problem"),"the first site is sound: %s" % read.get("problem",""))
 	site=read.get("site",{})
 	if site.is_empty(): return quit(1)
-	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,one_record_for_each_move,planted_causes,every_late_one_has_a_cause,the_ghost_meets_the_same,the_rule_of_the_ghost,what_a_choice_was_worth,no_trick_always_wins]:
+	Save.folder="user://terminal_tests_%d" % Time.get_ticks_usec()
+	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,one_record_for_each_move,planted_causes,every_late_one_has_a_cause,the_ghost_meets_the_same,the_rule_of_the_ghost,what_a_choice_was_worth,a_save_goes_on,a_damaged_save,a_write_that_fails,no_trick_always_wins]:
 		part.call()
-	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605 ACC-6611 ACC-6613 ACC-6614 ACC-6615 ACC-6616 ACC-6618 ACC-6619 ACC-6620" % checks)
+	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605 ACC-6611 ACC-6613 ACC-6614 ACC-6615 ACC-6616 ACC-6618 ACC-6619 ACC-6620 ACC-6622 ACC-6623 ACC-6624" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func yard(from: Dictionary=site, number: int=1):
@@ -679,3 +681,120 @@ func no_trick_always_wins() -> void:
 		var beaten: int=range(shifts).filter(func(n): return late.keys().any(func(other): return late[other][n]<late[way][n])).size()
 		check(beaten*3>=shifts,"another way was better than “%s” in at least a third of the shifts: %d of %d" % [way,beaten,shifts])
 	check(sum.call("near")>sum.call("planned") and sum.call("drivers")>sum.call("planned") and sum.call("ghost")>sum.call("planned"),"and yet it pays to look ahead: %s" % [late.keys().map(func(way): return [way,sum.call(way)])])
+
+# ------------------------------------------------------------------ ACC-6622 to ACC-6624: the saved shift
+
+## One step of a plan: a choice, or on to the next event.
+func step(y, way: String) -> void:
+	var choice=Plays.pick(y,way,RandomNumberGenerator.new())
+	if choice==null: y.advance_to_next()
+	else: y.act(choice)
+
+func a_save_goes_on() -> void:
+	check(Save.read()=={},"nothing is saved yet")
+	var slowest: int=0
+	var lifting: int=0
+	for number in [1,2,3]:
+		for way in ["ahead","ghost"]:
+			for minute in [0,7,26,45,71,118,163]:
+				var y=yard(site,number)
+				while y.s.time<minute*60 and y.s.events.back().time<minute*60: step(y,way)
+				if y.s.time<minute*60: y.advance(minute*60-y.s.time) # also in the middle of a lift
+				lifting+=int(not y.s.cranes.all(func(crane): return crane.box<0))
+				var at: String="shift %d, %s, minute %d" % [number,way,minute]
+				var began: int=Time.get_ticks_usec()
+				check(Save.write(y),at+" is saved")
+				slowest=maxi(slowest,Time.get_ticks_usec()-began)
+				var back: Dictionary=Save.read()
+				if not back.has("yard"):
+					check(false,"%s is read: %s" % [at,back])
+					continue
+				check(var_to_str(back.yard.s)==var_to_str(y.s),at+": the same yard to the last key")
+				while not y.s.over:
+					step(y,way)
+					step(back.yard,way)
+				check(var_to_str(back.yard.s)==var_to_str(y.s) and back.yard.result()==y.result(),at+": and the same end")
+	check(lifting>5,"some were saved in the middle of a lift: %d" % lifting)
+	print("saves: the slowest took %.1f ms" % (slowest/1000.0))
+	Save.clear()
+	check(Save.read()=={} and DirAccess.get_files_at(Save.folder).is_empty(),"a shift that is over leaves no file")
+
+## A shift in its second hour and its file.
+func played():
+	var y=yard(site,2)
+	while y.s.time<4800: step(y,"ahead")
+	return y
+
+func put(text: String) -> void:
+	DirAccess.make_dir_recursive_absolute(Save.folder)
+	var file:=FileAccess.open(Save.path(),FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+func a_damaged_save() -> void:
+	var y=played()
+	var good: String=Save.text_of(y)
+	var same: String=var_to_str(y.s)
+	var data=Site.whole(JSON.parse_string(good))
+	check(data.format==1 and data.build==ProjectSettings.get_setting("application/config/version") and data.orders.size()>5,"the file names its format and the version of the game")
+	var tried: int=0
+	var sound: int=0
+	var texts: Array=["","{","[]","7","null","{}","{\"format\":1}"]
+	for length in range(1,good.length(),97): texts.append(good.left(length))
+	for i in range(0,good.length(),41): texts.append(good.left(i)+("8" if good[i]!="8" else "3")+good.substr(i+1))
+	for where in paths(data):
+		for value in [null,"x",-1,0,1.5,1000000000000,[],{}]:
+			var bad: Dictionary=data.duplicate(true)
+			var holder=bad
+			for key in where.slice(0,-1): holder=holder[key]
+			if value==null and holder is Dictionary: holder.erase(where.back())
+			else: holder[where.back()]=value
+			texts.append(JSON.stringify(bad,"",false))
+	for text in texts:
+		tried+=1
+		var back: Dictionary=Save.parse(text)
+		if back.has("yard"):
+			sound+=1
+			if var_to_str(Site.whole(back.yard.s))!=same and back.yard.s!=y.s: check(false,"a changed yard was accepted")
+		elif not back.problem.ends_with("."): check(false,"no sentence: %s" % back)
+	check(tried>500 and sound<tried/10,"%d changes tried, %d changed nothing" % [tried,sound])
+	# Older and newer files: what need not be there may be missing, and what nobody knows is no fault.
+	var older: Dictionary=data.duplicate(true)
+	older.erase("build")
+	older["later"]={"a":1}
+	check(Save.parse(JSON.stringify(older)).get("yard")!=null,"a file without the version, with a key of a later build, is read")
+	older.site.shift.erase("road")
+	check(Save.parse(JSON.stringify(older)).has("problem"),"a site from before the drivers is refused, not guessed")
+	older=data.duplicate(true)
+	older.format=2
+	check(Save.parse(JSON.stringify(older)).problem=="The saved shift was made by another version of the game.","a format of a later build is named")
+	older=data.duplicate(true)
+	older.build="0.0.1"
+	older.check="0"
+	check(Save.parse(JSON.stringify(older)).problem.contains("the rules have changed"),"changed rules are named as a possible reason")
+	# The bad file stays as it is, and beside a new one later.
+	var broken: String=good.left(good.length()/2)
+	put(broken)
+	check(Save.read().problem==Save.DAMAGED,"half a file is refused")
+	Save.clear()
+	check(FileAccess.get_file_as_string(Save.path())==broken,"and stays where it is")
+	check(Save.write(y) and Save.read().has("yard"),"a new shift is saved")
+	var aside: Array=Array(DirAccess.get_files_at(Save.folder)).filter(func(name): return name.contains(".corrupt-"))
+	check(aside.size()==1 and FileAccess.get_file_as_string(Save.folder.path_join(aside[0]))==broken,"and the bad file stands beside it, unchanged")
+
+func a_write_that_fails() -> void:
+	var y=played()
+	check(Save.write(y),"the shift is saved")
+	var before: String=FileAccess.get_file_as_string(Save.path())
+	step(y,"ahead")
+	var pending: String=Save.path()+".tmp"
+	DirAccess.make_dir_recursive_absolute(pending.path_join("x")) # nothing can be written there
+	check(not Save.write(y) and FileAccess.get_file_as_string(Save.path())==before,"a file that cannot be opened: the old shift stays")
+	DirAccess.remove_absolute(pending.path_join("x"))
+	DirAccess.remove_absolute(pending)
+	var torn=yard(site,2)
+	torn.s=y.s.duplicate(true)
+	torn.s.orders.pop_front()
+	check(not Save.write(torn) and FileAccess.get_file_as_string(Save.path())==before,"what cannot be read back never replaces the old shift")
+	check(not FileAccess.file_exists(pending),"and leaves nothing behind")
+	check(Save.write(y) and var_to_str(Save.read().yard.s)==var_to_str(y.s),"and the next write succeeds")

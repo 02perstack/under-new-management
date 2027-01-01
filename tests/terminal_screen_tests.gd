@@ -1,9 +1,10 @@
 extends "res://tests/test_case.gd"
-## The page of the container terminal (#2222, #2225, #2227, #2230, #2235): ACC-6607 to ACC-6609, ACC-6612, ACC-6617 and ACC-6621.
+## The page of the container terminal (#2222, #2225, #2227, #2230, #2235, #2241): ACC-6607 to ACC-6609, ACC-6612, ACC-6617, ACC-6621, ACC-6625 and ACC-6626.
 const L=preload("res://game/ui/localization.gd")
 const Screen=preload("res://game/ui/terminal_screen.gd")
 const Ghost=preload("res://game/sim/terminal/ghost.gd")
 const Yard=preload("res://game/sim/terminal/yard.gd")
+const Save=preload("res://game/sim/terminal/terminal_save.gd")
 const Plays=preload("res://tests/terminal_plays.gd")
 
 var game
@@ -20,6 +21,7 @@ func run() -> void:
 	root.add_child(game)
 	await settle()
 	shell=game.shell
+	Save.folder="user://terminal_screen_tests_%d" % Time.get_ticks_usec()
 	every_sentence_has_spanish()
 	await the_way_in()
 	await what_a_place_costs()
@@ -31,11 +33,12 @@ func run() -> void:
 	await why_late()
 	await beside_the_ghost()
 	await leave_and_return()
+	await close_and_go_on()
 	await with_the_keys_of_the_browser_test()
 	await it_fits()
 	game.queue_free()
 	await settle()
-	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621" % checks)
+	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621 ACC-6625 ACC-6626" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func view(): return shell.menu_box.get_node("Terminal")
@@ -54,8 +57,8 @@ func every_sentence_has_spanish() -> void:
 	var said:=RegEx.create_from_string("return \"([A-Z][^\"]+)\"")
 	var keys: Dictionary={}
 	for hit in found.search_all(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")): keys[hit.get_string(1)]=true
-	for file in ["yard.gd","terminal_site.gd"]: for hit in said.search_all(FileAccess.get_file_as_string("res://game/sim/terminal/"+file)): keys[hit.get_string(1)]=true
-	for text in Screen.SHORT.values()+Screen.SHORT.keys()+[Ghost.RULE]+Screen.MISSED.values()+Screen.HELD.values()+Screen.STEPS.values(): keys[text]=true
+	for file in ["yard.gd","terminal_site.gd","terminal_save.gd"]: for hit in said.search_all(FileAccess.get_file_as_string("res://game/sim/terminal/"+file)): keys[hit.get_string(1)]=true
+	for text in Screen.SHORT.values()+Screen.SHORT.keys()+[Ghost.RULE]+Screen.MISSED.values()+Screen.HELD.values()+Screen.STEPS.values()+[Screen.SAVED,Screen.UNSAVED,Save.DAMAGED,"The saved shift could not be read.","The saved shift was made by another version of the game.","The saved shift is damaged, or the rules have changed since it was saved."]: keys[text]=true
 	for text in RegEx.create_from_string("\\[\"(Trucks bring[\\s\\S]*?)\\]:").search(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")).get_string(1).trim_suffix("\"").split("\",\n\t\t\""): keys[text]=true
 	check(keys.size()>90,"the texts were found: %d" % keys.size())
 	for text in keys: check(L.has_spanish(text),"has Spanish: "+text)
@@ -90,6 +93,7 @@ func planted():
 	for row in [[0,0],[0,6],[1,12],[1,13],[1,7],[2,8]]: # A1 B1 | C1 C2 B2 | B3
 		yard.s.stacks[row[0]].boxes.append(row[1])
 		yard.s.boxes[row[1]].place=yard.s.stacks[row[0]].part
+	view().kept.text=Screen.UNSAVED # no choices lead to this yard, so it cannot be saved; that is said only once
 	view().refresh()
 	await settle()
 	check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(view().wait.get_global_rect()),"a new page stands on the screen")
@@ -411,6 +415,85 @@ func leave_and_return() -> void:
 	question[0].confirmed.emit()
 	await settle()
 	check(shell.get_meta(Screen.PLAY)!=yard and shell.get_meta(Screen.PLAY).s.time==0,"then it begins anew")
+
+## What a new start of the game does: nothing in memory, only the files.
+func reopen() -> void:
+	shell.remove_meta(Screen.PLAY)
+	shell.open_title()
+	await settle()
+
+func title_button() -> Button: return shell.menu_box.get_children().filter(func(b): return b is Button)[0]
+
+func close_and_go_on() -> void:
+	game.save_game(1)
+	var factory: PackedByteArray=FileAccess.get_file_as_bytes(game.slot_paths(1)[0])
+	check(Save.parse(factory.get_string_from_utf8()).has("problem"),"a save of the factory is no shift of the terminal")
+	await create_timer(1.1).timeout # files are dated by the second
+	var yard=await begin(5)
+	check(not FileAccess.file_exists(Save.path()),"a shift in which nothing was done is not saved")
+	for i in 3: view().wait.pressed.emit()
+	check(words().contains(Screen.SAVED),"the page says that the shift is saved")
+	var before: String=var_to_str(yard.s)
+	for locale in ["es","en"]: # English last
+		for window in [Vector2i(960,600),Vector2i(1440,900)]:
+			L.select_locale(locale)
+			root.size=window
+			await reopen()
+			var card: Control=shell.menu_box.get_node("ContinueCard")
+			var seen: String="\n".join(card.find_children("*","Label",true,false).map(func(l): return l.text))
+			check(seen.contains(L.f("Shift %d",[5])) and seen.contains(L.t("Container terminal")),"Continue says what it opens: "+seen)
+			check(root.get_visible_rect().encloses(shell.menu_box.get_node("UtilityRow").get_global_rect()),"%s %s: the last row of the title is in view" % [window,locale])
+	title_button().pressed.emit()
+	await settle()
+	yard=shell.get_meta(Screen.PLAY)
+	check(shell.screen==Screen.PLAY and var_to_str(yard.s)==before,"one press goes on from the same minute with the same yard")
+	check(FileAccess.get_file_as_bytes(game.slot_paths(1)[0])==factory and not game.read_slot(1).is_empty(),"and the save of the factory is untouched")
+	# A save of the factory leaves the shift alone, and the later of the two is offered.
+	await create_timer(1.1).timeout
+	var shift: String=FileAccess.get_file_as_string(Save.path())
+	game.save_game(1)
+	check(FileAccess.get_file_as_string(Save.path())==shift,"a save of the factory leaves the shift untouched")
+	await reopen()
+	check(not shell.find_children("SaveThumbnail","",true,false).is_empty(),"the newer factory stands on the title")
+	Screen.open(shell)
+	await settle()
+	check(shell.screen==Screen.PLAY and var_to_str(shell.get_meta(Screen.PLAY).s)==before,"and the page Play still goes on with the shift")
+	# A new shift asks first.
+	view().get_node("../Again").pressed.emit()
+	await settle()
+	var question: ConfirmationDialog=shell.find_children("*","ConfirmationDialog",true,false).filter(func(one): return one.visible)[0]
+	check(FileAccess.get_file_as_string(Save.path())==shift,"the saved shift stays while the question stands")
+	question.confirmed.emit()
+	await settle()
+	check(not FileAccess.file_exists(Save.path()),"and is given up only after a yes")
+	# A disk that refuses: said once, and the last good save stays.
+	view().wait.pressed.emit()
+	shift=FileAccess.get_file_as_string(Save.path())
+	DirAccess.make_dir_recursive_absolute(Save.path()+".tmp/x")
+	view().wait.pressed.emit()
+	check(view().said.text==Screen.UNSAVED and words().contains(Screen.UNSAVED) and FileAccess.get_file_as_string(Save.path())==shift,"a write that fails is said, and the last save stays")
+	view().wait.pressed.emit()
+	check(view().said.text!=Screen.UNSAVED and words().contains(Screen.UNSAVED),"then the news go on, and the note stays")
+	DirAccess.remove_absolute(Save.path()+".tmp/x")
+	DirAccess.remove_absolute(Save.path()+".tmp")
+	view().wait.pressed.emit()
+	check(view().said.text==Screen.SAVED,"and it is said when saving works again")
+	# The end of the shift: nothing is left to go on with.
+	while shell.screen==Screen.PLAY: view().wait.pressed.emit()
+	check(shell.screen==Screen.RESULT and not FileAccess.file_exists(Save.path()),"a finished shift is no longer offered")
+	# A damaged file: no Continue, a sentence, and the file stays.
+	FileAccess.open(Save.path(),FileAccess.WRITE).store_string(shift.left(300))
+	await reopen()
+	check(not shell.find_children("SaveThumbnail","",true,false).is_empty(),"the title offers the factory instead of a damaged shift")
+	Screen.open(shell)
+	await settle()
+	check(shell.screen==Screen.START and words().contains(Save.DAMAGED),"the start page says what is wrong")
+	bar("Start the shift").pressed.emit()
+	await settle()
+	view().wait.pressed.emit()
+	check(Array(DirAccess.get_files_at(Save.folder)).any(func(name): return name.contains(".corrupt-") and FileAccess.get_file_as_string(Save.folder.path_join(name))==shift.left(300)) and Save.read().has("yard"),"the damaged file is kept beside the new shift")
+	Save.clear()
+	for file in game.slot_paths(1): DirAccess.remove_absolute(file) # the browser test has no save
 
 func with_the_keys_of_the_browser_test() -> void:
 	shell.remove_meta(Screen.PLAY)

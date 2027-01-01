@@ -371,8 +371,10 @@ func open_title() -> void:
 	var data: Dictionary=game.read_slot(slot) if slot>=0 else {}
 	var market: Dictionary=MarketPanel.latest(int(data.get("modified",-1)))
 	if not market.is_empty(): data=market
+	var terminal: Dictionary=Terminal.latest(int(data.get("modified",-1)))
+	if not terminal.is_empty(): data=terminal
 	if not data.is_empty():
-		title_action("Continue",(func(): open_saved(slot)) if market.is_empty() else (func(): MarketYear.open(self)),false)
+		title_action("Continue",(func(): Terminal.open(self)) if data.has("terminal") else (func(): open_saved(slot)) if market.is_empty() else (func(): MarketYear.open(self)),false)
 		menu_box.add_child(continue_card(data))
 	else:
 		# Someone who has never saved gets one obvious first step, as well as the four doors.
@@ -432,9 +434,10 @@ func continue_card(data: Dictionary) -> Control:
 	bookmark.add_theme_constant_override("separation",2)
 	bookmark.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	row.add_child(bookmark)
-	var picture=SaveThumbnail.node(state)
-	picture.custom_minimum_size=Vector2(128,64)
-	bookmark.add_child(picture)
+	if not data.has("terminal"): # its yard is no factory floor
+		var picture=SaveThumbnail.node(state)
+		picture.custom_minimum_size=Vector2(128,64)
+		bookmark.add_child(picture)
 	# The shift stays visible even when the save's name fills the summary or the floor is empty.
 	var shift=Label.new()
 	shift.name="SaveShift"
@@ -1448,7 +1451,7 @@ const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","n
 func save_description(data: Dictionary, include_shift: bool=true) -> String:
 	var state: Dictionary=data.get("current",{})
 	var business: Dictionary=state.get("business",{})
-	var mode: String="Market" if data.has("market") else {"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
+	var mode: String="Container terminal" if data.has("terminal") else "Market" if data.has("market") else {"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
 	var parts: Array[String]=[]
 	if not str(data.get("name","")).is_empty(): parts.append(data.name)
 	if business.has("company"): parts.append(str(business.company))

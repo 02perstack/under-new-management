@@ -58,6 +58,14 @@ Nathan Taylor designs and directs the project. AI coding agents, mainly Claude C
 
 [CLAUDE.md](../CLAUDE.md) holds the agents' instructions, and [the rules for larger changes](CONTRIBUTOR_RULES.md#planning-with-cairn) describes the planning process.
 
+## The saved shift of the container terminal
+[`terminal_save.gd`](../game/sim/terminal/terminal_save.gd) writes `user://terminal/shift.json` after everything the player does ([#1903](https://github.com/02perstack/under-new-management/issues/1903)). The file holds a format number, the version of the game, the site, the number of the shift, the time and the player's choices, not the yard itself. Reading it plays the choices again, because the same choices always give the same yard.
+
+- **Damage:** an impossible choice or another check sum refuses the file. It is never written over: a new shift renames it to `shift.json.corrupt-<time>`.
+- **A change of the rules** in `yard.gd` or `draws.gd` that alters what happened also refuses older files, with a sentence. Numbers in the site file may change freely: each save carries its own site.
+- **New keys in the state** need nothing here. A new key that the site must have needs a default for older files.
+- **Apart from the factory:** neither reads or writes the files of the other.
+
 ## The container terminal in numbers
 A training game with an invented place. Nothing here says how a real site performs.
 

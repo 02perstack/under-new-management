@@ -37445,5 +37445,99 @@
   "ACC-6620"
  ],
  "next_action": "A native speaker reads the Spanish (#1466). No picture was rendered. The time it takes in a browser is not measured."
+},
+{
+ "id": "ACC-6622",
+ "description": "A saved shift of the terminal goes on from the same second with the same yard (#2239)",
+ "acceptance": "terminal_tests.gd: three shifts by two plans are saved at seven moments, also in the middle of a lift. Each file gives the same state to the last key, and both yards played on with the same choices end the same. The file names its format and the version of the game.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6602"
+ ],
+ "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6623",
+ "description": "A damaged terminal save is refused and kept (#2240)",
+ "acceptance": "terminal_tests.gd: a good save is cut off, changed letter by letter and changed value by value in more than 500 fixed ways. Each is refused with a sentence, or gives the same yard. The bad file stays, and a new shift stands beside it.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6622"
+ ],
+ "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6624",
+ "description": "A write that fails keeps the terminal shift saved before (#2239)",
+ "acceptance": "terminal_tests.gd: a file that cannot be opened and a file that cannot be read back each leave the last good save byte for byte, and the next write succeeds.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6622"
+ ],
+ "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6625",
+ "description": "Continue on the title goes on with a saved terminal shift (#2241)",
+ "acceptance": "terminal_screen_tests.gd: the later of the factory, the market and the terminal is offered, one press opens the shift at the same minute, and a new shift asks before the old one is given up. A damaged file and a failed write are said in words. English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/shell.gd",
+  "game/ui/market_panel.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6622"
+ ],
+ "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6626",
+ "description": "Saves of the terminal and of the factory never touch each other (#1903)",
+ "acceptance": "terminal_screen_tests.gd: saving a shift leaves the factory save byte for byte, saving the factory leaves the shift, both still load, and a factory save is refused as a shift.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd",
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6622"
+ ],
+ "next_action": "Keep the test green."
 }
 ]

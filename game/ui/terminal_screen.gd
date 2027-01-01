@@ -1,5 +1,5 @@
 extends VBoxContainer
-## #2222, #2225, #2227, #2230, #2235, #2238: one shift of the container terminal on one page of the menu. The rules live in
+## #2222, #2225, #2227, #2230, #2235, #2238, #2241: one shift of the container terminal on one page of the menu. The rules live in
 ## game/sim/terminal/yard.gd; this page reads its state and sends choices. Time stands still while the player thinks.
 ## Every place is one button: press it to choose its container, then press where it should go. That is the same for a
 ## mouse, a finger, the keyboard and a controller.
@@ -7,6 +7,7 @@ extends VBoxContainer
 const Yard=preload("res://game/sim/terminal/yard.gd")
 const Ghost=preload("res://game/sim/terminal/ghost.gd")
 const Causes=preload("res://game/sim/terminal/causes.gd")
+const Save=preload("res://game/sim/terminal/terminal_save.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 const FIRST="res://Training/terminal-first-yard.json"
@@ -14,6 +15,8 @@ const PLAY="terminal"
 const START="terminal_start"
 const RESULT="terminal_result"
 const JOURNEY="terminal_journey"
+const SAVED="This shift is saved on this computer after everything you do. Close the game and go on later as you like."
+const UNSAVED="This shift could not be saved on this computer. You can go on playing, but closing the game loses what you did since the last save."
 const NEWS=4 # so many of the last events stand in the line above the button, and half of them in a small window
 
 ## What a refusal is called in the narrow space under a stack. Pressing the place says it in full.
@@ -65,6 +68,7 @@ var cranes: Label
 var timetable: Array=[]
 var recent: Label
 var said: Label
+var kept: Label
 var wait: Button
 
 # ------------------------------------------------------------------ the three pages
@@ -82,8 +86,20 @@ static func for_a_finger(button: Button) -> Button:
 
 static func text_of(words: Dictionary) -> String: return words["es" if L.spanish() else "en"]
 
-## The start page, the shift that is still running, or the result of the last one.
+## #2241: the saved shift for the title's Continue card, like a slot's data, when it is newer than `than`; else {}.
+static func latest(than: int) -> Dictionary:
+	if not FileAccess.file_exists(Save.path()): return {}
+	var modified: int=FileAccess.get_modified_time(Save.path())
+	if modified<=than: return {}
+	var saved: Dictionary=Save.read()
+	if not saved.has("yard"): return {}
+	var s: Dictionary=saved.yard.s
+	return {"terminal":true,"shift":s.number,"saved_at":Time.get_datetime_string_from_unix_time(modified+int(Time.get_time_zone_from_system().bias)*60),"current":{"business":{"shift":s.number},"minute":s.time/60}}
+
+## The shift that is still running or was saved, the result of the last one, or the start page.
 static func open(host) -> void:
+	var saved: Dictionary={} if host.has_meta(PLAY) else Save.read()
+	if saved.has("yard"): host.set_meta(PLAY,saved.yard)
 	if host.has_meta(PLAY):
 		if host.get_meta(PLAY).s.over: show_result(host)
 		else: play(host)
@@ -93,6 +109,9 @@ static func open(host) -> void:
 	if read.has("problem"):
 		add_line(host.menu_box,L.dynamic(read.problem))
 		return
+	if saved.has("problem"):
+		add_line(host.menu_box,L.t(saved.problem),true)
+		add_line(host.menu_box,L.t("The file stays on this computer, also when you start a new shift."))
 	add_line(host.menu_box,text_of(read.site.title),true)
 	add_line(host.menu_box,text_of(read.site.basis))
 	for line in ["Trucks bring containers for three trains. The letter of a container is the letter of its train.",
@@ -112,6 +131,7 @@ static func begin(host, site: Dictionary, number: int) -> void:
 	var made=Yard.new()
 	var refusal: String=made.start(site,number)
 	assert(refusal.is_empty(),refusal)
+	Save.clear()
 	host.set_meta(PLAY,made)
 	play(host)
 
@@ -272,7 +292,7 @@ func setup(host, of_yard) -> void:
 	for i in yard.s.trains.size()+1: timetable.append(add_line(self,"")) # the last one is the road
 	recent=add_line(self,"")
 	for_a_finger(shell.add_action(L.t("Start this shift again"),func(): shell.confirm_discard("Start this shift again?",func(): begin(shell,yard.s.site,yard.s.number),"What you did in this shift is lost.",["Start again","Go on"]))).name="Again"
-	add_line(shell.menu_box,L.t("Leave this page and come back as you like. Closing the game ends the shift: it is not saved yet."))
+	kept=add_line(shell.menu_box,L.t(SAVED))
 	said=add_line(shell.page_bar,L.t("Choose a container, then the place where it should go."))
 	said.name="Said"
 	said.custom_minimum_size.x=300 # a new line as narrow as one letter would push the whole page off the screen for good
@@ -358,13 +378,18 @@ func press_place(part: int) -> void:
 func pass_time() -> void: after(tell(yard.advance_to_next()))
 
 func after(news: Array) -> void:
-	if yard.s.over: return show_result(shell)
+	if yard.s.over:
+		Save.clear()
+		return show_result(shell)
 	if shell.settings.get_value("terminal","last_shift",0)!=yard.s.number: # the browser test also looks for this
 		shell.settings.set_value("terminal","last_shift",yard.s.number)
 		shell.save_settings()
 	var last: String=" ".join(news.slice(-NEWS))
 	recent.text=L.f("Last news: %s",[last])
-	say(last if scale_of(shell)>=0.6 else " ".join(news.slice(-NEWS/2)))
+	var was: String=kept.text
+	kept.text=L.t(SAVED if Save.write(yard) else UNSAVED)
+	if kept.text!=was: say(kept.text) # once, where it is seen; the news stand in their own line too
+	else: say(last if scale_of(shell)>=0.6 else " ".join(news.slice(-NEWS/2)))
 	refresh()
 
 func say(text: String) -> void:
