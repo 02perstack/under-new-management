@@ -1,0 +1,132 @@
+extends "res://tests/test_case.gd"
+## ACC-6352 (#1699): at a first launch about a third of each main page waits behind one button, and the button brings it
+## back for good. ACC-6353: the floor of a new player's first shift has the simple interface. Who knows the game keeps every page.
+const L=preload("res://game/ui/localization.gd")
+const Calm=preload("res://game/ui/calm_start.gd")
+const SimpleMode=preload("res://game/ui/simple_mode.gd")
+## The same count stands in docs/planning/first-hour-screens.md: page -> [buttons in all, for a new player].
+const COUNT={"title":[9,6],"door_Learn":[12,7],"door_Play":[8,4],"door_Train others":[8,5],"door_Create":[5,3]}
+
+func settle(frames: int=3) -> void:
+	for frame in frames: await process_frame
+
+func show_page(shell, page: String) -> void:
+	if page=="title": shell.open_title()
+	else: shell.open_door(page.trim_prefix("door_"))
+	await settle()
+
+func seen(shell) -> Array:
+	return shell.menu_box.find_children("*","Button",true,false).filter(func(b): return b.is_visible_in_tree() and b.name!="ShowEverything")
+
+func captions(shell) -> Array: return seen(shell).map(func(b): return b.text.get_slice("\n",0))
+
+func more(shell) -> Button: return shell.menu_box.get_node_or_null("ShowEverything")
+
+func clear_saves(game) -> void:
+	for slot in 4:
+		for path in game.slot_paths(slot): DirAccess.remove_absolute(path)
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	var shell=game.shell
+	clear_saves(game)
+	check(not Calm.on(shell) and not SimpleMode.first_hour(game),"a player who has the game already sees no change")
+	shell.start_guide()
+	await settle()
+	shell.stop_guide()
+	game.refresh()
+	await settle()
+	var whole: Array=floor_controls(game)
+	for page in COUNT:
+		await show_page(shell,page)
+		check(captions(shell).size()==COUNT[page][0] and more(shell)==null,"%s is whole: %d" % [page,captions(shell).size()])
+	shell.settings.set_value("player","seen_landing",false)
+	shell.open_start()
+	await settle()
+	check(shell.screen==shell.LANDING and Calm.on(shell),"a first launch is calm")
+	var all: int=0
+	var few: int=0
+	for page in COUNT:
+		await pages(shell,page)
+		all+=COUNT[page][0]
+		few+=COUNT[page][1]
+	check(all-few>=all/3.0,"a third of the menu pages waits: %d of %d" % [all-few,all])
+	await the_floor(game,whole)
+	await settings_page(shell)
+	# A saved game: the title is whole, because Load game is what a returning player looks for.
+	Calm.turn(shell,true)
+	game.save_game(1)
+	await show_page(shell,"title")
+	check(captions(shell).has("Load game") and more(shell)==null,"with a save the title is whole")
+	clear_saves(game)
+	Calm.turn(shell,false)
+	if failures.is_empty(): print("PASS: calm start %d checks: ACC-6352 ACC-6353" % checks)
+	quit(0 if failures.is_empty() else 1)
+
+func pages(shell, page: String) -> void:
+	await show_page(shell,page)
+	check(captions(shell).size()==COUNT[page][1],"%s for a new player: %s" % [page,captions(shell)])
+	var button: Button=more(shell)
+	check(button!=null and button.text=="Show everything (%d more)" % (COUNT[page][0]-COUNT[page][1]),"the button says how many wait")
+	# harness/web_smoke.py walks these two pages by Tab at a first launch.
+	if page=="title": check(captions(shell).find("Settings")==4 and captions(shell).find("Play")==2,"web_smoke.py counts the title: %s" % [captions(shell)])
+	if page=="door_Play": check(captions(shell).find("Sandbox practice")==3,"web_smoke.py counts Play: %s" % [captions(shell)])
+	check(shell.update_tab_order().has(button) and shell.update_tab_order().all(func(c): return c.is_visible_in_tree()),"Tab reaches the button and nothing hidden")
+	for caption in Calm.LATER[page]: check(shell.menu_box.find_children("*","Button",true,false).any(func(b): return b.text.get_slice("\n",0)==caption),"%s still has %s" % [page,caption])
+	button.grab_focus()
+	button.pressed.emit()
+	await settle()
+	var back: Control=root.gui_get_focus_owner()
+	check(captions(shell).size()==COUNT[page][0] and not button.visible and back is Button and back.text.get_slice("\n",0) in Calm.LATER[page],"%s is whole again and the keyboard stands on the first of them" % page)
+	check(shell.menu_scroll.get_global_rect().intersects(back.get_global_rect()),"and it is in view")
+	shell.open_settings()
+	await show_page(shell,page)
+	check(captions(shell).size()==COUNT[page][0] and more(shell)==null,"%s stays whole" % page)
+
+func floor_controls(game) -> Array:
+	var menu: PopupMenu=game.game_menu.get_popup()
+	var entries: Array=range(menu.item_count).filter(func(i): return not menu.is_item_separator(i)).map(func(i): return "Menu: "+menu.get_item_text(i))
+	return game.find_children("*","BaseButton",true,false).filter(func(b): return b.is_visible_in_tree() and not game.shell.is_ancestor_of(b)).map(func(b): return str(b.text)+" ("+str(b.name)+")")+entries
+
+func the_floor(game, whole: Array) -> void:
+	game.shell.start_guide()
+	await settle()
+	check(SimpleMode.enabled(game) and not game.simple_prompt.visible and game.shell.guide_card.visible,"the first shift has the simple interface, and only the guide says what comes next")
+	var taught: int=floor_controls(game).size()
+	check(taught<=whole.size()*2/3.0,"the lesson shows at most two thirds: %d of %d" % [taught,whole.size()])
+	game.shell.stop_guide()
+	game.refresh()
+	await settle()
+	var calm: Array=floor_controls(game)
+	print("floor: whole %d, lesson %d, lesson closed %d" % [whole.size(),taught,calm.size()])
+	check(calm.size()>taught and calm.size()<whole.size() and not game.hud.rail_button("Undo").visible,"with the lesson closed a part comes back: %d" % calm.size())
+	check(game.hud.rail_button("Machines").visible and game.play_button.is_visible_in_tree(),"what the lesson needs stays")
+	game.handle_game_menu(18)
+	await settle()
+	check(not SimpleMode.enabled(game) and floor_controls(game).size()>=whole.size(),"the Menu brings the full interface back")
+	game.shell.settings.erase_section_key("interface","simple_mode")
+	game.refresh()
+	check(SimpleMode.enabled(game),"without a choice it is the simple one")
+	game.shell.launch(1,true)
+	await settle()
+	check(not SimpleMode.enabled(game) and game.hud.rail_button("Undo").visible and not game.simple_prompt.visible,"every other game has the full interface at once")
+
+func settings_page(shell) -> void:
+	for calm in [true,false]:
+		shell.open_settings()
+		await settle()
+		var row: Array=seen(shell).filter(func(b): return b.text.begins_with("Menu pages: "))
+		check(row.size()==1 and row[0].text=="Menu pages: "+("only what a new player needs" if calm else "everything"),"Settings says what the pages show")
+		row[0].pressed.emit()
+		await settle()
+		check(Calm.on(shell)!=calm,"and changes it")
+	check(Calm.shown(shell).is_empty(),"the calmer screen starts folded again")
+	L.select_locale("es")
+	await show_page(shell,"door_Learn")
+	check(more(shell)!=null and more(shell).text=="Mostrar todo (5 más)","in Spanish the same buttons wait")
+	L.select_locale("en")

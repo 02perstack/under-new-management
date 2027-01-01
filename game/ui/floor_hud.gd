@@ -1888,7 +1888,7 @@ func gate_guide() -> void:
 		hide.append_array(host.replacing_actions)
 	var previous: Array=gated.duplicate()
 	for control in previous:
-		if not control in hide: control.visible=true
+		if not control in hide: control.visible=not (SimpleMode.enabled(host) and control.get_meta("tool","") in SimpleMode.HIDDEN_TOOLS)
 	gated.clear()
 	for control in hide:
 		if control.visible or control in previous:
@@ -1897,7 +1897,8 @@ func gate_guide() -> void:
 	var look: String="AccentButton" if host.foreman.on_card() else "IconButton"
 	if not machine_proxies.is_empty() and move_action().theme_type_variation!=look: move_action().theme_type_variation=look
 	var menu: PopupMenu=host.game_menu.get_popup()
-	for id in host.shell.GUIDE_BLOCKED_MENU: menu.set_item_disabled(menu.get_item_index(id),guiding)
+	for id in host.shell.GUIDE_BLOCKED_MENU:
+		if menu.get_item_index(id)>=0: menu.set_item_disabled(menu.get_item_index(id),guiding)
 
 
 ## #72: the shift's goals above the notices, shown with the notices. A goal that appears, or is met or missed,

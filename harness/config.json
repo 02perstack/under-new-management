@@ -78,6 +78,7 @@
     "calendar_tests.gd",
     "calibration_fit_tests.gd",
     "callout_text_tests.gd",
+    "calm_start_tests.gd",
     "campaign_brief_tests.gd",
     "campaign_cash_ui_tests.gd",
     "campaign_chapters_tests.gd",
@@ -693,6 +694,10 @@
     },
     "campaign_cash_ui_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "calm_start_tests.gd": {
+      "pattern": "PASS: calm start \\d+ checks: ACC-6352 ACC-6353",
       "count": 1
     },
     "campaign_chapters_tests.gd": {

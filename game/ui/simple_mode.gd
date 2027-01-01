@@ -4,10 +4,17 @@ extends RefCounted
 ## model, the Ghost or the guide step: it only sets control visibility and one label.
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
+const CalmStart=preload("res://game/ui/calm_start.gd")
+## Menu entries that no first shift uses: Friday Rush and the jump to the next scheduled order.
+const LATER_MENU=[4,7]
 const HIDDEN=["Products","Shift plan","Save a Ghost"]
 
 static func enabled(game) -> bool:
-	return bool(game.shell.settings.get_value("interface","simple_mode",false))
+	return bool(game.shell.settings.get_value("interface","simple_mode",first_hour(game)))
+
+## #1699: on the floors of the first hour a new player who has not chosen an interface gets the simple one.
+static func first_hour(game) -> bool:
+	return CalmStart.on(game.shell) and game.model!=null and game.model.s.get("workshop_guide",{}).get("kind","")=="first_shift"
 
 static func set_enabled(game, on: bool) -> void:
 	game.shell.settings.set_value("interface","simple_mode",on)
@@ -47,7 +54,8 @@ static func apply(game) -> void:
 	for tool in HIDDEN_TOOLS:
 		var button: Button=game.hud.rail_button(tool)
 		if button!=null: button.visible=not simple
-	game.simple_prompt.visible=simple
+	game.simple_prompt.set_meta("simple",simple)
+	game.simple_prompt.visible=simple and not first_hour(game) # the guide card says what comes next there
 	update_prompt(game)
 	game.layout_game_menu()
 	var leads_to: String="Full interface" if simple else "Simple guided mode"

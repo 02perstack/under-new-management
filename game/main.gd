@@ -384,7 +384,7 @@ func desk_missing(id: int) -> bool:
 ## Fills the Menu again when another set of desks belongs in it. Every entry that stays keeps its text and state.
 func layout_game_menu() -> void:
 	var menu: PopupMenu=game_menu.get_popup()
-	var groups: Array=GAME_MENU.map(func(group): return [group[0],group[1].filter(func(entry): return group!=GAME_MENU[DESK_MENU] or not desk_hidden(entry[1]))])
+	var groups: Array=GAME_MENU.map(func(group): return [group[0],group[1].filter(func(entry): return group!=GAME_MENU[DESK_MENU] or not desk_hidden(entry[1])).filter(func(entry): return not (entry[1] in SimpleMode.LATER_MENU and shell!=null and SimpleMode.enabled(self) and SimpleMode.first_hour(self)))])
 	var wanted: Array=[]
 	for group in groups: wanted.append_array(group[1].map(func(entry): return entry[1]))
 	if menu.get_meta("entries",[])==wanted: return
@@ -1469,6 +1469,7 @@ func refresh() -> void:
 		order_button.visible=casual
 		if hud!=null: layout_floor_toolbar()
 	if hud!=null and hud.campaign_button.text!=hud.campaign_caption(): layout_floor_toolbar()
+	if hud!=null and simple_prompt.get_meta("simple",false)!=SimpleMode.enabled(self): layout_floor_toolbar() # the first shift of a new player has the simple interface
 	if casual and model.open_orders()==0: play_button.tooltip_text=L.t("Pick an order to work on, then start the shift clock.")
 	elif running: play_button.tooltip_text=L.t("Pause the shift clock so you can plan while no time passes.")
 	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")

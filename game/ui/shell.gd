@@ -24,6 +24,7 @@ const Nodes=preload("res://game/ui/nodes.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const CalmStart=preload("res://game/ui/calm_start.gd")
 const CoopHost=preload("res://game/coop_host.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const BarrierReport=preload("res://game/ui/barrier_report.gd")
@@ -347,6 +348,7 @@ func open_start() -> void:
 	var returning: bool=latest_slot()>=0 or settings.get_value("player","seen_landing",false)
 	if not returning:
 		settings.set_value("player","seen_landing",true)
+		settings.set_value(CalmStart.SECTION,"calm",true)
 		save_settings()
 		game.floor_camera.set_floor_look(game.floor_camera.standard_look())
 		open_landing()
@@ -391,6 +393,7 @@ func open_title() -> void:
 		small.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		small.clip_text=true
 		small.add_theme_font_size_override("font_size",maxi(13,theme.default_font_size-6))
+	if data.is_empty(): CalmStart.fold(self) # a returning player looks for Load game
 
 ## save_description in the player's language, part by part ("Shift 1" fills Spanish "Turno %d").
 func describe_save(data: Dictionary, include_shift: bool=true) -> String:
@@ -555,6 +558,7 @@ func open_door(id: String) -> void:
 			add_mode("Make a campaign","Put your own scenarios in an order and play them one after another.",game.open_campaign_builder)
 			add_mode("Change one rule","Change one number of a small factory and see what it does. No lesson and no score.",func(): open_learning(load("res://game/ui/change_rule_ui.gd").open,"Create"))
 			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
+	CalmStart.fold(self)
 
 ## A card of the Learn page: what it is, how much of it is done, how long it takes. `count` is [done, all]; -1 done when nothing keeps it.
 func add_lesson(title: String, description: String, count: Array, minutes: String, action: Callable) -> void:
@@ -1026,6 +1030,7 @@ func start_guide() -> void:
 	guided_model=game.model
 	guide_edit_minute=-1
 	guide_step=0
+	game.refresh() # #1699: a new player gets the simple interface here
 	update_guide()
 
 func make_guide_card() -> void:
@@ -1524,6 +1529,9 @@ func open_settings() -> void:
 	add_settings_section("Game")
 	add_action(L.f("Interface: %s",L.t("Simple guided mode") if SimpleMode.enabled(game) else L.t("Full interface")),func():
 		SimpleMode.toggle(game)
+		open_settings())
+	add_action(L.f("Menu pages: %s",L.t("only what a new player needs") if CalmStart.on(self) else L.t("everything")),func():
+		CalmStart.turn(self,not CalmStart.on(self))
 		open_settings())
 	var trainer: bool=settings.get_value("gameplay","trainer_controls",false)
 	add_action(L.f("Trainer controls: %s",L.t("On" if trainer else "Off")),func():

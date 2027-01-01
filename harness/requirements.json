@@ -36629,5 +36629,47 @@
   "ACC-6350"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6352",
+ "description": "At a first launch about a third of each menu page waits behind one button, and nothing is removed (#1699)",
+ "acceptance": "calm_start_tests.gd:pages: the buttons of the title and the four doors are counted whole and for a new player, as in docs/planning/first-hour-screens.md. Show everything says how many wait, brings them back for good and puts the keyboard on the first of them; Tab never reaches a hidden one. Settings switches it, a saved game makes the title whole, and a player who had the game before sees no change. What waits is a guess: no new player has been watched.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/calm_start.gd",
+  "game/ui/shell.gd",
+  "harness/web_smoke.py"
+ ],
+ "tests": [
+  "tests/calm_start_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4669"
+ ],
+ "next_action": "Watch new players, then let the owner decide what may be removed."
+},
+{
+ "id": "ACC-6353",
+ "description": "The floor of a new player's first shift has the simple interface, and every other game the full one (#1699)",
+ "acceptance": "calm_start_tests.gd:the_floor: at a first launch the guided first shift shows 23 of 44 buttons and Menu entries, only the guide card says what comes next, and Undo, Lenses and the desks stay away when the lesson is closed. The Menu brings the full interface back, and the choice is kept. A game that is not the first shift starts with the full interface.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/simple_mode.gd",
+  "game/ui/calm_start.gd",
+  "game/ui/floor_hud.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/calm_start_tests.gd",
+  "tests/simple_mode_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6352"
+ ],
+ "next_action": "None."
 }
 ]
