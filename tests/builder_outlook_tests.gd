@@ -47,7 +47,11 @@ func arrows() -> void:
 	check(editor.grid.flow[0][0]==editor.grid.receiving_cell(),"The first step gets its work from the entry.")
 	editor.grid.tile_at(Vector2i(5,5)).grab_focus()
 	for frame in 3: await process_frame
-	check(failures.is_empty(),"The arrows are drawn.")
+	check(editor.grid.flow.size()==2 and editor.grid.arrows.size()==4,"Both arrows are drawn, each with its dark edge: %d for %s" % [editor.grid.arrows.size(),editor.grid.flow])
+	for index in editor.grid.arrows.size():
+		var way: Array=editor.grid.flow[int(index/2.0)].map(func(cell): return editor.grid.iso(Vector2(cell)))
+		var head: PackedVector2Array=editor.grid.arrows[index]
+		check(head[0].distance_to(way[1])<30.0 and head[0].distance_to(way[1])<head[1].distance_to(way[1]) and head[0].distance_to(way[1])<head[2].distance_to(way[1]),"The head points to where the work goes: %s %s" % [way,head])
 	editor.use_tool("pick")
 	check(editor.grid.flow.is_empty(),"With empty hands there are no arrows.")
 	var linked: Dictionary=start()
@@ -128,6 +132,9 @@ func compared() -> void:
 		print("Estimate %+d steps an order, played shift %+d steps%s: machine %d to %d, %d" % [guess,real,"" if signi(guess)==signi(real) else " (they disagree)",change[0],change[1],change[2]])
 	print("The estimate points the same way as the played shift on %d of %d plans" % [agreed,tried])
 	check(tried>=8 and agreed*4>=tried*3,"The estimate points the right way on three plans of four: %d of %d" % [agreed,tried])
+	# what the player is told is what was measured
+	var told: RegExMatch=RegEx.create_from_string("On (\\d+) of (\\d+) plans in `tests/builder_outlook_tests.gd`").search(FileAccess.get_file_as_string("res://docs/KNOWN_LIMITATIONS.md"))
+	check(told!=null and [int(told.get_string(1)),int(told.get_string(2))]==[agreed,tried],"The document says how often: %s, measured %d of %d" % [told.get_string() if told!=null else "nothing",agreed,tried])
 
 func run() -> void:
 	L.install()

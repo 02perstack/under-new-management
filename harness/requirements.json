@@ -35186,5 +35186,24 @@
   "ACC-6506"
  ],
  "next_action": "A person should try it on a keyboard that is not English."
+},
+{
+ "id": "ACC-6565",
+ "description": "The tests of the estimate see the arrows that are drawn and the number the document tells (#1904)",
+ "acceptance": "builder_outlook_tests.gd: each way of the work has an arrow that was drawn with its head toward where the work goes. The number of plans on which the estimate agrees with the played shift is the one in docs/KNOWN_LIMITATIONS.md.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/planner/site_plan.gd",
+  "docs/KNOWN_LIMITATIONS.md"
+ ],
+ "tests": [
+  "tests/builder_outlook_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6505"
+ ],
+ "next_action": "None."
 }
 ]
