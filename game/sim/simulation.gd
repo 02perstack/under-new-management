@@ -3745,6 +3745,7 @@ func record_layout(before: Array, cost: float, removed: int=-1) -> void:
 	if not layout_history.is_empty() and (layout_history.back().minute!=s.minute or layout_history.back().after!=before):
 		layout_history.clear()
 	layout_redo.clear()
+	SitePlacement.redo_stack(self).clear()
 	layout_history.append({"minute":s.minute,"before":before,"after":s.stations.duplicate(true),"cost":cost,"removed":removed})
 	if layout_history.size()>LAYOUT_HISTORY_LIMIT and not layout_joining: layout_history.pop_front()
 

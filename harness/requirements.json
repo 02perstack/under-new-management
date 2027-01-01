@@ -35223,5 +35223,23 @@
   "ACC-6562"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6567",
+ "description": "A new edit of a machine or of a placed item ends what could be redone of both (#1910)",
+ "acceptance": "builder_actions_tests.gd: a rack is placed and undone and a machine moves onto its tiles; redo brings no rack back and costs nothing, and the move itself can be undone and redone. The same with a machine move that is undone before a rack takes the tiles.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6561"
+ ],
+ "next_action": "None."
 }
 ]

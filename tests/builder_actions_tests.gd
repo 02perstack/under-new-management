@@ -647,6 +647,50 @@ func whole_floor_price() -> void:
 	written.stations[0].process_minutes=1
 	check(int(Scenario.parse(JSON.stringify(written)).model.s.stations[0].get("process_minutes",0))==1,"A scenario starts with the minutes that are written in it.")
 
+## Machines that stand on a placed item.
+func overlaps() -> Array:
+	var model=game.model
+	var taken: Dictionary=SitePlacement.layer_tiles(model.s,["object","wall","unit","door"])
+	return range(model.s.stations.size()).filter(func(index): return model.station_cells(model.s.stations[index]).any(func(cell): return taken.has(cell)))
+
+func rack_at(cell: Vector2i) -> bool: return SitePlacement.place(game.model,"s00",cell).begins_with("Placed")
+
+func move_to(index: int, cell: Vector2i) -> bool:
+	return game.model.place(int(game.model.s.stations[index].kind),cell,index,0).begins_with("Layout updated")
+
+## A tile where a rack fits, and machine 0 too once the rack is gone.
+func shared_spot() -> Vector2i:
+	for y in game.model.site_height():
+		for x in game.model.site_width():
+			var cell=Vector2i(x,y)
+			if cell==at_floor(0) or not SitePlacement.check(game.model,"s00",cell).is_empty(): continue
+			if game.model.place(int(game.model.s.stations[0].kind),cell,0,0,true).is_empty(): return cell
+	return Vector2i(-1,-1)
+
+## ACC-6567: a new edit of either kind ends what could be redone of both.
+func redo_keeps_off() -> void:
+	fresh_floor()
+	var model=game.model
+	var spot: Vector2i=shared_spot()
+	check(rack_at(spot),"A rack stands.")
+	floor_press("undo")
+	check(move_to(0,spot),"The machine goes there.")
+	var after: Array=standing()
+	floor_press("redo")
+	check(standing()==after and overlaps().is_empty(),"The rack does not come back on the machine, and costs nothing: "+game.status.text)
+	floor_press("undo")
+	floor_press("redo")
+	check(standing()==after,"The move itself can be undone and redone: "+game.status.text)
+	# the other way round
+	fresh_floor()
+	model=game.model
+	check(move_to(0,spot),"The machine goes there.")
+	floor_press("undo")
+	check(rack_at(spot),"The rack takes its place.")
+	after=standing()
+	floor_press("redo")
+	check(standing()==after and overlaps().is_empty(),"The machine does not come back on the rack: "+game.status.text)
+
 ## The mouse on the floor: the button goes down and up on one tile.
 func floor_click(cell: Vector2i) -> void:
 	game.floor_camera.set_keyboard_floor(false)
@@ -871,6 +915,7 @@ func run() -> void:
 	group_is_one_step()
 	bought_at_catalogue_pace()
 	whole_floor_price()
+	redo_keeps_off()
 	copied_room()
 	await floor_buttons()
 	await own_keys()
