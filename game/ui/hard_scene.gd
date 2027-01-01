@@ -1,15 +1,21 @@
 extends RefCounted
-## #1628: what stands around a painful scene: a plain warning before it, a way out on every page that asks nothing and costs nothing,
-## and a page that says where real help is found. A dilemma with a `warning` gets all three. The list of services is a draft:
+## #1628 and #1641: what stands around a painful scene: a plain warning before every play, a way out on every page that asks nothing and
+## costs nothing, and a page that says where real help is found. A dilemma, a role day or a hazard lesson with a `warning` in its data gets
+## all three; the data says only what the scene is about, and REST is the same for all. The list of services is a draft:
 ## only addresses that were opened stand in it, each with the day on which it was read.
 
 const L=preload("res://game/ui/localization.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const SERVICES="res://game/data/support_services.json"
 const HELP="Where to find real help"
+const REST=["You can leave at any moment: every page has a button for it. Leaving costs nothing, and the game tells nobody. At most, this device remembers where you stopped. If you have been through something like this, you need not play it.",
+	"An AI tool wrote this. Nobody has reviewed it. Please do not use it with a group before an adviser who knows the subject has read it."]
 
 static func services() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(SERVICES))
+
+static func warning(entry: Dictionary) -> String:
+	return "\n\n".join([RoleDay.text(entry.warning,L.spanish())]+REST.map(func(part): return L.t(part)))
 
 static func page(game, title: String, text: String) -> void:
 	game.session_panels.report_header.text=L.t(title).to_upper()
@@ -28,11 +34,11 @@ static func clear(game) -> void:
 ## `picks` are the decisions of an earlier visit; `begin` opens the scene after the decisions it is given.
 static func warn(game, entry: Dictionary, picks: Array, begin: Callable, back: Callable) -> void:
 	clear(game)
-	if not picks.is_empty(): game.report_link(L.f("Go on with decision %d of %d",[picks.size()+1,entry.moments.size()]),func(): begin.call(picks))
+	if not picks.is_empty(): game.report_link(L.f("Go on with decision %d of %d",[picks.size()+1,RoleDay.followed(entry.duplicate(true),picks).moments.size()]),func(): begin.call(picks))
 	game.report_link(L.t("Go on to the scene" if picks.is_empty() else "Start the scene again"),func(): begin.call([]))
 	game.report_link(L.t("Not today: back to the list"),back)
 	game.report_link(L.t(HELP),func(): show_help(game,func(): warn(game,entry,picks,begin,back)))
-	page(game,"Before you begin",RoleDay.text(entry.warning,L.spanish()))
+	page(game,"Before you begin",warning(entry))
 
 ## Under the answers of every page of such a scene.
 static func ways_out(game, leave: Callable, again: Callable) -> void:

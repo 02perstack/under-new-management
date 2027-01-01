@@ -261,6 +261,9 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 	if spanish: check(not shown.contains("What happened") and not shown.contains("This dilemma"),"ACC-4103: no English left: "+id)
 	check(game.model.s==floor_before,"ACC-4103: the player's own floor is untouched: "+id)
 	press(L.t("Play the day again"))
+	if entry.has("warning"):
+		check(not game.report_text.text.contains(RoleDay.text(entry.moments[0].prompt,spanish).get_slice("{",0)),"#1628: the warning comes before every play: "+id)
+		press(L.t("Go on to the scene"))
 	check(game.report_text.text.contains(RoleDay.text(entry.moments[0].prompt,spanish).get_slice("{",0)),"ACC-4103: it can be played again: "+id)
-	press(L.t("All dilemmas"))
+	press(L.t("Leave this scene now" if entry.has("warning") else "All dilemmas"))
 	check(game.report_links.get_children().any(func(b): return b.text==RoleDay.text(entry.title,spanish)) and game.report_text.text.contains(L.t("Not reviewed: no qualified person has checked these lessons yet.")),"ACC-4103: the way back leads to the list of dilemmas: "+id)

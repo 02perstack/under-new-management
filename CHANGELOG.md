@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Painful scenes:** seven scenes about serious harm now warn before every play, can be left on every page with one press that costs nothing, and lead to a page with real help. The words are a draft without review (#1641).
 - **After the evening shift** is a dilemma about helping a colleague to report harassment. A warning comes first, and every page has a way out and a page with real help in six countries. It is a draft by an AI tool: no qualified adviser has read it.
 - **Design a small floor:** an empty room, four machines and one order, before any lesson. Build, press Run and see whether the order is on time. On the title for a new player, and on the Play page.
 - **A calmer start:** at a first launch each menu page shows only what the first hour needs, and **Show everything** brings the rest back for good. The floor of the first shift has the simple interface. Players who have the game already see no change, and **Settings, Menu pages** switches it.

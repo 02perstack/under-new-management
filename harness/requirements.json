@@ -37370,5 +37370,30 @@
   "ACC-6800"
  ],
  "next_action": "A qualified adviser reads the case, the warning and the list of services; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6802",
+ "description": "A worker can leave a painful scene safely (#1641)",
+ "acceptance": "Seven scenes about serious harm (four dilemmas, one role day, two hazard lessons) open with a plain warning before every play, whatever door leads to them: the list, the shift report, a stopped day and \"Play the day again\". Every page has one press that leads out, asks nothing and changes neither the floor, the learner record nor the best result, and the menu never asks anybody back. \"Where to find real help\" leads back to the same page. The list of scenes is in docs/ROLE_DAYS.md and a test compares it with the data. English and Spanish; keys alone in small windows with the largest text.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "game/ui/hard_scene.gd",
+  "game/ui/role_day_ui.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/plant_hazard_ui.gd",
+  "Training/cases/dilemmas.json",
+  "Training/roles/role-days.json",
+  "Training/plant-hazards/draft-cases-511-516.json"
+ ],
+ "tests": [
+  "tests/painful_scene_tests.gd",
+  "tests/hard_scene_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6801"
+ ],
+ "next_action": "A qualified adviser approves the list, the warnings and the words; open in docs/V1_RELEASE_CHECKLIST.md."
 }
 ]

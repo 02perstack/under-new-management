@@ -688,6 +688,10 @@
       "rung": "warehouse manager",
       "case": "UNM-SL-01",
       "cast": {"Mara": {"en": "works at a bench", "es": "trabaja en un banco"}, "Jules": {"en": "packs the orders", "es": "embala los pedidos"}, "Ren": {"en": "works in the warehouse", "es": "trabaja en el almacén"}, "Sam": {"en": "checks the parcels", "es": "revisa los paquetes"}},
+      "warning": {
+       "en": "On this day somebody may be hurt at work. No injury is described in detail.",
+       "es": "En esta jornada puede que alguien se haga daño en el trabajo. Ninguna lesión se describe con detalle."
+      },
       "title": {
         "en": "Warehouse manager",
         "es": "Jefe de almacén"

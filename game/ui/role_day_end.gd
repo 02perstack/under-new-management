@@ -31,8 +31,10 @@ static func begin(ctx: Dictionary, lines: Array) -> void:
 	game.report_text.text="\n\n".join(lines.filter(func(part): return not part.is_empty()))
 	game.inspector_history.guard("")
 
-static func finish(ctx: Dictionary) -> void:
+## `again` shows this page once more, for the way back from the page with real help.
+static func finish(ctx: Dictionary, again: Callable) -> void:
 	var game=ctx.game
+	if ctx.role.has("warning"): HardScene.ways_out(game,Days.leave(game,ctx.get("back",Callable())),again)
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)
 	if not ctx.dilemma: game.session_panels.note(under,Days.foot(ctx.id))
@@ -57,7 +59,7 @@ static func ask_sure(ctx: Dictionary) -> void:
 			note(ctx,"role_day",L.f("How sure I was before the result: %s (version %d of the day)",[L.t(SURE[step]),ctx.version]))
 			result(ctx))
 	ctx.game.report_link(L.t("Skip this question"),func(): result(ctx))
-	finish(ctx)
+	finish(ctx,func(): ask_sure(ctx))
 
 ## The goals whose result this player does not know yet; in a career the next job needs them all at once.
 static func withheld(ctx: Dictionary) -> Array:
@@ -114,8 +116,7 @@ static func result(ctx: Dictionary) -> void:
 	field.text_submitted.connect(func(_text): go.call())
 	ctx.game.report_link(L.t("Compare with the game's explanation"),go)
 	ctx.game.report_link(L.t("Skip this question"),func(): explain(ctx))
-	if ctx.role.has("warning"): HardScene.ways_out(ctx.game,ctx.back,func(): result(ctx))
-	finish(ctx)
+	finish(ctx,func(): result(ctx))
 
 ## #1823: the reasoning and the result, side by side and never added together.
 static func reasoning(ctx: Dictionary) -> String:
@@ -227,10 +228,10 @@ static func explain(ctx: Dictionary) -> void:
 	if game.shell.settings.get_value("gameplay","trainer_controls",false): game.report_navigation_link(L.t("Question the learner aloud"),func(): explain(ctx),func(): preload("res://game/ui/oral_exam_ui.gd").of_case(game,ctx.id,RoleDay.text(ctx.role.title,L.spanish()),ctx.picks,ctx.dilemma))
 	if not ctx.dilemma and not RoleDay.assessed.has(ctx.id): game.report_link(L.t(Challenge.LINK),func(): Challenge.open(game,challenge(ctx),func(): explain(ctx)))
 	if not ctx.job.is_empty(): game.report_link(L.t("Your career"),func(): game.inspector_history.up(game,"CAREER",ctx.job.back))
-	elif ctx.role.has("warning"): HardScene.ways_out(game,ctx.back,func(): explain(ctx))
-	elif ctx.dilemma: game.report_link(L.t(ctx.home),ctx.back)
+	elif ctx.dilemma:
+		if not ctx.role.has("warning"): game.report_link(L.t(ctx.home),ctx.back)
 	else: game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): Days.show_list(game)))
-	finish(ctx)
+	finish(ctx,func(): explain(ctx))
 
 ## #1773: which day, which text of it and which answers; never what the player wrote.
 static func challenge(ctx: Dictionary) -> Dictionary:
@@ -280,7 +281,7 @@ static func show_example(ctx: Dictionary, example: Dictionary) -> void:
 	begin(shown,[RoleDay.text(example.title,spanish),RoleDay.text(example.text,spanish),harm(shown),reasoning(shown),goal_lines(shown),nobody(shown),course(shown)])
 	for other in ctx.role.play_examples: if other!=example: ctx.game.report_link(RoleDay.text(other.title,spanish),func(): show_example(ctx,other))
 	ctx.game.report_link(L.t("Back to your own day"),func(): explain(ctx))
-	finish(shown)
+	finish(shown,func(): show_example(ctx,example))
 
 ## #1821: what the player expects of a result that is still to come.
 static func ask_expectation(ctx: Dictionary) -> void:
@@ -336,4 +337,4 @@ static func show_arrival(game, id: String) -> void:
 	begin(ctx,lines)
 	game.report_link(L.t("Play the day again"),func(): Days.show_day(game,id,[]))
 	game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): Days.show_list(game)))
-	finish(ctx)
+	finish(ctx,func(): show_arrival(game,id))

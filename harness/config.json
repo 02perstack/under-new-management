@@ -342,6 +342,7 @@
     "own_test_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
+    "painful_scene_tests.gd",
     "panel_callbacks_tests.gd",
     "panel_figures_tests.gd",
     "panel_frame_tests.gd",
@@ -2747,6 +2748,10 @@
     },
     "tired_signs_tests.gd": {
       "pattern": "PASS: \\d+ checks of tired signs",
+      "count": 1
+    },
+    "painful_scene_tests.gd": {
+      "pattern": "PASS: painful_scene \\d+ checks",
       "count": 1
     }
   }

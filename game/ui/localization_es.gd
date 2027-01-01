@@ -4826,6 +4826,9 @@ const UI={
 	"A question needs 1 to 8 accepted answers.":"Una pregunta necesita de 1 a 8 respuestas que valgan.",
 	"Before a question is asked, at least two players must have a clue. Otherwise nobody needs the others.":"Antes de hacer una pregunta, al menos dos jugadores deben tener una pista. Si no, nadie necesita a los demás.",
 	"Each answered idea has an idea and an answer.":"Cada idea respondida tiene una idea y una respuesta.",
+	"You can leave at any moment: every page has a button for it. Leaving costs nothing, and the game tells nobody. At most, this device remembers where you stopped. If you have been through something like this, you need not play it.":"Puedes salir en cualquier momento: cada página tiene un botón para eso. Salir no cuesta nada, y el juego no se lo cuenta a nadie. Como mucho, este dispositivo recuerda dónde lo dejaste. Si has pasado por algo así, no tienes que jugarla.",
+	"An AI tool wrote this. Nobody has reviewed it. Please do not use it with a group before an adviser who knows the subject has read it.":"Una herramienta de IA escribió esto. Nadie lo ha revisado. No lo uses con un grupo antes de que lo lea un asesor que conozca el tema.",
+	"Some answers end with somebody hurt. One sentence says so, without details.":"Algunas respuestas acaban con alguien herido. Lo dice una sola frase, sin detalles.",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

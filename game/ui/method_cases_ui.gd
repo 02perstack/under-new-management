@@ -60,10 +60,7 @@ static func show_dilemmas(game) -> void:
 
 static func open_dilemma(game, id: String) -> void:
 	var back: Callable=func(): game.inspector_history.up(game,"DILEMMAS",func(): show_dilemmas(game))
-	var picks: Array=RoleDayUi.place("dilemma/"+id,id).get("picks",[])
-	var begin: Callable=func(from: Array): RoleDayUi.show_day(game,id,from,back)
-	if RoleDay.dilemmas()[id].has("warning"): HardScene.warn(game,RoleDay.dilemmas()[id],picks,begin,back)
-	else: begin.call(picks)
+	RoleDayUi.show_day(game,id,RoleDayUi.place("dilemma/"+id,id).get("picks",[]),back)
 
 ## #1689: the lesson the learner stopped in last, whatever its kind: {"title", "open"}, {} when there is none.
 static func stopped(game) -> Dictionary:
@@ -80,7 +77,7 @@ static func stopped(game) -> Dictionary:
 				return {"title":RoleDay.text(RoleDay.entry_for(id).title,L.spanish()),"open":func(_game): game.inspector_history.step(game,"DILEMMAS",func(): show_dilemmas(game),func(): open_dilemma(game,id))}
 			"role_day":
 				var kept: Dictionary=RoleDayUi.place(key,id)
-				if not kept.is_empty(): return {"title":RoleDay.text(RoleDay.entry_for(id).title,L.spanish()),"open":func(_game): RoleDayUi.show_day(game,id,kept.picks,Callable(),"",{},int(kept.version))}
+				if not kept.is_empty() and not RoleDay.entry_for(id).has("warning"): return {"title":RoleDay.text(RoleDay.entry_for(id).title,L.spanish()),"open":func(_game): RoleDayUi.show_day(game,id,kept.picks,Callable(),"",{},int(kept.version))}
 			"career":
 				var career=load("res://game/ui/career_ui.gd")
 				if not career.place(game,id).is_empty(): return {"title":L.t("Your career")+": "+career.title(id),"open":func(_game): career.open_job(game)}

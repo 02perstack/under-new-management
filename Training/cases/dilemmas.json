@@ -3984,6 +3984,10 @@
    "review": {
     "status": "draft, not reviewed by anyone"
    },
+   "warning": {
+    "en": "In this scene people come into danger, and one of them may have to go to hospital. No injury is described in detail.",
+    "es": "En esta escena hay personas en peligro, y puede que una de ellas acabe en el hospital. Ninguna lesión se describe con detalle."
+   },
    "title": {
     "en": "Past the limit",
     "es": "Más allá del límite"
@@ -8688,6 +8692,10 @@
    "issue": 1603,
    "review": {
     "status": "draft, not reviewed by anyone"
+   },
+   "warning": {
+    "en": "In this scene somebody puts others down at work, once in front of a customer.",
+    "es": "En esta escena alguien desprecia a otras personas en el trabajo, una vez delante de un cliente."
    },
    "title": {
     "en": "The best pair of hands",
@@ -14680,6 +14688,10 @@
    "review": {
     "status": "draft, not reviewed by anyone"
    },
+   "warning": {
+    "en": "This scene is about hands hurt at a machine, and about a manager who uses his power against you. Somebody may be hurt again. No injury is described in detail.",
+    "es": "Esta escena trata de manos heridas en una máquina y de un jefe que usa su poder contra ti. Puede que alguien vuelva a hacerse daño. Ninguna lesión se describe con detalle."
+   },
    "title": {
     "en": "A copy, please",
     "es": "Una copia, por favor"
@@ -15435,8 +15447,8 @@
     "es": "Una compañera te cuenta algo que nadie más sabe. ¿Qué haces con ello?"
    },
    "warning": {
-    "en": "This scene is about harassment at work. A colleague tells you about it. Nothing is described in detail.\n\nYou can leave at any moment: every page has a button for it. Leaving costs nothing, and the game tells nobody. Only this device remembers where you stopped. If you have been through something like this, you need not play it.\n\nAn AI tool wrote this scene. No adviser who knows the subject has read it. Please do not use it with a group before one has.",
-    "es": "Esta escena trata del acoso en el trabajo. Una compañera te habla de ello. Nada se describe con detalle.\n\nPuedes salir en cualquier momento: cada página tiene un botón para eso. Salir no cuesta nada, y el juego no se lo cuenta a nadie. Solo este dispositivo recuerda dónde lo dejaste. Si has pasado por algo así, no tienes que jugarla.\n\nUna herramienta de IA escribió esta escena. Ningún asesor que conozca el tema la ha leído. No la uses con un grupo antes de que lo haga uno."
+    "en": "This scene is about harassment at work. A colleague tells you about it. Nothing is described in detail.",
+    "es": "Esta escena trata del acoso en el trabajo. Una compañera te habla de ello. Nada se describe con detalle."
    },
    "sources": [
     {

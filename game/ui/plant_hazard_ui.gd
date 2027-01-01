@@ -18,6 +18,7 @@ const PageChart=preload("res://game/ui/page_chart.gd")
 const Workshop3D=preload("res://game/ui/workshop_3d.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Text=preload("res://game/sim/module_text.gd")
+const HardScene=preload("res://game/ui/hard_scene.gd")
 const ReportUi=preload("res://game/ui/hazard_report_ui.gd")
 const DIR="res://Training/plant-hazards/"
 ## Lesson id -> the 3D model of the machine, thing or place it is about. Only here, not in the case files, and only where
@@ -105,7 +106,7 @@ static func text(entry: Dictionary, key: String):
 static func show_list(game, from: Array=player_cases()) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSONS")
-	var lines: Array[String]=[L.t("Each lesson teaches a management decision, not a task procedure.")+"\n"+list_note(from)]
+	var lines: Array[String]=[L.t("Each lesson teaches a management decision, not a task procedure.")+"\n"+L.t("Some answers end with somebody hurt. One sentence says so, without details.")+"\n"+list_note(from)]
 	game.session_panels.directory=true
 	for index in TOPICS.size():
 		var topic: int=index
@@ -115,6 +116,13 @@ static func show_list(game, from: Array=player_cases()) -> void:
 	game.report_link(L.t("All case files"),func(): preload("res://game/ui/method_cases_ui.gd").show_list(game))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
+
+static func leave(game, from: Array) -> Callable:
+	return func(): game.inspector_history.up(game,"HAZARD LESSONS",func(): show_list(game,from))
+
+## #1641: the same ways out as in a painful scene of a role day.
+static func ways_out(game, entry: Dictionary, from: Array, again: Callable) -> void:
+	if entry.has("warning"): HardScene.ways_out(game,leave(game,from),again)
 
 static func in_topic(topic: int, from: Array) -> Array:
 	return from.filter(func(entry): return str(entry.id) in TOPICS[topic][1])
@@ -126,7 +134,7 @@ static func show_topic(game, topic: int, from: Array=player_cases()) -> void:
 	for entry in in_topic(topic,from):
 		var id: String=str(entry.id)
 		game.report_link(str(text(entry,"title"))+("\n"+L.t("Done") if answered(game,entry)>0 else ""),func(): game.inspector_history.step(game,"HAZARD TOPIC",func(): show_topic(game,topic,from),func(): show_case(game,id,-1,from)))
-	game.report_link(L.t("All hazard lessons"),func(): game.inspector_history.up(game,"HAZARD LESSONS",func(): show_list(game,from)))
+	game.report_link(L.t("All hazard lessons"),leave(game,from))
 	game.report_text.text=L.t(TOPICS[topic][0])+"\n"+list_note(in_topic(topic,from))
 	game.open_detail_report()
 
@@ -228,6 +236,7 @@ static func ask_cost(game, id: String, chosen: int, from: Array) -> void:
 	for index in Text.mixed(entry.responses.size(),[id,chosen]):
 		var pick: int=index
 		game.report_link(str(text(shown.responses[index],"cost")),func(): ask_guess(game,id,chosen,from,pick==chosen))
+	ways_out(game,entry,from,func(): ask_cost(game,id,chosen,from))
 	game.report_text.text="%s\n%s\n\n%s\n\n%s" % [str(text(entry,"title")),Results.status(entry),L.f("Your choice: %s",[str(text(shown.responses[chosen],"label"))]),
 		L.t("Every choice here has a price. What does yours cost? Your answer goes to your learner record with your choice.")]
 	game.open_detail_report()
@@ -249,6 +258,7 @@ static func ask_guess(game, id: String, chosen: int, from: Array, named: bool=tr
 		game.report_link(label,func():
 			guesses[id]=index
 			show_case(game,id,chosen,from))
+	ways_out(game,entry,from,func(): ask_guess(game,id,chosen,from,named))
 	game.report_text.text="%s\n%s\n\n%s\n\n%s\n%s" % [str(text(entry,"title")),Results.status(entry),
 		L.f("Before you see the figures: which response will come out highest here?\n“%s”",[L.t(Lesson.FACTS[Lesson.shown(entry)[0]])]),
 		L.f("Your choice: %s",[short_name(entry.responses[chosen])]),L.t("Just a guess: it is not scored or saved.")]
@@ -285,9 +295,10 @@ static func follow_up(game, parent: Control, id: String, follow: Dictionary) -> 
 		show_answer.hide()
 		game.report_back.grab_focus())
 
-static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases()) -> void:
+static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases(), warned: bool=false) -> void:
 	var entry: Dictionary=find_case(id,from)
 	if entry.is_empty(): return show_list(game,from)
+	if chosen<0 and entry.has("warning") and not warned: return HardScene.warn(game,entry,[],func(_picks): show_case(game,id,-1,from,true),leave(game,from))
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSON")
 	game.report_text.set_meta("story",true) # the case is read before choosing, so a small window never folds it away
@@ -337,6 +348,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		var lesson: Dictionary={"model":model_for(id),"title":str(text(shown,"title")),"situation":str(text(shown,"situation")),"danger":DANGERS[id]}
 		lesson.opener=game.report_link(L.t("Look at it in 3D"),func(): Workshop3D.open(game,lesson))
 	game.report_link(L.t("My notes"),func(): preload("res://game/ui/practice_journal_ui.gd").open(game,"hazard/"+id))
+	ways_out(game,entry,from,func(): show_case(game,id,chosen,from,true))
 	if trainer(game): game.report_link(L.t("Save the facilitator guide (contains the answers)"),func(): ReportUi.save_guides(game,[entry],"facilitator_guide_%s.md" % id))
 	game.report_link(L.t("All hazard lessons"),func(): game.inspector_history.up(game,"HAZARD LESSONS",func(): show_list(game,from)))
 	foot.show()

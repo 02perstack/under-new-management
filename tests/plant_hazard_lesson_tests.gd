@@ -289,7 +289,7 @@ func run() -> void:
 			if not str(entry.id) in Ui.TOPICS[topic][1]: continue
 			Ui.show_topic(game,topic)
 		check((link(game,str(entry.title))!=null)==Ui.sourced(entry),"a player is offered %s only when it is sourced" % entry.id)
-		Ui.show_case(game,str(entry.id))
+		Ui.show_case(game,str(entry.id),-1,Ui.player_cases(),true) # past the warning that a few have (#1641)
 		check(game.report_text.text.contains(str(Figures.marked(entry).evidence_trail[0]))==Ui.sourced(entry),"a player can open %s only when it is sourced" % entry.id)
 	var source:=func(n: int, kind: String="university"): return {"jurisdiction":"Test","type":kind,"title":"Fixture","version":"1","url":"https://example.test/%d" % n,"checked":"2026-12-17"}
 	var three: Array=[source.call(1),source.call(2,"professional institute"),source.call(3)]
@@ -317,7 +317,7 @@ func run() -> void:
 	await topics(game,cases)
 	for entry in cases:
 		var read: Dictionary=Figures.marked(entry) # the page shows each figure with its label (#1527)
-		Ui.show_case(game,str(entry.id),-1,cases)
+		Ui.show_case(game,str(entry.id),-1,cases,true)
 		check(game.report_text.text.contains(str(read.evidence_trail[0])) and game.report_text.text.contains(label()),str(entry.id)+" shows its evidence and review status")
 		var basis: String=Ui.basis_line(entry)
 		check(basis.contains("New South Wales") and basis.contains("federal OSHA") and basis.contains(label()) and foot(game).contains(basis),str(entry.id)+" names the jurisdictions it rests on, unreviewed")
