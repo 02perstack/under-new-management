@@ -428,6 +428,7 @@
     "room_abilities_tests.gd",
     "room_look_tests.gd",
     "room_remarks_tests.gd",
+    "place_gallery_tests.gd",
     "room_works_tests.gd",
     "route_model_tests.gd",
     "route_wait_tests.gd",
@@ -1880,6 +1881,10 @@
     },
     "room_look_tests.gd": {
       "pattern": "PASS: ACC-6519 room look \\d+ checks",
+      "count": 1
+    },
+    "place_gallery_tests.gd": {
+      "pattern": "PASS: ACC-6530 place gallery \\d+ checks",
       "count": 1
     },
     "room_remarks_tests.gd": {

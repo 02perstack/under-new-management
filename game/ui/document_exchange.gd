@@ -1,6 +1,7 @@
 extends Node
 
 const Localization=preload("res://game/ui/localization.gd")
+const PICTURE_TOO_LARGE="Choose a local PNG or JPEG under 8 MiB."
 
 var result: Callable
 var max_bytes: int
@@ -10,6 +11,7 @@ var browser_picker
 var browser_reader
 var browser_callbacks: Array=[]
 var csv: bool=false
+var picture: bool=false
 
 static func open_json(parent: Node, limit: int, callback: Callable) -> void:
 	var exchange=new()
@@ -20,6 +22,50 @@ static func open_json(parent: Node, limit: int, callback: Callable) -> void:
 		exchange.open_browser()
 	else:
 		exchange.open_desktop(false)
+
+## #1953, browser only: a PNG or JPEG as {"name","bytes"}. The page reads it in place; it is sent nowhere.
+static func open_picture(parent: Node, limit: int, callback: Callable) -> void:
+	var exchange=new()
+	exchange.picture=true
+	exchange.result=callback
+	exchange.max_bytes=limit
+	parent.add_child(exchange)
+	exchange.open_browser()
+
+## Calls `answer` with whether the file at `path` will still be there next time. A browser copies files to its storage
+## after the frame, where a full or blocked storage fails without a word, so that storage is looked into (#1948).
+static func when_kept(tree: SceneTree, path: String, answer: Callable) -> void:
+	if not OS.has_feature("web"):
+		answer.call(FileAccess.file_exists(path))
+		return
+	if not OS.is_userfs_persistent():
+		answer.call(false)
+		return
+	await tree.create_timer(4.0,true,false,true).timeout
+	JavaScriptBridge.eval(KEPT_JS,true)
+	var held: Array=[]
+	held.append(JavaScriptBridge.create_callback(func(said: Array):
+		held.clear()
+		answer.call(said[0]==true)))
+	JavaScriptBridge.get_interface("window").unmKept("/"+path.trim_prefix("user://"),held[0])
+
+const KEPT_JS="""window.unmKept = function (name, answer) {
+  var no = function () { answer(false); };
+  try {
+    var open = indexedDB.open('/userfs');
+    open.onerror = no;
+    open.onsuccess = function () {
+      try {
+        var keys = open.result.transaction('FILE_DATA').objectStore('FILE_DATA').getAllKeys();
+        keys.onerror = no;
+        keys.onsuccess = function () {
+          open.result.close();
+          answer(keys.result.some(function (key) { return String(key).endsWith(name); }));
+        };
+      } catch (error) { no(); }
+    };
+  } catch (error) { no(); }
+};"""
 
 ## Desktop only: a browser gives no folder. `callback` gets the path.
 static func open_folder(parent: Node, callback: Callable) -> void:
@@ -79,19 +125,20 @@ func open_desktop(save: bool, filename: String="", text: String="") -> void:
 func open_browser() -> void:
 	var document=JavaScriptBridge.get_interface("document")
 	if document==null:
-		finish({"error":Localization.t("The browser file picker is unavailable. Paste JSON into the text box.")})
+		finish({"error":Localization.t("The browser file picker is unavailable." if picture else "The browser file picker is unavailable. Paste JSON into the text box.")})
 		return
 	browser_previous_focus=document.activeElement
 	browser_dialog=document.createElement("dialog")
-	browser_dialog.setAttribute("aria-label",Localization.t("Open JSON file"))
+	var caption: String=Localization.t("Load PNG or JPEG" if picture else "Open JSON file")
+	browser_dialog.setAttribute("aria-label",caption)
 	browser_dialog.setAttribute("style","background:#12252b;color:#edf5f2;border:1px solid #6ad1bc;border-radius:12px;padding:24px;font:16px system-ui;max-width:calc(100vw - 64px)")
 	var heading=document.createElement("h2")
-	heading.textContent=Localization.t("Open JSON file")
+	heading.textContent=caption
 	browser_dialog.appendChild(heading)
 	browser_picker=document.createElement("input")
 	browser_picker.type="file"
-	browser_picker.accept=".json,application/json"
-	browser_picker.setAttribute("aria-label",Localization.t("Choose a JSON file"))
+	browser_picker.accept=".png,.jpg,.jpeg,image/png,image/jpeg" if picture else ".json,application/json"
+	browser_picker.setAttribute("aria-label",caption if picture else Localization.t("Choose a JSON file"))
 	browser_dialog.appendChild(browser_picker)
 	var close=document.createElement("button")
 	close.type="button"
@@ -114,7 +161,7 @@ func read_browser_selection(_args: Array) -> void:
 		queue_free()
 		return
 	if file.size>max_bytes:
-		finish({"error":Localization.f("File exceeds the %d-byte import limit.",[max_bytes])})
+		finish({"error":PICTURE_TOO_LARGE if picture else Localization.f("File exceeds the %d-byte import limit.",[max_bytes])})
 		return
 	browser_reader=JavaScriptBridge.create_object("FileReader")
 	var on_load=JavaScriptBridge.create_callback(finish_browser_read)
@@ -122,9 +169,13 @@ func read_browser_selection(_args: Array) -> void:
 	browser_callbacks.append_array([on_load,on_error])
 	browser_reader.addEventListener("load",on_load)
 	browser_reader.addEventListener("error",on_error)
-	browser_reader.readAsText(file,"utf-8")
+	if picture: browser_reader.readAsArrayBuffer(file)
+	else: browser_reader.readAsText(file,"utf-8")
 
 func finish_browser_read(_args: Array) -> void:
+	if picture:
+		finish({"name":str(browser_picker.files.item(0).name),"bytes":JavaScriptBridge.js_buffer_to_packed_byte_array(browser_reader.result)})
+		return
 	finish({"text":str(browser_reader.result).trim_prefix("\uFEFF")})
 
 func fail_browser_read(_args: Array) -> void:

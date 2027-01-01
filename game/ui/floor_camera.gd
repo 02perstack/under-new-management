@@ -60,6 +60,7 @@ const PHOTO_DIR="user://photos"
 var photo_hidden: Array[Control]=[]
 var photo_caption_label: Label
 var photo_buttons: HBoxContainer  # a finger has no Enter and no Escape
+var photo_for: Callable  # who gets the next picture in place of the photo folder (#1948)
 
 static func photo_caption(state: Dictionary) -> String:
 	var name: String=Company.name_of(state)
@@ -92,6 +93,7 @@ func leave_photo_mode() -> void:
 	for node in photo_hidden:
 		if is_instance_valid(node): node.show()
 	photo_hidden.clear()
+	photo_for=Callable()
 	if photo_caption_label!=null: photo_caption_label.queue_free()
 	photo_caption_label=null
 	if photo_buttons!=null: photo_buttons.queue_free()
@@ -108,7 +110,16 @@ static func save_photo(image: Image, stamp: String) -> String:
 func take_photo() -> void:
 	if photo_buttons!=null: photo_buttons.hide()  # not part of the picture
 	await RenderingServer.frame_post_draw
-	var path: String=save_photo(main.get_viewport().get_texture().get_image(),Time.get_datetime_string_from_system().replace(":","-"))
+	finish_photo(main.get_viewport().get_texture().get_image())
+
+func finish_photo(image: Image) -> void:
+	if photo_hidden.is_empty(): return # photo mode was left, or the key was pressed twice, before the picture was drawn
+	var receiver: Callable=photo_for
+	if receiver.is_valid():
+		leave_photo_mode()
+		receiver.call(image)
+		return
+	var path: String=save_photo(image,Time.get_datetime_string_from_system().replace(":","-"))
 	leave_photo_mode()
 	main.set_status(L.f("Photo saved to %s",ProjectSettings.globalize_path(path)) if not path.is_empty() else L.t("The photo could not be saved."))
 

@@ -2991,7 +2991,7 @@ func open_casual_orders() -> void: casual_mode.open_casual_orders()
 
 func fit_site_camera() -> void: floor_camera.fit_site_camera()
 
-func open_site_setup() -> void: casual_mode.open_site_setup()
+func open_site_setup(copy: String="") -> void: casual_mode.open_site_setup(copy)
 
 func open_workplace_import(site_setup: bool=false) -> void: casual_mode.open_workplace_import(site_setup)
 
