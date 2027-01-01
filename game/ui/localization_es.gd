@@ -18,7 +18,7 @@ const UI={
 	"Expected a version 1 translation pack.":"Se esperaba un paquete de traducción de la versión 1.",
 	"Use a language code such as fr or pt_BR. English and Spanish are built in.":"Usa un código de idioma como fr o pt_BR. El inglés y el español ya están incluidos.",
 	"The language needs a name of up to 40 characters.":"El idioma necesita un nombre de hasta 40 caracteres.",
-	"A pack holds up to 20000 messages.":"Un paquete admite hasta 20 000 mensajes.",
+	"A pack holds up to 25000 messages.":"Un paquete admite hasta 25 000 mensajes.",
 	"Every message is text.":"Todos los mensajes deben ser texto.",
 	"The pack has no translated messages.":"El paquete no tiene mensajes traducidos.",
 	"Invalid number formats.":"Los formatos de número no son válidos.",
