@@ -2,7 +2,7 @@ extends RefCounted
 ## #1581: a mistake that came back in three cases, and the rule that the learner writes against it. Two sources: a clue of one kind that
 ## the learner marked as missed at a decision (decision_log.gd), and a kind of mistake in the lessons (mistake_kinds.gd). Rules are in the
 ## practice journal, one for each kind (`rules`): {"kind": "clue/<category>" or "mistake/<id>", "text", "at", "kept": [{"run", "minute",
-## "kept"}]}. The learner says whether a rule about clues was kept. For a lesson rule the later answers say whether the mistake returned.
+## "at"?, "kept"}]}. The learner says whether a rule about clues was kept. For a lesson rule the later answers say whether the mistake returned.
 const Journal=preload("res://game/sim/practice_journal.gd")
 const Kinds=preload("res://game/sim/mistake_kinds.gd")
 const REPEATS=3
@@ -47,17 +47,17 @@ static func tested(stop: Dictionary, clues: Array) -> Array:
 	var kinds: Array=clue_kinds(clues)
 	return rules().filter(func(rule): return rule.kind in kinds and rule.at<stop.at)
 
-static func answer_at(rule: Dictionary, run: String, minute: int) -> int:
-	return rule.kept.find_custom(func(row): return row.run==run and int(row.minute)==minute)
+static func answer_at(rule: Dictionary, run: String, stop: Dictionary) -> int:
+	return rule.kept.find_custom(func(row): return row.run==run and int(row.minute)==int(stop.minute) and row.get("at",stop.at)==stop.at)
 
 ## The learner's own word on one decision; a later answer replaces it.
-static func answer(kind: String, run: String, minute: int, kept: bool) -> String:
+static func answer(kind: String, run: String, stop: Dictionary, kept: bool) -> String:
 	var data: Dictionary=Journal.read()
 	for rule in data.get("rules",[]):
 		if rule.kind!=kind: continue
-		var at: int=answer_at(rule,run,minute)
+		var at: int=answer_at(rule,run,stop)
 		if at>=0: rule.kept.remove_at(at)
-		rule.kept.append({"run":run,"minute":minute,"kept":kept})
+		rule.kept.append({"run":run,"minute":int(stop.minute),"at":stop.at,"kept":kept})
 	return Journal.store(data)
 
 ## {"kept", "times"}: in how many of the later cases the rule held. `events` are the learner's lessons, from MistakeKinds.met;

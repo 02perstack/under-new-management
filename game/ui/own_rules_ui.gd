@@ -45,6 +45,7 @@ static func show(game, problem: String="") -> void:
 		field.placeholder_text=L.t("For example: before I change a limit, I read the alerts.")
 		var keep:=func(): show(game,Rules.write(kind,field.text))
 		field.text_submitted.connect(func(_text): keep.call())
+		ProjectPanel.keep_typed(field,func(text: String): if text.strip_edges()!="": game.answer(Rules.write(kind,text),L.t("Saved in your practice journal")))
 		game.report_link(L.t("Keep this rule"),keep).name="Keep_"+kind.replace("/","_")
 	if not rules.is_empty(): lines.append(L.t("Your rules")+"\n"+"\n".join(rules.map(func(rule): return "• %s\n   %s %s" % [rule.text,L.f("Against %s, since %s.",[kind_text(rule.kind),rule.at.left(10)]),tally_text(rule,events)])))
 	for rule in rules:

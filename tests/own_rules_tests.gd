@@ -51,9 +51,9 @@ func logic() -> void:
 	check(Rules.write("clue/Safety","I read the alerts first.")=="" and Rules.patterns(Log.rows(),[],Rules.rules()).is_empty(),"a pattern with a rule is closed")
 	check(Rules.tested(stop(30),Film.clues(stop(30))).is_empty() and Rules.tested(stop(30,"2099-01-01T10:00:00"),Film.clues(stop(30))).size()==1,"only a decision after the rule tests it")
 	check(Rules.tested(stop(30,"2099-01-01T10:00:00"),[{"category":"Cash"}]).is_empty(),"and only one where such a clue could be seen")
-	Rules.answer("clue/Safety","c",5,false)
-	Rules.answer("clue/Safety","c",5,true)
-	Rules.answer("clue/Safety","c",9,false)
+	Rules.answer("clue/Safety","c",stop(5),false)
+	Rules.answer("clue/Safety","c",stop(5),true)
+	Rules.answer("clue/Safety","c",stop(9),false)
 	check(Rules.tally(Rules.rules()[0],[])=={"kept":1,"times":2},"the last answer on a decision counts: "+str(Rules.rules()))
 	# Lessons: the same lesson twice on one day is one case, and later answers decide whether the rule held.
 	var lesson=func(key: String, at: String, missed: bool) -> Dictionary: return {"key":key,"at":at,"missed":["output_first"] if missed else [],"handled":[] if missed else ["output_first"]}
@@ -79,6 +79,14 @@ func screen() -> void:
 	var field: LineEdit=link("Rule_clue_Safety")
 	field.grab_focus()
 	check(field.has_focus(),"the keys reach the line")
+	field.text="Half a thought"
+	game.inspector_history.leave(game,game.report_panel)
+	await settle()
+	check(Rules.rules().map(func(rule): return rule.text)==["Half a thought"],"a rule that was typed is kept when the page is closed: "+str(Rules.rules()))
+	Rules.delete("clue/Safety")
+	Ui.show(game)
+	await settle()
+	field=link("Rule_clue_Safety")
 	field.text="Safety before the limit"
 	field.text_submitted.emit(field.text)
 	await settle()
@@ -92,7 +100,7 @@ func screen() -> void:
 	check(link("Kept_clue_Safety")==null,"a decision from before the rule is not asked about")
 	link("Reason").text="The queue was long"
 	link("SaveReason").pressed.emit()
-	check(Log.find(game.run_started,20).reason=="The queue was long","the reason is kept with the decision")
+	check(Log.find(game.run_started,stop(20)).reason=="The queue was long","the reason is kept with the decision")
 	FilmUi.show(game,1)
 	await settle()
 	link("Broken_clue_Safety").button_pressed=true

@@ -17,8 +17,9 @@ const PATH="user://practice_journal.json"
 const VERSION=1
 const LIMIT=280
 
-## The file name an unreadable journal was kept under, "" when none was.
+## The file name an unreadable journal was kept under, "" when none was. `in_part`: only some entries of it were unreadable.
 static var kept_aside: String=""
+static var in_part: bool=false
 
 static func today() -> String:
 	return Time.get_date_string_from_system()
@@ -44,22 +45,56 @@ static func valid(data) -> bool:
 	if not bench.done.all(func(row): return row is Dictionary and Units.whole(row.get("units"),10,250) and ["before","after","doubt"].all(func(key): return row.get(key) is float)): return false
 	var decisions=data.get("decisions",[])
 	if not decisions is Array or not decisions.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and ["run","case"].all(func(key): return row.get(key) is String) and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) \
-		and Film.valid_did(row.get("did")) and row.get("missed") is Array and row.missed.all(Film.valid_clue) and row.get("reason","") is String and row.get("reason","").length()<=LIMIT): return false
+		and Film.valid_did(row.get("did")) and row.get("at","") is String and row.get("missed") is Array and row.missed.all(Film.valid_clue) and row.get("reason","") is String and row.get("reason","").length()<=LIMIT): return false
 	var rules=data.get("rules",[])
 	if not rules is Array or not rules.all(func(rule): return rule is Dictionary and ["kind","text","at"].all(func(key): return rule.get(key) is String) and rule.text.length()<=LIMIT and rule.get("kept") is Array \
-		and rule.kept.all(func(row): return row is Dictionary and row.get("run") is String and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) and row.get("kept") is bool)): return false
+		and rule.kept.all(func(row): return row is Dictionary and row.get("run") is String and row.get("at","") is String and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) and row.get("kept") is bool)): return false
 	return data.practised.values().all(is_day)
 
-## A journal that cannot be read is renamed, never overwritten, and an empty one starts.
+static func fresh() -> Dictionary:
+	return {"version":VERSION,"notes":[],"practised":{}}
+
+## The journal without the entries that cannot be read: one bad entry must not cost a person all their notes.
+static func repaired(data: Dictionary) -> Dictionary:
+	var out: Dictionary=data.merged(fresh(),true)
+	for key in ["tries","habit","bench","decisions","rules"]: out.erase(key)
+	var fits=func(key: String, value) -> bool: return valid(fresh().merged({key:value},true))
+	for key in ["notes","decisions","rules"]:
+		if not data.get(key) is Array: continue
+		out[key]=[]
+		for entry in data[key]:
+			if key=="decisions" and entry is Dictionary and entry.get("did") is Array: entry.did=Film.fit(entry.did) # the reason is worth more than the last lines
+			if fits.call(key,[entry]): out[key].append(entry)
+	for key in ["practised","tries"]:
+		if not data.get(key) is Dictionary: continue
+		out[key]={}
+		for id in data[key]: if fits.call(key,{id:data[key][id]}): out[key][id]=data[key][id]
+	var habit=data.get("habit")
+	if habit is Dictionary and habit.get("id") is String and habit.get("seen") is Dictionary:
+		out.habit={"id":habit.id,"seen":{}}
+		for id in habit.seen: if fits.call("habit",{"id":"","seen":{id:habit.seen[id]}}): out.habit.seen[id]=habit.seen[id]
+	if data.has("bench") and fits.call("bench",data.bench): out.bench=data.bench
+	return out
+
+## A journal that cannot be read is renamed, never overwritten, and an empty one starts. When only some entries are bad, the file is
+## copied aside and the others stay.
 static func read() -> Dictionary:
 	if FileAccess.file_exists(PATH):
 		var parsed=LearnerRecord.quiet_parse(FileAccess.get_file_as_string(PATH))
 		if valid(parsed): return parsed
 		var aside: String="%s.corrupt-%d" % [PATH,int(Time.get_unix_time_from_system())]
+		in_part=parsed is Dictionary and Units.whole(parsed.get("version"),VERSION,VERSION)
+		if in_part:
+			if DirAccess.copy_absolute(PATH,aside)==OK:
+				kept_aside=aside.get_file()
+				store(repaired(parsed))
+			return repaired(parsed)
 		if DirAccess.rename_absolute(PATH,aside)==OK: kept_aside=aside.get_file()
-	return {"version":VERSION,"notes":[],"practised":{}}
+	return fresh()
 
+## What could not be read back is not written.
 static func store(data: Dictionary) -> String:
+	if not valid(data): return "The journal could not be saved on this device."
 	var file=LearnerRecord.new(PATH) # for its safe write only: nothing of the learner record goes in
 	file.data=data
 	return "" if file.save_record() else "The journal could not be saved on this device."
