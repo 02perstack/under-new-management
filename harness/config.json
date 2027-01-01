@@ -129,6 +129,7 @@
     "curriculum_catalogue_tests.gd",
     "custom_product_tests.gd",
     "customer_account_tests.gd",
+    "daily_habit_tests.gd",
     "daily_management_modules_tests.gd",
     "data_and_culture_modules_tests.gd",
     "data_modules_tests.gd",
@@ -2405,6 +2406,10 @@
     },
     "crane_bay_tests.gd": {
       "pattern": "PASS: crane bay \\d+ checks: the hall grows, heavy frames wait for the one lift",
+      "count": 1
+    },
+    "daily_habit_tests.gd": {
+      "pattern": "PASS: \\d+ daily habit checks",
       "count": 1
     },
     "daily_management_modules_tests.gd": {

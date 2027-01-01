@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Learn, Today's situation:** pick one of five habits, such as looking before acting, and meet one short situation a day, in English and Spanish. It says what your answer leads to and opens the lesson it comes from. A missed day costs nothing. The habits are a draft that no trainer has agreed yet.
 - On a busy site the floor shows a little less detail before the game gets slow, and takes it back once the game is fast enough again. **Settings, Window and performance, Detail of the floor** keeps it always full.
 - Several learners can share a computer: **New learner on this computer** on the learner record keeps the record shown and starts an empty one, so exports no longer replace each other.
 - **A season:** a campaign can tell one story over several cases. Each player finds other clues, a question needs the clues of several players, and the makers can answer ideas in the next part. The library holds one invented example, "Who was here in the night?".

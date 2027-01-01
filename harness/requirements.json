@@ -35674,5 +35674,27 @@
   "ACC-6105"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6313",
+ "description": "A learner practises one habit with one short situation a day (#1567)",
+ "acceptance": "daily_habit_tests.gd: five habits with ten situations each, in English and Spanish, every one from a lesson of the game that opens, with one fitting answer whose length does not give it away. Ten days bring ten new situations, then the oldest comes back; the first answer of a day stays. Once a habit is chosen, one press on the first card of the Learn page opens today's situation. Nothing counts days in a row.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/daily_habit.gd",
+  "game/ui/daily_habit_ui.gd",
+  "game/data/daily_habits.json",
+  "game/sim/practice_journal.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/daily_habit_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4280"
+ ],
+ "next_action": "A trainer agrees or changes the five habits and reads the situations."
 }
 ]

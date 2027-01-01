@@ -77,6 +77,14 @@ static func stopped(game) -> Dictionary:
 				if not career.place(game,id).is_empty(): return {"title":L.t("Your career")+": "+career.title(id),"open":func(_game): career.open_job(game)}
 	return {}
 
+## Opens the lesson that a key such as "hazard/<id>", "case/<id>" or "module/<id>" names.
+static func opener(key: String) -> Callable:
+	var id: String=key.get_slice("/",1)
+	match key.get_slice("/",0):
+		"hazard": return func(game): load("res://game/ui/plant_hazard_ui.gd").show_case(game,id)
+		"case": return func(game): show_case(game,id)
+	return func(game): Lessons.show(game,id)
+
 ## The figures of the situation as bars, so that they are seen beside each other (T-031).
 static func picture(chart: Dictionary):
 	var marks: Array=range(chart.labels.size()).map(func(i): return {"label":L.t(chart.labels[i]),"value":float(chart.values[i]),"out":false})

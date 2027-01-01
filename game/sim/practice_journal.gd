@@ -4,7 +4,8 @@ extends RefCounted
 ## because portable saves, problem reports, course reports, cohort exports and SCORM are made from those. The end-of-shift
 ## reflection (reflection.gd) lives in the save, so a private note cannot live there.
 ## Data: {"version": 1, "notes": [{"about": "module/<id>", "text", "written": day, "changed"?: day}], "practised": {"<module>/<scenario>": day},
-##   "tries"?: {"<module>/<scenario>": [the first try of the latest day, and of the practice day before it: {"day", "metrics"}]}}
+##   "tries"?: {"<module>/<scenario>": [the first try of the latest day, and of the practice day before it: {"day", "metrics"}]},
+##   "habit"?: {"id", "seen": {"<situation>": {"day", "pick"}}}} (daily_habit.gd)
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Units=preload("res://game/sim/units.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -29,6 +30,9 @@ static func valid(data) -> bool:
 	if not tries is Dictionary: return false
 	for kept in tries.values():
 		if not kept is Array or kept.size() not in [1,2] or not kept.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and Rubric.valid_metrics(row.get("metrics"))): return false
+	var habit=data.get("habit",{"id":"","seen":{}})
+	if not habit is Dictionary or not habit.get("id") is String or not habit.get("seen") is Dictionary: return false
+	if not habit.seen.values().all(func(met): return met is Dictionary and is_day.call(met.get("day")) and Units.whole(met.get("pick"),0,2)): return false
 	return data.practised.values().all(is_day)
 
 ## A journal that cannot be read is renamed, never overwritten, and an empty one starts.
