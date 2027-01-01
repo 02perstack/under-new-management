@@ -37,6 +37,35 @@ Together that is 46 buttons on the five menu pages, of which a new player sees 2
 - Who buys too many machines takes them back with **Undo**, which stays on the screen here and gives the full price back.
 - Nothing of it is saved by itself, it leaves no note in the learner record, and there is no score. A lesson opened from a [link](../CLASSROOM.md#send-learners-one-link-to-a-lesson-1696) leads here as its next step.
 
+## Technical names in the first hour (#1711)
+
+A new player's first hour is the title, the small floor, the first shift and The Rush Order. `tests/first_hour_words_tests.gd` plays all four in English and Spanish and reads every label, button and hint on the screen. It fails when a name of this table stands there too early.
+
+| Technical name | In Spanish | Where a new player met it | Now |
+|---|---|---|---|
+| Ghost | Ghost | Greeting of the first shift | After the comparison has shown what the move saved |
+| Layout and walking distance | Distribución y distancia a pie | Ticket, before the shift began | In the report, after a shift with every order on time |
+| Controlled comparison | Comparación controlada | Ticket, before the shift began | In the report, after a shift with every order on time |
+| Material receiving and flow | Recepción de material y flujo | Ticket of The Rush Order | In the report, after the rush order was on time |
+| People, cover and cross-training | Personas, cobertura y polivalencia | Ticket of The Rush Order | In the report, after the rush order was on time |
+| Shared processes | Procesos compartidos | First line of the shift | "Three machines" |
+| Layout result | Resultado de la distribución | Report | "The crew walked 239 tiles in all" |
+| Equipment outage | Parada de equipo | Goal of The Rush Order | "One machine will stop" |
+| Express kits | Kits exprés | Goal of The Rush Order | "Faster parts cost more" |
+| Backlog | - | Ticket of The Rush Order | "Not started" |
+| Trade-off | Balance frente a | Report | Behind **All figures of this shift** |
+| Throughput | Rendimiento: | Report | Behind **All figures of this shift** |
+| WIP | WIP | Report | Behind **All figures of this shift** |
+| First-pass quality | Calidad a la primera | Report | Behind **All figures of this shift** |
+| Rework | Reproceso | Report | Behind **All figures of this shift** |
+| Blocked at output | Bloqueados a la salida | Report | Behind **All figures of this shift** |
+| Invoiced | Facturado | Report | Behind **All figures of this shift** |
+
+- The names of the machines (Cutting, Assembly) and of the materials (electrical kits) stay, because the player points at them.
+- The report of these two shifts shows what happened, which promises were kept and the names. **More, All figures of this shift** has every line that stood there before.
+- Everybody else, and every later shift, has the full report and ticket. The pages behind the Menu and the desks are not read by the test.
+- Nobody outside the project has read these words yet. Which word a new player stumbles on is a question for a [test session](../ACCESS_SESSIONS.md).
+
 ## Before anything is removed
 
 Nothing has been removed. The game sends nothing home, so nobody can count what players open. To find out what nobody misses, ask players in a [test session](../ACCESS_SESSIONS.md), and let the owner decide. Hidden is not the same as unwanted.

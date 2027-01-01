@@ -12,6 +12,7 @@ const LiveExercise=preload("res://game/sim/live_exercise.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Explain=preload("res://game/ui/explain.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
+const FirstHourWords=preload("res://game/ui/first_hour_words.gd")
 const ShiftSummary=preload("res://game/ui/shift_summary.gd")
 const ReplayQuestion=preload("res://game/ui/replay_question.gd")
 const ShiftProblemCard=preload("res://game/ui/shift_problem_card.gd")
@@ -1770,7 +1771,8 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 
 
 ## Records, exports and reference pages: useful, but not what a player needs first, so they fold away together.
-const REPORT_TOOLS=["Improvement projects","Debrief board","Compare material routes","Save team result file","Save one-page debrief","Record layout debrief",
+const ALL_FIGURES="All figures of this shift"
+const REPORT_TOOLS=[ALL_FIGURES,"Improvement projects","Debrief board","Compare material routes","Save team result file","Save one-page debrief","Record layout debrief",
 	"Review chapter order","Review campaign progress","Learner record and teaching notes","Open shift event log","How these numbers are worked out"]
 var report_tools_open: bool=false
 
@@ -1966,6 +1968,7 @@ func show_report() -> void:
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
+	if not FirstHourWords.kind(main).is_empty(): report_link(ALL_FIGURES,func(): main.report_text.text=main.report_text.get_meta("whole"))
 	if main.session_ended() and main.model.is_campaign(): report_navigation_link(L.t("What the desk never saw"),show_report,func(): main.operations_desk.go_and_see.open_evening())
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
@@ -2037,6 +2040,9 @@ func show_report() -> void:
 	# A special lead (cash shortfall, workshop debrief) stays first; the figures follow it.
 	var lead: int=0 if lines[0]==opening else 1
 	main.report_text.text="\n\n".join(lines.slice(0,lead)+head+lines.slice(lead))
+	if not FirstHourWords.kind(main).is_empty(): # #1711: a new player reads the result first, and the rest on request
+		main.report_text.set_meta("whole",main.report_text.text)
+		main.report_text.text=FirstHourWords.report(main,lines[0] if lead==1 else "")
 	main.refresh()
 	main.session_panels.open_report()
 

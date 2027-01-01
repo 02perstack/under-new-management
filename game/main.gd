@@ -10,6 +10,7 @@ const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const LessonLink=preload("res://game/ui/lesson_link.gd")
+const FirstHourWords=preload("res://game/ui/first_hour_words.gd")
 const SmallFloor=preload("res://game/ui/small_floor_ui.gd")
 const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const DecisionFilm=preload("res://game/sim/decision_film.gd")
@@ -514,7 +515,7 @@ func _ready() -> void:
 	layout_floor_toolbar()  # #309: place the guide and case cards made after the first layout
 	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
 		shell.open_start()
-	set_status("Welcome to First Shift. Press Run to observe, or save a Ghost before changing the layout.")
+	set_status("Welcome to your first shift. Press Run to watch the crew at work.")
 	Scorm.launch(start_workplace_case,func(): return model,set_status,open_hazard_lesson) # #145: a learning package opens its case
 	LessonLink.launch(self) # #1696: a link opens its lesson
 	if "--qa" in OS.get_cmdline_user_args():
@@ -1559,7 +1560,7 @@ func refresh() -> void:
 	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.",Investigation.no_alerts(model))
 	if rush_case:
 		var commitment: Dictionary=model.s.jobs[0]
-		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,L.t(str(commitment.status)),L.dynamic(model.reason(commitment))])
+		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,FirstHourWords.status(self,commitment),L.dynamic(model.reason(commitment))])
 	if not model.s.has("business"):
 		business_text.text=L.t("NO BUSINESS OPEN\nStart one from the title screen: Play, then Campaign.")
 	if active_drawer=="orders": refresh_orders()
@@ -2074,7 +2075,7 @@ func reset_shift(friday: bool) -> void:
 		ghost=model.copy_model()
 		set_status("Friday Rush is paused at 08:24. The Ghost is saved. Expect the rush order at 08:42.")
 	else:
-		set_status("Fresh shift. Eight orders, four workers, three shared processes.")
+		set_status("A new shift: eight orders, four people and three machines.")
 	refresh()
 
 func is_rush_workshop() -> bool: return report_dialogs.is_rush_workshop()

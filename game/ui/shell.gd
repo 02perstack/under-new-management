@@ -1223,7 +1223,7 @@ func shift_answer(template: String) -> String:
 func assembly_gain() -> String:
 	var mine: int=assembly_minute(game.model)
 	var theirs: int=assembly_minute(game.ghost)
-	var line: String=L.f("Your first enclosure left Assembly at %s. In the Ghost it left at %s.",[game.model.clock_at(mine),game.model.clock_at(theirs)])
+	var line: String=L.f("Your first enclosure left Assembly at %s. Without your move it would have left at %s.",[game.model.clock_at(mine),game.model.clock_at(theirs)])
 	return line+(" "+L.f("Your move saved %d minutes.",theirs-mine) if theirs>mine else "")
 
 func update_guide() -> void:
@@ -1234,7 +1234,7 @@ func update_guide() -> void:
 			else "2 / 4   Move a machine\nClick Assembly, press Move, then pick the taped tile closer to Cutting.",
 		"3 / 4   Run the shift\nThe shift is running. Watch the first enclosure move from Cutting through Assembly." if game.running
 			else "3 / 4   Run the shift\nPress Run and watch the first enclosure move from Cutting through Assembly.",
-		L.t("4 / 4   Compare the results\nThe game also ran the shop as it was before your move. That copy is called the Ghost.")+" "+assembly_gain(),
+		L.t("4 / 4   Compare the results")+"\n"+assembly_gain()+" "+L.t("The game also ran the shop as it was before your move. That copy is called the Ghost."),
 		(shift_answer("First Shift complete\nDid shorter travel improve delivery? You kept %d promises and the Ghost kept %d. Press Report for the next step.") if game.report_dialogs.onward().get("earned",false)
 			else "First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes.") if game.session_ended()
 			else L.f("Your call\nA customer asks for one more Field enclosure by %s. It pays %s. It may make another order late.",[game.model.clock_at(EXTRA_ORDER.due),L.money(EXTRA_ORDER.price)]) if extra_order_open()
@@ -1262,7 +1262,7 @@ func update_guide() -> void:
 	# #2181: the HUD was in order before this step showed its buttons, so Tab and the shoulder buttons would pass them.
 	if guide_card.visible: game.hud.update_focus_chain()
 
-const RUSH_BRIEF="The control module is due at 11:10. It has no kits. Only one person, Ren, can run Assembly. Sam, who can inspect, is away from 09:05 to 09:30. Can you also ship the guard batch, due at 11:37?"
+const RUSH_BRIEF="The control module is due at 11:10. It has no electrical kits, the sets of parts it is made from. Only one person, Ren, can run Assembly. Sam, who can inspect, is away from 09:05 to 09:30. Can you also ship the guard batch, due at 11:37?"
 
 func open_campaign() -> void:
 	show_page("campaign","Manufacturing district")
