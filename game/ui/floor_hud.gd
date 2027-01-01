@@ -1206,7 +1206,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	host.compare.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
 	host.compare.add_theme_font_override("font",UiTheme.strong_font())
 	var overlay_top: float=under
-	place(host.overlay_legend,Rect2(360+wide*0.5,under+(54 if compact else 38),720,24),caption+1)
+	place(host.overlay_legend,Rect2(360+wide*0.5,under+4.0,720,24),caption+1)
 	host.overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	host.floor_camera.show_legend()
 	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
@@ -2022,8 +2022,16 @@ func guide_cards() -> Array:
 func card_places() -> Array:
 	return (guide_cards()+([worker_card] if worker_card.visible else [])).map(func(card): return card.get_global_rect())
 
+## #62: where the words of a view may stand: right of the tool rail, the cards beside it and an open order book.
+func legend_room() -> Vector2:
+	var left: float=rail[0].get_global_rect().end.x+10.0
+	for card in guide_cards()+[host.orders_drawer[0]]:
+		if card.visible: left=maxf(left,card.get_global_rect().end.x+10.0)
+	return Vector2(left,1420.0+host.extra_width)
+
 func layout_floor_shortcuts() -> void:
 	if ghost_button==null or camera_box==null: return
+	host.floor_camera.show_legend()
 	var buttons=[host.alerts_button,happening_button,ghost_button]
 	var start: float=goals_box.position.x+goals_box.size.x+10.0
 	# #62: an open drawer stands over the ticket's place; the shortcuts start clear of its actions.

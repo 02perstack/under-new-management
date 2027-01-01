@@ -152,6 +152,9 @@ func place() -> void:
 	# #1223: a resize moves the top strip and its speed buttons without changing the alerts.
 	var y: float=main.hud.strip_under+68.0
 	if main.hud.speed_box.visible: y=maxf(y,main.hud.speed_box.get_global_rect().end.y+8.0)
+	# #62: the words of a view stay readable above the notices.
+	var words_of_view: Rect2=main.overlay_legend.get_global_rect()
+	if main.overlay_legend.visible and words_of_view.end.x>x: y=maxf(y,words_of_view.end.y+8.0)
 	if stack.position.y!=y: stack.position.y=y
 
 func toast_row(group: Array) -> Control:

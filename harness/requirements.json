@@ -35598,5 +35598,25 @@
   "ACC-6508"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6512",
+ "description": "The words of a floor view share no space with an alert card (#62)",
+ "acceptance": "floor_clear_tests.gd:lens_words in the same windows, languages and text sizes: with two alert cards open, the words of every view are whole and clear of the cards, the machine callouts, the tool rail, the order book and the card of a case.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_hud.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
 }
 ]

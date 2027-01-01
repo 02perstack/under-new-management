@@ -28,6 +28,7 @@ func run() -> void:
 				place="%s %s%s" % [window,locale," large" if large else ""]
 				await settle()
 				await fresh()
+				await lens_words()
 				await message_line()
 	if failures.is_empty(): print("PASS: ACC-6512 to ACC-6515 the floor's words and controls are clear of what lies over them, %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
