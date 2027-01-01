@@ -616,6 +616,37 @@ func bought_at_catalogue_pace() -> void:
 	enter(floor_spot())
 	check(int(model.s.stations[0].process_minutes)==1,"A moved machine stays as it is.")
 
+## ACC-6566: a whole floor built from the library costs what its summary says and works at the catalogue's pace.
+func whole_floor_price() -> void:
+	fresh_floor()
+	var row: Dictionary=SitePlacement.Catalogue.machines(0).filter(func(machine): return machine.name=="Fibre laser cutter")[0]
+	var blueprint: Dictionary=LayoutTools.from_model(game.model,"Whole floor")
+	blueprint.stations=[{"kind":0,"cell":[2,1],"rotation":0,"name":row.name,"footprint":row.footprint.duplicate(),"process_minutes":1},{"kind":1,"cell":[2,5],"rotation":0,"process_minutes":1},{"kind":2,"cell":[6,5],"rotation":0}]
+	blueprint=JSON.parse_string(JSON.stringify(blueprint)) # as the library keeps it
+	var model=LayoutTools.Model.new()
+	model.start_business(0)
+	set_cash(model,50000)
+	var price: int=SitePlacement.Catalogue.game_price(row)+model.PRICES[1]+model.PRICES[2]
+	check(LayoutTools.paste_cost(model,blueprint)==price,"The summary asks the catalogue's price.")
+	var kept: Dictionary=blueprint.duplicate(true)
+	check(LayoutTools.apply_to(model,blueprint).is_empty(),"The floor is built.")
+	check(50000-model.s.cash==price,"The floor costs what the summary says, %d: %d" % [price,50000-model.s.cash])
+	check(int(model.s.stations[0].process_minutes)==int(row.minutes) and not model.s.stations[1].has("process_minutes"),"The machines work at the catalogue's pace: %s" % [model.s.stations])
+	check(model.undo_layout()=="Layout change undone." and model.s.cash==50000 and model.s.stations.is_empty(),"Undo gives back exactly that.")
+	check(model.redo_layout()=="Layout change redone." and model.s.cash==50000-price,"Redo takes exactly that.")
+	check(blueprint==kept,"The saved blueprint keeps its own minutes.")
+	var panel=game.blueprint_panel
+	panel.blueprints=[blueprint]
+	panel.refresh_selector(0)
+	check(panel.summary.text.contains(L.money(price)) and panel.summary.text.contains("catalogue's working time: 2"),"The summary names the price and the machines that change: "+panel.summary.text)
+	panel.blueprints=[LayoutTools.from_model(game.model,"Plain")]
+	panel.refresh_selector(0)
+	check(not panel.summary.text.contains("working time"),"Ordinary machines need no words: "+panel.summary.text)
+	# a case is no purchase
+	var written: Dictionary=JSON.parse_string(Scenario.template())
+	written.stations[0].process_minutes=1
+	check(int(Scenario.parse(JSON.stringify(written)).model.s.stations[0].get("process_minutes",0))==1,"A scenario starts with the minutes that are written in it.")
+
 ## The mouse on the floor: the button goes down and up on one tile.
 func floor_click(cell: Vector2i) -> void:
 	game.floor_camera.set_keyboard_floor(false)
@@ -839,6 +870,7 @@ func run() -> void:
 	groups_keep_off()
 	group_is_one_step()
 	bought_at_catalogue_pace()
+	whole_floor_price()
 	copied_room()
 	await floor_buttons()
 	await own_keys()

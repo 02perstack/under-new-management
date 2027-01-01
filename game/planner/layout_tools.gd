@@ -190,6 +190,8 @@ func update_summary(message: String="") -> void:
 	if not saved.is_empty() and int(saved.get("version",1))==2:
 		summary.text=L.f("%s · %d machines · %d links · %d zones · %s",[saved.name,saved.stations.size(),saved.links.size(),saved.zones.size(),L.money(paste_cost(game.model,saved))])+"\n"+L.t("Place on any compatible floor. R rotates; Escape cancels. One undo reverses the whole paste.")
 		if not message.is_empty(): summary.text+="\n"+L.dynamic(message)
+	var retimed: int=0 if saved.is_empty() else Partial.retimed(game.model,saved)
+	if retimed>0: summary.text+="\n"+L.f("Machines that get the catalogue's working time: %d.",[retimed])
 	if not captured_region.is_empty(): summary.text+="\n"+L.f("Selected rectangle: %d × %d tiles, %d machines. Enter a name and save it.",[captured_region.size[0],captured_region.size[1],captured_region.stations.size()])
 
 func capture() -> void:
@@ -313,10 +315,10 @@ static func apply_to(model, blueprint: Dictionary) -> String:
 	if not model.s.stations.is_empty(): return "A blueprint can only be built on an empty floor."
 	var staged=model.copy_model()
 	var before_cash: float=model.s.cash
-	for station in blueprint.stations:
+	for station in blueprint.stations.map(Partial.sold):
 		var cell=Vector2i(int(station.cell[0]),int(station.cell[1]))
 		var box_size=staged.cell_vec(station.get("footprint",[1,1]))
-		var message: String=staged.place(int(station.kind),cell,-1,int(station.rotation),false,box_size)
+		var message: String=staged.place(int(station.kind),cell,-1,int(station.rotation),false,box_size,int(station.get("cost",-1)))
 		if not message.begins_with("Layout updated"):
 			return "Blueprint could not be built: "+message
 		for key in ["name","process_minutes","shape","infeed","outfeed","utilities","attachment"]:
