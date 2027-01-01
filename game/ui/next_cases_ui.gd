@@ -38,6 +38,7 @@ static func show(game) -> void:
 		game.report_link(JournalUi.subject(key)+"\n"+reason(row),func(): game.inspector_history.step(game,"NEXT CASES",func(): show(game),func(): CasesUi.opener(key).call(game))).name="Next_"+key.replace("/","_")
 	game.report_link(L.t("All case files"),func(): game.inspector_history.step(game,"NEXT CASES",func(): show(game),func(): CasesUi.show_list(game)))
 	game.report_link(L.t("All hazard lessons"),func(): game.inspector_history.step(game,"NEXT CASES",func(): show(game),func(): Hazards.show_list(game)))
+	game.report_link(L.t("My progress in one skill"),func(): game.inspector_history.step(game,"NEXT CASES",func(): show(game),func(): load("res://game/ui/skill_curve_ui.gd").show(game))).name="SkillCurve"
 	var lines: Array=[]
 	if found.is_empty(): lines.append(L.t("Nothing is known yet. Answer a hazard lesson, a case file or a daily situation. A wrong choice there brings the same kind of mistake back here, in another case."))
 	else:

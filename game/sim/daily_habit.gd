@@ -35,5 +35,7 @@ static func answer(id: String, pick: int, today: String=Journal.today()) -> Stri
 	var data: Dictionary=Journal.read()
 	var seen: Dictionary=data.habit.seen
 	if seen.get(id,{}).get("day","")==today: return ""
+	var before: Dictionary=seen.get(id,{})
 	seen[id]={"day":today,"pick":pick}
+	if not before.is_empty(): seen[id].first=before.get("first",before) # the curve counts only the first answer (#1583)
 	return Journal.store(data)

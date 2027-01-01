@@ -5,7 +5,7 @@ extends RefCounted
 ## reflection (reflection.gd) lives in the save, so a private note cannot live there.
 ## Data: {"version": 1, "notes": [{"about": "module/<id>", "text", "written": day, "changed"?: day}], "practised": {"<module>/<scenario>": day},
 ##   "tries"?: {"<module>/<scenario>": [the first try of the latest day, and of the practice day before it: {"day", "metrics"}]},
-##   "habit"?: {"id", "seen": {"<situation>": {"day", "pick"}}} (daily_habit.gd),
+##   "habit"?: {"id", "seen": {"<situation>": {"day", "pick", "first"?: {"day", "pick"}}}} (daily_habit.gd),
 ##   "bench"?: {"done", "pick", "units", "tries"} (same_bench.gd),
 ##   "decisions"?: [a decision of a shift with the reason and the missed clues] (decision_log.gd),
 ##   "rules"?: [the rules the learner wrote against a mistake that came back]} (own_rules.gd)
@@ -36,7 +36,7 @@ static func valid(data) -> bool:
 		if not kept is Array or kept.size() not in [1,2] or not kept.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and Rubric.valid_metrics(row.get("metrics"))): return false
 	var habit=data.get("habit",{"id":"","seen":{}})
 	if not habit is Dictionary or not habit.get("id") is String or not habit.get("seen") is Dictionary: return false
-	if not habit.seen.values().all(func(met): return met is Dictionary and is_day.call(met.get("day")) and Units.whole(met.get("pick"),0,2)): return false
+	if not habit.seen.values().all(func(met): return met is Dictionary and [met,met.get("first",met)].all(func(one): return one is Dictionary and is_day.call(one.get("day")) and Units.whole(one.get("pick"),0,2))): return false
 	var bench=data.get("bench",{"done":[],"pick":-1,"units":0,"tries":0})
 	if not bench is Dictionary or not bench.get("done") is Array or bench.done.size()>10 or not Units.whole(bench.get("pick"),-1,2) or not Units.whole(bench.get("tries"),0,1000000): return false
 	if not Units.whole(bench.get("units"),0,250) or int(bench.units) not in [0,10,50,250]: return false

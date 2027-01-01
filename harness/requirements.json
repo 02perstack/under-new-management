@@ -35789,5 +35789,29 @@
   "ACC-6316"
  ],
  "next_action": "A trainer tries whether three cases are the right number to speak of a pattern."
+},
+{
+ "id": "ACC-6318",
+ "description": "A learner sees an honest curve of their own progress in one skill (#1583)",
+ "acceptance": "skill_curve_tests.gd: the measure is the share of different cases answered without one kind of mistake, the same yes or no in every case; points and orders on time are not used. The chart shows every attempt, also the same case again and a case that was started and not finished, which do not count. A point rests on at least five cases and shows its number and its 95 percent Wilson range. Below ten cases the page says that there is too little evidence and draws no trend. Above, a change is named only when the ranges of the first and last point do not meet, a fall as well as a rise. The page says that it does not show that the game caused a change, and that a skill with fewer than ten cases cannot have a curve. The first answer to a daily situation is kept when it comes again. English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/skill_curve.gd",
+  "game/ui/skill_curve_ui.gd",
+  "game/ui/page_chart.gd",
+  "game/ui/next_cases_ui.gd",
+  "game/sim/daily_habit.gd",
+  "game/sim/practice_journal.gd"
+ ],
+ "tests": [
+  "tests/skill_curve_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6313",
+  "ACC-6314"
+ ],
+ "next_action": "Eight of the nine kinds of mistake have fewer than ten cases, so only all kinds together, one kind and the five habits can reach a curve. Nobody has checked that the cases are equally hard."
 }
 ]

@@ -487,6 +487,7 @@
     "site_placement_tests.gd",
     "site_plan_tests.gd",
     "site_stock_tests.gd",
+    "skill_curve_tests.gd",
     "skills_matrix_tests.gd",
     "slow_change_tests.gd",
     "small_bets_tests.gd",
@@ -2118,6 +2119,10 @@
     },
     "site_stock_tests.gd": {
       "pattern": "PASS: [0-9]+ site checks",
+      "count": 1
+    },
+    "skill_curve_tests.gd": {
+      "pattern": "PASS: \\d+ skill curve checks",
       "count": 1
     },
     "skills_matrix_tests.gd": {
