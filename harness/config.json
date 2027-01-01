@@ -541,6 +541,7 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "the_gap_tests.gd",
     "theme_contrast_tests.gd",
     "three_shifts_tests.gd",
     "time_control_tests.gd",
@@ -2522,6 +2523,10 @@
     },
     "escape_keys_tests.gd": {
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
+      "count": 1
+    },
+    "the_gap_tests.gd": {
+      "pattern": "PASS: \\d+ checks of the gap somebody leaves",
       "count": 1
     },
     "broken_promise_tests.gd": {
