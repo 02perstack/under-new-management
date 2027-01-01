@@ -76,6 +76,23 @@ func opening() -> void:
 	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/short-delivery.json")).is_empty(),"the case starts")
 	check(kept().get("opened",{}).keys()==["The short delivery"] and Record.is_day(kept().opened["The short delivery"]),"an opened case is in the record: "+str(kept().get("opened")))
 
+## #1531: a follow-up that is saved and finished on the next day began on its first day, so the learner had not met the case before.
+func resuming() -> void:
+	var first_day:="2027-01-20T09:00:00"
+	var later: Dictionary=attempt("r1",70.0,"2027-01-21").merged({"scenario":"The short delivery"},true)
+	game.run_started=first_day
+	for text in [game.portable_save_text(),JSON.stringify(game.snapshot_envelope("",{}))]:
+		game.run_started="2027-01-21T09:00:00"
+		game.restore_save_data(game.parse_save_text(text))
+		later.started=game.run_started
+		check(game.run_started==first_day and not Record.met_before([],{"The short delivery":"2027-01-20"},later),"the run keeps its first day: "+game.run_started)
+		check(Record.met_before([],{"The short delivery":"2027-01-19"},later),"opened on an earlier day is still not new")
+	var old: Dictionary=game.parse_save_text(game.portable_save_text())
+	for bad in [null,5,"soon",{}]:
+		old.run_started=bad
+		game.restore_save_data(old)
+		check(Record.is_day(game.run_started.left(10)) and game.run_started!=first_day,"a save without a proper start begins now: "+str(bad))
+
 ## Ten learners for each record, all with the same results, because a smaller group is never shown.
 func tens(records: Array) -> Array:
 	var out: Array=[]
@@ -215,6 +232,7 @@ func run() -> void:
 	game.shell.enter_session()
 	await marking()
 	opening()
+	resuming()
 	fading()
 	await questions()
 	await grouped()

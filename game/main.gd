@@ -2213,7 +2213,7 @@ func save_game(slot: int=0, item_name: String="") -> bool:
 	return true
 
 func snapshot_envelope(item_name: String, history: Dictionary) -> Dictionary:
-	var envelope={"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"name":item_name,"current":OrderLog.snapshot(model.s,history.get("current",0)),"ghost":OrderLog.snapshot(ghost.s,history.get("ghost",0)) if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}
+	var envelope={"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"run_started":run_started,"name":item_name,"current":OrderLog.snapshot(model.s,history.get("current",0)),"ghost":OrderLog.snapshot(ghost.s,history.get("ghost",0)) if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}
 	if not history.is_empty(): envelope["history"]=history
 	return envelope
 
@@ -2365,7 +2365,7 @@ func parse_save_text(text: String, allow_history: bool=false) -> Dictionary:
 
 func portable_save_text() -> String:
 	return JSON.stringify({"version":1,"build":ProjectSettings.get_setting("application/config/version"),
-		"name":save_name.text.strip_edges(),"current":model.s,"ghost":ghost.s if ghost!=null else null,
+		"run_started":run_started,"name":save_name.text.strip_edges(),"current":model.s,"ghost":ghost.s if ghost!=null else null,
 		"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()})
 
 func export_portable_save() -> void:
@@ -2423,7 +2423,9 @@ func load_game(slot: int=0) -> void:
 func restore_save_data(data: Dictionary) -> void:
 	advance_until=-1
 	product_panel.hide()
-	run_started=Time.get_datetime_string_from_system()
+	# #1531: a run that is resumed on another day began on its first day. A save from before this was kept begins now.
+	var began=data.get("run_started")
+	run_started=began if began is String and LearnerRecord.is_day(began.left(10)) else Time.get_datetime_string_from_system()
 	model=Model.new()
 	model.s=data.current
 	tracked_order=int(data.get("tracked_order",-1))

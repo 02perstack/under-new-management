@@ -37,7 +37,7 @@ static func read() -> Dictionary:
 	if loaded.has("error"): return loaded
 	var choices=data.get("choices")
 	if not choices is Array or choices.size()>2 or not choices.all(func(id): return Strategies.NAMES.has(id)): return {"error":"This decision cannot be replayed."}
-	var record: Dictionary={"moment":loaded.bookmark,"choices":choices,"expectation":str(data.get("expectation","")),"ghost":null,"opening_shift":{}}
+	var record: Dictionary={"moment":loaded.bookmark,"choices":choices,"expectation":str(data.get("expectation","")),"ghost":null,"opening_shift":{},"run_started":data.get("run_started")}
 	for key in ["ghost","opening_shift"]:
 		var state=data.get(key)
 		if state==null or state is Dictionary and state.is_empty(): continue
@@ -58,7 +58,7 @@ static func mark(main, minutes: int) -> void:
 	var moment: Dictionary=Replay.bookmark(main.model,"hold",minutes)
 	if moment.has("error"):
 		main.refuse(moment.error)
-	elif not write({"moment":moment,"choices":[],"expectation":"","ghost":main.ghost.s if main.ghost!=null else null,"opening_shift":main.opening_shift}):
+	elif not write({"moment":moment,"choices":[],"expectation":"","ghost":main.ghost.s if main.ghost!=null else null,"opening_shift":main.opening_shift,"run_started":main.run_started}):
 		main.refuse("The moment could not be saved. Nothing changed.")
 	open(main)
 
@@ -86,8 +86,8 @@ static func carry_on(main, record: Dictionary, id: String) -> void:
 		ghost=twin.s
 	# Trying the other version straight after keeps the player's own floor as the undo target.
 	if not can_undo(main) or Replay.identity(main.model.s)!=carried_identity:
-		before={"current":main.model.s.duplicate(true),"ghost":main.ghost.s.duplicate(true) if main.ghost!=null else null,"opening_shift":main.opening_shift.duplicate(true)}
-	main.restore_save_data({"current":run.model.s,"ghost":ghost,"opening_shift":record.opening_shift.duplicate(true)})
+		before={"current":main.model.s.duplicate(true),"ghost":main.ghost.s.duplicate(true) if main.ghost!=null else null,"opening_shift":main.opening_shift.duplicate(true),"run_started":main.run_started}
+	main.restore_save_data({"current":run.model.s,"ghost":ghost,"opening_shift":record.opening_shift.duplicate(true),"run_started":record.run_started})
 	carried_model=main.model.get_instance_id()
 	carried_identity=Replay.identity(main.model.s)
 	main.set_status(L.f("You are carrying on with \"%s\", at minute %d. Paused.",[L.t(Strategies.NAMES[id]),int(main.model.s.minute)]))

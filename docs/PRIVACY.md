@@ -40,7 +40,7 @@ The learner record is a private local file. It keeps a random id and the name yo
 
 ## What leaves your computer, and only when you choose
 
-- **Exports and downloads:** reports, CSV, HTML, portable saves and learner records are written to files you choose. A portable save holds the factory, orders, money, crew and any names you typed. Share them with care.
+- **Exports and downloads:** reports, CSV, HTML, portable saves and learner records are written to files you choose. A portable save holds the day and time you started the shift, the factory, orders, money, crew and any names you typed. Share them with care.
 - **Something stops me from playing (Settings):** a text that you fill in and copy yourself, never sent. The game adds its version, the kind of system, the window size, the language, the text sizes, the motion and the grid contrast, and nothing of the save.
 - **Problem report:** saved to a file and never sent (the game says "Nothing was sent"). It holds the build version, whether the save loads, the full save and the last 200 log lines with your home folder name removed. Read it before you send it to anyone.
 - **SCORM package:** when a case runs inside a learning platform, the page sends the platform the score and whether the case was completed (`cmi.core.score.*`, `cmi.core.lesson_status`; `harness/scorm_bridge.js`). It sends pass or fail only if whoever built the package asked for that. The platform decides what else it records about the learner. The game sends no name.

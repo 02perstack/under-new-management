@@ -34396,5 +34396,29 @@
   "ACC-5963"
  ],
  "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6306",
+ "description": "A run that is saved and resumed on another day keeps its first day, so its case is not called one the learner had met before (#1531)",
+ "acceptance": "fair_trial_tests.gd: the start of a run survives a saved game and a portable save, the follow-up case stays new, and a save without a proper start begins now. decision_moment_ui_tests.gd: a version carried on with and the floor that undo brings back keep their own start. passed_on_tests.gd: a shift handed to another learner begins when they take over.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd",
+  "game/ui/decision_moment_ui.gd",
+  "game/ui/passed_on_ui.gd",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/fair_trial_tests.gd",
+  "tests/decision_moment_ui_tests.gd",
+  "tests/passed_on_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
 }
 ]
