@@ -32,3 +32,9 @@ A save without `site` is an old but valid save and is not counted as damaged.
 | A loaded save skips the check of its job records | missed | caught by `save_integrity_tests` |
 
 The first run called the ledger mistake invalid, because two suites print their failed checks only into their own log. The runner now reads those logs. **Decision: run it by hand before a release.** It is not a gate: the six places are fixed text, and `harness/tests/test_mutants.py` says when one has moved.
+
+## Compared pictures (#2158)
+
+`harness/probes/visual_shots.gd` captures the title, the floor and a shift report at 1440 x 900, in English, at the normal text size, from one case and minute. `python -m harness.visual compare FOLDER` writes a page with the approved and the new picture side by side. `python -m harness.visual approve FOLDER floor --by "Full Name"` is for a person who has looked at it; the name and the file's digest go to `docs/visual/approved.json`.
+
+**Not done:** the probe was only checked for syntax, because this run could not open a window. There is no approved picture, and nobody may be named for one until a person has looked. Whether two captures of an unchanged screen give the same file is not known; capture twice first. A match says nothing about legibility or access. **Decision: not a gate**, adopt or reject after a person has captured and approved the first set.

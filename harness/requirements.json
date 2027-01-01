@@ -35722,5 +35722,21 @@
  ],
  "dependencies": [],
  "next_action": "None."
+},
+{
+ "id": "ACC-6423",
+ "description": "Three captured screens are compared with pictures a named person approved, with differences side by side (#2158)",
+ "acceptance": "test_visual.py covers comparing, the side by side page and the named approval. Still open: capture with a real renderer, and a person approves the first pictures.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "open",
+ "sources": [
+  "harness/visual.py"
+ ],
+ "tests": [
+  "harness/tests/test_visual.py"
+ ],
+ "dependencies": [],
+ "next_action": "Needs a person or the owner; see docs/REGRESSION_EVIDENCE.md."
 }
 ]
