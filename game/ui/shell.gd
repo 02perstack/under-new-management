@@ -1588,6 +1588,13 @@ func open_display_settings() -> void:
 			return
 		game.floor_camera.set_floor_look(index)
 		open_display_settings()) # without the 3D models the choice falls back
+	add_choice("Detail of the floor",["Less when the game gets slow","Always full"],int(not game.detail.automatic),func(index: int): change_setting("display","full_detail",index==1))
+	if not game.detail.words().is_empty():
+		var now:=Label.new()
+		now.name="DetailNow"
+		now.text=L.t(game.detail.words())
+		now.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		menu_box.add_child(now)
 	add_settings_section("Readability and motion")
 	add_action(L.f("Motion: %s",L.t("Reduced" if game.reduced_motion else "Smooth")),func(): game.toggle_motion(); open_display_settings())
 	add_action(L.f("Grid contrast: %s",L.t("High" if game.strong_grid else "Normal")),func(): game.toggle_grid_contrast(); open_display_settings())
@@ -1722,6 +1729,8 @@ func apply_settings() -> void:
 		if DisplayServer.window_get_mode()!=mode: DisplayServer.window_set_mode(mode)
 		if DisplayServer.window_get_vsync_mode()!=vsync: DisplayServer.window_set_vsync_mode(vsync)
 	Engine.max_fps=int(settings.get_value("display","cap",60))
+	var automatic: bool=not settings.get_value("display","full_detail",false)
+	if game.detail.automatic!=automatic: game.detail.set_automatic(automatic)
 	apply_audio_settings()
 	var box_size=menu_text_size()
 	UiTheme.menu_growth=box_size-MENU_TEXT_SIZES[0]

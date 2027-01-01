@@ -9,6 +9,8 @@
 - The public browser preview downloads about 43 MB. On one laptop it was ready in 10 to 20 seconds and held 60 frames a second on the first floor.
 - A Windows build has been timed only without a screen, so its frame rate is unknown.
 
+- The target is 30 frames a second at 1× with 50 workers in the browser. When the game comes close to missing it, the floor shows less detail, step by step. How much each step gains has not been measured yet.
+
 These are measurements on single computers, not a promise for yours. No worker count is claimed as supported. No minimum hardware has been set.
 
 ## Computers the game was tried on
@@ -32,6 +34,46 @@ To add a computer, follow the [method](#method) and send the result with the mod
 
 ## Method
 `python -m harness.perf_release --target web --sizes <real export folder>` exports a staging copy of the game as a **release** build with `tests/performance_tests.gd` as its main loop, and runs it on `Training/mature-workshop.json` (50 workers, 22 stations). The game packages hold no benchmark. `--target windows` does the same for Windows and needs the Windows export template.
+
+The rendered run also times 1× at every [step of detail](#less-detail-before-the-game-gets-slow) and once with the game choosing the step itself. The report gives the draw calls of the last frame beside each time.
+
+## Less detail before the game gets slow
+For [#1698](https://github.com/02perstack/under-new-management/issues/1698).
+
+**Target:** 30 frames a second at 1× on the largest sample site (50 workers, 22 stations) in the browser. **Test computer:** the Intel Iris Xe laptop with Windows 11 in the table above, in Chrome at 1440 × 900. It is an ordinary laptop without a graphics card of its own, and the only computer with earlier figures. 30 is a project target, not a standard: people and machines on the floor walk and turn, and 60 was out of reach on this laptop.
+
+While a shift runs, the game counts its frames for three seconds at a time. Under 36 a second, before the target is missed, the floor loses one step:
+
+| Step | What the floor leaves out |
+|---|---|
+| 0 | Nothing |
+| 1 | The soft edges of the 3D floor |
+| 2 | Its shadows too |
+| 3 | The 3D picture has about half the points and is stretched |
+| 4 | The floor is drawn at most 20 times a second |
+| 5 | The floor is drawn at most ten times a second |
+
+- The drawn and the realistic floor have no 3D edges or shadows, so they go straight to step 4.
+- **It does not swing.** A step comes back after about 30 seconds with time to spare. If it has to go again, it stays away until you choose another speed or another kind of floor, or open a smaller site.
+- **It does not count** a pause, an open menu, a hidden browser tab or your own limit of 30 frames a second.
+- **It changes only the picture.** Labels, warnings and panels keep their full sharpness, and keys and clicks work as before. `tests/detail_steps_tests.gd` plays 30 minutes at every step and compares the whole state: all are the same.
+- **You can switch it off:** Settings, Window and performance, **Detail of the floor**, **Always full**. The same page says when the floor shows less at the moment.
+
+The most expensive part of a 3D picture, counted from the models without a graphics card (`tests/detail_steps_tests.gd` prints it). A surface is at least one draw call:
+
+| 50 workers, 22 stations | Surfaces | Triangles |
+|---|---|---|
+| People | 662 | 327,136 |
+| Building and surroundings | 214 | 425,052 |
+| Machines | 149 | 96,124 |
+| Lamps | 132 | 99,968 |
+| Parts, racks and docks | 92 | 57,600 |
+| All | 1,249 | 1,005,880 |
+| The same again for the shadows | 1,249 | 1,005,880 |
+
+The people need more than half of the draw calls, and the shadows can need everything a second time. The building has the most triangles. The edges go first because their loss shows least, not because they cost most. These are counts of the whole site, not times; a picture leaves out what is outside it.
+
+**Not measured:** the frame rate at each step, in a browser or in a window, and so whether the target is reached. The older figures on this page were taken before the steps existed.
 
 ## The public browser preview, 2026-12-25
 Measured at the public address (commits `6e0157a` and `6cced61`) in Chrome 159 and Edge 159, both without a visible window, at 1440 × 900 on one laptop (Intel Iris Xe), one run each.

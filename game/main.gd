@@ -128,6 +128,7 @@ const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 var pan = Vector2.ZERO
 var floor_backdrop
 var floor_3d  ## the same floor in 3D models, behind everything the painter draws
+var detail    ## how much of its detail the floor shows (#1698)
 ## A paused floor is redrawn when what it shows changes, and at least this often as a backstop.
 const PAUSED_REDRAW_MS=3000
 var paused_floor_key: int=0
@@ -188,6 +189,7 @@ const FinanceSurface=preload("res://game/ui/finance_surface.gd")
 const PipelinePage=preload("res://game/ui/pipeline_page.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const Floor3D=preload("res://game/ui/floor_3d.gd")
+const DetailSteps=preload("res://game/ui/detail_steps.gd")
 const FloorBackdrop=preload("res://game/render/floor_backdrop.gd")
 const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
 const SessionPanels=preload("res://game/ui/session_panels.gd")
@@ -444,6 +446,7 @@ func _ready() -> void:
 	add_child(floor_backdrop)
 	move_child(floor_backdrop,0)
 	floor_3d=Floor3D.new(self)
+	detail=DetailSteps.new(self)
 	add_child(floor_3d)
 	move_child(floor_3d,0)
 	make_ui()
@@ -2668,11 +2671,13 @@ func _process(delta) -> void:
 			var c=owner_path.pop_front()
 			owner_pos=Vector2(c[0],c[1])
 	floor_backdrop.sync()
-	floor_3d.sync(delta)
-	var key: int=floor_painter.paused_key() if not running else 0
+	detail.watch(Time.get_ticks_msec())
 	# At 12x and faster a walking worker crosses tiles between frames, so a few pictures a second show as much.
-	var moving_floor: bool=running and (not paced or speed<12 or Time.get_ticks_msec()-floor_drawn_ms>=FAST_REDRAW_MS)
-	if moving_floor or floor_signals.fading or foreman.animating or (not running and (key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS)):
+	var due: bool=detail.due(Time.get_ticks_msec()-floor_drawn_ms,0 if speed<12 else FAST_REDRAW_MS)
+	floor_3d.sync(delta,due or speed>=12 and int(detail.step().gap)==0)
+	var key: int=floor_painter.paused_key() if not running else 0
+	var moving_floor: bool=running and due
+	if moving_floor or floor_signals.fading and (due or int(detail.step().gap)==0) or foreman.animating or (not running and (key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS)):
 		floor_drawn_ms=Time.get_ticks_msec()
 		paused_floor_key=key
 		paused_floor_drawn_ms=Time.get_ticks_msec()

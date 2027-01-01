@@ -15,10 +15,12 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1809 rows, 1768 marked implemented, 41 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1810 rows, 1769 marked implemented, 41 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
+
+Since 31 December 2026 the floor shows less detail, step by step, before the game gets slow. What each step gains has not been measured in a browser, so the figures below are from before.
 
 The largest sample site (50 workers) **does not hold 60 frames a second in the browser** while running: about 25 to 36 at 1× and 14 at 60×, in a release build on a machine with integrated graphics (paused it does). At 60× game time passes far slower than the setting says. The Windows release build has been timed only without a renderer, where the simulation work for one frame at 60× alone (median 44 ms) is already too slow for 30 frames a second.
 

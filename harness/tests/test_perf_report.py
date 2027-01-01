@@ -39,6 +39,13 @@ class PerfReportTests(unittest.TestCase):
         self.assertIn('Not real Web browser frame rate.', text)
         self.assertIn('Draw note: headless CPU-side only.', text)
 
+    def test_frames_name_their_step_of_detail(self):
+        """#1698: a frame time without its step of detail cannot be compared."""
+        frame = dict(STAT, speed=1, minutes=50, floor='3D', draw_calls=900, detail_at_end=2)
+        text = perf_report.render(dict(PERF, frames=[dict(frame, detail=2), dict(frame, detail=-1)]))
+        self.assertIn('running at 1x (50 simulated minutes), 3D floor, detail step 2, 900 draw calls in the last frame', text)
+        self.assertIn('detail chosen by the game, step 2 at the end', text)
+
     def test_process_memory_is_reported_when_measured(self):
         text = perf_report.render(dict(PERF, process_memory={'wasm_memory_peak_mb': 312.0}))
         self.assertIn('## Process memory (release build)', text)

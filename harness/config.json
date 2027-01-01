@@ -136,6 +136,7 @@
     "delivery_request_tests.gd",
     "demand_tests.gd",
     "department_measure_tests.gd",
+    "detail_steps_tests.gd",
     "diagram_tests.gd",
     "difficult_conversation_tests.gd",
     "dilemma_limits_tests.gd",
@@ -2527,6 +2528,10 @@
     },
     "worked_books_tests.gd": {
       "pattern": "PASS: worked books \\d+ checks",
+      "count": 1
+    },
+    "detail_steps_tests.gd": {
+      "pattern": "PASS: detail steps \\d+ checks",
       "count": 1
     }
   }

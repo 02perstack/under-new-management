@@ -14137,6 +14137,8 @@ const MODELS={
 	"Looking around":"Mirando alrededor",
 	"Wheels":"Ruedas",
 	"3D view":"Vista 3D",
+	"Detail of the floor":"Detalle de la planta","Less when the game gets slow":"Menos si el juego va lento","Always full":"Siempre completo",
+	"The floor shows less detail at the moment, because the game was getting slow.":"Ahora la planta muestra menos detalle, porque el juego empezaba a ir lento.",
 	"Floor pictures":"Imágenes de la planta","3D":"3D","Drawn":"Dibujadas","Realistic":"Realistas",
 	"Realistic (about 90 MB to download)":"Realistas (descarga de unos 90 MB)",
 	"Downloading the realistic pictures: %s of about 90 MB. You can go on playing.":"Descargando las imágenes realistas: %s de unos 90 MB. Puedes seguir jugando.",

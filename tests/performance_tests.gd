@@ -19,6 +19,7 @@ const PATH="res://Training/mature-workshop.json"
 const MAX_ZOOM=1.5
 const DEFAULT_ZOOM=1.25
 const DRAW_FRAMES=40
+const BY_ITSELF=-1 # the game lowers its detail as it does for a player
 const TICKS_PER_FRAME=8
 const GHOST_BASELINE=483000.0 # R2: twice the 8-tick frame baseline; a quiet run measured the Ghost pair at about 2x the live frame
 
@@ -76,9 +77,11 @@ func run() -> void:
 	perf.viewport="%dx%d" % [root.size.x,root.size.y]
 	if not headless:
 		perf.frames=[]
-		for speed in [0,1,60]: # paused first: it shows the pace the display allows
+		# Paused first: it shows the pace the display allows. Then each step of detail (#1698), and last the game choosing it.
+		var rows: Array=[[0,0]]+range(game.detail.STEPS.size()).map(func(step): return [1,step])+[[60,0],[1,BY_ITSELF]]
+		for row in rows:
 			game.restore_save_data({"current":Scenario.parse(FileAccess.get_file_as_string(PATH)).model.s,"ghost":null,"opening_shift":{},"guide_progress":{}})
-			await measure_frames(game,speed)
+			await measure_frames(game,row[0],row[1])
 		game.restore_save_data({"current":Scenario.parse(FileAccess.get_file_as_string(PATH)).model.s,"ghost":null,"opening_shift":{},"guide_progress":{}})
 		model=game.model
 	perf.workers=model.s.workers.size()
@@ -203,7 +206,10 @@ func measure_draw(game) -> Dictionary:
 
 ## The game running itself for 15 seconds (speed 0 is paused): the time from one frame to the next, as the player
 ## gets it.
-func measure_frames(game, speed: int) -> void:
+func measure_frames(game, speed: int, detail: int) -> void:
+	while not game.floor_3d.loading.is_empty(): await process_frame
+	game.detail.set_automatic(detail==BY_ITSELF)
+	if detail!=BY_ITSELF: game.detail.move(detail)
 	game.speed=maxi(speed,1)
 	game.running=speed>0
 	for i in 30: await process_frame
@@ -218,6 +224,10 @@ func measure_frames(game, speed: int) -> void:
 		last=now
 	game.running=false
 	var s: Dictionary=stats(samples)
+	s.detail=detail
+	s.detail_at_end=game.detail.level
+	s.floor="3D" if game.floor_3d.on else "flat"
+	s.draw_calls=int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	s.speed=speed
 	s.minutes=game.model.s.minute-first
 	perf.frames.append(s)

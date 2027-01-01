@@ -35083,5 +35083,26 @@
   "ACC-6408"
  ],
  "next_action": "An instructor tries it with the files of a real class. Only generated files were read."
+},
+{
+ "id": "ACC-6308",
+ "description": "A busy site lowers the detail of its floor step by step before the game becomes slow, and says so in Settings (#1698)",
+ "acceptance": "The target is 30 pictures a second at 1x with 50 people in the browser on the laptop of docs/PERFORMANCE.md. While a shift runs, three seconds under 36 a second take one step of detail away: soft edges, shadows, the size of the 3D picture, then the number of floor pictures. One step comes back after ten counts with time to spare; if it must go again it stays away. A pause, a menu, a hidden browser tab and the player's own limit of 30 do not count. The next shift of the same site keeps its detail, a smaller site starts with all of it. Every step ends the same shift in the same state. Settings says when the floor shows less, in English and Spanish, and can keep the detail always full.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/detail_steps.gd",
+  "game/ui/floor_3d.gd",
+  "game/main.gd",
+  "game/ui/shell.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd",
+  "harness/tests/test_perf_report.py"
+ ],
+ "dependencies": [],
+ "next_action": "Measure each step in a real browser with harness.perf_release and compare the pictures; no gain in speed is claimed before that."
 }
 ]
