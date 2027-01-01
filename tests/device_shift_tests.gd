@@ -161,7 +161,11 @@ func shift() -> void:
 	for found in game.find_children("*","Button",true,false):
 		if found.is_visible_in_tree() and (found==game.station_relocate_button or found.accessibility_name.begins_with("Relocate") or found.get_meta("tool","")=="Move"): move=found
 	await use(move,"Move")
-	await point(game.foreman.move_tile(),"the new tile")
+	var tile: Vector2i=game.foreman.move_tile()
+	await point(tile,"the new tile")
+	if hand=="finger":
+		check(game.moving and shell.guide_step==2 and game.hover==tile,"finger: the first tap shows Assembly on the new tile")
+		await point(tile,"the new tile")
 	check(shell.guide_step==3,"%s: Assembly has moved (step %d): %s" % [hand,shell.guide_step,game.status.text])
 	Engine.time_scale=20.0
 	await start_clock("the shift runs")
@@ -182,5 +186,6 @@ func shift() -> void:
 	await back("the report closes")
 	await saves(0,"Save")
 	await saves(1,"Load")
+	game.floor_3d.using="keys"
 	game.queue_free()
 	await settle()

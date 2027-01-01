@@ -2,6 +2,9 @@ extends "res://tests/test_case.gd"
 ## #545 criterion 2: fingers on the floor. The events come in the order the engine sends them: for the first finger a
 ## mouse event marked as emulated, then the touch itself. No real touch screen has been tried.
 
+const L=preload("res://game/ui/localization.gd")
+const Words=preload("res://game/ui/device_words.gd")
+
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
 
@@ -36,6 +39,11 @@ func slide(index: int, from: Vector2, to: Vector2) -> void:
 	drag.relative=to-from
 	root.push_input(drag)
 
+func press(at: Vector2) -> void:
+	finger(0,at,true)
+	finger(0,at,false)
+	await settle()
+
 ## Enters photo mode and taps one of its buttons.
 func photo_button(game, text: String) -> bool:
 	game.floor_camera.enter_photo_mode()
@@ -49,7 +57,38 @@ func photo_button(game, text: String) -> bool:
 		return true
 	return false
 
+## #545: a prompt names what the input in use has, in both languages.
+func words(game) -> void:
+	var key:=RegEx.create_from_string("(?i)\\b(click|enter|escape|tab|shift|ctrl|delete|right-click|arrows)\\b|\\bR\\b|\\[")
+	for text in Words.WORDS:
+		for hand in Words.WORDS[text]:
+			var line: String=Words.WORDS[text][hand]
+			check(key.search(line.get_slice("\n",1) if line.contains("\n") else line)==null,"%s names a key or the mouse: %s" % [hand,line])
+			check(line.count("%")<=text.count("%"),"%s has more to fill in than its original" % line)
+			L.select_locale("es")
+			check(L.t(line)!=line or line.begins_with(" "),"in Spanish: "+line)
+			L.select_locale("en")
+	var camera=game.floor_camera
+	var said: Dictionary={}
+	for hand in ["keys","touch","pad"]:
+		game.floor_3d.using=hand
+		camera.set_keyboard_floor(true)
+		said[hand]=[game.status.text]
+		game.begin_build(0)
+		said[hand].append(game.build_hint.text if game.build_mode else game.status.text)
+		game.placement_tool.cancel_tool()
+		game.placement_tool.begin_region_capture()
+		said[hand].append(game.status.text)
+		game.placement_tool.cancel_tool()
+		camera.set_keyboard_floor(false)
+	check(said.keys[0]=="Floor cursor: arrows move, Enter inspects, Tab returns to controls." and said.keys[2].contains("Escape cancels"),"keys and mouse read what they read before: %s" % [said.keys])
+	check(said.pad[0].contains("D-pad") and said.pad[2].contains("B cancels") and said.touch[2].contains("tap a tile"),"a controller and a finger read their own: %s %s" % [said.pad,said.touch])
+	for hand in ["touch","pad"]: for line in said[hand]: check(key.search(line)==null,"%s: %s" % [hand,line])
+	game.floor_3d.using="touch"
+
 func run() -> void:
+	L.install()
+	L.select_locale("en")
 	root.size=Vector2i(1440,900)
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -116,19 +155,90 @@ func run() -> void:
 	finger(0,spot,false)
 	await settle()
 	check(game.model.s.stations.size()==machines and game.build_kind==0,"a pinch with a machine in hand places nothing")
-	finger(0,spot,true)
-	finger(0,spot,false)
+	# The first tap shows it with its price and whether it fits, the second on the same tile buys.
+	var cash: float=game.model.s.cash
+	var beside: Vector2i=free+Vector2i(1,0) if game.model.floor_has(free+Vector2i(1,0)) else free-Vector2i(1,0)
+	await press(game.floor_camera.iso(beside))
+	check(game.model.s.stations.size()==machines and game.hover==beside,"the first tap buys nothing and shows the machine there: %s" % game.hover)
+	await press(spot)
+	check(game.model.s.stations.size()==machines and game.model.s.cash==cash and game.hover==free and game.placement_error.is_empty() and game.build_hint.text.begins_with("Fits."),"a tap on another tile shows it there: "+game.build_hint.text)
+	check(game.build_hint.text.contains("second tap") and not game.build_hint.text.contains("lick"),"the hint says what a second tap does: "+game.build_hint.text)
+	slide(0,spot,spot+Vector2(6,0))
+	check(game.hover==free,"a trembling finger does not move what is shown")
+	await press(spot)
+	check(game.model.s.stations.size()==machines+1 and game.model.s.cash<cash,"the second tap places it: "+game.status.text)
+	# What is taken in the hand afresh is shown afresh, also on the same tile.
+	game.selected_station=game.model.s.stations.size()-1
+	game.placement_tool.begin_move()
+	await press(game.floor_camera.iso(beside))
+	game.placement_tool.cancel_tool()
+	game.placement_tool.begin_move()
+	await press(game.floor_camera.iso(beside))
+	check(game.moving and game.model.cell_vec(game.model.s.stations[-1].cell)==free,"a move is shown first too")
+	game.placement_tool.cancel_tool()
+	# A copy and an item of the site go the same way, and the mouse still places with one click.
+	game.placement_tool.begin_paste(game.placement_tool.LayoutTools.copy_station(game.model,0))
+	await press(spot)
+	check(not game.pending_paste.is_empty() and game.build_hint.text.contains("second tap"),"a copy is shown first: "+game.build_hint.text)
+	game.model.s.cash=90000.0
+	var items: int=game.model.s.get("site_items",[]).size()
+	game.placement_tool.begin_site_build("s00")
+	var open:=Vector2i(-1,-1)
+	for y in game.model.site_height():
+		for x in game.model.site_width():
+			if open.x<0 and game.placement_tool.site_plan(game.model,"s00",Vector2i(x,y),0,game.site_size,-1).error.is_empty(): open=Vector2i(x,y)
+	game.floor_camera.centre_floor(open)
+	spot=game.floor_camera.iso(open)
+	await press(spot)
+	check(game.model.s.get("site_items",[]).size()==items and game.build_hint.text.contains("second tap"),"an item of the site is shown first: "+game.build_hint.text)
+	await press(spot)
+	check(game.model.s.get("site_items",[]).size()==items+1,"and the second tap places it: "+game.status.text)
+	game.begin_build(0)
+	for y in game.model.site_height():
+		for x in game.model.site_width():
+			if game.model.place(0,Vector2i(x,y),-1,0,true).is_empty() and preload("res://game/sim/site_placement.gd").machine_blocker(game.model,Vector2i(x,y),0,Vector2i.ONE,-1).is_empty(): open=Vector2i(x,y)
+	game.floor_camera.centre_floor(open)
+	machines=game.model.s.stations.size()
+	for down in [true,false]:
+		var mouse:=InputEventMouseButton.new()
+		mouse.button_index=MOUSE_BUTTON_LEFT
+		mouse.button_mask=MOUSE_BUTTON_MASK_LEFT if down else 0
+		mouse.pressed=down
+		mouse.position=game.floor_camera.iso(open)
+		mouse.global_position=mouse.position
+		root.push_input(mouse)
 	await settle()
-	check(game.model.s.stations.size()==machines+1,"a tap places it: "+game.status.text)
+	check(game.model.s.stations.size()==machines+1,"one click of the mouse places it, as before: "+game.status.text)
+	game.floor_3d.using="touch"
 	# Photo mode hides everything and its keys are Enter and Escape: a finger gets two buttons, which are not in the picture.
 	game.set_build_mode(false)
 	check(await photo_button(game,"Leave photo mode") and game.floor_camera.photo_hidden.is_empty() and game.play_button.is_visible_in_tree(),"a finger leaves photo mode")
-	check(await photo_button(game,"Take the picture") and not game.floor_camera.photo_buttons.visible,"a finger takes the picture, without the buttons on it")
+	check(await photo_button(game,"Take the picture") and not game.floor_camera.photo_buttons.visible,"the press on Take the picture hides the buttons before the picture")
+	# Only the press is tested: without a screen nothing is drawn and the next frame never comes. What follows it starts here
+	# with an image made by the test. No picture was ever taken with a finger on a real screen.
+	game.floor_camera.keep_photo(Image.create(8,8,false,Image.FORMAT_RGB8))
+	await settle()
+	check(game.floor_camera.photo_hidden.is_empty() and game.floor_camera.photo_buttons==null and game.play_button.is_visible_in_tree() and game.status.text.begins_with("Photo saved to "),"the image is saved and photo mode ends: "+game.status.text)
+	game.floor_camera.enter_photo_mode()
+	game.floor_camera.keep_photo(null)
+	check(game.floor_camera.photo_hidden.is_empty() and game.status.text=="The photo could not be saved.","without an image photo mode ends and says so: "+game.status.text)
+	# On a phone the buttons are as large for a finger as the others.
+	root.size=Vector2i(844,390)
+	await settle()
+	game.floor_camera.enter_photo_mode()
+	await settle()
+	for button in game.floor_camera.photo_buttons.get_children():
+		var high: float=button.get_global_rect().size.y*root.get_screen_transform().get_scale().y
+		check(high>=43.9,"%s is %.1f pixels high at 844 x 390" % [button.text,high])
 	game.floor_camera.leave_photo_mode()
+	root.size=Vector2i(1440,900)
+	await settle()
+	words(game)
 	game.floor_3d.using="keys"
 	game.floor_camera.enter_photo_mode()
 	check(game.floor_camera.photo_buttons==null,"with a mouse or keys photo mode shows no buttons")
+	game.floor_3d.using="keys"
 	game.queue_free()
 	await settle()
-	if failures.is_empty(): print("PASS: touch %d checks: tap, drag, pinch, two-finger move, placing and photo mode with a finger." % checks)
+	if failures.is_empty(): print("PASS: touch %d checks: tap, drag, pinch, two-finger move, placing, photo mode and prompts with a finger." % checks)
 	quit(1 if not failures.is_empty() else 0)

@@ -24,6 +24,7 @@ const Company=preload("res://game/sim/company.gd")
 const GamepadInput=preload("res://game/ui/gamepad_input.gd")
 const ZOOM_ANCHOR=Vector2(720,470)
 const SessionPanels=preload("res://game/ui/session_panels.gd")
+const Words=preload("res://game/ui/device_words.gd")
 
 var main
 ## PX-035: the tile last picked and which of its stacked objects is active (cycled by clicking again or C).
@@ -78,10 +79,12 @@ func enter_photo_mode() -> void:
 	if main.floor_3d.using=="touch":
 		photo_buttons=HBoxContainer.new()
 		photo_buttons.position=Vector2(24,24)
+		var window: Vector2i=UiTheme.window_pixels(main.get_window())
 		for row in [["Take the picture",take_photo],["Leave photo mode",leave_photo_mode]]:
 			var button:=Button.new()
 			button.text=L.t(row[0])
-			button.custom_minimum_size=Vector2(180,60)
+			button.custom_minimum_size=Vector2(180,maxf(60.0,UiTheme.on_screen(44.0,window)))  # as the walking buttons of floor_3d.gd
+			button.add_theme_font_size_override("font_size",maxi(UiTheme.BODY_SIZE,UiTheme.least_text(window)))
 			button.pressed.connect(row[1])
 			photo_buttons.add_child(button)
 		main.add_child(photo_buttons)
@@ -107,7 +110,10 @@ static func save_photo(image: Image, stamp: String) -> String:
 func take_photo() -> void:
 	if photo_buttons!=null: photo_buttons.hide()  # not part of the picture
 	await RenderingServer.frame_post_draw
-	var path: String=save_photo(main.get_viewport().get_texture().get_image(),Time.get_datetime_string_from_system().replace(":","-"))
+	keep_photo(main.get_viewport().get_texture().get_image())
+
+func keep_photo(image: Image) -> void:
+	var path: String=save_photo(image,Time.get_datetime_string_from_system().replace(":","-"))
 	leave_photo_mode()
 	main.set_status(L.f("Photo saved to %s",ProjectSettings.globalize_path(path)) if not path.is_empty() else L.t("The photo could not be saved."))
 
@@ -267,7 +273,10 @@ func finger_mouse(event) -> bool:
 	if press!=null:
 		press=press.duplicate()
 		press.device=0
+		if main.placement_tool.shows_first(from_screen(press.position)): return false
+		var cash: float=main.model.s.cash
 		_gui_input(press)
+		if main.model.s.cash!=cash: main.placement_tool.shown_at=NO_CELL  # a tool that stays in hand starts again
 	return false
 
 func _gui_input(event) -> void:
@@ -286,7 +295,7 @@ func _gui_input(event) -> void:
 			main.pan+=event.relative
 			main.queue_redraw()
 			return
-	if event is InputEventMouseMotion and not main.keyboard_floor:
+	if event is InputEventMouseMotion and not main.keyboard_floor and event.device!=InputEvent.DEVICE_ID_EMULATION:
 		var tile=from_screen(event.position)
 		if drag_station>=0 and not dragging and tile!=drag_origin and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
 			start_drag()
@@ -480,7 +489,7 @@ func pick_next(cell: Vector2i) -> bool:
 			main.refresh()
 		"worker": main.select_worker(int(chosen.index))
 		"item": main.placement_tool.select_site_item(int(chosen.index))
-	main.set_status(L.f("%d of %d here: %s. Click again or press C for the next, Shift for the previous.",[pick_index+1,objects.size(),chip_name(chosen)]))
+	main.set_status(Words.say("%d of %d here: %s. Click again or press C for the next, Shift for the previous.",[pick_index+1,objects.size(),chip_name(chosen)]))
 	main.queue_redraw()
 	return true
 
@@ -563,7 +572,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			if not main.moving and Input.is_key_pressed(KEY_SHIFT): main.placement_tool.update_placement()
 			else: main.placement_tool.cancel_tool()
 			if main.shell.guiding() and main.shell.guide_step<4: message="Moved. Shorter walks should help." # G-021: the Ghost is explained at the comparison
-			if main.keyboard_floor: message+=" Enter inspects the placed machine. Tab returns to tools."
+			if main.keyboard_floor: message+=Words.of(" Enter inspects the placed machine. Tab returns to tools.")
 			main.set_status(main.placement_tool.with_detour(message,walks))
 		else: main.refuse(message)
 		main.refresh()
@@ -692,7 +701,7 @@ func set_keyboard_floor(enabled: bool, restore_focus: bool=true) -> void:
 		if not main.model.floor_has(main.hover): main.hover=main.model.receiving_cell()
 		keep_floor_cursor_in_view()
 		if main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or main.placement_tool.selecting_region or not main.pending_paste.is_empty(): main.placement_tool.update_placement()
-		else: main.set_status("Floor cursor: arrows move, Enter inspects, Tab returns to controls.")
+		else: main.set_status(Words.say("Floor cursor: arrows move, Enter inspects, Tab returns to controls."))
 	else:
 		if restore_focus:
 			var target=main.floor_return_focus.get_ref() if main.floor_return_focus!=null else null
@@ -725,11 +734,11 @@ func handle_floor_cursor(event: InputEventKey) -> bool:
 			else: main.set_status("This tile is outside the factory floor.")
 		KEY_TAB:
 			set_keyboard_floor(false)
-			main.set_status("Floor cursor closed. Tab moves through controls.")
+			main.set_status(Words.say("Floor cursor closed. Tab moves through controls."))
 		KEY_ESCAPE:
 			main.placement_tool.cancel_tool()
 			set_keyboard_floor(false)
-			main.set_status("Floor cursor closed. Tab moves through controls.")
+			main.set_status(Words.say("Floor cursor closed. Tab moves through controls."))
 		_:
 			return false
 	return true

@@ -39,6 +39,7 @@ const LessonList=preload("res://game/ui/lesson_list.gd")
 const SameBenchUi=preload("res://game/ui/same_bench_ui.gd")
 const DailyHabitUi=preload("res://game/ui/daily_habit_ui.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
+const DeviceWords=preload("res://game/ui/device_words.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
 const CASUAL_PROGRESS_PATH="user://casual_progress.cfg"
@@ -1238,7 +1239,7 @@ func update_guide() -> void:
 	]
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
 	var over: bool=guide_step<4 and game.session_ended()
-	var text: String=L.t("Shift over\nThis shift ended before the guide did. Try another layout to go through the steps.") if over else L.t(instructions[guide_step])
+	var text: String=L.t("Shift over\nThis shift ended before the guide did. Try another layout to go through the steps.") if over else DeviceWords.say(instructions[guide_step])
 	if guide_text.text!=text:
 		guide_text.text=text
 		guide_card.reset_size.call_deferred() # a shorter step gives the floor its room back
@@ -1607,7 +1608,7 @@ func open_display_settings() -> void:
 		add_choice("Company colour: signs, vehicles and clothing",["No company colour"]+Company.SIGNS.map(func(sign): return sign[0]),SiteLook.colour_index(game.model.s)+1,func(index: int):
 			SiteLook.set_colour(game.model,index-1)
 			game.queue_redraw())
-		add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
+		add_action(DeviceWords.say("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
 			enter_session() # G-218: closing one page only opens the page before it, and photo mode waits for the floor
 			game.floor_camera.enter_photo_mode())
 	var looks: Array=["3D","Drawn"]

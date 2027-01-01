@@ -5,6 +5,7 @@ extends RefCounted
 ## Reads shell.guide_step only (shell.gd decides when a step is done); it never changes the model.
 const Batched=preload("res://game/render/batched.gd")
 
+const Words=preload("res://game/ui/device_words.gd")
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 
@@ -76,8 +77,8 @@ func speech() -> String:
 	if main.shell.assembly_busy(): return "" if main.running else L.t("Assembly is busy. Press Run, and pause when it is free.")
 	if main.shell.extra_order_open(): return L.t("Your call: take the extra order, or say no. The guide card has the details.")
 	if on_card(): return L.t("Now press Move on this card.")
-	if placing(): return L.t("Now click the taped tile, closer to Cutting.")
-	return L.t(step().say)
+	if placing(): return Words.say("Now click the taped tile, closer to Cutting.")
+	return Words.say(step().say)
 
 ## The Move step has three presses: the machine, the icon on its card, then the tile. The marks follow them.
 func holds_assembly() -> bool:

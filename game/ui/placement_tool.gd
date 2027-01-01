@@ -16,6 +16,7 @@ const Openings = preload("res://game/sim/wall_openings.gd")
 const L = preload("res://game/ui/localization.gd")
 const UsedParts = preload("res://game/ui/used_parts.gd")
 const Builder = preload("res://game/ui/builder_actions.gd")
+const Words = preload("res://game/ui/device_words.gd")
 
 var main
 var selecting_region: bool=false
@@ -28,6 +29,9 @@ var paste_turns: int=0
 var copied: Array=[]
 ## #37: the unfinished edit held while the player is out of Build.
 var planned: Dictionary={}
+## The tile on which a finger was shown what it holds.
+var shown_at: Vector2i=NOWHERE
+const NOWHERE:=Vector2i(-9999,-9999)
 const PLAN_FIELDS=["build_kind","moving","build_footprint","pending_template","site_build_id","site_size","site_moving","pending_paste","placement_rotation"]
 
 
@@ -106,7 +110,7 @@ func push_wall(tiles: int) -> void:
 
 func pull_text(offer: Dictionary) -> String:
 	var text: String=L.f("New size %d × %d tiles",[pulling.to[2],pulling.to[3]])+" · "+(str(offer.summary) if offer.ok else str(offer.error))
-	return text+" "+L.t("Drag a wall, or choose one with R and move it with [ and ]. Build starts the work.")
+	return text+" "+Words.say("Drag a wall, or choose one with R and move it with [ and ]. Build starts the work.")
 
 
 func build_pull() -> void:
@@ -126,7 +130,7 @@ func say(message: String) -> void:
 
 
 func choose_machine_hint() -> String:
-	return L.f("Choose a machine. Press %s for keyboard placement.",OS.get_keycode_string(main.shell.floor_shortcut()))
+	return Words.say("Choose a machine. Press %s for keyboard placement.",[OS.get_keycode_string(main.shell.floor_shortcut())])
 
 
 func set_build_mode(enabled: bool, checkpoint: bool=true) -> void:
@@ -185,7 +189,19 @@ func resume_plan() -> void:
 	update_placement()
 
 
+## A finger cannot rest on a tile, so its first tap shows what it holds there, with the price and whether it fits; the second
+## tap on that tile places it (#2182). Returns whether this tap only shows.
+func shows_first(cell: Vector2i) -> bool:
+	if not hands_full() or selecting_region or not main.model.floor_has(cell) or (cell==shown_at and cell==main.hover): return false
+	if main.keyboard_floor: main.floor_camera.set_keyboard_floor(false)
+	shown_at=cell
+	main.hover=cell
+	update_placement()
+	return true
+
+
 func begin_build(kind: int) -> void:
+	shown_at=NOWHERE
 	main.running=false
 	main.walking=false
 	main.build_kind=kind
@@ -235,6 +251,7 @@ func begin_move() -> void:
 		return
 	main.running=false
 	main.walking=false
+	shown_at=NOWHERE
 	main.build_kind=-1
 	main.moving=true
 	main.placement_rotation=main.model.s.stations[main.selected_station].get("rotation",0)
@@ -243,6 +260,7 @@ func begin_move() -> void:
 
 
 func cancel_tool() -> void:
+	shown_at=NOWHERE
 	selecting_region=false
 	choosing=""
 	painted.clear()
@@ -300,8 +318,8 @@ func update_placement() -> void:
 	else:
 		message=L.f("Fits. %s.",message)
 		for finding in main.placement_preview.get("services",[]): message+=" "+L.dynamic(str(finding.text))
-		message+=" "+L.f("%s · %s rotates",[L.t("Enter places") if main.keyboard_floor else L.t("Click to place"),OS.get_keycode_string(main.shell.shortcut("rotate"))])
-		if main.build_kind>=0: message+=" · "+L.t("Shift places more")
+		message+=" "+Words.say("%s · %s rotates",[Words.say("Enter places" if main.keyboard_floor else "Click to place"),OS.get_keycode_string(main.shell.shortcut("rotate"))])
+		if main.build_kind>=0 and Words.hand=="keys": message+=" · "+L.t("Shift places more")
 	if main.moving and not main.placement_error.is_empty(): message=L.f("Moving costs %s",L.money(cost))+". "+message
 	say(message)
 	main.queue_redraw()
@@ -342,7 +360,7 @@ func begin_catalogue_build(spec: Array) -> void:
 	main.build_footprint=Vector2i(clampi(int(spec[2]),1,6),clampi(int(spec[3]),1,6))
 	main.pending_template=spec.duplicate()
 	update_placement()
-	main.build_hint.text=L.f("Placing %s (%d × %d tiles). Click a tile or press %s for the floor cursor; R rotates.",[spec[0],main.build_footprint.x,main.build_footprint.y,OS.get_keycode_string(main.shell.floor_shortcut())])
+	main.build_hint.text=Words.say("Placing %s (%d × %d tiles). Click a tile or press %s for the floor cursor; R rotates.",[spec[0],main.build_footprint.x,main.build_footprint.y,OS.get_keycode_string(main.shell.floor_shortcut())])
 	main.refresh() # begin_build() refreshed before the machine was in hand, which left the picture shelf over the floor
 
 
@@ -370,11 +388,11 @@ func begin_site_build(id: String) -> void:
 	main.selected_station=-1
 	update_placement()
 	if Openings.KINDS.has(id):
-		main.build_hint.text=L.t("Click a floor tile beside a wall. R or a right click chooses the next wall.")
+		main.build_hint.text=Words.say("Click a floor tile beside a wall. R or a right click chooses the next wall.")
 		main.refresh()
 		return
 	var dims: Vector2i=SitePlacement.footprint(id,0,main.site_size)
-	main.build_hint.text=L.f(SitePlacement.TEXT.placing,[L.row_text(SitePlacement.row(id),"name"),dims.x,dims.y,
+	main.build_hint.text=Words.say(SitePlacement.TEXT.placing,[L.row_text(SitePlacement.row(id),"name"),dims.x,dims.y,
 		L.money(SitePlacement.price(id,dims)),OS.get_keycode_string(main.shell.floor_shortcut())])
 	if drawable() and not main.keyboard_floor: main.build_hint.text=draw_hint()
 	main.refresh()
@@ -416,7 +434,7 @@ static func site_plan(model, id: String, cell: Vector2i, rotation: int, size: Ve
 	var cost: int=SitePlacement.MOVE_COST if moving>=0 else SitePlacement.price(id,dims if tiles.is_empty() else Vector2i(tiles.size(),1))
 	if error.is_empty() and model.s.cash<cost: error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
 	var name: String="%s · %s" % [L.row_text(SitePlacement.row(id),"name"),L.money(cost)]
-	var message: String=L.f(SitePlacement.TEXT.ready,name) if error.is_empty() else L.f(SitePlacement.TEXT.blocked,RefusalAdvice.add(L.t(error)))
+	var message: String=Words.say(SitePlacement.TEXT.ready,[name]) if error.is_empty() else L.f(SitePlacement.TEXT.blocked,RefusalAdvice.add(L.t(error)))
 	if error.is_empty() and model.floor_has(cell): message+="  ·  "+SitePlacement.site_preview_text(SitePlacement.site_preview(model,id,cell,rotation,size,moving))
 	return {"error":error,"message":message}
 
@@ -427,9 +445,9 @@ var sure: Array=[]
 
 func opening_text(id: String, found: Dictionary) -> String:
 	if not found.error.is_empty(): return L.f("Blocked: %s",found.error)
-	if not found.closes: return L.f("Fits. %s.","%s · %s" % [L.t(Openings.KINDS[id].name),L.money(found.cost)])+" "+L.t("R or a right click chooses the next wall.")
-	if found.warning.is_empty(): return L.f("Click to wall up this window for %s.",L.money(found.cost))
-	return found.warning+" "+L.f("Click again to wall it up for %s." if not sure.is_empty() else "Click twice to wall it up for %s.",L.money(found.cost))
+	if not found.closes: return L.f("Fits. %s.","%s · %s" % [L.t(Openings.KINDS[id].name),L.money(found.cost)])+" "+Words.say("R or a right click chooses the next wall.")
+	if found.warning.is_empty(): return Words.say("Click to wall up this window for %s.",[L.money(found.cost)])
+	return found.warning+" "+Words.say("Click again to wall it up for %s." if not sure.is_empty() else "Click twice to wall it up for %s.",[L.money(found.cost)])
 
 
 ## A door or window keeps its tool in hand, so several go in one after another.
@@ -497,8 +515,8 @@ func paint(area: Rect2i, erase: bool) -> void:
 		return
 	painted=next
 	main.site_size=Vector2i.ONE
-	var message: String=L.f("%d tiles · %s. Click or drag to add, right-click or Ctrl to erase, then Build.",[painted.size(),L.money(paint_price())])
-	if painted.is_empty(): message=L.t("Click or drag on the floor to paint the room.")
+	var message: String=Words.say("%d tiles · %s. Click or drag to add, right-click or Ctrl to erase, then Build.",[painted.size(),L.money(paint_price())])
+	if painted.is_empty(): message=Words.say("Click or drag on the floor to paint the room.")
 	else:
 		var error: String=paint_error()
 		if not error.is_empty(): message=L.f("Blocked: %s",error)
@@ -573,12 +591,12 @@ func select_site_item(uid: int, previous: int=-1) -> void:
 	var again: bool=previous==uid
 	main.selected_item=uid
 	if item.effect=="room":
-		main.set_status(L.f(SitePlacement.TEXT.room_selected,[SitePlacement.shown_label(item),L.money(SitePlacement.MOVE_COST)]))
+		main.set_status(Words.say(SitePlacement.TEXT.room_selected,[SitePlacement.shown_label(item),L.money(SitePlacement.MOVE_COST)]))
 		main.refresh()
 		main.queue_redraw()
 		if again: open_room_works(uid)
 		return
-	main.set_status(L.f(SitePlacement.TEXT.selected,[SitePlacement.shown_label(item),
+	main.set_status(Words.say(SitePlacement.TEXT.selected,[SitePlacement.shown_label(item),
 		L.money(SitePlacement.refund(item)),L.money(SitePlacement.MOVE_COST)])+"  ·  "+SitePlacement.removal_text(SitePlacement.removal_preview(main.model,-1,uid)))
 	main.refresh()
 	main.queue_redraw()
@@ -594,7 +612,7 @@ func begin_site_move() -> void:
 	main.site_size=Vector2i(int(item.size[0]),int(item.size[1]))
 	main.placement_rotation=int(item.rotation)
 	update_placement()
-	main.set_status(L.f(SitePlacement.TEXT.moving,SitePlacement.shown_label(item)))
+	main.set_status(Words.say(SitePlacement.TEXT.moving,[SitePlacement.shown_label(item)]))
 
 
 func apply_catalogue_template(spec: Array) -> void:
@@ -787,10 +805,10 @@ func region_area() -> Rect2i:
 	return Rect2i(low,Vector2i(absi(main.hover.x-region_start.x)+1,absi(main.hover.y-region_start.y)+1))
 
 func update_region_hint() -> void:
-	var text=L.t("Select the first corner. Click a tile or use the floor cursor and Enter; Escape cancels.")
+	var text=Words.say("Select the first corner. Click a tile or use the floor cursor and Enter; Escape cancels.")
 	if region_start.x>=0:
 		var area=region_area()
-		text=L.f("Rectangle %d × %d tiles. Select the opposite corner; Escape cancels.",[area.size.x,area.size.y])
+		text=Words.say("Rectangle %d × %d tiles. Select the opposite corner; Escape cancels.",[area.size.x,area.size.y])
 	main.build_hint.text=text
 	main.set_status(text)
 
@@ -841,11 +859,11 @@ static func paste_plan(model, blueprint: Dictionary, cell: Vector2i) -> Dictiona
 	var error: String=LayoutTools.move_together(model.copy_model(),blueprint,cell) if moves else LayoutTools.paste_at(model.copy_model(),blueprint,cell)
 	var preview: Dictionary={"cost":SitePlacement.MOVE_COST*blueprint.move.size() if moves else LayoutTools.paste_cost(model,blueprint),"machines":blueprint.stations.size(),"links":blueprint.get("links",[]).size(),"zones":blueprint.get("zones",[]).size()}
 	var detail: String=L.f("%d machines · %d links · %d zones · %s",[preview.machines,preview.links,preview.zones,L.money(preview.cost)])
-	var hint: String=L.f("Placing %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,detail])
-	if int(blueprint.get("version",1))!=2: hint=L.f("Placing %s for %s. Click a floor tile for its corner; Escape cancels.",[blueprint.name,L.money(preview.cost)])
+	var hint: String=Words.say("Placing %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,detail])
+	if int(blueprint.get("version",1))!=2: hint=Words.say("Placing %s for %s. Click a floor tile for its corner; Escape cancels.",[blueprint.name,L.money(preview.cost)])
 	if not moves:
 		for line in LayoutTools.Partial.sold_note(model,blueprint): hint+=" "+L.f(line[0],[line[1]])
-	if moves: hint=L.f("Moving %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,L.money(preview.cost)])
+	if moves: hint=Words.say("Moving %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,L.money(preview.cost)])
 	if not error.is_empty(): hint+="  "+L.dynamic(error)
 	return {"error":error,"preview":preview,"hint":hint}
 

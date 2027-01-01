@@ -1253,6 +1253,7 @@ const MESSAGES={
 	"Average work in progress: %s.":"n",
 	"Target discussed and agreed with %s":"t",
 	"%s Enter inspects the placed machine. Tab returns to tools.":"t",
+	"%s A inspects the placed machine. The shoulder buttons return to the tools.":"t",
 	"No physical lots are recorded for %s.":"t",
 	"Bridge balance %s":"t",
 	"Estimated repayment %s when advancing · Cash afterward %s":"tt",
