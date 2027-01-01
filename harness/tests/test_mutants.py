@@ -1,5 +1,10 @@
 """#2155: the six mistakes still fit the code they change, and a result is never guessed."""
+import contextlib
+import io
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from harness import mutants
 from harness.core import ROOT
@@ -22,6 +27,26 @@ class MutantTests(unittest.TestCase):
         self.assertEqual('invalid', mutants.classify('a_tests.gd FAIL\nb_tests.gd PASS\nSCRIPT ERROR: Parse Error: x\n', both))
         self.assertEqual('invalid', mutants.classify('a_tests.gd FAIL\nb_tests.gd PASS\nIt ended without its PASS line.\n', both))
         self.assertEqual('invalid', mutants.classify('a_tests.gd PASS\n', both))
+
+    def test_a_copy_never_deletes_anything_outside_the_runtime_folder(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project, other = Path(temp)/'project', Path(temp)/'other'
+            runtime = project/'harness/runtime'
+            for folder in (runtime/'old-copy', other): folder.mkdir(parents=True)
+            kept = [project/'mine.txt', runtime/'mine.txt', other/'mine.txt']
+            for file in [*kept, runtime/'old-copy/stale.txt']: file.write_text('x')
+            with mock.patch.object(mutants, 'ROOT', project):
+                for wrong in (project, runtime, other, project/'harness', runtime/'..', runtime/'x/../../..', Path(temp)):
+                    with self.subTest(wrong), self.assertRaises(ValueError): mutants.disposable_copy(wrong)
+                    self.assertTrue(all(file.is_file() for file in kept), wrong)
+                copy = mutants.disposable_copy(runtime/'old-copy')
+            self.assertTrue((copy/'mine.txt').is_file() and not (copy/'stale.txt').exists())
+            self.assertTrue(all(file.is_file() for file in kept))
+
+    def test_the_command_takes_no_folder_to_delete(self):
+        with mock.patch.object(mutants, 'disposable_copy') as copy, contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            mutants.main(['--copy', '.'])
+        copy.assert_not_called()
 
 
 if __name__ == '__main__':

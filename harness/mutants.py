@@ -41,17 +41,19 @@ MUTANTS = {
 }
 
 
-def disposable_copy(destination, root=ROOT):
+def disposable_copy(destination):
     """A fresh copy of the project, with its import cache and without history, profiles or evidence.
-    The cache is large and no mistake is ever made in it, so it is hard linked where the disk allows."""
+    The cache is large and no mistake is ever made in it, so it is hard linked where the disk allows.
+    What is at the destination is deleted first, so nothing outside harness/runtime is accepted."""
     def take(source, target):
         if '.godot' in Path(source).parts:
             try: return os.link(source, target)
             except OSError: pass
         shutil.copy2(source, target)
-    destination = Path(destination)
+    runtime, destination = (ROOT/'harness/runtime').resolve(), Path(destination).resolve()
+    if runtime not in destination.parents: raise ValueError(f'A throw-away copy belongs below {runtime}, not at {destination}')
     shutil.rmtree(destination, ignore_errors=True)
-    shutil.copytree(root, destination, ignore=shutil.ignore_patterns('.git', 'runtime', '__pycache__', 'evidence', 'state'), copy_function=take)
+    shutil.copytree(ROOT, destination, ignore=shutil.ignore_patterns('.git', 'runtime', '__pycache__', 'evidence', 'state'), copy_function=take)
     (destination/'harness/runtime').mkdir(parents=True)
     return destination
 
@@ -89,10 +91,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('names', nargs='*', help=', '.join(MUTANTS))
     parser.add_argument('--runner', type=Path)
-    parser.add_argument('--copy', type=Path, default=ROOT/'harness/runtime/mutant-copy')
     args = parser.parse_args(argv)
     names = args.names or list(MUTANTS)
-    copy = disposable_copy(args.copy.resolve())
+    copy = disposable_copy(ROOT/'harness/runtime/mutant-copy')
     for name in names:
         what, file, old, new, suites = MUTANTS[name]
         # The suites must pass without the mistake, or their failure with it shows nothing.
