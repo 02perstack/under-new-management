@@ -278,6 +278,8 @@ static func _attempt_problem(a: Dictionary) -> String:
 		if lesson.has("version") and not Units.whole(lesson.version,1,99): return "bad lesson"
 		# #1756: the ideas behind the first tries of a method lesson, by their ids in the lesson file.
 		if lesson.has("ideas") and (not lesson.ideas is Array or lesson.ideas.size()>IDEAS_MAX or not lesson.ideas.all(func(id): return id is String and id.length()<=NAME_MAX)): return "bad lesson"
+		# #1572: the kinds of mistake behind the answers of a case file (mistake_kinds.gd).
+		if lesson.has("mistakes") and (not lesson.mistakes is Array or lesson.mistakes.size()>IDEAS_MAX or not lesson.mistakes.all(func(id): return id is String and id.length()<=NAME_MAX)): return "bad lesson"
 		if lesson.has("noticed") and not lesson.noticed is bool: return "bad lesson" # #1568: only a day that hides something has it
 	if a.has("oral") and not OralExam.valid(a.oral): return "bad oral judgement" # #1575
 	var c=a.get("competency",null)

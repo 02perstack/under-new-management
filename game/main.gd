@@ -10,6 +10,7 @@ const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
+const DecisionFilm=preload("res://game/sim/decision_film.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
 const BuilderActions = preload("res://game/ui/builder_actions.gd")
@@ -298,6 +299,7 @@ var floor_camera=FloorCamera.new(self)
 var placement_tool=PlacementTool.new(self)
 var report_dialogs=ReportDialogs.new(self)
 var alert_inbox=AlertInbox.new(self)
+var decision_film=DecisionFilm.new()
 var experiment_ui=ExperimentUi.new(self)
 var hud_panels=HudPanels.new(self)
 var casual_mode=CasualMode.new(self)
@@ -1542,7 +1544,9 @@ func refresh() -> void:
 		business_text.text=L.t("NO BUSINESS OPEN\nStart one from the title screen: Play, then Campaign.")
 	if active_drawer=="orders": refresh_orders()
 	hud_panels.refresh_station_details()
+	decision_film.note(model,opening_shift)
 	alert_inbox.update()
+	decision_film.look(model,alert_inbox.visible_now())
 	event_label.text=L.dynamic("\n".join(model.s.events.slice(0,3)))
 	if hud!=null: hud.sync()
 	fit_button_text()
@@ -2225,7 +2229,7 @@ func save_game(slot: int=0, item_name: String="") -> bool:
 	return true
 
 func snapshot_envelope(item_name: String, history: Dictionary) -> Dictionary:
-	var envelope={"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"run_started":run_started,"name":item_name,"current":OrderLog.snapshot(model.s,history.get("current",0)),"ghost":OrderLog.snapshot(ghost.s,history.get("ghost",0)) if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}
+	var envelope={"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"run_started":run_started,"name":item_name,"current":OrderLog.snapshot(model.s,history.get("current",0)),"ghost":OrderLog.snapshot(ghost.s,history.get("ghost",0)) if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot(),"decision_film":decision_film.stops}
 	if not history.is_empty(): envelope["history"]=history
 	return envelope
 
@@ -2372,6 +2376,7 @@ func parse_save_text(text: String, allow_history: bool=false) -> Dictionary:
 		var progress=data.guide_progress
 		if not progress is Dictionary or (not progress.is_empty() and (not progress.get("step") is int or not progress.get("edit_minute") is int or progress.edit_minute>data.current.minute)):
 			data.erase("guide_progress")
+	if not DecisionFilm.valid(data.get("decision_film")): data.erase("decision_film")
 	if not restore_opening_is_valid(data.get("opening_shift")):
 		data.erase("opening_shift")
 	return data
@@ -2448,6 +2453,7 @@ func restore_save_data(data: Dictionary) -> void:
 		ghost=Model.new()
 		ghost.s=data.ghost
 	history_adopt(data)
+	decision_film.loaded=data.get("decision_film",[])
 	opening_shift=data.get("opening_shift",{}).duplicate(true)
 	floor_camera.fit_site_camera()
 	experiment_panel.hide()
@@ -2550,6 +2556,7 @@ func _process(delta) -> void:
 		accumulator+=MAX_TICKS_PER_FRAME*SECONDS_PER_TICK if advance_until>=0 else delta*speed
 	# Most frames advance no tick; the alert and sound snapshots are taken only when one is due.
 	if running and accumulator>=SECONDS_PER_TICK:
+		decision_film.note(model,opening_shift)
 		var deliveries_before: int=model.s.completed
 		var alerts_before: Dictionary=alert_snapshot()
 		var sound_before: Dictionary=equipment_snapshot()
@@ -2565,6 +2572,7 @@ func _process(delta) -> void:
 			ticks+=1
 			accumulator-=SECONDS_PER_TICK
 			var parts: int=int(model.s.get("supply",{}).get("spares",0))
+			decision_film.ticked=true
 			model.tick()
 			if ghost!=null: ghost.tick()
 			inventory_surface.after_tick()
@@ -2641,6 +2649,7 @@ func _process(delta) -> void:
 			if workshop_checkpoint:
 				workshop_audio.play_cue("complete")
 				break
+		decision_film.note(model,opening_shift)
 		tell_costs(minute_before)
 		# Time the budget could not simulate is dropped, not owed.
 		if paced: accumulator=minf(accumulator,MAX_TICKS_PER_FRAME*SECONDS_PER_TICK)

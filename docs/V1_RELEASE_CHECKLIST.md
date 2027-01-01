@@ -98,6 +98,7 @@ Decided by the owner on 31 December 2026: testers, customers and other outside p
 | Both ways of working are run on the six tasks and every try is recorded | open, after the launch | ACC-6483 | Harness | owner runs the pilot; a reviewer not told the way | needs people; plan: `docs/investment/PILOT.md` |
 | One shared case is finished together with the people it is about, who also correct the guide; the owner decides whether co-writers can be paid | open, after the launch | ACC-6084 | Community | people from outside the project | needs people; source tests: `case_library_tests.gd`, `test_contributor_pages.py` |
 | A few outsiders react to one unfinished part, and what changed because of it is published | open, after the launch | ACC-6085 | Community | owner decides on showings | needs people; source test: `test_contributor_pages.py` |
+| A trainer agrees or changes the five daily habits and reads the situations | open, after the launch | ACC-6313 | Training | a trainer from outside the project | needs people; drafts: `Training/cases/daily_habits.json` |
 
 ## 5. Owner decisions and scope reconciliation
 

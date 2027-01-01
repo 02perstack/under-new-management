@@ -36045,5 +36045,144 @@
   "ACC-5831"
  ],
  "next_action": "After the launch: a person plays a shift on a real tablet and the device is recorded (#2182 criteria 3 and 4)."
+},
+{
+ "id": "ACC-6313",
+ "description": "A learner practises one habit with one short situation a day (#1567)",
+ "acceptance": "daily_habit_tests.gd: five habits with ten situations each, in English and Spanish, every one from a lesson of the game that opens, with one fitting answer. In each habit and language that answer is the shortest at most 5 times in 10 and the longest at most 5 times, where chance alone gives 3 to 4. Ten days bring ten new situations, then the oldest comes back; the first answer of a day stays. Once a habit is chosen, one press on the first card of the Learn page opens today's situation. Nothing counts days in a row.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "open",
+ "sources": [
+  "game/sim/daily_habit.gd",
+  "game/ui/daily_habit_ui.gd",
+  "game/data/daily_habits.json",
+  "game/sim/practice_journal.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/daily_habit_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4280"
+ ],
+ "next_action": "Built and tested; the first criterion of #1567 is open. After the launch a trainer agrees or changes the five habits and reads the situations."
+},
+{
+ "id": "ACC-6314",
+ "description": "The next three cases test the learner's own kinds of mistake in another form (#1572)",
+ "acceptance": "mistake_kinds_tests.gd: every indefensible hazard answer, every case file answer without a point and every wrong answer of a daily situation has one of nine kinds (two case file answers fit none and are marked other), and each kind can be met in at least two cases. The record keeps the kinds of a finished case file. Up to three cases are suggested, the open kinds in turn, never the case of the mistake itself and never a case file that was passed in this game. A later case of the kind that goes well takes one mistake away: a passed case file or a defensible answer whose cost was named, in a case where the mistake was not made, and once. Daily answers and lessons of one day are in the order of the clock. When no case is left the page says so, and says it apart from lessons that are held back. A mistake in the shared journal is somebody's at this computer, not yours. A kind this version does not know is skipped and stays in the record. Each suggestion says its reason in one line, in English and Spanish, and the lists of all cases stand below.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/mistake_kinds.gd",
+  "game/ui/next_cases_ui.gd",
+  "game/data/shared_ideas.json",
+  "game/sim/learner_record.gd",
+  "game/ui/method_cases_ui.gd"
+ ],
+ "tests": [
+  "tests/mistake_kinds_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6160",
+  "ACC-6313"
+ ],
+ "next_action": "A trainer checks the kind of each answer. Role days and dilemmas have no single wrong choice; method lessons keep their own ideas."
+},
+{
+ "id": "ACC-6315",
+ "description": "One bench is improved ten times, each layer after a measured gain (#1574)",
+ "acceptance": "same_bench_tests.gd: ten layers of waste in English and Spanish, each smaller than the one before, from 150 seconds to 2. Timing uses the spread of standard_work.gd; the next layer opens only when the difference is larger than twice its standard error. Ten pumps prove the first five gains and not the last, 250 prove each, and no timing is sure of a gain or a loss that is not there: a change that looks slower is called a loss only after 250 pumps, and the longer timings stay open until then. The right change is the longest or the shortest of the three at most 5 times in 10 in each language. A visit that was left goes on at the same place, a change can be put back, and the end lists all ten changes with their measured gains, doubts and a chart. Its sums add up the figures of the list, and it says that the first line and the chart are not measured.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/same_bench.gd",
+  "game/ui/same_bench_ui.gd",
+  "game/data/same_bench.json",
+  "game/sim/practice_journal.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/same_bench_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6313"
+ ],
+ "next_action": "Somebody who knows a workbench reads the ten layers; the seconds are invented."
+},
+{
+ "id": "ACC-6316",
+ "description": "A finished shift stops at each decision with what could be seen then, and the learner marks a missed clue (#1578)",
+ "acceptance": "decision_film_tests.gd: in a running factory a purchase and a changed limit in one minute become one stop, a changed queue rule the next, and neither the opening nor what the floor does by itself becomes one. Each stop holds the cash, the load, the next promise and the open alerts read before the decision; later minutes change nothing in it. The page stops at each decision and says that later events are left out. A marked clue stays in the private journal, can be taken back and stands in the closing list. A saved game keeps the stops, a damaged list is dropped and the save still opens. English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/decision_film.gd",
+  "game/sim/decision_log.gd",
+  "game/ui/decision_film_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/alert_inbox.gd",
+  "game/ui/report_dialogs.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/decision_film_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6313"
+ ],
+ "next_action": "A trainer tries whether the clues of a stop are the ones a learner needs. The floor itself is not drawn as it stood; the page lists what it showed."
+},
+{
+ "id": "ACC-6317",
+ "description": "A learner's decisions are listed with their reasons, and a mistake that came back in three cases becomes a rule of their own that is followed up (#1581)",
+ "acceptance": "own_rules_tests.gd: at each stop of a shift the learner can write a reason, and the page My decisions and rules lists the decisions with reasons and missed clues. Two cases are no pattern and three are; two clues of one decision and one lesson twice on a day count once. Lessons count through the kinds of mistake of ACC-6314. A rule closes the pattern. Later decisions where such a clue could be seen ask whether the rule was kept, and for a lesson rule the later cases say whether the mistake returned; a good answer in a case that is known already does not count. Earlier cases never count. A rule is deleted only with a second press. Enter keeps a rule. English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/own_rules.gd",
+  "game/sim/decision_log.gd",
+  "game/ui/own_rules_ui.gd",
+  "game/ui/decision_film_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/own_rules_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6314",
+  "ACC-6316"
+ ],
+ "next_action": "A trainer tries whether three cases are the right number to speak of a pattern."
+},
+{
+ "id": "ACC-6318",
+ "description": "A learner sees an honest curve of their own progress in one skill (#1583)",
+ "acceptance": "skill_curve_tests.gd: the measure is the share of different cases answered without one kind of mistake, the same yes or no in every case; points and orders on time are not used. The chart shows every attempt, also the same case again and a case that was started and not finished, which do not count. A point rests on at least five cases and shows its number and its 95 percent Wilson range. Below ten cases the page says that there is too little evidence and draws no trend. Above, a change is named only when the ranges of the first and last point do not meet, a fall as well as a rise. The page says that it does not show that the game caused a change, and that a skill with fewer than ten cases cannot have a curve. The first answer to a daily situation is kept when it comes again. English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/skill_curve.gd",
+  "game/ui/skill_curve_ui.gd",
+  "game/ui/page_chart.gd",
+  "game/ui/next_cases_ui.gd",
+  "game/sim/daily_habit.gd",
+  "game/sim/practice_journal.gd"
+ ],
+ "tests": [
+  "tests/skill_curve_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6313",
+  "ACC-6314"
+ ],
+ "next_action": "Eight of the nine kinds of mistake have fewer than ten cases, so only all kinds together, one kind and the five habits can reach a curve. Nobody has checked that the cases are equally hard."
 }
 ]

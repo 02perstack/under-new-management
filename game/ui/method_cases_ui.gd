@@ -13,6 +13,7 @@ const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const Lessons=preload("res://game/ui/lesson_list.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
+const Mistakes=preload("res://game/sim/mistake_kinds.gd")
 
 static func status(model, id: String) -> String:
 	if Cases.passed(model,id): return L.t("passed")
@@ -77,6 +78,14 @@ static func stopped(game) -> Dictionary:
 				if not career.place(game,id).is_empty(): return {"title":L.t("Your career")+": "+career.title(id),"open":func(_game): career.open_job(game)}
 	return {}
 
+## Opens the lesson that a key such as "hazard/<id>", "case/<id>" or "module/<id>" names.
+static func opener(key: String) -> Callable:
+	var id: String=key.get_slice("/",1)
+	match key.get_slice("/",0):
+		"hazard": return func(game): load("res://game/ui/plant_hazard_ui.gd").show_case(game,id)
+		"case": return func(game): show_case(game,id)
+	return func(game): Lessons.show(game,id)
+
 ## The figures of the situation as bars, so that they are seen beside each other (T-031).
 static func picture(chart: Dictionary):
 	var marks: Array=range(chart.labels.size()).map(func(i): return {"label":L.t(chart.labels[i]),"value":float(chart.values[i]),"out":false})
@@ -112,7 +121,8 @@ static func show_case(game, id: String, told: bool=false) -> void:
 			var choice: int=index
 			game.report_link(L.dynamic(next.options[index].text),func():
 				var said: String=Cases.answer(game.model,id,choice)
-				if said.is_empty() and Cases.finished(game.model,id): said=LearnerRecord.keep_lesson("case",id,str(data.title),"%s, %d of 8" % ["passed" if Cases.passed(game.model,id) else "not passed yet",Cases.total(game.model,id)])
+				var mistakes: Array=Mistakes.of_answers(id,Cases.answers(game.model,id))
+				if said.is_empty() and Cases.finished(game.model,id): said=LearnerRecord.keep_lesson("case",id,str(data.title),"%s, %d of 8" % ["passed" if Cases.passed(game.model,id) else "not passed yet",Cases.total(game.model,id)],{} if mistakes.is_empty() else {"mistakes":mistakes})
 				if Cases.finished(game.model,id): Place.drop("case/"+id)
 				elif said.is_empty(): said=Place.keep("case/"+id,data,{"book":game.model.s[Cases.KEY][id]})
 				game.set_status(L.t(said))

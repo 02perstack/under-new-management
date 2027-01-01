@@ -4,10 +4,15 @@ extends RefCounted
 ## because portable saves, problem reports, course reports, cohort exports and SCORM are made from those. The end-of-shift
 ## reflection (reflection.gd) lives in the save, so a private note cannot live there.
 ## Data: {"version": 1, "notes": [{"about": "module/<id>", "text", "written": day, "changed"?: day}], "practised": {"<module>/<scenario>": day},
-##   "tries"?: {"<module>/<scenario>": [the first try of the latest day, and of the practice day before it: {"day", "metrics"}]}}
+##   "tries"?: {"<module>/<scenario>": [the first try of the latest day, and of the practice day before it: {"day", "metrics"}]},
+##   "habit"?: {"id", "seen": {"<situation>": {"day", "pick", "at"?, "first"?: {"day", "pick", "at"?}}}} (daily_habit.gd),
+##   "bench"?: {"done", "pick", "units", "tries"} (same_bench.gd),
+##   "decisions"?: [a decision of a shift with the reason and the missed clues] (decision_log.gd),
+##   "rules"?: [the rules the learner wrote against a mistake that came back]} (own_rules.gd)
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Units=preload("res://game/sim/units.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Film=preload("res://game/sim/decision_film.gd")
 const PATH="user://practice_journal.json"
 const VERSION=1
 const LIMIT=280
@@ -29,6 +34,20 @@ static func valid(data) -> bool:
 	if not tries is Dictionary: return false
 	for kept in tries.values():
 		if not kept is Array or kept.size() not in [1,2] or not kept.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and Rubric.valid_metrics(row.get("metrics"))): return false
+	var habit=data.get("habit",{"id":"","seen":{}})
+	if not habit is Dictionary or not habit.get("id") is String or not habit.get("seen") is Dictionary: return false
+	if not habit.seen.values().all(func(met): return met is Dictionary and [met,met.get("first",met)].all(func(one): return one is Dictionary and is_day.call(one.get("day")) and Units.whole(one.get("pick"),0,2) \
+		and one.get("at","") is String and (not one.has("at") or one.at.length()==19 and one.at.begins_with(one.day+"T")))): return false
+	var bench=data.get("bench",{"done":[],"pick":-1,"units":0,"tries":0})
+	if not bench is Dictionary or not bench.get("done") is Array or bench.done.size()>10 or not Units.whole(bench.get("pick"),-1,2) or not Units.whole(bench.get("tries"),0,1000000): return false
+	if not Units.whole(bench.get("units"),0,250) or int(bench.units) not in [0,10,50,250]: return false
+	if not bench.done.all(func(row): return row is Dictionary and Units.whole(row.get("units"),10,250) and ["before","after","doubt"].all(func(key): return row.get(key) is float)): return false
+	var decisions=data.get("decisions",[])
+	if not decisions is Array or not decisions.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and ["run","case"].all(func(key): return row.get(key) is String) and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) \
+		and Film.valid_did(row.get("did")) and row.get("missed") is Array and row.missed.all(Film.valid_clue) and row.get("reason","") is String and row.get("reason","").length()<=LIMIT): return false
+	var rules=data.get("rules",[])
+	if not rules is Array or not rules.all(func(rule): return rule is Dictionary and ["kind","text","at"].all(func(key): return rule.get(key) is String) and rule.text.length()<=LIMIT and rule.get("kept") is Array \
+		and rule.kept.all(func(row): return row is Dictionary and row.get("run") is String and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) and row.get("kept") is bool)): return false
 	return data.practised.values().all(is_day)
 
 ## A journal that cannot be read is renamed, never overwritten, and an empty one starts.
