@@ -35818,5 +35818,21 @@
  ],
  "dependencies": [],
  "next_action": "The owner decides which of the listed work to set aside."
+},
+{
+ "id": "ACC-6462",
+ "description": "Three common failures with public sources, each matched to a lesson, with the missing evidence marked (#1532)",
+ "acceptance": "test_demand_documents.py: three rows, each with a source the matched lesson also records, and each match marked as having no evidence.",
+ "release": "v1",
+ "owner": "Product",
+ "status": "implemented",
+ "sources": [
+  "docs/demand/costly-failures.md"
+ ],
+ "tests": [
+  "harness/tests/test_demand_documents.py"
+ ],
+ "dependencies": [],
+ "next_action": "An adopter says which failure they recognise; evidence needs a site and observation."
 }
 ]

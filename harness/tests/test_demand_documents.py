@@ -23,6 +23,16 @@ class DemandDocumentsTests(unittest.TestCase):
         self.assertIn('## Open work this page does not need', page)
         self.assertNotRegex(page, r'(?m)^>')  # no quotation: there is nobody to quote
 
+    def test_three_failures_have_a_source_a_real_lesson_and_marked_evidence(self):
+        page = read('docs/demand/costly-failures.md')
+        rows = [line for line in page.splitlines() if re.match(r'\| [ABC] \|', line)]
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            source = re.search(r'\((https://www\.(?:hse\.gov\.uk|osha\.gov)/[^)]+)\)', row).group(1)
+            lesson = ROOT / 'docs/demand' / re.search(r'\((\.\./\.\./Training/modules/[^)]+\.json)\)', row).group(1)
+            self.assertIn(source, lesson.read_text(encoding='utf-8'), 'the lesson records the same source')
+            self.assertIn('**None yet**', row)
+
 
 if __name__ == '__main__':
     unittest.main()
