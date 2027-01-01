@@ -80,8 +80,8 @@ func result(entry: Dictionary, end: Dictionary) -> Array:
 
 ## The dilemmas this suite plays; dilemma_limits_tests.gd and the people suites play the others, so that neither takes long.
 const APART=["a-hospital-under-water","past-the-limit","a-step-nobody-can-explain"]
-## Epic #1499: people_case_tests.gd, people_limit_tests.gd, people_truth_tests.gd, people_friend_tests.gd and (epic #1503) people_right_tests.gd play these.
-const PEOPLE=["ren-was-there-last-time","the-best-pair-of-hands","before-you-know-how-it-ends","two-who-are-both-right","the-owner-has-an-idea","a-date-for-a-friend","all-clear","a-copy-please"]
+## Epic #1499: people_case_tests.gd, people_limit_tests.gd, people_truth_tests.gd, people_friend_tests.gd and (epic #1503) people_right_tests.gd and hard_scene_tests.gd play these.
+const PEOPLE=["ren-was-there-last-time","the-best-pair-of-hands","before-you-know-how-it-ends","two-who-are-both-right","the-owner-has-an-idea","a-date-for-a-friend","all-clear","a-copy-please","after-the-evening-shift"]
 
 ## What the learner can only find out: none of it may stand on the first page, folded away or not. A new dilemma needs a line here.
 const SECRETS={
@@ -104,7 +104,8 @@ const SECRETS={
 	"the-owner-has-an-idea":["mill closed","two of his","fábrica cerró","dos de sus"],
 	"a-date-for-a-friend":["evenings","crooked","never been told","tardes","torcid","nadie se lo ha dicho"],
 	"all-clear":["gap","missing","not clear","one step","bent","hueco","falta","no está claro","un paso","doblad"],
-	"a-copy-please":["1904","business day","día laborable","all four","las cuatro","a guard","una protección","right to","derecho"]}
+	"a-copy-please":["1904","business day","día laborable","all four","las cuatro","a guard","una protección","right to","derecho"],
+	"after-the-evening-shift":["adler","old friend","viejo amigo","warehouse","almacén","less money","menos dinero"]}
 
 func mine(id: String) -> bool:
 	return id not in APART+PEOPLE
@@ -243,6 +244,7 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 	CasesUi.show_list(game)
 	press(L.t("Dilemmas"))
 	press(RoleDay.text(entry.title,spanish))
+	if entry.has("warning"): press(L.t("Go on to the scene"))
 	var page: String=whole_page()
 	check(page.contains(RoleDay.text(entry.play.view.hidden[0].why,spanish).to_lower()) and page.contains(RoleDay.text(entry.moments[0].options[0].text,spanish).to_lower()),"the whole first page is read, the fold and the answers too: "+id)
 	for words in SECRETS[id]: check(not page.contains(words),"#1622: the first page does not tell what the learner has to find out: %s %s \"%s\"" % [id,locale,words])

@@ -424,6 +424,12 @@ static func measures() -> Dictionary:
 		"right_copy":func(m): return [0,0,1 if _noted(m,"right ask")==3 else 2,1][_noted(m,"right reply")], # 0 never, 1 after days, 2 within the hour, because the request had a date
 		"right_clamp":func(m): return int(_noted(m,"right back")==2 or _noted(m,"right back")==1 and measures()["right_copy"].call(m)>0), # a guard, once somebody in charge has seen the four dates
 		"saturdays":func(m): return [0,12 if _noted(m,"right ask")==3 else 11,3,12][_noted(m,"right back")],
+		"care_first":func(m): return _noted(m,"care first"), # #1628: 1 listens and asks, 2 goes to the harasser, 3 promises silence
+		"care_path":func(m): return _noted(m,"care path"), # 1 the person named for reports, 2 notes and an advice line first, 3 a friend of the harasser
+		"care_move":func(m): return _noted(m,"care move"), # 1 asks why she should move, 2 asks her alone, 3 advises her to go
+		"care_late":func(m): return int(_noted(m,"care path")==3 and _noted(m,"care move") in [1,2]), # only now is anything written down
+		"care_nadia":func(m): return [0,1,1,3 if _noted(m,"care path")==3 else 2][_noted(m,"care move")], # 1 in her place, 2 moved with less pay, 3 has left
+		"care_weeks":func(m): return 0 if measures()["care_nadia"].call(m) in [0,3] else [0,0,3,1][_noted(m,"care first")]+[0,2,3,6][_noted(m,"care path")], # until the firm acts
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),

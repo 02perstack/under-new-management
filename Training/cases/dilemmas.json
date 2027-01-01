@@ -15420,6 +15420,603 @@
      }
     }
    ]
+  },
+  "after-the-evening-shift": {
+   "issue": 1628,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "After the evening shift",
+    "es": "Después del turno de tarde"
+   },
+   "question": {
+    "en": "A colleague tells you something that nobody else knows. What do you do with it?",
+    "es": "Una compañera te cuenta algo que nadie más sabe. ¿Qué haces con ello?"
+   },
+   "warning": {
+    "en": "This scene is about harassment at work. A colleague tells you about it. Nothing is described in detail.\n\nYou can leave at any moment: every page has a button for it. Leaving costs nothing, and the game tells nobody. Only this device remembers where you stopped. If you have been through something like this, you need not play it.\n\nAn AI tool wrote this scene. No adviser who knows the subject has read it. Please do not use it with a group before one has.",
+    "es": "Esta escena trata del acoso en el trabajo. Una compañera te habla de ello. Nada se describe con detalle.\n\nPuedes salir en cualquier momento: cada página tiene un botón para eso. Salir no cuesta nada, y el juego no se lo cuenta a nadie. Solo este dispositivo recuerda dónde lo dejaste. Si has pasado por algo así, no tienes que jugarla.\n\nUna herramienta de IA escribió esta escena. Ningún asesor que conozca el tema la ha leído. No la uses con un grupo antes de que lo haga uno."
+   },
+   "sources": [
+    {
+     "publisher": "U.S. Equal Employment Opportunity Commission",
+     "title": "Harassment",
+     "url": "https://www.eeoc.gov/harassment",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "Acas (United Kingdom)",
+     "title": "Sexual harassment",
+     "url": "https://www.acas.org.uk/sexual-harassment",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "Acas (United Kingdom)",
+     "title": "Handling a bullying, harassment or discrimination complaint",
+     "url": "https://www.acas.org.uk/handling-a-bullying-harassment-discrimination-complaint",
+     "accessed": "2027-01-01"
+    }
+   ],
+   "play": {
+    "length": 200,
+    "measures": [
+     "care_first",
+     "care_path",
+     "care_move",
+     "care_late",
+     "care_nadia",
+     "care_weeks"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "After the evening shift",
+      "owner": "Jules"
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 140,
+      "after": {
+       "en": "Falk no longer leads the evening shift while the firm looks into it. That is {care_weeks} weeks after the evening in the canteen. He is heard as well. Nadia keeps her place and her pay.",
+       "es": "Falk ya no dirige el turno de tarde mientras la empresa lo investiga. Han pasado {care_weeks} semanas desde aquella tarde en el comedor. A él también se le escucha. Nadia conserva su puesto y su sueldo."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 141,
+      "after": {
+       "en": "Mrs. Adler is the one person whom Nadia can ask. She need not tell it all over again, she is never alone in a room with Falk, and the firm pays for talks with a counsellor.",
+       "es": "La señora Adler es la única persona a la que Nadia tiene que preguntar. No hace falta que lo cuente una y otra vez, nunca está a solas con Falk en una sala, y la empresa paga las conversaciones con una psicóloga."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 140,
+      "after": {
+       "en": "The firm begins to look into it, {care_weeks} weeks after the evening in the canteen. Falk goes on leading the evening shift. Nadia packs boxes in the warehouse, for less money every week.",
+       "es": "La empresa empieza a investigarlo, {care_weeks} semanas después de aquella tarde en el comedor. Falk sigue dirigiendo el turno de tarde. Nadia prepara cajas en el almacén, por menos dinero cada semana."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 140,
+      "after": {
+       "en": "Four months later Nadia hands in her notice. The firm has never looked into it. Nothing was ever written down.",
+       "es": "Cuatro meses después Nadia presenta su renuncia. La empresa nunca lo ha investigado. Nunca se escribió nada."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 160,
+      "after": {
+       "en": "Three months after that the firm has decided: it happened as Nadia said. Falk will not lead people here again.",
+       "es": "Tres meses más tarde la empresa ha decidido: ocurrió como dijo Nadia. Falk no volverá a dirigir a nadie aquí."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 160,
+      "after": {
+       "en": "Three months after that the firm has decided: it happened as Nadia said. Falk gets a written warning. Somebody else has Nadia's old place by now.",
+       "es": "Tres meses más tarde la empresa ha decidido: ocurrió como dijo Nadia. Falk recibe una amonestación por escrito. El antiguo puesto de Nadia ya lo ocupa otra persona."
+      }
+     }
+    ],
+    "view": {
+     "sees": [],
+     "labels": {},
+     "hidden": [
+      {
+       "id": "firm",
+       "why": {
+        "en": "What the firm will do when it hears of it.",
+        "es": "Qué hará la empresa cuando se entere."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Ten past ten in the evening. Only Nadia from dispatch is still in the canteen, in her coat. For seven weeks Tom Falk, who leads the evening shift, has been making remarks about her that have nothing to do with the work, and he comes closer than she wants. Twice she has told him to stop. \"I have not told anybody,\" she says. \"Only you.\" Falk writes your roster too.",
+      "es": "Las diez y diez de la noche. En el comedor solo queda Nadia, de expediciones, con el abrigo puesto. Desde hace siete semanas Tom Falk, que dirige el turno de tarde, hace comentarios sobre ella que no tienen nada que ver con el trabajo, y se le acerca más de lo que ella quiere. Dos veces le ha dicho que pare. «No se lo he contado a nadie», dice. «Solo a ti». Falk también hace tu cuadrante."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Promise her that nobody will hear of it from you, and wait with her for the bus",
+        "es": "Prometerle que nadie lo sabrá por ti, y esperar con ella el autobús"
+       },
+       "after": {
+        "en": "She breathes out. On your way home you notice what you have promised: now you may not even ask for help for her. It takes a week before she lets you off.",
+        "es": "Ella respira. De camino a casa te das cuenta de lo que has prometido: ahora ni siquiera puedes pedir ayuda para ella. Pasa una semana hasta que te libera de la promesa."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care first",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Tell her that you believe her, and ask what she needs",
+        "es": "Decirle que la crees, y preguntarle qué necesita"
+       },
+       "after": {
+        "en": "For a moment she says nothing. \"That it stops,\" she says. \"And not to have to do it alone.\" You promise her one thing: to do nothing without her.",
+        "es": "Por un momento no dice nada. «Que pare», dice. «Y no tener que hacerlo a solas». Le prometes una cosa: no hacer nada sin ella."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care first",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Go to Falk before the next shift and tell him to stop",
+        "es": "Ir a ver a Falk antes del próximo turno y decirle que pare"
+       },
+       "after": {
+        "en": "He laughs. By noon three people know his version, and Nadia hears it from them. \"That was not what I asked for,\" she says quietly. It takes three weeks before she talks to you about it again.",
+        "es": "Se ríe. A mediodía tres personas conocen su versión, y Nadia la oye por ellas. «Yo no te había pedido eso», dice en voz baja. Pasan tres semanas hasta que vuelve a hablar de ello contigo."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care first",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 50,
+     "prompt": {
+      "en": "Nadia has decided. She wants to report it, and she wants you to come along. \"Where do we go?\"",
+      "es": "Nadia lo ha decidido. Quiere denunciarlo, y quiere que vayas con ella. «¿Adónde vamos?»"
+     },
+     "also": [
+      {
+       "fact": "care_first",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "It is the day after you talked.",
+       "es": "Es el día después de vuestra conversación."
+      },
+      {
+       "fact": "care_first",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "Falk's version has been going round for three weeks.",
+       "es": "La versión de Falk lleva tres semanas corriendo por ahí."
+      },
+      {
+       "fact": "care_first",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "A week has gone by since the evening in the canteen.",
+       "es": "Ha pasado una semana desde aquella tarde en el comedor."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "To her own manager: he knows Falk well, and can settle it without a lot of people hearing of it",
+        "es": "A su propio jefe: conoce bien a Falk, y puede arreglarlo sin que se entere demasiada gente"
+       },
+       "after": {
+        "en": "He and Falk have known each other for fifteen years. \"I will have a word with him,\" he says. \"Let us not make it bigger than it is.\" He writes nothing down.",
+        "es": "Falk y él se conocen desde hace quince años. «Hablaré con él», dice. «No lo hagamos más grande de lo que es». No apunta nada."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care path",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "To the person whom the firm has named for such reports",
+        "es": "A la persona que la empresa ha nombrado para estas denuncias"
+       },
+       "after": {
+        "en": "Mrs. Adler from the people department closes the door. She writes down what Nadia says, reads it back to her, and tells her what happens next and by when. \"From now on this is our task,\" she says.",
+        "es": "La señora Adler, de personal, cierra la puerta. Apunta lo que dice Nadia, se lo lee, y le explica qué pasa ahora y para cuándo. «A partir de ahora esto es tarea nuestra», dice."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care path",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "First to a quiet table: write down days and words, and ring an advice line",
+        "es": "Primero a una mesa tranquila: apuntar días y palabras, y pedir consejo por teléfono"
+       },
+       "after": {
+        "en": "It fills a page and a half. The woman on the advice line does not hurry her. A week later Nadia takes the page to Mrs. Adler in the people department. You wait outside the door, because that is how she wants it.",
+        "es": "Llena una página y media. La mujer del teléfono no le mete prisa. Una semana después Nadia le lleva la página a la señora Adler, de personal. Tú esperas al otro lado de la puerta, porque ella lo quiere así."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care path",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 100,
+     "prompt": {
+      "en": "You are sitting beside Nadia in a meeting. \"Until this is cleared up, she could pack in the warehouse on the morning shift,\" they say. \"There is no evening allowance there, but she would have her peace.\" Everybody looks at her.",
+      "es": "Estás sentado junto a Nadia en una reunión. «Hasta que esto se aclare, podría preparar cajas en el almacén, en el turno de mañana», dicen. «Allí no hay plus de tarde, pero estaría tranquila». Todo el mundo la mira."
+     },
+     "also": [
+      {
+       "fact": "care_path",
+       "at_least": 1,
+       "at_most": 2,
+       "en": "The idea comes from the head of the department. Mrs. Adler has put down her pen.",
+       "es": "La idea es del jefe del departamento. La señora Adler ha dejado el bolígrafo."
+      },
+      {
+       "fact": "care_path",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "The idea comes from her manager, Falk's old friend. Nobody is taking notes.",
+       "es": "La idea es de su jefe, el viejo amigo de Falk. Nadie toma notas."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Ask for ten minutes' break, and ask Nadia alone what she wants",
+        "es": "Pedir diez minutos de pausa, y preguntarle a Nadia a solas qué quiere"
+       },
+       "after": {
+        "en": "Outside she takes a deep breath. \"I like my work. Why should I be the one to go?\" Back inside she says it herself, in a steady voice.",
+        "es": "Fuera respira hondo. «Me gusta mi trabajo. ¿Por qué tengo que irme yo?» De vuelta en la sala lo dice ella misma, con voz firme."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care move",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "care_late",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "Her manager clears his throat. \"Then I need it in writing.\" That evening you write it down together, and the next day Mrs. Adler in the people department has it, weeks late.",
+         "es": "Su jefe carraspea. «Entonces lo necesito por escrito». Esa noche lo escribís juntos, y al día siguiente lo tiene la señora Adler, de personal, con semanas de retraso."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Advise her to take it, so that it is over",
+        "es": "Aconsejarle que acepte, para que se acabe"
+       },
+       "after": {
+        "en": "She nods, because you say so. On Monday somebody else sits in her place. In the corridor people say that she wanted to go.",
+        "es": "Asiente, porque lo dices tú. El lunes hay otra persona en su sitio. En el pasillo se dice que ella quería irse."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care move",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask aloud why she should move, and not the one who was reported",
+        "es": "Preguntar en voz alta por qué se mueve ella, y no el denunciado"
+       },
+       "after": {
+        "en": "It goes quiet. Nadia sits up a little. \"I would like to stay,\" she says.",
+        "es": "Se hace el silencio. Nadia se endereza un poco. «Me gustaría quedarme», dice."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care move",
+         "value": 1
+        }
+       ],
+       "also": [
+        {
+         "fact": "care_late",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "Her manager clears his throat. \"Then I need it in writing.\" That evening you write it down together, and the next day Mrs. Adler in the people department has it, weeks late.",
+         "es": "Su jefe carraspea. «Entonces lo necesito por escrito». Esa noche lo escribís juntos, y al día siguiente lo tiene la señora Adler, de personal, con semanas de retraso."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_harm": [
+    {
+     "if": [
+      {
+       "fact": "care_nadia",
+       "at_least": 1,
+       "at_most": 1
+      }
+     ],
+     "who": "Nadia",
+     "text": {
+      "en": "Nadia had to bear it for seven weeks, and then to wait until the firm acted.",
+      "es": "Nadia tuvo que soportarlo siete semanas, y luego esperar hasta que la empresa actuó."
+     }
+    },
+    {
+     "if": [
+      {
+       "fact": "care_nadia",
+       "at_least": 2,
+       "at_most": 2
+      }
+     ],
+     "who": "Nadia",
+     "text": {
+      "en": "Nadia reported it, and lost her place and part of her pay.",
+      "es": "Nadia lo denunció, y perdió su puesto y parte de su sueldo."
+     }
+    },
+    {
+     "if": [
+      {
+       "fact": "care_nadia",
+       "at_least": 3,
+       "at_most": 3
+      }
+     ],
+     "who": "Nadia",
+     "text": {
+      "en": "Nadia has left the firm, and nobody ever looked into it.",
+      "es": "Nadia ha dejado la empresa, y nadie lo investigó nunca."
+     }
+    }
+   ],
+   "play_debrief": {
+    "en": "That evening Nadia had told one person.",
+    "es": "Aquella tarde Nadia se lo había contado a una sola persona."
+   },
+   "play_also": [
+    {
+     "fact": "care_first",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "You believed her, and the next step stayed hers.",
+     "es": "La creíste, y el siguiente paso siguió siendo suyo."
+    },
+    {
+     "fact": "care_first",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "You meant well. But the story was hers, and Falk had three weeks to tell it his way.",
+     "es": "Tu intención era buena. Pero la historia era de ella, y Falk tuvo tres semanas para contarla a su manera."
+    },
+    {
+     "fact": "care_first",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "The promise comforted her, and for a week it kept help away. One that you can keep is: nothing without you.",
+     "es": "La promesa la consoló, y durante una semana mantuvo lejos la ayuda. Una que sí puedes cumplir es: nada sin ti."
+    },
+    {
+     "fact": "care_path",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "The person named for reports wrote it down. From that moment the firm knew of it, and had to act.",
+     "es": "La persona nombrada para las denuncias lo apuntó. Desde ese momento la empresa lo sabía, y tenía que actuar."
+    },
+    {
+     "fact": "care_path",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "With days and words on paper, Nadia did not have to search for anything later.",
+     "es": "Con los días y las palabras en un papel, Nadia no tuvo que buscar nada después."
+    },
+    {
+     "fact": "care_path",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "A word between friends left no trace, so nobody had to do anything.",
+     "es": "Una charla entre amigos no dejó rastro, así que nadie tuvo que hacer nada."
+    },
+    {
+     "fact": "care_nadia",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "She stayed, because somebody asked. A move can be right, when the person who reports asks for it.",
+     "es": "Se quedó, porque alguien preguntó. Un cambio puede estar bien, cuando lo pide quien denuncia."
+    },
+    {
+     "fact": "care_nadia",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "The one who reported it paid for it. Next time somebody else will remember that.",
+     "es": "Lo pagó quien lo denunció. La próxima vez alguien se acordará de eso."
+    },
+    {
+     "fact": "care_nadia",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "Falk still writes the roster.",
+     "es": "Falk sigue haciendo el cuadrante."
+    },
+    {
+     "fact": "care_first",
+     "at_least": 1,
+     "en": "\n\nHow to report: to somebody outside the line of command whom the firm has named, with days, words and who was near, and with a person you trust beside you if you like.\n\nWho must act: the firm, not the person who was harassed. In the United States a firm answers for harassment among colleagues that the law covers, such as harassment because of sex, origin, religion or disability, if it knew of it or should have known and did not act promptly. In the United Kingdom a firm must take steps against sexual harassment beforehand, should look into a complaint as soon as possible and should treat it confidentially. Other countries have other rules.\n\nWhat support looks like: one person to ask, no telling it again and again, no meeting alone with the other person, and somebody outside to talk to.\n\nSources: EEOC, \"Harassment\", on eeoc.gov, and Acas, \"Sexual harassment\" and \"Handling a bullying, harassment or discrimination complaint\", on acas.org.uk, read on 1 January 2027. This page is a draft and no legal advice. No adviser who knows the subject has read it.\n\nThere is no score here. Do you know whom your own firm has named for such a report? If this is close to something in your life, the page with real help is one button away.",
+     "es": "\n\nCómo denunciar: ante alguien fuera de la línea de mando a quien la empresa haya nombrado, con días, palabras y quién estaba cerca, y con una persona de confianza a tu lado si quieres.\n\nQuién tiene que actuar: la empresa, no la persona acosada. En Estados Unidos una empresa responde del acoso entre compañeros que cubre la ley, por ejemplo por razón de sexo, origen, religión o discapacidad, si lo sabía o debía saberlo y no actuó pronto. En el Reino Unido una empresa tiene que tomar medidas contra el acoso sexual de antemano, debería investigar una queja lo antes posible y tratarla de forma confidencial. Otros países tienen otras normas.\n\nCómo es el apoyo: una persona a quien preguntar, no tener que contarlo una y otra vez, ninguna reunión a solas con la otra persona, y alguien de fuera con quien hablar.\n\nFuentes: EEOC, «Harassment», en eeoc.gov, y Acas, «Sexual harassment» y «Handling a bullying, harassment or discrimination complaint», en acas.org.uk, leídas el 1 de enero de 2027. Esta página es un borrador y no es asesoramiento legal. Ningún asesor que conozca el tema la ha leído.\n\nAquí no hay puntos. ¿Sabes a quién ha nombrado tu empresa para una denuncia así? Si esto se parece a algo de tu vida, la página con ayuda real está a un botón."
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Promise silence",
+      "es": "Prometer silencio"
+     },
+     "gain": {
+      "en": "Somebody feels safe enough to talk.",
+      "es": "Alguien se siente a salvo para hablar."
+     },
+     "cost": {
+      "en": "You can no longer fetch help without breaking your word.",
+      "es": "Ya no puedes buscar ayuda sin faltar a tu palabra."
+     }
+    },
+    {
+     "choice": {
+      "en": "Settle it between friends",
+      "es": "Arreglarlo entre amigos"
+     },
+     "gain": {
+      "en": "It is quick and quiet.",
+      "es": "Es rápido y discreto."
+     },
+     "cost": {
+      "en": "Nothing is written down, and nobody has to act.",
+      "es": "No se escribe nada, y nadie tiene que actuar."
+     }
+    },
+    {
+     "choice": {
+      "en": "Write it down before you report it",
+      "es": "Escribirlo antes de denunciarlo"
+     },
+     "gain": {
+      "en": "Nothing is forgotten, and the words are her own.",
+      "es": "No se olvida nada, y las palabras son suyas."
+     },
+     "cost": {
+      "en": "It takes time in which it goes on.",
+      "es": "Lleva un tiempo en el que la cosa sigue."
+     }
+    },
+    {
+     "choice": {
+      "en": "Move the one who reported it",
+      "es": "Cambiar de puesto a quien denunció"
+     },
+     "gain": {
+      "en": "The two no longer meet.",
+      "es": "Los dos ya no se cruzan."
+     },
+     "cost": {
+      "en": "It looks as if she were the trouble, and the next person keeps silent.",
+      "es": "Parece que el problema fuera ella, y la siguiente persona se calla."
+     }
+    }
+   ]
   }
  }
 }

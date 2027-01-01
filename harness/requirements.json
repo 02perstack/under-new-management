@@ -37348,5 +37348,27 @@
   "ACC-4260"
  ],
  "next_action": "Worker representatives check the case, and a lawyer the rule; both are open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6801",
+ "description": "A worker can get help after harassment (#1628)",
+ "acceptance": "The dilemma \"After the evening shift\" opens with a plain warning, can be left on every page with one press that asks nothing and costs nothing, and is never offered again by the menu. The player helps a colleague to report harassment: believing her, a person outside the line of command and the question who should move lead to a firm that acts, while a word between friends or a move of the person who reported it does not. The end says how to report, who must act and what support looks like, with sources. \"Where to find real help\" lists services for six countries with number, address and the day on which each page was opened. No graphic words; English and Spanish; keys alone in small windows with the largest text.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd",
+  "game/ui/hard_scene.gd",
+  "game/data/support_services.json"
+ ],
+ "tests": [
+  "tests/hard_scene_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260",
+  "ACC-6800"
+ ],
+ "next_action": "A qualified adviser reads the case, the warning and the list of services; open in docs/V1_RELEASE_CHECKLIST.md."
 }
 ]

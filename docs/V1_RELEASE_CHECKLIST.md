@@ -73,6 +73,7 @@ Items marked *owner-reported* were reported done on 2026-12-07; **no evidence re
 | [ ] Owner review: hero workshop, sectors, crew legibility, process motion, machine recognition | open | PX-021, PX-022, PX-024, PX-026, HC-25, HC-26, HC-29, HF-25 | Art, accessibility, sound | candidate | needs human sign-off |
 | [ ] Role and benchmark reviews; specialist scenarios checked with subject experts | open | HC-34, HC-37, HC-38, HC-39, AUD-11 | Ghost and Workshops; Live and review | candidate; subject experts | needs human sign-off; record game benchmarks on the [equivalent-task worksheet](BENCHMARK_TASKS.md) |
 | [ ] Worker representatives check the case *A copy, please* (#1626, criterion 3) | open | ACC-6800 (implemented) | Training design | needs people who represent workers, and a lawyer for the rule | nobody has checked it; source test: `people_right_tests.gd` |
+| [ ] A qualified adviser on harassment reads the case *After the evening shift*, its warning and the page *Where to find real help* (#1628, criterion 1) | open | ACC-6801 (implemented) | Training design | needs a qualified adviser; the draft was written before one was found | nobody has read it; source test: `hard_scene_tests.gd`. Services in Latin America and other regions are missing, and for 016 in Spain it is open whether harassment at work belongs to it |
 
 ## 4. Other V1 ledger rows still to accept
 

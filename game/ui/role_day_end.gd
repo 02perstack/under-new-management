@@ -10,6 +10,7 @@ const Days=preload("res://game/ui/role_day_ui.gd")
 const Challenge=preload("res://game/ui/answer_challenge.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Own=preload("res://game/ui/role_day_own.gd")
+const HardScene=preload("res://game/ui/hard_scene.gd")
 const HarmLines=preload("res://game/ui/harm_lines.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const SURE=["It is a guess","I think so","I am fairly sure","I am certain"]
@@ -113,6 +114,7 @@ static func result(ctx: Dictionary) -> void:
 	field.text_submitted.connect(func(_text): go.call())
 	ctx.game.report_link(L.t("Compare with the game's explanation"),go)
 	ctx.game.report_link(L.t("Skip this question"),func(): explain(ctx))
+	if ctx.role.has("warning"): HardScene.ways_out(ctx.game,ctx.back,func(): result(ctx))
 	finish(ctx)
 
 ## #1823: the reasoning and the result, side by side and never added together.
@@ -225,6 +227,7 @@ static func explain(ctx: Dictionary) -> void:
 	if game.shell.settings.get_value("gameplay","trainer_controls",false): game.report_navigation_link(L.t("Question the learner aloud"),func(): explain(ctx),func(): preload("res://game/ui/oral_exam_ui.gd").of_case(game,ctx.id,RoleDay.text(ctx.role.title,L.spanish()),ctx.picks,ctx.dilemma))
 	if not ctx.dilemma and not RoleDay.assessed.has(ctx.id): game.report_link(L.t(Challenge.LINK),func(): Challenge.open(game,challenge(ctx),func(): explain(ctx)))
 	if not ctx.job.is_empty(): game.report_link(L.t("Your career"),func(): game.inspector_history.up(game,"CAREER",ctx.job.back))
+	elif ctx.role.has("warning"): HardScene.ways_out(game,ctx.back,func(): explain(ctx))
 	elif ctx.dilemma: game.report_link(L.t(ctx.home),ctx.back)
 	else: game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): Days.show_list(game)))
 	finish(ctx)

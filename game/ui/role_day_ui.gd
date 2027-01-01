@@ -13,6 +13,7 @@ const Exchange=preload("res://game/ui/document_exchange.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
 const Own=preload("res://game/ui/role_day_own.gd")
+const HardScene=preload("res://game/ui/hard_scene.gd")
 const SECTION="role_days" # the best result of each role, kept with the player's settings
 
 ## The five areas of the business, each with its jobs from the first rung up. Every playable role belongs to exactly one.
@@ -321,9 +322,10 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	if not waits:
 		Own.offer_join(game,id,role.moments[picks.size()],day.prompt,choose,show_again)
 		Own.offer_copy(game,picks.size())
+	if role.has("warning"): HardScene.ways_out(game,back,show_again)
 	var page=func(parts: Array) -> String: return "\n\n".join(parts.filter(func(part): return not part.is_empty()))
 	game.report_text.text=page.call(lines)
-	game.inspector_history.guard("" if picks.is_empty() else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022
+	game.inspector_history.guard("" if picks.is_empty() or role.has("warning") else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)
 	if not page.call(below).is_empty(): fold(under,game,page.call(below),L.t("Figures and what happened earlier" if dilemma else "Goals, figures and what happened earlier"),null if day.sources.is_empty() else offer_check(under,game,day,picks.size()))

@@ -1,0 +1,119 @@
+{
+ "review": {
+  "status": "draft, not reviewed by anyone"
+ },
+ "read": "2027-01-01",
+ "regions": [
+  {
+   "place": {
+    "en": "United States",
+    "es": "Estados Unidos"
+   },
+   "services": [
+    {
+     "name": "EEOC (Equal Employment Opportunity Commission)",
+     "contact": "1-800-669-4000",
+     "what": {
+      "en": "Federal authority for discrimination and harassment at work",
+      "es": "Autoridad federal contra la discriminación y el acoso en el trabajo"
+     },
+     "url": "https://www.eeoc.gov/harassment"
+    },
+    {
+     "name": "988 Lifeline",
+     "contact": "988",
+     "what": {
+      "en": "Somebody to talk to in a crisis, day and night",
+      "es": "Alguien con quien hablar en una crisis, de día y de noche"
+     },
+     "url": "https://988lifeline.org/"
+    }
+   ]
+  },
+  {
+   "place": {
+    "en": "Canada",
+    "es": "Canadá"
+   },
+   "services": [
+    {
+     "name": "Canadian Human Rights Commission",
+     "contact": "1-888-214-1090",
+     "what": {
+      "en": "Questions and complaints about discrimination",
+      "es": "Preguntas y quejas sobre discriminación"
+     },
+     "url": "https://www.chrc-ccdp.gc.ca/contact-us"
+    }
+   ]
+  },
+  {
+   "place": {
+    "en": "United Kingdom",
+    "es": "Reino Unido"
+   },
+   "services": [
+    {
+     "name": "Acas",
+     "contact": "0300 123 1100",
+     "what": {
+      "en": "Advice on rights at work, Monday to Friday, also about sexual harassment",
+      "es": "Consultas sobre derechos en el trabajo, de lunes a viernes, también sobre acoso sexual"
+     },
+     "url": "https://www.acas.org.uk/contact/get-advice"
+    }
+   ]
+  },
+  {
+   "place": {
+    "en": "Ireland",
+    "es": "Irlanda"
+   },
+   "services": [
+    {
+     "name": "Workplace Relations Commission",
+     "contact": "+353 59 917 8990",
+     "what": {
+      "en": "Questions about rights at work, equality and discrimination",
+      "es": "Preguntas sobre derechos en el trabajo, igualdad y discriminación"
+     },
+     "url": "https://www.workplacerelations.ie/en/contact_us/"
+    }
+   ]
+  },
+  {
+   "place": {
+    "en": "Spain",
+    "es": "España"
+   },
+   "services": [
+    {
+     "name": "016",
+     "contact": "016",
+     "what": {
+      "en": "For women who have met with violence and the people around them, day and night. Its page does not say whether harassment at work belongs to it: ask",
+      "es": "Para mujeres que han sufrido violencia y su entorno, de día y de noche. Su página no dice si incluye el acoso en el trabajo: pregúntalo"
+     },
+     "url": "https://violenciagenero.igualdad.gob.es/informacion-3/recursos/telefono016/"
+    }
+   ]
+  },
+  {
+   "place": {
+    "en": "Australia",
+    "es": "Australia "
+   },
+   "services": [
+    {
+     "name": "1800RESPECT",
+     "contact": "1800 737 732",
+     "what": {
+      "en": "Counselling about domestic, family and sexual violence, day and night",
+      "es": "Apoyo psicológico sobre violencia doméstica, familiar y sexual, de día y de noche"
+     },
+     "url": "https://www.1800respect.org.au/"
+    }
+   ]
+  }
+ ]
+}
