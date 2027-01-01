@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Emergency drills, the count and the order to leave:** a silent name is reported at once and never counts against you when the person is safe, a minute without the order to leave is not a good drill, and a locked way out is named as a fault (#1517).
 - **Emergency drills, safer lessons:** in the restart drill nobody goes in before everybody is counted and the fire service allows it, and only somebody who is inside and hears you can be sent to the people at the back (#1517).
 - **Business continuity, Work without the system:** the crew forgets the paper way when nobody uses it. Let free people practise on a quiet day, then have the system stop on a busy one without a warning.
 - **Alert inbox, Is this message real?:** three false messages in the owner's name, each better made than the last, and a colleague who reports a mistake. A draft that no person who knows the subject has checked.

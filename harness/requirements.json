@@ -37746,5 +37746,48 @@
   "ACC-6701"
  ],
  "next_action": "A qualified person must check whether anybody should be sent at all. Nobody has played it yet."
+},
+{
+ "id": "ACC-6758",
+ "description": "An unaccounted person is reported at once, and a name too many is no mistake (#1724)",
+ "acceptance": "headcount_tests.gd at_once(): every silent name reported before any question gives a good drill; names of people who are safe stand as a second figure beside the people inside who were not named, in the count and in the list of drills. Somebody inside who is left out is still a miss. The texts for both cases teach the same rule: report at once, take the name off as soon as somebody knows better. Rows from older saves load.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6703"
+ ],
+ "next_action": "A qualified person must check the rule and the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6759",
+ "description": "A first minute without the order to leave is not good, and a locked way out is named as a fault (#1733)",
+ "acceptance": "first_minute_tests.gd what_people_do(): a crew that saved itself gives the order to leave as the next point and no good drill, even with a complete call; what only the street hears stands apart from the words to everybody. drill_series_tests.gd screen(): after a drill with the locked door, and where drills are compared, the page says that a locked way out is itself a fault to put right the same day.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/sim/drill_series.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd",
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6709"
+ ],
+ "next_action": "A qualified person must check the texts against the rules of the player's country. Nobody has played it yet."
 }
 ]

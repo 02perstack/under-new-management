@@ -4,6 +4,7 @@ extends "res://tests/safety_management_tests.gd"
 ## saving halfway, taking a name back, a second press, Spanish and a phone.
 const Minute=preload("res://game/sim/first_minute.gd")
 const Count=preload("res://game/sim/headcount.gd")
+const Series=preload("res://game/sim/drill_series.gd")
 
 func run() -> void:
 	L.install()
@@ -12,6 +13,7 @@ func run() -> void:
 	both(Minute.texts().sources,"sources")
 	who_is_counted()
 	the_gaps()
+	at_once()
 	mended_list()
 	where_you_stand()
 	saves()
@@ -99,6 +101,28 @@ func the_gaps() -> void:
 	for role in ["washroom","driver"]: Count.name_inside(m,at(m,role))
 	Count.finish(m)
 	check(Count.result(run).missed+Count.result(run).wrong==0 and Count.result(run).next=="list","with questions the count is right, and the list is what to mend")
+
+## Every silent name is reported at once, before any question: that is never as bad as leaving one out.
+func at_once() -> void:
+	var m=business()
+	var run: Dictionary=drill(m,"gate")
+	for role in ["washroom","visitor","driver","ghost"]: Count.name_inside(m,at(m,role))
+	Count.finish(m)
+	var all: Dictionary=m.s[Minute.KEY].rows.back()
+	check(all.missed==0 and all.extra==2 and Series.good(all) and all.next=="named","names too many stand beside the count and do not spoil it: %s" % str(all))
+	check(Model.valid_systems(m.s),"the row is valid")
+	run=drill(m,"gate")
+	for role in ["washroom","ghost"]: Count.name_inside(m,at(m,role))
+	Count.finish(m)
+	var short: Dictionary=m.s[Minute.KEY].rows.back()
+	check(short.missed==1 and short.extra==1 and not Series.good(short),"somebody inside who is left out does")
+	for broken in [-1,"x"]:
+		short.extra=broken
+		check(not Model.valid_systems(m.s),"refused: %s" % str(broken))
+	short.erase("extra")
+	check(Model.valid_systems(m.s),"a row from before has no second figure")
+	var next: Dictionary=Count.texts().next
+	check(next.washroom.en.contains("at once") and next.named.en.contains("right to report") and not next.named.en.contains("before you name"),"both texts teach the same rule")
 
 func mended_list() -> void:
 	var m=business()

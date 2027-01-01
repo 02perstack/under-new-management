@@ -105,18 +105,19 @@ static func name_inside(model, index: int) -> String:
 		run.named=run.named.filter(func(at): return int(at)!=index)
 		return "Taken off the message."
 	run.named.append(index)
-	return "Named as still inside."
+	return "Named as not accounted for."
 
 static func seconds(run: Dictionary) -> int:
 	return CALL_SECONDS*range(run.people.size()).filter(func(index): return listed(run,index)).size()+ASK_SECONDS*run.asked.size()
 
+## A silent name that turns out to be safe is no mistake: only somebody inside who is not named is missed.
 static func finish(model) -> String:
 	var run: Dictionary=open_run(model)
 	if run.is_empty() or run.stand=="": return "No drill is running."
 	run.closed=true
 	var found: Dictionary=result(run)
 	var d: Dictionary=Minute.data(model)
-	Minute.keep(d,{"part":"count","at":int(run.at),"people":found.on_site,"missed":found.missed+found.wrong,"words":0,"seconds":found.seconds,"next":found.next})
+	Minute.keep(d,{"part":"count","at":int(run.at),"people":found.on_site,"missed":found.missed,"extra":found.wrong,"words":0,"seconds":found.seconds,"next":found.next})
 	return "You handed over the count."
 
 ## The count against who is really inside, one line per person where the two matter: {"index","why","right"}.

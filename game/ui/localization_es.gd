@@ -3151,9 +3151,9 @@ const UI={
 	"Who is here or on the site and not on my list?":"¿Quién está aquí o en el centro y no está en mi lista?",
 	"The message to the fire service":"El aviso a los bomberos",
 	"Take %s off the message":"Quitar a %s del aviso",
-	"Name %s as still inside":"Decir que %s sigue dentro",
-	"Hand over the count: %d still inside":"Entregar el recuento: siguen dentro %d",
-	"THE COUNT · you said %d still inside · really inside: %d · %d seconds":"EL RECUENTO · dijiste que seguían dentro %d · de verdad dentro: %d · %d segundos",
+	"Name %s as not accounted for":"Comunicar que no se sabe dónde está %s",
+	"Hand over the count: %d not accounted for":"Entregar el recuento: sin localizar, %d",
+	"THE COUNT · you named %d · really inside: %d · %d seconds":"EL RECUENTO · nombres comunicados: %d · de verdad dentro: %d · %d segundos",
 	"The list had %d names. %d people were on the site.":"La lista tenía %d nombres. En el centro había %d personas.",
 	"YOUR COUNT AND WHO WAS REALLY INSIDE":"TU RECUENTO Y QUIÉN ESTABA DENTRO DE VERDAD",
 	"Right ·":"Bien ·",
@@ -3166,7 +3166,7 @@ const UI={
 	"You have asked that already.":"Eso ya lo has preguntado.",
 	"You asked. It took 10 seconds.":"Has preguntado. Ha costado 10 segundos.",
 	"Taken off the message.":"Quitado del aviso.",
-	"Named as still inside.":"Has dicho que sigue dentro.",
+	"Named as not accounted for.":"Comunicado: no se sabe dónde está.",
 	"You handed over the count.":"Has entregado el recuento.",
 	"Choose a habit of the morning.":"Elige una costumbre de la mañana.",
 	"The next list is written that way.":"La próxima lista se escribe así.",
@@ -5054,6 +5054,10 @@ const UI={
 	"Inside, once people may go in":"Dentro, cuando ya se pueda entrar",
 	"SOMEBODY WENT IN TOO EARLY":"ALGUIEN ENTRÓ DEMASIADO PRONTO",
 	"Still open then: %s.":"Aún faltaba: %s.",
+	"Shout into the street":"Gritar hacia la calle",
+	"Inside and not named: %d. Named and safe: %d.":"Dentro y sin comunicar: %d. Comunicados y a salvo: %d.",
+	"Named and safe ·":"Comunicado y a salvo ·",
+	"named and safe: %d":"comunicados y a salvo: %d",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

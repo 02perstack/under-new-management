@@ -9,7 +9,7 @@ const Series=preload("res://game/sim/drill_series.gd")
 const Week=preload("res://game/sim/week_after.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Replay=preload("res://game/ui/emergency_replay.gd")
-const GROUPS={"all":"Say to everybody","one":"Say to one person","phone":"Say on the phone to the fire service"}
+const GROUPS={"all":"Say to everybody","one":"Say to one person","street":"Shout into the street","phone":"Say on the phone to the fire service"}
 const DRILLS="SAFETY MANAGEMENT"
 
 func desk_title() -> String:
@@ -108,6 +108,7 @@ func after(run: Dictionary, lines: Array) -> void:
 	var found: Dictionary=Minute.result(run)
 	lines.append(L.f("THE DRILL · smoke at %s · %d of %d people were out after one minute",[L.dynamic(run.machine),found.out,run.people.size()]))
 	this_time(run,lines)
+	if Minute.detail(run)=="door": lines.append(words(t.locked))
 	lines.append(L.f("Words: %d of %d. In the first half of the minute: %d, in the second: %d.",[found.words,Minute.WORDS,found.early,found.late]))
 	if found.late>found.early: lines.append(L.t("You used more words the longer it lasted. Short sentences are easiest to follow when it gets crowded."))
 	lines.append(L.t("The call had none of its three facts.") if found.facts.is_empty() else L.f("The call said: %s.",", ".join(found.facts.map(func(id): return words(t.facts[id])))))
@@ -180,8 +181,8 @@ func counting(run: Dictionary, lines: Array) -> void:
 	heading("The message to the fire service")
 	for index in run.people.size():
 		if not Count.known(run,index) or Count.answers(run,index): continue
-		once(L.f("Take %s off the message" if Count.is_named(run,index) else "Name %s as still inside",str(run.people[index].name)),"Name_%d" % index,func(): act(Count.name_inside(model(),index),headcount))
-	once(L.f("Hand over the count: %d still inside",run.named.size()),"HandOver",func(): act(Count.finish(model()),headcount))
+		once(L.f("Take %s off the message" if Count.is_named(run,index) else "Name %s as not accounted for",str(run.people[index].name)),"Name_%d" % index,func(): act(Count.name_inside(model(),index),headcount))
+	once(L.f("Hand over the count: %d not accounted for",run.named.size()),"HandOver",func(): act(Count.finish(model()),headcount))
 
 func seen(run: Dictionary) -> String:
 	var text: Dictionary=Count.texts().stand[run.stand]
@@ -192,12 +193,13 @@ func seen(run: Dictionary) -> String:
 func counted(run: Dictionary, lines: Array) -> void:
 	var t: Dictionary=Count.texts()
 	var found: Dictionary=Count.result(run)
-	lines.append(L.f("THE COUNT · you said %d still inside · really inside: %d · %d seconds",[run.named.size(),found.inside,found.seconds]))
+	lines.append(L.f("THE COUNT · you named %d · really inside: %d · %d seconds",[run.named.size(),found.inside,found.seconds]))
+	lines.append(L.f("Inside and not named: %d. Named and safe: %d.",[found.missed,found.wrong]))
 	lines.append(L.f("The list had %d names. %d people were on the site.",[found.on_list,found.on_site]))
 	lines.append(seen(run))
 	lines.append_array(["",L.t("YOUR COUNT AND WHO WAS REALLY INSIDE")])
 	for line in found.lines:
-		lines.append("  %s %s: %s" % [L.t("Right ·") if line.right else L.t("Wrong ·"),run.people[line.index].name,words(t.why[line.why])])
+		lines.append("  %s %s: %s" % [L.t("Right ·") if line.right else L.t("Named and safe ·") if Count.is_named(run,line.index) else L.t("Wrong ·"),run.people[line.index].name,words(t.why[line.why])])
 	lines.append_array(["",L.t("WHAT THE MORNING LIST DID TO THE COUNT")])
 	if found.gaps.is_empty(): lines.append("  "+L.t("Nothing was missing on the list."))
 	for gap in found.gaps: lines.append("  "+words(t.gap[gap[0]]) % str(gap[1]))
@@ -436,6 +438,7 @@ func repeat_drills() -> void:
 		var done: Array=Series.rows(model(),part)
 		lines.append_array(["",words(t.part[part])+" · "+(L.t("not practised yet") if done.is_empty() else L.t("it holds") if Series.holds(done) else L.f("good drills in a row: %d",Series.in_a_row(done)))])
 		for at in range(maxi(0,done.size()-SHOWN),done.size()): lines.append("  "+row_text(part,done[at],done[at-1] if at>0 else {}))
+		if done.any(func(row): return row.get("detail","none")=="door"): lines.append("  "+words(Minute.texts().minute.locked))
 		if done.size()>1: lines.append("  "+L.f("From the first of these drills to the last: %s",changes(part,done[-1],done[maxi(0,done.size()-SHOWN)])))
 	lines.append_array(["",words(t.assumed)])
 	var run: Dictionary=Minute.data(model()).get("minute",{})
@@ -454,7 +457,7 @@ func row_text(part: String, row: Dictionary, before: Dictionary) -> String:
 	var t: Dictionary=Series.texts()
 	var out: String=L.f("Minute %d",int(row.at))
 	if part=="minute": out+=" · "+turn_text(row.get("hour","now"),row.get("detail","none"))
-	out+=" · "+words(t.missed[part]) % [int(row.missed),int(row.people)]+" · "+clock(int(row.seconds))
+	out+=" · "+words(t.missed[part]) % [int(row.missed),int(row.people)]+(" · "+L.f("named and safe: %d",int(row.extra)) if int(row.get("extra",0))>0 else "")+" · "+clock(int(row.seconds))
 	if part=="minute": out+=" · "+L.f("%d words",int(row.words))
 	return out if before.is_empty() else out+" ("+changes(part,row,before)+")"
 

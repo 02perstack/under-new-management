@@ -56,7 +56,7 @@
     }
    },
    "rumour": {
-    "to": "all",
+    "to": "street",
     "words": 6,
     "text": {
      "en": "The whole place is on fire!",
@@ -244,8 +244,8 @@
   },
   "next": {
    "leave": {
-    "en": "Say the one clear sentence first: leave, and by which door.",
-    "es": "Di primero la única frase clara: salir, y por qué puerta."
+    "en": "Say the one clear sentence first: leave, and by which door. Without it the crew has to save itself.",
+    "es": "Di primero la única frase clara: salir, y por qué puerta. Sin ella, el equipo tiene que salvarse por su cuenta."
    },
    "contractor": {
     "en": "The contractor knew another signal. Say their name and what this alarm means here. Better: tell contractors on the morning they arrive.",
@@ -279,6 +279,10 @@
     "en": "Everybody was out and the call had its three facts. Try it at another hour, with other people on the floor.",
     "es": "Todos estaban fuera y la llamada tuvo sus tres datos. Repítelo a otra hora, con otra gente en la planta."
    }
+  },
+  "locked": {
+   "en": "A locked way out is itself a fault. While people are at work, every way out must open from inside without a key. At a real site have it opened at once, and put the cause right the same day, before the next drill.",
+   "es": "Una salida cerrada con llave es en sí misma un fallo. Mientras haya gente trabajando, todas las salidas deben poder abrirse desde dentro sin llave. En un centro real, haz que la abran enseguida y corrige la causa el mismo día, antes del próximo simulacro."
   }
  },
  "sources": {
@@ -334,8 +338,8 @@
    "es": "¿Están todos?"
   },
   "intro": {
-   "en": "This is a drill. The building is empty, or so it seems. You have the list that was written this morning. Choose where you stand, call the names, ask about the ones who do not answer, and tell the fire service who is still inside. Inside means anywhere on the site except the assembly point, the yard too. Nobody has to hurry here: each step says what it costs.",
-   "es": "Esto es un simulacro. El edificio está vacío, o eso parece. Tienes la lista que se escribió esta mañana. Elige dónde te pones, llama a cada uno por su nombre, pregunta por quienes no contestan y di a los bomberos quién sigue dentro. Dentro es cualquier lugar del centro que no sea el punto de reunión, también el patio. Aquí no hay prisa: cada paso dice lo que cuesta."
+   "en": "This is a drill. The building is empty, or so it seems. You have the list that was written this morning. Choose where you stand and call the names. A name without an answer goes on the message to the fire service at once. Then ask, and take it off as soon as somebody knows better. Inside means anywhere on the site except the assembly point, the yard too. Nobody from the crew goes in to look. Each step says what it costs.",
+   "es": "Esto es un simulacro. El edificio está vacío, o eso parece. Tienes la lista que se escribió esta mañana. Elige dónde te pones y llama a cada uno por su nombre. Un nombre sin respuesta va enseguida en el aviso a los bomberos. Después pregunta, y quítalo en cuanto alguien sepa algo mejor. Dentro es cualquier lugar del centro que no sea el punto de reunión, también el patio. Nadie del equipo entra a buscar. Cada paso dice lo que cuesta."
   },
   "assumed": {
    "en": "The visitor, the driver and where everybody is are made up for the drill. The seconds are assumptions.",
@@ -447,12 +451,12 @@
     "es": "Esta vez el nombre estaba en la lista y nadie contestó. Aun así, se entregó el recuento."
    },
    "ghost_named": {
-    "en": "Signed in yesterday and never signed out. People would now go in and look for somebody who is at home.",
-    "es": "Firmó ayer al entrar y nunca al salir. Ahora alguien entraría a buscar a una persona que está en su casa."
+    "en": "Signed in yesterday and never signed out. To report the silent name was right. The fire service looks for somebody who is at home until you take the name off.",
+    "es": "Firmó ayer al entrar y nunca al salir. Comunicar el nombre sin respuesta fue correcto. Los bomberos buscan a una persona que está en su casa hasta que quites el nombre."
    },
    "here_named": {
-    "en": "Was outside all the time. People would now go in and look for somebody who is safe.",
-    "es": "Estaba fuera todo el tiempo. Ahora alguien entraría a buscar a una persona que está a salvo."
+    "en": "Was outside all the time. To report the silent name was right. The fire service looks for somebody who is safe until you take the name off.",
+    "es": "Estaba fuera todo el tiempo. Comunicar el nombre sin respuesta fue correcto. Los bomberos buscan a una persona que está a salvo hasta que quites el nombre."
    },
    "right": {
     "en": "Inside, and you said so.",
@@ -511,12 +515,12 @@
     "es": "Pregunta quién está aquí y no en la lista. La lista solo conoce a quien se apuntó."
    },
    "washroom": {
-    "en": "A name without an answer is missing until somebody has seen the person.",
-    "es": "Un nombre sin respuesta falta hasta que alguien haya visto a la persona."
+    "en": "A name without an answer is missing until somebody has seen the person. Report it at once.",
+    "es": "Un nombre sin respuesta falta hasta que alguien haya visto a la persona. Comunícalo enseguida."
    },
    "named": {
-    "en": "Ask who saw somebody last before you name them as inside.",
-    "es": "Antes de decir que alguien está dentro, pregunta quién lo vio por última vez."
+    "en": "It was right to report the silent names at once. Then ask who saw each person last, and take a name off the message as soon as somebody knows better.",
+    "es": "Fue correcto comunicar enseguida los nombres sin respuesta. Después pregunta quién vio a cada persona por última vez, y quita un nombre del aviso en cuanto alguien sepa algo mejor."
    },
    "list": {
     "en": "The count was right because you asked. Now mend the morning list, so that the next count needs fewer questions.",
@@ -1291,8 +1295,8 @@
     "es": "seguían dentro: %d de %d"
    },
    "count": {
-    "en": "wrong in the count: %d, people on the site: %d",
-    "es": "errores en el recuento: %d, personas en el centro: %d"
+    "en": "inside and not named: %d, people on the site: %d",
+    "es": "dentro y sin comunicar: %d, personas en el centro: %d"
    },
    "restart": {
     "en": "checks missed: %d, machines: %d",

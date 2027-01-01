@@ -3,6 +3,7 @@ extends "res://tests/safety_management_tests.gd"
 ## seconds and words, and a replay from above with what each person did. Also what a player really does: a break, leave,
 ## people who left, saving and loading halfway, the next shift, a second press, Spanish and a phone.
 const Minute=preload("res://game/sim/first_minute.gd")
+const Series=preload("res://game/sim/drill_series.gd")
 const Replay=preload("res://game/ui/emergency_replay.gd")
 const Sites=preload("res://game/sim/site_market.gd")
 
@@ -121,6 +122,15 @@ func what_people_do() -> void:
 	check(Minute.result(quiet).claimed==2,"everybody is out, said too early, is set against who was inside")
 	quiet.said=["leave","rumour"]
 	check(Minute.result(quiet).rumour_at>0 and Minute.result(quiet).facts_at<0 and Minute.result(quiet).next=="rumour","a rumour without facts is named")
+	# The crew went by itself: everybody is out and the call is complete, but nobody said leave.
+	var alone: Dictionary=drill([near,near,near,near],["contractor","still","what","where","who"])
+	check(Minute.result(alone).out==4 and Minute.result(alone).facts.size()==3 and Minute.result(alone).next=="leave","a minute without the order to leave is not good")
+	var m2=business()
+	Minute.start(m2)
+	m2.s[Minute.KEY].minute=alone
+	Minute.finish(m2)
+	check(m2.s[Minute.KEY].rows.back().missed==0 and not Series.good(m2.s[Minute.KEY].rows.back()),"nor does it hold")
+	check(Minute.texts().minute.say.rumour.to=="street","what only the street hears is not offered as a word to everybody")
 	quiet.said=["leave"]
 	check(Minute.result(quiet).next=="facts","then the call")
 	quiet.said=["leave","what","where","who"]

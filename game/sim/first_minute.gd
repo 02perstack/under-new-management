@@ -431,11 +431,11 @@ static func result(run: Dictionary) -> Dictionary:
 	found.next=weak(run,found)
 	return found
 
-## The one thing to practise next: what kept most people inside, then the phone, then the words.
+## The one thing to practise next: the order to leave, then what kept most people inside, then the phone, then the words.
 static func weak(run: Dictionary, found: Dictionary) -> String:
+	if "leave" not in run.said: return "leave" # also when the crew saved itself
 	var inside: Array=range(run.people.size()).filter(func(index): return found.people[index].out<0 or found.people[index].out>SECONDS)
 	if not inside.is_empty():
-		if "leave" not in run.said: return "leave"
 		for index in inside: if found.people[index].events.any(func(event): return event[1]=="garbled"): return "back"
 		if frozen(run) in inside and found.people[frozen(run)].start<0: return "frozen"
 		if run.people.size()-1 in inside and found.people.back().start<0: return "contractor"
@@ -474,4 +474,5 @@ static func valid_state(state: Dictionary) -> bool:
 		if not row is Dictionary or row.get("part") not in PARTS.keys() or not Units.whole(row.get("at"),0,int(state.minute)): return false
 		if row.has("next") and not texts()[PARTS[row.part]].next.has(row.next) or row.get("hour","now") not in HOURS or row.get("detail","none") not in DETAILS: return false
 		for field in ["people","missed","words","seconds"]: if not Units.whole(row.get(field),0,100000): return false
+		if not Units.whole(row.get("extra",0),0,100000): return false
 	return not d.has("minute") or valid_minute(d.minute,int(state.minute))
