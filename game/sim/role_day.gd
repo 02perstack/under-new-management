@@ -394,6 +394,14 @@ static func measures() -> Dictionary:
 		"second_talk":func(m): return _noted(m,"second talk"),
 		"agreement_held":func(m): return int(int(_noted(m,"heard")<3)+int(_noted(m,"unsaid")==1)+int(_noted(m,"deal")==1)>=2), # #1610: both were heard, the last failure was spoken about, the urgent order has a rule
 		"agreement_now":func(m): return int(_noted(m,"second talk")==1 or _noted(m,"second talk")==3 and int(measures()["agreement_held"].call(m))==1),
+		"idea_1":func(m): return _noted(m,"first idea"),
+		"idea_2":func(m): return _noted(m,"second idea"),
+		"idea_3":func(m): return _noted(m,"third idea"),
+		"idea_4":func(m): return _noted(m,"fourth idea"),
+		"warned_right":func(m): return int(_noted(m,"first idea") in [2,3])+int(_noted(m,"third idea") in [1,2]), # #1613: two of the owner's three ideas were bad
+		"warned_wrong":func(m): return int(_noted(m,"second idea") in [1,2]),
+		"owner_clamp":func(m): return int([0,1,-2,-1][_noted(m,"first idea")]+[0,0,-2,1][_noted(m,"second idea")]>=0), # #1613: a no costs more than a doubt, and agreeing wins a little back
+		"asks_first":func(m): return int(measures()["warned_right"].call(m)>measures()["warned_wrong"].call(m)),
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),

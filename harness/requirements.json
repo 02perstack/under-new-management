@@ -35770,5 +35770,24 @@
   "ACC-4260"
  ],
  "next_action": "A person who leads a department must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6205",
+ "description": "A supervisor can disagree with a persuasive owner (#1613)",
+ "acceptance": "In the dilemma \"The owner has an idea\" Victor, who owns the firm, brings three ideas in three months: two are bad and one is good, and he is equally persuasive each time. A no costs the clamp that the supervisor wanted, whether it was right or not; a wrong yes, a wrong no and waiting for everybody while an offer runs out cost money. In June and at the end the page says which warnings proved right and which proved wrong.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_truth_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who has worked under an owner or a board must review the case; it stays a draft until then."
 }
 ]

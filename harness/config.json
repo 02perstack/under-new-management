@@ -36,6 +36,7 @@
     "dilemma_tests.gd": 480,
     "people_case_tests.gd": 240,
     "people_limit_tests.gd": 240,
+    "people_truth_tests.gd": 240,
     "role_day_chiefs_tests.gd": 240,
     "role_day_directors_tests.gd": 240,
     "cash_guard_ui_tests.gd": 240,
@@ -331,6 +332,7 @@
     "people_limit_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
+    "people_truth_tests.gd",
     "performance_tests.gd",
     "performance_trend_tests.gd",
     "period_observations_tests.gd",
@@ -1509,6 +1511,10 @@
       "count": 1
     },
     "people_limit_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
+      "count": 1
+    },
+    "people_truth_tests.gd": {
       "pattern": "PASS: dilemma \\d+ checks",
       "count": 1
     },

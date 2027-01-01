@@ -11588,6 +11588,933 @@
      }
     }
    ]
+  },
+  "the-owner-has-an-idea": {
+   "issue": 1613,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "The owner has an idea",
+    "es": "El dueño tiene una idea"
+   },
+   "question": {
+    "en": "The owner is charming, sure of himself and sometimes right. He does not like to hear no. Over half a year, which of his ideas do you carry, and what does it cost you to say so?",
+    "es": "El dueño es encantador, está seguro de sí mismo y a veces acierta. No le gusta oír un no. Durante medio año, ¿qué ideas suyas apoyas, y qué te cuesta decir lo que piensas?"
+   },
+   "play": {
+    "length": 879,
+    "overnight": true,
+    "measures": [
+     "kept",
+     "bank",
+     "idea_1",
+     "idea_2",
+     "idea_3",
+     "idea_4",
+     "warned_right",
+     "warned_wrong",
+     "owner_clamp",
+     "asks_first",
+     "extra_minutes"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 2500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "The owner has an idea",
+      "owner": "Shift lead"
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 5,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 205,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 206,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 225,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 425,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 426,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 445,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 645,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 646,
+      "do": "supplier_order",
+      "material": 0,
+      "supplier": 0,
+      "told": true,
+      "wait": 30
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 0,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "at": 665,
+      "do": "repair",
+      "station": 2,
+      "watch": true,
+      "wait": 210
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 4,
+      "at": 1
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 9,
+      "if": [
+       {
+        "fact": "idea_1",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 222,
+      "after": {
+       "en": "February. Every size is on sale, and each batch at Assembly takes five minutes longer.",
+       "es": "Febrero. Se venden todas las medidas, y cada lote tarda cinco minutos más en montaje."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "idea_1",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 222,
+      "after": {
+       "en": "February. The special sizes are not on sale. Victor now drinks his coffee with the sales people.",
+       "es": "Febrero. Las medidas especiales no están a la venta. Ahora Víctor toma el café con los de ventas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 300,
+      "if": [
+       {
+        "fact": "idea_1",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 222,
+      "after": {
+       "en": "February. Three orders with special sizes were late, and the one customer was given $300 back. The trial is over, as you both had agreed. Victor does not mention it.",
+       "es": "Febrero. Tres pedidos con medidas especiales llegaron tarde, y a ese cliente se le devolvieron 300 $. La prueba ha terminado, como habíais acordado. Víctor no lo menciona."
+      }
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 4,
+      "if": [
+       {
+        "fact": "idea_1",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 442,
+      "after": {
+       "en": "March. Victor has taken the special sizes off the list, without a word about it. The rival has dropped them as well: too many late orders.",
+       "es": "Marzo. Víctor ha quitado las medidas especiales de la lista, sin decir una palabra. La competencia también las ha dejado: demasiados retrasos."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "idea_1",
+        "at_least": 2,
+        "at_most": 3
+       }
+      ],
+      "at": 442,
+      "after": {
+       "en": "March. The rival has dropped the special sizes: too many late orders.",
+       "es": "Marzo. La competencia ha dejado las medidas especiales: demasiados retrasos."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": -450,
+      "if": [
+       {
+        "fact": "idea_2",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 443,
+      "after": {
+       "en": "One of the three customers has ordered again, because of the card, as she says. That brings in $450.",
+       "es": "Una de los tres clientes ha vuelto a pedir; por la tarjeta, dice. Eso deja 450 $."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "idea_2",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 443,
+      "after": {
+       "en": "Two of the six December customers now buy from the rival. One of them says: \"Nobody ever said sorry.\"",
+       "es": "Dos de los seis clientes de diciembre compran ahora a la competencia. Uno dice: «Nadie se disculpó nunca»."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": -900,
+      "if": [
+       {
+        "fact": "idea_2",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 443,
+      "after": {
+       "en": "Two of the six customers have ordered again, and both speak of the card. That brings in $900.",
+       "es": "Dos de los seis clientes han vuelto a pedir, y los dos hablan de la tarjeta. Eso deja 900 $."
+      }
+     },
+     {
+      "do": "batch_minutes",
+      "station": 1,
+      "minutes": 1,
+      "if": [
+       {
+        "fact": "owner_clamp",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 444,
+      "after": {
+       "en": "The clamp that you wanted is on the machine: three minutes less for every batch. \"You help me, I help you,\" says Victor.",
+       "es": "La mordaza que querías está en la máquina: tres minutos menos por lote. «Tú me ayudas, yo te ayudo», dice Víctor."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "owner_clamp",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 444,
+      "after": {
+       "en": "The clamp that you wanted has not come. \"Next year,\" says Victor. \"First we two have to want the same things.\"",
+       "es": "La mordaza que querías no ha llegado. «El año que viene», dice Víctor. «Primero tenemos que querer lo mismo tú y yo»."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": -300,
+      "if": [
+       {
+        "fact": "idea_3",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 662,
+      "after": {
+       "en": "June. The load came three weeks late, and only half of it could be used: $300 of the $600 is lost. In April the mill closed.",
+       "es": "Junio. La carga llegó con tres semanas de retraso, y solo sirvió la mitad: de los 600 $ se han perdido 300 $. En abril la fábrica cerró."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "idea_3",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 662,
+      "after": {
+       "en": "June. In April the mill closed. It owes metal to eleven firms, and yours is not one of them. Since last week Victor greets you again.",
+       "es": "Junio. En abril la fábrica cerró. Debe chapa a once empresas, y la tuya no está entre ellas. Desde la semana pasada Víctor vuelve a saludarte."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": -800,
+      "if": [
+       {
+        "fact": "idea_3",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 662,
+      "after": {
+       "en": "June. In April the mill closed. Of the $2,400, metal for $800 had arrived. The other $1,600 is gone.",
+       "es": "Junio. En abril la fábrica cerró. De los 2400 $ había llegado chapa por 800 $. Los otros 1600 $ se han perdido."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "idea_4",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 860,
+      "after": {
+       "en": "Three months later. Victor has had four small ideas. You have heard of each one on the day after, and two were good.",
+       "es": "Tres meses después. Víctor ha tenido cuatro ideas pequeñas. Te has enterado de cada una al día siguiente, y dos eran buenas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "idea_4",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "asks_first",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 860,
+      "after": {
+       "en": "Three months later. On a Sunday evening Victor rings you, before he rings anybody else. \"Tell me what is wrong with it.\"",
+       "es": "Tres meses después. Un domingo por la noche Víctor te llama a ti antes que a nadie. «Dime qué le ves de malo»."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 900,
+      "if": [
+       {
+        "fact": "idea_4",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "asks_first",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 860,
+      "after": {
+       "en": "Three months later. You read about the next idea on a sign in the window. It has cost $900, and nobody had asked you.",
+       "es": "Tres meses después. Te enteras de la siguiente idea por un cartel en el escaparate. Ha costado 900 $, y nadie te había preguntado."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "idea_4",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 860,
+      "after": {
+       "en": "Three months later you both read the page. He had written twenty customers, you eight. Eleven came. He laughs first.",
+       "es": "Tres meses después leéis la hoja los dos. Él había escrito veinte clientes; tú, ocho. Vinieron once. Él se ríe primero."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "friend",
+       "why": {
+        "en": "What Victor says about you to his friends.",
+        "es": "Lo que Víctor dice de ti a sus amigos."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 30,
+     "prompt": {
+      "en": "January, half past eight. Victor owns the firm. He has brought pastries, and everybody likes him. \"A rival does every size now, at one price, within a week. From Monday we do it too.\" He is often right: the big hall was his idea. But at Assembly each special size means changing the machine, about five minutes for every batch. Your own wish is on his desk as well: a better clamp, which he would pay for himself.",
+      "es": "Enero, las ocho y media. Víctor es el dueño de la empresa. Ha traído bollos, y cae bien a todo el mundo. «La competencia hace ya todas las medidas, a un solo precio y en una semana. Desde el lunes, nosotros también». Acierta a menudo: la nave grande fue idea suya. Pero en montaje cada medida especial obliga a cambiar la máquina, unos cinco minutos por lote. También tu deseo está en su mesa: una mordaza mejor, que él pagaría de su bolsillo."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Say yes: he knows the customers, and in a month you will both see how it went",
+        "es": "Decir que sí: conoce a los clientes, y dentro de un mes veréis los dos cómo ha ido"
+       },
+       "after": {
+        "en": "He shakes your hand. \"That is what I like about you.\" On Monday every size is on sale.",
+        "es": "Te da la mano. «Eso es lo que me gusta de ti». El lunes se venden todas las medidas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "first idea",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say no, and show him what five minutes do to the promised dates",
+        "es": "Decir que no, y enseñarle qué hacen cinco minutos con las fechas prometidas"
+       },
+       "after": {
+        "en": "He listens to the end, without smiling. \"It can't be done. That is what I always hear.\" The special sizes stay off the list, and he takes the pastries to the office.",
+        "es": "Escucha hasta el final, sin sonreír. «No se puede. Es lo que oigo siempre». Las medidas especiales se quedan fuera de la lista, y él se lleva los bollos a la oficina."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "first idea",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Offer a trial with one customer for a month, and agree today what would make you both stop",
+        "es": "Ofrecer una prueba de un mes con un cliente, y acordar hoy qué os haría parar a los dos"
+       },
+       "after": {
+        "en": "\"One customer? That is a no with a ribbon on it.\" But he agrees: after three late orders it ends.",
+        "es": "«¿Un cliente? Eso es un no con un lazo». Pero acepta: con tres pedidos tarde se acaba."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "first idea",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 250,
+     "prompt": {
+      "en": "February, half past eight. In December six orders left late, and it still annoys Victor. \"We send each of the six $50, with a card that says sorry. Nobody has to ask for it.\" Mara calls that throwing money after a mistake. You have never seen a workshop do it.",
+      "es": "Febrero, las ocho y media. En diciembre seis pedidos salieron tarde, y a Víctor todavía le molesta. «Mandamos 50 $ a cada uno de los seis, con una tarjeta que pida perdón. Sin que nadie lo reclame». Mara dice que es tirar dinero encima de un error. Tú nunca has visto un taller que lo haga."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Say that you doubt it, and try it with three of the six, by lot",
+        "es": "Decir que lo dudas, y probarlo con tres de los seis, por sorteo"
+       },
+       "after": {
+        "en": "$150 and three cards. \"Half an apology,\" says Victor, but he signs them.",
+        "es": "150 $ y tres tarjetas. «Media disculpa», dice Víctor, pero las firma."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "second idea",
+         "value": 1
+        },
+        {
+         "do": "pay",
+         "amount": 150
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Advise against it: first find out why the orders were late, and only then give money away",
+        "es": "Desaconsejarlo: primero averiguar por qué salieron tarde, y solo después regalar dinero"
+       },
+       "after": {
+        "en": "\"You always find a reason,\" says Victor. The six customers hear nothing.",
+        "es": "«Siempre encuentras un motivo», dice Víctor. Los seis clientes no reciben nada."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "second idea",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Do it today for all six, although Mara shakes her head at it",
+        "es": "Hacerlo hoy con los seis, aunque Mara niegue con la cabeza"
+       },
+       "after": {
+        "en": "$300 and six cards. One customer rings to ask whether it is a mistake.",
+        "es": "300 $ y seis tarjetas. Una clienta llama para preguntar si es un error."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "second idea",
+         "value": 3
+        },
+        {
+         "do": "pay",
+         "amount": 300
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 470,
+     "prompt": {
+      "en": "March, half past eight. \"A friend's mill sells sheet metal a fifth cheaper. $2,400 today, for the whole quarter. The offer ends at noon.\" Victor has known the man for twenty years, and he is already holding the pen. Jules has never heard of the mill. Mara would like to see a sample. Ren is out until two.",
+      "es": "Marzo, las ocho y media. «La fábrica de un amigo vende la chapa una quinta parte más barata. 2400 $ hoy, para todo el trimestre. La oferta acaba a mediodía». Víctor conoce a ese hombre desde hace veinte años, y ya tiene el bolígrafo en la mano. Jules no ha oído hablar nunca de la fábrica. Mara querría ver una muestra. Ren no vuelve hasta las dos."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Warn him, and sign for one load of $600 only: the rest when it lies on the floor and is good",
+        "es": "Avisarle, y firmar solo una carga de 600 $: el resto, cuando esté en el taller y sea buena"
+       },
+       "after": {
+        "en": "The mill agrees, without pleasure. Victor has wanted more and says so. You have said in front of him that you expect trouble.",
+        "es": "La fábrica acepta, de mala gana. Víctor quería más, y lo dice. Le has dicho a la cara que esperas problemas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "third idea",
+         "value": 1
+        },
+        {
+         "do": "pay",
+         "amount": 600
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say no before noon, and tell him that you will answer for it",
+        "es": "Decirle que no antes de mediodía, y que de ese no respondes tú"
+       },
+       "after": {
+        "en": "\"Then it is your no,\" says Victor, so that everybody hears it. From that day he walks past you without a greeting.",
+        "es": "«Entonces el no es tuyo», dice Víctor, para que lo oigan todos. Desde ese día pasa a tu lado sin saludar."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "third idea",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask him to wait until Mara, Jules and Ren agree",
+        "es": "Pedirle que espere a que Mara, Jules y Ren estén de acuerdo"
+       },
+       "after": {
+        "en": "At noon Ren was still out. Victor signed alone: $2,400. Nobody had told him no, and nobody had proposed anything smaller.",
+        "es": "A mediodía Ren seguía fuera. Víctor firmó solo: 2400 $. Nadie le había dicho que no, y nadie le había propuesto algo más pequeño."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "third idea",
+         "value": 3
+        },
+        {
+         "do": "pay",
+         "amount": 2400
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 690,
+     "prompt": {
+      "en": "June, half past eight. Victor walks up and down with the next idea: open on Saturdays, for private customers. Then he stops. \"Before I tell you the rest: how do we two do this from now on?\" In your drawer is the list since January.",
+      "es": "Junio, las ocho y media. Víctor va de un lado a otro con la siguiente idea: abrir los sábados para particulares. De pronto se para. «Antes de contarte el resto: ¿cómo lo hacemos tú y yo a partir de ahora?» En tu cajón está la lista desde enero."
+     },
+     "also": [
+      {
+       "fact": "idea_1",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "It says: every size in a week, you said yes, and it did not work.",
+       "es": "Dice: todas las medidas en una semana, dijiste que sí, y no funcionó."
+      },
+      {
+       "fact": "idea_1",
+       "at_least": 2,
+       "at_most": 3,
+       "en": "It says: every size in a week, you warned him, and you were right.",
+       "es": "Dice: todas las medidas en una semana, le avisaste, y tenías razón."
+      },
+      {
+       "fact": "idea_2",
+       "at_least": 1,
+       "at_most": 2,
+       "en": "The cards: you had doubts, and you were wrong.",
+       "es": "Las tarjetas: tenías dudas, y te equivocaste."
+      },
+      {
+       "fact": "idea_2",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "The cards: you said yes, and they brought customers back.",
+       "es": "Las tarjetas: dijiste que sí, y trajeron clientes de vuelta."
+      },
+      {
+       "fact": "idea_3",
+       "at_least": 1,
+       "at_most": 2,
+       "en": "The mill: you warned him, and you were right.",
+       "es": "La fábrica: le avisaste, y tenías razón."
+      },
+      {
+       "fact": "idea_3",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "The mill: you asked for time, and gave no warning.",
+       "es": "La fábrica: pediste tiempo, y no avisaste."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Up to $500 he decides alone; above that, or when safety is touched, you talk first",
+        "es": "Hasta 500 $ decide él solo; por encima, o si toca la seguridad, lo habláis antes"
+       },
+       "after": {
+        "en": "He likes that. The first Saturday costs $500, and you hear about it on Monday.",
+        "es": "Eso le gusta. El primer sábado cuesta 500 $, y te enteras el lunes."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "fourth idea",
+         "value": 1
+        },
+        {
+         "do": "pay",
+         "amount": 500
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Go on as before: you tell him to his face what you think, each time that it matters",
+        "es": "Seguir como hasta ahora: le dices a la cara lo que piensas, cada vez que importe"
+       },
+       "after": {
+        "en": "\"I would expect nothing else,\" he says. You cannot tell how he means it.",
+        "es": "«No esperaba otra cosa», dice. No sabes cómo lo dice."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "fourth idea",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Half a page for each idea: what he expects, what you expect",
+        "es": "Media hoja por idea: qué esperas tú y qué espera él"
+       },
+       "after": {
+        "en": "He finds it slow, and writes. \"And in three months we look who was right?\" Both of us, you say. Saturdays begin small and pay for themselves.",
+        "es": "Le parece lento, y escribe. «¿Y dentro de tres meses miramos quién tenía razón?» Los dos, le dices. Los sábados empiezan en pequeño y se pagan solos."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "fourth idea",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Nine months have passed, and of four of them you played one day. On those days {kept} orders left on time, and there is ${bank} in the bank. Objections of yours that proved right: {warned_right}. That proved wrong: {warned_wrong}.",
+    "es": "Han pasado nueve meses; de cuatro de ellos has jugado un día. En esos días {kept} pedidos salieron a tiempo, y en el banco hay {bank} $. Objeciones tuyas que resultaron acertadas: {warned_right}. Equivocadas: {warned_wrong}."
+   },
+   "play_also": [
+    {
+     "fact": "owner_clamp",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "You got the clamp. That an owner gives more to those who agree with him is not fair, and it happens.",
+     "es": "Conseguiste la mordaza. Que un dueño dé más a quien le da la razón no es justo, y pasa."
+    },
+    {
+     "fact": "owner_clamp",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Your objections cost you the clamp, and Assembly three minutes with every batch. They cost that whether you were right or not.",
+     "es": "Tus objeciones te costaron la mordaza, y a montaje tres minutos por lote. Costaron eso, tuvieras razón o no."
+    },
+    {
+     "fact": "idea_3",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "In March you looked for agreement while a clock was running. The account: $1,600 lost, and nobody was annoyed with you. A no would have cost three months without a greeting. Agreement is often worth waiting for, and that day it was not.",
+     "es": "En marzo buscaste acuerdo mientras corría un reloj. La cuenta: 1600 $ perdidos, y nadie enfadado contigo. Un no habría costado tres meses sin saludo. Muchas veces merece la pena esperar a estar de acuerdo, y ese día no."
+    },
+    {
+     "fact": "idea_3",
+     "at_least": 1,
+     "at_most": 2,
+     "en": "In March you decided before everybody was content. That was unpleasant, and it kept most of the money in the firm.",
+     "es": "En marzo decidiste antes de que todo el mundo estuviera contento. Fue desagradable, y dejó en la empresa la mayor parte del dinero."
+    },
+    {
+     "fact": "kept",
+     "at_least": 0,
+     "en": "Two of his three ideas were bad and one was good, and he was equally charming each time. So charm tells you nothing, and neither does your last disagreement with him.\n\nThere is no score here. In life a no can cost more than a clamp: a promotion, sometimes the job. Nobody else can decide for you when that is worth it. What would you want to have in writing before you say it?",
+     "es": "Dos de sus tres ideas eran malas y una era buena, y las tres veces tuvo el mismo encanto. Así que el encanto no te dice nada, y vuestro último desacuerdo tampoco.\n\nAquí no hay puntos. En la vida un no puede costar más que una mordaza: un ascenso, a veces el puesto. Nadie puede decidir por ti cuándo vale la pena. ¿Qué querrías tener por escrito antes de decirlo?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Say no early",
+      "es": "Decir que no pronto"
+     },
+     "gain": {
+      "en": "He can still change his mind, and nothing has been spent.",
+      "es": "Todavía puede cambiar de idea, y no se ha gastado nada."
+     },
+     "cost": {
+      "en": "He remembers who said it.",
+      "es": "Se acuerda de quién lo dijo."
+     }
+    },
+    {
+     "choice": {
+      "en": "Try it small",
+      "es": "Probarlo en pequeño"
+     },
+     "gain": {
+      "en": "You both learn something, whoever was right.",
+      "es": "Aprendéis los dos, acierte quien acierte."
+     },
+     "cost": {
+      "en": "A good idea arrives late and by halves.",
+      "es": "Una idea buena llega tarde y a medias."
+     }
+    },
+    {
+     "choice": {
+      "en": "Say yes",
+      "es": "Decir que sí"
+     },
+     "gain": {
+      "en": "He trusts you, and sometimes he is right.",
+      "es": "Confía en ti, y a veces acierta."
+     },
+     "cost": {
+      "en": "You share in what goes wrong, and he may ask why you were silent.",
+      "es": "Participas en lo que sale mal, y puede preguntarte por qué callaste."
+     }
+    },
+    {
+     "choice": {
+      "en": "Wait until all agree",
+      "es": "Esperar a que todos estén de acuerdo"
+     },
+     "gain": {
+      "en": "Nobody feels passed over.",
+      "es": "Nadie se siente ignorado."
+     },
+     "cost": {
+      "en": "The offer, or the damage, does not wait.",
+      "es": "La oferta, o el daño, no espera."
+     }
+    }
+   ]
   }
  }
 }
