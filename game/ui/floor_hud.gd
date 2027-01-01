@@ -1255,10 +1255,12 @@ func layout(is_compact: bool, extra: int) -> void:
 	# On a phone the row keeps room for two lines of a long notice, so the second one covers nothing.
 	var status_height: float=38.0 if compact else 32.0
 	if UiTheme.window_scale(window)<0.5: status_height=ceilf(UiTheme.on_screen(12.0,window)*2.2)
+	status_font=(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra
+	# #62: larger text goes to two lines at once; what the gaps of 8 above and below do not hold is kept free here.
+	if extra>0: status_height=maxf(status_height,notice_lines(status_font)-16.0)
 	var status_top: float=crew_box.position.y-8.0-status_height
 	place(status_box,Rect2(left,status_top,1200+wide-left,status_height))
-	place(host.status,Rect2(left+12,status_top+4,1176+wide-left,status_height-8.0),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
-	status_font=host.status.get_theme_font_size("font_size")
+	place(host.status,Rect2(left+12,status_top+4,1176+wide-left,status_height-8.0),status_font)
 	place(next_goal,Rect2(left,status_top,1200+wide-left,status_box.size.y),host.status.get_theme_font_size("font_size"))
 	notice_rect=status_box.get_rect()
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -2076,6 +2078,11 @@ func shift_complete_message() -> String:
 ## the gap between the shortcuts and the crew bar before it is cut short.
 var notice_rect: Rect2
 
+## The height of two close lines. A label leaves out a line that has less.
+func notice_lines(size: int) -> float: return 2.0*host.status.get_theme_font("font").get_height(size)+notice_spacing(size)
+
+func notice_spacing(size: int) -> int: return mini(0,ceili(size*1.1-host.status.get_theme_font("font").get_height(size)))
+
 func fit_notice() -> void:
 	var font: Font=host.status.get_theme_font("font")
 	var room: float=1200.0+host.extra_width-notice_left
@@ -2088,12 +2095,12 @@ func fit_notice() -> void:
 	host.status.add_theme_font_size_override("font_size",fitted)
 	host.status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
 	host.status.max_lines_visible=2 if wraps else -1
-	host.status.add_theme_constant_override("line_spacing",mini(0,ceili(fitted*1.1-font.get_height(fitted))) if wraps else 0)
+	host.status.add_theme_constant_override("line_spacing",notice_spacing(fitted) if wraps else 0)
 	# A second line grows down into the gap above the crew first, so an open desk above does not hide the answer (#69).
-	var grow: float=maxf(0.0,ceilf(fitted*2.2)-3.0-notice_rect.size.y) if wraps else 0.0
+	var grow: float=maxf(0.0,notice_lines(fitted)-notice_rect.size.y) if wraps else 0.0
 	status_box.position=notice_rect.position-Vector2(0,maxf(0.0,grow-8.0))
 	status_box.size=Vector2(minf(wide,room),notice_rect.size.y+grow)
-	host.status.size=Vector2(status_box.size.x-24.0,0.0)
+	host.status.size=Vector2(status_box.size.x-24.0,notice_lines(fitted) if wraps else 0.0)
 	host.status.position=Vector2(status_box.position.x+12.0,status_box.get_rect().get_center().y-host.status.size.y*0.5)
 
 

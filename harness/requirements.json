@@ -35579,5 +35579,24 @@
   "ACC-6567"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6514",
+ "description": "The message line has room for its words (#62)",
+ "acceptance": "floor_clear_tests.gd:message_line at 1440x900, 960x600 and 800x500, in English and Spanish, with normal and large text: a long message shows two whole lines on its plate, and the plate touches no button above it and nothing of the crew below it.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_hud.gd",
+  "game/ui/floor_callouts.gd"
+ ],
+ "tests": [
+  "tests/floor_clear_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6508"
+ ],
+ "next_action": "None."
 }
 ]

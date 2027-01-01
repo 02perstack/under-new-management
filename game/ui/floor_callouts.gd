@@ -141,6 +141,7 @@ func update() -> void:
 		fit_label(label)
 	avoid=control_rects()
 	if main.foreman.bubble.has_area(): avoid.append(main.foreman.bubble)
+	if main.hud!=null: avoid.append(main.hud.notice_rect) # the whole line: the next message can be longer (#62)
 	if not show:
 		last={"placed":[],"overflow":[]}
 		redraw_if_moved()
