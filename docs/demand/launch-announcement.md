@@ -44,7 +44,7 @@ Its maker. No independent person has reviewed it and no organisation uses it tha
 
 ## Open work this page does not need
 
-A proposal for the owner, made from the titles of open epics on 31 December 2026. Nothing is closed or moved by this page. Set aside means: not needed for this customer's first session.
+Made from the titles of open epics on 31 December 2026. It says only what this one customer's first session does not need. **The owner decided on 31 December 2026 that version 2 keeps all of this work.** The list therefore cuts nothing; it helps to keep the announcement short and to choose what comes first.
 
 | Open work | Epics | Why this page does not need it |
 |---|---|---|

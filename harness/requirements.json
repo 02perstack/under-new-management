@@ -35817,7 +35817,7 @@
   "harness/tests/test_demand_documents.py"
  ],
  "dependencies": [],
- "next_action": "The owner decides which of the listed work to set aside."
+ "next_action": "The owner keeps all listed work in version 2 (31 December 2026). Test the page with a real customer after the launch."
 },
 {
  "id": "ACC-6462",
