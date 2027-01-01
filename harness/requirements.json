@@ -35707,7 +35707,7 @@
 {
  "id": "ACC-6518",
  "description": "A builder pulls the walls of a finished room on the floor (#1936)",
- "acceptance": "room_works_tests.gd:walls_keep_off_machines and walls_pulled_on_the_floor: Room works leads to the floor, where a drag, or R with the [ and ] keys, moves one wall up to the edge of the site and the size limit. The new size, price, minutes and that work goes on stand there before anything is paid. A machine or placed item that the wall would cut off, or part from the tile people use in front of it, stays and is named, and Build does not start. Build starts the timed work of ACC-620, undo takes it back with the money, Cancel leaves the room as it was. Doors and windows go along with their wall (ACC-6517).",
+ "acceptance": "room_works_tests.gd:walls_keep_off_machines and walls_pulled_on_the_floor: Room works leads to the floor, where a drag, or R with the [ and ] keys, moves one wall up to the edge of the site and the size limit. The new size, price, minutes and that work goes on stand there before anything is paid. A machine or placed item that the wall would cut off, or part from the tile people use in front of it, stays and is named, and Build does not start. Build starts the timed work of ACC-620, undo takes it back with the money, Cancel leaves the room as it was. Doors and windows go along with their wall (ACC-6517). A room in the way of a pulled or moved one is named, and the pulled wall stays in sight when the pointer leaves the floor.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",

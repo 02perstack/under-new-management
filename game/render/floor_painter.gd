@@ -1337,11 +1337,12 @@ func draw_site_preview() -> void:
 			diamond(main.floor_camera.iso(Vector2(cell)),Color(tint,0.4),tint)
 			if tint==WARNING_RED: mark_tile(main.floor_camera.iso(Vector2(cell)),"cross",tint)
 		if main.floor_camera.area_start==main.floor_camera.NO_CELL: return
-	if not main.placement_tool.site_tool_active() or not Rect2i(0,0,main.model.site_width(),main.model.site_height()).has_point(main.hover): return
+	if not main.placement_tool.site_tool_active(): return
 	var id: String=main.placement_tool.site_tool_id()
-	if id==main.placement_tool.PULL:
+	if id==main.placement_tool.PULL: # before the next line: a pulled wall stays in sight when the pointer leaves the floor
 		draw_pulled_room()
 		return
+	if not Rect2i(0,0,main.model.site_width(),main.model.site_height()).has_point(main.hover): return
 	var dims: Vector2i=SitePlacement.dims_for(main.model,id,main.hover,main.placement_rotation,main.site_size)
 	var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
 	if main.floor_camera.area_start!=main.floor_camera.NO_CELL and main.floor_camera.erasing: color=WARNING_RED

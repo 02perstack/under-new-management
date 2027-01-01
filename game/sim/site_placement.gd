@@ -434,6 +434,10 @@ static func floor_error(model, cells: Array, ignore_uid: int, allow_floor_marks:
 		if OrderStatus.is_on_floor(job) and model.cell_vec(job.cell) in cells: return L.t("Work in progress occupies that tile. Run the shift until it moves on, or choose another tile.")
 	return ""
 
+## A room that is pulled or moved already stands, so the one in its way is named (#1936).
+static func overlap_error(own: String, other: String) -> String:
+	return L.t("Rooms may not overlap.") if own.is_empty() else L.f("Rooms may not overlap: %s is in the way.",L.site_name(other))
+
 static func rect_overlaps(a: Array, b: Array) -> bool:
 	return a[0]<b[0]+b[2] and b[0]<a[0]+a[2] and a[1]<b[1]+b[3] and b[1]<a[1]+a[3]
 
@@ -502,9 +506,9 @@ static func check(model, id: String, cell: Vector2i, rotation: int=0, size: Vect
 			var bounds: Array=[cell.x,cell.y,dims.x,dims.y]
 			for room in rooms:
 				if str(room.get("name",""))!=own and room.get("bounds") is Array and rect_overlaps(bounds,room.bounds) \
-					and PlannerRooms.cells(room).any(func(t): return t in cells): return L.t("Rooms may not overlap.")
+					and PlannerRooms.cells(room).any(func(t): return t in cells): return overlap_error(own,str(room.name))
 			for work in model.s.get("room_works",[]):
-				if work.kind=="resize" and str(work.room)!=own and rect_overlaps(bounds,work.to): return L.t("Rooms may not overlap.")
+				if work.kind=="resize" and str(work.room)!=own and rect_overlaps(bounds,work.to): return overlap_error(own,str(work.room))
 			if not cells.any(func(t): return model.floor_has(t)): return L.t("A room needs at least one floor tile.")
 			return sealed_by(model,site_with_room(model,own,id,Rect2i(cell,dims),tiles))
 		"overhead":

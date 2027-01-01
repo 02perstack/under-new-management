@@ -321,6 +321,12 @@ func dialog_from_the_floor() -> void:
 
 ## #1936, ACC-6518: machines stay where they are, and the one a pulled wall would run through is named.
 func walls_keep_off_machines() -> void:
+	var two=site_model()
+	Placement.place(two,"r10",Vector2i(4,0))
+	Placement.place(two,"r12",Vector2i(8,0),0,Vector2i(1,1))
+	var said: String=Works.quote(two,room_uid(two),"resize",[4,0,5,2]).error
+	check(said.contains("may not overlap") and said.contains(str(two.s.site.rooms[1].name)),"the room in the way of a wall is named: "+said)
+	check(Placement.move(two,room_uid(two),Vector2i(6,0)).contains(str(two.s.site.rooms[1].name)),"also when a room is moved")
 	var model=site_model()
 	var checked: int=0
 	for index in model.s.stations.size():
@@ -336,6 +342,10 @@ func walls_keep_off_machines() -> void:
 		checked+=1
 	check(checked>=3,"all machines were tried")
 
+
+class Seen extends "res://game/render/floor_painter.gd":
+	var pulled: int=0
+	func draw_pulled_room() -> void: pulled+=1
 
 func walls_pulled_on_the_floor() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -366,6 +376,14 @@ func walls_pulled_on_the_floor() -> void:
 	tool.pull_to(Vector2i(8,1))
 	check(tool.pulling.to==[4,0,5,2] and game.build_hint.text.contains("5 × 2") and game.build_hint.text.contains("Takes 1h 10m") and game.build_hint.text.contains("costs $400") and game.build_hint.text.contains("goes on meanwhile"),"size, price and time follow the wall: "+game.build_hint.text)
 	check(game.model.s.cash==cash and not game.model.s.has(Works.KEY),"looking costs nothing")
+	# The pointer leaves the floor: the pulled wall stays in sight, other tools show nothing there.
+	var painter=Seen.new(game)
+	var hovered: Vector2i=game.hover
+	for at in [Vector2i(8,1),Vector2i(-1,-1)]:
+		game.hover=at
+		painter.draw_site_preview()
+	check(painter.pulled==2,"the preview stays when the pointer leaves the floor: %d of 2" % painter.pulled)
+	game.hover=hovered
 	tool.pull_to(Vector2i(30,1))
 	check(tool.pulling.to[0]+tool.pulling.to[2]<=game.model.site_width() and tool.pulling.to[2]<=Placement.MAX_AREA,"a wall stops at the edge and at the limit: "+str(tool.pulling.to))
 	tool.pull_to(Vector2i(-30,1))

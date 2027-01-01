@@ -7310,7 +7310,7 @@ const PLACE={
 	"Park units on open floor.":"Aparca las unidades en suelo libre.","Put a dock leveller right inside a dock door.":"Pon la rampa niveladora justo dentro de una puerta de muelle.",
 	"Redo requires an unchanged floor and no elapsed time.":"Para rehacer, la planta no debe haber cambiado ni debe haber pasado tiempo.",
 	"Remove the leveller or vehicle at %s first.":"Primero quita la rampa niveladora o el vehículo de %s.",
-	"Restart the shift to change the layout.":"Reinicia el turno para cambiar la distribución.","Rooms may not overlap.":"Las salas no pueden solaparse.",
+	"Restart the shift to change the layout.":"Reinicia el turno para cambiar la distribución.","Rooms may not overlap.":"Las salas no pueden solaparse.","Rooms may not overlap: %s is in the way.":"Las salas no pueden solaparse: %s estorba.",
 	"Select a placed item first.":"Primero selecciona un elemento colocado.","Start a new shift to change the layout.":"Empieza un turno nuevo para cambiar la distribución.",
 	"That room does not fit the site plan.":"Esa sala no cabe en el plano de la planta.","That wall does not fit the site plan.":"Ese muro no cabe en el plano de la planta.",
 	"The crane bridge spans %d tiles; make the bay narrower.":"El puente grúa abarca %d casillas; estrecha la nave.",
