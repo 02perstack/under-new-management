@@ -104,18 +104,26 @@ static func keep_lesson(kind: String, id: String, title: String, result: String,
 		"game_version":str(ProjectSettings.get_setting("application/config/version")),"lesson":{"kind":kind,"id":id,"title":title,"result":result}.merged(extra)})
 	return note if problem.is_empty() and record.save_record() else "Could not save the learner record."
 
-## #1782: remembers the first day a case was opened, because a learner who left it unfinished has met it too. Returns "" or what to tell the player.
+## #1782: remembers the first day a case was opened, because a learner who left it unfinished has met it too, and in `reopened`
+## the last later day, because a learner can also leave it unfinished at the follow-up (#1531). Returns "" or what to tell the player.
 static func note_opened(case: String, day: String=Time.get_date_string_from_system(), file_path: String="user://learner_record.json") -> String:
 	var record=new(file_path)
 	var note: String=record.load_record()
-	if record.data.get("opened",{}).has(case): return note
-	record.data.get_or_add("opened",{})[case]=day
+	var last: String=str(last_opened([record.data]).get(case,""))
+	if day<=last: return note
+	record.data.get_or_add("opened" if last.is_empty() else "reopened",{})[case]=day
 	return note if record.save_record() else "Could not save the learner record."
 
 ## Two lists of opened cases as one, each case with its earlier day.
 static func first_opened(a: Dictionary, b: Dictionary) -> Dictionary:
 	var out: Dictionary=a.duplicate()
 	for case in b: if not out.has(case) or str(b[case])<str(out[case]): out[case]=b[case]
+	return out
+
+## The last day each case was opened, in any of these files of one learner.
+static func last_opened(records: Array) -> Dictionary:
+	var out:={}
+	for record in records: for days in [record.get("opened",{}),record.get("reopened",{})]: for case in days: if str(days[case])>str(out.get(case,"")): out[case]=days[case]
 	return out
 
 ## #1782: whether the learner had finished or opened the case of this attempt before. A game mode has new problems each time.
@@ -172,7 +180,10 @@ func import_text(text: String) -> int:
 	if not parsed is Dictionary or not validate(parsed).is_empty(): return -1
 	var added:=0
 	for a in parsed.attempts: if add_attempt(a).is_empty(): added+=1
-	if parsed.has("opened"): data.opened=first_opened(data.get("opened",{}),parsed.opened)
+	if parsed.has("opened"):
+		var last: Dictionary=last_opened([data,parsed])
+		data.opened=first_opened(data.get("opened",{}),parsed.opened)
+		for case in last: if str(last[case])>str(data.opened.get(case,"")): data.get_or_add("reopened",{})[case]=last[case]
 	return added
 
 static func validate(d: Dictionary) -> String:
@@ -182,8 +193,7 @@ static func validate(d: Dictionary) -> String:
 	if not d.get("attempts",null) is Array: return "attempts must be a list"
 	var about=d.get("about",{})
 	if not about is Dictionary or not about.get("first_language","") is String or about.get("first_language","").length()>LANGUAGE_MAX or not about.get("years_in_job",YEARS[0]) in YEARS: return "bad answers about the learner"
-	var opened=d.get("opened",{})
-	if not opened is Dictionary or not opened.keys().all(func(case): return case is String and not case.is_empty() and is_day(opened[case])): return "bad list of opened cases"
+	for opened in [d.get("opened",{}),d.get("reopened",{})]: if not opened is Dictionary or not opened.keys().all(func(case): return case is String and not case.is_empty() and is_day(opened[case])): return "bad list of opened cases"
 	var seen:={}
 	for a in d.attempts:
 		if not a is Dictionary: return "attempt is not an object"

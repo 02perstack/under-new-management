@@ -120,6 +120,12 @@ func follow_up_fairly() -> void:
 		assert(seen.before_missing==50.0 and seen.after==80.0,"its score is not a score from before, nor is a later one: "+str(seen))
 	stopped.attempts.pop_back()
 	stopped.attempts.pop_back()
+	# met in December, finished then or not, and left unfinished again at the follow-up
+	var quitter: Dictionary=rec("quitter",[att("q1","The Rush Order",50.0)]).merged({"opened":{"Repair depot":"2026-12-02"},"reopened":{"Repair depot":"2027-01-21"}})
+	assert(Cohort.follow_up(tens([quitter,one])).stopped==10,"opened again with the class and not finished is stopped")
+	assert(Cohort.follow_up(tens([quitter,quitter.merged({"opened":{"Repair depot":"2026-12-01"},"reopened":{}},true),one])).stopped==10,"two files of one learner keep the last day")
+	quitter.attempts.append(att("q2","Repair depot",60.0,"2026-12-02T09:30:00"))
+	assert(Cohort.follow_up(tens([quitter,one])).stopped==10,"finished in December does not mean finished at the follow-up")
 	var latest: Dictionary=rec("latest",[later.call("l1",60.0,"2027-02-01")])
 	assert(Cohort.follow_up(tens([stopped,one,latest])).stopped==10 and Cohort.follow_up(tens([stopped,latest,one])).stopped==10,"the class began on the first day that anybody took the case, whatever the order of the files")
 	var newer: Dictionary=one.duplicate(true)

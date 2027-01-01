@@ -81,11 +81,13 @@ static func by_period(view: Dictionary) -> Dictionary:
 static func follow_up(records: Array) -> Dictionary:
 	var learners:={}
 	var opened:={}
+	var last:={}
 	var given:={} # follow-up case -> the first day anybody in this list took it
 	for r in records:
 		if not r is Dictionary or not r.get("attempts") is Array: continue
 		var id: String=str(r.get("learner_id",""))
 		opened[id]=LearnerRecord.first_opened(opened.get(id,{}),r.get("opened",{}))
+		last[id]=LearnerRecord.last_opened([{"opened":last.get(id,{})},r])
 		for a in r.attempts:
 			if not LearnerRecord.is_run(a): continue
 			learners.get_or_add(id,{})[str(a.get("attempt_id",""))]=a
@@ -101,7 +103,7 @@ static func follow_up(records: Array) -> Dictionary:
 		var unmarked: Array=tries.filter(func(a): return a.get("follow_up")==null and a.get("status")=="completed" and given.has(a.scenario) and str(a.get("finished","")).left(10)>=given[a.scenario])
 		if later.is_empty() and not unmarked.is_empty(): out.unmarked+=1
 		# The game records finished runs only, so a follow-up case that was opened with the class and never finished is a person who stopped.
-		var left: bool=later.is_empty() and given.keys().any(func(case): return str(opened[id].get(case,""))>=given[case])
+		var left: bool=later.is_empty() and given.keys().any(func(case): return str(last[id].get(case,""))>=given[case])
 		out["returned" if not done.is_empty() or not unmarked.is_empty() else "stopped" if left or not later.is_empty() else "missing"]+=1
 		var after: Dictionary=_newest(done)
 		# A score from before counts only up to the follow-up that is compared, or else up to the first one without the mark.

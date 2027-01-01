@@ -34374,5 +34374,27 @@
   "ACC-5963"
  ],
  "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
+},
+{
+ "id": "ACC-6305",
+ "description": "A learner who opens the follow-up case again with the class and leaves it counts as stopped (#1531)",
+ "acceptance": "learner_record_tests.gd: the first and the last day a case was opened are kept, also through an import, and a bad list is refused. cohort_view_tests.gd: a case met weeks before, finished then or not, and opened again at the follow-up without finishing it is stopped and not missing.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd",
+  "game/sim/cohort_view.gd",
+  "docs/PRIVACY.md"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd",
+  "tests/cohort_view_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5962",
+  "ACC-5963"
+ ],
+ "next_action": "An instructor agrees the follow-up cases (#1782). No follow-up has been held."
 }
 ]

@@ -87,6 +87,8 @@ func opened() -> void:
 	assert(Record.note_opened("The late kit","2026-12-05",path)=="" and Record.note_opened("The late kit","2026-12-09",path)=="")
 	var r=Record.new(path)
 	assert(r.load_record()=="" and r.data.opened=={"The late kit":"2026-12-05"},"the first day stays: "+str(r.data.get("opened")))
+	assert(r.data.reopened=={"The late kit":"2026-12-09"},"the last day is kept too: "+str(r.data.get("reopened")))
+	assert(Record.note_opened("The late kit","2026-12-07",path)=="" and r.load_record()=="" and r.data.reopened=={"The late kit":"2026-12-09"},"an earlier day is not the last")
 	var page: Dictionary=Record.completion_record(r.data)
 	assert(page.text.contains("Cases opened and not finished\nThe late kit, 2026-12-05") and page.html.contains("<li>The late kit, 2026-12-05</li>"),page.text)
 	var done: Dictionary=attempt("k1")
@@ -103,11 +105,16 @@ func opened() -> void:
 	var other=Record.new("user://learner_record_test_opened_b.json")
 	other.data.opened={"The late kit":"2026-12-07","Repair depot":"2026-12-08"}
 	assert(other.import_text(r.export_text())==1 and other.data.opened=={"The late kit":"2026-12-05","Repair depot":"2026-12-08"},"an import keeps the earlier day")
+	assert(other.data.reopened=={"The late kit":"2026-12-09"},"and the last day")
+	assert(other.import_text(JSON.stringify({"version":1,"learner_id":"b","display_name":"","attempts":[],"opened":{"Repair depot":"2027-01-20"}}))==0 and other.data.opened["Repair depot"]=="2026-12-08" and other.data.reopened["Repair depot"]=="2027-01-20","a first day on another computer can be the last day of the learner")
 	assert(other.import_text(JSON.stringify({"version":1,"learner_id":"old","display_name":"","attempts":[]}))==0,"a record from before it is still read")
 	for bad in ["x",{"":"2026-12-05"},{"The late kit":"soon"},{"The late kit":5}]:
 		var data: Dictionary=r.data.duplicate(true)
 		data.opened=bad
 		assert(Record.validate(data)=="bad list of opened cases",str(bad))
+		data.opened={}
+		data.reopened=bad
+		assert(Record.validate(data)=="bad list of opened cases","reopened "+str(bad))
 	DirAccess.remove_absolute(path)
 
 ## #1783: two optional answers; empty ones leave no trace, and no printed page repeats them.
