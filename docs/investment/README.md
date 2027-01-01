@@ -44,6 +44,23 @@ Review at a set point, not only when money runs short. Money already spent is no
 
 Record the reason, the next evidence needed and the date to look again.
 
+## Cost per accepted outcome
+
+For one work package:
+
+cost per accepted outcome = economic cost of all its rows / outcomes accepted by someone other than who did the work
+
+- The economic cost follows the rules above, so failed and abandoned tries are in it: their rows carry the same work package. Review time is in `human_hours`.
+- With a part of the cost unknown the figure is written `at least X`.
+- With no accepted outcome, or an unknown number of them, **no figure is possible**. It is not zero. The same holds when no cost is recorded.
+- Write the result in `cost_per_accepted_outcome`, on one row of the work package in the budget file.
+
+To work it out from your private copies:
+
+```
+python -m harness.outcome_cost PATH_TO_ACTUALS.csv PATH_TO_BUDGET.csv
+```
+
 ## Worked example (invented figures)
 
 A $100 subscription share (an `allocation` row), $20 of compute paid directly (a `direct` row) and two hours of review at $30: economic cost $180 ($100 + $20 + $60). If the subscription was paid that month, cash is $120. With three accepted outcomes the cost per outcome is $60. With none, the ratio is unavailable, not zero.

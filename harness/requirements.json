@@ -35949,5 +35949,23 @@
  ],
  "dependencies": [],
  "next_action": "Needs the delivery lead to run the tries and a reviewer who is not told the way."
+},
+{
+ "id": "ACC-6484",
+ "description": "Cost per accepted outcome is written with a made-up example, is in the blank register and handles unknown costs and no accepted result (#2168)",
+ "acceptance": "test_outcome_cost.py covers the example, the subscription counted once, an unknown part, zero and unknown outcomes, refused values and the register column.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "implemented",
+ "sources": [
+  "harness/outcome_cost.py",
+  "docs/investment/README.md",
+  "docs/investment/budget-forecast.csv"
+ ],
+ "tests": [
+  "harness/tests/test_outcome_cost.py"
+ ],
+ "dependencies": [],
+ "next_action": "The programme owner fills private copies; #261 owns the costs."
 }
 ]
