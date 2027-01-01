@@ -750,7 +750,7 @@ static func problems(id: String, role: Dictionary) -> Array:
 	for key in role.labels: if not _both(role.labels[key]): bad.append(id+" label lacks Spanish: "+key)
 	for hidden in role.hidden: if not _both(hidden.get("why")): bad.append(id+" hidden reason lacks Spanish")
 	bad.append_array(_vary_problems(id,role)+_later_problems(id,role)+_reason_problems(id,role)+_own_problems(id,role)+_join_problems(id,role))
-	var known: Array=role.get("play",{}).get("vary",[]).map(func(fact): return str(fact.get("id","")))+["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed","fixed_properly","low_cash"]+role.get("play",{}).get("measures",[])
+	var known: Array=role.get("play",{}).get("vary",[]).map(func(fact): return str(fact.get("id","")))+["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed","fixed_properly","low_cash","checked"]+role.get("play",{}).get("measures",[])
 	for key in role.get("play",{}).get("measures",[]): if not measures().has(key): bad.append("%s uses unknown measure %s" % [id,key])
 	var also: Array=role.get("play_also",[]).duplicate()
 	for goal in role.get("play_goals",[]): if goal.fact not in known: bad.append("%s play goal names unknown measure %s" % [id,goal.fact])
@@ -1549,6 +1549,7 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	var exposed: int=0
 	var held: int=0
 	var told_at_once: int=0
+	var checked: int=0 # questions so far that asked what somebody had seen, done or needed (#1618): `checks` of an option
 	var low_cash: float=float(model.s.cash)
 	var bare: Array[String]=[] # refusals told only by the simulation's own line; a day should tell them itself
 	var refusals: Array[String]=[] # every decision the simulation refused at once, told or not
@@ -1563,7 +1564,7 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 				var window: Dictionary=view(model,id,spanish,true)
 				var sources: Array=window.sees.filter(func(row): return row.id in checkable(id,role)).map(func(row): return row.merged({"source":text(_file(REPORTS).facts[row.id].source,spanish)}))
 				for row in window.sees: if row.id==fault.get("fact",""): row.value=reports.back().shown # the page does not say so
-				return {"done":false,"moment":next,"prompt":say(role.moments[next].prompt,role.moments[next].get("also",[]),measured(model,role),spanish),"minute":minute,
+				return {"done":false,"moment":next,"prompt":say(role.moments[next].prompt,role.moments[next].get("also",[]),measured(model,role).merged({"checked":checked}),spanish),"minute":minute,
 					"options":role.moments[next].options.map(func(o): return text(o.text,spanish)),"log":log,"marks":marks,"view":window,"sources":sources,"valid":model.validate_state()}
 			marks.append(log.size())
 			var option: Dictionary=role.moments[next].options[int(picks[next])]
@@ -1571,6 +1572,7 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 				log.append(say(option["else"],[],measured(model,role),spanish)) # being told no is part of the day
 				next+=1
 				continue
+			checked+=int(option.get("checks",false))
 			var refused: Array[String]=[]
 			var instead: Dictionary={}
 			var shown: Dictionary={} # figures a decision worked out on copies, for its own `after` text
@@ -1606,6 +1608,7 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	var counts: Dictionary={"exposed_minutes":exposed,"held_minutes":held,"on_time":model.on_time(),"restarts":restarts,
 		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0),"fixed_properly":int(restarts>0 and refusals.is_empty()),"low_cash":floori(low_cash)}
 	counts.merge(measured(model,role),true)
+	counts["checked"]=checked
 	var waiting: Array=role.play_goals.filter(func(g): return g.has("later")).map(func(g): return g.fact)
 	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
 	var doubt: Dictionary={} if fault.is_empty() else fault.merged({"rows":reports,"source":text(_file(REPORTS).facts[fault.fact].source,spanish),"label":text(role.play.get("view",role).get("labels",role.labels).get(fault.fact,fault.fact),spanish)})

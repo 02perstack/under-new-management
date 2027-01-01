@@ -229,6 +229,7 @@
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
     "insurance_tests.gd",
+    "intend_tests.gd",
     "interface_audio_tests.gd",
     "intro_session_tests.gd",
     "inventory_posting_tests.gd",
@@ -1182,6 +1183,10 @@
     },
     "inspector_history_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "intend_tests.gd": {
+      "pattern": "PASS: intend \\d+ checks: ACC-6207",
       "count": 1
     },
     "interface_audio_tests.gd": {

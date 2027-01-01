@@ -1,0 +1,32 @@
+extends "res://tests/test_case.gd"
+## #1618 (ACC-6207): on three role days the crew says what it intends to do, the supervisor only asks, and the proposals get better with the questions.
+## That every result stays as it was is checked by the role_day suites against harness/role-day-sets.json.
+const RoleDay=preload("res://game/sim/role_day.gd")
+const DAYS=["team_leader","shift_supervisor","warehouse_manager"]
+
+func run() -> void:
+	for id in DAYS:
+		var role: Dictionary=RoleDay.roles()[id]
+		check(RoleDay.problems(id,role).is_empty(),"ACC-6207: %s is well formed: %s" % [id,RoleDay.problems(id,role)])
+		for moment in role.moments:
+			for option in moment.options: for spanish in [false,true]: check(RoleDay.text(option.text,spanish).contains("?"),"ACC-6207: every answer is a question: "+RoleDay.text(option.text,spanish))
+			check(moment.options.any(func(option): return option.has("checks")) and moment.options.any(func(option): return not option.has("checks")),"ACC-6207: a question can ask for facts or for a yes: "+str(moment.at))
+		var asked: Array=role.moments.map(func(moment): return range(moment.options.size()).filter(func(at): return moment.options[at].has("checks"))[0])
+		var told: Array=role.moments.map(func(moment): return range(moment.options.size()).filter(func(at): return not moment.options[at].has("checks"))[0])
+		for spanish in [false,true]:
+			for at in role.moments.size():
+				var better: String=RoleDay.play(id,asked.slice(0,at),spanish).prompt
+				var same: String=RoleDay.play(id,told.slice(0,at),spanish).prompt
+				for prompt in [better,same]: check(prompt.to_lower().contains("pienso" if spanish else "i intend to") and prompt.find("{")<0,"ACC-6207: the crew says what it intends: "+prompt)
+				if at>0:
+					var line: Array=role.moments[at].also.filter(func(entry): return entry.fact=="checked").map(func(entry): return RoleDay.text(entry,spanish))
+					check(line.size()==2 and same.contains(line[0]) and better.contains(line[1]) and not better.contains(line[0]) and not same.contains(line[1]),"ACC-6207: good questions bring a better proposal: %s %d" % [id,at])
+			var good: Dictionary=RoleDay.play(id,asked,spanish)
+			var poor: Dictionary=RoleDay.play(id,told,spanish)
+			check(good.counts.checked==5 and poor.counts.checked==0,"ACC-6207: the day counts the questions that asked for facts: %s %s" % [good.counts.checked,poor.counts.checked])
+			check(good.debrief.contains("Fíjate en cómo cambiaron las propuestas" if spanish else "Listen to how the proposals changed") and poor.debrief.contains("Las otras pedían un sí" if spanish else "The others asked for a yes"),"ACC-6207: the review shows how the proposals changed: "+id)
+	# A question that leads nowhere, because nobody had shown Sam the job, is not counted.
+	check(RoleDay.play("team_leader",[1,0,2,2,2]).counts.checked==1,"ACC-6207: a question without an answer teaches nobody")
+	for failure in failures: printerr(failure)
+	print(("PASS: intend %d checks: ACC-6207" % checks) if failures.is_empty() else ("FAIL: intend %d of %d checks failed" % [failures.size(),checks]))
+	quit(int(not failures.is_empty()))

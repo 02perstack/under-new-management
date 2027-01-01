@@ -36320,6 +36320,25 @@
  "next_action": "An employment lawyer and a people adviser must review the case before anybody teaches with it; it stays a draft until then."
 },
 {
+ "id": "ACC-6207",
+ "description": "A supervisor can hear what the crew intends to do (#1618)",
+ "acceptance": "On the days of the team leader, the shift supervisor and the warehouse manager somebody of the crew says \"I intend to\" before every decision, and every answer of the player is a question. Some proposals are bad. Once the player has asked what somebody had seen, done or still needed, later proposals say what was looked at first; the review says how many of the five questions did that. What each answer does, the goals and the winning sets stay as they were. English and Spanish.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/roles/role-days.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/intend_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who leads a crew must review the three days; they stay marked as not checked until then."
+},
+{
  "id": "ACC-6208",
  "description": "A supervisor can find a gap that a trainee hides (#1622)",
  "acceptance": "In the dilemma \"All clear?\" three people say that they have understood a new clamp, and two of them each have one gap. Hearing the steps in words finds nothing; watching one piece of work before Sam works alone does. The answer to Sam decides whether Jules names his own gap, and a practical check for everybody, the supervisor first, makes that easier. At the end the bent frames are counted and the next new thing shows who speaks up.",
