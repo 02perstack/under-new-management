@@ -17,6 +17,7 @@ func run() -> void:
 	await process_frame
 	await play()
 	await next_part()
+	await next_player()
 	await alone_in_spanish()
 	await make()
 	if failures.is_empty(): print("PASS: %d checks: a season links cases into one story, shares its clues out, asks a question that needs several players, keeps ideas and answers, and goes on with a later part (ACC-6083)." % checks)
@@ -156,6 +157,22 @@ func next_part() -> void:
 	await finish()
 	check(told().contains("This is the end of the story"),"the end moves along")
 	check(Pack.remove(ID).is_empty(),"the example comes back when the longer file goes")
+
+## An answer belongs to one playing of a case: the next player at this computer, or a replay, finds the question open.
+func next_player() -> void:
+	for player in [3,2]:
+		await start(player)
+		await press("To the shift")
+		await finish()
+		check(told().contains("A question for all of you") and not told().contains("You answered it.") and not told().contains("Half an hour for a blade"),"player %d starts without the answer: " % player+told())
+		await press("Answer the question of the season")
+		game.report_links.find_child("SeasonAnswer",true,false).text="30 minutes"
+		await press("Try this answer")
+		check(told().contains("Half an hour for a blade"),told())
+	var kept: Dictionary=JSON.parse_string(JSON.stringify(game.model.s[Campaign.KEY]))
+	check(kept.solved==true and Campaign.valid({Campaign.KEY:kept,"workplace":{}}),"the answer is saved with the shift")
+	kept.solved="yes"
+	check(not Campaign.valid({Campaign.KEY:kept,"workplace":{}}),"and nothing else may stand there")
 
 func alone_in_spanish() -> void:
 	L.select_locale("es")

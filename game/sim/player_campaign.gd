@@ -112,6 +112,7 @@ static func valid(state: Dictionary) -> bool:
 	if not context is Dictionary or not _text(context.get("pack"),48) or not _text(context.get("name"),80) or not _text(context.get("scenario"),80): return false
 	if not context.get("digests") is Array or context.digests.size()<MIN_STAGES or context.digests.size()>MAX_STAGES \
 		or not context.digests.all(func(mark): return mark is String and mark.length()==64): return false
+	if context.has("solved") and not (context.solved is bool and context.solved): return false # #1719: the question of this case is answered
 	if context.has("player") and not Units.whole(context.player,1,4): return false
 	if not Units.whole(context.get("stage"),0,context.digests.size()-1) or not context.get("history") is Array or context.history.size()!=int(context.stage): return false
 	return state.get("workplace") is Dictionary and context.history.all(func(row): return row is Dictionary and _text(row.get("name"),80) \

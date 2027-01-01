@@ -34440,5 +34440,22 @@
  ],
  "dependencies": [],
  "next_action": "None."
+},
+{
+ "id": "ACC-6411",
+ "description": "An answer to a season's question belongs to one playing of the case (#1719)",
+ "acceptance": "season_tests.gd: after one player has answered, another player and a replay at the same computer find the question open and the solution hidden; the answer is saved with the shift, and a damaged mark is refused.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/ui/season_ui.gd",
+  "game/sim/player_campaign.gd"
+ ],
+ "tests": [
+  "tests/season_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]

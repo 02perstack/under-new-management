@@ -13,7 +13,6 @@ const Exchange=preload("res://game/ui/document_exchange.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
-const SECTION="seasons" # solved questions, kept with the player's settings: "pack/scenario"
 
 static func say(value) -> String:
 	return "" if value==null else RoleDay.text(value,L.spanish())
@@ -74,9 +73,6 @@ static func show_before(game) -> void:
 	game.open_detail_report()
 	begin.grab_focus.call_deferred()
 
-static func solved(game, at: Dictionary) -> bool:
-	return game.shell.settings.get_value(SECTION,at.pack.id+"/"+at.scenario,false)==true
-
 ## What the report of a finished case adds: the story, the clue and the question.
 static func append_report(game, told: Array[String]) -> void:
 	var at: Dictionary=here(game.model)
@@ -88,7 +84,7 @@ static func append_report(game, told: Array[String]) -> void:
 	if found.is_empty() and part.has("clues"): told.append(L.t("This time another player has the clue."))
 	if part.has("question"):
 		told.append(L.f("A question for all of you: %s",[say(part.question)]))
-		if solved(game,at): told.append(L.t("You answered it.")+(" "+say(part.solved) if part.has("solved") else ""))
+		if game.model.s[Campaign.KEY].has("solved"): told.append(L.t("You answered it.")+(" "+say(part.solved) if part.has("solved") else ""))
 		var ask: Button=game.report_link(L.t("Answer the question of the season"),func(): show_question(game))
 		ask.set_meta("lead",true) # the clue stands far down in the details, so the way to it comes first
 		game.report_links.move_child(ask,0)
@@ -110,8 +106,8 @@ static func show_question(game, said: String="") -> void:
 	var try=func():
 		if field.text.strip_edges().is_empty(): return
 		if Season.solves(at.season,at.scenario,field.text):
-			game.shell.settings.set_value(SECTION,at.pack.id+"/"+at.scenario,true)
-			game.shell.save_settings()
+			# Kept with the shift, not with the computer: the next player and a replay find the question open.
+			game.model.set_record(Campaign.KEY,game.model.s[Campaign.KEY].merged({"solved":true}))
 			game.inspector_history.back(game)
 			game.set_status(L.t("That is the answer."))
 		else:
