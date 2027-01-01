@@ -35706,5 +35706,21 @@
  ],
  "dependencies": [],
  "next_action": "None."
+},
+{
+ "id": "ACC-6420",
+ "description": "Six deliberate mistakes are put into a throw-away copy and each is recorded as caught, missed or invalid; each missed one has a new check (#2155)",
+ "acceptance": "docs/REGRESSION_EVIDENCE.md: three of six missed at first, all six caught after checks in receiving_tests, proof_logistics_tests and save_integrity_tests. test_mutants.py keeps the list fitting the code.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "implemented",
+ "sources": [
+  "harness/mutants.py"
+ ],
+ "tests": [
+  "harness/tests/test_mutants.py"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]

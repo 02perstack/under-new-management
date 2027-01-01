@@ -40,6 +40,7 @@ func run() -> void:
 	tampered_legacy_save_is_rejected_by_the_slot()
 	null_containers_are_rejected_before_migration_fails()
 	fixed_damages_to_saves()
+	a_damaged_order_is_named()
 	fixed_damages_to_shared_files()
 	if failures.is_empty():
 		print("PASS: format-3 fields (cost, process_minutes, name, stage_count/save_format, fleet, rooms, crane zones, crew look, carrying cost, wellbeing) reject crafted saves; r67-dev and build-4 saves migrate through read_slot and parse_save_text.")
@@ -327,6 +328,15 @@ func timed(read: Callable, text: String, label: String):
 	var result=read.call(text)
 	check(Time.get_ticks_msec()-start<SLOWEST_MS,"%s is answered within %d ms" % [label,SLOWEST_MS])
 	return result
+
+## #2155: no suite noticed when loading stopped checking the order records.
+func a_damaged_order_is_named() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	var state: Dictionary=model.s.duplicate(true)
+	check(Save.problem(state)=="","the untouched shift passes")
+	state.jobs[0].name=5
+	check(Save.problem(state)=="Job records are invalid.","an order without a readable name is refused: "+Save.problem(state))
 
 func fixed_damages_to_saves() -> void:
 	var model=Model.new()

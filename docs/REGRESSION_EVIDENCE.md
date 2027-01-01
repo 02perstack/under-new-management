@@ -17,3 +17,18 @@ It found these faults, now corrected:
 - A method module whose `id` was not text was accepted.
 
 A save without `site` is an old but valid save and is not counted as damaged.
+
+## Six deliberate mistakes (#2155)
+
+`python -m harness.mutants` copies the project to `harness/runtime/mutant-copy`, checks that the matching suites pass there, puts in one mistake, runs them again and takes it out. A mistake is **caught** when a check fails, **missed** when all pass, and **invalid** when a script does not parse or a suite gives no verdict. The first run started from revision 41fa6dde on this branch; each baseline passed.
+
+| Mistake | First run | After the new check |
+|---|---|---|
+| A checked-in delivery posts no write-off | missed | caught by `receiving_tests` |
+| A job with material on hold may take the belt | missed | caught by `proof_logistics_tests` |
+| A delivered order is delivered and invoiced again | caught | |
+| A posted amount is one cent too high | caught | |
+| A Ghost shares its records with the live business | caught | |
+| A loaded save skips the check of its job records | missed | caught by `save_integrity_tests` |
+
+The first run called the ledger mistake invalid, because two suites print their failed checks only into their own log. The runner now reads those logs. **Decision: run it by hand before a release.** It is not a gate: the six places are fixed text, and `harness/tests/test_mutants.py` says when one has moved.
