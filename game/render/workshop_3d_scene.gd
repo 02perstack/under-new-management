@@ -12,6 +12,7 @@ const FloorPainter=preload("res://game/render/floor_painter.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const Company=preload("res://game/sim/company.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
+const RoomWorks=preload("res://game/sim/room_works.gd")
 const VehicleArt=preload("res://game/render/vehicle_art.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const SectorArt=preload("res://game/render/sector_art.gd")
@@ -526,12 +527,12 @@ static func sector(model) -> int: return clampi(int(model.s.get("business",{}).g
 static func sides(model, station: Dictionary, front: Vector2, back: bool=false) -> Array:
 	return edges(model.station_cells(station)).filter(func(edge): return Vector2(edge[1])!=front and (back or Vector2(edge[1])!=-front))
 
-## Outer walls and room partitions as [a, b, outward, outer?] in metres.
+## Outer walls and room partitions as [a, b, outward, outer?, panes, paint, height from 0 to 1] in metres.
 static func walls(model) -> Array:
 	var size: float=tile_m(model)
 	var found: Array=[]
 	var view=WallView.new()
-	for wall in view.segments(model): found.append([wall.a*size,wall.b*size,wall.normal,wall.kind=="building",wall.get("panes",[]).map(func(pane): return pane*size),wall.get("paint")])
+	for wall in view.segments(model): found.append([wall.a*size,wall.b*size,wall.normal,wall.kind=="building",wall.get("panes",[]).map(func(pane): return pane*size),wall.get("paint"),wall.get("rise",1.0)])
 	return found
 
 
@@ -593,7 +594,7 @@ const SLABS=[Color("c2cbcf"),Color("9dbdd0"),Color("cdbd9f")]
 func refresh_shell(model) -> void:
 	finish_cached("slab",5.0).albedo_color=SLABS[clampi(int(model.s.get("factory_finish",0)),0,SLABS.size()-1)]
 	var site: Dictionary=model.s.get("site",{})
-	var key: int=hash([model.site_width(),model.site_height(),site,model.s.get("links",[]).map(func(link): return link.get("route",[])),model.s.stations.map(func(st): return [st.cell,st.get("rotation",0),SectorArt.wiring_area(model,st)])])
+	var key: int=hash([model.site_width(),model.site_height(),site,RoomWorks.picture(model),model.s.get("links",[]).map(func(link): return link.get("route",[])),model.s.stations.map(func(st): return [st.cell,st.get("rotation",0),SectorArt.wiring_area(model,st)])])
 	if key==shell_key and shell!=null: return
 	shell_key=key
 	if shell!=null: shell.queue_free()
@@ -677,13 +678,14 @@ func add_wall(wall: Array) -> void:
 	var middle: Vector2=(a+b)*0.5
 	var holder:=Node3D.new()
 	shell.add_child(holder)
-	for pane in wall[4]: # #1935: the builder's own windows stand out of the wall on both sides
+	for pane in wall[4] if wall[6]==1.0 else []: # #1935: the builder's own windows stand out of the wall on both sides
 		var wide: float=tile*0.68
 		var deep: float=0.5 if wall[3] else 0.2
 		box(holder,Vector3(pane.x,1.55,pane.y),Vector3(wide if along_x else deep,1.0,deep if along_x else wide),flat("builder_glass",Color("9fcfd0"),0.15))
 	if not wall[3]:
 		shell_walls.append([holder,Vector2.ZERO,false]) # G-044: goes with Walls down, never for the camera's sake
-		box(holder,Vector3(middle.x,ROOM_HEIGHT*0.5,middle.y),Vector3(run if along_x else 0.12,ROOM_HEIGHT,0.12 if along_x else run),finish_cached("block",3.2) if wall[5]==null else flat("wall_"+wall[5].to_html(),wall[5]))
+		var high: float=maxf(0.05,ROOM_HEIGHT*wall[6]) # #1943
+		box(holder,Vector3(middle.x,high*0.5,middle.y),Vector3(run if along_x else 0.12,high,0.12 if along_x else run),finish_cached("block",3.2) if wall[5]==null else flat("wall_"+wall[5].to_html(),wall[5]))
 		return
 	shell_walls.append([holder,wall[2],false])
 	box(holder,Vector3(middle.x,0.55,middle.y),Vector3(run if along_x else 0.3,1.1,0.3 if along_x else run),finish_cached("block",3.2))
@@ -798,7 +800,7 @@ var seen: Array=[]
 ## Looks at the simulation again when its minute, its model or something the player changed has moved on. True if it did.
 func follow(main, with_owner_hidden: bool=false) -> bool:
 	var model=main.model
-	var now: Array=[int(model.s.minute),model.get_instance_id(),main.owner_pos,with_owner_hidden,TranslationServer.get_locale(),
+	var now: Array=[int(model.s.minute),model.get_instance_id(),main.owner_pos,with_owner_hidden,TranslationServer.get_locale(),RoomWorks.picture(model),main.building_show.picture(),
 		0 if main.running else hash([model.s.stations,model.s.get("site",{}),model.s.workers.size(),model.s.jobs.size(),model.s.get(Hazards.KEY),model.s.get("factory_finish",0)])]
 	if now==seen: return false
 	seen=now
@@ -809,6 +811,8 @@ func follow(main, with_owner_hidden: bool=false) -> bool:
 ## Moves people and parts for this moment. True while anything is moving.
 func animate_for(main) -> bool:
 	var moving: bool=main.running and not main.reduced_motion
+	for index in main.model.s.stations.size(): # #1943: still in its crate, which the floor painter draws
+		if figures.has("station:%d" % index): figures["station:%d" % index].node.visible=main.building_show.station_step(main.model.s.stations[index])==2
 	main.floor_camera.index_crowds()
 	animate(clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0) if moving and main.speed<=4 else 1.0,moving,func(index: int) -> Vector3:
 		var shift: Vector2=main.floor_camera.side_by_side(main.model.s.workers[index],IdleDuties.shown_cell,0)

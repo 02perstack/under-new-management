@@ -51,7 +51,7 @@ func open_room_works(uid: int) -> void:
 		main.refresh()
 		main.queue_redraw(),begin_pull.bind(uid),func():
 		main.refresh()
-		main.queue_redraw())
+		main.queue_redraw(),main.run_on_to_works)
 
 
 ## #1936: the room whose walls are being pulled: {"uid", "from", "to"} as [x, y, width, height]; {} when none is. The

@@ -35777,5 +35777,30 @@
   "ACC-6566"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6520",
+ "description": "A builder watches building work in stages and can run on to its end (#1943)",
+ "acceptance": "building_work_tests.gd: new walls are marked, half up and up, and walls that go come down the same way, in the drawn, the realistic and the 3D floor, over exactly the minutes of the quote. No machine or rack goes onto the tiles between old and new walls or into a closed room. Floor and Room works name the stage in both languages; Run on until it is ready stops at the last minute or at what always stops the clock. A bought machine arrives in a crate and a new room rises, as a picture only; a press ends it. With reduced motion nothing arrives and the walls stay as they are until the work is ready. Looking changes nothing in the shift and nothing of it is saved.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/building_show.gd",
+  "game/sim/room_works.gd",
+  "game/sim/site_placement.gd",
+  "game/ui/wall_view.gd",
+  "game/ui/room_works_ui.gd",
+  "game/render/floor_painter.gd",
+  "game/render/workshop_3d_scene.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/building_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6518"
+ ],
+ "next_action": "None."
 }
 ]

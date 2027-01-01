@@ -24,6 +24,11 @@ const KINDS=["resize","renovate","demolish"]
 const RENOVATION_PERCENT=50
 const BASE_MINUTES={"resize":20,"renovate":30,"demolish":20}
 const MINUTES_PER_TILE=10
+## #1943: what is done in each third of the minutes, and how high a new wall stands then.
+const STAGES={"resize":["marking out the new walls","raising the new walls","finishing the new walls"],
+	"renovate":["clearing the room","fitting out the room","finishing the room"],
+	"demolish":["clearing out","taking the walls down","sweeping up"]}
+const RISE=[0.0,0.5,1.0]
 
 
 static func works(state: Dictionary) -> Array:
@@ -36,6 +41,34 @@ static func active(state: Dictionary, uid: int) -> Dictionary:
 	for work in works(state):
 		if int(work.uid)==uid: return work
 	return {}
+
+
+static func stage(work: Dictionary, minute: int) -> int:
+	return clampi((minute-int(work.start))*STAGES.size()/maxi(1,int(work.finish)-int(work.start)),0,2)
+
+
+## How high the walls of a room stand, from 0 to 1, by its name, where that is not their full height. What the
+## floor adds as meta ("rising", "still_works", building_show.gd) is never part of a save.
+static func rising(model) -> Dictionary:
+	var found: Dictionary=model.get_meta("rising",{}).duplicate()
+	if model.get_meta("still_works",false): return found
+	for work in works(model.s):
+		if work.kind=="demolish": found[str(work.room)]=RISE[2-stage(work,int(model.s.minute))]
+	return found
+
+
+## The rooms that are being resized as they will be: [room, height of the new walls].
+static func planned(model) -> Array:
+	var found: Array=[]
+	for work in works(model.s):
+		if work.kind!="resize": continue
+		var room: Dictionary=room_of(model.s,room_item(model.s,int(work.uid)))
+		if not room.is_empty(): found.append([room.merged({"bounds":work.to},true),0.0 if model.get_meta("still_works",false) else RISE[stage(work,int(model.s.minute))]])
+	return found
+
+
+## For the layers that draw the walls only when they changed.
+static func picture(model) -> Array: return [rising(model),planned(model).map(func(row): return [row[0].bounds,row[1]])]
 
 
 static func room_of(state: Dictionary, item: Dictionary) -> Dictionary:

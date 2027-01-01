@@ -16,7 +16,7 @@ const WALLS=[["West wall out",[-1,0,1,0]],["West wall in",[1,0,-1,0]],["East wal
 	["North wall out",[0,-1,0,1]],["North wall in",[0,1,0,-1]],["South wall out",[0,0,0,1]],["South wall in",[0,0,0,-1]]]
 
 
-static func open(parent: Node, current: Callable, uid: int, done: Callable, pull: Callable=Callable(), repaint: Callable=func(): pass) -> AcceptDialog:
+static func open(parent: Node, current: Callable, uid: int, done: Callable, pull: Callable=Callable(), repaint: Callable=func(): pass, run_on: Callable=Callable()) -> AcceptDialog:
 	var item: Dictionary=Works.room_item(current.call().s,uid)
 	var room: Dictionary=Works.room_of(current.call().s,item)
 	if room.is_empty(): return null
@@ -38,6 +38,15 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 	summary.text=L.f("%s · %d × %d tiles · %s",[str(Placement.row(str(item.id)).name),int(b[2]),int(b[3]),L.t("closed for works") if room.get("closed",false) else L.t("open")])
 	if not running.is_empty():
 		summary.text+="\n"+L.f("%s under way, ready at minute %d.",[L.t(str(running.kind)),int(running.finish)])
+		var at: int=Works.stage(running,int(current.call().s.minute))
+		summary.text+="\n"+L.f("Stage %d of 3: %s.",[at+1,L.t(Works.STAGES[running.kind][at])])
+		if run_on.is_valid(): # #1943
+			var skip=Button.new()
+			skip.text=L.t("Run on until it is ready")
+			skip.pressed.connect(func():
+				dialog.queue_free()
+				run_on.call(int(running.finish)))
+			content.add_child(skip)
 		DialogFit.present(parent,dialog)
 		return dialog
 	var held: Dictionary={"target":b.duplicate()}

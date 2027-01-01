@@ -18,6 +18,7 @@ const FloorArt = preload("res://game/render/floor_art.gd")
 const FLOOR_INK = UiTheme.FLOOR_INK
 const FLOOR_GOLD = UiTheme.FLOOR_GOLD
 const FLOOR_TEAL = UiTheme.FLOOR_TEAL
+const CRATE = Color("b98a55")
 static var COLORS: Array=WorkplaceCatalogue.stage_column("color").map(func(hex): return Color(hex))
 const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
@@ -91,7 +92,7 @@ func _init(host) -> void:
 func wall_segments() -> Array:
 	var site: Dictionary=main.model.s.get("site",{})
 	var key: int=hash([main.model.site_width(),main.model.site_height(),site.get("mask",[]),site.get("rooms",[]),site.get("windows",[]),
-		main.model.receiving_cell(),main.model.dispatch_cell()])
+		main.model.receiving_cell(),main.model.dispatch_cell(),RoomWorks.picture(main.model)])
 	if key!=wall_cache_key or wall_cache.is_empty():
 		wall_cache=main.wall_view.segments(main.model)
 		wall_cache_key=key
@@ -263,7 +264,9 @@ func machine_mount(center: Vector2,kind: int) -> void:
 		Batched.line(main,v,v+Vector2(0,2.5)*z,Color("162e34"),2*z,true)
 
 func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void:
-	if main.floor_3d.on: return
+	if not main.floor_3d.on: solid_block(p,height,color,scale_value)
+
+func solid_block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void:
 	var sx=25*main.zoom*scale_value
 	var sy=12.5*main.zoom*scale_value
 	var h=height*main.zoom
@@ -457,7 +460,7 @@ static func yard_trucks(model, minute: float) -> Array[Dictionary]:
 func backdrop_key() -> int:
 	var site: Dictionary=main.model.s.get("site",{})
 	return hash([main.size,main.origin,main.pan,main.zoom,main.wall_view.turn,main.wall_view.mode,main.floor_camera.wall_focus_cell(),
-		main.build_mode,main.strong_grid,LENS_WASH.get(main.floor_view),floor_text_extra(),main.model.site_width(),main.model.site_height(),site,main.model.s.get("factory_finish",0),
+		main.build_mode,main.strong_grid,LENS_WASH.get(main.floor_view),floor_text_extra(),main.model.site_width(),main.model.site_height(),site,RoomWorks.picture(main.model),main.model.s.get("factory_finish",0),
 		SectorArt.dressing_of(main.model),Model.SafetyIncidents.restricted_tiles(main.model.s),main.font,TranslationServer.get_locale()])
 
 ## While the shift is paused nothing on the floor animates, so the floor is redrawn only when this changes.
@@ -473,7 +476,7 @@ func paused_key(now_ms: int=Time.get_ticks_msec()) -> int:
 	return hash([backdrop_key(),paused_state_hash,main.hover,main.selected_station,main.selected_worker,
 		main.tracked_order,main.build_kind,main.moving,main.floor_view,main.keyboard_floor,main.placement_rotation,main.placement_error,
 		main.placement_preview,main.placement_findings,main.pending_paste,main.owner_pos,main.walking,main.reduced_motion,main.active_drawer,
-		tool.selecting_region if "selecting_region" in tool else null,main.running,show_ghost])
+		tool.selecting_region if "selecting_region" in tool else null,main.running,show_ghost,main.building_show.picture()])
 
 func _draw() -> void:
 	tile_marks=tile_marks.filter(func(row): return row[0]!=main)
@@ -720,6 +723,12 @@ func draw_floor_objects() -> void:
 			var st=main.model.s.stations[obj.index]
 			var p=main.floor_camera.iso(Vector2(st.cell[0],st.cell[1]))
 			var c=COLORS[st.kind]
+			var arrived: int=main.building_show.station_step(st)
+			if arrived<2: # #1943: a closed crate on each tile, then an open one
+				var tiles: Array=main.model.station_cells(st)
+				tiles.sort_custom(func(a,b): return main.wall_view.depth(Vector2(a))<main.wall_view.depth(Vector2(b)))
+				for tile in tiles: solid_block(main.floor_camera.iso(Vector2(tile)),[26.0,10.0][arrived],CRATE)
+				continue
 			var solid: bool=main.floor_3d.on or RealArt.on
 			if not solid: diamond(p+Vector2(5,4)*main.zoom,Color(0.18,0.14,0.1,0.24))
 			for tile in main.model.station_cells(st):
@@ -857,6 +866,10 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 		main.draw_string(main.font,at,pop.text,HORIZONTAL_ALIGNMENT_LEFT,-1,18+floor_text_extra(),WARNING_RED)
 
 
+func works_caption(work: Dictionary) -> String:
+	return L.f("%s: %s · %s · ready at minute %d",[L.site_name(str(work.room)),{"resize":L.t("resizing"),"renovate":L.t("closed for renovation"),"demolish":L.t("closed for demolition")}[work.kind],L.t(RoomWorks.STAGES[work.kind][RoomWorks.stage(work,int(main.model.s.minute))]),int(work.finish)])
+
+
 ## #290-#292: a room under works is hatched red and tagged closed; a resize shows the new walls in gold.
 func draw_room_works() -> void:
 	for work in main.model.s.get(RoomWorks.KEY,[]):
@@ -865,11 +878,12 @@ func draw_room_works() -> void:
 		var closed: bool=work.kind!="resize"
 		var area: Rect2i=RoomWorks.rect_of(room.bounds if closed else work.to)
 		var color: Color=WARNING_RED if closed else FLOOR_GOLD
-		for cell in SitePlacement.cells_of(area.position,area.size):
-			var point: Vector2=main.floor_camera.iso(Vector2(cell))
+		var cells: Array=SitePlacement.cells_of(area.position,area.size)
+		for index in cells.size():
+			var point: Vector2=main.floor_camera.iso(Vector2(cells[index]))
 			diamond(point,Color(color,0.28 if closed else 0.14),color)
-			if closed: Batched.line(main,point+Vector2(-12,0)*main.zoom,point+Vector2(12,0)*main.zoom,color,1.5*main.zoom,true)
-		var caption: String=L.f("%s: %s · ready at minute %d",[L.site_name(str(room.name)),(L.t("closed for renovation") if work.kind=="renovate" else L.t("closed for demolition")) if closed else L.t("resizing"),int(work.finish)])
+			if closed and index>=cells.size()*RoomWorks.stage(work,int(main.model.s.minute))/3: Batched.line(main,point+Vector2(-12,0)*main.zoom,point+Vector2(12,0)*main.zoom,color,1.5*main.zoom,true)
+		var caption: String=works_caption(work)
 		floor_tag(main.floor_camera.iso(Vector2(area.position))+Vector2(-30,-34)*main.zoom,caption)
 
 

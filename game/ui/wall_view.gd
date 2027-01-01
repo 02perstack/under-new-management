@@ -31,6 +31,7 @@ const INK=UiTheme.INK
 const GLASS=Color("9fcfd0")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
+const Works=preload("res://game/sim/room_works.gd")
 
 var mode: int=CUTAWAY
 var turn: int=0
@@ -126,6 +127,7 @@ func occludes(segment: Dictionary, cell: Vector2) -> bool:
 
 func wall_height(segment: Dictionary, focus=null) -> float:
 	if mode==DOWN: return 0.0
+	if segment.has("rise"): return float(segment.rise)*(STUB_HEIGHT if mode==CUTAWAY and faces_camera(segment) else FULL_HEIGHT) # #1943
 	if mode==CUTAWAY and faces_camera(segment): return STUB_HEIGHT
 	if focus is Vector2 and occludes(segment,focus): return STUB_HEIGHT
 	return FULL_HEIGHT
@@ -143,6 +145,7 @@ func segments(model) -> Array:
 			for direction in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
 				if not model.floor_has(cell+direction): building.append([cell,direction])
 	var result: Array=merge(building,"building","")
+	var rising: Dictionary=Works.rising(model)
 	for room in model.s.get("site",{}).get("rooms",[]):
 		var edges: Array=[]
 		for edge in PlannerRooms.room_edges(model,room):
@@ -152,8 +155,13 @@ func segments(model) -> Array:
 		var id: int=result.size() # unique per room, even when two rooms share a name
 		for side in sides:
 			side.room=id
+			if rising.has(side.name): side.rise=rising[side.name]
 			if room.get("look",{}).has("wall"): side.paint=PlannerRooms.finish_of(room,"wall").colour
 		result.append_array(sides)
+	for plan in Works.planned(model): # #1943: the walls a resize is building
+		var stands: Array=PlannerRooms.room_edges(model,Works.room_of(model.s,{"link":plan[0].name})).map(func(edge): return [edge[0],edge[1]])
+		var edges: Array=PlannerRooms.room_edges(model,plan[0]).filter(func(edge): return not edge[2] and [edge[0],edge[1]] not in stands and model.floor_has(edge[0]) and model.floor_has(edge[0]+edge[1]))
+		for side in merge(edges,"room",""): result.append(side.merged({"room":result.size(),"rise":plan[1],"planned":true}))
 	# #1935: the windows a builder put in, as the middle of each pane on its wall.
 	var panes: Array=window_middles(model.s.get("site",{}))
 	if not panes.is_empty():

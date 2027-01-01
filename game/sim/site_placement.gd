@@ -334,8 +334,20 @@ static func clearance_error(model, blocked: Dictionary, extra_targets: Array=[])
 		if directional and model.path_between(target,entry,Vector2i(-1,-1),blocked).is_empty(): return L.t("Keep a way back to receiving on one-way aisles.")
 	return ""
 
+## #1943: nothing new goes into a room that is closed for works, or onto the tiles between its old and its new walls.
+static func works_error(model, cells: Array) -> String:
+	for work in model.s.get("room_works",[]):
+		for room in model.s.get("site",{}).get("rooms",[]):
+			if str(room.name)!=str(work.room): continue
+			var now: Array=PlannerRooms.cells(room)
+			var then: Array=PlannerRooms.cells({"bounds":work.to}) if work.kind=="resize" else []
+			if cells.any(func(cell): return (cell in now)!=(cell in then)): return L.f("Building work goes on there, ready at minute %d.",int(work.finish))
+	return ""
+
 ## Shared tile checks for anything that stands on the floor.
 static func floor_error(model, cells: Array, ignore_uid: int, allow_floor_marks: bool=false) -> String:
+	var building: String=works_error(model,cells)
+	if not building.is_empty(): return building
 	var stations: Dictionary=station_tiles(model)
 	var belts: Dictionary=model.belt_occupancy()
 	var zones: Dictionary=Zones.tiles(model.s.get("site",{}))
@@ -504,6 +516,8 @@ static func machine_blocker(model, cell: Vector2i, rotation: int, dims: Vector2i
 	var offset: Vector2i=SERVICE[rotation%4]
 	if offset==Vector2i.DOWN: offset.y=size.y
 	if offset==Vector2i.RIGHT: offset.x=size.x
+	var building: String=works_error(model,cells+[cell+offset])
+	if not building.is_empty(): return building
 	return clearance_error(model,blocked,[cell+offset])
 
 
