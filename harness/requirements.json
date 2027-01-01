@@ -35864,5 +35864,23 @@
   "ACC-6517"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6524",
+ "description": "A door that is paid for can be walked through: not onto a rack or bench, and through a wall section and the room behind it at once (#1935)",
+ "acceptance": "wall_openings_tests.gd:a_door_keeps_off_what_stands and a_section_against_a_room: with a placed rack on either side of the wall no door is sold and no money goes. Where a wall section stands against a room, one click from either side opens both walls for the price that was shown, a second click with its warning walls both up, undo brings both back, and the save stays valid. A window goes into the section.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/wall_openings.gd"
+ ],
+ "tests": [
+  "tests/wall_openings_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517"
+ ],
+ "next_action": "None."
 }
 ]

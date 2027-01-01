@@ -23,17 +23,20 @@ static func at(records: Array, cell: Vector2i, side: Vector2i) -> int:
 
 
 ## The wall on one side of a tile, or {}: {"rooms": [[room, cell, side]]}, {"section": item, "tile": cell} or {"outer": true}.
+## A section that stands against a room has "rooms" too, so that one door goes through both walls.
 static func wall_at(model, cell: Vector2i, side: Vector2i) -> Dictionary:
 	if not model.floor_has(cell): return {}
 	var outside: Vector2i=cell+side
+	var wall: Dictionary={}
 	for item in Placement.items(model.s):
-		if str(item.effect)=="wall" and outside in Placement.item_cells(item): return {"section":item,"tile":outside}
-	if not model.floor_has(outside): return {} if cell in [model.receiving_cell(),model.dispatch_cell()] else {"outer":true}
+		if str(item.effect)=="wall" and outside in Placement.item_cells(item): wall={"section":item,"tile":outside}
+	if wall.is_empty() and not model.floor_has(outside): return {} if cell in [model.receiving_cell(),model.dispatch_cell()] else {"outer":true}
 	var rooms: Array=[]
+	var crossed: Array=[cell*2+side]+([outside*2+side] if wall.has("section") else [])
 	for room in model.s.get("site",{}).get("rooms",[]):
 		for edge in PlannerRooms.room_edges(model,room):
-			if edge[0]==cell and edge[1]==side or edge[0]==outside and edge[1]==-side: rooms.append([room,edge[0],edge[1]])
-	return {} if rooms.is_empty() else {"rooms":rooms}
+			if edge[0]*2+edge[1] in crossed: rooms.append([room,edge[0],edge[1]])
+	return wall if rooms.is_empty() else wall.merged({"rooms":rooms})
 
 
 ## The first rotation from `rotation` on with a wall beside the tile, or `rotation` itself when there is none.
@@ -50,13 +53,16 @@ static func doors_of(model, room: Dictionary) -> Array:
 
 
 static func has_door(model, wall: Dictionary) -> bool:
-	if wall.has("section"): return Placement.section_doors(wall.section).has(wall.tile)
-	return wall.has("rooms") and wall.rooms.all(func(part): return at(doors_of(model,part[0]),part[1],part[2])>=0)
+	if wall.has("section") and not in_section(wall): return false
+	return not wall.has("outer") and not wall.is_empty() and wall.get("rooms",[]).all(func(part): return at(doors_of(model,part[0]),part[1],part[2])>=0)
+
+
+static func in_section(wall: Dictionary) -> bool: return wall.has("section") and wall.tile in Placement.section_doors(wall.section)
 
 
 ## Where the window of this wall is kept: [[records, cell, side]], the same opening seen from each side.
 static func window_homes(model, wall: Dictionary, cell: Vector2i, side: Vector2i) -> Array:
-	if wall.has("rooms"): return wall.rooms.map(func(part): return [part[0].get("windows",[]),part[1],part[2]])
+	if wall.has("rooms") and not wall.has("section"): return wall.rooms.map(func(part): return [part[0].get("windows",[]),part[1],part[2]])
 	return [[model.s.get("site",{}).get("windows",[]),cell,side]]
 
 
@@ -73,14 +79,14 @@ static func offer(model, kind: String, cell: Vector2i, rotation: int) -> Diction
 	elif wall.is_empty(): result.error=L.t("Choose a floor tile beside a wall.")
 	elif wall.get("rooms",[]).any(func(part): return model.s.get("room_works",[]).any(func(work): return str(work.room)==str(part[0].name))): result.error=L.t("The room is under works; wait for them to finish.")
 	elif kind=="window":
-		if has_door(model,wall): result.error=L.t("There is a door in that wall.")
+		if has_door(model,wall) or in_section(wall): result.error=L.t("There is a door in that wall.")
 		else: result.closes=has_window(model,wall,cell,side)
 	elif wall.has("outer"): result.error=L.t("A door in an outer wall is a dock door. Choose one under Docks, yard & walls.")
 	else:
 		result.closes=has_door(model,wall)
 		var beyond: Vector2i=cell+side*(2 if wall.has("section") else 1)
 		if result.closes: closing(model,wall,cell,rotation,result)
-		elif model.blocked(cell) or not model.floor_has(beyond) or model.blocked(beyond): result.error=L.t("Something stands in that doorway. Keep the tiles on both sides clear.")
+		elif [cell,beyond].any(func(tile): return model.blocked(tile) or Placement.obstacles(model.s).has(tile)): result.error=L.t("Something stands in that doorway. Keep the tiles on both sides clear.")
 		elif wall.get("rooms",[]).any(func(part): return doors_of(model,part[0]).size()>=64): result.error=L.t("That room has all the doors it can have.")
 	if result.closes: result.cost=CLOSE_COST
 	if result.error.is_empty() and model.s.cash<result.cost: result.error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
@@ -112,7 +118,7 @@ static func closing(model, wall: Dictionary, cell: Vector2i, rotation: int, resu
 ## Writes the opening, or takes it away, without price or checks.
 static func change(model, kind: String, wall: Dictionary, cell: Vector2i, side: Vector2i, closes: bool) -> void:
 	if kind=="window":
-		if wall.has("rooms"):
+		if not wall.has("section") and wall.has("rooms"):
 			for part in wall.rooms: set_record(part[0],"windows",part[1],part[2],not closes)
 		else:
 			Placement.ensure_site(model)
@@ -122,12 +128,11 @@ static func change(model, kind: String, wall: Dictionary, cell: Vector2i, side: 
 		Placement.unapply(model,wall.section)
 		var doors: Array=Placement.section_doors(wall.section)
 		if closes: doors.erase(wall.tile)
-		else: doors.append(wall.tile)
+		elif wall.tile not in doors: doors.append(wall.tile)
 		if doors.is_empty(): wall.section.erase("doors")
 		else: wall.section.doors=doors.map(func(tile): return [tile.x,tile.y])
 		Placement.apply(model,wall.section)
-		return
-	for part in wall.rooms:
+	for part in wall.get("rooms",[]):
 		part[0].doors=doors_of(model,part[0])
 		set_record(part[0],"doors",part[1],part[2],not closes)
 		if not closes: set_record(part[0],"windows",part[1],part[2],false)

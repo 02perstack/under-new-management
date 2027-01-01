@@ -25,6 +25,8 @@ func run() -> void:
 	windows()
 	wall_section()
 	the_rest_of_the_structure_stays()
+	a_door_keeps_off_what_stands()
+	a_section_against_a_room()
 	openings_go_along()
 	await the_tool()
 	if failures.is_empty(): print("PASS: ACC-6517 wall openings %d checks" % checks)
@@ -198,6 +200,43 @@ func the_rest_of_the_structure_stays() -> void:
 	check(Placement.succeeded(model) and kinds.call(model).size()==5 and "column" in kinds.call(model) and healthy(model),"a moved section leaves the rest: "+str(kinds.call(model)))
 	Placement.dismantle(model,int(model.s.site_items[0].uid))
 	check(Placement.succeeded(model) and kinds.call(model).size()==3 and "column" in kinds.call(model) and healthy(model),"and so does one that comes down: "+str(kinds.call(model)))
+
+## ACC-6524: a rack or bench in the doorway.
+func a_door_keeps_off_what_stands() -> void:
+	for beside in [Vector2i(3,1),Vector2i(4,1)]:
+		var model=bay()
+		var said: String=Placement.place(model,"s00",beside if beside.x==3 else Vector2i(4,0),LEFT if beside.x==3 else RIGHT)
+		check(said.begins_with("Placed") and not model.blocked(beside),"a rack stands at %s, which blocked() does not know: %s" % [beside,said])
+		var cash: float=model.s.cash
+		said=Openings.place(model,"door",Vector2i(4,1),LEFT)
+		check(not Placement.succeeded(model) and said.contains("Something stands in that doorway") and is_equal_approx(model.s.cash,cash),"no door is sold onto it: "+said)
+		Openings.place(model,"window",Vector2i(4,1),LEFT)
+		check(Placement.succeeded(model),"a window may stand over it")
+
+## ACC-6524: where a wall section stands against a room, one click goes through both, for the price that was shown.
+func a_section_against_a_room() -> void:
+	for outside in [false,true]:
+		var model=bay()
+		Openings.place(model,"door",Vector2i(6,1),RIGHT)
+		Placement.place(model,"y06",Vector2i(3,2))
+		check(model.s.site_items.size()==2 and not model.floor_has(Vector2i(4,2)),"a section stands under the room")
+		var at:=Vector2i(4,3) if outside else Vector2i(4,1)
+		var side: int=UP if outside else DOWN
+		var found: Dictionary=Openings.offer(model,"door",at,side)
+		var cash: float=model.s.cash
+		var before: Dictionary=model.s.site.duplicate(true)
+		Openings.place(model,"door",at,side)
+		check(Placement.succeeded(model) and is_equal_approx(cash-model.s.cash,found.cost),"the price shown is the price paid: "+str(found))
+		check(model.path_between(Vector2i(4,1),Vector2i(4,3)).size()==2,"and people walk through both walls")
+		check(healthy(model) and healthy(reloaded(model)),"valid, also after loading: "+model.state_problem())
+		check(Openings.offer(model,"door",at,side).closes and Openings.offer(model,"window",at,side).error.contains("door"),"it is one door from then on")
+		Openings.place(model,"door",at,side)
+		check(Placement.succeeded(model) and model.path_between(Vector2i(4,1),Vector2i(4,3)).size()>2 and not model.floor_has(Vector2i(4,2)),"which is walled up with one click")
+		Placement.undo(model)
+		Placement.undo(model)
+		check(JSON.stringify(model.s.site)==JSON.stringify(before),"undo brings both walls back")
+		Openings.place(model,"window",at,side)
+		check(Placement.succeeded(model) and model.s.site.windows.size()==1 and healthy(model),"a window goes into the section")
 
 func openings_go_along() -> void:
 	var model=bay()
