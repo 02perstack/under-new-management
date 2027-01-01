@@ -58,7 +58,7 @@ static func valid(data) -> bool:
 	return data.practised.values().all(is_day)
 
 static func valid_intent(row) -> bool:
-	return row is Dictionary and ["by","run","at","purpose","result","amount","first"].all(func(key): return row.get(key) is String) and Units.whole(row.get("shift"),1,2147483647) \
+	return row is Dictionary and ["by","run","at","purpose","result","amount","first"].all(func(key): return row.get(key) is String) and row.get("draft",false) is bool and Units.whole(row.get("shift"),1,2147483647) \
 		and row.get("told") is Dictionary and row.told.values().all(func(how): return how is String)
 
 static func valid_page(row) -> bool:

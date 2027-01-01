@@ -155,6 +155,9 @@ func investigate(entity: String, index: int) -> void:
 	if entity=="traveler":
 		inspect_order(index)
 		return
+	if entity=="request": # #1589: the page of intent says "Ask me first"
+		main.open_inventory()
+		return
 	if entity=="project":
 		main.finance_surface.show_capital()
 		return

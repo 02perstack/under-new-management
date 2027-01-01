@@ -1522,7 +1522,7 @@ func refresh() -> void:
 		if not terms.is_empty(): business_text.text+="\n"+L.f("Next payment terms: %s",[L.dynamic(terms)])
 		if b.lead>=0:
 			business_text.text+="\n"+L.f("Lead authority: %s",[L.t("Quality holds after two fit failures" if b.get("lead_authority",false) else "Owner controls quality holds")])
-			business_text.text+=L.f("\nLead purchasing: %s spent of %s this shift",[L.money(int(b.get("lead_spend",0))),L.money(int(b.get("purchase_limit",0)))])
+			business_text.text+=L.f("\nLead purchasing: %s spent of %s this shift",[L.money(int(b.get("lead_spend",0))),L.money(Model.ShiftIntent.cap(model,int(b.get("purchase_limit",0))))])
 			var backup: int=b.get("purchasing_backup",-1)
 			business_text.text+=L.f(" · Backup: %s",[model.s.workers[backup].name if backup>=0 else L.t("None")])
 		if b.has("lead_decision"): business_text.text+="\n"+L.dynamic(b.lead_decision)

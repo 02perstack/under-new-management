@@ -35,12 +35,17 @@ func run() -> void:
 	L.select_locale("en")
 	clean()
 	crew()
+	money()
+	hand()
+	asking()
+	night()
 	bad_entries()
 	clean()
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await settle()
 	await screen()
+	await pages()
 	await small()
 	clean()
 	game.queue_free()
@@ -99,6 +104,164 @@ func crew() -> void:
 	for minute in 30: twice.tick()
 	check(about(twice,"repair").minutes<=before+5,"time without the trouble does not count: %d, then %s" % [before,about(twice,"repair")])
 
+## A campaign shift with two people who can lead the floor.
+func business() -> Model:
+	var model=Model.new()
+	model.start_business(1)
+	for index in 3: model.s.workers[index].skills=[0,1]
+	return model
+
+func role(model, id: String) -> Dictionary: return model.s.get("delegation",{}).get("roles",{}).get(id,{})
+
+func to_end(model) -> void:
+	while not model.shift_ended(): model.tick()
+
+## The same shop after saving and loading.
+func again(model) -> Model:
+	var state=preload("res://game/sim/save_validation.gd").normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Model.broken_system(state).is_empty() and model.state_problem().is_empty(),"the game can be saved: %s %s" % [Model.broken_system(state),model.state_problem()])
+	var loaded=Model.new()
+	loaded.s=state
+	return loaded
+
+## The last page counts, and after the shift everything is as it was before the first one.
+func money() -> void:
+	var model=business()
+	check(Intent.give(model,{"repair":"alone"},500,"value")=="","the first page is given")
+	check(int(role(model,"floor").limit)==500 and model.s.policy=="High value","and counts")
+	model=again(model)
+	model.s.delegation.roles.floor.spent=100
+	Intent.give(model,{"repair":"alone"},-1,"")
+	check(int(role(model,"floor").limit)==0 and int(role(model,"floor").spent)==100 and model.s.policy=="Due date","without an amount and an order the last page takes both back: %s %s" % [role(model,"floor"),model.s.policy])
+	Intent.give(model,{},-1,"")
+	check(role(model,"floor").is_empty(),"and a page without the line takes the lead back: "+str(role(model,"floor")))
+	Delegation.appoint(model,"floor",2,1,300)
+	Delegation.appoint(model,"dock",2,1,900)
+	Intent.give(model,{"repair":"alone"},450,"value")
+	Intent.give(model,{"repair":"alone"},700,"value")
+	check(int(role(model,"floor").limit)==700 and int(role(model,"dock").limit)==700,"an amount is the limit of the one who decides alone, and nobody else gets more: %s" % str(model.s.delegation.roles))
+	for minute in 30: model.tick()
+	model=again(model)
+	check(int(role(model,"floor").limit)==700,"the limit holds in the shift")
+	to_end(model)
+	check(int(role(model,"floor").limit)==300 and int(role(model,"floor").holder)==2 and int(role(model,"dock").limit)==900 and model.s.policy=="Due date","after the shift the limits and the rule are back: %s %s" % [model.s.delegation.roles,model.s.policy])
+	check(model.s.event_history.any(func(event): return str(event.text).begins_with("The shift is over. What your page changed")),"and the log says so")
+	again(model)
+	var fresh=business()
+	Intent.give(fresh,{"repair":"alone","buy":"alone"},500,"")
+	check(not role(fresh,"dock").is_empty(),"the page names leads")
+	fresh.tick()
+	to_end(again(fresh))
+	to_end(fresh)
+	check(role(fresh,"dock").is_empty() and role(fresh,"floor").is_empty(),"who was no lead before is none afterwards: "+str(fresh.s.delegation.roles))
+	# A lead who used up a limit of their own.
+	var spent=hour({"repair":"ask"})
+	Delegation.appoint(spent,"floor",0,1,300)
+	spent.s.delegation.roles.floor.spent=300
+	spent.s.intent.told={"repair":"alone"}
+	spent.s.intent.given=[{"kind":"order","id":"repair","times":1,"note":"","waiting":""}]
+	spent.s.intent.given[0].erase("waiting")
+	for minute in 10: spent.tick()
+	check(about(spent,"repair").cause=="used_up" and about(spent,"repair").times==1,"a lead with a limit of their own had something to spend: "+str(about(spent,"repair")))
+	# The first version of this page kept no state from before it.
+	var old=business()
+	old.s.intent={"shift":1,"first":"","told":{"repair":"alone"},"limit":-1,"from":0,"until":220,"given":[{"kind":"order","id":"repair","times":0,"note":""}],"seen":{}}
+	old=again(old)
+	to_end(old)
+	again(old)
+
+## What the player changes by hand during the shift stays.
+func hand() -> void:
+	var model=business()
+	Delegation.appoint(model,"floor",2,1,300)
+	Intent.give(model,{"repair":"alone","buy":"alone"},450,"value")
+	model.tick()
+	Delegation.appoint(model,"floor",2,1,800)
+	Delegation.appoint(model,"dock",1,2,450)
+	model.set_dispatch_policy("Due date")
+	to_end(model)
+	check(int(role(model,"floor").limit)==800 and int(role(model,"dock").get("holder",-1))==1 and model.s.policy=="Due date","what was changed by hand stays: %s" % str(model.s.delegation.roles))
+
+	# The shift ends while another site is in view: the leads of the first one still come back.
+	var away=business()
+	Delegation.appoint(away,"floor",2,1,300)
+	Intent.give(away,{"repair":"alone","buy":"alone"},450,"")
+	var market: Dictionary=away.SiteMarket.ensure(away)
+	var home: String=away.SiteMarket.current(away.s)
+	market.parked.canal={"floor":{"workers":away.s.workers.duplicate(true),"stations":[]}}
+	away.SiteMarket.swap(away,"canal")
+	Intent.end(away)
+	away.SiteMarket.swap(away,home)
+	check(int(role(away,"floor").limit)==300 and role(away,"dock").is_empty(),"on the site where the page was given: "+str(away.s.delegation.roles))
+
+func bought(model) -> int: return model.s.supply.incoming.size()
+
+## A shop with little sheet stock and a standing rule, or a dispatch lead, that would order it.
+func low(told: Dictionary, limit: int, lead: bool) -> Model:
+	var model=business()
+	model.s.supply.incoming=[]
+	if lead:
+		model.s.business.lead=2
+		model.s.business.purchase_limit=3200
+		model.ensure_material_lots()
+		for kind in 3: Intent.Live.count_short(model,{"target":kind,"size":1000})
+	else:
+		Delegation.appoint(model,"dock",2,1,5000)
+		model.OperatingRules.set_rule(model,0,1000,5000)
+	check(Intent.give(model,told,limit,"")=="","the page is given")
+	return model
+
+func asking() -> void:
+	for lead in [false,true]:
+		var free=low({},-1,lead)
+		for minute in 20: free.tick()
+		check(bought(free)>0,"with nothing written the standing rule goes on (lead: %s): %s %s %s" % [lead,free.s.supply.stock,free.s.supply.incoming,free.s.jobs.map(func(job): return job.status)])
+		var capped=low({},10,lead)
+		for minute in 20: capped.tick()
+		check(bought(capped)==0,"an amount limits it too (lead: %s): %s" % [lead,capped.s.supply.incoming])
+		var held=low({"buy":"ask"},-1,lead)
+		for minute in 10: held.tick()
+		held=again(held)
+		for minute in 10: held.tick()
+		check(bought(held)==0,"ask me first stops it (lead: %s): %s" % [lead,held.s.supply.incoming])
+		var asks: Array=held.s.event_history.filter(func(event): return str(event.text).contains("Order more Sheet stock?"))
+		check(asks.size()==1 and Intent.requests(held).has(0),"and asks once (lead: %s): %s" % [lead,asks])
+		held.buy_material(0)
+		held.tick()
+		check(not Intent.requests(held).has(0),"an order answers it")
+	var later=low({"buy":"ask"},-1,false)
+	to_end(later)
+	check(Intent.requests(later).is_empty() and bought(later)==0,"the request ends with the shift")
+	later.next_business_shift()
+	for minute in 5: later.tick()
+	check(later.s.delegation.rules["0"].firings.size()>0,"then the rule goes on")
+	var refused=low({},10,false)
+	to_end(refused)
+	refused.next_business_shift()
+	for minute in 5: refused.tick()
+	check(refused.s.delegation.rules["0"].firings.any(func(row): return row.result=="ordered"),"and a rule that only the amount stopped orders again: "+str(refused.s.delegation.rules))
+
+## The page goes through the unattended night, and ends with it.
+func night() -> void:
+	var model=business()
+	model.s.supply.spares=3
+	Intent.give(model,{"repair":"alone"},600,"value")
+	to_end(model)
+	check(role(model,"floor").is_empty(),"the shift is over")
+	model=again(model)
+	var refusal: String=model.start_night()
+	check(refusal=="" and int(role(model,"floor").limit)==600 and model.s.policy=="High value","the lead of the page can take the night: "+refusal)
+	model.fail_station(0)
+	for minute in 60: model.tick()
+	check(Intent.review(model).any(func(row): return row.line=="repair" and row.get("times",0)>0),"and the crew follows the page there: "+str(Intent.review(model)))
+	model=again(model)
+	to_end(model)
+	check(role(model,"floor").is_empty() and model.s.policy=="Due date","in the morning everything is as before")
+	var alone=business()
+	Intent.give(alone,{"repair":"ask"},-1,"value")
+	to_end(alone)
+	check(alone.start_night().begins_with("Appoint a floor lead") and alone.s.policy=="Due date","a night that cannot begin brings nothing back")
+
 func bad_entries() -> void:
 	var page: Dictionary={"purpose":"x".repeat(3000),"result":"","amount":"","first":"","told":{"repair":"ask"}}
 	for shift in range(1,260): check(Log.put("run",shift,page)=="","page %d is kept" % shift)
@@ -109,6 +272,115 @@ func bad_entries() -> void:
 	check(Log.rows().size()==1 and Log.mine("run",1).purpose==page.purpose,"a bad entry costs only itself")
 	DirAccess.remove_absolute("user://"+Journal.kept_aside)
 	Journal.kept_aside=""
+
+func write_page(purpose: String) -> void:
+	link("Purpose").text=purpose
+	link("GiveIntent").pressed.emit()
+	await settle()
+
+## Sentences are found again after the shift, on another computer it says that they are not here, and no page is written over.
+func pages() -> void:
+	clean()
+	game.launch_business(0)
+	game.model=business()
+	Ui.open(game)
+	await settle()
+	check(text().contains("everybody who uses the game here can read them"),"the notice stands above the form before the first page: "+text())
+	check(text().contains("your stock rules and the dispatch lead go on as before"),"and what the standing rules do")
+	choose("Tell_repair","alone")
+	await write_page("Page A")
+	check(text().contains("The crew has this page."),"page A is given: "+text())
+	choose("Tell_repair","ask")
+	check(text().contains("The crew does not have the changes yet") and not text().contains("The crew has this page."),"changed choices are not given: "+text())
+	choose("Tell_repair","alone")
+	check(text().contains("The crew has this page."),"and taken back they are as given")
+	link("Result").text="never given"
+	link("Result").text_changed.emit("never given")
+	check(text().contains("The crew does not have the changes yet"),"a changed sentence is not given either")
+	var early: Dictionary=game.parse_save_text(game.portable_save_text())
+	for minute in 30: game.model.tick()
+	Ui.show(game)
+	await settle()
+	check(text().contains("Page A") and not text().contains("never given") and text().contains("You wrote no result"),"the result shows what was given: "+text())
+	# Everything that one empty line led to stands under one gap.
+	game.model.s.intent.seen={"a":{"kind":"breakdown","text":"Saw is broken","first":1,"last":30,"looks":5},"b":{"kind":"quality_hold","text":"Held","first":1,"last":30,"looks":6},"c":{"kind":"cash","text":"Short","first":1,"last":30,"looks":4}}
+	for locale in [["en","GAP · "],["es","HUECO · "]]:
+		L.select_locale(locale[0])
+		Ui.show(game)
+		await settle()
+		check(text().count(locale[1])==1 and text().contains(": 1.") and text().count("\n• ")==2,"one gap with its two results: "+text())
+	L.select_locale("en")
+	to_end(game.model)
+	Ui.show(game)
+	await settle()
+	check(text().contains("as they were before the page") and not text().contains("It holds until"),"the page says that the shift is over: "+text())
+	game.business_action("next_business_shift")
+	await settle()
+	game.run_started="2031-01-01T00:00:00" # a new run begins with every shift
+	Ui.open(game)
+	await settle()
+	check(text().contains("The purpose you wrote: Page A") and link("Purpose").text=="","after Next shift the sentences are there, and the next page is empty: "+text())
+	var given: Array=Log.rows().filter(func(row): return not row.get("draft",false))
+	check(given.size()==1,"one page was given: "+str(given))
+	# The same shift again from a save that was made before page A.
+	var run: String=given[0].run
+	game.model=business()
+	game.run_started=run
+	Ui.open(game)
+	await settle()
+	await write_page("Page B")
+	given=Log.rows().filter(func(row): return not row.get("draft",false)).map(func(row): return row.purpose)
+	check(given==["Page A","Page B"],"both pages are kept: "+str(given))
+	# Page A's own save still knows page A.
+	game.restore_save_data(early)
+	for minute in 2: game.model.tick()
+	Ui.show(game)
+	await settle()
+	check(text().contains("The purpose you wrote: Page A") and not text().contains("The purpose you wrote: Page B"),"each game knows its own page: "+text())
+	# Delete, pressed twice.
+	var count: int=Log.rows().size()
+	var mine: int=range(count).filter(func(index): return Log.rows()[count-1-index].purpose=="Page A" and not Log.rows()[count-1-index].get("draft",false))[0]
+	link("DeleteIntent%d" % mine).pressed.emit()
+	check(Log.rows().size()==count and link("DeleteIntent%d" % mine).text.contains("again"),"one press asks")
+	link("DeleteIntent%d" % mine).pressed.emit()
+	await settle()
+	check(Log.rows().size()==count-1 and Log.rows().any(func(row): return row.purpose=="Page B"),"the second deletes that page alone: "+str(Log.rows()))
+	check(text().contains("are not on this computer") and not text().contains("You wrote no purpose"),"and the result says that the sentences are gone: "+text())
+	# A page that is deleted while its form is open does not come back.
+	game.model=business()
+	game.run_started="2032-01-01T00:00:00"
+	Ui.open(game)
+	await settle()
+	link("Purpose").text="Gone"
+	game.inspector_history.leave(game,game.report_panel)
+	Ui.open(game)
+	await settle()
+	link("Purpose").text="Gone soon"
+	link("DeleteIntent0").pressed.emit()
+	link("DeleteIntent0").pressed.emit()
+	await settle()
+	check(not JSON.stringify(Log.rows()).contains("Gone"),"a deleted draft stays deleted: "+str(Log.rows()))
+	# A page of the first version: no time in the save, no mark in the journal.
+	clean()
+	var data: Dictionary=Journal.read()
+	data.intents=[{"by":"x","run":"old","shift":1,"at":"2026-12-31T10:00:00","purpose":"Old words","result":"","amount":"","first":"","told":{"repair":"alone"}}]
+	Journal.store(data)
+	game.run_started="old"
+	game.model=business()
+	game.model.s.intent={"shift":1,"first":"","told":{"repair":"alone"},"limit":-1,"from":0,"until":220,"given":[],"seen":{}}
+	game.model.tick()
+	Ui.show(game)
+	await settle()
+	check(text().contains("Old words"),"a page of the first version is found: "+text())
+	# Ask me first: the request is an alert that leads to the purchases.
+	game.model=low({"buy":"ask"},-1,false)
+	game.model.tick()
+	var found: Array=game.report_dialogs.Investigation.alerts(game).filter(func(alert): return alert.entity=="request")
+	check(found.size()==1 and game.report_dialogs.Investigation.alert_label(found[0]).contains("Sheet stock"),"the request is an alert: "+str(found))
+	game.report_dialogs.investigate("request",0)
+	await settle()
+	check(game.inventory_panel.visible,"and leads to the purchases")
+	clean()
 
 func screen() -> void:
 	game.launch_business(0)
@@ -160,6 +432,7 @@ func screen() -> void:
 
 ## The form in the smallest window, with the largest text, in Spanish: every control is whole once it is scrolled to.
 func small() -> void:
+	Log.hand("before",1,{"purpose":"An earlier page with a sentence that is longer than one line of a small window","result":"","amount":"","first":"","told":{}})
 	game.launch_business(0)
 	L.select_locale("es")
 	root.size=Vector2i(800,600)

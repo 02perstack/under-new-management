@@ -933,9 +933,11 @@ func start_night() -> String:
 	if not is_campaign() or s.get("friday",false): return "Unattended nights are part of the campaign."
 	if not shift_ended(): return "Finish the current shift first."
 	if s.business.has("night"): return "This shift has already had its night run. Advance to the next shift."
-	if Delegation.acting(self,"floor").is_empty() and Delegation.acting(self,"gm").is_empty():
-		return "Appoint a floor lead or general manager on the People desk before leaving the floor."
 	if open_orders()==0: return "No order is open to work on overnight."
+	ShiftIntent.resume(self)
+	if Delegation.acting(self,"floor").is_empty() and Delegation.acting(self,"gm").is_empty():
+		ShiftIntent.end(self)
+		return "Appoint a floor lead or general manager on the People desk before leaving the floor."
 	var crew: Array=[]
 	for entry in s[Delegation.KEY].roles.values():
 		for index in [int(entry.holder),int(entry.backup)]:
@@ -1482,7 +1484,7 @@ func change_purchase_limit() -> String:
 
 func lead_replenish() -> void:
 	var business: Dictionary=s.business
-	var limit: int=business.get("purchase_limit",0)
+	var limit: int=ShiftIntent.cap(self,int(business.get("purchase_limit",0)))
 	if limit==0 or business.lead<0 or release_paused(): return
 	var delegate: int=business.lead
 	if not delegation_available(s.workers[delegate]): delegate=business.get("purchasing_backup",-1)
@@ -1505,7 +1507,8 @@ func lead_replenish() -> void:
 		for kind in bill.size():
 			if bill[kind]<=0: continue
 			var cost: int=material_quote(kind,supplier_for(kind))
-			if available[kind]<bill[kind] and cost<=remaining and cost<=s.cash:
+			if available[kind]<bill[kind] and cost<=remaining and cost<=s.cash and ShiftIntent.asks(self,"buy"): ShiftIntent.ask(self,kind)
+			elif available[kind]<bill[kind] and cost<=remaining and cost<=s.cash:
 				var rooms=PlannerRooms
 				if lead.job>=0 and rooms.has_office(s): return
 				if not rooms.advance_office(self,lead): return
@@ -3979,6 +3982,7 @@ func tick() -> void:
 	if s.get("casual_factory",false) and s.minute>=shift_start()+SHIFT_LENGTH:
 		Wellbeing.close_shift(self)
 		PerformanceTrend.record(self,int(s.business.shift))
+		ShiftIntent.end(self)
 		s.business.shift+=1
 		s.business.shift_start=s.minute
 		Wellbeing.open_shift(self,false)
