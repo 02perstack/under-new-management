@@ -11,7 +11,10 @@ static func name_of(state: Dictionary) -> String:
 	return str(state.get("business",{}).get("company",""))
 
 static func colour_of(state: Dictionary) -> Color:
-	return SIGNS[int(state.get("business",{}).get("sign",0))][1]
+	return SIGNS[int(state.get("site",{}).get("look",{}).get("colour",state.get("business",{}).get("sign",0)))][1]
+
+## #1940: a builder chose the colour for this site, so signs, vehicles and clothing wear it.
+static func chosen(state: Dictionary) -> bool: return state.get("site",{}).get("look",{}).has("colour")
 
 ## Trimmed, printable and short enough for the sign; an empty name leaves the business unnamed.
 static func clean(text: String) -> String:

@@ -7,6 +7,9 @@ extends RefCounted
 
 const Works=preload("res://game/sim/room_works.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
+const Remarks=preload("res://game/sim/room_remarks.gd")
+const Voices=preload("res://game/ui/room_voices.gd")
+const LookFields=preload("res://game/ui/look_fields.gd")
 const L=preload("res://game/ui/localization.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 
@@ -15,7 +18,7 @@ const WALLS=[["West wall out",[-1,0,1,0]],["West wall in",[1,0,-1,0]],["East wal
 	["North wall out",[0,-1,0,1]],["North wall in",[0,1,0,-1]],["South wall out",[0,0,0,1]],["South wall in",[0,0,0,-1]]]
 
 
-static func open(parent: Node, current: Callable, uid: int, done: Callable) -> AcceptDialog:
+static func open(parent: Node, current: Callable, uid: int, done: Callable, pull: Callable=Callable(), repaint: Callable=func(): pass, run_on: Callable=Callable()) -> AcceptDialog:
 	var item: Dictionary=Works.room_item(current.call().s,uid)
 	var room: Dictionary=Works.room_of(current.call().s,item)
 	if room.is_empty(): return null
@@ -37,6 +40,15 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable) -> A
 	summary.text=L.f("%s · %d × %d tiles · %s",[str(Placement.row(str(item.id)).name),int(b[2]),int(b[3]),L.t("closed for works") if room.get("closed",false) else L.t("open")])
 	if not running.is_empty():
 		summary.text+="\n"+L.f("%s under way, ready at minute %d.",[L.t(str(running.kind)),int(running.finish)])
+		var at: int=Works.stage(running,int(current.call().s.minute))
+		summary.text+="\n"+L.f("Stage %d of 3: %s.",[at+1,L.t(Works.STAGES[running.kind][at])])
+		if run_on.is_valid(): # #1943
+			var skip=Button.new()
+			skip.text=L.t("Run on until it is ready")
+			skip.pressed.connect(func():
+				dialog.queue_free()
+				run_on.call(int(running.finish)))
+			content.add_child(skip)
 		DialogFit.present(parent,dialog)
 		return dialog
 	var held: Dictionary={"target":b.duplicate()}
@@ -50,6 +62,13 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable) -> A
 		preview.text=L.f("New size %d × %d tiles",[int(target[2]),int(target[3])])+" · "+(str(offer.summary) if offer.ok else str(offer.error))
 		start.disabled=not offer.ok
 	content.add_child(section(L.t("Resize: move a wall")))
+	if pull.is_valid() and not room.has("tiles"):
+		var on_floor=Button.new()
+		on_floor.text=L.t("Pull the walls on the floor")
+		on_floor.pressed.connect(func():
+			dialog.queue_free()
+			pull.call())
+		content.add_child(on_floor)
 	var grid=GridContainer.new()
 	grid.columns=4
 	content.add_child(grid)
@@ -70,6 +89,9 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable) -> A
 	)
 	content.add_child(start)
 	refresh.call()
+	content.add_child(section(L.t("Look: free, and it changes nothing else")))
+	LookFields.room(content,current,func(): return Works.room_of(current.call().s,Works.room_item(current.call().s,uid)),repaint)
+	LookFields.colour(content,current,repaint)
 	content.add_child(section(L.t("Renovate: change what the room is for")))
 	var picker=OptionButton.new()
 	var types: Array[String]=Works.renovation_types(item)
@@ -105,6 +127,12 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable) -> A
 		finish(current.call(),dialog,Works.start(current.call(),uid,"demolish"),done)
 	)
 	content.add_child(demolish)
+	content.add_child(section(L.t("What the crew say about this room"))) # #1945
+	var said=Label.new()
+	said.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var remarks: Array=Remarks.remarks(current.call(),room)
+	said.text=L.t("Nothing stands out: they neither miss nor praise anything.") if remarks.is_empty() else "\n".join(PackedStringArray(remarks.map(func(remark): return Voices.sentence(remark)+" "+Voices.why(remark))))
+	content.add_child(said)
 	var flags: Array[String]=Works.misfits(current.call())
 	if not flags.is_empty():
 		var flag_label=Label.new()

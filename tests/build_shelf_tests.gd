@@ -172,7 +172,7 @@ func run() -> void:
 	camera.area_start=camera.NO_CELL
 	game.cancel_tool()
 	game.hud.rooms_button.pressed.emit()
-	check(shelf.visible and shelf.cards.get_child_count()==rooms.size(),"Draw room puts every room type on the shelf")
+	check(shelf.visible and shelf.cards.get_child_count()==rooms.size()+2,"Draw room puts every room type on the shelf, and a door and a window (#1935)")
 	shelf.cards.get_child(0).pressed.emit()
 	check(game.placement_tool.drawable() and not shelf.visible and not game.build_tools[0].visible,"G-127 picking a room type arms the floor drawing and clears the floor")
 	check(game.build_hint.text.contains("Paint its tiles") and game.build_hint.text.contains("press Build"),"G-134 the hint names both steps: "+game.build_hint.text)

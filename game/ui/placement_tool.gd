@@ -11,6 +11,8 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const RefusalAdvice = preload("res://game/ui/refusal_advice.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
 const RoomWorksUi = preload("res://game/ui/room_works_ui.gd")
+const RoomWorks = preload("res://game/sim/room_works.gd")
+const Openings = preload("res://game/sim/wall_openings.gd")
 const L = preload("res://game/ui/localization.gd")
 const UsedParts = preload("res://game/ui/used_parts.gd")
 const Builder = preload("res://game/ui/builder_actions.gd")
@@ -47,7 +49,76 @@ func open_room_works(uid: int) -> void:
 		main.set_status(said)
 		if began: main.workshop_audio.play_cue("placement")
 		main.refresh()
-		main.queue_redraw())
+		main.queue_redraw(),begin_pull.bind(uid),func():
+		main.refresh()
+		main.queue_redraw(),main.run_on_to_works)
+
+
+## #1936: the room whose walls are being pulled: {"uid", "from", "to"} as [x, y, width, height]; {} when none is. The
+## rotation of the tool in hand says which wall, in the order of SitePlacement.SERVICE: bottom, left, top, right.
+const PULL="pull"
+var pulling: Dictionary={}
+
+
+func begin_pull(uid: int) -> void:
+	if not main.build_mode: set_build_mode(true)
+	cancel_tool()
+	var room: Dictionary=RoomWorks.room_of(main.model.s,RoomWorks.room_item(main.model.s,uid))
+	if room.is_empty(): return
+	pulling={"uid":uid,"from":room.bounds.map(func(part): return int(part)),"to":room.bounds.map(func(part): return int(part))}
+	main.site_build_id=PULL
+	main.placement_rotation=3
+	update_placement()
+	main.refresh()
+
+
+## The wall nearest to the tile that was pressed.
+func take_wall(cell: Vector2i) -> void:
+	var t: Array=pulling.to
+	var point:=Vector2(cell)
+	var low:=Vector2(t[0]-0.5,t[1]-0.5)
+	var high:=low+Vector2(t[2],t[3])
+	var ends: Array=[[Vector2(low.x,high.y),high],[low,Vector2(low.x,high.y)],[low,Vector2(high.x,low.y)],[Vector2(high.x,low.y),high]]
+	var far: Array=ends.map(func(wall): return Geometry2D.get_closest_point_to_segment(point,wall[0],wall[1]).distance_to(point))
+	if far[main.placement_rotation%4]>far.min()+0.01: main.placement_rotation=far.find(far.min())
+	pulling.press=cell
+	pulling.start=t.duplicate()
+	update_placement()
+
+
+func pull_to(cell: Vector2i) -> void:
+	if not pulling.has("press"): return
+	pulling.to=pulling.start.duplicate()
+	push_wall((cell-pulling.press)[0 if main.placement_rotation%2==1 else 1]*(1 if main.placement_rotation%4 in [0,3] else -1))
+
+
+## Moves the chosen wall out by so many tiles, or in when it is less than 0, as far as the site and the size limit allow.
+func push_wall(tiles: int) -> void:
+	var side: int=main.placement_rotation%4
+	var along: int=1 if side in [0,2] else 0
+	var t: Array=pulling.to
+	var room_left: int=t[along] if side in [1,2] else [main.model.site_width(),main.model.site_height()][along]-t[along]-t[along+2]
+	var by: int=clampi(tiles,1-t[along+2],maxi(0,mini(room_left,SitePlacement.MAX_AREA-t[along+2])))
+	if side in [1,2]: t[along]-=by
+	t[along+2]+=by
+	update_placement()
+
+
+func pull_text(offer: Dictionary) -> String:
+	var text: String=L.f("New size %d × %d tiles",[pulling.to[2],pulling.to[3]])+" · "+(str(offer.summary) if offer.ok else str(offer.error))
+	return text+" "+L.t("Drag a wall, or choose one with R and move it with [ and ]. Build starts the work.")
+
+
+func build_pull() -> void:
+	var said: String=RoomWorks.start(main.model,int(pulling.uid),"resize",pulling.to)
+	if RoomWorks.succeeded(main.model):
+		main.workshop_audio.play_cue("placement")
+		cancel_tool()
+		main.set_status(said)
+	else: main.refuse(said)
+	main.refresh()
+	main.queue_redraw()
+
 
 func say(message: String) -> void:
 	if main.build_mode: main.build_hint.text=message
@@ -96,7 +167,7 @@ var paused_clock: bool=false
 
 func keep_plan() -> void:
 	planned={}
-	if paste_source.has("move"): return
+	if paste_source.has("move") or not pulling.is_empty(): return
 	if main.build_kind<0 and not main.moving and not site_tool_active() and main.pending_paste.is_empty(): return
 	for field in PLAN_FIELDS: planned[field]=main.get(field)
 	planned.merge({"model":main.model,"station":main.selected_station,"paste_source":paste_source,"paste_turns":paste_turns,"copied":copied})
@@ -178,6 +249,8 @@ func cancel_tool() -> void:
 	copied=[]
 	if main.hud!=null and main.hud.shelf!=null: main.hud.shelf.family=-1
 	region_start=Vector2i(-1,-1)
+	sure=[]
+	pulling={}
 	paste_source={}
 	paste_turns=0
 	main.build_kind=-1
@@ -296,6 +369,10 @@ func begin_site_build(id: String) -> void:
 	main.selected_item=-1
 	main.selected_station=-1
 	update_placement()
+	if Openings.KINDS.has(id):
+		main.build_hint.text=L.t("Click a floor tile beside a wall. R or a right click chooses the next wall.")
+		main.refresh()
+		return
 	var dims: Vector2i=SitePlacement.footprint(id,0,main.site_size)
 	main.build_hint.text=L.f(SitePlacement.TEXT.placing,[L.row_text(SitePlacement.row(id),"name"),dims.x,dims.y,
 		L.money(SitePlacement.price(id,dims)),OS.get_keycode_string(main.shell.floor_shortcut())])
@@ -307,6 +384,20 @@ func update_site_placement() -> void:
 	var id: String=site_tool_id()
 	if id.is_empty():
 		cancel_tool()
+		return
+	if id==PULL:
+		var offer: Dictionary=RoomWorks.quote(main.model,int(pulling.uid),"resize",pulling.to)
+		main.placement_error=offer.error
+		say(pull_text(offer))
+		main.queue_redraw()
+		return
+	if Openings.KINDS.has(id):
+		main.placement_rotation=Openings.turn_to_wall(main.model,main.hover,main.placement_rotation)
+		if sure!=[main.hover,main.placement_rotation]: sure=[]
+		var found: Dictionary=Openings.offer(main.model,id,main.hover,main.placement_rotation)
+		main.placement_error=found.error
+		say(opening_text(id,found))
+		main.queue_redraw()
 		return
 	var plan: Dictionary=site_plan(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving,copied_at(main.hover))
 	main.placement_error=plan.error
@@ -330,7 +421,47 @@ static func site_plan(model, id: String, cell: Vector2i, rotation: int, size: Ve
 	return {"error":error,"message":message}
 
 
+## The door that a second click walls up, as [tile, rotation] (#1935).
+var sure: Array=[]
+
+
+func opening_text(id: String, found: Dictionary) -> String:
+	if not found.error.is_empty(): return L.f("Blocked: %s",found.error)
+	if not found.closes: return L.f("Fits. %s.","%s · %s" % [L.t(Openings.KINDS[id].name),L.money(found.cost)])+" "+L.t("R or a right click chooses the next wall.")
+	if found.warning.is_empty(): return L.f("Click to wall up this window for %s.",L.money(found.cost))
+	return found.warning+" "+L.f("Click again to wall it up for %s." if not sure.is_empty() else "Click twice to wall it up for %s.",L.money(found.cost))
+
+
+## A door or window keeps its tool in hand, so several go in one after another.
+func place_opening(cell: Vector2i) -> void:
+	var id: String=main.site_build_id
+	main.placement_rotation=Openings.turn_to_wall(main.model,cell,main.placement_rotation)
+	var found: Dictionary=Openings.offer(main.model,id,cell,main.placement_rotation)
+	if not found.warning.is_empty() and sure!=[cell,main.placement_rotation]:
+		sure=[cell,main.placement_rotation]
+		main.refuse(opening_text(id,found))
+		say(opening_text(id,found))
+		return
+	sure=[]
+	var walks: Dictionary=SitePlacement.walks(main.model)
+	var message: String=Openings.place(main.model,id,cell,main.placement_rotation)
+	if SitePlacement.succeeded(main.model):
+		main.workshop_audio.play_cue("placement")
+		main.floor_camera.pop_cost(cell,found.cost)
+		main.set_status(with_detour(message,walks))
+		say(message)
+	else: main.refuse(message)
+	main.refresh()
+	main.queue_redraw()
+
+
 func place_site_item(cell: Vector2i) -> void:
+	if not pulling.is_empty():
+		build_pull()
+		return
+	if Openings.KINDS.has(main.site_build_id):
+		place_opening(cell)
+		return
 	var message: String
 	var cash: float=main.model.s.cash
 	var walks: Dictionary=SitePlacement.walks(main.model)
@@ -425,6 +556,7 @@ func drawable() -> bool:
 
 
 func resize_site_tool(step: Vector2i) -> void:
+	if not pulling.is_empty(): push_wall(step.x+step.y)
 	if main.site_build_id.is_empty() or not SitePlacement.resizable(main.site_build_id): return
 	if not copied.is_empty() and copied.size()<main.site_size.x*main.site_size.y:
 		main.refuse("A copied shape keeps its shape and size.")
@@ -711,8 +843,8 @@ static func paste_plan(model, blueprint: Dictionary, cell: Vector2i) -> Dictiona
 	var detail: String=L.f("%d machines · %d links · %d zones · %s",[preview.machines,preview.links,preview.zones,L.money(preview.cost)])
 	var hint: String=L.f("Placing %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,detail])
 	if int(blueprint.get("version",1))!=2: hint=L.f("Placing %s for %s. Click a floor tile for its corner; Escape cancels.",[blueprint.name,L.money(preview.cost)])
-	var retimed: int=0 if moves else LayoutTools.Partial.retimed(model,blueprint)
-	if retimed>0: hint+=" "+L.f("Machines that get the catalogue's working time: %d.",[retimed])
+	if not moves:
+		for line in LayoutTools.Partial.sold_note(model,blueprint): hint+=" "+L.f(line[0],[line[1]])
 	if moves: hint=L.f("Moving %s: %s. Click or Enter places; R rotates; Escape cancels.",[blueprint.name,L.money(preview.cost)])
 	if not error.is_empty(): hint+="  "+L.dynamic(error)
 	return {"error":error,"preview":preview,"hint":hint}

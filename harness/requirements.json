@@ -36337,5 +36337,256 @@
   "ACC-4260"
  ],
  "next_action": "A person who trains new colleagues must review the case; it stays a draft until then."
+},
+{
+ "id": "ACC-6517",
+ "description": "A builder puts doors and windows into walls that stand (#1935)",
+ "acceptance": "wall_openings_tests.gd: a door goes into a room wall, a wall two rooms share or a wall section for its price and the walk uses it at once; a window goes into those and into outer walls, is drawn in both floors and lets nobody through. The only door of a room, and one that people or machines depend on, stays and the message says why; any other door is walled up only by a second click after a warning that counts the people inside and names the longer walk. Each step is undone and redone with its money. Doors and windows are in saves and layouts, go along when a room or section is moved, turned or resized, and a broken record is refused. The tool works from the picture shelf with mouse, keys, the Rotate button and in Spanish. site_plan_tests.gd: a plan with a window record that cannot be drawn shows every room and every other window in the designer, and a narrower site leaves out the windows it cuts off.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/wall_openings.gd",
+  "game/sim/site_placement.gd",
+  "game/sim/planner_rooms.gd",
+  "game/sim/room_works.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/build_shelf.gd",
+  "game/ui/wall_view.gd",
+  "game/render/workshop_3d_scene.gd",
+  "game/planner/site_editor.gd",
+  "game/planner/site_plan.gd"
+ ],
+ "tests": [
+  "tests/wall_openings_tests.gd",
+  "tests/build_shelf_tests.gd",
+  "tests/site_plan_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6506"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6518",
+ "description": "A builder pulls the walls of a finished room on the floor (#1936)",
+ "acceptance": "room_works_tests.gd:walls_keep_off_machines and walls_pulled_on_the_floor: Room works leads to the floor, where a drag, or R with the [ and ] keys, moves one wall up to the edge of the site and the size limit. The new size, price, minutes and that work goes on stand there before anything is paid. A machine or placed item that the wall would cut off, or part from the tile people use in front of it, stays and is named, and Build does not start. Build starts the timed work of ACC-620, undo takes it back with the money, Cancel leaves the room as it was. Doors and windows go along with their wall (ACC-6517). A room in the way of a pulled or moved one is named, and the pulled wall stays in sight when the pointer leaves the floor.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/room_works.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/room_works_ui.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/floor_hud.gd",
+  "game/render/floor_painter.gd"
+ ],
+ "tests": [
+  "tests/room_works_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-620",
+  "ACC-6517"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6519",
+ "description": "A builder chooses the floor and walls of a room and one company colour (#1940)",
+ "acceptance": "room_look_tests.gd: five floors, five wall colours and the six company colours are chosen in Room works, the company colour in the settings of the factory too. Ink keeps 4.5:1 on the average colour of each floor picture and on each wall, the words of a sign keep 4.5:1 on each company colour. Signs, vehicles and clothing wear the company colour in the drawn, the realistic and the 3D floor. The look is saved with the site and with a layout, an unknown finish is refused, old signs keep their colour, undo takes each choice back in order with what was built, and three hours with and without a look are the same.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_look.gd",
+  "game/sim/planner_rooms.gd",
+  "game/sim/company.gd",
+  "game/ui/look_fields.gd",
+  "game/ui/room_works_ui.gd",
+  "game/ui/shell.gd",
+  "game/ui/wall_view.gd",
+  "game/render/floor_art.gd",
+  "game/render/crew_look.gd",
+  "game/render/vehicle_art.gd",
+  "game/render/real_art.gd",
+  "game/render/workshop_3d_scene.gd",
+  "game/render/floor_painter.gd"
+ ],
+ "tests": [
+  "tests/room_look_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6570",
+ "description": "A bigger output buffer or workpiece limit from the designer is not sold with a machine in a group or a whole floor (#1910)",
+ "acceptance": "builder_actions_tests.gd: a laser cutter with no end to its output buffer and the largest workpiece limit is saved as a group and as a whole floor. Both are sold for the catalogue's price, which is the price shown before, with the catalogue's limits; the preview and the summary name how many machines change, in English and Spanish. The buffer can then be changed on the floor as on any bought machine. Smaller limits stay, the saved group keeps its own, undo and redo bring the same machine and money, a moved machine keeps what it has, and a damaged limit is refused.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/partial_blueprints.gd",
+  "game/planner/layout_tools.gd",
+  "game/ui/placement_tool.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/builder_actions_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6562",
+  "ACC-6566"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6520",
+ "description": "A builder watches building work in stages and can run on to its end (#1943)",
+ "acceptance": "building_work_tests.gd: new walls are marked, half up and up, and walls that go come down the same way, in the drawn, the realistic and the 3D floor, over exactly the minutes of the quote. No machine or rack goes onto the tiles between old and new walls or into a closed room. Floor and Room works name the stage in both languages; Run on until it is ready stops at the last minute or at what always stops the clock. A bought machine arrives in a crate and a new room rises, as a picture only; a press ends it. With reduced motion nothing arrives and the walls stay as they are until the work is ready. Looking changes nothing in the shift and nothing of it is saved.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/building_show.gd",
+  "game/sim/room_works.gd",
+  "game/sim/site_placement.gd",
+  "game/ui/wall_view.gd",
+  "game/ui/room_works_ui.gd",
+  "game/render/floor_painter.gd",
+  "game/render/workshop_3d_scene.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/building_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6518"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6521",
+ "description": "The crew say what they like or miss in a room, each from a count of that room (#1945)",
+ "acceptance": "room_remarks_tests.gd: windows, machines at work, free floor, steps to the break room and the chosen finish of a room are counted, and each gives one of nine sentences at its limit; a closed room gives none, and asking changes nothing in the shift. While the clock runs somebody in the room speaks, at most once in 60 minutes and never the same about a room twice a day. A press on the sentence names the count and what helps; Room works lists the same for the keyboard and a screen reader hears it. Every text is in English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/room_remarks.gd",
+  "game/ui/room_voices.gd",
+  "game/ui/room_works_ui.gd",
+  "game/ui/floor_camera.gd",
+  "game/ui/floor_signals.gd"
+ ],
+ "tests": [
+  "tests/room_remarks_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517",
+  "ACC-6519"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6522",
+ "description": "No way of building, moving, pulling or taking away leaves a floor that cannot be saved (#1935, #1936)",
+ "acceptance": "way_out_tests.gd: a room drawn against the only door of another, a wall pulled there, a room moved with its only door to another room, a wall section in front of it, and a demolition that turns a door to a solid tile are refused, in English and Spanish, with the name of the room that would lose its way out; nothing is paid. Works that would do so when they end are given up and paid back. Two rooms joined by a door keep one way out together. A rack is not offered on the tile of an operator. An empty new room may wait for its door, and a game saved with a shut room still opens and can be repaired. A builder who chooses at random, with people who walk about, never leaves a floor that cannot be saved.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_placement.gd",
+  "game/sim/room_works.gd",
+  "game/sim/wall_openings.gd"
+ ],
+ "tests": [
+  "tests/way_out_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517",
+  "ACC-6518"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6523",
+ "description": "A change to one wall section keeps the record of every other wall, column and door (#1935)",
+ "acceptance": "wall_openings_tests.gd:the_rest_of_the_structure_stays: on a floor with a column and two wall sections a door in one section, walling it up, moving a section and dismantling one each change only their own tiles, and the save holds all records.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/planner_structure.gd"
+ ],
+ "tests": [
+  "tests/wall_openings_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6524",
+ "description": "A door that is paid for can be walked through: not onto a rack or bench, and through a wall section and the room behind it at once (#1935)",
+ "acceptance": "wall_openings_tests.gd:a_door_keeps_off_what_stands and a_section_against_a_room: with a placed rack on either side of the wall no door is sold and no money goes. Where a wall section stands against a room, one click from either side opens both walls for the price that was shown, a second click with its warning walls both up, undo brings both back, and the save stays valid. A window goes into the section.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/wall_openings.gd"
+ ],
+ "tests": [
+  "tests/wall_openings_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6525",
+ "description": "People on their way keep to the walls that stand: a new door is used at once and nobody strolls on through one that was walled up (#1935)",
+ "acceptance": "wall_openings_tests.gd:people_on_their_way and way_out_tests.gd:two_rooms_together: a worker who carries an order changes to the shorter way through a new door, and back when it is walled up. Somebody without work stops a stroll that leads through the closed door, a stroll elsewhere goes on, and for half an hour nobody steps through a wall. Of two rooms joined by a door the last door to the floor stays, with somebody inside or not.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd",
+  "game/sim/wall_openings.gd"
+ ],
+ "tests": [
+  "tests/wall_openings_tests.gd",
+  "tests/way_out_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517",
+  "ACC-6522"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6526",
+ "description": "The company colour can be seen not to be chosen, chosen from the first colour on, and taken back (#1940)",
+ "acceptance": "room_look_tests.gd:on_the_floor: in Room works and in the settings of the factory the picker begins with No company colour, in English and Spanish, and stands there until a colour is chosen. The first colour can be chosen, and No company colour takes the choice back as one step of the site history.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/ui/look_fields.gd",
+  "game/ui/shell.gd",
+  "game/sim/site_look.gd"
+ ],
+ "tests": [
+  "tests/room_look_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6519"
+ ],
+ "next_action": "None."
 }
 ]

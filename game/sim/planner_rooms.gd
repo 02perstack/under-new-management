@@ -4,6 +4,27 @@ const Zones=preload("res://game/sim/planner_zones.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const SiteAreas=preload("res://game/sim/site_areas.gd")
 
+const Company=preload("res://game/sim/company.gd")
+
+## #1940: the finishes a builder chooses from, saved by id in `room.look`. `art` is the picture of the drawn and realistic
+## floor, `model` that of the 3D floor; `colour` is the swatch of a floor and the paint of a wall. Ink keeps 4.5:1 on each.
+const FINISHES={
+	"floor":{
+		"vinyl":{"name":"Warm vinyl","art":"floor_vinyl_warm","model":"plywood","colour":Color("e8d7ba")},
+		"tile":{"name":"Blue tiles","art":"floor_tile_blue","model":"tile","colour":Color("bfd3df")},
+		"carpet":{"name":"Grey carpet","art":"floor_carpet_grey","model":"office","colour":Color("a9adae")},
+		"epoxy":{"name":"Green epoxy","art":"floor_epoxy_green","model":"epoxy","colour":Color("a9c7a5")},
+		"white":{"name":"White laboratory floor","art":"floor_lab_white","model":"cleanroom","colour":Color("eef1f0")},
+	},
+	"wall":{
+		"white":{"name":"White","colour":Color("f5f2ea")},
+		"sage":{"name":"Sage green","colour":Color("c6d5b4")},
+		"sky":{"name":"Sky blue","colour":Color("bfd8e3")},
+		"rose":{"name":"Rose","colour":Color("ebc4b8")},
+		"sand":{"name":"Sand","colour":Color("dcc592")},
+	},
+}
+
 const DOOR_DIRECTIONS={"west":Vector2i.LEFT,"east":Vector2i.RIGHT,"north":Vector2i.UP,"south":Vector2i.DOWN}
 
 ## A room's tiles: the painted set when it has one, else its whole `bounds` rectangle.
@@ -46,8 +67,8 @@ static func valid_tiles(room: Dictionary) -> bool:
 		seen[cell]=true
 	return true
 
-static func valid_doors(room: Dictionary, site: Dictionary) -> bool:
-	var doors=room.get("doors",[])
+static func valid_openings(room: Dictionary, site: Dictionary, key: String) -> bool:
+	var doors=room.get(key,[])
 	if not doors is Array or doors.size()>64: return false
 	var own: Array=cells(room)
 	var extent=Rect2i(0,0,int(site.width),int(site.height))
@@ -58,10 +79,70 @@ static func valid_doors(room: Dictionary, site: Dictionary) -> bool:
 		if not cell in own or outside in own or not extent.has_point(outside): return false
 	return true
 
+static func valid_look(site: Dictionary) -> bool:
+	if site.has("look") and (not site.look is Dictionary or site.look.keys()!=["colour"] or not Zones.coordinate(site.look.colour,Company.SIGNS.size())): return false
+	for room in site.get("rooms",[]):
+		if not room is Dictionary or not room.has("look"): continue
+		if not room.look is Dictionary or room.look.is_empty(): return false
+		for part in room.look:
+			if not FINISHES.has(part) or not room.look[part] is String or not FINISHES[part].has(room.look[part]): return false
+	return true
+
+## What a room's `look` says about its floor or wall, or {}.
+static func finish_of(room: Dictionary, part: String) -> Dictionary: return FINISHES[part].get(room.get("look",{}).get(part,""),{})
+
+## #1935: windows in outer walls and wall sections, as [x, y, side].
+static func valid_windows(site: Dictionary) -> bool:
+	var windows=site.get("windows",[])
+	if not windows is Array or windows.size()>256: return false
+	for window in windows:
+		if not window is Array or window.size()!=3 or not Zones.coordinate(window[0],site.width) or not Zones.coordinate(window[1],site.height) \
+			or not window[2] is String or not DOOR_DIRECTIONS.has(window[2]): return false
+	return true
+
+## Doors and windows go along when a room gets new bounds: with the whole room when it only moves, and with their wall
+## when that is pulled. One that would open off the site is left out. Call it before the new bounds are written.
+static func carry_openings(room: Dictionary, to: Rect2i, site: Dictionary) -> void:
+	var from:=Rect2i(int(room.bounds[0]),int(room.bounds[1]),int(room.bounds[2]),int(room.bounds[3]))
+	for key in ["doors","windows"]:
+		if not room.has(key): continue
+		var kept: Array=[]
+		for record in room[key]:
+			var cell:=Vector2i(int(record[0]),int(record[1]))
+			var side: Vector2i=DOOR_DIRECTIONS[record[2]]
+			if from.size==to.size: cell+=to.position-from.position
+			else:
+				if side.x!=0: cell.x=to.position.x if side.x<0 else to.end.x-1
+				if side.y!=0: cell.y=to.position.y if side.y<0 else to.end.y-1
+				cell=cell.clamp(to.position,to.end-Vector2i.ONE)
+			var moved: Array=[cell.x,cell.y,record[2]]
+			if Rect2i(0,0,int(site.width),int(site.height)).has_point(cell+side) and moved not in kept: kept.append(moved)
+		if kept.is_empty(): room.erase(key)
+		else: room[key]=kept
+
+## Leaves out the windows that no longer stand in a wall when the site got another size, and the doors and windows of a
+## room that would open off it. What cannot be read stays for the checks to name.
+static func crop_openings(site: Dictionary) -> void:
+	if site.has("windows") and valid_windows(site.merged({"width":100,"height":100},true)):
+		var mask: Array=site.get("mask",[])
+		var floor:=func(cell: Vector2i): return Rect2i(0,0,int(site.width),int(site.height)).has_point(cell) and (mask.is_empty() or mask[cell.y][cell.x]==".")
+		site.windows=site.windows.filter(func(window):
+			var cell:=Vector2i(int(window[0]),int(window[1]))
+			return floor.call(cell) and not floor.call(cell+DOOR_DIRECTIONS[window[2]]))
+		if site.windows.is_empty(): site.erase("windows")
+	for room in site.get("rooms",[]) if site.get("rooms") is Array else []:
+		if not room is Dictionary or not room.get("bounds") is Array or room.bounds.size()!=4: continue
+		for key in ["doors","windows"]:
+			if not room.has(key) or valid_openings(room,site,key) or not valid_openings(room,site.merged({"width":100,"height":100},true),key): continue
+			room[key]=room[key].filter(func(record): return valid_openings(room.merged({key:[record]},true),site,key))
+			if room[key].is_empty(): room.erase(key)
+
 static func parse(site: Dictionary) -> Dictionary:
 	var records=site.get("rooms",[])
 	var room_tiles: Dictionary={}
 	if not records is Array or records.size()>16: return {"error":"Author at most 16 work rooms."}
+	if not valid_look(site): return {"error":"The look of the site names a finish or colour that does not exist."}
+	if not valid_windows(site): return {"error":"Windows in outer walls need a tile inside the site and a side."}
 	if records.is_empty(): return {"tiles":room_tiles}
 	var names: Dictionary={}
 	var occupied: Dictionary={}
@@ -87,7 +168,8 @@ static func parse(site: Dictionary) -> Dictionary:
 		if not Zones.coordinate(bounds[2],site.width-bounds[0]+1) or bounds[2]==0 or not Zones.coordinate(bounds[3],site.height-bounds[1]+1) or bounds[3]==0:
 			return {"error":"The work room must fit within the site."}
 		if not valid_tiles(room): return {"error":"The work room's painted tiles must lie inside its bounds."}
-		if not valid_doors(room,site): return {"error":"Room doors must open across the room perimeter onto the site."}
+		if not valid_openings(room,site,"doors"): return {"error":"Room doors must open across the room perimeter onto the site."}
+		if not valid_openings(room,site,"windows"): return {"error":"Room windows must stand in the walls of the room."}
 		var floor_count=0
 		for cell in cells(room):
 			if occupied.has(cell): return {"error":"Work rooms may not overlap."}

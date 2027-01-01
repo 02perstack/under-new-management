@@ -69,6 +69,7 @@
     "builder_outlook_tests.gd",
     "builder_repeat_tests.gd",
     "building_gap_tests.gd",
+    "building_work_tests.gd",
     "bullwhip_tests.gd",
     "business_calendar_ui_tests.gd",
     "business_gap_tests.gd",
@@ -425,6 +426,8 @@
     "role_day_tests.gd",
     "role_day_versions_tests.gd",
     "room_abilities_tests.gd",
+    "room_look_tests.gd",
+    "room_remarks_tests.gd",
     "room_works_tests.gd",
     "route_model_tests.gd",
     "route_wait_tests.gd",
@@ -544,7 +547,9 @@
     "ux_faults_tests.gd",
     "value_stream_tests.gd",
     "vehicles_tests.gd",
+    "wall_openings_tests.gd",
     "warehouse_tests.gd",
+    "way_out_tests.gd",
     "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
     "worked_books_tests.gd",
@@ -643,6 +648,10 @@
     },
     "builder_repeat_tests.gd": {
       "pattern": "PASS: ACC-6504 builder repeat \\d+ checks",
+      "count": 1
+    },
+    "building_work_tests.gd": {
+      "pattern": "PASS: ACC-6520 building work \\d+ checks",
       "count": 1
     },
     "building_gap_tests.gd": {
@@ -1869,6 +1878,14 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "room_look_tests.gd": {
+      "pattern": "PASS: ACC-6519 room look \\d+ checks",
+      "count": 1
+    },
+    "room_remarks_tests.gd": {
+      "pattern": "PASS: ACC-6521 room remarks \\d+ checks",
+      "count": 1
+    },
     "room_works_tests.gd": {
       "pattern": "PASS: room works",
       "count": 1
@@ -2297,8 +2314,16 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "wall_openings_tests.gd": {
+      "pattern": "PASS: ACC-6517 wall openings \\d+ checks",
+      "count": 1
+    },
     "warehouse_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "way_out_tests.gd": {
+      "pattern": "PASS: ACC-6522 a way out stays \\d+ checks",
       "count": 1
     },
     "weekly_review_tests.gd": {

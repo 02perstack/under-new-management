@@ -34,6 +34,9 @@ var running = false
 var speed = 1
 var accumulator = 0.0
 var advance_until: int=-1
+## What the clock says when it has run on to that minute.
+var advance_note: String=ORDER_NOTE
+const ORDER_NOTE="Scheduled order received. Review the new commitment."
 ## #429: the first important moment of a session always pauses; later ones only where the player chose it.
 var decision_seen:=false
 var pause_notice: String="" # Only a decision stop pins its explanation, never an ordinary notice.
@@ -312,6 +315,8 @@ var production_surface_module=null
 var floor_callouts=FloorCallouts.new(self)
 ## #295/#296/#298: fading floor labels, worker status marks and emergency icons.
 var floor_signals=FloorSignals.new(self)
+var building_show=preload("res://game/ui/building_show.gd").new(self)
+var room_voices=preload("res://game/ui/room_voices.gd").new(self)
 ## #316: the foreman's speech bubble and floor markings for the guided shift.
 var foreman=ForemanGuide.new(self)
 ## Inventory ledger, dock, scheduling rules, constraint and timed flow in the game.
@@ -1405,6 +1410,7 @@ func refresh() -> void:
 		L.keep_typed([str(model.s.get("business",{}).get("company","")),str(model.s.get("workplace",{}).get("name",""))]+(model.s.jobs+model.s.workers).map(func(item): return str(item.name)))
 	floor_signals.orders_dirty=true
 	floor_painter.next_state_hash_ms=0
+	building_show.notice()
 	var next_order: int=next_scheduled_order()
 	layout_game_menu()
 	game_menu.get_popup().set_item_disabled(game_menu.get_popup().get_item_index(7),running or next_order<0)
@@ -1750,6 +1756,13 @@ func advance_to_scheduled_order() -> void:
 	toggle_run()
 	if running: advance_until=target
 
+## #1943: nobody has to watch building work: the clock runs on to its last minute, and stops for whatever it always stops for.
+func run_on_to_works(minute: int) -> void:
+	if not running: toggle_run()
+	if not running: return
+	advance_until=minute
+	advance_note="The building work is ready."
+
 ## HF-18: hands the floor to the appointed leads until 08:00, at the fastest clock.
 func run_night() -> void:
 	var refusal: String=model.start_night()
@@ -1773,6 +1786,7 @@ func missing_stations() -> Array[String]:
 
 func toggle_run() -> void:
 	advance_until=-1
+	advance_note=ORDER_NOTE
 	if not running and shell.holds_clock():
 		refuse("Move Assembly first, then press Run. To play without the lesson, press Close tutorial.")
 		return
@@ -2537,6 +2551,8 @@ func tell_costs(since: int) -> void:
 
 func _process(delta) -> void:
 	floor_signals.watch_frame()
+	building_show.watch()
+	room_voices.watch()
 	if not cost_pops.is_empty():
 		cost_pops=cost_pops.filter(func(pop): return Time.get_ticks_msec()-pop.at<POP_MS)
 		queue_redraw()
@@ -2601,7 +2617,7 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				show_pause_notice("Scheduled order received. Review the new commitment." if also.is_empty() else L.t("Scheduled order received. Review the new commitment.")+" "+L.t(also))
+				show_pause_notice(advance_note if also.is_empty() else L.t(advance_note)+" "+L.t(also))
 				save_game(3)
 				autosave_due=false
 				refresh()
@@ -2833,6 +2849,7 @@ func _draw() -> void:
 	floor_painter._draw()
 	inventory_surface.draw_floor()
 	floor_signals.draw()
+	room_voices.draw()
 	foreman.draw()
 	placement_tool.draw_blueprint_overlay()
 	floor_camera.draw_stack_chip()

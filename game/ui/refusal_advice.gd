@@ -21,6 +21,7 @@ const NEXT={
 	"Another floor marking is there.":"Choose another tile.",
 	"The site already has %d rooms.":"Demolish a room from its Room works panel first.",
 	"Rooms may not overlap.":"Move it, or press [ to make it smaller.",
+	"Rooms may not overlap: %s is in the way.":"Choose another tile.",
 	"A room needs at least one floor tile.":"Move it inside the building.",
 	"A crane runway bay is at least 2 × 2 tiles.":"Press ] to make it larger.",
 	"Crane runway bays may not overlap.":"Choose another tile.",

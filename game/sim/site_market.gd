@@ -335,6 +335,7 @@ static func finish_move(model, section: Dictionary) -> void:
 	site.width=int(entry.width)
 	site.height=int(entry.height)
 	if not site.has("receiving"): site.receiving=[0,5]
+	site.erase("windows") # #1935: windows in the outer walls stay with the old building
 	model.s.site=site
 	section.list.erase(leaving)
 	if int(leaving.deposit)>0: post(model,-float(leaving.deposit),"equipment","cash","deposit",str(leaving.id))

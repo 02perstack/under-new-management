@@ -29,7 +29,7 @@ static func shapes(worker: Dictionary, pose: String="stand", motion: Dictionary=
 	var look: Dictionary=appearance(worker)
 	var key: String=look_key(worker)
 	var dress: Array=DRESS[key]
-	var shirt: Color=Color(dress[0])
+	var shirt: Color=motion.get("cloth",Color(dress[0])) # #1940: the company colour
 	var pants: Color=Color(dress[1])
 	var ink: Color=Color(INK)
 	var skin: Color=Color(SKIN[int(look.skin)])
@@ -200,7 +200,7 @@ static var _figures: Dictionary={}
 const FIGURE_CACHE_LIMIT=256
 
 static func cached_shapes(worker: Dictionary, pose: String, motion: Dictionary) -> Array:
-	var key: int=hash([expression(worker),worker.get("name",""),worker.get("department",""),worker.get("skills",[]),worker.get("appearance",null),pose,int(motion.get("swing",0)),int(float(motion.get("lift",1.0))*4.0)])
+	var key: int=hash([expression(worker),worker.get("name",""),worker.get("department",""),worker.get("skills",[]),worker.get("appearance",null),pose,int(motion.get("swing",0)),int(float(motion.get("lift",1.0))*4.0),motion.get("cloth")])
 	var list=_figures.get(key)
 	if list==null:
 		if _figures.size()>=FIGURE_CACHE_LIMIT: _figures.clear()
@@ -245,7 +245,7 @@ const CIRCLE_SEGMENTS=14
 
 static func figure_mesh(worker: Dictionary, pose: String, motion: Dictionary, scale: float) -> ArrayMesh:
 	var key: int=hash([expression(worker),worker.get("name",""),worker.get("department",""),worker.get("skills",[]),worker.get("appearance",null),pose,
-		int(motion.get("swing",0)),int(float(motion.get("lift",1.0))*4.0),snappedf(scale,0.05)])
+		int(motion.get("swing",0)),int(float(motion.get("lift",1.0))*4.0),motion.get("cloth"),snappedf(scale,0.05)])
 	var mesh=_meshes.get(key)
 	if mesh==null:
 		if _meshes.size()>=FIGURE_CACHE_LIMIT: _meshes.clear()

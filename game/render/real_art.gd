@@ -227,9 +227,9 @@ static func ground(canvas: CanvasItem, id: String, from: Vector2, to: Vector2, o
 const WALLS=["back","back3","back2","back4"]
 
 ## A wall from `start` to `finish` on screen, `length` tiles long: strips of the repeating picture, each cut at the wall's end.
-static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vector2, length: float, zoom: float) -> bool:
+static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vector2, length: float, zoom: float, paint: Color=Color.WHITE) -> bool:
 	var right: bool=finish.x>start.x # along the view's x, else along its y
-	if finish.y<start.y: return wall(canvas,kind,finish,start,length,zoom)
+	if finish.y<start.y: return wall(canvas,kind,finish,start,length,zoom,paint)
 	var axis: String="x" if right else "y"
 	if picture("wall_%s_%s" % [kind,axis]).is_empty(): return false
 	var scale: float=0.5*zoom
@@ -243,7 +243,7 @@ static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vecto
 		var foot: Vector2=start.lerp(finish,done/length)-Vector2(0,rec.above)*scale
 		var size:=Vector2(rec.w*part,rec.h)*scale
 		var piece:=Vector2(tex.get_width()*part,tex.get_height())
-		canvas.draw_texture_rect_region(tex,Rect2(foot if right else foot-Vector2(size.x,0),size),Rect2(Vector2.ZERO if right else Vector2(tex.get_width()-piece.x,0),piece))
+		canvas.draw_texture_rect_region(tex,Rect2(foot if right else foot-Vector2(size.x,0),size),Rect2(Vector2.ZERO if right else Vector2(tex.get_width()-piece.x,0),piece),paint)
 		done+=PERIOD
 	return true
 
@@ -278,7 +278,7 @@ static func person(canvas: CanvasItem, foot: Vector2, zoom: float, dress: String
 	var at: Array=rec.frames[frame]
 	var size: float=0.5*zoom/float(rec.sharp)
 	canvas.draw_set_transform(foot,0.0,Vector2(-size if mirror else size,size))
-	layer(canvas,body,frame,Vector2.ZERO,tint)
+	layer(canvas,body,frame,Vector2.ZERO,colours.get("cloth",Color.WHITE)*tint)
 	layer(canvas,body+"_skin",frame,Vector2.ZERO,colours.skin*tint)
 	var held: String=frame.get_slice("_",0)+("_work" if "work" in frame or "sweep" in frame or "tired" in frame else "_stand")
 	var head:=Vector2(at[6],at[7])

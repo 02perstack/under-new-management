@@ -153,11 +153,18 @@ static func rotate(blueprint: Dictionary, quarter_turns: int=1) -> Dictionary:
 
 ## The machine the floor sells for this one of a blueprint (#1910): at the catalogue's pace, as a machine bought alone,
 ## whatever a plan or a changed machine says. Without a row in the catalogue it is the plain one of its kind.
+## A bigger output buffer (0 has no end) or workpiece limit than the catalogue's is not sold with it; a smaller one stays.
 static func sold(station: Dictionary) -> Dictionary:
 	var machine: Dictionary=station.duplicate(true)
 	machine.erase("process_minutes")
 	for row in Catalogue.machines(int(station.kind)):
-		if row.name==station.get("name",""): machine.merge({"process_minutes":int(row.minutes),"cost":Catalogue.game_price(row)})
+		if row.name==station.get("name",""): 
+			var most: int=clampi(int(row.output_buffer),0,8)
+			var buffer: int=int(machine.get("output_buffer",0))
+			var limit: Dictionary=machine.get("max_workpiece",{})
+			machine.merge({"process_minutes":int(row.minutes),"cost":Catalogue.game_price(row),
+				"output_buffer":most if buffer==0 or most>0 and buffer>most else buffer,
+				"max_workpiece":{"kg":mini(int(limit.get("kg",row.max_kg)),int(row.max_kg)),"cm":mini(int(limit.get("cm",row.max_cm)),int(row.max_cm))}},true)
 	return machine
 
 ## How many machines of a blueprint work at another pace once they are bought.
@@ -166,6 +173,17 @@ static func retimed(model, blueprint: Dictionary) -> int:
 	return blueprint.stations.filter(func(station):
 		var kind: int=int(station.kind)
 		return station.has("process_minutes") and int(station.process_minutes)!=int(sold(station).get("process_minutes",rates[kind] if kind<rates.size() else model.DURATIONS[kind]))).size()
+
+## How many machines of a blueprint lose a bigger output buffer or workpiece limit once they are bought.
+static func relimited(blueprint: Dictionary) -> int:
+	return blueprint.stations.filter(func(station):
+		var bought: Dictionary=sold(station)
+		var limit: Dictionary=station.get("max_workpiece",{})
+		return station.has("output_buffer") and int(station.output_buffer)!=int(bought.output_buffer) or not limit.is_empty() and (int(limit.kg)!=int(bought.max_workpiece.kg) or int(limit.cm)!=int(bought.max_workpiece.cm))).size()
+
+## What the player reads before buying about machines that differ from the ones in the plan.
+static func sold_note(model, blueprint: Dictionary) -> Array:
+	return [["Machines that get the catalogue's working time: %d.",retimed(model,blueprint)],["Machines that get the catalogue's output buffer and workpiece limit: %d.",relimited(blueprint)]].filter(func(line): return line[1]>0)
 
 static func cost(model, blueprint: Dictionary) -> int:
 	if not validate(blueprint): return 0
