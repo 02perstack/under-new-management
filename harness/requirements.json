@@ -35765,5 +35765,29 @@
   "ACC-6313"
  ],
  "next_action": "A trainer tries whether the clues of a stop are the ones a learner needs. The floor itself is not drawn as it stood; the page lists what it showed."
+},
+{
+ "id": "ACC-6317",
+ "description": "A learner's decisions are listed with their reasons, and a mistake that came back in three cases becomes a rule of their own that is followed up (#1581)",
+ "acceptance": "own_rules_tests.gd: at each stop of a shift the learner can write a reason, and the page My decisions and rules lists the decisions with reasons and missed clues. Two cases are no pattern and three are; two clues of one decision and one lesson twice on a day count once. Lessons count through the kinds of mistake of ACC-6314. A rule closes the pattern. Later decisions where such a clue could be seen ask whether the rule was kept, and for a lesson rule the later cases say whether the mistake returned. Earlier cases never count. A rule is deleted only with a second press. Enter keeps a rule. English and Spanish.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/own_rules.gd",
+  "game/sim/decision_log.gd",
+  "game/ui/own_rules_ui.gd",
+  "game/ui/decision_film_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/own_rules_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6314",
+  "ACC-6316"
+ ],
+ "next_action": "A trainer tries whether three cases are the right number to speak of a pattern."
 }
 ]

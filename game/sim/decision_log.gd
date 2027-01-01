@@ -1,6 +1,6 @@
 extends RefCounted
 ## #1578: what the learner says about their own decisions, in the private practice journal (`decisions`), oldest first:
-## {"run": start of the run, "minute", "day", "case", "did": as in decision_film.gd, "missed": [clues]}. Only what the learner wrote or
+## {"run": start of the run, "minute", "day", "case", "did": as in decision_film.gd, "missed": [clues], "reason"?: text}. Only what the learner wrote or
 ## marked makes a row.
 const Journal=preload("res://game/sim/practice_journal.gd")
 const MOST=200 # the oldest go first
@@ -28,6 +28,11 @@ static func mark(run: String, place: String, stop: Dictionary, clue: Dictionary,
 		row.missed=row.missed.filter(func(old): return not same(old,clue))
 		if on: row.missed.append(clue))
 
+## The reason in the learner's own words; an empty one is taken out.
+static func explain(run: String, place: String, stop: Dictionary, reason: String) -> String:
+	if reason.length()>Journal.LIMIT: return Journal.problem(reason)
+	return change(run,place,stop,func(row): row.reason=reason.strip_edges())
+
 static func change(run: String, place: String, stop: Dictionary, edit: Callable) -> String:
 	var data: Dictionary=Journal.read()
 	var list: Array=data.get_or_add("decisions",[])
@@ -37,6 +42,6 @@ static func change(run: String, place: String, stop: Dictionary, edit: Callable)
 		index=list.size()-1
 	list[index].did=stop.did
 	edit.call(list[index])
-	if list[index].missed.is_empty(): list.remove_at(index)
+	if list[index].missed.is_empty() and list[index].get("reason","")=="": list.remove_at(index)
 	data.decisions=list.slice(-MOST)
 	return Journal.store(data)

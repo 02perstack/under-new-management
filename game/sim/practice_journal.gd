@@ -7,7 +7,8 @@ extends RefCounted
 ##   "tries"?: {"<module>/<scenario>": [the first try of the latest day, and of the practice day before it: {"day", "metrics"}]},
 ##   "habit"?: {"id", "seen": {"<situation>": {"day", "pick"}}} (daily_habit.gd),
 ##   "bench"?: {"done", "pick", "units", "tries"} (same_bench.gd),
-##   "decisions"?: [a decision of a shift with the clues the learner missed]} (decision_log.gd)
+##   "decisions"?: [a decision of a shift with the reason and the missed clues] (decision_log.gd),
+##   "rules"?: [the rules the learner wrote against a mistake that came back]} (own_rules.gd)
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Units=preload("res://game/sim/units.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -42,7 +43,10 @@ static func valid(data) -> bool:
 	if not bench.done.all(func(row): return row is Dictionary and Units.whole(row.get("units"),10,250) and ["before","after","doubt"].all(func(key): return row.get(key) is float)): return false
 	var decisions=data.get("decisions",[])
 	if not decisions is Array or not decisions.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and ["run","case"].all(func(key): return row.get(key) is String) and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) \
-		and Film.valid_did(row.get("did")) and row.get("missed") is Array and row.missed.all(Film.valid_clue)): return false
+		and Film.valid_did(row.get("did")) and row.get("missed") is Array and row.missed.all(Film.valid_clue) and row.get("reason","") is String and row.get("reason","").length()<=LIMIT): return false
+	var rules=data.get("rules",[])
+	if not rules is Array or not rules.all(func(rule): return rule is Dictionary and ["kind","text","at"].all(func(key): return rule.get(key) is String) and rule.text.length()<=LIMIT and rule.get("kept") is Array \
+		and rule.kept.all(func(row): return row is Dictionary and row.get("run") is String and Units.whole(row.get("minute"),0,Film.MOST_MINUTES) and row.get("kept") is bool)): return false
 	return data.practised.values().all(is_day)
 
 ## A journal that cannot be read is renamed, never overwritten, and an empty one starts.

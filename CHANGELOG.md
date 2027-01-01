@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Learn, My decisions and rules:** write down why you decided something. When the same kind of mistake comes back in three cases, the game points it out, you write a rule for yourself, and later cases show whether you keep it.
 - **Shift report, Stop at each of my decisions:** go through your shift again, one decision at a time. Each page shows only what the floor showed just before you decided, and you mark the clues you missed.
 - **Learn, The same bench, ten times:** improve one bench that already works, ten times over. Each visit hides less obvious waste, a change counts only when your timing proves it, and the last gains are seconds.
 - **Learn, My next cases:** the game remembers which kind of mistake stands behind a wrong answer and offers three cases that test it in another form. Each says why it is there, and every other case stays open.

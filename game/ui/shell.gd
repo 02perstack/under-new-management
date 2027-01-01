@@ -519,6 +519,7 @@ func open_door(id: String) -> void:
 			add_lesson("Role days","One working day in one job. You choose, and see what your choices caused.",[days.filter(func(id): return settings.has_section_key(RoleDayUi.SECTION,id)).size(),days.size()],"about 15 minutes each",func(): open_learning(RoleDayUi.show_list))
 			if not DailyHabitUi.practising(): add_daily_situation()
 			add_action(L.t("My next cases"),func(): open_learning(load("res://game/ui/next_cases_ui.gd").show)).name="NextCases"
+			add_action(L.t("My decisions and rules"),func(): open_learning(load("res://game/ui/own_rules_ui.gd").show)).name="OwnRules"
 			add_action(L.t("My practice journal"),LessonList.open_journal.bind(game))
 		"Play":
 			var next: String=recommended()
