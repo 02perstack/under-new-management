@@ -7,6 +7,7 @@ extends RefCounted
 const Minute=preload("res://game/sim/first_minute.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Units=preload("res://game/sim/units.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 const OUTSIDE=["count","clear"] # in order before anybody goes in
 const PLACE=OUTSIDE+["cause"] # once for the building
@@ -30,10 +31,10 @@ static func start(model) -> String:
 	var seed_at: int=int(model.s.minute)+int(d.made)
 	var all: int=model.s.stations.size()
 	var machines: Array=range(mini(MACHINES,all)).map(func(i): return {"name":str(model.station_name(model.s.stations[(seed_at+i)%all])),"fault":MACHINE[(seed_at+i)%MACHINE.size()]})
-	# The next order that is promised and not delivered; "" when nothing is open.
+	# The next promised order that this floor still has to make; "" when nothing is open.
 	var order: Dictionary={"name":"","due":0}
-	for job in model.s.jobs:
-		if job.status!="Delivered" and not job.has("component_for") and int(job.due)>=0 and (order.name=="" or int(job.due)<order.due): order={"name":str(job.name),"due":int(job.due)}
+	for job in model.floor_jobs():
+		if job.status not in OrderStatus.FINISHED and not job.has("component_for") and int(job.due)>=0 and (order.name=="" or int(job.due)<order.due): order={"name":str(job.name),"due":int(job.due)}
 	d.made=int(d.made)+1
 	d.back={"at":int(model.s.minute),"machines":machines,"fault":PLACE[seed_at%PLACE.size()],"order":order,"early":[],"checked":[],"mended":[],"replies":[],"asked":0,"owner":false,"yes":"","started":[],"closed":false}
 	return "The alarm is silent. The machines stand still."
@@ -160,7 +161,7 @@ static func result(run: Dictionary) -> Dictionary:
 	var too_early: Array=early(run)
 	var next: String="clear" if not too_early.is_empty() else "missed" if not hurt.is_empty() else "luck" if not missed.is_empty() else "yes" if unasked>0 else "promise" if hurried else "off" if run.started.is_empty() else "good"
 	return {"early":too_early,"missed":missed,"hurt":hurt,"unasked":unasked,"hurried":hurried,"next":next,"minutes":minutes(run),
-		"whole":CHECK*checks(run).size()+REPAIR*(1+run.machines.size())+ASK}
+		"whole":CHECK*checks(run).size()+REPAIR*(1+run.machines.size())+(OWNER if run.owner else ASK)}
 
 static func valid(run, minute: int) -> bool:
 	if not run is Dictionary or not Units.whole(run.get("at"),0,minute) or not run.get("closed") is bool or not run.get("owner") is bool or not Units.whole(run.get("asked"),0,100): return false

@@ -45,9 +45,14 @@ static func in_a_row(list: Array) -> int:
 		sum+=1
 	return sum
 
-## Two first minutes that are alike show only that one of them can be repeated; the other parts change by themselves.
+## Alike: the same hour and detail, or the same people inside. Rows of older saves are the plain minute and the first count. The
+## return to work changes its faults by itself.
+static func alike(one: Dictionary, other: Dictionary) -> bool:
+	return one.part!="restart" and [one.get("hour","now"),one.get("detail","none"),int(one.get("case",0))]==[other.get("hour","now"),other.get("detail","none"),int(other.get("case",0))]
+
+## Two drills that are alike show only that one of them can be repeated.
 static func holds(list: Array) -> bool:
-	return in_a_row(list)>=HOLD and (list[-1].part!="minute" or [list[-1].get("hour","now"),list[-1].get("detail","none")]!=[list[-2].get("hour","now"),list[-2].get("detail","none")])
+	return in_a_row(list)>=HOLD and not alike(list[-1],list[-2])
 
 ## What to practise next: {"part","key","times","of"}. `key` is a text of that part, or one of the series' own.
 static func weak(model) -> Dictionary:

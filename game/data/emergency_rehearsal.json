@@ -353,7 +353,7 @@
     },
     "saw": {
      "en": "From the door you saw who came out. %s did not. You cannot see the yard or the faces at the assembly point.",
-     "es": "Desde la puerta has visto quién salía. %s no ha salido. No ves el patio ni las caras en el punto de reunión."
+     "es": "Desde la puerta has visto quién salía. No has visto salir a %s. No ves el patio ni las caras en el punto de reunión."
     },
     "all": {
      "en": "From the door you saw the whole crew come out. You cannot see the yard or the faces at the assembly point.",
@@ -368,6 +368,10 @@
     "saw": {
      "en": "From the gate you see a delivery lorry in the yard, and somebody is in the cab. You cannot see the door of the building or the faces at the assembly point.",
      "es": "Desde la entrada ves un camión de reparto en el patio y hay alguien en la cabina. No ves la puerta del edificio ni las caras en el punto de reunión."
+    },
+    "empty": {
+     "en": "From the gate you see a delivery lorry in the yard. The cab is empty. You cannot see the door of the building or the faces at the assembly point.",
+     "es": "Desde la entrada ves un camión de reparto en el patio. No hay nadie en la cabina. No ves la puerta del edificio ni las caras en el punto de reunión."
     }
    },
    "point": {
@@ -378,6 +382,10 @@
     "saw": {
      "en": "At the assembly point you see faces. %s, a visitor, stands among the people from next door. You cannot see the door of the building or the yard.",
      "es": "En el punto de reunión ves las caras. %s, un visitante, está entre la gente de la empresa de al lado. No ves la puerta del edificio ni el patio."
+    },
+    "missing": {
+     "en": "At the assembly point you see faces. %s, a visitor, is not among them. You cannot see the door of the building or the yard.",
+     "es": "En el punto de reunión ves las caras. %s, un visitante, no está entre ellas. No ves la puerta del edificio ni el patio."
     }
    }
   },
@@ -435,6 +443,14 @@
    "none": {
     "en": "Nobody can think of anybody else.",
     "es": "A nadie se le ocurre nadie más."
+   },
+   "visitor_in": {
+    "en": "Somebody saw %s go to the meeting room before the alarm. Nobody has seen that visitor since.",
+    "es": "Alguien vio a %s ir a la sala de reuniones antes de la alarma. Desde entonces nadie ha visto a esa visita."
+   },
+   "driver_here": {
+    "en": "%s, who drives the lorry, stands here beside you and is not on your list.",
+    "es": "%s, que conduce el camión, está aquí a tu lado y no está en tu lista."
    }
   },
   "why": {
@@ -461,6 +477,10 @@
    "right": {
     "en": "Inside, and you said so.",
     "es": "Dentro, y lo has dicho."
+   },
+   "driver_known": {
+    "en": "You knew that somebody was there and left the name off the message. Nobody else can know it.",
+    "es": "Sabías que había alguien allí y no pusiste el nombre en el aviso. Nadie más puede saberlo."
    }
   },
   "habits": {
@@ -523,12 +543,16 @@
     "es": "Fue correcto comunicar enseguida los nombres sin respuesta. Después pregunta quién vio a cada persona por última vez, y quita un nombre del aviso en cuanto alguien sepa algo mejor."
    },
    "list": {
-    "en": "The count was right because you asked. Now mend the morning list, so that the next count needs fewer questions.",
-    "es": "El recuento fue correcto porque preguntaste. Ahora arregla la lista de la mañana para que el próximo necesite menos preguntas."
+    "en": "The count was right. Now mend the morning list, so that the next count does not hang on what you happen to see or to ask.",
+    "es": "El recuento fue correcto. Ahora arregla la lista de la mañana, para que el próximo no dependa de lo que veas o preguntes por casualidad."
    },
    "good": {
     "en": "The list was right this morning, and so was the count. Try it with other people on the floor.",
     "es": "La lista de esta mañana estaba bien, y el recuento también. Repítelo con otra gente en la planta."
+   },
+   "known": {
+    "en": "Tell the fire service at once what you know, also about somebody who is not on the list.",
+    "es": "Di enseguida a los bomberos lo que sabes, también de quien no está en la lista."
    }
   }
  },
@@ -1128,6 +1152,10 @@
     "month": {
      "en": "Last week a load slipped again. Nobody was near it. The crew came to you first, because you had said what you did not know.",
      "es": "La semana pasada resbaló otra carga. No había nadie cerca. El equipo acudió primero a ti, porque habías dicho lo que no sabías."
+    },
+    "waited": {
+     "en": "Last week a load slipped again. Nobody was near it. On day 5 the crew had waited for what you wanted to tell them, and nothing came. This time they asked each other, not you.",
+     "es": "La semana pasada resbaló otra carga. No había nadie cerca. El día 5 el equipo esperaba lo que ibas a contar, y no llegó nada. Esta vez se preguntaron entre ellos, no a ti."
     }
    }
   },
@@ -1223,6 +1251,10 @@
    "good": {
     "en": "Everybody was heard, and help from outside was offered. Try it with other people in the parts.",
     "es": "Todos tuvieron quien escuchara, y se ofreció ayuda de fuera. Repítelo con otras personas en los papeles."
+   },
+   "day5": {
+    "en": "You said that you would tell them on day 5 what was found, and it was not in the plan. Keep that day, even if all you can say is: we do not know yet.",
+    "es": "Dijiste que el día 5 contarías lo que se ha encontrado, y no estaba en el plan. Cumple ese día, aunque solo puedas decir: todavía no lo sabemos."
    }
   }
  },

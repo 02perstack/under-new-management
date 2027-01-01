@@ -84,6 +84,8 @@ func what_was_left() -> void:
 	check(told([[0,0,"work"]]+all.slice(1)+[[2,0,"listen"]])=="work" and told(all+[[2,0,"work"]])=="good","a question about work is too early only in a first visit")
 	check(told([[0,1,"promise"]]+all.slice(0,1))=="cause","a comfortable word is not a visit about the person")
 	check(told(all,"comfort")=="promise" and told(all,"honest",["silence","news"])=="silence","the answer and the plan count too")
+	check(told(all,"honest",["call","meal"])=="day5" and told(all,"honest",["silence","meal"])=="day5" and told(all,"comfort",["call","meal"])=="promise","who promised day 5 and plans no word about it broke a promise")
+	check(told(all.slice(1),"honest",["news","call"])=="good" and told([[0,0,"work"]]+all.slice(1),"honest",["news","call"])=="work","the call to the one at home is contact too")
 	check(told(all.map(func(one): return [one[0],one[1],"listen"]))=="offer","and so does help from outside")
 
 func who_plays() -> void:
@@ -201,8 +203,16 @@ func screen() -> void:
 	await push("Plan_call")
 	check(page().contains("In the plan:") and named("Plan_call").disabled,"one thing")
 	await push("Plan_silence")
-	check(page().contains("A MONTH LATER · 4 of 6") and page().contains("never happen again") and page().contains("I do not know yet") and page().contains("TRY NEXT") and page().contains("YOUR VISITS"),"a month later both sentences are heard again: "+page())
+	check(page().contains("A MONTH LATER · 5 of 6") and page().contains("never happen again") and page().contains("I do not know yet") and page().contains("TRY NEXT") and page().contains("YOUR VISITS"),"a month later both sentences are heard again: "+page())
 	check(run.people.all(func(name): return page().contains(name+" (")),"every person has an end")
+	check(not page().contains("Did anybody notice that I was away"),"the call and the month do not contradict each other: "+page())
+	await push("StartWeek")
+	await push("GoOn")
+	await push("Answer_honest")
+	await push("GoOn")
+	await push("Plan_meal")
+	await push("Plan_silence")
+	check(page().contains("nothing came") and not page().contains("came to you first"),"a promise that was not kept is not praised: "+page())
 	root.size=Vector2i(844,390)
 	for frame in 4: await process_frame
 	await push("StartWeek")

@@ -88,16 +88,19 @@ static func heard(visits: Array, person: int) -> bool:
 	return visits.any(func(visit): return int(visit.person)==person and visit.say in ["listen","offer"])
 
 static func result(run: Dictionary) -> Dictionary:
-	var left: Array=range(ROLES.size()).filter(func(person): return not heard(run.visits,person)).map(func(person): return ROLES[person])
+	var called: bool="call" in run.plan # the call to the one at home is contact too
+	var left: Array=range(ROLES.size()).filter(func(person): return not heard(run.visits,person) and not (called and ROLES[person]=="hurt")).map(func(person): return ROLES[person])
 	var rushed: bool=range(run.visits.size()).any(func(at): return run.visits[at].say=="work" and not heard(run.visits.slice(0,at),int(run.visits[at].person)))
 	var next: String="good"
 	if not left.is_empty(): next="others"
 	if "silence" in run.plan: next="silence"
 	if not run.visits.any(func(visit): return visit.say=="offer"): next="offer"
+	var waited: bool=run.promise=="honest" and "news" not in run.plan # day 5 came without a word
+	if waited: next="day5"
 	if run.promise=="comfort": next="promise"
 	if rushed: next="work"
 	for role in ["quiet","hurt","cause"]: if role in left: next=role
-	return {"left":left,"rushed":rushed,"next":next}
+	return {"left":left,"rushed":rushed,"waited":waited,"next":next}
 
 static func valid(run, minute: int) -> bool:
 	if not run is Dictionary or not Units.whole(run.get("at"),0,minute) or not Minute.name_ok(run.get("machine")) or not Units.whole(run.get("step"),0,END): return false

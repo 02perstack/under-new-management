@@ -140,7 +140,7 @@ func comparing() -> void:
 	check(not Series.holds([]) and not Series.holds([row("minute",0)]),"once is not enough")
 	check(Series.holds([row("minute",0),row("minute",0,"facts","night")]) and Series.in_a_row([row("minute",0),row("minute",1,"back"),row("minute",0)])==1,"two in a row")
 	check(not Series.holds([row("minute",0),row("minute",0)]) and Series.holds([row("minute",0),row("minute",0,"good","now","door")]),"and not alike")
-	check(Series.holds([row("count",0),row("count",0,"list")]) and not Series.holds([row("restart",0),row("restart",0,"off")]) and not Series.holds([row("restart",0),row("restart",0,"yes")]),"leaving everything off or starting without a yes is no success")
+	check(Series.holds([row("count",0),row("count",0,"list").merged({"case":1})]) and not Series.holds([row("count",0),row("count",0)]) and not Series.holds([row("restart",0),row("restart",0,"off")]) and not Series.holds([row("restart",0),row("restart",0,"yes")]),"leaving everything off or starting without a yes is no success")
 	var old: Dictionary={"part":"minute","at":0,"people":4,"missed":0,"words":10,"seconds":30}
 	check(Series.good(old) and Minute.valid_state(with_rows([old]).s),"a row from before counts as the plain drill")
 	var m=with_rows([old])
@@ -158,7 +158,7 @@ func weak_points() -> void:
 	check(weak_of([row("minute",0)])==["count","never",0] and weak_of([row("minute",0),row("count",0)])==["restart","never",0],"then the parts nobody has practised")
 	var once: Array=[row("minute",0),row("count",0),row("restart",0)]
 	check(weak_of(once)==["minute","again",0],"then a second time")
-	var held: Array=once+[row("minute",0,"facts","night","door"),row("count",0),row("restart",0)]
+	var held: Array=once+[row("minute",0,"facts","night","door"),row("count",0).merged({"case":1}),row("restart",0)]
 	check(weak_of(held)==["minute","facts",1],"then what is left although it holds")
 	held[3].next="good"
 	check(weak_of(held)==["minute","untried",0],"then what was not tried")

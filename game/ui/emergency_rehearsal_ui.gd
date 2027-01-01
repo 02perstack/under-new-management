@@ -170,7 +170,7 @@ func counting(run: Dictionary, lines: Array) -> void:
 		var one: Dictionary=run.people[index]
 		if not Count.known(run,index): continue
 		var what: Array=Count.knowledge(run,index)
-		var state: String=L.t("answers") if Count.answers(run,index) else L.t("no answer") if what.is_empty() else words(t.asked[what[0]]) % str(what[1])
+		var state: String=words(t.asked[what[0]]) % str(what[1]) if not what.is_empty() else L.t("answers") if Count.answers(run,index) else L.t("no answer")
 		lines.append("  %s%s (%s): %s" % [L.t("STILL INSIDE? ") if Count.is_named(run,index) else "",one.name,words(t.roles[one.role]),state])
 	if Count.was_asked(run,Count.OTHERS) and Count.listed(run,Count.role_at(run,"driver")): lines.append("  "+words(t.asked.none))
 	heading("Ask, 10 seconds each")
@@ -186,9 +186,13 @@ func counting(run: Dictionary, lines: Array) -> void:
 
 func seen(run: Dictionary) -> String:
 	var text: Dictionary=Count.texts().stand[run.stand]
-	var who: int=Count.role_at(run,"washroom" if run.stand=="door" else "visitor")
-	if run.stand=="door" and who<0: return words(text.all)
-	return words(text.saw) % str(run.people[who].name) if words(text.saw).contains("%s") else words(text.saw)
+	match str(run.stand):
+		"gate": return words(text.saw if Count.inside(run,Count.role_at(run,"driver")) else text.empty)
+		"point":
+			var guest: int=Count.role_at(run,"visitor")
+			return words(text.missing if Count.inside(run,guest) else text.saw) % str(run.people[guest].name)
+	var left: Array=range(run.people.size()).filter(func(index): return run.people[index].role!="driver" and Count.inside(run,index)).map(func(index): return str(run.people[index].name))
+	return words(text.all) if left.is_empty() else words(text.saw) % ", ".join(left)
 
 func counted(run: Dictionary, lines: Array) -> void:
 	var t: Dictionary=Count.texts()
@@ -303,6 +307,7 @@ func returned(run: Dictionary, lines: Array) -> void:
 	var found: Dictionary=Back.result(run)
 	lines.append(L.f("THE RETURN · %d of %d machines started · %d minutes",[run.started.size(),run.machines.size(),found.minutes]))
 	lines.append(L.f("Every check, every repair and the yes take %d minutes together.",found.whole))
+	if not run.replies.is_empty(): lines.append(L.t("Each answer to the customer takes 1 minute on top of that."))
 	if not found.hurt.is_empty(): lines.append(words(t.cost))
 	lines.append_array(too_early(run))
 	lines.append_array(["",L.t("THE MACHINES")])
@@ -403,10 +408,10 @@ func the_plan(run: Dictionary, lines: Array) -> void:
 func month_later(run: Dictionary, lines: Array) -> void:
 	var t: Dictionary=Week.texts()
 	var found: Dictionary=Week.result(run)
-	lines.append(L.f("A MONTH LATER · %d of %d people had a visit that was about them",[Week.ROLES.size()-found.left.size(),Week.ROLES.size()]))
+	lines.append(L.f("A MONTH LATER · %d of %d people had a visit or a call that was about them",[Week.ROLES.size()-found.left.size(),Week.ROLES.size()]))
 	for person in Week.ROLES.size():
 		lines.append("  %s %s" % [part(run,person),words(t.people[Week.ROLES[person]].month["alone" if Week.ROLES[person] in found.left else "heard"])])
-	lines.append_array(["",L.t("WHAT YOU TOLD THE CREW"),"  "+L.f("“%s”",words(t.promise[run.promise].say)),"  "+words(t.promise[run.promise].month)])
+	lines.append_array(["",L.t("WHAT YOU TOLD THE CREW"),"  "+L.f("“%s”",words(t.promise[run.promise].say)),"  "+words(t.promise[run.promise]["waited" if found.waited else "month"])])
 	var other: String="honest" if run.promise=="comfort" else "comfort"
 	lines.append_array([L.t("And if you had said the other sentence:"),"  "+L.f("“%s”",words(t.promise[other].say)),"  "+words(t.promise[other].month),"",L.t("THE FIRST ORDINARY WEEK")])
 	for item in run.plan: lines.append_array(["  "+words(t.plan[item].do),"    "+words(t.plan[item].month)])

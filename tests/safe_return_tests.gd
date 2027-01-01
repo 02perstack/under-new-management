@@ -4,6 +4,7 @@ extends "res://tests/safety_management_tests.gd"
 ## halfway, a machine sold meanwhile, a second press, Spanish and a phone.
 const Minute=preload("res://game/sim/first_minute.gd")
 const Back=preload("res://game/sim/safe_return.gd")
+const Sites=preload("res://game/sim/site_market.gd")
 const Series=preload("res://game/sim/drill_series.gd")
 
 func run() -> void:
@@ -93,6 +94,15 @@ func pressure() -> void:
 	Back.ask(m,0)
 	for index in run.machines.size(): Back.start_machine(m,index)
 	check(Back.result(run).hurried and Back.result(run).next=="promise","a promise to start at once is named afterwards")
+	var open: Array=m.s.jobs.filter(func(job): return job.status not in ["Delivered","Consumed"] and not job.has("component_for") and int(job.due)>=0)
+	open.sort_custom(func(a,b): return int(a.due)<int(b.due))
+	check(open.size()>2 and int(open[0].due)<int(open[1].due) and int(open[1].due)<int(open[2].due),"three orders with a date each")
+	for gone in ["In transit","Ready to dispatch","Consumed"]:
+		open[0].status=gone
+		check(drill(m).order.due==int(open[1].due),"nobody rings about an order that is made: "+gone)
+	Sites.ensure(m)
+	open[1].site="canal"
+	check(drill(m).order.due==int(open[2].due),"nor about one of the other site")
 	for job in m.s.jobs: job.status="Delivered"
 	check(drill(m).order.name=="" and Back.valid_state(m.s),"without an open order somebody still rings")
 
@@ -163,6 +173,7 @@ func authority() -> void:
 	check(Back.ask_owner(m).contains("Ask them"),"the owner is not called while somebody here may decide")
 	m.s.workers[1].personal_leave=[[0,600]]
 	check(Back.ask(m,1).contains("at work now") and Back.ask_owner(m).contains("owner says yes") and Back.ask_owner(m).contains("already"),"with that person on leave the owner decides")
+	check(Back.result(run).whole==Back.CHECK*Back.checks(run).size()+Back.REPAIR*(1+run.machines.size())+Back.OWNER,"the time for everything has the call to the owner in it")
 	check(run.owner and Back.minutes(run)==6 and Back.ask(m,0).contains("already"),"once")
 	for worker in m.s.workers: worker.departed=0
 	Back.finish(m)
@@ -223,13 +234,14 @@ func screen() -> void:
 	press("Decide when it is safe to return")
 	check(page().contains(": running"),"the drill waits for the player")
 	named("LeaveOff").pressed.emit()
-	check(page().contains("PRACTISE NEXT") and page().contains("stayed off") and page().contains("One check takes a minute"),"the end: "+page())
+	check(page().contains("PRACTISE NEXT") and page().contains("stayed off") and page().contains("One check takes a minute") and not page().contains("Each answer to the customer"),"the end: "+page())
 	for banned in ["blood","dead","death","kill","scream"]: check(not page().to_lower().contains(banned),"nothing frightens for show: "+banned)
 	named("StartReturn").pressed.emit()
+	named("Reply_honest").pressed.emit()
 	named("Check_0_guard").pressed.emit()
 	check(page().contains("SOMEBODY WENT IN TOO EARLY") and page().contains("declared safe yet"),"a check inside before the permission shows its harm at once: "+page())
 	named("LeaveOff").pressed.emit()
-	check(page().contains("SOMEBODY WENT IN TOO EARLY") and page().contains("Nobody goes in, not even for a check"),"and at the end")
+	check(page().contains("SOMEBODY WENT IN TOO EARLY") and page().contains("Nobody goes in, not even for a check") and page().contains("Each answer to the customer takes 1 minute"),"and at the end")
 	root.size=Vector2i(844,390)
 	named("StartReturn").pressed.emit()
 	for frame in 4: await process_frame

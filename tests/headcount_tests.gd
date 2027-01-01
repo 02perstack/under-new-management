@@ -14,6 +14,9 @@ func run() -> void:
 	who_is_counted()
 	the_gaps()
 	at_once()
+	never_alike()
+	older_counts()
+	own_words()
 	mended_list()
 	where_you_stand()
 	saves()
@@ -32,7 +35,9 @@ func business():
 	m.start_business(1)
 	return m
 
+## The first count of a game: a driver inside, a visitor outside and a name left from yesterday.
 func drill(m, place: String="door") -> Dictionary:
+	Minute.data(m).rows.clear()
 	Count.start(m)
 	Count.stand(m,place)
 	return m.s[Minute.KEY].count
@@ -124,6 +129,88 @@ func at_once() -> void:
 	var next: Dictionary=Count.texts().next
 	check(next.washroom.en.contains("at once") and next.named.en.contains("right to report") and not next.named.en.contains("before you name"),"both texts teach the same rule")
 
+## Two counts in a row differ in who is inside and in the names, so nobody passes from memory, and each can be got right.
+func never_alike() -> void:
+	var m=business()
+	var before: Dictionary={}
+	var truths: Array=[]
+	for round in 5:
+		Count.start(m)
+		var run: Dictionary=m.s[Minute.KEY].count
+		var really: Array=range(run.people.size()).filter(func(index): return Count.inside(run,index)).map(func(index): return run.people[index].name)
+		if not before.is_empty():
+			var known_by_heart: Array=range(before.people.size()).filter(func(index): return Count.inside(before,index)).map(func(index): return before.people[index].name)
+			check(known_by_heart!=really and run.case!=before.case and Count.role_at(run,"visitor")>=0 and run.people[Count.role_at(run,"visitor")].name!=before.people[Count.role_at(before,"visitor")].name,"the count of yesterday does not fit today: %s %s" % [known_by_heart,really])
+		truths.append([Count.inside(run,Count.role_at(run,"driver")),Count.inside(run,Count.role_at(run,"visitor")),Count.role_at(run,"ghost")>=0])
+		Count.stand(m,Count.STANDS[round%3])
+		for index in run.people.size(): Count.ask(m,index)
+		Count.ask(m,Count.OTHERS)
+		for index in run.people.size():
+			if Count.knowledge(run,index).is_empty() or Count.knowledge(run,index)[0] not in ["ghost","visitor"]: Count.name_inside(m,index)
+		var copy=Model.new()
+		copy.s=JSON.parse_string(JSON.stringify(m.s))
+		check(Model.valid_systems(copy.s),"each of them is saved in the middle")
+		for index in run.people.size():
+			var what: Array=Count.knowledge(run,index)
+			check(what.is_empty() or Count.texts().asked.has(what[0]),"and every answer has its words")
+		Count.finish(copy)
+		check(copy.s[Minute.KEY].rows.back().missed==0 and copy.s[Minute.KEY].rows.back().extra==0,"who asks gets it right: %s" % str(Count.result(copy.s[Minute.KEY].count).lines))
+		Count.finish(m)
+		before=run
+	check([true,false,true] in truths and [false,true,true] in truths and [true,true,false] in truths and [false,false,true] in truths,"driver, visitor and yesterday change: %s" % str(truths))
+	var rows: Array=Series.rows(m,"count")
+	check(Series.holds(rows),"two good counts that differ hold")
+	check(not Series.holds([rows[0],rows[0].duplicate()]),"two that are alike do not")
+	var old: Dictionary=rows[0].duplicate()
+	old.erase("case")
+	old.erase("extra")
+	check(not Series.holds([old,old.duplicate()]) and Series.holds([old,rows[1]]),"rows from before count as the first case")
+	# From the door, the visitor who is still inside did not come out either.
+	var one=business()
+	drill(one)
+	Count.finish(one)
+	check(not Series.alike(one.s[Minute.KEY].rows[0],rows[1]) and Count.start(one)!="" and one.s[Minute.KEY].count.case==1,"the next one is the visitor's")
+
+## What an older save holds, and what a damaged one may not.
+func older_counts() -> void:
+	var m=business()
+	var run: Dictionary=drill(m,"gate")
+	run.erase("case")
+	run.people[at(m,"visitor")].name="Tom Reyes"
+	check(Model.valid_systems(m.s) and Count.inside(run,at(m,"driver")) and not Count.inside(run,at(m,"visitor")),"a count from before the cases loads and goes on")
+	Count.finish(m)
+	check(m.s[Minute.KEY].rows.back().case==0 and Model.valid_systems(m.s),"to its end")
+	for broken in [2,9,-1,"x"]:
+		run.case=broken
+		check(not Model.valid_systems(m.s),"refused case with a name from yesterday: %s" % str(broken))
+	run.case=2
+	run.people=run.people.filter(func(one): return one.role!="ghost")
+	check(Model.valid_systems(m.s),"a count without a name from yesterday is valid")
+	run.case=0
+	check(not Model.valid_systems(m.s),"but not where there has to be one")
+	run.case=2
+	run.people=run.people.filter(func(one): return one.role!="driver")
+	check(not Model.valid_systems(m.s),"and never without a driver")
+	m.s[Minute.KEY].erase("count")
+	m.s[Minute.KEY].rows.back().case=7
+	check(not Model.valid_systems(m.s),"nor with a row that no drill writes")
+
+## What you knew and did not say has its own sentence, and nobody is praised for a question that was never asked.
+func own_words() -> void:
+	var m=business()
+	var run: Dictionary=drill(m,"gate")
+	for role in ["washroom","visitor","ghost"]: Count.name_inside(m,at(m,role))
+	Count.finish(m)
+	check(whys(m).has("driver_known") and Count.result(run).next=="known","seen and left out: %s" % str(whys(m)))
+	run=drill(m,"door")
+	for role in ["washroom","visitor","ghost"]: Count.name_inside(m,at(m,role))
+	Count.finish(m)
+	check(whys(m).has("driver_missed") and Count.result(run).next=="driver","not seen and not asked")
+	run=drill(m,"gate")
+	for role in ["washroom","driver"]: Count.name_inside(m,at(m,role))
+	Count.finish(m)
+	check(run.asked.is_empty() and Count.result(run).next=="list" and not Count.texts().next.list.en.contains("because you asked"),"right without a question")
+
 func mended_list() -> void:
 	var m=business()
 	for habit in Count.HABITS: Count.set_habit(m,habit,true)
@@ -195,6 +282,15 @@ func screen() -> void:
 	check(page().contains("STILL INSIDE? Lena Voss"),"the count waits for the player")
 	named("HandOver").pressed.emit()
 	check(page().contains("Right · Lena Voss") and page().contains("Wrong · "+lost) and page().contains("Karl Brandt was on the list and not on the site"),"the count beside who was inside, and the list: "+page())
+	named("StartCount").pressed.emit()
+	named("Stand_door").pressed.emit()
+	lost=str(m.s[Minute.KEY].count.people[at(m,"washroom")].name)
+	check(page().contains(lost+", Aisha Khan did not") and not page().contains("Lena Voss"),"the next count has other people, and the door shows both who did not come out: "+page())
+	named("Ask_others").pressed.emit()
+	check(page().contains("stands here beside you") and named("Name_%d" % at(m,"driver"))==null,"a driver who is here is not reported")
+	named("Ask_%d" % at(m,"visitor")).pressed.emit()
+	check(page().contains("Aisha Khan go to the meeting room"),"the visitor of today is the one to report")
+	named("HandOver").pressed.emit()
 	named("Habit_drivers").pressed.emit()
 	check(named("Habit_drivers").text.begins_with("Undo from tomorrow"),"a habit can be changed and taken back")
 	root.size=Vector2i(844,390)
@@ -206,6 +302,8 @@ func screen() -> void:
 	L.select_locale("es")
 	game.operations_desk.safety_management.open_drills()
 	press("Contar a todos fuera")
+	for frame in 4: await process_frame
+	check(links().all(func(button): return button.size.x<=game.report_scroll.size.x+1.0),"on a phone every button fits in Spanish too")
 	check(page().contains("RECUENTO ·") and page().contains("los conductores firman"),"in Spanish: "+page())
 	named("HandOver").pressed.emit()
 	for leftover in ["The list","Wrong","driver","inside"]: check(not page().contains(leftover),"no English left: "+leftover)

@@ -11,7 +11,9 @@ const Authority=preload("res://game/sim/safety_authority.gd")
 const ROLES=["crew","washroom","contractor","visitor","driver","ghost"]
 const STANDS=["door","gate","point"]
 const HABITS=["drivers","leaving","telling"]
-const INVENTED={"visitor":"Tom Reyes","driver":"Lena Voss","ghost":"Karl Brandt"} # played by people of the drill
+const INVENTED={"visitor":["Tom Reyes","Aisha Khan","Peter Holm"],"driver":["Lena Voss","Marek Dudek","Rosa Bell"],"ghost":["Karl Brandt","Nina Falk","Omar Said"]} # played by people of the drill
+# What is so this time: a driver or a visitor named here is still inside, "ghost" is a name left from yesterday. The next count takes the next one.
+const CASES=[["driver","ghost"],["visitor","ghost"],["driver","visitor"],["ghost"]]
 const OTHERS=-1 # the question about people who are not on the list
 const CALL_SECONDS=2
 const ASK_SECONDS=10
@@ -35,9 +37,11 @@ static func start(model) -> String:
 	if people.size()>1: people[(int(model.s.minute)/5+int(d.made))%people.size()].role="washroom"
 	var guests: Array=model.s.get(Authority.KEY,{}).get("contractors",[]).filter(func(one): return one.on_site).map(func(one): return str(one.name))
 	for name in guests if not guests.is_empty() else [Minute.CONTRACTOR]: people.append({"name":name,"role":"contractor"})
-	for role in INVENTED: people.append({"name":INVENTED[role],"role":role})
+	var before: Array=d.rows.filter(func(row): return row.part=="count")
+	var turn: int=0 if before.is_empty() else (int(before.back().get("case",0))+1)%CASES.size()
+	for role in INVENTED: if role!="ghost" or role in CASES[turn]: people.append({"name":INVENTED[role][int(d.made)%INVENTED[role].size()],"role":role})
 	d.made=int(d.made)+1
-	d.count={"at":int(model.s.minute),"people":people,"away":away,"habits":habits(model).duplicate(),"stand":"","asked":[],"named":[],"closed":false}
+	d.count={"at":int(model.s.minute),"case":turn,"people":people,"away":away,"habits":habits(model).duplicate(),"stand":"","asked":[],"named":[],"closed":false}
 	return "You have this morning's list. Where do you stand?"
 
 static func open_run(model) -> Dictionary:
@@ -58,11 +62,15 @@ static func listed(run: Dictionary, index: int) -> bool:
 		"ghost": return "leaving" not in run.habits
 	return true
 
+## A count from an older save has no case: it is the first one.
+static func this_case(run: Dictionary) -> Array:
+	return CASES[int(run.get("case",0))]
+
 static func inside(run: Dictionary, index: int) -> bool:
-	return run.people[index].role in ["washroom","driver"]
+	return run.people[index].role=="washroom" or run.people[index].role in ["visitor","driver"] and run.people[index].role in this_case(run)
 
 static func answers(run: Dictionary, index: int) -> bool:
-	return run.people[index].role in ["crew","contractor"]
+	return run.people[index].role in ["crew","contractor"] or run.people[index].role=="driver" and not inside(run,index)
 
 static func role_at(run: Dictionary, role: String) -> int:
 	for index in run.people.size(): if run.people[index].role==role: return index
@@ -70,7 +78,7 @@ static func role_at(run: Dictionary, role: String) -> int:
 
 ## Whether you have heard of this person: from the list, from where you stand or from a question.
 static func known(run: Dictionary, index: int) -> bool:
-	return listed(run,index) or run.people[index].role=="driver" and (run.stand=="gate" or OTHERS in run.asked.map(func(at): return int(at)))
+	return listed(run,index) or run.people[index].role=="driver" and (run.stand=="gate" and inside(run,index) or OTHERS in run.asked.map(func(at): return int(at)))
 
 static func was_asked(run: Dictionary, index: int) -> bool:
 	return run.asked.any(func(at): return int(at)==index)
@@ -83,9 +91,10 @@ static func knowledge(run: Dictionary, index: int) -> Array:
 	var role: String=run.people[index].role
 	var name: String=run.people[index].name
 	if role=="washroom" and "telling" in run.habits: return ["told",name]
+	if role=="visitor" and inside(run,index): return ["visitor_in",name] if was_asked(run,index) else []
 	if role=="visitor" and run.stand=="point": return ["visitor",name]
-	if role=="driver" and not listed(run,index): return ["others",name] if known(run,index) else []
-	if role=="driver" and run.stand=="gate": return ["driver",name]
+	if role=="driver" and not listed(run,index): return ["others" if inside(run,index) else "driver_here",name] if known(run,index) else []
+	if role=="driver" and inside(run,index) and run.stand=="gate": return ["driver",name]
 	return [role,name] if was_asked(run,index) else []
 
 static func ask(model, index: int) -> String:
@@ -117,7 +126,7 @@ static func finish(model) -> String:
 	run.closed=true
 	var found: Dictionary=result(run)
 	var d: Dictionary=Minute.data(model)
-	Minute.keep(d,{"part":"count","at":int(run.at),"people":found.on_site,"missed":found.missed,"extra":found.wrong,"words":0,"seconds":found.seconds,"next":found.next})
+	Minute.keep(d,{"part":"count","at":int(run.at),"people":found.on_site,"missed":found.missed,"extra":found.wrong,"case":int(run.get("case",0)),"words":0,"seconds":found.seconds,"next":found.next})
 	return "You handed over the count."
 
 ## The count against who is really inside, one line per person where the two matter: {"index","why","right"}.
@@ -135,14 +144,14 @@ static func result(run: Dictionary) -> Dictionary:
 		if role=="washroom" and "telling" not in run.habits: gaps.append(["telling",run.people[index].name])
 		if not really and not said: continue
 		var why: String="right" if really and said else ("ghost_named" if role=="ghost" else "here_named") if said \
-			else "washroom_missed" if role=="washroom" else "driver_listed" if listed(run,index) else "driver_missed"
+			else "washroom_missed" if role!="driver" else "driver_listed" if listed(run,index) else "driver_known" if known(run,index) else "driver_missed"
 		if really and not said: missed+=1
 		if said and not really: wrong+=1
 		lines.append({"index":index,"why":why,"right":really and said})
 	var next: String="good" if gaps.is_empty() else "list"
 	for line in lines: if line.why in ["ghost_named","here_named"]: next="named"
-	for line in lines: if line.why in ["driver_missed","driver_listed"]: next="driver"
-	for line in lines: if line.why=="washroom_missed": next="washroom"
+	for line in lines: if line.why in ["driver_missed","driver_known"]: next="driver" if line.why=="driver_missed" else "known"
+	for line in lines: if line.why in ["washroom_missed","driver_listed"]: next="washroom"
 	return {"lines":lines,"missed":missed,"wrong":wrong,"gaps":gaps,"next":next,"seconds":seconds(run),
 		"on_list":range(run.people.size()).filter(func(index): return listed(run,index)).size(),
 		"on_site":run.people.filter(func(one): return one.role!="ghost").size(),
@@ -164,9 +173,10 @@ static func valid(run, minute: int) -> bool:
 	if not run.get("away") is Array or run.away.size()>MAX_PEOPLE or not run.away.all(Minute.name_ok): return false
 	if not run.get("people") is Array or run.people.size()>MAX_PEOPLE: return false
 	for one in run.people: if not one is Dictionary or not Minute.name_ok(one.get("name")) or one.get("role") not in ROLES: return false
+	if not Units.whole(run.get("case",0),0,CASES.size()-1): return false
 	for role in ["visitor","driver","ghost","washroom"]:
 		var many: int=run.people.filter(func(one): return one.role==role).size()
-		if many!=1 and (role!="washroom" or many!=0): return false
+		if many!=(0 if role=="ghost" and role not in this_case(run) else 1) and (role!="washroom" or many!=0): return false
 	for list in ["asked","named"]:
 		if not run.get(list) is Array or run[list].size()>run.people.size()+1: return false
 		for at in run[list]:
@@ -176,4 +186,5 @@ static func valid(run, minute: int) -> bool:
 static func valid_state(state: Dictionary) -> bool:
 	var d=state.get(Minute.KEY)
 	if not d is Dictionary: return d==null
+	if not d.get("rows") is Array or not d.rows.all(func(row): return row is Dictionary and Units.whole(row.get("case",0),0,CASES.size()-1)): return false
 	return (not d.has("habits") or valid_habits(d.habits)) and (not d.has("count") or valid(d.count,int(state.minute)))

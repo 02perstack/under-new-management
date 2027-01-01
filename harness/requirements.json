@@ -37789,5 +37789,50 @@
   "ACC-6709"
  ],
  "next_action": "A qualified person must check the texts against the rules of the player's country. Nobody has played it yet."
+},
+{
+ "id": "ACC-6760",
+ "description": "Two counts in a row are never alike, and two alike do not hold (#1733)",
+ "acceptance": "headcount_tests.gd never_alike(), older_counts() and own_words(): from one count to the next the names change and so does who is inside: the driver, the visitor, both or neither, with or without a name left from yesterday. The row keeps which case it was; two rows of the same case do not hold. Each case can be got right by asking. A count or a row from an older save loads as the first case, and a damaged one is refused. Somebody you knew of and left out has a sentence of its own.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/drill_series.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd",
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6709"
+ ],
+ "next_action": "A qualified person must check the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6761",
+ "description": "The week after names a promise that was not kept, and the restart drill counts its minutes and orders right (#1731, #1728)",
+ "acceptance": "week_after_tests.gd what_was_left() and screen(): who promised to tell the crew something on day 5 and plans no word about it reads a month later that they waited; the call to the one at home counts as contact. safe_return_tests.gd pressure() and authority(): the customer rings only about an order that this floor still has to make, never one that is made or belongs to the other site; the time for everything includes the call to the owner, and the page says that each answer to the customer takes a minute more.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/week_after.gd",
+  "game/sim/safe_return.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/week_after_tests.gd",
+  "tests/safe_return_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6706",
+  "ACC-6705"
+ ],
+ "next_action": "A named adviser must check the texts of the week after (ACC-6708). Nobody has played it yet."
 }
 ]

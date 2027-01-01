@@ -3062,7 +3062,7 @@ const UI={
 	"What do you answer?":"¿Qué respondes?",
 	"In the plan: %s":"En el plan: %s",
 	"The plan for next week":"El plan de la semana que viene",
-	"A MONTH LATER · %d of %d people had a visit that was about them":"UN MES DESPUÉS · %d de %d personas tuvieron una visita que era para ellas",
+	"A MONTH LATER · %d of %d people had a visit or a call that was about them":"UN MES DESPUÉS · %d de %d personas tuvieron una visita o una llamada que era para ellas",
 	"WHAT YOU TOLD THE CREW":"LO QUE DIJISTE AL EQUIPO",
 	"And if you had said the other sentence:":"Y si hubieras dicho la otra frase:",
 	"THE FIRST ORDINARY WEEK":"LA PRIMERA SEMANA NORMAL",
@@ -3192,9 +3192,9 @@ const UI={
 	"The call had none of its three facts.":"En la llamada no dijiste ninguno de los tres datos.",
 	"The call said: %s.":"En la llamada dijiste: %s.",
 	"You said that everybody was out. At that second %d people were still inside.":"Dijiste que todos estaban fuera. En ese segundo quedaban %d personas dentro.",
-	"At %s the street heard “on fire”. %s":"En el %s la calle oyó «se está quemando». %s",
+	"At %s the street heard “on fire”. %s":"A los %s la calle oyó «se está quemando». %s",
 	"The facts never followed.":"Los datos no llegaron nunca.",
-	"The facts were known at %s.":"Los datos se supieron en el %s.",
+	"The facts were known at %s.":"Los datos se supieron a los %s.",
 	"PRACTISE NEXT · %s":"LO SIGUIENTE QUE PRACTICAR · %s",
 	"WHAT EACH PERSON DID":"LO QUE HIZO CADA PERSONA",
 	"Play the minute":"Ver el minuto",
@@ -5058,6 +5058,7 @@ const UI={
 	"Inside and not named: %d. Named and safe: %d.":"Dentro y sin comunicar: %d. Comunicados y a salvo: %d.",
 	"Named and safe ·":"Comunicado y a salvo ·",
 	"named and safe: %d":"comunicados y a salvo: %d",
+	"Each answer to the customer takes 1 minute on top of that.":"Cada respuesta al cliente cuesta 1 minuto más.",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
