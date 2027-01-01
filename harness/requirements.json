@@ -35164,5 +35164,24 @@
   "ACC-6134"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6416",
+ "description": "The six-week calendar pays an open order after the payment term of that order (#1747, #1738)",
+ "acceptance": "cash_calendar_tests.gd: an open order whose term is two shifts longer is paid two days later and the other orders keep their day; delivered on its date, its invoice has the same day.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/cash_calendar.gd"
+ ],
+ "tests": [
+  "tests/cash_calendar_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6131",
+  "ACC-6134"
+ ],
+ "next_action": "None."
 }
 ]

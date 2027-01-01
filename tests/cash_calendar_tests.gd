@@ -16,6 +16,7 @@ func run() -> void:
 	delay()
 	tax()
 	purchases()
+	own_term()
 	if failures.is_empty(): print("PASS: cash calendar %d checks: six weeks, the first bad day, one delayed payment and a wage tax." % checks)
 	quit(1 if not failures.is_empty() else 0)
 
@@ -117,6 +118,20 @@ func purchases() -> void:
 		var spent: int=model.s.business.purchases.rows.slice(-6).reduce(func(sum,slip): return sum+int(slip[4]),0)
 		check(is_equal_approx(model.s.cash,cash-spent+row.amount),"as the game then pays it")
 	check(Calendar.payments(model,true).all(func(row): return row.kind!="purchases_back"),"and no more")
+
+## ACC-6416 (#1747): an open order with a payment term of its own is paid after that term, in the calendar and in the game.
+func own_term() -> void:
+	var model=shop()
+	var order_row=func(job: Dictionary) -> Dictionary: return Calendar.payments(model,true).filter(func(row): return row.kind=="order" and row.order==int(job.id))[0]
+	var job: Dictionary=model.s.jobs[0]
+	var plain: Dictionary=order_row.call(job)
+	job.payment_term=model.PAYMENT_TERM+2*model.SHIFT_LENGTH
+	check(order_row.call(job).day==plain.day+2 and order_row.call(job).amount==plain.amount,"two shifts more to pay are two days later: %s, %s" % [plain,order_row.call(job)])
+	check(order_row.call(model.s.jobs[1]).day<=plain.day+1,"the other orders keep theirs")
+	model.s.minute=int(job.due)
+	var day: int=order_row.call(job).day
+	model.deliver_order(job)
+	check(Calendar.payments(model,true).any(func(row): return row.kind=="invoice" and row.order==int(job.id) and row.day==day),"delivered on its date, the invoice has the same day")
 
 func tax() -> void:
 	var model=shop()
