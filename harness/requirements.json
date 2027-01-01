@@ -35674,5 +35674,25 @@
   "ACC-6105"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6070",
+ "description": "The minutes of a site of 500 people cost about as much for each person as those of 50, with the same results at every speed (#1695)",
+ "acceptance": "A test site in memory holds 500 people, 220 stations and 170 orders on 120 x 48 tiles. With ten times the people the lookups per person and minute do not grow by half. Route searches and idle duties give the same answers as a plain reading of the whole site, with one-way aisles, a missing corner and closed tiles. 16 minutes at 1x, 4x, 12x and 60x, with and without frame pacing, end in the same state, and at 1x the clock follows real time with 60, 20 and 5 pictures a second.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd",
+  "game/sim/idle_duties.gd",
+  "game/sim/planner_rooms.gd",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "tests/large_site_tests.gd",
+  "tests/speed_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "The owner decides about the plan for issue 1695: which limits of a site are raised, and whether the simulation gets a thread of its own."
 }
 ]

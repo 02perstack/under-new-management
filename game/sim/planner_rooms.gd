@@ -116,7 +116,9 @@ static func access_issue(model, tiles: Dictionary, station: int, worker: int, tr
 	if active>=room.capacity: return "%s has reached its work capacity." % room.name
 	return ""
 
-static func advance_break(model, worker: Dictionary, tiles: Dictionary) -> bool:
+## `routes` is the route context of this minute with its `room_tiles` (Simulation.advance_crew).
+static func advance_break(model, worker: Dictionary, routes: Dictionary) -> bool:
+	var tiles: Dictionary=routes.room_tiles
 	var heading=worker.task in ["To break room","Break room"]
 	var available: bool=model.roster_window_active(worker) and not model.worker_incident_active(worker)
 	var on_break: bool=model.calendar_break_active(worker) or worker.get("break_until",0)>model.s.minute
@@ -143,21 +145,21 @@ static func advance_break(model, worker: Dictionary, tiles: Dictionary) -> bool:
 	var start: Vector2i=model.cell_vec(worker.cell)
 	var shortest: Array=[]
 	var at_room=false
+	var seats: Dictionary={} # tile -> people resting there or on their way to it
+	var guests: Dictionary={} # room name -> the same people
+	for peer in model.s.workers:
+		if peer.task not in ["To break room","Break room"]: continue
+		var cell: Vector2i=model.cell_vec(peer.path.back() if not peer.path.is_empty() else peer.cell)
+		seats[cell]=true
+		if tiles.has(cell): guests[tiles[cell].name]=int(guests.get(tiles[cell].name,0))+1
 	for location in tiles:
 		var room: Dictionary=tiles[location]
-		if room.get("purpose","work")!="break" or room.get("closed",false) or model.blocked(location): continue
-		var count=0
-		var occupied=false
-		for peer in model.s.workers:
-			if peer.task not in ["To break room","Break room"]: continue
-			var cell: Vector2i=model.cell_vec(peer.path.back() if not peer.path.is_empty() else peer.cell)
-			if tiles.get(cell,{})==room: count+=1
-			if cell==location: occupied=true
-		if occupied or count>=room.capacity: continue
+		if room.get("purpose","work")!="break" or room.get("closed",false) or not model.floor_has(location) or routes.occupied.has(location): continue
+		if seats.has(location) or guests.get(room.name,0)>=room.capacity: continue
 		if start==location:
 			at_room=true
 			break
-		var path: Array=model.operational_path(start,location)
+		var path: Array=model.route_in(routes,start,location)
 		if not path.is_empty() and (shortest.is_empty() or path.size()<shortest.size()): shortest=path
 	if at_room:
 		worker.task="Break room"

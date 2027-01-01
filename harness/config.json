@@ -234,6 +234,7 @@
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
     "language_switch_tests.gd",
+    "large_site_tests.gd",
     "late_payers_tests.gd",
     "lateness_cost_tests.gd",
     "layout_challenge_tests.gd",
@@ -2545,6 +2546,10 @@
     },
     "detail_steps_tests.gd": {
       "pattern": "PASS: detail steps \\d+ checks",
+      "count": 1
+    },
+    "large_site_tests.gd": {
+      "pattern": "PASS: large site \\d+ checks",
       "count": 1
     }
   }
