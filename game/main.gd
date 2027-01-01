@@ -1781,8 +1781,10 @@ func run_on_to_works(minute: int, uid: int) -> void:
 	if not running: return
 	advance_until=minute
 	advance_note=WORKS_NOTE
+	var waiting: bool=advance_works>=0
 	advance_works=uid
-	model.set_meta("works_cancelled",[])
+	# After a pause in between, what was cancelled since has not been said yet; an older work of this room is no news.
+	model.set_meta("works_cancelled",model.get_meta("works_cancelled",[]).filter(func(entry): return entry[0]!=uid) if waiting else [])
 
 ## HF-18: hands the floor to the appointed leads until 08:00, at the fastest clock.
 func run_night() -> void:
@@ -2650,6 +2652,8 @@ func _process(delta) -> void:
 					var said: Array=cancelled.map(func(entry): return L.dynamic(entry[1]))
 					if not cancelled.any(func(entry): return entry[0]==advance_works): said.push_front(L.t(WORKS_NOTE))
 					advance_note=" ".join(PackedStringArray(said))
+					advance_works=-1
+					model.set_meta("works_cancelled",[])
 				show_pause_notice(advance_note if also.is_empty() else L.dynamic(advance_note)+" "+L.t(also))
 				save_game(3)
 				autosave_due=false

@@ -248,7 +248,7 @@ func each_work_is_named() -> void:
 		if works.size()<2: return
 		var waited: Dictionary=works[0]
 		var other: Dictionary=works[1]
-		other.finish=int(waited.finish)-2
+		other.finish=int(waited.finish)-10 # the clock stops in between, for what the cancelling changed
 		for work in ([waited,other] if waited_fails else [other]): # a resize that runs off the site
 			work.merge({"kind":"resize","to":[4,0,40,2],"delta":0,"credit":0},true)
 		var names: Array=[waited.room,other.room]
@@ -261,6 +261,7 @@ func each_work_is_named() -> void:
 		var said: String=game.status.text
 		check(said.contains("The building work is ready")!=waited_fails,"what was waited for is ready or not: "+said)
 		check(said.contains(names[1]+" was cancelled") and said.contains(names[0]+" was cancelled")==waited_fails,"and each cancelled work is named: "+said)
+		check(game.model.get_meta("works_cancelled",[]).is_empty(),"and only once")
 		game.queue_free()
 		await settle()
 

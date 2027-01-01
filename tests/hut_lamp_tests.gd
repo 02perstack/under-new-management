@@ -16,7 +16,7 @@ func play(game, until: Callable) -> void:
 	check(false,"the shift goes on")
 
 ## The first shift up to the question about the lamp.
-func to_the_box(game, take_order: bool) -> void:
+func to_the_box(game, take_order: bool, answer: bool=true) -> void:
 	var shell=game.shell
 	shell.start_guide()
 	game.selected_station=1
@@ -28,9 +28,35 @@ func to_the_box(game, take_order: bool) -> void:
 	game.report_panel.hide()
 	shell.update_guide()
 	check(shell.extra_order_open() and not shell.lamp_open(),"one question at a time")
+	if not answer: return
 	(shell.guide_take if take_order else shell.guide_refuse).pressed.emit()
 	await settle()
 	check(shell.lamp_open() and not shell.extra_order_open(),"then the lamp")
+
+## One press answers one question: a second Enter or a double click after "Say no" leaves the lamp alone.
+func pressed_twice(game) -> void:
+	var shell=game.shell
+	for way in ["Enter","click"]:
+		await to_the_box(game,false,false)
+		var at: Vector2=shell.guide_refuse.get_global_rect().get_center()
+		shell.guide_refuse.grab_focus()
+		for turn in 2:
+			for down in [true,false]:
+				var event: InputEvent=InputEventKey.new() if way=="Enter" else InputEventMouseButton.new()
+				if way=="Enter": event.keycode=KEY_ENTER
+				else:
+					event.button_index=MOUSE_BUTTON_LEFT
+					event.position=at
+					event.global_position=at
+					event.double_click=down and turn==1
+				event.pressed=down
+				root.push_input(event)
+				await settle(2)
+		check(shell.lamp_open() and not shell.extra_order_open(),way+": the second press does not answer the lamp")
+		if way=="click": continue
+		check(root.gui_get_focus_owner()==shell.guide_text,"the keyboard stands on the new question: %s" % root.gui_get_focus_owner())
+		game.hud.update_focus_chain()
+		check(shell.guide_text.get_node(shell.guide_text.focus_next)==shell.guide_take,"and Tab goes on to its first answer")
 
 func run() -> void:
 	L.install()
@@ -40,6 +66,7 @@ func run() -> void:
 	root.add_child(game)
 	await settle()
 	var shell=game.shell
+	await pressed_twice(game)
 	var kept: Dictionary={}
 	for lamp in [true,false]:
 		await to_the_box(game,false)

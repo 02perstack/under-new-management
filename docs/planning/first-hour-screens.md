@@ -34,7 +34,7 @@ Together that is 46 buttons on the five menu pages, of which a new player sees 2
 - The room is empty. The Build bar holds the four machines that the one order needs, and one line says what comes next. There is one goal: deliver the order on time.
 - With machines in the far corners the order is late, and with a short path it is on time. The order is due after 80 minutes: of three layouts tried, one with a long path took 97 and one with a short path 75.
 - The result says when the order arrived, how long the machines worked and how far the crew walked. It does not say what to do better, so that the player finds out. Its one big button starts the first shift.
-- Who buys too many machines takes them back with **Undo**, which stays on the screen here and gives the full price back as long as the clock has not run and the floor was not loaded from a save. After that the game names **Remove**, for a part of the price, and **Restart**.
+- Who buys too many machines takes them back with **Undo**, which stays on the screen here and gives the full price back as long as the clock has not run and the floor was not loaded from a save. After that, and after a removal, whose credit Undo would take away, the game names **Remove**, for a part of the price, and **Restart**.
 - Nothing of it is saved by itself, it leaves no note in the learner record, and there is no score. A lesson opened from a [link](../CLASSROOM.md#send-learners-one-link-to-a-lesson-1696) leads here as its next step.
 
 ## Technical names in the first hour (#1711)

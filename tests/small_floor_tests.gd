@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## ACC-6354 (#1702): the title offers an empty room, four machines and one order, and the result leads to the first lesson.
 ## ACC-6355: where the machines stand decides whether the order is on time, by mouse or by keyboard, and no save changes.
 const L=preload("res://game/ui/localization.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
 const Floor=preload("res://game/ui/small_floor_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
@@ -76,6 +77,7 @@ func run() -> void:
 	await the_result(game)
 	await by_hand(game)
 	await out_of_money(game)
+	await what_undo_gives(game)
 	await no_undo(game)
 	var record=LearnerRecord.new()
 	record.load_record()
@@ -118,6 +120,25 @@ func out_of_money(game) -> void:
 	game.refresh()
 	play(game)
 	check(int(game.model.s.jobs[0].finished)==TOOK[LINE],"and the floor runs as if nothing had happened")
+
+## Undo is named when it gives money back: not after Remove, whose credit it would take away, but after a room too.
+func what_undo_gives(game) -> void:
+	var short: String="Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
+	Floor.start(game)
+	await settle()
+	build(game,LINE)
+	check(game.model.dismantle_station(3).begins_with("Dismantled"),"a machine is removed")
+	check(Floor.said(game.model,short).contains("Remove a machine"),"Undo would take the credit away: "+Floor.said(game.model,short))
+	Floor.start(game)
+	await settle()
+	var cash: float=game.model.s.cash
+	check(Placement.place(game.model,"r10",Vector2i(4,0)).begins_with("Placed") and game.model.layout_history.is_empty() and game.model.s.cash<cash,"a room is bought, no machine")
+	check(Floor.said(game.model,short).contains("Press Undo"),"Undo gives its price back: "+Floor.said(game.model,short))
+	Placement.undo(game.model)
+	check(game.model.s.cash==cash,"and it does")
+	check(Placement.place(game.model,"r10",Vector2i(4,0)).begins_with("Placed"),"bought again")
+	game.model.tick()
+	check(Floor.said(game.model,short).contains("Remove a machine"),"not once the clock has run")
 
 ## Undo does nothing once the clock has run or in a loaded floor, so there the game names what works.
 func no_undo(game) -> void:

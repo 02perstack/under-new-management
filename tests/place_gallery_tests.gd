@@ -28,6 +28,7 @@ func run() -> void:
 	pictures_are_measured_first()
 	await from_the_floor()
 	await the_plan_that_gave_way()
+	await nothing_goes_without_a_word()
 	await the_window_fits()
 	clear(FOLDER)
 	clear(Gallery.FOLDER)
@@ -318,6 +319,73 @@ func the_plan_that_gave_way() -> void:
 	await close_designer(game)
 	game.queue_free()
 	await settle()
+
+## Repairs r2-D4: a plan whose text was broken by hand, a browser that stores nothing, plans with one name, foreign files.
+func nothing_goes_without_a_word() -> void:
+	clear("user://earlier_plans")
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.restart()
+	game.shell.enter_session()
+	game.shell.settings.set_value("accessibility","locale","en")
+	game.shell.apply_settings()
+	Trial.keep(Scenario.template())
+	game.open_site_setup()
+	await settle()
+	var editor: Control=game.find_children("SiteEditor","",true,false)[0]
+	var draft: Dictionary=editor.read_draft()
+	for broken in ["{ a slip of the pen"," ".repeat(Scenario.MAX_TEXT+1)]:
+		draft.name="Before %d" % broken.length()
+		editor.write_draft(draft)
+		var good: String=editor.source.text
+		editor.source.text=broken
+		check(editor.open_plan(Scenario.template(),true,"Said by the caller.") and Trial.earlier().any(func(entry): return entry.plan==good),"the last version that worked is put aside")
+		check(editor.feedback.text.begins_with("Said by the caller.") and editor.feedback.text.contains("last version that worked"),"and that is said: "+editor.feedback.text)
+		editor.undo_button.pressed.emit()
+		check(editor.source.text==broken,"Undo brings the text back as it was typed")
+		editor.open_plan(good)
+	# The same name twice, and files that are no plans.
+	clear("user://earlier_plans")
+	for file in [["plan_2027-01-02T09-15_001.json","Twin",1],["plan_2027-01-02T16-40-05_001.json","Twin",2]]:
+		draft.name=file[1]
+		draft.orders[0].due=100+file[2]
+		store("user://earlier_plans/"+file[0],JSON.stringify(draft))
+	store("user://earlier_plans/damaged.json",JSON.stringify(draft).left(200))
+	store("user://earlier_plans/other.json","{\"name\":\"No plan\",\"stations\":[]}")
+	store("user://earlier_plans/vast.json"," ".repeat(Scenario.MAX_TEXT*4+1))
+	check(Trial.earlier().size()==2,"only plans that can be opened are offered: %d" % Trial.earlier().size())
+	editor.stored=func(_tree, _path, answer: Callable): answer.call(false) # a browser with a blocked storage
+	root.find_child("NewPlan",true,false).pressed.emit()
+	await settle()
+	var start: AcceptDialog=root.find_child("LayoutStart",true,false)
+	var texts: Array=start.find_children("*","Label",true,false).map(func(label): return label.text)
+	for time in ["2027-01-02 09:15","2027-01-02 16:40:05"]: check(texts.any(func(text): return text.contains(time)),"the row says when: "+time)
+	check(texts.any(func(text): return text.contains("damaged.json") and text.contains("other.json") and text.contains("vast.json")),"files that are no plans are named")
+	var rows: Array=start.find_children("Earlier_*","Button",true,false)
+	check(rows.size()==2 and rows[0].accessibility_name!=rows[1].accessibility_name and rows[0].accessibility_name.contains("16:40:05"),"a screen reader tells them apart")
+	var delete: Button=rows[0].get_parent().get_node("DeleteEarlier")
+	check(delete.accessibility_name.contains("16:40:05"),"and their Delete: "+delete.accessibility_name)
+	delete.pressed.emit()
+	await settle()
+	check(start.get_node("Ask").dialog_text.contains("2027-01-02 16:40:05"),"the question names the time: "+start.get_node("Ask").dialog_text)
+	start.get_node("Ask").canceled.emit()
+	await settle()
+	draft.name="Edited"
+	editor.write_draft(draft)
+	rows[0].pressed.emit()
+	await settle()
+	check(editor.feedback.text.contains("did not store") and editor.feedback.text.contains("Undo edit"),"a browser that stores nothing says so beside the rest: "+editor.feedback.text)
+	await close_designer(game)
+	clear("user://earlier_plans")
+	game.queue_free()
+	await settle()
+
+func store(path: String, text: String) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file=FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 func the_window_fits() -> void:
 	var game=load("res://main.tscn").instantiate()

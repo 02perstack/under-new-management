@@ -157,7 +157,7 @@ static func kept(path: String=KEPT) -> String:
 static func set_aside(plan: String, folder: String=ASIDE) -> String:
 	for entry in earlier(folder): if entry.plan==plan: return entry.path
 	DirAccess.make_dir_recursive_absolute(folder)
-	var stem: String=folder.path_join("plan_"+Time.get_datetime_string_from_system().left(16).replace(":","-"))
+	var stem: String=folder.path_join("plan_"+Time.get_datetime_string_from_system().left(19).replace(":","-"))
 	var number: int=1
 	while FileAccess.file_exists("%s_%03d.json" % [stem,number]): number+=1
 	var path: String="%s_%03d.json" % [stem,number]
@@ -169,7 +169,7 @@ static func set_aside(plan: String, folder: String=ASIDE) -> String:
 		DirAccess.remove_absolute(path)
 	return ""
 
-## The plans that gave way, the last one first: {"path","name","date","machines","plan"}.
+## The plans that gave way, the last one first: {"path","name","date","machines","plan"}. Only what the designer can open.
 static func earlier(folder: String=ASIDE) -> Array:
 	var found: Array=[]
 	if not DirAccess.dir_exists_absolute(folder): return found
@@ -177,11 +177,24 @@ static func earlier(folder: String=ASIDE) -> Array:
 	files.sort()
 	files.reverse()
 	for file in files:
-		var plan: String=FileAccess.get_file_as_string(folder.path_join(file))
-		var json=JSON.new()
-		if json.parse(plan)!=OK or not json.data is Dictionary or not json.data.get("stations",[]) is Array: continue
-		found.append({"path":folder.path_join(file),"name":str(json.data.get("name","")),"date":file.trim_prefix("plan_").left(10),"machines":json.data.get("stations",[]).size(),"plan":plan})
+		var plan: String=plan_in(folder.path_join(file))
+		if plan.is_empty(): continue
+		var data: Dictionary=JSON.parse_string(plan)
+		var date: String=file.trim_prefix("plan_").get_slice("_",0)
+		found.append({"path":folder.path_join(file),"name":str(data.get("name","")),"date":date.left(10)+" "+date.substr(11).replace("-",":"),"machines":data.get("stations",[]).size(),"plan":plan})
 	return found
+
+## The text of a file when it is a plan, else "". Its size is asked first.
+static func plan_in(path: String) -> String:
+	var file=FileAccess.open(path,FileAccess.READ)
+	if file==null or file.get_length()>Scenario.MAX_TEXT*4: return ""
+	var plan: String=file.get_buffer(file.get_length()).get_string_from_utf8()
+	return plan if Scenario.draft_problem(plan).is_empty() else ""
+
+## The names of the files beside them that are no plans. Nothing touches these.
+static func no_plans(folder: String=ASIDE) -> Array:
+	if not DirAccess.dir_exists_absolute(folder): return []
+	return Array(DirAccess.get_files_at(folder)).filter(func(file): return plan_in(folder.path_join(file)).is_empty())
 
 ## Whether the shift on the floor is the kept plan being tried.
 static func on_floor(model, path: String=KEPT) -> bool:

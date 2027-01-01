@@ -23,7 +23,7 @@ static func prompt(game) -> String:
 ## It names Undo only while Undo works. `message` may hold the refusal in English or in the player's language.
 static func said(model, message: String) -> String:
 	if not on(model): return message
-	var way: String="Not enough cash for this. Press Undo to take a machine back and get its full price." if can_undo(model) else "Not enough cash for this. Remove a machine for a part of its price, or choose Restart in the Menu to start again with all the money."
+	var way: String="Not enough cash for this. Press Undo to take your last purchase back and get its full price." if can_undo(model) else "Not enough cash for this. Remove a machine for a part of its price, or choose Restart in the Menu to start again with all the money."
 	var refusal: RegExMatch=RegEx.create_from_string("Insufficient cash[^.]*\\. Wait for customer payments or choose a cheaper option\\.").search(message)
 	if refusal!=null: return message.replace(refusal.get_string(),way)
 	return message.replace(L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option."),L.t(way))

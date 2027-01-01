@@ -11,7 +11,7 @@ const KEYS={"Enter":KEY_ENTER,"Tab":KEY_TAB,"Shift+Tab":KEY_TAB}
 
 func run() -> void:
 	L.install()
-	for name in ["a drawing.png","a drawing_2.png","photo.png","second.png","trace_test.png","n".repeat(116)+".png","n".repeat(100)+"_2.png"]: DirAccess.remove_absolute(Editor.UNDERLAY_DIR+name)
+	for name in ["a drawing.png","a drawing_2.png","photo.png","second.png","trace_test.png","half.png","half_2.png","n".repeat(116)+".png","n".repeat(100)+"_2.png"]: DirAccess.remove_absolute(Editor.UNDERLAY_DIR+name)
 	await the_same_limits()
 	chosen_in_a_browser()
 	await found_with_the_keys_of_the_browser_test()
@@ -79,6 +79,13 @@ func the_same_limits() -> void:
 	check(not FileAccess.file_exists(Editor.UNDERLAY_DIR+"a drawing_3.png"),"and no third one is written")
 	var long_name: String="n".repeat(116)+".png"
 	for bytes in [first,other]: check(editor.use_underlay(long_name,bytes).is_empty() and Units.valid_underlay(JSON.parse_string(source.text).site) and JSON.parse_string(source.text).site.underlay.image==editor.underlay_file,"a plan can hold the free name too: %d" % editor.underlay_file.length())
+	# What an earlier, failed write left is no picture: its name is free, and the whole drawing takes its place.
+	for rest in [PackedByteArray(),png.slice(0,20)]:
+		var half=FileAccess.open(Editor.UNDERLAY_DIR+"half.png",FileAccess.WRITE)
+		half.store_buffer(rest)
+		half.close()
+		check(editor.use_underlay("half.png",png).is_empty() and editor.underlay_file=="half.png" and FileAccess.get_file_as_bytes(Editor.UNDERLAY_DIR+"half.png")==png,"half a file is replaced: "+editor.underlay_file)
+	check(not Editor.write_whole(Editor.UNDERLAY_DIR,png) and Editor.write_whole(Editor.UNDERLAY_DIR+"half.png",png),"what was written is read back")
 	DirAccess.make_dir_recursive_absolute(Editor.UNDERLAY_DIR+"blocked.png")
 	check(editor.use_underlay("blocked.png",png).is_empty() and editor.feedback.text.contains("could not be stored"),"a copy that could not be written is said: "+editor.feedback.text)
 	DirAccess.remove_absolute(Editor.UNDERLAY_DIR+"blocked.png")

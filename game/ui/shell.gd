@@ -1074,6 +1074,9 @@ func make_guide_card() -> void:
 	guide_refuse.text="Say no"
 	guide_refuse.pressed.connect(func(): answer_question(false))
 	content.add_child(guide_refuse)
+	for answer in [guide_take,guide_refuse]: answer.gui_input.connect(func(event: InputEvent): # two questions share these buttons
+		if event is InputEventMouseButton and event.double_click: answer.accept_event())
+	guide_text.focus_exited.connect(func(): guide_text.focus_mode=Control.FOCUS_NONE)
 	guide_prediction=Button.new()
 	guide_prediction.text="Record a prediction"
 	guide_prediction.pressed.connect(func(): game.workshop_guide.open_first_shift_prediction())
@@ -1175,7 +1178,12 @@ func answer_lamp(take: bool) -> void:
 ## The two buttons of the card answer whichever question it asks.
 func answer_question(yes: bool) -> void:
 	if lamp_open(): answer_lamp(yes)
-	else: answer_extra_order(yes)
+	else:
+		var by_key: bool=guide_take.has_focus() or guide_refuse.has_focus()
+		answer_extra_order(yes)
+		if by_key and lamp_open(): # the next Enter must not answer a question that nobody has read
+			guide_text.focus_mode=Control.FOCUS_ALL
+			guide_text.grab_focus()
 
 ## What became of the lamp, told at the end of the shift and only to the player who packed it.
 func hut_call() -> String:
