@@ -228,8 +228,9 @@ func check_links(run: Dictionary, ids: Array) -> void:
 func customer(run: Dictionary) -> String:
 	var t: Dictionary=Back.texts()
 	var call: String=words(t.calls.broken if not run.replies.is_empty() and run.replies.back()=="atonce" else t.calls.rings[run.replies.size()])
-	if run.order.name=="": return call
-	return call+" "+L.f("The order: %s, promised for minute %d.",[L.job(run.order.name),int(run.order.due)])
+	var order: Dictionary=run.order
+	if order.name=="": return call
+	return call+" "+L.f("The order: %s, promised for minute %d.",[L.job(order.name),int(order.due)])
 
 func returning(run: Dictionary, lines: Array) -> void:
 	var t: Dictionary=Back.texts()
