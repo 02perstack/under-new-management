@@ -35726,7 +35726,7 @@
   "game/sim/role_day.gd"
  ],
  "tests": [
-  "tests/people_case_tests.gd"
+  "tests/people_limit_tests.gd"
  ],
  "dependencies": [
   "ACC-4260"
@@ -35745,7 +35745,7 @@
   "game/sim/role_day.gd"
  ],
  "tests": [
-  "tests/people_case_tests.gd"
+  "tests/people_limit_tests.gd"
  ],
  "dependencies": [
   "ACC-4260"

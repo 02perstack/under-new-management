@@ -16,7 +16,7 @@ func hospital() -> void:
 	var thrifty: Dictionary=ends(CASE,[0,0,0])
 	var paid: Dictionary=ends(CASE,[2,1,0])
 	check(paid.pair_minute<=155 and [[0,0,0],[1,0,0],[1,1,0],[2,0,0]].all(func(picks): return ends(CASE,picks).pair_minute>155),"#1828: only metal ordered twice and work side by side beat the water")
-	check(RoleDay.play(CASE,[2,1,0]).debrief.contains("Mr Halim slept") and RoleDay.play(CASE,[0,0,0]).debrief.contains("carried Mr Halim"),"#1828: a named person feels the difference")
+	check(played(CASE,[2,1,0]).debrief.contains("Mr Halim slept") and played(CASE,[0,0,0]).debrief.contains("carried Mr Halim"),"#1828: a named person feels the difference")
 	check(thrifty.spent<ends(CASE,[1,0,0]).spent and ends(CASE,[2,0,0]).spent-ends(CASE,[1,0,0]).spent==576,"#1832: each load is paid for once")
 	check(ends(CASE,[0,1,0]).spent-thrifty.spent in range(2400,2520),"#1832: and so is the bench")
 	var days: Array=RoleDay.compared(CASE,[2,0,0])
@@ -33,7 +33,7 @@ func past_the_limit() -> void:
 	var hidden: Dictionary=ends(CASE,[0,2,1])
 	check(hidden.beyond_told==-1 and hidden.buyer_limit==300 and told.buyer_limit==600 and ends(CASE,[0,0,2]).buyer_limit==1500,"hiding it costs the limit, and the rule can be made better")
 	check(ends(CASE,[2,0,0]).first_minute<ends(CASE,[2,1,0]).first_minute,"asking somebody else at once is quicker than waiting")
-	check(RoleDay.play(CASE,[0,0,0]).debrief.contains("who should carry the blame"),"and the end asks who should carry the blame")
+	check(played(CASE,[0,0,0]).debrief.contains("who should carry the blame"),"and the end asks who should carry the blame")
 
 ## #1585: two steps that add nothing, and one that looks the same and had a purpose.
 func useless_step() -> void:

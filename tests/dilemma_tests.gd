@@ -9,6 +9,13 @@ const HONEST=[0,0,0]
 const FALSE_RECORD=[1,2,1]
 var game
 
+## Each road is played once in a suite; a result is read, never changed.
+var known: Dictionary={}
+func played(id: String, picks: Array, spanish: bool=false) -> Dictionary:
+	var key: Array=[id,picks.duplicate(),spanish]
+	if not known.has(key): known[key]=RoleDay.play(id,picks,spanish)
+	return known[key]
+
 func press(text: String) -> void:
 	for node in game.report_links.get_children()+[game.report_back]:
 		if node is Button and not node.is_queued_for_deletion() and node.text==text:
@@ -51,7 +58,7 @@ func follow(id: String, entry: Dictionary) -> void:
 	var own: Array=written(entry,[])
 	var ends: Dictionary={}
 	for picks in paths(entry.moments):
-		var end: Dictionary=RoleDay.play(id,picks)
+		var end: Dictionary=played(id,picks)
 		check(end.done and end.valid and end.debrief.find("{")<0,"ACC-4260: every path ends in a valid state: %s %s %s" % [id,picks,end.debrief])
 		for line in end.log: check(line.find("{")<0 and own.any(func(text): return line.begins_with(text)),"ACC-4260: no path tells the player an internal refusal: %s %s %s" % [id,picks,line])
 		ends[JSON.stringify(result(entry,end))]=true
@@ -63,7 +70,7 @@ func follow(id: String, entry: Dictionary) -> void:
 			var results: Dictionary={}
 			for i in entry.moments[moment].options.size():
 				base[moment]=i
-				results[str(result(entry,RoleDay.play(id,base)))]=true
+				results[str(result(entry,played(id,base)))]=true
 			matters=results.size()>1
 			if matters: break
 		check(matters,"ACC-4260: what is picked at moment %d changes the result: %s" % [moment+1,id])
@@ -71,24 +78,24 @@ func follow(id: String, entry: Dictionary) -> void:
 func result(entry: Dictionary, end: Dictionary) -> Array:
 	return entry.play.measures.map(func(key): return end.counts[key])
 
-## The dilemmas this suite plays; dilemma_limits_tests.gd and people_case_tests.gd play the others, so that neither takes long.
+## The dilemmas this suite plays; dilemma_limits_tests.gd and the people suites play the others, so that neither takes long.
 const APART=["a-hospital-under-water","past-the-limit","a-step-nobody-can-explain"]
-## Epic #1499: people_case_tests.gd plays these.
+## Epic #1499: people_case_tests.gd and people_limit_tests.gd play these.
 const PEOPLE=["ren-was-there-last-time","the-best-pair-of-hands","before-you-know-how-it-ends","two-who-are-both-right"]
 
 func mine(id: String) -> bool:
 	return id not in APART+PEOPLE
 
 func stories() -> void:
-	var honest: Dictionary=RoleDay.play(ID,HONEST).counts
-	var hidden: Dictionary=RoleDay.play(ID,FALSE_RECORD).counts
+	var honest: Dictionary=played(ID,HONEST).counts
+	var hidden: Dictionary=played(ID,FALSE_RECORD).counts
 	check(honest.unmeasured_sent==0 and honest.refund_count==0 and honest.promise_broken==0,"ACC-4102: a true record keeps doubtful parts in the building: "+str(honest))
 	check(hidden.kept>honest.kept and hidden.unmeasured_sent>0 and hidden.refund_count==1,"ACC-4102: a false record is on time, and the parts come back: %s %s" % [hidden,honest])
 	check(hidden.bank+hidden.customers_owe>honest.bank+honest.customers_owe and honest.kept>0,"ACC-4102: the pressure is real: by the next morning the false record has cost less: %s %s" % [hidden,honest])
-	check(RoleDay.play(ID,[0,2,2]).counts.held_waiting==0,"ACC-4102: a true record is acted on even when nobody was told")
-	check(RoleDay.play(ID,[1,1,2]).counts.unmeasured_sent>0,"ACC-4102: a false record undoes the crew's hold")
-	check(RoleDay.play(ID,[2,2,2]).counts.held_waiting>0,"ACC-4102: a hold without a reason leaves orders waiting")
-	check(RoleDay.play(ID,[0,0,1]).counts.promise_broken==1,"ACC-4102: a promise that the hold cannot keep is broken")
+	check(played(ID,[0,2,2]).counts.held_waiting==0,"ACC-4102: a true record is acted on even when nobody was told")
+	check(played(ID,[1,1,2]).counts.unmeasured_sent>0,"ACC-4102: a false record undoes the crew's hold")
+	check(played(ID,[2,2,2]).counts.held_waiting>0,"ACC-4102: a hold without a reason leaves orders waiting")
+	check(played(ID,[0,0,1]).counts.promise_broken==1,"ACC-4102: a promise that the hold cannot keep is broken")
 	gift()
 	defect()
 	fair()
@@ -115,7 +122,7 @@ func run() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 func ends(id: String, picks: Array) -> Dictionary:
-	return RoleDay.play(id,picks).counts
+	return played(id,picks).counts
 
 ## #541 criterion 2: tickets from a supplier's rep. The buying limit, supplier results and trust decide what follows.
 func gift() -> void:
@@ -182,8 +189,8 @@ func negotiate() -> void:
 	check(agreed[0].voice_3>agreed[1].voice_3 and agreed[1].voice_3==agreed[2].voice_3,"ACC-4725: Sam speaks up less when the plan was finished, or when Sam was passed over")
 	var taken_back: Dictionary=ends(TALKS,[0,0,0,1])
 	check(taken_back.trust_1<agreed[0].trust_1-10 and taken_back.trust_0>agreed[0].trust_0,"ACC-4725: taking agreed time back pleases Mara and costs Jules's trust")
-	var asked: Array=RoleDay.play(TALKS,[0,0,0,0]).log
-	var not_asked: Array=RoleDay.play(TALKS,[0,2,0,0]).log
+	var asked: Array=played(TALKS,[0,0,0,0]).log
+	var not_asked: Array=played(TALKS,[0,2,0,0]).log
 	check(asked.any(func(line): return line.contains("Ren goes at eight, Jules later")) and not asked.any(func(line): return line.contains("Ren's place is empty")),"ACC-4725: whoever asked knows who has to go early")
 	check(not_asked.any(func(line): return line.contains("You didn't ask")),"ACC-4725: whoever did not ask finds out next morning")
 
@@ -212,10 +219,10 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 		check(game.report_text.text.contains(RoleDay.text(moment.prompt,spanish).get_slice("{",0)) and game.report_text.text.contains(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.")),"ACC-4103: each step shows its question and that it is a draft: %s %s" % [id,locale])
 		press(RoleDay.text(moment.options[0].text,spanish))
 		await process_frame
-	check(not game.report_text.text.contains(RoleDay.play(id,picks,spanish).debrief) and game.report_text.text.contains(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.")),"#1561: the player may explain it first: "+id)
+	check(not game.report_text.text.contains(played(id,picks,spanish).debrief) and game.report_text.text.contains(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.")),"#1561: the player may explain it first: "+id)
 	press(L.t("Skip this question"))
 	var shown: String=game.report_text.text
-	check(shown.contains(RoleDay.play(id,picks,spanish).debrief) and shown.contains(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.")),"ACC-4103: the results are on screen: %s %s" % [id,locale])
+	check(shown.contains(played(id,picks,spanish).debrief) and shown.contains(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.")),"ACC-4103: the results are on screen: %s %s" % [id,locale])
 	check(shown.contains(L.t("Who pays for this choice, and do they know it yet?")),"ACC-5738: a result ends with questions, because its figures can reward a lie: "+id)
 	check(not shown.contains(L.t("Met: %s").trim_suffix("%s")) and not shown.contains(L.t("Not met: %s").trim_suffix("%s")) and not game.shell.settings.has_section_key("role_days",id),"ACC-4103: no goals ticked and no best kept: "+id)
 	if spanish: check(not shown.contains("What happened") and not shown.contains("This dilemma"),"ACC-4103: no English left: "+id)
