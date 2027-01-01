@@ -53,6 +53,7 @@ func hazard_pages(game, cases: Array) -> void:
 			check(before.contains(L.t(Figures.LEGEND)),"%s says what the signs mean" % entry.id)
 			var shown: String=before
 			for at in entry.responses.size():
+				await process_frame # closed pages are freed here; without it every search reads all of them again
 				Ui.ask_cost(game,str(entry.id),at,cases) # the costs are read here, before any result
 				shown+=page(game)
 				Ui.show_case(game,str(entry.id),at)
@@ -102,7 +103,7 @@ func run() -> void:
 	await process_frame
 	game.launch_business(1)
 	for frame in 3: await process_frame
-	hazard_pages(game,cases)
+	await hazard_pages(game,cases)
 	await module_pages(game)
 	if failures.is_empty(): print("PASS: figure labels %d checks: every figure is called real, simplified or invented, with a word and a sign." % checks)
 	quit(int(not failures.is_empty()))
