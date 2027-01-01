@@ -35916,5 +35916,38 @@
  ],
  "dependencies": [],
  "next_action": "Needs the delivery lead to record tasks from now on."
+},
+{
+ "id": "ACC-6482",
+ "description": "Six small tasks with checks, two ways of working from the same start, a register for every try and the limits of the test are written down (#2167)",
+ "acceptance": "test_pilot_documents.py covers the six tasks and their checks, the blank register and the limits.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "implemented",
+ "sources": [
+  "docs/investment/PILOT.md",
+  "docs/investment/pilot-register.csv"
+ ],
+ "tests": [
+  "harness/tests/test_pilot_documents.py"
+ ],
+ "dependencies": [],
+ "next_action": "The delivery lead runs the pilot."
+},
+{
+ "id": "ACC-6483",
+ "description": "Both ways are run from the same start and accepted, failed and abandoned work is recorded (#2167)",
+ "acceptance": "The register holds all twelve tries with an independent reviewer. It is blank: the pilot has not been run.",
+ "release": "v1",
+ "owner": "Harness",
+ "status": "open",
+ "sources": [
+  "docs/investment/pilot-register.csv"
+ ],
+ "tests": [
+  "harness/tests/test_pilot_documents.py"
+ ],
+ "dependencies": [],
+ "next_action": "Needs the delivery lead to run the tries and a reviewer who is not told the way."
 }
 ]
