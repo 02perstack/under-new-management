@@ -34407,5 +34407,22 @@
  ],
  "dependencies": [],
  "next_action": "None. The newer file is told by the clock of the computer that wrote it."
+},
+{
+ "id": "ACC-6409",
+ "description": "A run of the learner before can still be scored after New learner on this computer (#1548)",
+ "acceptance": "learner_record_tests.gd: scoring a run of an earlier learner names that learner, saves into their record in the cohort folder and leaves the new learner's record untouched; without a record on this computer the page says so before anybody scores.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "game/sim/learner_record.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/learner_record_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A trainer tries it with two learners on one computer."
 }
 ]

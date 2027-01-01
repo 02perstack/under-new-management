@@ -277,6 +277,26 @@ func next_learner(game, press: Callable) -> void:
 	assert(game.report_dialogs.recorded_attempt=="")
 	var here: Array=game.report_dialogs.cohort_records().map(func(record): return record.display_name)
 	assert(here.has("Alex") and here.has("Sam"),"the first record is kept on this computer")
+	# ACC-6409: the run of the learner before can still be scored, and the scores reach that learner's record only.
+	game.report_dialogs.recorded_attempt="first-run"
+	game.report_dialogs.show_run_scoring()
+	assert(game.report_text.text.contains("earlier learner on this computer: Sam"))
+	assert(press.call("Problem identification: not scored"))
+	assert(press.call("Save this assessment to the learner record\n8 not scored"))
+	var sure=game.shell.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Save this assessment?" and not node.is_queued_for_deletion())[0]
+	sure.hide()
+	sure.confirmed.emit()
+	await process_frame
+	var before=Record.holding("first-run")
+	assert(before.data.learner_id==first.data.learner_id and before.data.attempts[0].assessments.size()==1)
+	second.load_record()
+	assert(second.data.attempts.is_empty() and second.data.display_name=="Alex","the new learner's record is untouched")
+	game.report_dialogs.recorded_attempt="nowhere"
+	game.report_dialogs.show_run_scoring()
+	assert(game.status.text.contains("not on this computer"),"without a record nobody is asked to score")
+	game.report_dialogs.recorded_attempt=""
+	game.report_dialogs.rubric_levels={}
+	game.report_dialogs.show_learner_record()
 	var folder="user://cohort_two_learners"
 	assert(Record.add_to_cohort(first.export_text(),folder) and Record.add_to_cohort(second.export_text(),folder))
 	assert(DirAccess.get_files_at(folder).size()==2,"the second export does not replace the first")

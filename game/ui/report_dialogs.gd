@@ -1175,16 +1175,21 @@ const LEVEL_WORDS={
 ## #142: the assessor rates the nine criteria (tap to cycle not assessed, 0, 1, 2) and saves; process and outcome stay apart.
 ## shortcut: levels only, no evidence text per criterion; add a text field when assessors need to cite evidence on screen.
 func show_run_scoring() -> void:
+	# After New learner on this computer, the run on screen may belong to the learner before.
+	var record=LearnerRecord.holding(recorded_attempt)
+	if record==null:
+		main.refuse("The learner record with this run is not on this computer, so the run cannot be scored.")
+		return
+	var earlier: bool=record.path!=LearnerRecord.new().path
 	clear_report_links()
 	main.session_panels.set_report_style("RUN SCORING")
-	var record=LearnerRecord.new()
-	record.load_record()
 	var run: Dictionary={"process":{},"outcome":{}}
 	for c in rubric_levels: run.process[c]={"level":rubric_levels[c],"evidence":""}
 	for a in record.data.attempts:
 		if a.attempt_id==recorded_attempt and a.outcome_score!=null: run.outcome={"on_time":a.outcome_score,"orders":100}
 	var result: Dictionary=RunRubric.score(run)
 	var lines: Array[String]=[L.t("Rate how the learner reasoned, from evidence you saw. The game outcome below is separate and is never mixed in."),L.t("Press a criterion to go from not scored to 0, 1 and 2.")]
+	if earlier: lines.push_front(L.f("This run belongs to an earlier learner on this computer: %s. The scores go to that record.",[record.data.display_name if not record.data.display_name.is_empty() else str(record.data.learner_id).left(6)]))
 	for c in RunRubric.CRITERIA:
 		var criterion: String=c
 		var words: Array=LEVEL_WORDS[c]
@@ -1214,7 +1219,8 @@ func show_run_scoring() -> void:
 	var save: Callable=func():
 		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
 		main.answer(problem,L.t("Assessment saved."))
-		show_learner_record()
+		if earlier: show_cohort_view()
+		else: show_learner_record()
 	report_link(L.t("Save this assessment to the learner record")+("" if open==0 else "\n"+L.f("%d not scored",[open])),func():
 		if open==0: save.call()
 		else: main.shell.confirm_discard(L.t("Save this assessment?"),save,L.f("%d of %d criteria are not scored. Without them there is no process score. You can come back and finish it.",[open,RunRubric.CRITERIA.size()])))

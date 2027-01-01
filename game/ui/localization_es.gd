@@ -11511,6 +11511,8 @@ const RITUALS={
 	"Learner record exported.":"Registro del alumno exportado.",
 	"Could not save the learner record.":"No se pudo guardar el registro del alumno.",
 	"Learner record added to the cohort.":"Registro del alumno añadido al grupo.",
+	"The learner record with this run is not on this computer, so the run cannot be scored.":"El registro de alumno con esta partida no está en este equipo, así que no se puede puntuar.",
+	"This run belongs to an earlier learner on this computer: %s. The scores go to that record.":"Esta partida es de un alumno anterior de este equipo: %s. Las puntuaciones van a ese registro.",
 	"That file is not a valid learner record.":"Ese archivo no es un registro de alumno válido.",
 	"Output fit against measured observations of equal windows. Error is simulation minus observation.":"Ajuste de la salida frente a observaciones medidas de ventanas iguales. Error = simulación menos observación.",
 	"Your measured data (user data calibration file)":"Sus datos medidos (archivo de calibración de los datos de usuario)",

@@ -165,6 +165,21 @@ func start_next_learner(folder: String="user://cohort") -> bool:
 	data=_fresh()
 	return save_record()
 
+## The record on this computer that holds an attempt: the one in use, else the newest copy in the cohort folder. Null when none does.
+static func holding(attempt_id: String, folder: String="user://cohort"):
+	var own=new()
+	own.load_record()
+	var holds=func(record: Dictionary) -> bool: return record.attempts.any(func(a): return a.attempt_id==attempt_id)
+	if holds.call(own.data): return own
+	var found=null
+	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+		var copy=new(folder.path_join(file))
+		var parsed=quiet_parse(FileAccess.get_file_as_string(copy.path))
+		if not parsed is Dictionary or not validate(parsed).is_empty() or not holds.call(parsed): continue
+		copy.data=parsed
+		if found==null or changed_at(parsed)>changed_at(found.data): found=copy
+	return found
+
 ## Export for the instructor and import of such a file: attempts are merged by attempt_id; the learner id and name
 ## of the importing record are kept. Returns the number of attempts added, or -1 if the text is not a valid record.
 func export_text() -> String:
