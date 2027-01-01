@@ -245,6 +245,7 @@ func shift_report() -> void:
 			continue
 		var first: Label=page.get_child(0)
 		check(first.name=="ShiftHarm" and first.text.contains(Lines.line(Harm.found(game.model)[0])) and first.text.contains(L.t(Lines.NOT_A_WIN)),"the person stands above the verdict: "+str(first.name))
+		check(first.text==Lines.told(Harm.paid(game.model)) and first.text.ends_with(L.t(Lines.DRAFT)) and not page.has_node("ShiftHarmMore"),"a large window says under the names that the check is a draft")
 		check(page.has_node("ShiftVerdict") and not text().contains(L.t(Lines.NOBODY)),"and above the promises that were kept")
 		check(game.report_links.find_child("Celebration",true,false)==null,"nothing is celebrated")
 		for window in [Vector2i(1440,900),Vector2i(800,600)]:

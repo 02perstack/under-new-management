@@ -105,7 +105,14 @@ func dead_machines() -> void:
 	while not model.shift_ended(): model.tick()
 	model.s.stations[0].broken=true
 	model.s.supply.spares=0
-	check(Insights.before_next_shift(model).contains("broken machine(s) stand on the floor"),"the evening report says what a dead machine costs: "+Insights.before_next_shift(model))
+	check(Insights.before_next_shift(model).contains("One broken machine stands on the floor. It costs "),"the evening report says what a dead machine costs: "+Insights.before_next_shift(model))
+	model.s.stations[1].broken=true
+	check(Insights.before_next_shift(model).contains("2 broken machines stand on the floor. Each costs "),"and what two cost: "+Insights.before_next_shift(model))
+	L.select_locale("es")
+	check(Insights.before_next_shift(model).contains("Hay 2 máquinas averiadas en la planta."),"in Spanish too: "+Insights.before_next_shift(model))
+	model.s.stations[1].broken=false
+	check(Insights.before_next_shift(model).contains("Hay una máquina averiada en la planta."),"and for one: "+Insights.before_next_shift(model))
+	L.select_locale("en")
 
 func screens() -> void:
 	root.size=Vector2i(1440,900)

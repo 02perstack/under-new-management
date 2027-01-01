@@ -927,6 +927,7 @@ func make_floor_labels() -> void:
 	compare=label_at("GHOST MODE   /   Save a Ghost, change your plan, compare the same shift.",Vector2(320,166),Vector2(790,64),14,TEAL)
 	floor_caption=label_at("PRODUCTION FLOOR 01",Vector2(320,216),Vector2(230,22),12,MUTED)
 	simple_prompt=label_at("",Vector2(560,216),Vector2(550,22),13,TEAL)
+	simple_prompt.accessibility_live=AccessibilityServer.LIVE_POLITE
 	simple_prompt.hide()
 	mission=label_at("",Vector2(320,704),Vector2(790,50),14,MUTED)
 	rush_promise_button=button_at("Inspect rush order",Rect2(927,708,176,32),report_dialogs.open_pinned_promise)

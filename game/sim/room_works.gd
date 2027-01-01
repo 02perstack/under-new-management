@@ -124,7 +124,7 @@ static func misfits(model) -> Array[String]:
 	for room in model.s.get("site",{}).get("rooms",[]):
 		if not room is Dictionary or room.get("purpose","work")=="work": continue
 		var found: Dictionary=contents(model,rect_of(room.bounds),PlannerRooms.cells(room))
-		for name in names(found,["machines","stock","items"]): flags.append(L.f("%s does not fit %s.",[name,room.name]))
+		for name in names(found,["machines","stock","items"]): flags.append(L.f("%s does not fit %s.",[name,L.site_name(str(room.name))]))
 	return flags
 
 
@@ -290,7 +290,7 @@ static func start(model, uid: int, kind: String, arg=null) -> String:
 	Placement.record(model,before,int(work.cost),NAMES[kind]+" "+str(room.name))
 	model.log_event("Started %s of %s: ready in %d minutes ($%d)." % [NAMES[kind],room.name,int(offer.minutes),int(work.cost)])
 	model.set_meta("room_works_done",true)
-	return L.f("Started %s of %s. Ready at minute %d.",[L.t(NAMES[kind]),str(room.name),int(work.finish)])
+	return L.f("Started %s of %s. Ready at minute %d.",[L.t(NAMES[kind]),L.site_name(str(room.name)),int(work.finish)])
 
 
 static func succeeded(model) -> bool:

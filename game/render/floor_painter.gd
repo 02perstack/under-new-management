@@ -110,7 +110,10 @@ func floor_text_extra() -> int:
 
 ## Station name captions on the floor: zoom-scaled, plus the Larger floor text setting.
 func station_name_font_size() -> int:
-	return maxi(9,int(11*main.zoom))+floor_text_extra()
+	return maxi(9,int(11*name_zoom()))+floor_text_extra()
+
+## The realistic floor comes twice as close as the drawn one; names stop growing where the drawn floor stops.
+func name_zoom() -> float: return minf(main.zoom,main.floor_camera.MAX_ZOOM)
 
 
 func crew_marker_font_size() -> int:
@@ -556,7 +559,7 @@ func draw_room_names(walls: Array, wall_focus) -> void:
 	if key!=room_names_key:
 		room_names_key=key
 		room_names=main.wall_view.sign_walls(walls,wall_focus).map(func(wall): return {"at":(wall.a+wall.b)*0.5,"text":WallView.sign_caption(str(wall.name))})
-	var size: int=maxi(9,int(10*main.zoom))+plate_text_extra()
+	var size: int=maxi(9,int(10*name_zoom()))+plate_text_extra()
 	for room in room_names:
 		var extent: Vector2=main.font.get_string_size(room.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
 		var top: Vector2=main.floor_camera.iso(room.at)-Vector2(extent.x*0.5,WallView.FULL_HEIGHT*main.zoom+extent.y)
@@ -1527,7 +1530,9 @@ func draw_warehouse_overlay() -> void:
 func floor_tag(point: Vector2, caption: String) -> void:
 	var font_size: int=13+floor_text_extra()
 	var width: float=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x+12.0
-	var tag: Rect2=reserve_caption(Rect2(point,Vector2(width,font_size+8)))
+	var spot:=Rect2(point,Vector2(width,font_size+8))
+	if spot.intersects(Rect2(Vector2.ZERO,main.size)): spot.position.x=maxf(4.0,minf(point.x,main.size.x-width-4.0)) # cut off by the window it says nothing
+	var tag: Rect2=reserve_caption(spot)
 	main.draw_rect(tag,Color("1b3338"))
 	main.draw_string(main.font,tag.position+Vector2(6,font_size+2),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,FLOOR_GOLD)
 
@@ -1560,7 +1565,7 @@ static func crosses_wall(rect: Rect2, edges: Array) -> bool:
 	return false
 
 func draw_worker_names(walls: Array,wall_focus) -> void:
-	var size: int=maxi(int(11*main.zoom),maxi(main.hud.figure_body,main.hud.least_text))+floor_text_extra()-small_window_extra()
+	var size: int=maxi(int(11*name_zoom()),maxi(main.hud.figure_body,main.hud.least_text))+floor_text_extra()-small_window_extra()
 	var taken: Array=caption_rects+bar_rects+dock_labels+label_obstacles()
 	var edges: Array=[]
 	var bounds=Rect2(Vector2.ZERO,main.size)
