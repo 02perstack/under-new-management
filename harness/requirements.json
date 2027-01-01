@@ -35449,7 +35449,7 @@
   "ACC-1975",
   "ACC-3682"
  ],
- "next_action": "Screenshots at the supported sizes (criterion 4 of #62) are not taken. The mouse is moved by the test; nobody has tried a real one."
+ "next_action": "Pictures in three window sizes are in docs/media/pages-and-floor.jpg. The mouse is moved by the test; nobody has tried a real one."
 },
 {
  "id": "ACC-6509",
