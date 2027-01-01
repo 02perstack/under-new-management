@@ -71,6 +71,7 @@ func screen() -> void:
 	check(page().contains("read and change your orders"),"leaving and coming back keeps the place")
 	await press_named("Next")
 	await press_named("Pick_check")
+	check(page().contains("same account as always"),"the check also settles the best made one: "+page())
 	await press_named("Next")
 	var third: String=str(m.s.workers[2].name)
 	check(page().contains(third+" comes to you") and not page().contains(str(m.s.workers[0].name)+" comes"),"somebody at work reports, not one who is away or gone: "+page())
