@@ -24,6 +24,7 @@ func run() -> void:
 	a_way_out_is_not_lost_unseen()
 	windows()
 	wall_section()
+	the_rest_of_the_structure_stays()
 	openings_go_along()
 	await the_tool()
 	if failures.is_empty(): print("PASS: ACC-6517 wall openings %d checks" % checks)
@@ -170,6 +171,33 @@ func wall_section() -> void:
 	Placement.redo(model)
 	Placement.dismantle(model,uid)
 	check(Placement.succeeded(model) and model.floor_has(at) and healthy(model),"a section with a door comes down: "+model.state_problem())
+
+## ACC-6523: one section changes, and the record of every other wall, column and door stays.
+func the_rest_of_the_structure_stays() -> void:
+	var model=Model.new()
+	set_cash(model,60000)
+	Placement.ensure_site(model)
+	var rows: Array=[]
+	for y in model.site_height(): rows.append(".".repeat(model.site_width()))
+	rows[0]=rows[0].left(-1)+"#"
+	model.s.site.mask=rows
+	model.s.site.structure=[{"tile":[model.site_width()-1,0],"kind":"column"}]
+	Placement.place(model,"y06",Vector2i(3,1))
+	Placement.place(model,"y06",Vector2i(3,6))
+	check(model.s.site_items.size()==2 and model.s.site.structure.size()==5,"a column and two sections of two tiles: "+str(model.s.site.structure))
+	var kinds:=func(floor):
+		var found: Array=floor.s.site.get("structure",[]).map(func(record): return str(record.kind))
+		found.sort()
+		return found
+	Openings.place(model,"door",Vector2i(3,2),UP)
+	check(Placement.succeeded(model) and kinds.call(model)==["column","door","wall","wall","wall"],"a door changes one record: "+str(kinds.call(model)))
+	check(kinds.call(reloaded(model))==kinds.call(model) and healthy(reloaded(model)),"the save has them all")
+	Openings.place(model,"door",Vector2i(3,2),UP)
+	check(kinds.call(model)==["column","wall","wall","wall","wall"],"walling it up again too: "+str(kinds.call(model)))
+	Placement.move(model,int(model.s.site_items[0].uid),Vector2i(5,4))
+	check(Placement.succeeded(model) and kinds.call(model).size()==5 and "column" in kinds.call(model) and healthy(model),"a moved section leaves the rest: "+str(kinds.call(model)))
+	Placement.dismantle(model,int(model.s.site_items[0].uid))
+	check(Placement.succeeded(model) and kinds.call(model).size()==3 and "column" in kinds.call(model) and healthy(model),"and so does one that comes down: "+str(kinds.call(model)))
 
 func openings_go_along() -> void:
 	var model=bay()

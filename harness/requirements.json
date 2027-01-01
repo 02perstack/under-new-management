@@ -35846,5 +35846,23 @@
   "ACC-6518"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6523",
+ "description": "A change to one wall section keeps the record of every other wall, column and door (#1935)",
+ "acceptance": "wall_openings_tests.gd:the_rest_of_the_structure_stays: on a floor with a column and two wall sections a door in one section, walling it up, moving a section and dismantling one each change only their own tiles, and the save holds all records.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/planner_structure.gd"
+ ],
+ "tests": [
+  "tests/wall_openings_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6517"
+ ],
+ "next_action": "None."
 }
 ]
