@@ -17,13 +17,16 @@ const Sound=preload("res://game/audio/workshop_audio.gd")
 static func say(value) -> String:
 	return "" if value==null else RoleDay.text(value,L.spanish())
 
-## The open shift's season, or {}: {"season","scenario","pack","player"}.
+## The open shift's season, or {}. The pack may have another order since the shift began, so its cases are found by what was played.
 static func here(model) -> Dictionary:
 	var context: Dictionary=model.s.get(Campaign.KEY,{})
 	if context.is_empty(): return {}
 	var found: Dictionary=Campaign.find(context.pack,context.name)
-	if found.has("error") or not found.pack.has("season") or int(context.stage)>=found.pack.campaign.stages.size(): return {}
-	return {"season":found.pack.season,"scenario":found.pack.campaign.stages[int(context.stage)],"pack":found.pack,"player":int(context.get("player",Season.ALONE)),"stage":int(context.stage)}
+	if found.has("error") or not found.pack.has("season"): return {}
+	var played: Array=range(int(context.stage)+1).map(func(index): return Campaign.place(found.pack,context,index))
+	if played[-1]<0: return {}
+	var ids: Array=played.filter(func(at): return at>=0).map(func(at): return found.pack.campaign.stages[at])
+	return {"season":found.pack.season,"scenario":ids.pop_back(),"earlier":ids,"pack":found.pack,"player":int(context.get("player",Season.ALONE)),"stage":int(context.stage)}
 
 static func who(player: int) -> String:
 	return L.t("I play alone and see every clue") if player==Season.ALONE else L.f("I am player %d",[player])
@@ -97,7 +100,7 @@ static func show_question(game, said: String="") -> void:
 	var part: Dictionary=Season.part(at.season,at.scenario)
 	game.inspector_history.push(game,game.show_report)
 	var clues: Dictionary=Season.clues(at.season,at.scenario,at.player)
-	for id in at.pack.campaign.stages.slice(0,at.stage): for player in Season.clues(at.season,id,at.player): clues[id+player]=Season.part(at.season,id).clues[player]
+	for id in at.earlier: for player in Season.clues(at.season,id,at.player): clues[id+player]=Season.part(at.season,id).clues[player]
 	var lines: Array=[say(part.question),L.t("Your clues so far")+"\n"+"\n".join(clues.values().map(func(line): return "• "+say(line)))]
 	lines.append(L.t("The question needs the clues of at least two players. There is no limit on tries, and the season goes on without the answer."))
 	page(game,"\n\n".join(lines))

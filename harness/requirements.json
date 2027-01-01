@@ -34457,5 +34457,22 @@
  ],
  "dependencies": [],
  "next_action": "None."
+},
+{
+ "id": "ACC-6412",
+ "description": "A season in another order still tells about the case that is being played (#1719)",
+ "acceptance": "season_tests.gd: while a shift of the second case is open, a file with another order is installed; the story, the clue, the question and the earlier clues stay those of the cases that were played, and a case that left the file has no story.",
+ "release": "v1",
+ "owner": "Community",
+ "status": "implemented",
+ "sources": [
+  "game/sim/player_campaign.gd",
+  "game/ui/season_ui.gd"
+ ],
+ "tests": [
+  "tests/season_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]

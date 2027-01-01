@@ -18,6 +18,7 @@ func run() -> void:
 	await play()
 	await next_part()
 	await next_player()
+	await reordered()
 	await alone_in_spanish()
 	await make()
 	if failures.is_empty(): print("PASS: %d checks: a season links cases into one story, shares its clues out, asks a question that needs several players, keeps ideas and answers, and goes on with a later part (ACC-6083)." % checks)
@@ -173,6 +174,37 @@ func next_player() -> void:
 	check(kept.solved==true and Campaign.valid({Campaign.KEY:kept,"workplace":{}}),"the answer is saved with the shift")
 	kept.solved="yes"
 	check(not Campaign.valid({Campaign.KEY:kept,"workplace":{}}),"and nothing else may stand there")
+
+## A newer file with another order, while a shift of the second case is open: the page tells about the case on the screen.
+func reordered() -> void:
+	game.show_report()
+	await process_frame
+	game.session_panels.primary_action.pressed.emit()
+	await process_frame
+	await press("To the shift")
+	await finish()
+	var before: String=told()
+	check(before.contains("four hundred kilometres"),"the second case: "+before)
+	await press("Answer the question of the season")
+	var asked: String=told()
+	var moved: Dictionary=example()
+	moved.campaign.stages=["scenario-1","scenario-3","scenario-2"]
+	for clue in moved.season.cases["scenario-3"].clues: moved.season.cases["scenario-3"].clues[clue]="A clue of a case not played yet."
+	check(Pack.install(JSON.stringify(moved)).get("installed",false),"the other order is installed")
+	game.show_report()
+	await process_frame
+	check(told().contains("four hundred kilometres"),"the clue of the case that was played: "+told())
+	await press("Answer the question of the season")
+	check(told()==asked,"its question, with the clues found so far: "+told())
+	# A case that is no longer in the file has no story, rather than that of another one.
+	var changed: Dictionary=example()
+	changed.scenarios[1].name="Another case"
+	changed.scenarios[1].scenario=changed.scenarios[0].scenario.duplicate(true)
+	check(Pack.install(JSON.stringify(changed)).get("installed",false),"a file with another second case is installed")
+	game.show_report()
+	await process_frame
+	check(not told().contains("A question for all of you") and link("Answer the question of the season")==null,told())
+	check(Pack.remove(ID).is_empty(),"the example comes back")
 
 func alone_in_spanish() -> void:
 	L.select_locale("es")

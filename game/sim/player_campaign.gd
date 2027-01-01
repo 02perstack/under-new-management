@@ -98,6 +98,16 @@ static func next_in(pack: Dictionary, context: Dictionary) -> Dictionary:
 		return {"error":"The order of the campaign “%s” changed and your place in it is gone. You can finish this shift, but to go on, start the campaign again from the library." % context.name}
 	return {"pack":pack,"entry":entries[index],"changed":index<context.digests.size() and marks[index]!=context.digests[index]}
 
+## Where the scenario that was played at `index` stands in the pack now, or -1: the same content, first at the same place and then
+## anywhere, else an edited one under its name.
+static func place(pack: Dictionary, context: Dictionary, index: int) -> int:
+	var entries: Array=stages(pack)
+	var order: Array=([index] if index<entries.size() else [])+range(entries.size())
+	var name: String=context.scenario if index==int(context.stage) else context.history[index].name
+	for same in [func(entry): return digest(entry.scenario)==context.digests[index],func(entry): return entry.name==name]:
+		for at in order: if same.call(entries[at]): return at
+	return -1
+
 ## #1719: a season comes out in parts. True for the last scenario, unless the pack in the library goes on after it by now.
 static func at_end(context: Dictionary) -> bool:
 	return int(context.stage)>=context.digests.size()-1 and next_stage(context).has("error")
