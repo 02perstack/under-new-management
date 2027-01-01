@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## The page of the container terminal (#2222, #2225, #2227, #2230, #2235, #2241): ACC-6607 to ACC-6609, ACC-6612, ACC-6617, ACC-6621, ACC-6625 and ACC-6626.
+## The page of the container terminal (#2222, #2225, #2227, #2230, #2235, #2241): ACC-6607 to ACC-6609, ACC-6612, ACC-6617, ACC-6621, ACC-6625, ACC-6626 and, for #1906, ACC-6627 to ACC-6629.
 const L=preload("res://game/ui/localization.gd")
 const Screen=preload("res://game/ui/terminal_screen.gd")
 const Ghost=preload("res://game/sim/terminal/ghost.gd")
@@ -35,10 +35,11 @@ func run() -> void:
 	await leave_and_return()
 	await close_and_go_on()
 	await with_the_keys_of_the_browser_test()
+	await by_keys_alone()
 	await it_fits()
 	game.queue_free()
 	await settle()
-	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621 ACC-6625 ACC-6626" % checks)
+	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621 ACC-6625 ACC-6626 ACC-6627 ACC-6628 ACC-6629" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func view(): return shell.menu_box.get_node("Terminal")
@@ -58,7 +59,7 @@ func every_sentence_has_spanish() -> void:
 	var keys: Dictionary={}
 	for hit in found.search_all(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")): keys[hit.get_string(1)]=true
 	for file in ["yard.gd","terminal_site.gd","terminal_save.gd"]: for hit in said.search_all(FileAccess.get_file_as_string("res://game/sim/terminal/"+file)): keys[hit.get_string(1)]=true
-	for text in Screen.SHORT.values()+Screen.SHORT.keys()+[Ghost.RULE]+Screen.MISSED.values()+Screen.HELD.values()+Screen.STEPS.values()+[Screen.SAVED,Screen.UNSAVED,Save.DAMAGED,"The saved shift could not be read.","The saved shift was made by another version of the game.","The saved shift is damaged, or the rules have changed since it was saved."]: keys[text]=true
+	for text in Screen.SHORT.values()+Screen.SHORT.keys()+[Ghost.RULE]+Screen.MISSED.values()+Screen.HELD.values()+Screen.STEPS.values()+Screen.SHAPES+[Screen.SAVED,Screen.UNSAVED,Save.DAMAGED,"The saved shift could not be read.","The saved shift was made by another version of the game.","The saved shift is damaged, or the rules have changed since it was saved."]: keys[text]=true
 	for text in RegEx.create_from_string("\\[\"(Trucks bring[\\s\\S]*?)\\]:").search(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")).get_string(1).trim_suffix("\"").split("\",\n\t\t\""): keys[text]=true
 	check(keys.size()>90,"the texts were found: %d" % keys.size())
 	for text in keys: check(L.has_spanish(text),"has Spanish: "+text)
@@ -518,6 +519,83 @@ func with_the_keys_of_the_browser_test() -> void:
 	var sign: String=RegEx.create_from_string("def terminal[\\s\\S]*?'view_settings.cfg', 0, '([^']+)'").search(FileAccess.get_file_as_string("res://harness/web_smoke.py")).get_string(1)
 	check(FileAccess.get_file_as_string(shell.SETTINGS_PATH).contains(sign),"and leaves the sign that the browser test looks for: "+sign)
 	load("res://game/ui/calm_start.gd").turn(shell,false)
+
+## Tab until the focus is on it. Only key events move it.
+func tab_to(control: Control) -> void:
+	for step in 80:
+		if root.gui_get_focus_owner()==control: return
+		await press_key(KEY_TAB)
+	check(false,"Tab reaches %s: the focus is on %s" % [control.name,root.gui_get_focus_owner()])
+
+func enter_on(control: Control) -> void:
+	await tab_to(control)
+	await press_key(KEY_ENTER)
+
+func button(caption: String) -> Button:
+	var all: Array=shell.menu_box.find_children("*","Button",true,false)+shell.page_bar.get_children()+[shell.back_button]
+	return all.filter(func(b): return b is Button and b.is_visible_in_tree() and b.text.begins_with(L.t(caption)))[0]
+
+## #1906: from the Play page over a whole shift to the next one with nothing but keys.
+func by_keys_alone() -> void:
+	shell.remove_meta(Screen.PLAY)
+	Save.clear()
+	shell.settings.set_value("terminal","last_shift",3)
+	shell.open_door("Play")
+	await settle()
+	await enter_on(button("Container terminal"))
+	await settle()
+	await enter_on(bar("Start the shift"))
+	await settle()
+	var yard=shell.get_meta(Screen.PLAY)
+	var page=view()
+	var all: Array=page.lanes+page.piles+[page.train]
+	var shapes: Array=range(yard.s.trains.size()+1).map(func(i): return page.look(yard.s.boxes.map(func(box): return box.train).find(i if i<yard.s.trains.size() else Yard.NO_TRAIN)).shape)
+	check(shapes==[0,1,2,4] and words().contains("square: train A · diamond: train B · plus: train C · two bars: R, by road"),"each destination has a shape, and the page names it: %s" % [shapes])
+	# The arrows lead from one end to every lane, stack and the train, and the ring shows where one stands.
+	var seen: Array=[page.lanes[0]]
+	var at: int=0
+	while at<seen.size():
+		for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
+			var next: Control=seen[at].find_valid_focus_neighbor(side)
+			if next!=null and not next in seen: seen.append(next)
+		at+=1
+	check(all.all(func(one): return one in seen),"the arrows reach each lane, stack and the train")
+	check(all.all(func(one): return one.get_theme_stylebox("focus").border_width_left>=3),"with a ring around the one in focus")
+	await tab_to(page.lanes[0])
+	await press_key(KEY_RIGHT)
+	check(root.gui_get_focus_owner()==page.lanes[1],"an arrow goes to the next lane")
+	var twin=Yard.new()
+	twin.start(yard.s.site,3)
+	var steps: int=0
+	var before: int=failures.size()
+	while shell.screen==Screen.PLAY and steps<400 and failures.size()==before:
+		steps+=1
+		while not twin.s.over and not twin.crane_free(): twin.advance_to_next()
+		var choice=Plays.pick(twin,"ahead",RandomNumberGenerator.new())
+		if choice==null:
+			twin.advance_to_next()
+			await enter_on(page.wait)
+			continue
+		var from: int=twin.s.boxes[choice.box].place
+		twin.act(choice)
+		await enter_on(place(page,yard,from,choice.box))
+		await enter_on(place(page,yard,choice.to,choice.box))
+	await settle()
+	while not twin.s.over: twin.advance_to_next()
+	check(shell.screen==Screen.RESULT and var_to_str(twin.s)==var_to_str(yard.s),"a whole shift with keys only is the shift of the rules, after %d steps" % steps)
+	await enter_on(button("Other containers stood"))
+	await settle()
+	check(shell.screen==Screen.JOURNEY,"a late container opens its journey")
+	await enter_on(bar("Back to the result"))
+	await settle()
+	await enter_on(bar("Next shift"))
+	await settle()
+	check(shell.screen==Screen.PLAY and shell.get_meta(Screen.PLAY).s.number==4,"and the next shift begins")
+	await enter_on(shell.back_button)
+	await settle()
+	check(shell.screen=="door_Play","Back leaves by key")
+	Save.clear()
+	shell.settings.erase_section("terminal")
 
 ## Small windows as they are on a screen: the canvas stays large and shrinks with the picture, so sizes are counted in screen pixels.
 func it_fits() -> void:

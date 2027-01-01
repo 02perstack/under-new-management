@@ -5031,6 +5031,14 @@ const UI={
 	"The saved shift was made by another version of the game.":"El turno guardado se hizo con otra versión del juego.",
 	"The saved shift is damaged, or the rules have changed since it was saved.":"El turno guardado está dañado, o las reglas han cambiado desde que se guardó.",
 	"The file stays on this computer, also when you start a new shift.":"El archivo se queda en este equipo, también cuando empiezas un turno nuevo.",
+	"%s: train %s":"%s: tren %s",
+	"%s: %s, by road":"%s: %s, por carretera",
+	"The letter and the shape of a container say where it goes. %s.":"La letra y la forma de un contenedor dicen adónde va. %s.",
+	"square":"cuadrado",
+	"diamond":"rombo",
+	"plus":"cruz",
+	"triangle with the point up":"triángulo con la punta hacia arriba",
+	"two bars":"dos barras",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

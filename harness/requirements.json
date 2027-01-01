@@ -37539,5 +37539,57 @@
   "ACC-6622"
  ],
  "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6627",
+ "description": "The terminal can be played with the keys: every lane, stack and the train are reached by Tab and the arrows, with a focus ring (#1906, #2242)",
+ "acceptance": "terminal_screen_tests.gd: the focus neighbours lead to each lane, stack and the train, each has a focus style, and an arrow key goes to the next lane.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Have a person play a shift with the keyboard."
+},
+{
+ "id": "ACC-6628",
+ "description": "Each destination of a container has a letter and a shape, named on the page (#1906, #2243)",
+ "acceptance": "terminal_screen_tests.gd: the three trains and the road have four different shapes and the page names each with its letter.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6627"
+ ],
+ "next_action": "Have a person read the marks at 844x390."
+},
+{
+ "id": "ACC-6629",
+ "description": "A whole shift of the terminal is played with key events only, with Spanish text for every sentence (#1906, #2244, #2245)",
+ "acceptance": "terminal_screen_tests.gd: from Play over start, a whole shift, a journey and the next shift only key events are used and the yard equals the one of the rules; every sentence of the page has Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6627"
+ ],
+ "next_action": "Have a native speaker review the Spanish; no person has played it by keyboard."
 }
 ]

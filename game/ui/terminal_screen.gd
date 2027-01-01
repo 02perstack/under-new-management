@@ -17,6 +17,8 @@ const RESULT="terminal_result"
 const JOURNEY="terminal_journey"
 const SAVED="This shift is saved on this computer after everything you do. Close the game and go on later as you like."
 const UNSAVED="This shift could not be saved on this computer. You can go on playing, but closing the game loses what you did since the last save."
+## Each destination has a letter, in the name of the container, and a shape: one for each train, and the last for the road.
+const SHAPES=["square","diamond","plus","triangle with the point up","two bars"]
 const NEWS=4 # so many of the last events stand in the line above the button, and half of them in a small window
 
 ## What a refusal is called in the narrow space under a stack. Pressing the place says it in full.
@@ -282,6 +284,7 @@ func setup(host, of_yard) -> void:
 	add_child(row)
 	for stack in yard.s.stacks: piles.append(add_place(row,"Stack%d" % (piles.size()+1),yard.high(),press_stack.bind(piles.size())))
 	add_line(self,L.t("A triangle and a number: so many containers stand on top. “!”: one of them must step aside for it. “?”: a driver may ask for it at any time. A dot: its driver is here. A line through the name: it was not away on time."))
+	add_line(self,shapes_text())
 	costs=add_line(self,"")
 	add_line(self,L.t("Who is waiting"),true)
 	nobody=add_line(self,L.t("No driver is waiting."))
@@ -464,9 +467,16 @@ func train_text(index: int) -> String:
 	var text: String=train_name(yard,index)+": "+L.f("comes %s, cut-off %s, leaves %s",[clock(yard,row.arrives),clock(yard,row.cutoff),clock(yard,row.leaves)])+" · "+L.f("%d booked, %d loaded, %d here, %d not here yet",[row.boxes,state.boxes.size(),row.boxes-state.boxes.size()-out-back,out])
 	return text if back==0 else text+" · "+L.f("%d taken back",[back])
 
+static func shape_of(of_train: int) -> int: return SHAPES.size()-1 if of_train==Yard.NO_TRAIN else of_train%(SHAPES.size()-1)
+
+func shapes_text() -> String:
+	var parts: Array=range(yard.s.trains.size()).map(func(i): return L.f("%s: train %s",[L.t(SHAPES[shape_of(i)]),yard.s.trains[i].letter]))
+	if yard.s.site.shift.road.boxes>0: parts.append(L.f("%s: %s, by road",[L.t(SHAPES[shape_of(Yard.NO_TRAIN)]),yard.s.site.shift.road.letter]))
+	return L.f("The letter and the shape of a container say where it goes. %s.",[" · ".join(parts)])
+
 ## What a box looks like: its name, the train that gives it its colour, and its signs.
 func look(box: int, on_top: int=0, first: bool=false) -> Dictionary:
-	return {"name":name_of(box),"train":yard.s.boxes[box].train,"on_top":on_top,"first":first,"held":box==held,"missed":not yard.s.boxes[box].missed.is_empty(),
+	return {"name":name_of(box),"train":yard.s.boxes[box].train,"shape":shape_of(yard.s.boxes[box].train),"on_top":on_top,"first":first,"held":box==held,"missed":not yard.s.boxes[box].missed.is_empty(),
 		"called":box in called,"maybe":on_top>0 and yard.s.boxes[box].train==Yard.NO_TRAIN and yard.s.boxes[box].missed.is_empty() and not box in called,"awaited":false}
 
 func said_box(one: Dictionary) -> String:
@@ -613,7 +623,7 @@ class Place extends Button:
 	## A button asks no script how large it must be, so its boxes set the size.
 	func fit() -> void:
 		var high: float=letter_size()*1.5+GAP
-		var wide: float=letter_size()*(1.9+1.3*int(slots>1 and not sideways))+GAP # a buried box also needs room for its signs
+		var wide: float=letter_size()*(2.8+1.3*int(slots>1 and not sideways))+GAP # a buried box also needs room for its signs
 		var least: float=ceilf(44.0/maxf(UiTheme.window_scale(UiTheme.window_pixels(get_window())),0.1)) if is_inside_tree() else 44.0
 		least=maxf(44,least)
 		custom_minimum_size=Vector2(wide*slots+12,maxf(least,high+12)) if sideways else Vector2(maxf(least,wide+12),maxf(least,high*slots+12))
@@ -630,6 +640,7 @@ class Place extends Button:
 	func _draw() -> void:
 		var font: Font=get_theme_font("font")
 		var text: int=letter_size()
+		var mark: float=text*0.3 # half the width of the shape before the name
 		for i in slots:
 			var spot: Rect2=ground(i)
 			draw_rect(spot,Color(INK,0.25),false,1.0)
@@ -637,13 +648,15 @@ class Place extends Button:
 			var one: Dictionary=boxes[i]
 			if one.awaited:
 				draw_rect(spot,get_theme_color("font_color"),false,2.0)
-				draw_string(font,Vector2(spot.position.x+5,spot.get_center().y+font.get_ascent(text)/2.0-font.get_descent(text)/2.0),one.name,HORIZONTAL_ALIGNMENT_LEFT,-1,text,get_theme_color("font_color"))
+				draw_shape(one.shape,Vector2(spot.position.x+11+mark,spot.get_center().y),mark,get_theme_color("font_color"))
+				draw_string(font,Vector2(spot.position.x+15+mark*2,spot.get_center().y+font.get_ascent(text)/2.0-font.get_descent(text)/2.0),one.name,HORIZONTAL_ALIGNMENT_LEFT,-1,text,get_theme_color("font_color"))
 				continue
 			# A buried one is darker as well as marked.
 			draw_rect(spot,FILLS[int(one.train)%FILLS.size()].darkened(0.22*int(one.on_top>0)))
 			draw_rect(spot,INK,false,2.0+2.0*int(one.held))
 			var line: float=spot.get_center().y+font.get_ascent(text)/2.0-font.get_descent(text)/2.0
-			var left: float=spot.position.x+5
+			draw_shape(one.shape,Vector2(spot.position.x+11+mark,spot.get_center().y),mark,INK) # clear of the driver's dot
+			var left: float=spot.position.x+15+mark*2
 			draw_string(font,Vector2(left,line),one.name,HORIZONTAL_ALIGNMENT_LEFT,-1,text,INK)
 			if one.missed: draw_line(Vector2(left-2,spot.get_center().y),Vector2(left+font.get_string_size(one.name,HORIZONTAL_ALIGNMENT_LEFT,-1,text).x+2,spot.get_center().y),INK,2.0)
 			if one.called: draw_circle(spot.position+Vector2(6,6),3.5,INK)
@@ -658,3 +671,16 @@ class Place extends Button:
 		# Where the chosen container would stand: an open box with "!", because it would have to step aside again, or "?", because nobody knows.
 		var next: Rect2=ground(mini(boxes.size(),slots-1))
 		draw_string(font,Vector2(next.get_center().x,next.get_center().y+text*0.35),warns,HORIZONTAL_ALIGNMENT_LEFT,-1,text,INK)
+
+	## Filled shapes that differ in outline, in the order of SHAPES. None points down: that is the sign of a buried one.
+	func draw_shape(kind: int, at: Vector2, r: float, ink: Color) -> void:
+		match kind:
+			0: draw_rect(Rect2(at-Vector2(r,r)*0.85,Vector2(r,r)*1.7),ink)
+			1: draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r*1.2),at+Vector2(r,0),at+Vector2(0,r*1.2),at+Vector2(-r,0)]),ink)
+			2:
+				draw_rect(Rect2(at+Vector2(-r,-r*0.3),Vector2(r*2,r*0.6)),ink)
+				draw_rect(Rect2(at+Vector2(-r*0.3,-r),Vector2(r*0.6,r*2)),ink)
+			3: draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r),at+Vector2(r,r),at+Vector2(-r,r)]),ink)
+			_:
+				draw_rect(Rect2(at+Vector2(-r,-r*0.8),Vector2(r*2,r*0.5)),ink)
+				draw_rect(Rect2(at+Vector2(-r,r*0.3),Vector2(r*2,r*0.5)),ink)

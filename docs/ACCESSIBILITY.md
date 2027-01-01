@@ -35,13 +35,17 @@
 | No colour stands alone: each colour that depends on a state has a shape, a pattern or a word, and no text points by colour alone ([the places](#colour-is-never-alone)) | `tests/colour_cues_tests.gd` |
 | Menus, HUD and five panels have no unnamed focusable control | `tests/screen_reader_tests.gd` |
 
+## Container terminal with the keyboard
+
+Tab and the arrow keys reach every lane, stack, the train and each waiting driver; Enter chooses and places. `tests/terminal_screen_tests.gd` plays a whole shift from the Play page to the next shift with key events only. No person has tried it yet, and nobody has reviewed the Spanish of these pages ([#1906](https://github.com/02perstack/under-new-management/issues/1906)).
+
 ## Colour is never alone
 
 Until December 2026 these places told something by colour only. Each now has a second sign ([#1687](https://github.com/02perstack/under-new-management/issues/1687)).
 
 | Place | Before | Now also |
 |---|---|---|
-| Container terminal: the train of a container, and what is buried | new in January 2027 | the letter in the name; a triangle with a number, “!”, “?”, a dot and a line through the name |
+| Container terminal: the train of a container, and what is buried | new in January 2027 | the letter in the name and a shape before it (square, diamond, plus, triangle pointing up, two bars for the road), named on the page; a triangle with a number, “!”, “?”, a dot and a line through the name |
 | A tile where a machine, a room or a pasted layout does not fit | red | a cross |
 | Placement findings around a machine | green, gold, red | a cross for a problem, bars for the service side, a ring for the rest |
 | Capacity view | red, gold | a cross for stopped or full, a ring for waiting for work |
