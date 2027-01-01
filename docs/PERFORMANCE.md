@@ -54,6 +54,7 @@ While a shift runs, the game counts its frames for three seconds at a time. Unde
 | 5 | The floor is drawn at most ten times a second |
 
 - The drawn and the realistic floor have no 3D edges or shadows, so they go straight to step 4.
+- At steps 4 and 5 the arrow of the First Shift guide moves at the floor's pace too.
 - **It does not swing.** A step comes back after about 30 seconds at 36 frames a second or more. If it has to go again, it stays away until you choose another speed or another kind of floor, or open a smaller site.
 - **Detail that gains nothing comes back.** A browser does not tell the game how fast its screen is ([Godot](https://docs.godotengine.org/en/stable/classes/class_displayserver.html#class-displayserver-method-screen-get-refresh-rate) always answers -1 there), so a screen of 30 frames a second first looks like a slow computer and loses all five steps in about 15 seconds. When the last step is still slow, the best it reached becomes the limit for that speed, and the steps return one by one, in about two and a half minutes. Steps that did help stay away. Nobody has tried this on such a screen.
 - **It does not count** the longest frame of each three seconds (a save, for example), a pause, an open menu, a hidden browser tab or your own limit of 30 frames a second.

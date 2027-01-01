@@ -20,6 +20,7 @@ func run() -> void:
 	counting()
 	limits()
 	slow_screen()
+	guide_arrow()
 	flat_floor()
 	pictures()
 	same_shop()
@@ -179,6 +180,26 @@ func slow_screen() -> void:
 	detail.reset()
 	for time in 200: detail.judge(20.0 if detail.level<2 else 30.0,60.0)
 	check(detail.level==2,"the steps that did help stay away: step %d" % detail.level)
+	detail.reset()
+
+## The bobbing arrow of the first shift must not put off the next picture of the people in 3D.
+func guide_arrow() -> void:
+	with_3d(false)
+	game.paced=true
+	game.running=true
+	detail.level=5
+	for arrow in [false,true]:
+		var later: int=Time.get_ticks_msec()+60000
+		game.floor_drawn_ms=later
+		game.foreman.animating=arrow
+		game._process(0.0)
+		check(game.floor_drawn_ms==later,"between two floor pictures nothing starts the wait again, arrow %s" % arrow)
+		game.floor_drawn_ms=0
+		game._process(0.0)
+		check(game.floor_drawn_ms>0,"and a due picture is drawn, arrow %s" % arrow)
+	game.foreman.animating=false
+	game.running=false
+	game.paced=false
 	detail.reset()
 
 func flat_floor() -> void:

@@ -35142,5 +35142,23 @@
   "ACC-6308"
  ],
  "next_action": "Try it on a real screen of 30 frames a second or with a browser's battery saver; only the rule was tested."
+},
+{
+ "id": "ACC-6311",
+ "description": "The arrow of the first shift follows the pace of the floor, so people in 3D keep moving evenly (#1698)",
+ "acceptance": "At steps 4 and 5 the bobbing arrow asks for no floor picture of its own: between two floor pictures nothing starts the wait again, and a due picture is drawn, with and without the arrow. At steps 0 to 3 the arrow moves in every frame as before.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/detail_steps_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6308"
+ ],
+ "next_action": "Look at it once on the 3D floor while the detail is at step 4 or 5."
 }
 ]

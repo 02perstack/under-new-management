@@ -2677,7 +2677,7 @@ func _process(delta) -> void:
 	floor_3d.sync(delta,due or speed>=12 and int(detail.step().gap)==0)
 	var key: int=floor_painter.paused_key() if not running else 0
 	var moving_floor: bool=running and due
-	if moving_floor or floor_signals.fading and (due or int(detail.step().gap)==0) or foreman.animating or (not running and (key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS)):
+	if moving_floor or (floor_signals.fading or foreman.animating) and (due or int(detail.step().gap)==0) or (not running and (key!=paused_floor_key or Time.get_ticks_msec()-paused_floor_drawn_ms>=PAUSED_REDRAW_MS)):
 		floor_drawn_ms=Time.get_ticks_msec()
 		paused_floor_key=key
 		paused_floor_drawn_ms=Time.get_ticks_msec()
