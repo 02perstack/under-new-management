@@ -9,6 +9,7 @@ const WallView=preload("res://game/ui/wall_view.gd")
 const Scene3D=preload("res://game/render/workshop_3d_scene.gd")
 const LayoutTools=preload("res://game/planner/layout_tools.gd")
 const L=preload("res://game/ui/localization.gd")
+const Sites=preload("res://game/sim/site_market.gd")
 
 func run() -> void:
 	stages_follow_the_plan()
@@ -17,6 +18,8 @@ func run() -> void:
 	await on_the_floor()
 	await a_cancelled_work_says_so()
 	await things_arrive()
+	await another_site_stands()
+	await the_caption_is_whole()
 	if failures.is_empty(): print("PASS: ACC-6520 building work %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -45,7 +48,7 @@ func stages_follow_the_plan() -> void:
 		var now: Dictionary=heights(model)
 		var row: Array=[Works.stage(work,int(model.s.minute)),now.new.max()]
 		if seen.is_empty() or seen.back()!=row: seen.append(row)
-		check(now.old.all(func(rise): return rise==1.0),"the walls that stand stay") if row[0]==1 and seen.back()!=row else null
+		if row[0]==1: check(now.old.size()>0 and now.old.all(func(rise): return rise==1.0),"the walls that stand stay: %s" % [now.old])
 		model.tick()
 	check(seen==[[0,0.0],[1,0.5],[2,1.0]],"new walls are marked, half up and up: %s" % [seen])
 	check(int(model.s.minute)-int(work.start)==int(offer.minutes) and heights(model).new.is_empty(),"and stand as real walls at the minute of the quote")
@@ -166,6 +169,47 @@ func on_the_floor() -> void:
 	game.queue_free()
 	await settle()
 
+## The mark over a broken machine leaves the caption of the works whole, wherever the machine stands.
+func the_caption_is_whole() -> void:
+	var game=await start_game()
+	Placement.place(game.model,"r10",Vector2i(4,0))
+	Works.start(game.model,uid(game.model),"renovate","r04")
+	var painter=game.floor_painter
+	var station: Dictionary=game.model.s.stations[0]
+	station.broken=true
+	var mark: Dictionary={"scope":"machine","index":0,"id":"breakdown"}
+	var size: int=13+painter.floor_text_extra()
+	var caption:=Rect2(game.floor_camera.iso(Vector2(4,0))+Vector2(-30,-34)*game.zoom,Vector2(game.font.get_string_size(painter.works_caption(Works.works(game.model.s)[0]),HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+12.0,size+8))
+	var tried: int=0
+	for y in 5:
+		for x in game.model.site_width():
+			station.cell=[x,y]
+			if not game.floor_signals.icon_rect(mark).intersects(caption): continue
+			tried+=1
+			game.queue_redraw()
+			await settle(2)
+			check(painter.caption_rects.size()>0 and not painter.caption_rects.any(func(rect): return rect.intersects(game.floor_signals.icon_rect(mark))),"the caption keeps off the mark of a machine at %d, %d" % [x,y])
+	check(tried>0,"a mark stood in the way")
+	game.queue_free()
+	await settle()
+
+## Another site of the same business simply stands there.
+func another_site_stands() -> void:
+	var game=await start_game()
+	game.launch_business(1)
+	game.shell.enter_session()
+	set_cash(game.model,90000)
+	game.refresh()
+	Sites.open_site(game.model,"canal")
+	Sites.switch(game.model,"canal")
+	game.refresh()
+	check(Sites.current(game.model.s)=="canal","the business runs the other site")
+	Sites.switch(game.model,"hq")
+	game.refresh()
+	check(game.model.s.stations.size()>0 and game.building_show.arrivals.is_empty(),"its machines stand, and do not arrive in crates")
+	game.queue_free()
+	await settle()
+
 func a_cancelled_work_says_so() -> void:
 	for locale in ["en","es"]:
 		var game=await start_game()
@@ -213,10 +257,23 @@ func things_arrive() -> void:
 	show.watch()
 	check(show.station_step(station)==2 and show.arrivals.is_empty(),"and the machine stands")
 	game.cancel_tool()
-	# a move is no delivery
-	game.model.s.stations[-1].cell=[int(station.cell[0]),int(station.cell[1])]
+	# a move is no delivery, nor is its undo, nor what an undo brings back
+	var last: int=game.model.s.stations.size()-1
+	var aside:=Vector2i(-1,-1)
+	for y in game.model.site_height():
+		for x in game.model.site_width():
+			if aside.x<0 and Vector2i(x,y)!=at and game.model.place(0,Vector2i(x,y),last,0,true).is_empty(): aside=Vector2i(x,y)
+	var moved: String=game.model.place(0,aside,last)
 	game.refresh()
-	check(show.arrivals.is_empty(),"nothing is delivered twice")
+	check(game.model.cell_vec(game.model.s.stations[last].cell)==aside and show.arrivals.is_empty(),"a machine that was moved is not delivered: "+moved)
+	game.model.undo_layout()
+	game.refresh()
+	check(game.model.cell_vec(game.model.s.stations[last].cell)==at and show.arrivals.is_empty(),"nor one whose move was taken back")
+	game.model.dismantle_station(last)
+	game.refresh()
+	game.model.undo_layout()
+	game.refresh()
+	check(game.model.s.stations.size()==last+1 and show.arrivals.is_empty(),"nor one that was sold and taken back")
 	# a room rises
 	var spot:=Vector2i(-1,-1)
 	for y in game.model.site_height():
