@@ -5,7 +5,7 @@ extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const CalmStart=preload("res://game/ui/calm_start.gd")
-const SmallFloor=preload("res://game/ui/small_floor.gd")
+const SmallFloor=preload("res://game/ui/small_floor_ui.gd")
 ## Menu entries that no first shift uses: Friday Rush and the jump to the next scheduled order.
 const LATER_MENU=[4,7]
 const HIDDEN=["Products","Shift plan","Save a Ghost"]

@@ -36680,7 +36680,8 @@
  "owner": "Interface",
  "status": "implemented",
  "sources": [
-  "game/ui/small_floor.gd",
+  "game/ui/small_floor_ui.gd",
+  "game/sim/small_floor.gd",
   "game/ui/shell.gd",
   "game/ui/simple_mode.gd",
   "game/ui/job_ticket.gd",
@@ -36703,7 +36704,8 @@
  "owner": "Simulation",
  "status": "implemented",
  "sources": [
-  "game/ui/small_floor.gd",
+  "game/ui/small_floor_ui.gd",
+  "game/sim/small_floor.gd",
   "game/main.gd",
   "game/sim/shift_goals.gd"
  ],

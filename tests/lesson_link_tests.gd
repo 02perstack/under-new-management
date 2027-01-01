@@ -109,7 +109,7 @@ func last_page(game) -> void:
 	check(next.focus_mode==Control.FOCUS_ALL,"the keyboard reaches it")
 	next.pressed.emit()
 	await settle()
-	check(load("res://game/ui/small_floor.gd").on(game.model) and game.build_mode and not game.report_panel.visible,"it opens the small floor")
+	check(load("res://game/ui/small_floor_ui.gd").on(game.model) and game.build_mode and not game.report_panel.visible,"it opens the small floor")
 	check(saves(game)==before,"and that changes no save either")
 	game.shell.start_guide()
 	check(not is_same(game.model,game.scratch),"the first shift after it is saved as usual")

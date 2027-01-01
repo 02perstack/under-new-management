@@ -11,7 +11,7 @@ const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const L=preload("res://game/ui/localization.gd")
 const Investigation=preload("res://game/ui/investigation.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
-const SmallFloor=preload("res://game/ui/small_floor.gd")
+const SmallFloor=preload("res://game/ui/small_floor_ui.gd")
 
 ## #432 Stage 57: the recorded reason an order waits, as the end of "is waiting for ...".
 const WAITING_FOR={"Output blocked":"space for its finished output","Material held":"its held material to be released","Waiting for materials":"materials"}

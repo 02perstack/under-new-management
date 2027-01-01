@@ -9,7 +9,8 @@ func run() -> void:
 	await settle()
 	await tap(JOY_BUTTON_A)
 	assert(game.shell.screen==game.shell.TITLE)
-	# Title order: the first-shift button, Learn, then Play.
+	# Title order: the first-shift button, the small floor (#1702), Learn, then Play.
+	await tap(JOY_BUTTON_DPAD_DOWN)
 	await tap(JOY_BUTTON_DPAD_DOWN)
 	await tap(JOY_BUTTON_DPAD_DOWN)
 	var focused=root.gui_get_focus_owner()

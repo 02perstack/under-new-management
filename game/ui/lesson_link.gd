@@ -41,7 +41,7 @@ static func open(game, id: String) -> void:
 
 static func next_caption() -> String: return L.t("Next: design a small floor")
 
-static func go_on(game) -> void: load("res://game/ui/small_floor.gd").start(game)
+static func go_on(game) -> void: load("res://game/ui/small_floor_ui.gd").start(game)
 
 ## On the last page of a lesson: the one next step, above every other link.
 static func finish(game, id: String) -> void:

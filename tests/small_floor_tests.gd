@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## ACC-6354 (#1702): the title offers an empty room, four machines and one order, and the result leads to the first lesson.
 ## ACC-6355: where the machines stand decides whether the order is on time, by mouse or by keyboard, and no save changes.
 const L=preload("res://game/ui/localization.gd")
-const Floor=preload("res://game/ui/small_floor.gd")
+const Floor=preload("res://game/ui/small_floor_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
 ## Where Cutting, Forming, Assembly and Inspection stand.
@@ -110,6 +110,8 @@ func by_hand(game) -> void:
 	await settle()
 	check(Floor.on(game.model) and game.model.s.stations.size()==4 and game.model.s.jobs[0].due==kept.jobs[0].due,"and gets the same floor back")
 	for path in game.slot_paths(1): DirAccess.remove_absolute(path)
+	game.model.s.workplace.small_floor="yes"
+	check(not Floor.on(game.model),"a mark that the game never writes counts for nothing")
 
 func the_result(game) -> void:
 	await settle()
