@@ -5,6 +5,8 @@ extends RefCounted
 ## its template and no hand-written regex. Saved logs keep plain English text and translate the same way.
 
 const TEMPLATES=[
+	"Something small happens to %s, who spoke up in shift %d.",
+	"%s goes as well again as it did with %s. It took %d shifts.",
 	"The announced service of %s has begun. The machine is back at %s.",
 	"%s failed as the shift opened. No single cause: %d small lapses had added up since shift %d.",
 	"%s checked the standards: everything is done as agreed.",
@@ -53,6 +55,7 @@ const TEMPLATES=[
 	"%s took a %dm recovery break after a long stretch of work.",
 	"%s is tired. New batches will take 15%% longer until they rest.",
 	"%s is exhausted. New batches will take 30%% longer.",
+	"%s left out a step and did part of the work again: %d minutes more.",
 	"%s and %s now hand work over smoothly.",
 	"%s withdrew their notice. The commitment was kept.",
 	"%s: the retention commitment was not kept. They will leave at shift %d.",
@@ -966,6 +969,26 @@ const MESSAGES={
 	# The crew follows a written intent (#1589)
 	"The crew asks you first, as your page says: %s":"t",
 	"Order more %s?":"t",
+	# A promise that is open, or was broken long ago (#1620)
+	"%s: You said you would come back to me about it. Is it today?":"o",
+	"%s: In shift %d you let me down. You said you would come back to me.":"on",
+	# The gap somebody leaves (#1623)
+	"%s: You agreed something with %s and did not keep it. We all know that.":"oo",
+	"%s: %s handed in notice, and nobody agreed anything. That is what we talk about today.":"oo",
+	"%s: It is strange here without %s.":"oo",
+	"%s: Who does the work of %s now? Nobody here can do %s.":"oot",
+	"%s: %s has been gone for %d shifts, and still nobody here can do %s.":"oont",
+	"%s: Who does the work of %s now? We can share it, but something will be left undone.":"oo",
+	"%s: I do %s now, and I keep wondering how %s did it. It takes longer.":"oto",
+	"%s: Now I see what %s always did in %s: %s. Nobody had asked.":"oott",
+	"%s: I still look up when the door opens, as if %s were late.":"oo",
+	"Somebody who knew this work well has left: +%dm processing.":"n",
+	# Tiredness in how somebody behaves (#1616)
+	"%s answers with one word today. That is unusual.":"o",
+	"%s has gone back twice for a tool that was left behind.":"o",
+	"%s saw you coming and turned to another job.":"o",
+	"%s: I left out a step. I have not been myself for an hour, and I did not say so.":"o",
+	"%s left out a step and did part of the work again: +%dm processing.":"on",
 	# Thanks for good work (#1624)
 	"You thanked %s in front of the crew.":"o",
 	"You thanked %s in private.":"o",

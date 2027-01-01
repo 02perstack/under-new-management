@@ -7303,7 +7303,8 @@
      "side_2",
      "side_1",
      "extra_minutes",
-     "follow_up"
+     "follow_up",
+     "carried_on"
     ],
     "setup": {
      "business": 1,
@@ -7746,6 +7747,23 @@
       "minutes": 2,
       "each": true,
       "at": 887
+     },
+     {
+      "do": "note",
+      "key": "carried on",
+      "value": 1,
+      "at": 888,
+      "if": [
+       {
+        "fact": "with_new",
+        "at_least": 2
+       },
+       {
+        "fact": "follow_up",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ]
      },
      {
       "do": "pay",
@@ -8574,8 +8592,8 @@
      "es": "No tenía razón en todo: las notas viejas costaban tiempo cada día, y Sam no podía aprender de ellas. Lo que él recordaba era un jefe que se fue."
     },
     {
-     "fact": "with_new",
-     "at_least": 2,
+     "fact": "carried_on",
+     "at_least": 1,
      "en": "What you did in the fourth and fifth month answered that better than any argument.",
      "es": "Lo que hiciste en el cuarto y el quinto mes respondió a eso mejor que cualquier argumento."
     },

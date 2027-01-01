@@ -7,6 +7,7 @@ const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const ProgrammeUi=preload("res://game/ui/programme_ui.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
+const SpokeUpUi=preload("res://game/ui/spoke_up_ui.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const FUNDING_COST=preload("res://game/sim/simulation.gd").EXPANSION_COST
 const FUNDING_TRUST=2
@@ -220,6 +221,10 @@ static func show_morning(game) -> void:
 		panels.briefing.add_child(portrait)
 		lines.append(L.t("ON THE FLOOR")+"\n"+about(game,index))
 		game.report_navigation_link(L.f("Talk to %s",str(model.s.workers[index].name)),func(): show_morning(game),func(): game.talk_to_worker(index))
+	var small: String=SpokeUpUi.morning(model)
+	if not small.is_empty():
+		lines.append(small)
+		SpokeUpUi.offer(game,func(): show_morning(game))
 	for offer in Model.Recognition.offers(model):
 		lines.append(L.f("%s has a wish and wants to talk to you.",[str(model.s.workers[offer.who].name)]))
 		game.report_navigation_link(L.f("Listen to %s",[str(model.s.workers[offer.who].name)]),func(): show_morning(game),func(): preload("res://game/ui/recognition_ui.gd").open(game,offer.who))

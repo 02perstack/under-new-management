@@ -64,6 +64,12 @@ class RoleDayTests(unittest.TestCase):
         ruled['moments'][0]['options'][0]['do'] = [{'do': 'note'}]
         self.assertEqual(fingerprint(worded), fingerprint(day))
         self.assertNotEqual(fingerprint(ruled), fingerprint(day))
+        heard = {'fact': 'checked', 'at_least': 2}  # #1618: a spoken line may follow the count of questions, a goal may not
+        spoken, aimed = copy.deepcopy(day), copy.deepcopy(day)
+        spoken['moments'][0]['also'] = [heard]
+        aimed['play_goals'] = aimed['play_goals']+[heard]
+        self.assertEqual(fingerprint(spoken), fingerprint(day))
+        self.assertNotEqual(fingerprint(aimed), fingerprint(day))
 
     def test_every_playable_day_was_measured_as_it_is_and_is_balanced(self):
         """ACC-5000: a changed day needs a new measurement: python -m harness role-day <role>"""

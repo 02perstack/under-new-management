@@ -66,6 +66,7 @@
     "brand_pack_tests.gd",
     "breakdown_cause_tests.gd",
     "breakdown_choices_tests.gd",
+    "broken_promise_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
@@ -527,6 +528,7 @@
     "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
+    "spoke_up_tests.gd",
     "standard_cost_tests.gd",
     "standard_work_tests.gd",
     "standards_drift_tests.gd",
@@ -549,9 +551,11 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "the_gap_tests.gd",
     "theme_contrast_tests.gd",
     "three_shifts_tests.gd",
     "time_control_tests.gd",
+    "tired_signs_tests.gd",
     "title_doors_tests.gd",
     "touch_tests.gd",
     "tpm_practice_tests.gd",
@@ -2717,6 +2721,22 @@
     },
     "large_site_tests.gd": {
       "pattern": "PASS: large site \\d+ checks",
+      "count": 1
+    },
+    "the_gap_tests.gd": {
+      "pattern": "PASS: \\d+ checks of the gap somebody leaves",
+      "count": 1
+    },
+    "spoke_up_tests.gd": {
+      "pattern": "PASS: \\d+ checks of somebody who spoke up",
+      "count": 1
+    },
+    "broken_promise_tests.gd": {
+      "pattern": "PASS: \\d+ checks of broken promises",
+      "count": 1
+    },
+    "tired_signs_tests.gd": {
+      "pattern": "PASS: \\d+ checks of tired signs",
       "count": 1
     }
   }
