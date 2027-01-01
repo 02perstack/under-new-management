@@ -3315,6 +3315,7 @@ const UI={
 	"Use the arrow keys to move around the factory and Enter to inspect or place a machine.":"Usa las flechas para moverte por la fábrica e Intro para inspeccionar o colocar una máquina.",
 	"Under New Management: A Matter of Process":"Under New Management: A Matter of Process",
 	"Search orders":"Buscar pedidos",
+	"Switch scenario":"Cambiar de escenario",
 	"Switch scenario and replace the current unsaved shift?":"¿Cambiar de escenario y sustituir el turno actual sin guardar?",
 	"Optional save name":"Nombre de la partida (opcional)",
 	"Save selected slot":"Guardar en la ranura elegida",

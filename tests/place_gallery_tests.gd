@@ -201,6 +201,7 @@ func from_the_floor() -> void:
 	dialog=GalleryUi.open(game)
 	button(dialog,"OpenCopy").pressed.emit()
 	await settle()
+	check(dialog.get_node("Ask").title=="Open the copy","the question says what it is about: "+dialog.get_node("Ask").title)
 	check(dialog.get_node("Ask").dialog_text.contains("My own plan") and JSON.parse_string(Trial.kept()).name=="My own plan","the plan in the designer does not give way without a question")
 	dialog.get_node("Ask").get_ok_button().pressed.emit()
 	await settle()
@@ -297,6 +298,7 @@ func the_plan_that_gave_way() -> void:
 			continue
 		row.get_parent().get_node("DeleteEarlier").pressed.emit()
 		await settle()
+		check(start.get_node("Ask").title=="Delete","the question has a title of its own")
 		check(Trial.earlier().size()==3 and start.get_node("Ask").get_cancel_button().has_focus(),"nothing goes before the answer")
 		start.get_node("Ask").get_ok_button().pressed.emit()
 		await settle()

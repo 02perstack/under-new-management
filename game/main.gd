@@ -1990,6 +1990,7 @@ func switch_scenario() -> void:
 		reset_shift(friday)
 		return
 	var dialog=ConfirmationDialog.new()
+	dialog.title=L.t("Switch scenario")
 	dialog.dialog_text="Switch scenario and replace the current unsaved shift?"
 	add_child(dialog)
 	dialog.confirmed.connect(func(): reset_shift(friday); dialog.queue_free())
@@ -2195,6 +2196,7 @@ func confirm_save_action() -> void:
 		var item_name=save_name.text.strip_edges()
 		var write=saving_slot
 		var dialog=ConfirmationDialog.new()
+		dialog.title=L.t("Save game" if write else "Load game")
 		dialog.dialog_text=L.f("Replace this save?\n%s",[save_selector.get_item_text(slot)]) if write else "Load this save and replace the current unsaved shift?"
 		add_child(dialog)
 		dialog.confirmed.connect(func():

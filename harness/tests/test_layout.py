@@ -101,6 +101,16 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(read_json(ROOT/'harness/config.json')['godot_suites'], suite_names(ROOT))
 
 
+    def test_every_question_has_a_title(self):
+        """Without one Godot writes its own English title over the question, in Spanish too."""
+        found = []
+        for path in sorted((ROOT/'game').rglob('*.gd')):
+            lines = path.read_text(encoding='utf-8').splitlines()
+            for number, line in enumerate(lines):
+                made = re.search(r'(\w+)(?:: ?\w+)?\s*:?=\s*(?:Confirmation|Accept)Dialog\.new\(\)', line)
+                if made and not re.search(rf'\b{made[1]}\.title\b', '\n'.join(lines[number:number + 45])): found.append(f'{path.name}:{number + 1}')
+        self.assertEqual([], found)
+
     def test_simulation_never_imports_screens(self):
         """game/sim holds the rules; only text lookups may come from game/ui."""
         allowed = {'res://game/ui/localization.gd'}

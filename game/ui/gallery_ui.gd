@@ -150,6 +150,7 @@ static func delete(game, dialog: AcceptDialog, place: Dictionary) -> void:
 static func ask(parent: Node, question: String, yes: String, act: Callable) -> void:
 	var asking=ConfirmationDialog.new()
 	asking.name="Ask"
+	asking.title=L.t(yes)
 	asking.dialog_text=question
 	asking.dialog_autowrap=true
 	asking.ok_button_text=L.t(yes)
