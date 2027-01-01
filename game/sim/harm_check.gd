@@ -7,6 +7,7 @@ const Units=preload("res://game/sim/units.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const KEY="harm"
 const KINDS=["hurt","exposed","worn"] # in the order in which the result names them
+const WON="goal_met_at" ## Casual Factory goes on after its goal: the minute it was first met. What happens later takes no win back.
 const ROWS=60
 const AT_WORK=["To pickup","Carrying","Processing","Resuming"]
 
@@ -14,6 +15,7 @@ static func shift_of(state: Dictionary) -> int: return int(state.get("business",
 
 ## One more minute of the same harm to the same person is one row that grows.
 static func note(model, who: int, kind: String, station: int=-1, hazard: String="", order: int=-1) -> void:
+	if model.s.has(WON): return
 	var held: Array=model.s.get_or_add(KEY,[])
 	var fresh: Dictionary={"shift":shift_of(model.s),"who":str(model.s.workers[who].name),"kind":kind,"minutes":1,
 		"station":model.station_name(model.s.stations[station]) if station>=0 else "","hazard":hazard,"order":order}
@@ -39,6 +41,7 @@ static func advance(model) -> void:
 		if case.kind=="injury" and int(case.get("fired_at",-1))==int(model.s.minute): note(model,int(case.worker),"hurt",int(case.station))
 	for incident in model.s.get("safety_incidents",[]):
 		if incident.has("absent") and int(incident.minute)==int(model.s.minute): note(model,int(incident.absent),"hurt",int(incident.station),str(incident.hazard))
+	if model.s.get("casual_factory",false) and not model.s.has(WON) and load("res://game/sim/scenario_stars.gd").goal_met(model): model.s[WON]=int(model.s.minute)
 
 ## Who paid, the worst first: one row for each person, kind and cause. `shift` 0 means every shift there was.
 static func found(model, shift: int=0) -> Array:
@@ -61,6 +64,7 @@ static func paid_at_the_end(model) -> Array:
 	return rows if not rows.is_empty() or not model.business_goal_met() else paid(model)
 
 static func valid_state(state: Dictionary) -> bool:
+	if state.has(WON) and not Units.whole(state[WON],0,int(state.minute)): return false
 	if not state.has(KEY): return true
 	if not state[KEY] is Array or state[KEY].size()>ROWS: return false
 	return state[KEY].all(func(row): return row is Dictionary and row.size()==7 and Units.whole(row.get("shift"),1,shift_of(state)) and row.get("kind") is String and row.kind in KINDS \

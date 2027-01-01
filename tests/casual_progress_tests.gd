@@ -104,6 +104,17 @@ func goals_and_offers(game) -> void:
 	# ACC-6252 (#1633): the same run with somebody worn out names them first, has no stars and is no win; the way on stays.
 	dialog.free()
 	assert(Stars.stars(game.model)>0)
+	# Harm after the minute in which the goal was met takes no clean win back, also when the goal slips away again.
+	var won=game.model.copy_model()
+	won.tick()
+	assert(won.HarmCheck.paid(won).is_empty() and won.state_problem()=="",won.state_problem())
+	won.s.stations[0].equipment_level=1
+	won.HarmCheck.note(won,0,"worn",-1,"",1)
+	won.tick()
+	won.s.stations[0].equipment_level=2
+	assert(won.HarmCheck.paid(won).is_empty() and Stars.stars(won)>0,"a clean win stays clean")
+	won.s.goal_met_at=-1
+	assert(won.state_problem()!="","a damaged minute is refused")
 	game.model.HarmCheck.note(game.model,0,"worn",-1,"",1)
 	game.model.s.business.shift+=1 # a shop without an end: an earlier shift still counts
 	game.open_casual_orders()
