@@ -140,6 +140,8 @@ var underlay_offset=Vector2.ZERO
 var underlay_turns: int=0
 var underlay_file: String=""
 var lock_dimensions: CheckBox
+var stored: Callable=Exchange.when_kept # a test puts a browser with a blocked storage here
+var known_plan: String="" # a template, a file or a gallery entry as it was opened: it needs no second copy
 const UNDERLAY_DIR="user://underlays/"
 const MAX_DRAWING=8*1024*1024
 const DRAWING_SIDE=4096
@@ -1056,6 +1058,7 @@ func use_underlay(file_name: String, bytes: PackedByteArray, redraw: bool=true, 
 	underlay=ImageTexture.create_from_image(drawing.image)
 	var kept_name: String=file_name.get_file().validate_filename()
 	if kept_name.length()>120: kept_name=kept_name.get_basename().left(100)+"."+kept_name.get_extension().left(10) # the longest name a plan may hold
+	if store: kept_name=free_name(kept_name,bytes)
 	underlay_file=kept_name
 	var draft: Dictionary=read_draft() if store else {}
 	if not draft.is_empty() and draft.site.has("underlay") and Units.valid_underlay(draft.site):
@@ -1066,12 +1069,32 @@ func use_underlay(file_name: String, bytes: PackedByteArray, redraw: bool=true, 
 	if redraw: draw_grid()
 	if store:
 		DirAccess.make_dir_recursive_absolute(UNDERLAY_DIR)
-		var copy=FileAccess.open(UNDERLAY_DIR+kept_name,FileAccess.WRITE)
-		if copy==null or not copy.store_buffer(bytes): drawing_kept(false)
-		else:
-			copy.close()
-			Exchange.when_kept(get_tree(),UNDERLAY_DIR+kept_name,drawing_kept)
+		var path: String=UNDERLAY_DIR+kept_name
+		if FileAccess.get_file_as_bytes(path)==bytes or write_whole(path,bytes): stored.call(get_tree(),path,drawing_kept)
+		else: drawing_kept(false)
 	return ""
+
+## Writes the file and reads it back. Half a file is not left behind.
+static func write_whole(path: String, bytes: PackedByteArray) -> bool:
+	var file=FileAccess.open(path,FileAccess.WRITE)
+	if file==null: return false
+	file.store_buffer(bytes)
+	file.close()
+	if FileAccess.get_file_as_bytes(path)==bytes: return true
+	DirAccess.remove_absolute(path)
+	return false
+
+## The name under which this drawing can be kept: plans name their drawing, so a file with another picture is never replaced.
+## A file that is no readable picture, left by a write that failed, counts as free.
+func free_name(wanted: String, bytes: PackedByteArray) -> String:
+	var found: String=wanted
+	var number: int=2
+	while FileAccess.file_exists(UNDERLAY_DIR+found):
+		var there: PackedByteArray=FileAccess.get_file_as_bytes(UNDERLAY_DIR+found)
+		if there==bytes or PictureFile.read(there,DRAWING_SIDE).has("error"): break
+		found="%s_%d.%s" % [wanted.get_basename().left(100),number,wanted.get_extension().left(10)]
+		number+=1
+	return found
 
 func drawing_kept(stays: bool) -> void:
 	if not stays: feedback.text=Sound.refused(self,"The drawing is in use now, but it could not be stored. Load it again next time.")
@@ -2451,12 +2474,28 @@ func end_stroke() -> void:
 	write_draft(draft)
 	feedback.text=said
 
-## Another plan in the place of this one, as one step to undo.
-func open_plan(text: String) -> void:
+## Another plan in the place of this one, as one step to undo. The plan that gives way is put aside first (#1948); false
+## when that failed, and then it stays. `elsewhere`: the new plan can be opened again from where it came. `said` is what the
+## caller tells the player; what happened to the old plan follows it.
+func open_plan(text: String, elsewhere: bool=true, said: String="") -> bool:
 	end_stroke()
+	var broken: bool=not Scenario.draft_problem(source.text).is_empty()
+	var old: String=LayoutTest.kept() if broken else source.text # a text broken by hand: its last version that worked
+	var path: String=""
+	if not old in ["",text,known_plan]:
+		path=LayoutTest.set_aside(old)
+		if path.is_empty():
+			feedback.text=Sound.refused(self,"Your plan stays, because it could not be put aside. Free some disk space or save the plan first.")
+			return false
+		if broken: said+=" "+L.t("The text of your plan could not be read. Its last version that worked is under New plan, Your earlier plans.")
+	known_plan=text if elsewhere else ""
 	undo_drafts.append({"before":source.text,"after":text})
 	redo_drafts.clear()
 	show_draft(text)
+	feedback.text=said.strip_edges()
+	if not path.is_empty(): stored.call(get_tree(),path,func(stays: bool):
+		if not stays: feedback.text=(feedback.text+" "+Sound.refused(self,"The browser did not store the file, because its storage is full or blocked. It is gone when you close this page.")).strip_edges())
+	return true
 
 func restore_draft(history: Array[Dictionary], reverse: Array[Dictionary], redo: bool) -> void:
 	end_stroke()

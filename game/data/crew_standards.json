@@ -1,0 +1,30 @@
+{
+"version": 1,
+"status": "Draft (#1636). An AI tool wrote these standards and scenes. Nobody has reviewed them. None is about safety: a danger is said at once, by anybody.",
+"standards": [
+{"rule": {"en": "We measure the first piece of every batch.", "es": "Medimos la primera pieza de cada lote."},
+ "slip": {"en": "{name} starts on the second piece. The gauge still lies in its box.", "es": "{name} empieza con la segunda pieza. El calibre sigue en su caja."},
+ "said": {"en": "{by} holds up the gauge: “This one wants to know about the first piece.”", "es": "{by} levanta el calibre: «Este pregunta por la primera pieza»."}},
+{"rule": {"en": "Whoever sees that an order will be late says so at once.", "es": "Quien ve que un pedido va a llegar tarde lo dice enseguida."},
+ "slip": {"en": "{name} looks at the order sheet, then at the clock, and says nothing.", "es": "{name} mira la hoja del pedido, después el reloj, y no dice nada."},
+ "said": {"en": "{by} taps on the sheet: “You have seen it too. Will you tell them, or shall I?”", "es": "{by} da un golpecito en la hoja: «Tú también lo has visto. ¿Lo dices tú o lo digo yo?»"}},
+{"rule": {"en": "Tools go back to their place before the break.", "es": "Las herramientas vuelven a su sitio antes de la pausa."},
+ "slip": {"en": "{name} goes for coffee. The wrench stays on the bench.", "es": "{name} se va a por café. La llave se queda en el banco."},
+ "said": {"en": "{by} points at the empty hook and waits. That is enough.", "es": "{by} señala el gancho vacío y espera. Con eso basta."}},
+{"rule": {"en": "We hand over in person, with everything that is still open.", "es": "Damos el relevo en persona, con todo lo que queda pendiente."},
+ "slip": {"en": "{name} leaves a note on the machine: “All good.”", "es": "{name} deja una nota en la máquina: «Todo bien»."},
+ "said": {"en": "{by} brings the note back: “What does “all good” leave out?”", "es": "{by} le devuelve la nota: «¿Y qué se queda fuera de ese “todo bien”?»"}},
+{"rule": {"en": "Whoever leaves a machine leaves it clean.", "es": "Quien deja una máquina la deja limpia."},
+ "slip": {"en": "{name} walks away. Chips lie on the table of the machine.", "es": "{name} se marcha. En la mesa de la máquina quedan virutas."},
+ "said": {"en": "{by} holds out the brush. Both of them have to laugh.", "es": "{by} le tiende el cepillo. A los dos les da la risa."}},
+{"rule": {"en": "We count deliveries on the pallet, not on the note.", "es": "Contamos las entregas en el palé, no en el albarán."},
+ "slip": {"en": "{name} signs the delivery note without a look at the pallet.", "es": "{name} firma el albarán sin mirar el palé."},
+ "said": {"en": "{by} begins to count aloud. After the third box {name} counts too.", "es": "{by} empieza a contar en voz alta. Desde la tercera caja {name} cuenta también."}},
+{"rule": {"en": "Whoever is stuck calls somebody after ten minutes.", "es": "Quien se atasca llama a alguien a los diez minutos."},
+ "slip": {"en": "{name} has been trying the same thing for a quarter of an hour, alone.", "es": "{name} lleva un cuarto de hora intentando lo mismo, sin ayuda de nadie."},
+ "said": {"en": "{by} stops beside {name}: “Ten minutes were over a while ago. Show me.”", "es": "{by} se para junto a {name}: «Los diez minutos pasaron hace rato. Enséñamelo»."}},
+{"rule": {"en": "We write on the sheet what we did, not what was planned.", "es": "Apuntamos en la hoja lo que hicimos, no lo que estaba previsto."},
+ "slip": {"en": "{name} fills in the whole sheet before the work has begun.", "es": "{name} rellena la hoja entera antes de empezar el trabajo."},
+ "said": {"en": "{by} reads the sheet aloud, including the work that nobody has done yet.", "es": "{by} lee la hoja en voz alta, también el trabajo que nadie ha hecho todavía."}}
+]
+}

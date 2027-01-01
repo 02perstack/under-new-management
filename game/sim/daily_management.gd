@@ -197,21 +197,27 @@ const RETRY_MINUTES=5
 
 ## G-084: what the meeting delegated is done by its owner, without the player pressing each one. Work that cannot start yet
 ## (the machine is running, the part is on its way) is tried again while the shift runs.
-static func hand_over(model) -> void:
+static func hand_over(model, kinds: Array=CARRIES) -> void:
 	if model.shift_ended(): return
 	var actions: Array=model.s.business.get("daily_actions",[])
 	for action in actions:
-		if not action.get("auto",false) or action.has("done_at") or action.state=="closed" or not condition_holds(model,action): continue
+		if action.kind not in kinds or not action.get("auto",false) or action.has("done_at") or action.state=="closed" or not condition_holds(model,action): continue
 		# A second meeting may list the same trouble again before the first answer has worked.
 		if actions.any(func(other): return other.has("done_at") and other.state!="closed" and other.kind==action.kind and other.ref==action.ref and int(other.shift)==int(action.shift)): continue
 		if action.kind=="material":
 			var kind: int=model.material_kind(model.s.jobs[str(action.ref).get_slice(":",1).to_int()])
 			if model.s.supply.incoming.any(func(delivery): return int(delivery.kind)==kind): continue
+			if model.ShiftIntent.asks(model,"buy"): # #1589
+				model.ShiftIntent.ask(model,kind)
+				continue
+		elif model.ShiftIntent.asks(model,model.ShiftIntent.line_for(action.kind)): continue # the page tells the learner itself, and no spare is bought
 		if action.kind=="breakdown" and int(model.s.supply.get("spares",0))==0 and int(model.s.supply.get("spare_due",0))==0: model.buy_spare()
 		carry_out(model,action.id)
 
 static func advance(model) -> void:
-	if int(model.s.minute)%RETRY_MINUTES==0 and model.s.get("business",{}).has("daily_actions"): hand_over(model)
+	if not model.s.get("business",{}).has("daily_actions"): return
+	if int(model.s.minute)%RETRY_MINUTES==0: hand_over(model)
+	elif model.ShiftIntent.asks(model,"buy"): hand_over(model,["material"]) # a request stands under Alerts at every minute
 
 ## What the owners did this shift, for the evening report.
 static func done_this_shift(model) -> Array:

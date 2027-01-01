@@ -4,6 +4,8 @@ const Challenges=preload("res://game/sim/layout_challenges.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
+const Trial=preload("res://game/sim/layout_trial.gd")
+const Gallery=preload("res://game/sim/place_gallery.gd")
 const WORKSHOP="res://Training/showcase-small-fabrication.json"
 const WIDTH=680.0
 var editor
@@ -28,6 +30,14 @@ func _init(owner_editor, first_plan: String) -> void:
 	heading("Or take a challenge")
 	for challenge in Challenges.LIST:
 		card("Challenge_"+challenge.id,challenge.name,Challenges.task(challenge),JSON.stringify(Challenges.plan(challenge),"\t"),records(Challenges.best(challenge.id)))
+	var earlier: Array=Trial.earlier()
+	if not earlier.is_empty(): heading("Your earlier plans")
+	for entry in earlier: earlier_card(entry)
+	var others: Array=Trial.no_plans()
+	if not others.is_empty():
+		var left: Label=load("res://game/ui/gallery_ui.gd").words(L.f("Left alone, because they are damaged or are not plans of this game: %s",[", ".join(PackedStringArray(others))]))
+		left.name="Skipped"
+		body.add_child(left)
 	canceled.connect(queue_free)
 	confirmed.connect(queue_free)
 
@@ -46,7 +56,24 @@ func heading(words: String) -> void:
 	label.add_theme_font_override("font",UiTheme.strong_font())
 	body.add_child(label)
 
-func card(key: String, caption: String, brief: String, plan: String, below: String="") -> void:
+## #1948: a plan that gave way to another one.
+func earlier_card(entry: Dictionary) -> void:
+	var row: HBoxContainer=card("Earlier_"+entry.path.get_file().get_basename(),entry.name,L.f("Put aside on %s. Machines: %d.",[entry.date,entry.machines]),entry.plan)
+	var choose: Button=row.get_child(0)
+	choose.auto_translate_mode=Node.AUTO_TRANSLATE_MODE_DISABLED # the name is the player's own
+	choose.accessibility_name="%s, %s" % [entry.name,entry.date]
+	choose.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var delete: Button=editor.tool_button(row,"DeleteEarlier","Delete…")
+	delete.accessibility_name="%s %s, %s" % [L.t("Delete…"),entry.name,entry.date]
+	delete.pressed.connect(func(): load("res://game/ui/gallery_ui.gd").ask(self,L.f("Delete your plan “%s” of %s? It is gone for good.",[entry.name,entry.date]),"Delete",func():
+		if not Gallery.remove(entry.path):
+			editor.feedback.text=editor.Sound.refused(editor,"The entry could not be deleted. Close programs using the file, then try again.")
+			return
+		editor.known_plan="" # the designer may hold the only one now
+		row.queue_free()
+		get_ok_button().grab_focus()))
+
+func card(key: String, caption: String, brief: String, plan: String, below: String="") -> HBoxContainer:
 	var row=HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
 	body.add_child(row)
@@ -57,8 +84,8 @@ func card(key: String, caption: String, brief: String, plan: String, below: Stri
 	var choose: Button=editor.tool_button(row,key,caption)
 	choose.custom_minimum_size.x=WIDTH*0.34
 	choose.pressed.connect(func():
-		editor.open_plan(plan)
-		editor.feedback.text=L.t("Undo edit brings your earlier plan back.")
+		editor.open_plan(plan,true,L.t("Undo edit brings your earlier plan back."))
 		hide()
 		queue_free())
 	row.add_child(words)
+	return row

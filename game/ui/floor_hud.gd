@@ -24,6 +24,8 @@ const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const CashTiming=preload("res://game/sim/cash_timing.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
+const DeviceWords=preload("res://game/ui/device_words.gd")
+const FirstHourWords=preload("res://game/ui/first_hour_words.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 ## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
 ## and a kind word carry the meaning, so it never depends on colour; urgent cues hold longest.
@@ -1058,7 +1060,7 @@ func rail_pressed(caption: String) -> void:
 			host.cancel_tool()
 			if host.walking: host.toggle_walk()
 			if host.build_mode: host.set_build_mode(false)
-			host.set_status(L.t("Select: click a machine, order marker or person on the floor."))
+			host.set_status(DeviceWords.say("Select: click a machine, order marker or person on the floor."))
 		"Machines": host.hud_panels.open_machine_overview()
 		"Lenses": open_lens_menu()
 		"Undo": host.layout_history_step(false)
@@ -1645,7 +1647,7 @@ func sync_order_card() -> void:
 func sync_machine_card() -> void:
 	var empty: bool=card_kind=="empty"
 	worker_name.text=L.t("Inspector") if empty else L.dynamic(host.model.station_name(host.model.s.stations[host.selected_station]))+Status.twin_number(host.model,host.selected_station)
-	card_hint.text=L.t("Click a machine or a person on the floor to inspect it.")
+	card_hint.text=DeviceWords.say("Click a machine or a person on the floor to inspect it.")
 	var issue: String="" if empty else host.hud_panels.machine_issue(host.selected_station)
 	if not empty:
 		var activity: String=host.model.station_activity(host.selected_station)
@@ -1906,7 +1908,8 @@ func gate_guide() -> void:
 func sync_goals() -> void:
 	var shell=host.shell
 	var guide_step: int=shell.guide_step if shell!=null and shell.guided_model==host.model else -1
-	var goals: Array=JobTicket.objectives(host.model,guide_step,host.casual_mode.casual_goal,host.casual_mode.casual_goal_met)
+	var first: String=FirstHourWords.kind(host) # #1711: everyday words, and no formal name before it was used
+	var goals: Array=JobTicket.objectives(host.model,guide_step,host.casual_mode.casual_goal,host.casual_mode.casual_goal_met,"" if first.is_empty() else FirstHourWords.RUSH_GOAL)
 	var lines: Array[String]=[]
 	for goal in goals: lines.append(JobTicket.line(goal))
 	if not host.mission.text.is_empty(): lines.push_front("
@@ -1914,7 +1917,7 @@ func sync_goals() -> void:
 ")).map(func(line): return L.dynamic(line))))
 	# #64: the scenario opens with what it practises.
 	var practised: Array=ConceptIndex.for_session(host.model)
-	if not practised.is_empty() and not host.model.is_campaign(): lines.append(L.f("Practising: %s",", ".join(practised)))
+	if not practised.is_empty() and first.is_empty() and not host.model.is_campaign(): lines.append(L.f("Practising: %s",", ".join(practised)))
 	var header: String=L.t("ORDER TICKET")
 	if host.tracked_order>=0 and host.tracked_order<host.model.s.jobs.size():
 		var job: Dictionary=host.model.s.jobs[host.tracked_order]
@@ -1923,13 +1926,14 @@ func sync_goals() -> void:
 		if not progress.is_empty(): lines.push_front(progress)
 		announce_progress(progress)
 		if job.status!="Delivered":
-			var step="#%02d   "%(host.tracked_order+1)+L.job(job.name)+"   /   "+L.dynamic(job.status)
+			var status: String=FirstHourWords.status(host,job)
+			var step="#%02d   "%(host.tracked_order+1)+L.job(job.name)+"   /   "+status
 			for worker in host.model.s.workers:
 				if int(worker.get("job",-1))==host.tracked_order and not worker.has("departed"):
 					step+="   /   "+str(worker.name)
 					break
 			lines.push_front(step)
-			header="#%02d   "%(host.tracked_order+1)+L.dynamic(job.status)
+			header="#%02d   "%(host.tracked_order+1)+status
 	else: progress_said=[host.model,-1,""]
 	# #432: while the guide gives the step, the ticket waits folded, unless the player is following an order on it.
 	var guiding: bool=guide_step>=0 and guide_step<5 and host.tracked_order<0

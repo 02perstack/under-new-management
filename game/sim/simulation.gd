@@ -85,6 +85,8 @@ const Huddle=preload("res://game/sim/huddle.gd")
 const ShiftPreparation=preload("res://game/sim/shift_preparation.gd")
 const Recognition=preload("res://game/sim/recognition.gd")
 const Evenings=preload("res://game/sim/evenings.gd")
+const HarmCheck=preload("res://game/sim/harm_check.gd")
+const CrewStandards=preload("res://game/sim/crew_standards.gd")
 const SpokeUp=preload("res://game/sim/spoke_up.gd")
 const WeekPromises=preload("res://game/sim/week_promises.gd")
 const Handover=preload("res://game/sim/handover.gd")
@@ -1990,6 +1992,8 @@ func next_business_shift() -> String:
 	Wellbeing.close_shift(self)
 	PerformanceTrend.record(self,int(business.shift))
 	business.shift+=1
+	if s.minute-shift_start()==SHIFT_LENGTH: business.erase("last_start")
+	else: business.last_start=shift_start() # a night or other hours made the last shift longer or shorter (recognition.gd)
 	business.shift_start=s.minute
 	Wellbeing.open_shift(self)
 	var unattended_night: bool=business.has("night") # its minutes were played, so deliveries have travelled already
@@ -4712,6 +4716,8 @@ static func systems() -> Array[Dictionary]:
 		{name="thanks",valid=func(st): return Recognition.valid_state(st)},
 		{name="speaking up",valid=func(st): return SpokeUp.valid_state(st),advance=func(sim): SpokeUp.advance(sim)},
 		{name="evenings",valid=func(st): return Evenings.valid_state(st),advance=func(sim): Evenings.advance(sim)},
+		{name="harm",valid=func(st): return HarmCheck.valid_state(st),advance=func(sim): HarmCheck.advance(sim)},
+		{name="crew standards",valid=func(st): return CrewStandards.valid_state(st),advance=func(sim): CrewStandards.advance(sim)},
 		{name="week promises",valid=func(st): return WeekPromises.valid_state(st),advance=func(sim): if sim.s.has(WeekPromises.KEY): WeekPromises.advance(sim)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="utility interruption",valid=func(st): return UtilityInterruption.valid_state(st)},

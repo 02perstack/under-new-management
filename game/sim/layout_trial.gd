@@ -6,6 +6,7 @@ const Traffic=preload("res://game/sim/planner_traffic.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const L=preload("res://game/ui/localization.gd")
 const KEPT="user://site_designer_plan.json"
+const ASIDE="user://earlier_plans"
 ## No test runs longer than this, however long the plan's shift is.
 const LONGEST=480
 ## From this share of the test on, one machine sets the pace of the whole shop.
@@ -150,6 +151,50 @@ static func kept(path: String=KEPT) -> String:
 	if not FileAccess.file_exists(path): return ""
 	var plan: String=FileAccess.get_file_as_string(path)
 	return plan if Scenario.draft_problem(plan).is_empty() else ""
+
+## A plan that gives way to another one, in a file of its own: its path, or "" when it could not be written.
+## shortcut: no limit and no clean-up, the player deletes them in the list; give it a limit when lists get long.
+static func set_aside(plan: String, folder: String=ASIDE) -> String:
+	for entry in earlier(folder): if entry.plan==plan: return entry.path
+	DirAccess.make_dir_recursive_absolute(folder)
+	var stem: String=folder.path_join("plan_"+Time.get_datetime_string_from_system().left(19).replace(":","-"))
+	var number: int=1
+	while FileAccess.file_exists("%s_%03d.json" % [stem,number]): number+=1
+	var path: String="%s_%03d.json" % [stem,number]
+	var file=FileAccess.open(path,FileAccess.WRITE)
+	if file!=null:
+		file.store_string(plan)
+		file.close()
+		if FileAccess.get_file_as_string(path)==plan: return path
+		DirAccess.remove_absolute(path)
+	return ""
+
+## The plans that gave way, the last one first: {"path","name","date","machines","plan"}. Only what the designer can open.
+static func earlier(folder: String=ASIDE) -> Array:
+	var found: Array=[]
+	if not DirAccess.dir_exists_absolute(folder): return found
+	var files: Array=Array(DirAccess.get_files_at(folder))
+	files.sort()
+	files.reverse()
+	for file in files:
+		var plan: String=plan_in(folder.path_join(file))
+		if plan.is_empty(): continue
+		var data: Dictionary=JSON.parse_string(plan)
+		var date: String=file.trim_prefix("plan_").get_slice("_",0)
+		found.append({"path":folder.path_join(file),"name":str(data.get("name","")),"date":date.left(10)+" "+date.substr(11).replace("-",":"),"machines":data.get("stations",[]).size(),"plan":plan})
+	return found
+
+## The text of a file when it is a plan, else "". Its size is asked first.
+static func plan_in(path: String) -> String:
+	var file=FileAccess.open(path,FileAccess.READ)
+	if file==null or file.get_length()>Scenario.MAX_TEXT*4: return ""
+	var plan: String=file.get_buffer(file.get_length()).get_string_from_utf8()
+	return plan if Scenario.draft_problem(plan).is_empty() else ""
+
+## The names of the files beside them that are no plans. Nothing touches these.
+static func no_plans(folder: String=ASIDE) -> Array:
+	if not DirAccess.dir_exists_absolute(folder): return []
+	return Array(DirAccess.get_files_at(folder)).filter(func(file): return plan_in(folder.path_join(file)).is_empty())
 
 ## Whether the shift on the floor is the kept plan being tried.
 static func on_floor(model, path: String=KEPT) -> bool:

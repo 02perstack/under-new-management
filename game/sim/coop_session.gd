@@ -231,7 +231,7 @@ func view(player: int) -> Dictionary:
 	return {"ok":true,"player":player+1,"duties":duties(player) if player>=0 else [],
 		"players":range(codes.size()).map(func(i): return {"here":here(i),"duties":duties(i)}),
 		"running":running,"clock":Model.clock_at(int(s.minute)),"shift":int(business.shift),"ended":model.shift_ended(),"cash":int(s.cash),
-		"on_time":model.on_time(),"target":model.delivery_target(),"won":model.business_goal_met(),"limit":int(s.cap),
+		"on_time":model.on_time(),"target":model.delivery_target(),"won":model.business_goal_met() and Model.HarmCheck.paid(model).is_empty(),"limit":int(s.cap),
 		"rows":rows,"receiving":[model.receiving_cell().x,model.receiving_cell().y],"dispatch":[model.dispatch_cell().x,model.dispatch_cell().y],
 		"machines":s.stations.map(func(station): return {"kind":int(station.kind),"broken":station.get("broken",false),"name":model.station_name(station),"cells":model.station_cells(station).map(func(cell): return [cell.x,cell.y]),
 			"state":"Broken" if station.get("broken",false) else ("Service" if int(station.get("service_left",0))>0 else ("Working" if int(station.busy)>=0 else "Idle")),"wear":int(station.get("wear",0))}),

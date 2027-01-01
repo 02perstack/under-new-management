@@ -94,6 +94,16 @@ func shared() -> void:
 		two.seen={0:Time.get_ticks_msec()}
 		two.step(5.0)
 	check(two.model.shift_ended() and two.model.s.completed>0,"the shift closes with orders delivered: %d" % two.model.s.completed)
+	var page=Host.new()
+	page.session=two
+	var before=two.model.s.get("harm")
+	two.model.s.erase("harm")
+	check(page.translated(two.view(0)).paid=="","ACC-6252: nobody paid, so the page says nothing")
+	two.model.HarmCheck.note(two.model,0,"worn",-1,"",1)
+	check(page.translated(two.view(-1)).paid.contains(str(two.model.s.workers[0].name)) and page.CoopPage.html().find('id="paid"')<page.CoopPage.html().find('id="clock"'),"players and watchers read who paid, above the figures")
+	two.model.s.erase("harm")
+	if before!=null: two.model.s.harm=before
+	page.free()
 	var problem: Dictionary=two.Problems.tomorrow(two.model)
 	if not problem.is_empty():
 		var id: String=two.Problems.ANSWERS[problem.kind].keys()[-1]

@@ -19,6 +19,7 @@ func run() -> void:
 	L.select_locale("en")
 	texts()
 	choice()
+	nights()
 	sometimes()
 	saves()
 	game=load("res://main.tscn").instantiate()
@@ -45,6 +46,11 @@ func texts() -> void:
 				check(RegEx.create_from_string("\\d|%").search(words)==null,"%s %s %s has no figure: %s" % [id,part,lang,words])
 				check(RegEx.create_from_string("(?i)\\b(ill|illness|sick|doctor|therap\\w*|depress\\w*|burnout|medic\\w*|enferm\\w*|médic\\w*|depres\\w*|terap\\w*|should see|deberías)\\b").search(words)==null,"%s %s %s names no illness and gives no advice: %s" % [id,part,lang,words])
 		check(scenes[id].text.en.split(" ").size()<=70,"%s is short: %d words" % [id,scenes[id].text.en.split(" ").size()])
+
+	# The same scene stands for a school play, an appointment, keys and a way home from hospital: it may not say how that went.
+	for lang in ["en","es"]:
+		var told: String=str(scenes.declined.text[lang])
+		check(RegEx.create_from_string("(?i)went ahead|without|next time|se hizo|\\bsin\\b|próxima vez").search(told)==null,"a refused wish is told as true for every wish in the game: "+told)
 
 func shop(campaign: bool=false) -> Model:
 	var model=Model.new()
@@ -104,11 +110,47 @@ func choice() -> void:
 	Talk.hold(kind,1,"performance","listen_first")
 	finish(kind)
 	check(last(kind).is_empty(),"nor is a talk that went well called a hard one")
+	var open=Model.new()
+	open.start_business(1)
+	happen(open,"overtime",1)
+	open.s.mode="sandbox"
+	for job in open.s.jobs: job.status="Delivered"
+	Evenings.advance(open)
+	check(open.is_sandbox() and open.shift_ended() and not open.s.has(Evenings.KEY),"a sandbox has no end of the day, and no scene")
+	var gone=shop()
+	happen(gone,"overtime",1)
+	gone.s.workers[1].departed={"minute":int(gone.s.minute),"shift":1,"cause":"test"}
+	while int(gone.s.minute)<gone.shift_limit(): gone.s.minute+=1
+	Evenings.choose(gone)
+	check(not gone.s.has(Evenings.KEY),"nobody looks into the home of somebody who has left")
+	var same=shop()
+	happen(same,"overtime",1)
+	same.s.minute=same.shift_limit()
+	var shop_before: Dictionary=same.s.duplicate(true)
+	Evenings.choose(same)
+	check(same.s.has(Evenings.KEY),"a scene is chosen")
+	same.s.erase(Evenings.KEY)
+	check(same.s==shop_before,"and nothing else in the shop changes")
 	var lesson=shop()
 	lesson.s.business.authored_day=true
 	happen(lesson,"overtime",1)
 	finish(lesson)
 	check(last(lesson).is_empty(),"a day that was written for a role stays as it was written")
+
+## Who works through the night is not at home in the evening.
+func nights() -> void:
+	for also in [false,true]:
+		var model=shop(true)
+		happen(model,"hard_talk",1)
+		if also: happen(model,"overtime",2)
+		finish(model)
+		check(last(model).id=="hard_talk","the day ends at Jules's home")
+		for index in 2: model.s.workers[index].skills=[0,1]
+		check(model.Delegation.appoint(model,"floor",1,0,500).contains("Jules"),"Jules leads the night")
+		check(model.start_night()=="" and 1 in model.s.business.night.crew and 2 not in model.s.business.night.crew,"with a small crew: "+str(model.s.business.get("night")))
+		finish(model)
+		check(model.night_over() and last(model).get("name","")==(model.s.workers[2].name if also else ""),"nobody is at home who worked all night (somebody else has a scene: %s): %s" % [also,last(model)])
+		check(model.state_problem().is_empty(),"and it can be saved: "+model.state_problem())
 
 ## Overtime for everybody, shift after shift: some evenings, not all, and not the same scene each time.
 func sometimes() -> void:
@@ -121,7 +163,7 @@ func sometimes() -> void:
 		Evenings.choose(model)
 		told.append(last(model).get("id",""))
 		Evenings.choose(model)
-	check(told.count("overtime")==2 and told[0]=="overtime" and told[1]=="" and told.slice(1,1+Evenings.REPEAT).count("overtime")<=1,"the same scene comes back only after a while: "+str(told))
+	check(Evenings.REPEAT==6 and told.find("overtime",1)==6 and told.count("overtime")==2 and told[0]=="overtime" and told[1]=="" and told.slice(1,1+Evenings.REPEAT).count("overtime")<=1,"the same scene comes back only after a while: "+str(told))
 	model.s.business.shift=20
 	model.s.workers[0].overtime_log.append({"shift":20,"minutes":30})
 	Evenings.choose(model)
@@ -181,6 +223,10 @@ func screen() -> void:
 	if row.size()==1: row[0].pressed.emit()
 	await settle()
 	check(Ui.wanted(game),"and it brings them back")
+	for yes in [false,true]:
+		Ui.want(game,yes)
+		var disk:=ConfigFile.new()
+		check(disk.load(game.shell.SETTINGS_PATH)==OK and disk.get_value("gameplay","evening_scenes",null)==yes,"the switch stands on the disk: %s" % yes)
 	game.shell.enter_session()
 	game.show_report()
 	await settle()

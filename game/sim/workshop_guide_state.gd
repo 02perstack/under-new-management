@@ -39,12 +39,20 @@ static func answer_extra_order(model, terms: Dictionary, take: bool) -> Dictiona
 	model.log_event("Extra order taken from a customer.")
 	return order
 
+## #1714: a lamp in a box that nobody asked for. It costs money and no time; the answer stays with the shift.
+static func answer_lamp(model, cost: int, take: bool) -> void:
+	model.s.workshop_guide.lamp=take
+	if not take: return
+	model.spend(cost)
+	model.log_event("You put a hand lamp in the box of order 01. Nobody had asked for it.")
+
 static func valid(state: Dictionary, shift_length: int) -> bool:
 	if not state.has("workshop_guide"): return true
 	var guide=state.workshop_guide
 	if not guide is Dictionary or guide.get("kind") not in [FIRST_SHIFT,FIRST_SHIFT_AWAY,RUSH,TRANSFER]: return false
 	if guide.has("prediction_locked") and not guide.prediction_locked is bool: return false
 	if guide.has("extra_refused") and not guide.extra_refused is bool: return false
+	if guide.has("lamp") and not guide.lamp is bool: return false
 	if guide.has("reflection_on") and not guide.reflection_on is bool: return false
 	var notes=guide.get("notes")
 	if not notes is Dictionary: return false

@@ -994,6 +994,7 @@ const MESSAGES={
 	# Thanks for good work (#1624)
 	"You thanked %s in front of the crew.":"o",
 	"You thanked %s in private.":"o",
+	"%s reminded a colleague of a standard that the crew agreed.":"o",
 	# Faults that an instructor planned (#1569)
 	"The supplier calls: what is on the road comes %d minutes later.":"n",
 	"%s feels ill and leaves the floor for %d minutes.":"on",

@@ -34,6 +34,9 @@
     "proof_save_tests.gd": 240,
     "dilemma_limits_tests.gd": 240,
     "dilemma_tests.gd": 480,
+    "harm_check_tests.gd": 240,
+    "harm_days_tests.gd": 300,
+    "harm_versions_tests.gd": 240,
     "people_case_tests.gd": 240,
     "people_friend_tests.gd": 360,
     "people_limit_tests.gd": 240,
@@ -130,6 +133,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
+    "crew_standards_tests.gd",
     "crew_switch_tests.gd",
     "crew_wellbeing_tests.gd",
     "culture_tests.gd",
@@ -184,6 +188,7 @@
     "financing_tests.gd",
     "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
+    "first_hour_words_tests.gd",
     "first_shifts_tests.gd",
     "five_s_tests.gd",
     "floor_3d_tests.gd",
@@ -216,6 +221,9 @@
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "handover_tests.gd",
+    "harm_check_tests.gd",
+    "harm_days_tests.gd",
+    "harm_versions_tests.gd",
     "hazard_results_tests.gd",
     "hazard_review_tests.gd",
     "heijunka_tests.gd",
@@ -225,6 +233,7 @@
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
     "huddle_tests.gd",
+    "hut_lamp_tests.gd",
     "improvement_modules_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
@@ -1036,6 +1045,14 @@
     },
     "first_30_minutes_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "hut_lamp_tests.gd": {
+      "pattern": "PASS: hut lamp \\d+ checks: ACC-6361",
+      "count": 1
+    },
+    "first_hour_words_tests.gd": {
+      "pattern": "PASS: first hour words \\d+ checks: ACC-6358 ACC-6359",
       "count": 1
     },
     "first_delivery_feedback_tests.gd": {
@@ -2526,20 +2543,20 @@
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
       "count": 1
     },
-    "the_gap_tests.gd": {
-      "pattern": "PASS: \\d+ checks of the gap somebody leaves",
+    "crew_standards_tests.gd": {
+      "pattern": "PASS: \\d+ crew standards checks",
       "count": 1
     },
-    "spoke_up_tests.gd": {
-      "pattern": "PASS: \\d+ checks of somebody who spoke up",
+    "harm_check_tests.gd": {
+      "pattern": "PASS: \\d+ harm checks",
       "count": 1
     },
-    "broken_promise_tests.gd": {
-      "pattern": "PASS: \\d+ checks of broken promises",
+    "harm_days_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
       "count": 1
     },
-    "tired_signs_tests.gd": {
-      "pattern": "PASS: \\d+ checks of tired signs",
+    "harm_versions_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
       "count": 1
     },
     "evenings_tests.gd": {
@@ -2704,6 +2721,22 @@
     },
     "large_site_tests.gd": {
       "pattern": "PASS: large site \\d+ checks",
+      "count": 1
+    },
+    "the_gap_tests.gd": {
+      "pattern": "PASS: \\d+ checks of the gap somebody leaves",
+      "count": 1
+    },
+    "spoke_up_tests.gd": {
+      "pattern": "PASS: \\d+ checks of somebody who spoke up",
+      "count": 1
+    },
+    "broken_promise_tests.gd": {
+      "pattern": "PASS: \\d+ checks of broken promises",
+      "count": 1
+    },
+    "tired_signs_tests.gd": {
+      "pattern": "PASS: \\d+ checks of tired signs",
       "count": 1
     }
   }

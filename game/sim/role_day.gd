@@ -29,6 +29,7 @@ const Capital=preload("res://game/sim/capital_plan.gd")
 const Board=preload("res://game/sim/board_pack.gd")
 const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
+const HarmCheck=preload("res://game/sim/harm_check.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
 const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
@@ -776,6 +777,8 @@ static func problems(id: String, role: Dictionary) -> Array:
 		for key in ["after","else"]: if entry.has(key) and not _both(entry[key]): bad.append("%s event lacks a language" % id)
 		for line in entry.get("if",[]): if not measures().has(line.fact): bad.append("%s decision depends on unknown measure %s" % [id,line.fact])
 		also.append_array(entry.get("also",[]))
+	for row in role.get("play_harm",[]):
+		if not _both(row.get("text")) or row.get("who","")=="" or not row.text.en.contains(row.who) or not row.text.es.contains(row.who) or row.get("if",[]).is_empty() or row["if"].any(func(line): return not measures().has(line.fact)): bad.append("%s names harm without the person, both languages or a known measure: %s" % [id,row])
 	for line in also: if not _both(line) or line.get("fact","") not in known+["checked"]: bad.append("%s has an extra line without Spanish or a known measure: %s" % [id,line])
 	if role.has("moments"):
 		if not role.has("play") or not _both(role.get("play_debrief")): bad.append(id+" playable day lacks its setup or debrief")
@@ -1547,6 +1550,7 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	var station: int=int(role.play.get("station",-1))
 	var log: Array[String]=[]
 	var marks: Array[int]=[] # for each pick, how many lines the log held before it
+	var watched: bool=role.play.has("hazard_at") or role.get("play_goals",[]).any(func(goal): return goal.fact=="unexposed") # the day's danger is there before anybody reports it (#1633)
 	var next: int=0
 	var exposed: int=0
 	var held: int=0
@@ -1601,7 +1605,9 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 			if station>=0 and minute>=int(role.play.get("hazard_at",0)) and not open.any(func(r): return r.has("restart")):
 				var worker: int=int(model.s.stations[station].busy)
 				if open.any(func(r): return r.stopped): held+=1
-				elif worker>=0 and model.s.workers[worker].task=="Processing": exposed+=1
+				elif worker>=0 and model.s.workers[worker].task=="Processing" and HarmCheck.works(model,model.s.workers[worker]):
+					exposed+=1
+					if watched and open.is_empty(): HarmCheck.note(model,worker,"exposed",station) # a reported danger is counted by the floor itself
 			if bool(role.play.get("bench_search",false)): _search_slows_bench(model)
 			model.tick()
 			low_cash=minf(low_cash,float(model.s.cash))
@@ -1617,11 +1623,15 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	# #1612: the ways a quick fix came back. One that was not taken tells how it was avoided.
 	var loops: Array=role.play.get("loops",[]).map(func(l): return {"title":text(l.title,spanish),"closed":l["if"].all(func(line): return _in_range(line,int(counts.get(line.fact,0)))),
 		"steps":l.steps.map(func(step): return text(step,spanish)),"cut":text(l.cut,spanish)})
-	return {"done":true,"doubt":doubt,"loops":loops,"counts":counts,"debrief_now":say(role.play_debrief,role.get("play_also",[]).filter(func(line): return line.fact not in waiting),counts,spanish),
+	return {"done":true,"harm":harmed(model,role,spanish),"doubt":doubt,"loops":loops,"counts":counts,"debrief_now":say(role.play_debrief,role.get("play_also",[]).filter(func(line): return line.fact not in waiting),counts,spanish),
 		"later":say("",role.get("play_also",[]).filter(func(line): return line.fact in waiting),counts,spanish).strip_edges(),
 		"asked":asked(role,picks),"reasons":role.get("play_reasons",[]).map(func(r): return {"text":text(r.text,spanish),"met":sound(r,picks)}),"log":log,"marks":marks,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least),"later":text(g.get("later",""),spanish)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
+
+## #1633: who paid for this day, whatever its goals say. What only the day's own text tells stands in the data: `play_harm`.
+static func harmed(model, role: Dictionary, spanish: bool) -> Array:
+	return role.get("play_harm",[]).filter(func(row): return _holds(model,row)).map(func(row): return {"who":row.who,"kind":"hurt","text":text(row.text,spanish)})+HarmCheck.found(model)
 
 ## What the first picks of `compare.base` (pay nothing, change nothing) would have meant for the same day: the money these picks cost
 ## more and the minutes they saved, on this day and, where the day names one, on an ordinary day (#1585, #1835). Every figure is played.

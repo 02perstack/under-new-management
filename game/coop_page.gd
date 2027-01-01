@@ -32,7 +32,7 @@ section{background:#fffaf2;border:2px solid #26211c;border-radius:.6rem;padding:
 <form id="join" class="row"><label><span id="codeLabel"></span> <input id="code" autocomplete="off" required maxlength="32"></label> <button id="joinButton" class="main"></button></form>
 <p id="status" role="status" aria-live="polite"></p>
 <div id="game" hidden><div>
-<section><p id="who"></p><p id="clock"></p><p id="goal"></p><div class="row" id="shared"></div></section>
+<section><p id="paid" role="status" aria-live="polite" style="white-space:pre-line;font-weight:600"></p><p id="who"></p><p id="clock"></p><p id="goal"></p><div class="row" id="shared"></div></section>
 <section id="ask" hidden><p id="question" role="status" aria-live="polite"></p><div class="row" id="answers"></div></section>
 <section><h2 id="floorTitle"></h2><div id="floor"></div><p id="picked" role="status" aria-live="polite"></p><div class="row" id="tools"></div></section>
 </div><div>
@@ -137,6 +137,7 @@ function draw() {
   $("who").textContent = (player ? w("You are player %s: %s.", player, v.duties.map(d => w(names.duties[d])).join(", ")) : w("You are watching.")) + " "
     + v.players.map((p, i) => w("Player %s", i + 1) + " (" + p.duties.map(d => w(names.duties[d])).join(", ") + "): " + w(p.here ? "here" : "away")).filter((_, i) => i + 1 !== player).join(" · ");
   $("clock").textContent = [w("Shift %s, %s", v.shift, v.clock), w(v.ended ? "The shift is over." : v.running ? "The clock is running." : "The clock is stopped."), w("Cash") + " " + money(v.cash), w("On time: %s of %s", v.on_time, v.target)].join(" · ");
+  if ($("paid").textContent !== (v.paid || "")) $("paid").textContent = v.paid || "";
   $("goal").textContent = (v.won ? w("You have won the campaign.") + " " : "") + v.goal + (v.tomorrow ? " " + w("Tomorrow: %s", v.tomorrow) : "") + (v.save_problem ? " " + v.save_problem : "");
   const ask = (what, answer, name) => button(w("Ask the others: %s", w(names.shared[what])) + (name ? " (" + name + ")" : ""), () => send({ action: "propose", what, answer: answer || "" }), !name && ["start", "next"].includes(what));
   part("shared", [v.running, v.ended, v.proposal, v.answers, player, v.expand, v.bridge], () => !player ? [] : [

@@ -12,6 +12,7 @@ const LiveExercise=preload("res://game/sim/live_exercise.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Explain=preload("res://game/ui/explain.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
+const FirstHourWords=preload("res://game/ui/first_hour_words.gd")
 const ShiftSummary=preload("res://game/ui/shift_summary.gd")
 const ReplayQuestion=preload("res://game/ui/replay_question.gd")
 const ShiftProblemCard=preload("res://game/ui/shift_problem_card.gd")
@@ -20,6 +21,7 @@ const L = preload("res://game/ui/localization.gd")
 const FileVersion=preload("res://game/sim/file_version.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
 const EveningUi=preload("res://game/ui/evening_ui.gd")
+const HarmLines=preload("res://game/ui/harm_lines.gd")
 const NaturalStop=preload("res://game/ui/natural_stop.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
@@ -158,6 +160,9 @@ func investigate(entity: String, index: int) -> void:
 		return
 	if entity=="request": # #1589: the page of intent says "Ask me first"
 		main.open_inventory()
+		return
+	if entity=="standard": # #1636
+		preload("res://game/ui/standards_ui.gd").open(main)
 		return
 	if entity=="project":
 		main.finance_surface.show_capital()
@@ -1685,8 +1690,9 @@ func append_campaign_results(lines: Array[String]) -> void:
 		append_campaign_cash_recovery(lines,recovery)
 		return
 	if complete:
-		main.session_panels.district_award()
-		lines.push_front("DISTRICT CONTRACT FULFILLED\nYour crew delivered the industrial equipment commitment. The factory can continue taking orders.")
+		var clean: bool=Model.HarmCheck.paid(main.model).is_empty()
+		if clean: main.session_panels.district_award()
+		lines.push_front(L.t("The district contract is kept. The factory can continue taking orders.") if not clean else "DISTRICT CONTRACT FULFILLED\nYour crew delivered the industrial equipment commitment. The factory can continue taking orders.")
 		var history: Array=business.get("history",[])
 		for prior in history:
 			lines.append(L.f("Shift %d · %s · %d on time · %s closing cash",[
@@ -1771,7 +1777,8 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 
 
 ## Records, exports and reference pages: useful, but not what a player needs first, so they fold away together.
-const REPORT_TOOLS=["Improvement projects","Debrief board","Compare material routes","Save team result file","Save one-page debrief","Record layout debrief",
+const ALL_FIGURES="All figures of this shift"
+const REPORT_TOOLS=[ALL_FIGURES,"Improvement projects","Debrief board","Compare material routes","Save team result file","Save one-page debrief","Record layout debrief",
 	"Review chapter order","Review campaign progress","Learner record and teaching notes","Open shift event log","How these numbers are worked out"]
 var report_tools_open: bool=false
 
@@ -1806,7 +1813,9 @@ func onward() -> Dictionary:
 			main.shell.campaign_selection=1
 			main.shell.open_campaign()}
 	if main.model.s.get("workshop_guide",{}).get("kind","")!="first_shift" or main.model.s.has("business"): return {}
-	return {"label":"Next: The Rush Order","earned":main.model.on_time()>0 and int(Insights.attempt(main.model).late)==0 and main.model.open_orders()==0,"go":func():
+	# Who took the extra order has earned it with as many promises kept as the shift began with.
+	var extra: int=maxi(0,main.model.s.jobs.size()-main.shell.GUIDE_DUES.size())
+	return {"label":"Next: The Rush Order","earned":main.model.on_time()>0 and int(Insights.attempt(main.model).late)<=extra and main.model.open_orders()==0,"go":func():
 		main.shell.confirm_discard(L.t("Start The Rush Order?"),func():
 			main.shell.campaign_selection=3
 			main.shell.launch_campaign_selection(),
@@ -1831,10 +1840,12 @@ func show_report() -> void:
 	var title=Model.SECTORS[main.model.s.business.sector] if main.model.s.has("business") else ("FRIDAY RUSH" if friday else "FIRST SHIFT")
 	if main.model.is_workplace(): title=L.t(main.model.s.workplace.name)
 	var outcome="Progress"
+	var harm: Array=Model.HarmCheck.paid(main.model) if main.session_ended() else []
 	if main.model.shift_ended():
 		var met: bool=friday and main.model.rush_met() and main.model.on_time()>=Model.FRIDAY_ON_TIME_TARGET and main.model.s.cash>=Model.FRIDAY_CASH_TARGET
 		outcome=("Targets met" if met else "Targets missed") if friday else "Shift complete"
 		if main.model.business_goal_met(): outcome="Campaign goal reached"
+		if not harm.is_empty() and outcome in ["Targets met","Campaign goal reached"]: outcome="Targets met, but not a win" # #1633
 	var lines: Array[String]=[
 		"%s  /  %s  /  %dm" % [title,outcome,main.model.s.minute],
 		L.f("%s cash   •   %d tiles walked",[L.money(int(main.model.s.cash)),main.model.s.travel]),
@@ -1967,6 +1978,7 @@ func show_report() -> void:
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
+	if not FirstHourWords.kind(main).is_empty(): report_link(ALL_FIGURES,func(): main.report_text.text=main.report_text.get_meta("whole"))
 	if main.session_ended() and main.model.is_campaign(): report_navigation_link(L.t("What the desk never saw"),show_report,func(): main.operations_desk.go_and_see.open_evening())
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
@@ -1992,13 +2004,14 @@ func show_report() -> void:
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
 	if main.session_ended():
+		if harm.is_empty(): head.append(L.t(HarmLines.NOBODY))
 		head.append(Insights.lateness(main.model,main.ghost,main.shell.previous_attempt(main.model)))
 		head.append("\n".join(ShiftSummary.build(main.model,main.ghost,main.ghost_taken_at)))
 		var better: String=Insights.turned_round(main.model)
 		if not better.is_empty(): head.push_front(better)
 		var recovery: String=Insights.recovery(main.model,main.report_replay.visible,main.opening_shift)
 		if not recovery.is_empty(): head.append(recovery)
-		offer_celebration()
+		if harm.is_empty(): offer_celebration()
 	head.append(Insights.comparison(main.model,main.ghost))
 	var traded: String=Insights.trade_off(main.model,main.ghost,main.shell.previous_attempt(main.model))
 	if not traded.is_empty(): head.append(traded)
@@ -2027,10 +2040,16 @@ func show_report() -> void:
 		var ending: Array=PlayerCampaignUi.ending(main)
 		if not ending.is_empty(): main.session_panels.shift_verdict(ending[0],ending[1]+"\n"+Insights.verdict(main.model,main.ghost))
 		else: main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
+		var call: String=main.shell.hut_call() # #1714
+		if not call.is_empty():
+			var heard: Label=main.session_panels.note(main.session_panels.comparison,call,main.UiTheme.BUTTER_TINT)
+			heard.name="HutCall"
+			main.session_panels.comparison.move_child(heard,0)
 		if not failed: ShiftProblemCard.show(main)
 		Farewell.report(main)
 		preload("res://game/ui/spoke_up_ui.gd").report(main)
 		EveningUi.report(main)
+		HarmLines.report(main)
 		if not failed: NaturalStop.report(main)
 	fold_tools()
 	var not_offered: String=ReplayQuestion.why_not(main)
@@ -2040,6 +2059,12 @@ func show_report() -> void:
 	# A special lead (cash shortfall, workshop debrief) stays first; the figures follow it.
 	var lead: int=0 if lines[0]==opening else 1
 	main.report_text.text="\n\n".join(lines.slice(0,lead)+head+lines.slice(lead))
+	if not FirstHourWords.kind(main).is_empty(): # #1711: a new player reads the result first, and the rest on request
+		main.report_text.set_meta("whole",main.report_text.text)
+		main.report_text.text=FirstHourWords.report(main,lines[0] if lead==1 else "")
+		if lead==1 and not main.session_ended() and main.model.s.completed==0: # #1705: a page of zeros above the one line that matters
+			main.session_panels.comparison.hide()
+			main.session_panels.report_totals.hide()
 	main.refresh()
 	main.session_panels.open_report()
 

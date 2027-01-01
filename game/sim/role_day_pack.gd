@@ -32,6 +32,7 @@ static func parse(text: String) -> Dictionary:
 	day.review={"status":RoleDay.UNCHECKED} # a file cannot claim a check, as no built-in day can
 	for left_out in ["vary","examples"]: if day.has("play_"+left_out) or day.get("play") is Dictionary and day.play.has(left_out): return {"error":"An assessed day has no versions and no examples."}
 	day.erase("play_goals_open")
+	day.erase("play_harm") # the floor itself still counts who paid
 	day.erase("play_own") # an assessed day asks for picks only
 	var bad: String=shape(day)
 	if bad.is_empty(): bad=", ".join(RoleDay.problems(file.id,day).slice(0,1))
