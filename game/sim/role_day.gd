@@ -418,6 +418,12 @@ static func measures() -> Dictionary:
 		"admitted":func(m): return [0,2,0,1][_noted(m,"gap reply")], # #1622: how openly Jules names his own gap after he has heard the answer to Sam
 		"bent_frames":func(m): return [0,2,0,4][_noted(m,"gap check")]+([0,1,0,5][_noted(m,"gap next")] if measures()["admitted"].call(m)==0 else 0),
 		"speaks_up":func(m): return int(measures()["admitted"].call(m))+int(_noted(m,"gap next")==2),
+		"right_ask":func(m): return _noted(m,"right ask"), # #1626: 1 in writing, 2 with the representative, 3 over a coffee that nobody wrote down
+		"right_reply":func(m): return _noted(m,"right reply"), # 1 only totals, 2 reads out the rule, 3 rings the authority
+		"right_back":func(m): return _noted(m,"right back"), # 1 complains to the authority, 2 goes with the crew, 3 waits
+		"right_copy":func(m): return [0,0,1 if _noted(m,"right ask")==3 else 2,1][_noted(m,"right reply")], # 0 never, 1 after days, 2 within the hour, because the request had a date
+		"right_clamp":func(m): return int(_noted(m,"right back")==2 or _noted(m,"right back")==1 and measures()["right_copy"].call(m)>0), # a guard, once somebody in charge has seen the four dates
+		"saturdays":func(m): return [0,12 if _noted(m,"right ask")==3 else 11,3,12][_noted(m,"right back")],
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),

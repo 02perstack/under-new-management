@@ -37329,5 +37329,24 @@
   "ACC-6227"
  ],
  "next_action": "Somebody who knows how organisations treat people who report problems, and an employment lawyer, read the fifteen short scenes and the three ends. They are drafts and nobody has reviewed them. Twelve shifts stand for the year that the issue names."
+},
+{
+ "id": "ACC-6800",
+ "description": "A worker can rely on a right when the manager is wrong (#1626)",
+ "acceptance": "In the dilemma \"A copy, please\" the player is a worker whose manager refuses a copy of the injury log. A friendly talk leaves no trace; a dated request, the crew's representative, the rule itself or the authority brings the copy. When the worker then loses paid Saturdays, the crew with its representative, or a complaint with a date, gets them back, and waiting does not. Where nobody learns which machine it was, the next person hurt there is named. The end names the rule, where it holds, its source and the day on which it was read, and says that this is no legal advice and that nobody has checked it. English and Spanish.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_right_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "Worker representatives check the case, and a lawyer the rule; both are open in docs/V1_RELEASE_CHECKLIST.md."
 }
 ]

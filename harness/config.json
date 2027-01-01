@@ -353,6 +353,7 @@
     "people_friend_tests.gd",
     "people_leaving_tests.gd",
     "people_limit_tests.gd",
+    "people_right_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
     "people_truth_tests.gd",
@@ -1584,6 +1585,10 @@
       "count": 1
     },
     "people_friend_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
+      "count": 1
+    },
+    "people_right_tests.gd": {
       "pattern": "PASS: dilemma \\d+ checks",
       "count": 1
     },

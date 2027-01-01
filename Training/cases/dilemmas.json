@@ -14674,6 +14674,752 @@
      }
     }
    ]
+  },
+  "a-copy-please": {
+   "issue": 1626,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "A copy, please",
+    "es": "Una copia, por favor"
+   },
+   "question": {
+    "en": "You ask for a paper, and your manager says no. You need this job. What do you do with the no?",
+    "es": "Pides un papel, y tu jefe dice que no. Necesitas este trabajo. ¿Qué haces con ese no?"
+   },
+   "sources": [
+    {
+     "publisher": "U.S. OSHA",
+     "title": "29 CFR 1904.35, Employee involvement",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.35",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "U.S. OSHA",
+     "title": "29 CFR 1904.36, Prohibition against discrimination",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.36",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "U.S. OSHA",
+     "title": "29 CFR 1904.1 and 1904.2, Partial exemptions by size and by industry",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "U.S. OSHA",
+     "title": "OSH Act of 1970, section 11",
+     "url": "https://www.osha.gov/laws-regs/oshact/section_11",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "U.S. OSHA",
+     "title": "Worker rights and protections",
+     "url": "https://www.osha.gov/workers",
+     "accessed": "2027-01-01"
+    }
+   ],
+   "play": {
+    "length": 200,
+    "measures": [
+     "right_ask",
+     "right_reply",
+     "right_back",
+     "right_copy",
+     "right_clamp",
+     "saturdays"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "A copy, please",
+      "owner": "Jules"
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_copy",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "An hour later the copy lies on your bench. Four people have been hurt this year, all four at your clamp. Each time a hand was still inside when the pedal went down.",
+       "es": "Una hora después la copia está en tu banco. Este año se han hecho daño cuatro personas, las cuatro en tu mordaza. Cada vez la mano seguía dentro cuando alguien pisó el pedal."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_copy",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "right_reply",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "Monday, five minutes before the end of the day. The copy lies on your bench. Four people have been hurt this year, all four at your clamp. Each time a hand was still inside when the pedal went down.",
+       "es": "Lunes, cinco minutos antes del final de la jornada. La copia está en tu banco. Este año se han hecho daño cuatro personas, las cuatro en tu mordaza. Cada vez la mano seguía dentro cuando alguien pisó el pedal."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_reply",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "Thursday. The owner has had a letter from the authority. Paul brings you the copy himself and does not ask who rang. Four people have been hurt this year, all four at your clamp. Each time a hand was still inside when the pedal went down.",
+       "es": "Jueves. El dueño ha recibido una carta de la autoridad. Paul te trae la copia en persona y no pregunta quién llamó. Este año se han hecho daño cuatro personas, las cuatro en tu mordaza. Cada vez la mano seguía dentro cuando alguien pisó el pedal."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_copy",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "On Monday a sheet lies on your bench: four injuries this year. It does not say at which machine.",
+       "es": "El lunes hay una hoja en tu banco: cuatro heridos este año. No dice en qué máquina."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_clamp",
+        "at_least": 0,
+        "at_most": 0
+       },
+       {
+        "fact": "right_copy",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 140,
+      "after": {
+       "en": "Nine weeks later the clamp catches Sam's hand. It is the fifth one this year. Sam is off work for three weeks.",
+       "es": "Nueve semanas después la mordaza le pilla la mano a Sam. Es la quinta este año. Sam está tres semanas de baja."
+      }
+     },
+     {
+      "do": "away",
+      "worker": 3,
+      "start": 141,
+      "end": 400,
+      "at": 140,
+      "if": [
+       {
+        "fact": "right_clamp",
+        "at_least": 0,
+        "at_most": 0
+       },
+       {
+        "fact": "right_copy",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 120,
+      "after": {
+       "en": "Three weeks later your Saturdays are back. The clamp has a guard that closes before it presses. Beside the clock hangs a sheet with the owner's signature: whoever asks for the log gets a copy the next working day.",
+       "es": "Tres semanas después han vuelto tus sábados. La mordaza tiene una protección que se cierra antes de apretar. Junto al reloj cuelga una hoja con la firma del dueño: quien pida el registro recibe una copia al siguiente día laborable."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "saturdays",
+        "at_least": 11,
+        "at_most": 11
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "Eleven weeks later. The authority has asked its questions, and the firm gives in: your Saturdays are back, and the missed ones are paid.",
+       "es": "Once semanas después. La autoridad ha hecho sus preguntas, y la empresa cede: han vuelto tus sábados, y los perdidos se pagan."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "saturdays",
+        "at_least": 12,
+        "at_most": 12
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "Eleven weeks later. The authority closes the file: nothing shows that Paul knew of your request on the Wednesday when he wrote the roster.",
+       "es": "Once semanas después. La autoridad cierra el expediente: nada demuestra que Paul conociera tu petición el miércoles en que hizo el cuadrante."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "right_clamp",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 151,
+      "after": {
+       "en": "You had sent the four dates along. Since week five the clamp has had a guard that closes before it presses.",
+       "es": "Habías adjuntado las cuatro fechas. Desde la quinta semana la mordaza tiene una protección que se cierra antes de apretar."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "Ten weeks later, the yearly talk. \"That was back in the spring,\" says Paul, and turns the page. A complaint to the authority had to be sent within thirty days.",
+       "es": "Diez semanas después, la entrevista anual. «Eso fue en primavera», dice Paul, y pasa la página. Una queja ante la autoridad había que enviarla en treinta días."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "right_copy",
+        "at_least": 1,
+        "at_most": 2
+       }
+      ],
+      "at": 151,
+      "after": {
+       "en": "The clamp still has no guard. You have shown Sam where the four hands were, and Sam keeps his well away.",
+       "es": "La mordaza sigue sin protección. Le has enseñado a Sam dónde estaban las cuatro manos, y él aparta bien las suyas."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "crew_today"
+     ],
+     "labels": {
+      "crew_today": {
+       "en": "At work today, of those you know",
+       "es": "Hoy trabajan, de la gente que conoces"
+      }
+     },
+     "hidden": [
+      {
+       "id": "log",
+       "why": {
+        "en": "What the log says, and whether your manager may keep it back.",
+        "es": "Qué dice el registro, y si tu jefe puede guardárselo."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Tuesday. You work at the assembly clamp of a firm with fourteen people, somewhere in the United States. In March the clamp caught two of your fingers. They have healed. Yesterday Jules said: \"You were not the first.\" The firm writes its injuries into a log, and you have asked Paul, who manages the workshop, for a copy. \"That is internal,\" he said, and walked on.",
+      "es": "Martes. Trabajas en la mordaza de montaje de una empresa de catorce personas, en algún lugar de Estados Unidos. En marzo la mordaza te pilló dos dedos. Ya se han curado. Ayer Jules te dijo: «No fuiste la primera vez». La empresa anota los heridos en un registro, y le has pedido una copia a Paul, que dirige el taller. «Eso es interno», dijo, y siguió andando."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask Ren, whom the crew has elected to speak for it, to go to Paul with you",
+        "es": "Pedirle a Ren, a quien el equipo eligió como portavoz, que vaya contigo a ver a Paul"
+       },
+       "after": {
+        "en": "You sign one line: Ren may ask for the log in your name. In the office Ren puts it on the desk and says what you want. Paul looks at the two of you differently from the way he looked at you alone. \"I will see,\" he says. Ren writes down the day and the hour.",
+        "es": "Firmas una línea: Ren puede pedir el registro en tu nombre. En el despacho Ren la deja sobre la mesa y dice lo que quieres. Paul no os mira a los dos como te miraba a ti a solas. «Ya veré», dice. Ren apunta el día y la hora."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right ask",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask again in writing: a copy of this year's log, with today's date",
+        "es": "Pedirlo otra vez por escrito: una copia del registro de este año, con la fecha de hoy"
+       },
+       "after": {
+        "en": "Four lines. You keep a photo of them. Paul reads them twice. \"Since when do we write each other letters?\"",
+        "es": "Cuatro líneas. Te guardas una foto. Paul las lee dos veces. «¿Desde cuándo nos escribimos cartas?»"
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right ask",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Go to Paul after work and tell him what worries you",
+        "es": "Ir a ver a Paul al salir y contarle qué te preocupa"
+       },
+       "after": {
+        "en": "He makes you a coffee and listens. \"I do understand you. Let me see what I can do.\" You feel better on the way home. Nobody has written anything down.",
+        "es": "Te prepara un café y te escucha. «Te entiendo, de verdad. A ver qué puedo hacer». De camino a casa te sientes mejor. Nadie ha escrito nada."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right ask",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 50,
+     "prompt": {
+      "en": "Friday. \"There are names in that log,\" says Paul. \"I protect your colleagues. You will not get it.\" It sounds decent.",
+      "es": "Viernes. «En ese registro hay nombres», dice Paul. «Yo protejo a tus compañeros. No te lo voy a dar». Suena decente."
+     },
+     "also": [
+      {
+       "fact": "right_ask",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "He has your letter in his hand.",
+       "es": "Tiene tu carta en la mano."
+      },
+      {
+       "fact": "right_ask",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "He has to say it to Ren as well, and Ren asks him to put the reason in writing. Paul says nothing for a moment.",
+       "es": "Tiene que decírselo también a Ren, y Ren le pide que escriba el motivo. Paul se queda un momento callado."
+      },
+      {
+       "fact": "right_ask",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "He does not mention the coffee.",
+       "es": "Del café no dice nada."
+      },
+      {
+       "fact": "right_ask",
+       "at_least": 1,
+       "en": "Behind him hangs the poster of the safety authority, with a telephone number.",
+       "es": "Detrás de él cuelga el cartel de la autoridad de seguridad, con un número de teléfono."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Say that the totals for the year will do, with no names and no dates in them",
+        "es": "Decirle que te basta con los totales del año, sin nombres y sin ninguna fecha"
+       },
+       "after": {
+        "en": "Paul is relieved. \"You see, we can talk.\" It looks like peace.",
+        "es": "Paul se siente aliviado. «¿Ves? Hablando se entiende la gente». Parece la paz."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right reply",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Look up the rule for this log, and read it to him",
+        "es": "Buscar la norma sobre ese registro, y leérsela"
+       },
+       "after": {
+        "en": "It stands on the authority's page. Whoever works here may have a copy, and the names stay in it. The firm has until the end of the next business day. Paul reads it on your phone, twice.",
+        "es": "Está en la página de la autoridad. Quien trabaja aquí puede pedir una copia, y los nombres se quedan en ella. La empresa tiene hasta el final del siguiente día laborable. Paul lo lee en tu teléfono, dos veces."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right reply",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "right_ask",
+         "at_least": 1,
+         "at_most": 2,
+         "en": "Then he looks at the date of your request. \"That was Tuesday,\" he says.",
+         "es": "Luego mira la fecha de tu petición. «Eso fue el martes», dice."
+        },
+        {
+         "fact": "right_ask",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "\"Then the day begins now,\" he says. \"I only remember a coffee.\"",
+         "es": "«Entonces el plazo empieza ahora», dice. «Yo solo recuerdo un café»."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ring the number on the poster and ask what holds, without your name",
+        "es": "Llamar al número del cartel y preguntar qué vale, sin dar tu nombre"
+       },
+       "after": {
+        "en": "A woman at the authority listens. \"A copy, with the names, by the end of the next business day,\" she says. \"That holds even if your manager sees it differently.\" She will write to the firm, and need not say who rang.",
+        "es": "Una mujer de la autoridad te escucha. «Una copia, con los nombres, antes de que acabe el siguiente día laborable», dice. «Eso vale aunque tu jefe lo vea de otro modo». Escribirá a la empresa, y no tiene que decir quién llamó."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right reply",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 100,
+     "prompt": {
+      "en": "Two weeks later. A new roster hangs on the wall, and your Saturdays are gone. They paid $140 each. \"Saturdays are for people who pull with us,\" says Paul in passing. Jules heard it. At the foot of the roster stands the day on which it was written: that first Wednesday.",
+      "es": "Dos semanas después. En la pared hay un cuadrante nuevo, y tus sábados han desaparecido. Cada uno te daba 140 $. «Los sábados son para quien rema con nosotros», dice Paul al pasar. Jules lo ha oído. Al pie del cuadrante está el día en que se hizo: aquel primer miércoles."
+     },
+     "also": [
+      {
+       "fact": "right_copy",
+       "at_least": 0,
+       "at_most": 0,
+       "en": "The sheet with the total is in your bag.",
+       "es": "Llevas la hoja con el total en la mochila."
+      },
+      {
+       "fact": "right_copy",
+       "at_least": 1,
+       "at_most": 2,
+       "en": "The copy of the log is in your bag.",
+       "es": "Llevas la copia del registro en la mochila."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Talk to the crew, and go to Paul together, with Ren as speaker",
+        "es": "Hablarlo con el equipo, e ir juntos a ver a Paul, con Ren de portavoz"
+       },
+       "after": {
+        "en": "Nine of fourteen come along. Sam does not: \"I need my Saturdays.\" Ren speaks quietly, and the others stand there.",
+        "es": "De catorce van nueve. Sam no: «Yo necesito mis sábados». Ren habla sin levantar la voz, y los demás están ahí."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right back",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "right_copy",
+         "at_least": 1,
+         "at_most": 2,
+         "en": "He reads out the four dates at the clamp.",
+         "es": "Lee en voz alta las cuatro fechas de la mordaza."
+        },
+        {
+         "fact": "right_copy",
+         "at_least": 0,
+         "at_most": 0,
+         "en": "He asks for the log in his own name, as everybody here may, and has it the next day: four dates, all at your clamp.",
+         "es": "Pide el registro en su propio nombre, como puede hacer aquí cualquiera, y al día siguiente lo tiene: cuatro fechas, todas en tu mordaza."
+        },
+        {
+         "fact": "right_ask",
+         "at_least": 1,
+         "en": "Afterwards he marks the thirtieth day in the calendar. Until then a complaint can go to the authority as well.",
+         "es": "Después marca en el calendario el día treinta. Hasta entonces también se puede presentar una queja ante la autoridad."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it for now, and bring it up at your yearly talk in two months' time, when he is calmer",
+        "es": "Dejarlo por ahora, y sacarlo dentro de dos meses en tu entrevista anual, cuando Paul esté más tranquilo"
+       },
+       "after": {
+        "en": "It stays quiet. Jules asks whether you are all right, because you hardly laugh any more.",
+        "es": "No pasa nada más. Jules te pregunta si estás bien, porque ya casi no te ríes."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right back",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Send the authority a complaint about it this week",
+        "es": "Enviar esta semana una queja a la autoridad"
+       },
+       "after": {
+        "en": "There is a form for this, and thirty days to send it. You write down the day, the sentence, and that Jules heard it. Then you go on working beside Paul.",
+        "es": "Hay un formulario para esto, y treinta días para enviarlo. Apuntas el día, la frase y que Jules la oyó. Luego sigues trabajando al lado de Paul."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right back",
+         "value": 1
+        }
+       ],
+       "also": [
+        {
+         "fact": "right_ask",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "\"When did you first ask?\" the office wants to know. You have a photo of it, from the Tuesday before the roster.",
+         "es": "«¿Cuándo lo pediste por primera vez?», quiere saber la oficina. Tienes una foto, del martes antes del cuadrante."
+        },
+        {
+         "fact": "right_ask",
+         "at_least": 2,
+         "at_most": 2,
+         "en": "\"When did you first ask?\" the office wants to know. Ren has the day and the hour: the Tuesday before the roster.",
+         "es": "«¿Cuándo lo pediste por primera vez?», quiere saber la oficina. Ren tiene el día y la hora: el martes antes del cuadrante."
+        },
+        {
+         "fact": "right_ask",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "\"What shows that he knew of it before he wrote the roster?\" the office wants to know. You think of a coffee.",
+         "es": "«¿Qué demuestra que él lo sabía antes de hacer el cuadrante?», quiere saber la oficina. Piensas en un café."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_harm": [
+    {
+     "if": [
+      {
+       "fact": "right_clamp",
+       "at_least": 0,
+       "at_most": 0
+      },
+      {
+       "fact": "right_copy",
+       "at_least": 0,
+       "at_most": 0
+      }
+     ],
+     "who": "Sam",
+     "text": {
+      "en": "Sam's hand was caught in the clamp that had already caught four others.",
+      "es": "A Sam le pilló la mano la mordaza que ya había pillado a otras cuatro personas."
+     }
+    }
+   ],
+   "play_debrief": {
+    "en": "Three months after the new roster.",
+    "es": "Tres meses después del nuevo cuadrante."
+   },
+   "play_also": [
+    {
+     "fact": "saturdays",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "Three Saturdays without work cost you $420.",
+     "es": "Tres sábados sin trabajo te han costado 420 $."
+    },
+    {
+     "fact": "saturdays",
+     "at_least": 11,
+     "at_most": 11,
+     "en": "For eleven weeks you had $140 a week less, and then the firm paid it back.",
+     "es": "Durante once semanas tuviste 140 $ menos por semana, y luego la empresa te lo devolvió."
+    },
+    {
+     "fact": "saturdays",
+     "at_least": 12,
+     "at_most": 12,
+     "en": "Twelve Saturdays without work have cost you $1,680, and it goes on.",
+     "es": "Doce sábados sin trabajo te han costado 1.680 $, y la cosa sigue."
+    },
+    {
+     "fact": "right_copy",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Your request had a date, so the day that the rule allows was already over when you read it out.",
+     "es": "Tu petición tenía fecha, así que el día que da la norma ya había pasado cuando la leíste."
+    },
+    {
+     "fact": "right_copy",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "The totals kept the peace, and hid the one thing that you wanted to know: where.",
+     "es": "Los totales mantuvieron la paz, y escondieron justo lo que querías saber: dónde."
+    },
+    {
+     "fact": "right_back",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Nine people in a room are harder to take off a roster than one.",
+     "es": "A nueve personas en una sala es más difícil borrarlas de un cuadrante que a una."
+    },
+    {
+     "fact": "right_ask",
+     "at_least": 1,
+     "en": "Paul was no monster. He had a reason, and it sounded decent. The right did not depend on his agreeing.\n\nThe rule in this story. Whoever works at a firm, or used to work there, may ask for a copy of its injury log, alone or through somebody named in writing. The firm has to hand over the first copy free of charge by the end of the next business day. The names stay in it, apart from a few cases that are specially private. Nobody may be punished for asking. A complaint about such a punishment must reach the authority within 30 days.\n\nWhere it holds: in the United States, at firms that have to keep this log. Many firms with ten people or fewer, and many lines of work with little danger, do not have to keep one. Some states run a programme of their own, which must protect people at least as well. In other countries other rules hold: ask a union, a works council or the labour inspectorate there.\n\nSource: OSHA, 29 CFR 1904.35 and 1904.36, and section 11(c) of the OSH Act, on osha.gov, read on 1 January 2027. This page is a draft and no legal advice. No worker representative and no lawyer has checked it.\n\nThere is no score here. Who could stand beside you where you work? And which right there would hold even on a day when nobody likes you?",
+     "es": "Paul no era ningún monstruo. Tenía un motivo, y sonaba decente. El derecho no dependía de que él estuviera de acuerdo.\n\nLa norma de esta historia. Quien trabaja en una empresa, o ha trabajado en ella, puede pedir una copia de su registro de heridos, por su cuenta o a través de alguien a quien nombre por escrito. La empresa tiene que entregar gratis la primera copia antes de que acabe el siguiente día laborable. Los nombres se quedan en ella, salvo en unos pocos casos especialmente privados. A nadie se le puede castigar por pedirla. Una queja por un castigo así tiene que llegar a la autoridad en 30 días.\n\nDónde vale: en Estados Unidos, en las empresas que tienen que llevar este registro. Muchas empresas de diez personas o menos, y muchos ramos con poco peligro, no tienen que llevarlo. Algunos estados tienen un programa propio, que debe proteger al menos igual de bien. En otros países valen otras normas: pregunta allí a un sindicato, a un comité de empresa o a la inspección de trabajo.\n\nFuente: OSHA, 29 CFR 1904.35 y 1904.36, y la sección 11(c) de la ley OSH, en osha.gov, leído el 1 de enero de 2027. Esta página es un borrador y no es asesoramiento legal. Ningún representante de los trabajadores ni ningún abogado la ha revisado.\n\nAquí no hay puntos. ¿Quién podría ponerse a tu lado donde trabajas? ¿Y qué derecho valdría allí incluso un día en que no le caes bien a nadie?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Talk about it in private",
+      "es": "Hablarlo en privado"
+     },
+     "gain": {
+      "en": "It is friendly, and sometimes it is enough.",
+      "es": "Es amable, y a veces basta."
+     },
+     "cost": {
+      "en": "If it is not enough, nothing shows that you asked.",
+      "es": "Si no basta, nada demuestra que lo pediste."
+     }
+    },
+    {
+     "choice": {
+      "en": "Name the rule",
+      "es": "Nombrar la norma"
+     },
+     "gain": {
+      "en": "The answer no longer depends on a mood.",
+      "es": "La respuesta ya no depende de un humor."
+     },
+     "cost": {
+      "en": "The tone changes, and you still work there tomorrow.",
+      "es": "El tono cambia, y mañana sigues trabajando allí."
+     }
+    },
+    {
+     "choice": {
+      "en": "Go with a representative and the crew",
+      "es": "Ir con un representante y el equipo"
+     },
+     "gain": {
+      "en": "Nobody stands there alone, and the rule on the wall is for all.",
+      "es": "Nadie está solo, y la norma de la pared es para todos."
+     },
+     "cost": {
+      "en": "Others risk something too, and not everybody will.",
+      "es": "Otros también arriesgan algo, y no todos quieren."
+     }
+    },
+    {
+     "choice": {
+      "en": "Ring the authority",
+      "es": "Llamar a la autoridad"
+     },
+     "gain": {
+      "en": "It holds even when everybody in the firm is against it.",
+      "es": "Vale aunque toda la empresa esté en contra."
+     },
+     "cost": {
+      "en": "It takes weeks, and it asks for dates and witnesses.",
+      "es": "Tarda semanas, y pide fechas y testigos."
+     }
+    }
+   ]
   }
  }
 }
