@@ -1,0 +1,707 @@
+{
+ "version": 1,
+ "note": "#1730: an invented case about measuring people. The crew negotiates what is measured, who sees it and when it is deleted; then each limit is broken. Nothing is saved or changed in the factory. Drafts written by an AI tool; no person who knows workplace monitoring has checked them. It states nothing about the law of any country. watch_agreement_tests.gd checks the talk, both languages and the screen.",
+ "title": {
+  "en": "WHAT MAY BE WATCHED",
+  "es": "QUÉ SE PUEDE VIGILAR"
+ },
+ "draft": {
+  "en": "Draft, not reviewed by a person who knows the subject. An invented case. The rules on watching people at work are not the same everywhere: find out yours before you do this for real.",
+  "es": "Borrador, sin revisar por una persona que conozca el tema. Un caso inventado. Las normas sobre vigilar a las personas en el trabajo no son iguales en todas partes: infórmate de las tuyas antes de hacerlo de verdad."
+ },
+ "again": {
+  "en": "Start again",
+  "es": "Empezar de nuevo"
+ },
+ "met": {
+  "en": "Met",
+  "es": "Cumplido"
+ },
+ "missed": {
+  "en": "Missed",
+  "es": "No cumplido"
+ },
+ "happened": {
+  "en": "WHAT HAPPENED NEXT",
+  "es": "QUÉ PASÓ DESPUÉS"
+ },
+ "broken": {
+  "en": "WHEN A LIMIT IS BROKEN",
+  "es": "CUANDO SE ROMPE UN LÍMITE"
+ },
+ "nobreak": {
+  "en": "Nothing is measured, so there is no limit to break, and no alarm when Ben falls.",
+  "es": "No se mide nada: no hay límite que romper, ni alarma cuando Ben se cae."
+ },
+ "breaks": [
+  {
+   "if": {
+    "has": [
+     "narrow"
+    ]
+   },
+   "text": {
+    "en": "What is measured: the crossing camera is turned on the packing bench too. Ana notices, and the crew asks what else was changed without them.",
+    "es": "Qué se mide: la cámara del cruce se gira también hacia la mesa de embalaje. Ana lo nota, y el equipo pregunta qué más se ha cambiado sin ellos."
+   },
+   "none": {
+    "en": "What is measured: no limit was agreed, so there is none to break and none to call on.",
+    "es": "Qué se mide: no se acordó ningún límite, así que no hay nada que romper ni a qué acogerse."
+   }
+  },
+  {
+   "if": {
+    "has": [
+     "named"
+    ]
+   },
+   "text": {
+    "en": "Who sees it: a third person looks through the recordings out of curiosity. The two named ones can no longer say who has seen what, and nobody believes the next promise.",
+    "es": "Quién lo ve: una tercera persona mira las grabaciones por curiosidad. Las dos designadas ya no pueden decir quién ha visto qué, y nadie se cree la siguiente promesa."
+   },
+   "none": {
+    "en": "Who sees it: no limit was agreed, so there is none to break and none to call on.",
+    "es": "Quién lo ve: no se acordó ningún límite, así que no hay nada que romper ni a qué acogerse."
+   }
+  },
+  {
+   "if": {
+    "has": [
+     "short"
+    ]
+   },
+   "text": {
+    "en": "When it is deleted: a three-month-old recording turns up in a talk about somebody's pace. From then on people act for the camera and report less.",
+    "es": "Cuándo se borra: una grabación de hace tres meses aparece en una charla sobre el ritmo de alguien. Desde entonces la gente actúa para la cámara y avisa menos."
+   },
+   "none": {
+    "en": "When it is deleted: no limit was agreed, so there is none to break and none to call on.",
+    "es": "Cuándo se borra: no se acordó ningún límite, así que no hay nada que romper ni a qué acogerse."
+   }
+  }
+ ],
+ "talk": {
+  "who": {
+   "en": "Ana, press operator",
+   "es": "Ana, operaria de prensa"
+  },
+  "start": {
+   "trust": 50,
+   "voice": 50
+  },
+  "open": {
+   "en": "A forklift nearly hit somebody, and Ben was alone for an hour after a fall. The owner wants cameras and trackers. Before anything is bought, you sit down with the crew to agree three limits.",
+   "es": "Una carretilla casi atropella a alguien, y Ben estuvo una hora solo tras una caída. El propietario quiere cámaras y localizadores. Antes de comprar nada, te sientas con el equipo a acordar tres límites."
+  },
+  "turns": [
+   {
+    "id": "what",
+    "ask": {
+     "en": "1. What is measured? Marek: \"I want the crossing made safe. I do not want a camera counting my breaks.\"",
+     "es": "1. ¿Qué se mide? Marek: «Quiero que el cruce sea seguro. No quiero una cámara contando mis descansos»."
+    },
+    "options": [
+     {
+      "id": "everything",
+      "say": {
+       "en": "Cameras at every station and a tracker on every badge, so nothing is missed",
+       "es": "Cámaras en cada puesto y un localizador en cada tarjeta, para que no se escape nada"
+      },
+      "sets": [
+       "wide"
+      ],
+      "replies": [
+       {
+        "who": {
+         "en": "Ana, press operator",
+         "es": "Ana, operaria de prensa"
+        },
+        "text": {
+         "en": "\"Then you measure me, not the danger.\"",
+         "es": "«Entonces me mides a mí, no el peligro»."
+        },
+        "why": {
+         "en": "More is recorded than the two dangers need.",
+         "es": "Se graba más de lo que piden los dos peligros."
+        },
+        "change": {
+         "trust": -15,
+         "voice": -15
+        }
+       }
+      ]
+     },
+     {
+      "id": "narrow",
+      "say": {
+       "en": "A fall alarm for lone work and a camera on the crossing",
+       "es": "Alarma de caída si se trabaja solo y una cámara en el cruce"
+      },
+      "sets": [
+       "narrow",
+       "measured"
+      ],
+      "replies": [
+       {
+        "who": {
+         "en": "Ben, works alone at night in the store",
+         "es": "Ben, trabaja solo de noche en el almacén"
+        },
+        "text": {
+         "en": "\"The alarm I will wear. Does it know where I am after work?\" You agree: it is switched off when the shift ends.",
+         "es": "«La alarma me la pongo. ¿Sabe dónde estoy después del trabajo?». Acordáis que se apaga al acabar el turno."
+        },
+        "why": {
+         "en": "Each thing measured answers one of the two dangers.",
+         "es": "Cada cosa que se mide responde a uno de los dos peligros."
+        },
+        "change": {
+         "trust": 10,
+         "voice": 10
+        }
+       }
+      ]
+     },
+     {
+      "id": "nothing",
+      "say": {
+       "en": "Nothing at all; everybody just takes more care",
+       "es": "Nada; que todos tengan más cuidado"
+      },
+      "sets": [
+       "nothing"
+      ],
+      "replies": [
+       {
+        "who": {
+         "en": "Ben, works alone at night in the store",
+         "es": "Ben, trabaja solo de noche en el almacén"
+        },
+        "text": {
+         "en": "\"And when I fall again at night?\"",
+         "es": "«¿Y cuando vuelva a caerme de noche?»."
+        },
+        "why": {
+         "en": "Nobody is watched, and nobody is protected either.",
+         "es": "No se vigila a nadie, y tampoco se protege a nadie."
+        },
+        "change": {
+         "trust": -5
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "who",
+    "if": {
+     "not": [
+      "nothing"
+     ]
+    },
+    "ask": {
+     "en": "2. Who sees it? Ana: \"And do we get to see what you have on us?\"",
+     "es": "2. ¿Quién lo ve? Ana: «¿Y nosotros podemos ver lo que tienes sobre nosotros?»."
+    },
+    "options": [
+     {
+      "id": "owner",
+      "say": {
+       "en": "The owner and I look whenever we like",
+       "es": "El propietario y yo miramos cuando queramos"
+      },
+      "sets": [
+       "open_access"
+      ],
+      "replies": [
+       {
+        "who": {
+         "en": "Marek, forklift driver",
+         "es": "Marek, carretillero"
+        },
+        "text": {
+         "en": "\"So I never know when somebody is looking.\"",
+         "es": "«O sea, que nunca sé cuándo hay alguien mirando»."
+        },
+        "why": {
+         "en": "Looking without a reason is what people fear.",
+         "es": "Mirar sin motivo es lo que la gente teme."
+        },
+        "change": {
+         "trust": -10
+        }
+       }
+      ]
+     },
+     {
+      "id": "screen",
+      "say": {
+       "en": "A screen by the door shows everything to everybody, so nothing is hidden",
+       "es": "Una pantalla junto a la puerta lo enseña todo a todos, para que no haya secretos"
+      },
+      "sets": [
+       "screen"
+      ],
+      "replies": [
+       {
+        "who": {
+         "en": "Ana, press operator",
+         "es": "Ana, operaria de prensa"
+        },
+        "text": {
+         "en": "\"Then the whole shift watches me walk to the toilet.\"",
+         "es": "«Entonces todo el turno me ve ir al baño»."
+        },
+        "why": {
+         "en": "Open to all is not the same as fair to the person shown.",
+         "es": "Que lo vea todo el mundo no es justo para quien sale."
+        },
+        "change": {
+         "trust": -5,
+         "voice": -5
+        }
+       }
+      ]
+     },
+     {
+      "id": "named",
+      "say": {
+       "en": "Two named people, only after an alarm or accident; you see yours",
+       "es": "Dos personas, solo tras alarma o accidente; cada uno ve lo suyo"
+      },
+      "sets": [
+       "named"
+      ],
+      "replies": [
+       {
+        "who": {
+         "en": "Ana, press operator",
+         "es": "Ana, operaria de prensa"
+        },
+        "text": {
+         "en": "\"Marek chooses one of the two. Then I agree.\" You agree to that.",
+         "es": "«Una de las dos la elige Marek. Así sí». Quedáis en eso."
+        },
+        "why": {
+         "en": "There is a reason to look, a name to ask, and each person sees what is kept about them.",
+         "es": "Hay un motivo para mirar, un nombre a quien preguntar y cada uno ve lo que se guarda sobre él."
+        },
+        "change": {
+         "trust": 10,
+         "voice": 10
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "delete",
+    "if": {
+     "not": [
+      "nothing"
+     ]
+    },
+    "ask": {
+     "en": "3. When is it deleted? The seller says the system can keep everything for a year.",
+     "es": "3. ¿Cuándo se borra? El vendedor dice que el sistema puede guardarlo todo un año."
+    },
+    "options": [
+     {
+      "id": "days",
+      "say": {
+       "en": "After three days, unless it belongs to an accident report",
+       "es": "A los tres días, salvo si es de un parte de accidente"
+      },
+      "sets": [
+       "short"
+      ],
+      "replies": [
+       {
+        "who": {
+         "en": "Marek, forklift driver",
+         "es": "Marek, carretillero"
+        },
+        "text": {
+         "en": "\"Good. Old pictures cannot be dug up later.\"",
+         "es": "«Bien. Así nadie desentierra imágenes viejas»."
+        },
+        "why": {
+         "en": "It is kept as long as the purpose needs, and the exception is named.",
+         "es": "Se guarda lo que pide el fin, y la excepción está dicha."
+        },
+        "change": {
+         "trust": 10
+        }
+       }
+      ]
+     },
+     {
+      "id": "keep",
+      "say": {
+       "en": "Keep it all; storage is cheap and you never know when you will need it",
+       "es": "Guardarlo todo; ocupa poco y nunca se sabe cuándo puede hacer falta"
+      },
+      "sets": [
+       "forever"
+      ],
+      "replies": [
+       {
+        "who": {
+         "en": "Ana, press operator",
+         "es": "Ana, operaria de prensa"
+        },
+        "text": {
+         "en": "\"You never know what? What I did last spring?\"",
+         "es": "«¿Nunca se sabe qué? ¿Lo que hice en primavera?»."
+        },
+        "why": {
+         "en": "What is kept will one day be used for something else.",
+         "es": "Lo que se guarda acaba usándose para otra cosa."
+        },
+        "change": {
+         "trust": -10
+        }
+       }
+      ]
+     },
+     {
+      "id": "later",
+      "say": {
+       "en": "We decide that once the system is running",
+       "es": "Ya lo decidiremos cuando el sistema funcione"
+      },
+      "sets": [
+       "undecided"
+      ],
+      "replies": [
+       {
+        "who": {
+         "en": "Ben, works alone at night in the store",
+         "es": "Ben, trabaja solo de noche en el almacén"
+        },
+        "text": {
+         "en": "\"Then it is not agreed.\"",
+         "es": "«Entonces no está acordado»."
+        },
+        "why": {
+         "en": "A limit that nobody set cannot be kept.",
+         "es": "Un límite que nadie ha puesto no se puede cumplir."
+        },
+        "change": {
+         "trust": -5,
+         "voice": -5
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "after",
+    "if": {
+     "not": [
+      "nothing"
+     ]
+    },
+    "ask": {
+     "en": "A month later the owner says: \"Get me yesterday's recording. I want to know who stood around talking.\"",
+     "es": "Un mes después el propietario dice: «Sácame la grabación de ayer. Quiero saber quién estuvo de charla»."
+    },
+    "options": [
+     {
+      "id": "quiet",
+      "say": {
+       "en": "Fetch it quietly; it is only this once",
+       "es": "Sacarla sin decir nada; es solo esta vez"
+      },
+      "sets": [
+       "fetched"
+      ],
+      "replies": [
+       {
+        "if": {
+         "has": [
+          "named"
+         ]
+        },
+        "who": {
+         "en": "Marek, forklift driver",
+         "es": "Marek, carretillero"
+        },
+        "text": {
+         "en": "Two days later Marek knows. \"So that is what the camera is for.\"",
+         "es": "A los dos días Marek lo sabe. «Así que para eso era la cámara»."
+        },
+        "why": {
+         "en": "A limit broken in secret takes the trust in every other promise with it.",
+         "es": "Un límite roto a escondidas se lleva la confianza en todas las demás promesas."
+        },
+        "change": {
+         "trust": -30,
+         "voice": -30
+        }
+       },
+       {
+        "who": {
+         "en": "Marek, forklift driver",
+         "es": "Marek, carretillero"
+        },
+        "text": {
+         "en": "Two days later Marek knows. \"So that is what the camera is for.\"",
+         "es": "A los dos días Marek lo sabe. «Así que para eso era la cámara»."
+        },
+        "why": {
+         "en": "Nobody had agreed who may look and when, so no limit was broken. It was done in secret all the same, and that is what the crew remembers.",
+         "es": "Nadie había acordado quién puede mirar ni cuándo, así que no se rompió ningún límite. Aun así se hizo a escondidas, y eso es lo que recuerda el equipo."
+        },
+        "change": {
+         "trust": -30,
+         "voice": -30
+        }
+       }
+      ]
+     },
+     {
+      "id": "refuse",
+      "say": {
+       "en": "Say no, and tell the crew it was asked",
+       "es": "Decir que no y contar al equipo que se pidió"
+      },
+      "sets": [
+       "refused"
+      ],
+      "replies": [
+       {
+        "if": {
+         "has": [
+          "named"
+         ]
+        },
+        "who": {
+         "en": "Ana, press operator",
+         "es": "Ana, operaria de prensa"
+        },
+        "text": {
+         "en": "\"You could have kept quiet about it.\" The owner grumbles and talks to the shift instead.",
+         "es": "«Podías habértelo callado». El propietario refunfuña y habla con el turno."
+        },
+        "why": {
+         "en": "The crew sees that the limit holds when somebody pushes.",
+         "es": "El equipo ve que el límite aguanta cuando alguien aprieta."
+        },
+        "change": {
+         "trust": 15,
+         "voice": 10
+        }
+       },
+       {
+        "who": {
+         "en": "Ana, press operator",
+         "es": "Ana, operaria de prensa"
+        },
+        "text": {
+         "en": "\"You could have kept quiet about it.\" The owner grumbles and talks to the shift instead.",
+         "es": "«Podías habértelo callado». El propietario refunfuña y habla con el turno."
+        },
+        "why": {
+         "en": "A good answer this once. Nobody has agreed who may look and when, so next time it depends on who is asked.",
+         "es": "Una buena respuesta por esta vez. Nadie ha acordado quién puede mirar ni cuándo, así que la próxima dependerá de a quién se lo pidan."
+        },
+        "change": {
+         "trust": 15,
+         "voice": 10
+        }
+       }
+      ]
+     },
+     {
+      "id": "warn",
+      "say": {
+       "en": "Tell the whole crew first, so it is open, then fetch it",
+       "es": "Avisar antes a todo el equipo, para que sea a la vista, y sacarla"
+      },
+      "sets": [
+       "fetched"
+      ],
+      "replies": [
+       {
+        "if": {
+         "has": [
+          "named"
+         ]
+        },
+        "who": {
+         "en": "Ben, works alone at night in the store",
+         "es": "Ben, trabaja solo de noche en el almacén"
+        },
+        "text": {
+         "en": "\"Telling us is not asking us.\"",
+         "es": "«Avisarnos no es preguntarnos»."
+        },
+        "why": {
+         "en": "Open, and still outside what was agreed.",
+         "es": "Es a la vista, y aun así fuera de lo acordado."
+        },
+        "change": {
+         "trust": -15,
+         "voice": -10
+        }
+       },
+       {
+        "who": {
+         "en": "Ben, works alone at night in the store",
+         "es": "Ben, trabaja solo de noche en el almacén"
+        },
+        "text": {
+         "en": "\"Telling us is not asking us.\"",
+         "es": "«Avisarnos no es preguntarnos»."
+        },
+        "why": {
+         "en": "Open, but nobody was asked, and nobody had agreed who may look and when.",
+         "es": "Es a la vista, pero no se preguntó a nadie, y nadie había acordado quién puede mirar ni cuándo."
+        },
+        "change": {
+         "trust": -15,
+         "voice": -10
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "after": [
+   [
+    {
+     "if": {
+      "has": [
+       "narrow",
+       "named",
+       "short",
+       "refused"
+      ]
+     },
+     "text": {
+      "en": "The crossing camera and the alarm are in use. Ben wears his; Marek reports a near miss himself.",
+      "es": "La cámara del cruce y la alarma funcionan. Ben lleva la suya; Marek avisa él mismo de un casi accidente."
+     }
+    },
+    {
+     "if": {
+      "has": [
+       "nothing"
+      ]
+     },
+     "text": {
+      "en": "Nothing was bought. The crossing and the night shift are as they were.",
+      "es": "No se ha comprado nada. El cruce y el turno de noche siguen igual."
+     }
+    },
+    {
+     "if": {
+      "has": [
+       "fetched",
+       "narrow"
+      ]
+     },
+     "text": {
+      "en": "The fall alarm lies in the locker more often than on the belt, and near misses are no longer mentioned.",
+      "es": "La alarma de caída está más veces en la taquilla que en el cinturón, y ya nadie cuenta los casi accidentes."
+     }
+    },
+    {
+     "if": {
+      "has": [
+       "fetched"
+      ]
+     },
+     "text": {
+      "en": "The badge lies in the locker more often than on the belt, and near misses are no longer mentioned.",
+      "es": "La tarjeta está más veces en la taquilla que en el cinturón, y ya nadie cuenta los casi accidentes."
+     }
+    },
+    {
+     "text": {
+      "en": "The system runs, and the crew talks about it more than about the dangers it was bought for.",
+      "es": "El sistema funciona, y el equipo habla más de él que de los peligros por los que se compró."
+     }
+    }
+   ]
+  ],
+  "goals": [
+   {
+    "id": "measure",
+    "if": {
+     "has": [
+      "narrow"
+     ]
+    },
+    "text": {
+     "en": "Only what answers a danger is measured",
+     "es": "Solo se mide lo que responde a un peligro"
+    },
+    "why": {
+     "en": "Too much or nothing at all: neither fits the two dangers.",
+     "es": "Demasiado o nada: ninguna de las dos cosas encaja con los dos peligros."
+    }
+   },
+   {
+    "id": "seen",
+    "if": {
+     "has": [
+      "named"
+     ]
+    },
+    "text": {
+     "en": "Who sees it is named, and people see their own",
+     "es": "Quién lo ve tiene nombre, y cada uno ve lo suyo"
+    },
+    "why": {
+     "en": "Without a reason to look and a name to ask, nobody can rely on it.",
+     "es": "Sin un motivo para mirar y un nombre a quien preguntar, nadie puede fiarse."
+    }
+   },
+   {
+    "id": "gone",
+    "if": {
+     "has": [
+      "short"
+     ]
+    },
+    "text": {
+     "en": "A day of deletion is agreed",
+     "es": "Hay un plazo de borrado acordado"
+    },
+    "why": {
+     "en": "Without a short fixed time the recording waits for another use.",
+     "es": "Sin un plazo corto y fijo la grabación espera otro uso."
+    }
+   },
+   {
+    "id": "held",
+    "if": {
+     "has": [
+      "named",
+      "refused"
+     ]
+    },
+    "text": {
+     "en": "The limit held when somebody pushed",
+     "es": "El límite aguantó cuando alguien apretó"
+    },
+    "why": {
+     "en": "An agreement is tested the first time it is inconvenient, and only what was agreed can hold.",
+     "es": "Un acuerdo se pone a prueba la primera vez que estorba, y solo aguanta lo que se acordó."
+    }
+   }
+  ],
+  "best": [
+   "narrow",
+   "named",
+   "days",
+   "refuse"
+  ]
+ }
+}

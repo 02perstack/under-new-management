@@ -44,9 +44,13 @@ static func facts(model) -> Array:
 			rows.append({"key":"fault|station:%d" % index,"kind":"fault","text":"%s is broken and unrepaired" % name,"due":minute})
 		if station.get("holds",{}).has("report") or not model.active_safety_hold(station).is_empty():
 			rows.append({"key":"safety|station:%d" % index,"kind":"safety","text":"%s is stopped for a safety concern; only the named restart conditions clear it" % name,"due":minute})
+	var coming: Dictionary={} # two deliveries of one material in the same minute are one fact
 	for delivery in model.s.get("supply",{}).get("incoming",[]):
-		rows.append({"key":"custody|%d|%d" % [int(delivery.kind),int(delivery.arrival)],"kind":"custody",
-			"text":"%d %s arrive at minute %d" % [int(delivery.units),model.MATERIALS[int(delivery.kind)],int(delivery.arrival)],"due":int(delivery.arrival)})
+		var load: Array=[int(delivery.kind),int(delivery.arrival)]
+		coming[load]=int(coming.get(load,0))+int(delivery.units)
+	for load in coming:
+		rows.append({"key":"custody|%d|%d" % load,"kind":"custody",
+			"text":"%d %s arrive at minute %d" % [coming[load],model.MATERIALS[load[0]],load[1]],"due":load[1]})
 	for action in model.s.get("business",{}).get("daily_actions",[]):
 		if action.state!="closed":
 			rows.append({"key":"action|%s" % action.id,"kind":"action","text":"Open action %s: %s (owner %s)" % [action.id,action.action,action.owner],"due":int(action.due),"action":str(action.id)})

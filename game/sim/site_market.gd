@@ -10,6 +10,9 @@ extends RefCounted
 ## works its own orders. #371: a parked site runs on the shared clock (run_parked): each minute its floor is swapped in,
 ## takes the same floor steps as the one in view, and is set aside again. An unrouted order waits for the site in view.
 ##
+## `apart` is missing in saves from before every FLOOR_KEY was one: site_split.gd brings them up to date. A key that moves into FLOOR_KEYS
+## after a release needs the same, with a mark of its own.
+##
 ## Money moves through Ledger.move with unique refs (kind "site", ref "<what>:<site>:<minute>"): deposits, prices and
 ## fit-out are capitalised to `equipment`; moving costs, agent fees and rent are expenses. Returned deposits and sale
 ## proceeds credit `equipment` back. A relocation closes the floor for its minutes (no order released, nobody assigned)
@@ -53,8 +56,8 @@ const BLOCKING_EFFECTS=["dock","wall","leveller"]
 const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","site_base","links","shipping",
 	"equipment","five_s","hazards","maintenance","continuity","public_crisis","neighbours","quality_gates","poka_yoke","outbound","utility_interruption",
 	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles",
-	"floor_walks","safety_walk","claim_walk","energy_walk","safety_drills","kaizen_event","inherited","crew_rapport",
-	"huddle","handover","leadership","delegation","process_audit","weekly_review","passed_on","standards","floor_visits","messages","slow_change","crew_standards","preparation","week_promises","capital"]
+	"floor_walks","safety_walk","claim_walk","energy_walk","safety_drills","emergency_rehearsal","kaizen_event","inherited","crew_rapport",
+	"huddle","handover","leadership","delegation","process_audit","weekly_review","passed_on","standards","floor_visits","messages","slow_change","crew_standards","preparation","week_promises","manual_work","capital","fleet","footfall"]
 const NAMED_HERE="A record on this floor names its crew or machines, so the game could not be saved from the other site. Finish the night run or the open record, then switch."
 ## Business fields that are crew numbers on one floor; they travel with it as its "roles".
 const ROLES=["lead","purchasing_backup"]
@@ -72,7 +75,7 @@ static func data(state: Dictionary) -> Dictionary:
 static func ensure(model) -> Dictionary:
 	if not model.s.has(KEY):
 		if not model.s.has("site"): model.s.site={"width":model.site_width(),"height":model.site_height(),"receiving":[0,5]}
-		model.s[KEY]={"current":HOME,"seq":0,"parked":{},"list":[{"id":HOME,"name":"Main site","width":model.site_width(),"height":model.site_height(),
+		model.s[KEY]={"current":HOME,"seq":0,"apart":true,"parked":{},"list":[{"id":HOME,"name":"Main site","width":model.site_width(),"height":model.site_height(),
 			"tenure":"owned","rent":0,"deposit":0,"price":0,"opened":0}]}
 	return model.s[KEY]
 

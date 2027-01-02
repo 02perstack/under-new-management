@@ -49,6 +49,8 @@ const ActivityCosting=preload("res://game/sim/activity_costing.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
 const TurnaroundPlan=preload("res://game/sim/turnaround_plan.gd")
 const PublicCrisis=preload("res://game/sim/public_crisis.gd")
+const ManualWork=preload("res://game/sim/manual_work.gd")
+const SensorCheck=preload("res://game/sim/sensor_check.gd")
 const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
 const SmallBets=preload("res://game/sim/small_bets.gd")
 const RiskRegister=preload("res://game/sim/risk_register.gd")
@@ -94,6 +96,7 @@ const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
 const SafetyErgonomics=preload("res://game/sim/safety_ergonomics.gd")
 const UtilityInterruption=preload("res://game/sim/utility_interruption.gd")
 const SiteMarket=preload("res://game/sim/site_market.gd")
+const SiteSplit=preload("res://game/sim/site_split.gd")
 const Equipment=preload("res://game/sim/equipment_profiles.gd")
 # Hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
@@ -2422,6 +2425,7 @@ func outage_text(station: Dictionary) -> String:
 		if s.minute<interval[0] or s.minute>=interval[1]: continue
 		if station.has("outage_cause"): return "%s is stopped: %s. A technician has it running again at minute %d." % [name,station.outage_cause,interval[1]]
 		return "%s is out of use until minute %d. It starts again by itself." % [name,interval[1]]
+	if station.get("holds",{}).has(SensorCheck.KEY): return "%s is out of use until minute %d. It starts again by itself." % [name,int(station.holds.sensor)]
 	return "%s is stopped and cannot be used yet." % name
 
 func active_safety_hold(station: Dictionary) -> Dictionary:
@@ -2638,6 +2642,7 @@ func fail_station(index: int, order: int=-1) -> void:
 	station.broken=true
 	log_event("%s failed after completing its batch. Repair requires a spare." % TYPES[station.kind],
 		{"order":order,"resource":station_name(station),"cell":station.cell.duplicate()})
+	SensorCheck.broke(self,station)
 
 func finish_station_batch(index: int, job: Dictionary, operator_name: String="") -> void:
 	var station: Dictionary=s.stations[index]
@@ -2975,7 +2980,17 @@ func copy_model():
 	other.s = s.duplicate(true)
 	# Nobody is there to press Send in a Ghost or a trial.
 	other.s.erase("hand_send")
+	# A forecast must not give away the minute of the stop that nobody is to know (#1734).
+	if ManualWork.armed(other): other.s[ManualWork.KEY].armed=false
+	SensorCheck.trust(other.s)
 	return other
+
+## A change that was tried on a copy becomes the real floor, with what copy_model() leaves out.
+func adopt(copy) -> void:
+	for key in ["hand_send",ManualWork.KEY]: if s.has(key): copy.s[key]=s[key]
+	var sensed: int=SensorCheck.holder(copy.s)
+	if sensed>=0 and SensorCheck.holder(s)>=0: copy.s.stations[sensed].sensor=s.stations[SensorCheck.holder(s)].sensor
+	s=copy.s
 
 ## E5: log an event from a declared EventText template, so it translates without a regex.
 func log_f(template: String, args: Array, context: Dictionary={}) -> void:
@@ -4733,6 +4748,8 @@ static func systems() -> Array[Dictionary]:
 		{name="harm",valid=func(st): return HarmCheck.valid_state(st),advance=func(sim): HarmCheck.advance(sim)},
 		{name="crew standards",valid=func(st): return CrewStandards.valid_state(st),advance=func(sim): CrewStandards.advance(sim)},
 		{name="week promises",valid=func(st): return WeekPromises.valid_state(st),advance=func(sim): if sim.s.has(WeekPromises.KEY): WeekPromises.advance(sim)},
+		{name="manual work",valid=func(st): return ManualWork.valid_state(st),advance=func(sim): if sim.s.has(ManualWork.KEY): ManualWork.advance(sim)},
+		{name="sensor",valid=func(st): return SensorCheck.valid_state(st),advance=func(sim): SensorCheck.advance(sim)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="utility interruption",valid=func(st): return UtilityInterruption.valid_state(st)},
 		{name="equipment",valid=func(st): return Equipment.valid_state(st),advance=func(sim): if sim.s.has(Equipment.KEY): Equipment.advance(sim)},
@@ -4784,12 +4801,16 @@ static func systems() -> Array[Dictionary]:
 		{name="environment",valid=func(st): return EnvironmentRollup.valid_state(st)},
 		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
 		{name="performance trend",valid=func(st): return PerformanceTrend.valid(st),advance=func(sim): PerformanceTrend.advance(sim)},
-		{name="site market",valid=func(st): return SiteMarket.valid_state(st),advance=func(sim): SiteMarket.advance(sim)},
+		{name="site market",valid=func(st): return SiteMarket.valid_state(st),migrate=func(st): SiteSplit.migrate(st),advance=func(sim): SiteMarket.advance(sim)},
 		{name="root cause evidence",valid=func(st): return RcaEvidence.valid(st)},
 		{name="method modules",valid=func(st): return MethodModules.valid_state(st)},
 		{name="safety authority",valid=func(st): return preload("res://game/sim/safety_authority.gd").valid_state(st)},
 		{name="safety ergonomics",valid=func(st): return preload("res://game/sim/safety_ergonomics.gd").valid_state(st)},
-		{name="safety drills",valid=func(st): return preload("res://game/sim/safety_drills.gd").valid_state(st)},
+		{name="safety drills",valid=func(st): return preload("res://game/sim/safety_drills.gd").valid_state(st),migrate=func(st): preload("res://game/sim/safety_drills.gd").migrate(st)},
+		{name="emergency rehearsal",valid=func(st): return preload("res://game/sim/first_minute.gd").valid_state(st)},
+		{name="emergency headcount",valid=func(st): return preload("res://game/sim/headcount.gd").valid_state(st)},
+		{name="emergency return",valid=func(st): return preload("res://game/sim/safe_return.gd").valid_state(st)},
+		{name="week after",valid=func(st): return preload("res://game/sim/week_after.gd").valid_state(st)},
 		{name="scrap trail",valid=func(st): return preload("res://game/sim/scrap_trail.gd").valid_state(st)},
 		{name="safety recovery",valid=func(st): return preload("res://game/sim/safety_recovery.gd").valid_state(st)},
 		{name="safety psychosocial",valid=func(st): return preload("res://game/sim/safety_psychosocial.gd").valid_state(st)},

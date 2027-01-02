@@ -17,8 +17,10 @@ const Inventory=preload("res://game/sim/inventory_policy.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Units=preload("res://game/sim/units.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
+const Manual=preload("res://game/sim/manual_work.gd")
 const KEY="public_crisis"
 const SLIP_MINUTES=4
+const MANUAL_PAGE=-1000000 # the alert index that leads to the practice page; outages use minus their number
 const CHECK_MINUTES=30
 const UPDATE_MINUTES=60
 const LATE_NEWS=30
@@ -76,15 +78,17 @@ static func respond(model, id: int, response: String) -> String:
 	model.log_event(text)
 	return text
 
-## The catch-up: one person leaves the floor for SLIP_MINUTES a slip.
+## The catch-up: one person leaves the floor for SLIP_MINUTES a slip, or less after practice (#1734, entry.each).
 static func enter_slips(model, id: int, by: int) -> String:
 	var event: Dictionary=find_event(model.s,id)
 	if event.is_empty() or event.state!="ended" or event.has("entry") or event.get("slips",[]).is_empty(): return "There are no paper slips to enter now."
 	if model.shift_ended(): return "Enter the slips during an open shift."
 	if not Safety.present(model,by): return "Choose someone who is on the floor."
 	var worker: Dictionary=model.s.workers[by]
-	var until: int=int(model.s.minute)+SLIP_MINUTES*event.slips.size()
+	var each: int=Manual.slip_minutes(model,by)
+	var until: int=int(model.s.minute)+each*event.slips.size()
 	event.entry={"by":by,"from":int(model.s.minute),"until":until}
+	if each!=SLIP_MINUTES: event.entry.each=each
 	worker.get_or_add("incident_absences",[]).append([int(model.s.minute),until])
 	var text: String="%s leaves the floor to enter %d paper slips. Those orders can ship from minute %d." % [worker.name,event.slips.size(),until]
 	model.log_event(text)
@@ -113,9 +117,9 @@ static func valid_slips(state: Dictionary, event: Dictionary) -> bool:
 		if not Units.whole(event.slips[i],0,state.jobs.size()-1) or event.slips.find(event.slips[i])!=i: return false
 	if not event.has("entry"): return event.state!="recovered"
 	var entry=event.entry
-	return entry is Dictionary and entry.size()==3 and event.state in ["ended","recovered"] and Units.whole(entry.get("by"),-1,state.workers.size()-1) \
+	return entry is Dictionary and entry.size()==3+int(entry.has("each")) and Units.whole(entry.get("each",SLIP_MINUTES),Manual.SLIP_MINUTES.sure,SLIP_MINUTES) and event.state in ["ended","recovered"] and Units.whole(entry.get("by"),-1,state.workers.size()-1) \
 		and Units.whole(entry.get("from"),int(event.end),int(state.minute)) and Units.whole(entry.get("until"),0,2147483647) \
-		and int(entry.until)==int(entry.from)+SLIP_MINUTES*event.slips.size()
+		and int(entry.until)==int(entry.from)+int(entry.get("each",SLIP_MINUTES))*event.slips.size()
 
 # ---------------------------------------------------------------- night loads and the quiet-hours rule
 
@@ -308,6 +312,7 @@ static func alerts(model) -> Array[Dictionary]:
 	for event in outages(model.s):
 		var issue: String="Records system down" if event.state=="active" else ("Paper slips to enter" if event.state=="ended" and event.has("slips") and not event.has("entry") else "")
 		if not issue.is_empty(): found.append({"category":"Equipment","entity":"crisis","index":-int(event.id),"issue":issue,"name":"Records system"})
+	if Manual.fading(model): found.append({"category":"Equipment","entity":"crisis","index":MANUAL_PAGE,"issue":"The paper way is being forgotten","name":"Records system"})
 	var said: Array=statements(model.s)
 	for index in said.size():
 		if said[index].state not in ["contradicted","due"]: continue

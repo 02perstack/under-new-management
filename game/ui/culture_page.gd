@@ -28,6 +28,10 @@ func open() -> void:
 	var waiting: Array=Culture.open_commitments(model())
 	if not waiting.is_empty(): lines.append(L.f("Promises still open: %s",[", ".join(waiting)]))
 	link(L.t(ChancesUi.LINK),func(): ChancesUi.show(main,func(): open())) # a lambda keeps this page alive, a method does not
+	link(L.t("Practise: agree what may be watched"),func(): # #1730
+		var watch=load("res://game/ui/watch_agreement_ui.gd").new(main)
+		watch.back=func(): open()
+		watch.open())
 	link(L.t("People desk"),back)
 	finish(lines)
 
@@ -41,6 +45,6 @@ func show_measure(measure: String) -> void:
 		for event in Culture.events(model(),measure).slice(-20):
 			lines.append(L.f("  shift %d · minute %d · %s · %s",[int(event.shift),int(event.minute),str(event.who),L.t(KIND_TEXT[event.kind])])+("" if event.note=="" else " · "+L.dynamic(event.note)))
 	if lines.size()==1: lines.append(L.t("No events are behind this measure yet."))
-	link(L.t("All measures"),open)
+	link(L.t("All measures"),func(): open()) # the lambda holds this page; a bare method does not
 	link(L.t("People desk"),back)
 	finish(lines)

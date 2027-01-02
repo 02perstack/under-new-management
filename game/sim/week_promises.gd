@@ -123,6 +123,10 @@ static func finished(model, at: int) -> void:
 static func advance(model) -> void:
 	var week: Dictionary=running(model)
 	if week.is_empty(): return
+	week.promises=week.promises.filter(func(each): return not model.s.workers[int(each.who)].has("departed")) # who left is not counted
+	if week.promises.is_empty():
+		weeks(model).erase(week)
+		return
 	var last: int=int(week.from)+SHIFTS-1
 	if Prep.shift(model)>last:
 		close(model,week)

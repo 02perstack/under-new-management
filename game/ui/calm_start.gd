@@ -7,8 +7,8 @@ const SECTION="interface"
 ## Screen -> the buttons that wait, by their English caption.
 const LATER={
 	"title":["Create","Load game","Credits"],
-	"door_Learn":["Method modules","Role days","My next cases","My decisions and rules","A method for somebody else","My practice journal"],
-	"door_Play":["Industry Circuit","Today's challenge","Market","Play together"],
+	"door_Learn":["An ordinary day or a change","A visit before the design","A part that failed","Seconds out of a line","A lid that does not leak","A door and odd parts","Method modules","Role days","My next cases","My decisions and rules","A method for somebody else","My practice journal"],
+	"door_Play":["Industry Circuit","Today's challenge","Market","Container terminal","Play together"],
 	"door_Train others":["Run a live exercise","Cohort and course view (instructor)","Team results (class comparison)"],
 	"door_Create":["Gallery of finished places","Make a campaign","Brand pack"]}
 

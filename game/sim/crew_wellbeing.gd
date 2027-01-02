@@ -134,7 +134,7 @@ static func advance(model) -> void:
 		elif ambition=="broaden" and worker.task=="Training": state.served=true
 		elif ambition.begins_with("process:") and worker.task=="Processing" and worker.station>=0 \
 				and int(s.stations[worker.station].kind)==int(ambition.split(":")[1]): state.served=true
-		if state.has("leaving") and not on_duty(worker) and not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
+		if state.has("leaving") and not on_duty(worker) and not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not model.Practice.is_active(worker):
 			depart(model,index)
 
 ## Extra processing minutes caused by fatigue, minus a familiar-handover saving. Traced on the order.
@@ -359,7 +359,7 @@ static func open_crew(model, rested: bool) -> void:
 			state.fatigue=maxi(0,int(state.fatigue)-OVERNIGHT_RECOVERY)
 		if state.has("notice") and shift>=int(state.notice.leave_shift):
 			state.leaving=true
-			if not on_duty(worker) and not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not worker.has("practice") and not worker.has("practice_learner"):
+			if not on_duty(worker) and not model.routed_worker_reserved(worker) and worker.job<0 and worker.training==0 and not model.Practice.is_active(worker):
 				depart(model,index)
 			else:
 				model.log_f("%s will leave after finishing their current assignment.",[worker.name])
@@ -376,15 +376,21 @@ static func depart(model, index: int) -> void:
 	worker.wellbeing.erase("leaving")
 	worker.departed={"minute":s.minute,"shift":int(s.business.get("shift",1)),"cause":str(worker.wellbeing.get("notice",{}).get("cause","left the company"))}
 	LostExperience.leave(model,index)
+	for field in ["practice","sign_off_window"]: worker.erase(field) # a step they only had to be signed off for
 	worker.task="Left the company"
 	Culture.record(model,worker.name,"left",worker.departed.cause)
 	worker.path=[]
-	if int(s.business.get("lead",-1))==index: s.business.lead=-1
-	if int(s.business.get("purchasing_backup",-1))==index: s.business.purchasing_backup=-1
+	release_posts(s,index)
+	model.log_f("%s has left the company (%s). Their assignments are released.",[worker.name,worker.departed.cause])
+
+## Nobody who has left keeps a lead, a place in the crew plan or a part in the emergency drills.
+static func release_posts(s: Dictionary, index: int) -> void:
+	for role in ["lead","purchasing_backup"]: if int(s.business.get(role,-1))==index: s.business[role]=-1
 	if s.has("crew_plan"):
 		for kind in s.crew_plan.size():
 			if int(s.crew_plan[kind])==index: s.crew_plan[kind]=-1
-	model.log_f("%s has left the company (%s). Their assignments are released.",[worker.name,worker.departed.cause])
+	if s.has("safety_drills"):
+		for list in ["wardens","first_aiders"]: s.safety_drills[list]=s.safety_drills[list].filter(func(at): return int(at)!=index)
 
 ## The people under notice, and whether the owner has agreed something with them yet.
 static func leavers(model) -> Array:

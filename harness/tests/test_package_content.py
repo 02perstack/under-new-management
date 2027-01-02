@@ -42,7 +42,7 @@ class PackageContentTests(unittest.TestCase):
             self.assertIn(name, names)
 
     def test_release_benchmark_patches_still_apply(self):
-        for name, old, _new in perf_release.PATCHES:
+        for name, old, _new in (*perf_release.PATCHES, *((scene, *perf_release.RUNNER) for scene in perf_release.SCENES.values())):
             self.assertIn(old, (ROOT / name).read_text(encoding='utf-8'), name)
 
     def test_the_exported_windows_benchmark_passes_the_isolated_profile_guard(self):

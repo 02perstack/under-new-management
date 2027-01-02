@@ -1,0 +1,59 @@
+{
+ "version": 1,
+ "note": "#1737: three false messages of growing quality and one person who reports a mistake. An exercise on the alert inbox: it moves no money and no work and nothing of it is saved. Drafts written by an AI tool; no person who knows fraud by message has checked them. false_message_tests.gd checks the order of the answers, both languages and the screen.",
+ "title": {"en": "IS THIS MESSAGE REAL?", "es": "¿ES REAL ESTE MENSAJE?"},
+ "draft": {"en": "Draft, not reviewed by a person who knows the subject. Invented messages; no real company or account.", "es": "Borrador, sin revisar por una persona que conozca el tema. Mensajes inventados; ninguna empresa ni cuenta real."},
+ "intro": {"en": "Three messages have come in. All three say they are from the owner. This is practice: no money moves and nothing is saved.", "es": "Han llegado tres mensajes. Los tres dicen que son del propietario. Es una práctica: no se mueve dinero y no se guarda nada."},
+ "count": {"en": "Message %d of %d", "es": "Mensaje %d de %d"},
+ "ask": {"en": "What do you do?", "es": "¿Qué haces?"},
+ "next": {"en": "Go on", "es": "Seguir"},
+ "again": {"en": "Start again", "es": "Empezar de nuevo"},
+ "gave": {"en": "What gave it away: %s", "es": "Lo que lo delataba: %s"},
+ "checked": {"en": "You checked through another channel %d of %d times.", "es": "Comprobaste por otro canal %d de %d veces."},
+ "warn": {"en": "You then tell the others what the message looked like, so that the next one who gets it knows.", "es": "Después cuentas a los demás cómo era el mensaje, para que quien reciba el siguiente lo sepa."},
+ "messages": [
+  {
+   "from": {"en": "From: \"THE 0WNER\", a number you have never seen", "es": "De: «EL PR0PIETARIO», un número que no has visto nunca"},
+   "text": {"en": "URGENT!!! Am in meeting. Buy 9 gift cards of $100 and send me the codes. Dont call.", "es": "URGENTE!!! Estoy en reunion. Compra 9 tarjetas regalo de $100 y mandame los codigos. No llames."},
+   "gave": {"en": "A strange number, a zero instead of a letter, gift cards, and \"do not call\".", "es": "Un número extraño, un cero en lugar de una letra, tarjetas regalo y «no llames»."},
+   "options": [
+    {"id": "silent", "label": {"en": "Delete it and say nothing to anybody", "es": "Borrarlo y no decir nada a nadie"}, "result": {"en": "You lost nothing. The same message reaches a colleague an hour later, and nobody has warned them.", "es": "No has perdido nada. Una hora más tarde el mismo mensaje llega a un compañero, y nadie le ha avisado."}},
+    {"id": "check", "label": {"en": "Walk to the office and ask", "es": "Ir al despacho y preguntar"}, "result": {"en": "The owner is at the desk and in no meeting. They never wrote it.", "es": "El propietario está en su mesa y en ninguna reunión. No lo ha escrito."}},
+    {"id": "reply", "label": {"en": "Answer the message and ask whether it is really them", "es": "Contestar al mensaje y preguntar si de verdad es el propietario"}, "result": {"en": "\"Yes it is me. Hurry.\" Whoever wrote the message also writes the answer.", "es": "«Sí, soy yo. Date prisa». Quien escribió el mensaje escribe también la respuesta."}},
+    {"id": "obey", "label": {"en": "Buy the cards, it is the owner", "es": "Comprar las tarjetas, es el propietario"}, "result": {"en": "The codes are gone the moment you send them. $900 would not come back.", "es": "Los códigos desaparecen en cuanto los mandas. Los $900 no volverían."}}
+   ]
+  },
+  {
+   "from": {"en": "From: the owner's full name and usual signature, a new number", "es": "De: el nombre completo del propietario y su firma de siempre, un número nuevo"},
+   "text": {"en": "Good morning. I am locked out of the order system and a customer is waiting. Could you send me your password? I will change it back tonight. Thank you for the good work this week.", "es": "Buenos días. No puedo entrar en el sistema de pedidos y hay un cliente esperando. ¿Me puedes mandar tu contraseña? Esta noche la vuelvo a cambiar. Gracias por el buen trabajo de esta semana."},
+   "gave": {"en": "A new number, and a request for your password. Nobody needs yours to get into their own account.", "es": "Un número nuevo y una petición de tu contraseña. Nadie necesita la tuya para entrar en su propia cuenta."},
+   "options": [
+    {"id": "obey", "label": {"en": "Send the password, a customer is waiting", "es": "Mandar la contraseña, hay un cliente esperando"}, "result": {"en": "Somebody you do not know can now read and change your orders.", "es": "Alguien que no conoces puede ahora ver y cambiar tus pedidos."}},
+    {"id": "reply", "label": {"en": "Ask in a reply for something only the owner would know", "es": "Pedir en una respuesta algo que solo el propietario sabría"}, "result": {"en": "The answer is friendly and nearly right. You are still talking to whoever sent it.", "es": "La respuesta es amable y casi correcta. Sigues hablando con quien lo envió."}},
+    {"id": "silent", "label": {"en": "Ignore it; the owner will ring if it matters", "es": "No hacer caso; si importa, ya llamará"}, "result": {"en": "Your password is safe. The others do not know that somebody is asking for theirs.", "es": "Tu contraseña está a salvo. Los demás no saben que alguien está pidiendo la suya."}},
+    {"id": "check", "label": {"en": "Ring the number you already have", "es": "Llamar al número que ya tenías"}, "result": {"en": "The owner has no new number and is not locked out.", "es": "El propietario no tiene un número nuevo y puede entrar sin problema."}}
+   ]
+  },
+  {
+   "from": {"en": "From: the owner, in the same thread as last week's order, with the usual subject and signature", "es": "De: el propietario, en el mismo hilo que el pedido de la semana pasada, con el asunto y la firma de siempre"},
+   "text": {"en": "As agreed: the steel supplier has a new bank account, details attached. Please pay this month's invoice to it before four. I have already approved it, so no need to ring me about this one.", "es": "Como quedamos: el proveedor de acero tiene una cuenta bancaria nueva, van los datos adjuntos. Paga ahí la factura de este mes antes de las cuatro. Ya la he aprobado, así que con esta no hace falta que me llames."},
+   "gave": {"en": "Everything looks right. Only the habit is wrong: a changed account is always confirmed by voice, and this message asks you not to.", "es": "Todo parece correcto. Solo falla la costumbre: una cuenta nueva se confirma siempre de viva voz, y este mensaje te pide que no lo hagas."},
+   "options": [
+    {"id": "check", "label": {"en": "Ring the supplier and the owner first", "es": "Llamar antes al proveedor y al propietario"}, "result": {"en": "The supplier has the same account as always. Somebody has been reading the thread.", "es": "El proveedor tiene la misma cuenta de siempre. Alguien ha estado leyendo el hilo."}},
+    {"id": "obey", "label": {"en": "Pay it; the thread and signature are right", "es": "Pagarla; el hilo y la firma son correctos"}, "result": {"en": "The money goes to a stranger, and the supplier still waits to be paid.", "es": "El dinero va a un desconocido, y el proveedor sigue esperando su pago."}},
+    {"id": "reply", "label": {"en": "Reply in the thread and ask for a written confirmation", "es": "Responder en el hilo y pedir una confirmación por escrito"}, "result": {"en": "A confirmation arrives at once, well written. It comes from the same place as the message.", "es": "La confirmación llega enseguida y bien escrita. Viene del mismo sitio que el mensaje."}},
+    {"id": "silent", "label": {"en": "Leave the invoice until tomorrow without a word", "es": "Dejar la factura para mañana sin decir nada"}, "result": {"en": "Nothing is paid today. Tomorrow somebody else finds the message and may believe it.", "es": "Hoy no se paga nada. Mañana otra persona encuentra el mensaje y quizá se lo crea."}}
+   ]
+  }
+ ],
+ "report": {
+  "text": {"en": "%s comes to you: \"Yesterday a page asked for my password and I typed it in. I only saw it now.\"", "es": "%s viene a verte: «Ayer una página me pidió la contraseña y la escribí. Me he dado cuenta ahora»."},
+  "nobody": {"en": "A new colleague", "es": "Una persona nueva"},
+  "gave": {"en": "A mistake that is told early can still be put right.", "es": "Un error que se cuenta pronto todavía se puede arreglar."},
+  "options": [
+   {"id": "blame", "label": {"en": "\"How could you fall for something like that?\"", "es": "«¿Cómo has podido caer en algo así?»"}, "result": {"en": "The password still has to be changed. Next time this person waits, or says nothing.", "es": "Hay que cambiar la contraseña igualmente. La próxima vez esta persona esperará o no dirá nada."}},
+   {"id": "praise", "label": {"en": "\"Good that you told me. We change it now.\"", "es": "«Bien que me lo digas. La cambiamos ya»."}, "result": {"en": "The password is changed within minutes. The owner tells the crew about the day they were fooled too, and thanks the one who spoke.", "es": "La contraseña se cambia en pocos minutos. El propietario cuenta al equipo el día en que a él también lo engañaron y da las gracias a quien habló."}},
+   {"id": "quiet", "label": {"en": "Change the password quietly and mention it to nobody", "es": "Cambiar la contraseña con discreción y no comentarlo con nadie"}, "result": {"en": "This account is safe again. Nobody else learns that the page exists, or that telling helps.", "es": "Esta cuenta vuelve a estar a salvo. Nadie más se entera de que la página existe ni de que contarlo ayuda."}}
+  ]
+ }
+}

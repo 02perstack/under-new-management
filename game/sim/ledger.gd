@@ -37,15 +37,18 @@ static func empty() -> Dictionary:
 	# Keys in save (sorted) order, so a reloaded ledger compares equal to the live one.
 	return {"accounts":accounts,"entries":[],"pending":accounts.duplicate(),"period":0,"refs":{},"residual":0}
 
-## Starts a fresh journal whose opening entry carries the state's cash and receivables against equity.
-static func open(state: Dictionary) -> void:
+## Starts a fresh journal whose opening entry carries the state's cash and receivables against equity, and with `held`
+## (see custody) the stock that an older save has on the road or half done.
+static func open(state: Dictionary, held: Dictionary={}) -> void:
 	state[KEY]=empty()
 	var exact: float=float(state.get("cash",0))*100.0
 	var cash: int=int(exact)
 	state[KEY].residual=roundi((exact-cash)*MICRO)
 	var receivables: int=int(state.get("finance",{}).get("receivables",0))*100
 	var lines: Array=[]
-	for pair in [["cash",cash],["receivables",receivables],["equity",-cash-receivables]]:
+	var stock: Array=held.keys().filter(func(account): return held[account]>0).map(func(account): return [account,held[account]])
+	var total: int=stock.reduce(func(sum,pair): return sum+pair[1],cash+receivables)
+	for pair in [["cash",cash],["receivables",receivables]]+stock+[["equity",-total]]:
 		if pair[1]!=0: lines.append({"account":pair[0],"debit_cents":maxi(pair[1],0),"credit_cents":maxi(-pair[1],0)})
 	if not lines.is_empty(): post_state(state,lines,{"minute":int(state.get("minute",0)),"kind":"opening","ref":"opening"})
 
@@ -57,7 +60,7 @@ static func migrate(state: Dictionary) -> void:
 	var receivables=state.get("finance",{}).get("receivables",0)
 	if not (receivables is int or receivables is float): return
 	if not state.has(KEY):
-		open(state)
+		open(state,custody(state) if state.has("finance") and state.get("jobs") is Array and state.jobs.all(func(job): return job is Dictionary) else {})
 		return
 	if not state.has("finance") or not valid_snapshot(state): return
 	# The same for a damaged order.
