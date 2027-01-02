@@ -102,6 +102,7 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	shell.menu_box.add_child(table)
 	# Stage 55/65: unmet at allocation is not later unfulfilled orders, and demand does not move with price.
 	if market.report.has("unmet"): label(shell,L.f("Last shift the market asked for %d orders and %d went to no firm. Orders still open are shown under Open.",[market.report.demand,market.report.unmet]))
+	if market.report.has("cheap"): label(shell,L.f("Orders from trade accounts that went to the small workshop: %d.",[market.report.cheap]))
 	label(shell,L.t("Total demand is fixed each shift: price moves orders between firms, it does not bring more customers. New orders and Share are demand won; Delivered is sales."))
 	label(shell,L.t("Customers look at the last three weeks. A firm that is often late loses new orders, and some of them go to no firm."))
 	if market.report.has("events"):

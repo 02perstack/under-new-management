@@ -52,7 +52,7 @@ var report: Dictionary={}
 ## One seed for the class sets demand swings and late suppliers. 0: none.
 var class_seed: int=0
 ## G-175: the year played in quarters, kept by market_season.gd, and what its event does to every firm this quarter:
-## {demand_percent, weights, late, late_minutes, cut {policy: money}}. A class market has no season; agreements between its
+## {demand_percent, weights, late, late_minutes, cut {policy: money}, cheap (of 100 trade orders, those the small workshop takes)}. A class market has no season; agreements between its
 ## firms put {partners, sent, fees} in `outside` for a round
 ## (market_deals.gd). A new rule in force puts its number in `outside.rule` (market_rule.gd).
 var season: Dictionary={}
@@ -100,6 +100,8 @@ func advance(minutes: int) -> Array[String]:
 	var asked: int=roundi(demand*world.demand_percent/100.0)
 	var pull: Array=firms.map(func(firm): return 0.0 if firm.model.shift_ended() else attraction(firm.price,first_pass_yield(firm),recent_rate(firm.model)))
 	var by_market: Array[int]=share(asked,outside.get("weights",MARKETS.map(func(m): return float(m.weight))))
+	var cheap: int=roundi(by_market[0]*int(outside.get("cheap",0))/100.0)
+	by_market[0]-=cheap
 	var won: Array=firms.map(func(_firm): return [])
 	var markets: Array=[]
 	for m in range(MARKETS.size()):
@@ -131,7 +133,8 @@ func advance(minutes: int) -> Array[String]:
 		allocated+=orders
 		rows.append({"price":firm.price,"orders":orders,"market_orders":won[index],"share":0.0 if asked==0 else float(orders)/asked,
 			"sales":delivered_orders(firm.model)-delivered[index],"open":firm.model.open_orders(),"cash":firm.model.s.cash,"stopped":stopped[index]})
-	report={"step":step,"seed":class_seed,"rules":RULES,"events":world,"demand":asked,"unmet":asked-allocated,"markets":markets,"firms":rows}
+	report={"step":step,"seed":class_seed,"rules":RULES,"events":world,"demand":asked,"unmet":asked-cheap-allocated,"markets":markets,"firms":rows}
+	if cheap>0: report.cheap=cheap
 	step+=1
 	return stopped
 

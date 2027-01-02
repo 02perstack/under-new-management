@@ -8,6 +8,7 @@ const Season=preload("res://game/sim/market_season.gd")
 const Market=preload("res://game/sim/market.gd")
 const Round=preload("res://game/sim/market_round.gd")
 const Rule=preload("res://game/sim/market_rule.gd")
+const Rivals=preload("res://game/sim/market_rivals.gd")
 const Replay=preload("res://game/sim/market_replay.gd")
 const Session=preload("res://game/sim/market_session.gd")
 const Standings=preload("res://game/sim/market_standings.gd")
@@ -60,6 +61,7 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 	if not over:
 		halves.add_child(event_card(shell,market,group,busy))
 		rule_card(shell,market)
+		cheap_card(shell,market)
 	if not again.is_empty():
 		shell.add_action(L.t("End the replay"),func():
 			shell.set_meta("market",again.market)
@@ -78,7 +80,7 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 			# The market as it is now, so that this quarter can be played again (#1748).
 			# A new market has no folder yet, and a quarter that could not be written is not offered later.
 			var kept: Array=[now] if again.is_empty() and chosen!=null and DirAccess.make_dir_recursive_absolute(store.folder)==OK and store.save_market("quarter-%d.save" % (now%Season.QUARTERS)) else []
-			var refusal: String="Choose one of the three answers first." if chosen==null else Season.begin(market,int(chosen.get_meta("answer")),Season.seat(market),ready_pick(shell))
+			var refusal: String="Choose one of the three answers first." if chosen==null else Season.begin(market,int(chosen.get_meta("answer")),Season.seat(market),ready_pick(shell),simple_pick(shell))
 			if refusal.is_empty():
 				if again.is_empty(): market.season.kept=market.season.get("kept",[]).filter(func(one): return int(one)>=now-now%Season.QUARTERS)+kept
 				else: repeat(market,again.market)
@@ -100,11 +102,13 @@ static func open(shell, notice: String="", restart: bool=false, class_seed: int=
 	shell.page_focus["market_year"]=path
 
 ## What the player's own firm did in this quarter the first time, beside its decisions shift by shift: in a replay it
-## signs the same contract and gets ready for the new rule at the same time.
+## signs the same contract, gets ready for the new rule at the same time and makes the same simple line.
 static func repeat(market, first) -> void:
 	var now: int=Season.quarter(market)
 	if Season.seat(market)==0: return
 	for entry in first.season.history: if int(entry.quarter)==now and entry.answer=="sign": Season.sign_contract(market,0)
+	var log_then: Array=first.season.get("cheap",{}).get("log",[])
+	if market.season.has("cheap") and now<log_then.size() and log_then[now]=="served": Season.serve(market)
 	Season.terms(market)
 	Replay.prepare(market,first,Season.seat(market),Season.rule(market),now+1)
 
@@ -311,6 +315,62 @@ static func ready_pick(shell) -> String:
 	var found=shell.menu_box.get_node_or_null("Rule")
 	return "" if found==null else found.get_meta("ready")
 
+## #1673: the small workshop that no good customer buys from, and the one thing that holds it back. In a replay of another
+## firm your old firm does what it did, so there is nothing to choose.
+static func cheap_card(shell, market) -> void:
+	var seen: Dictionary=Season.cheap(market)
+	if seen.is_empty(): return
+	var parts: Array=card("Cheap")
+	var lines: VBoxContainer=parts[1]
+	shell.menu_box.add_child(parts[0])
+	say(lines,L.t("A small workshop on the edge of town"),true)
+	say(lines,L.f("It sells simple parts for %s to buyers that none of the four firms wants. Of 100 parts, %d are good.",[Figures.money(Rivals.CHEAP_PRICE),int(Rivals.cheap_quality(seen.log))]))
+	var takes: int=Rivals.cheap_share(seen.log)
+	say(lines,L.t("Your best customers would never buy there.") if takes==0 else L.f("Trade accounts buy there now. This year it takes %d of every 100 of their orders before the four firms share the rest.",[takes]))
+	if Season.running(market):
+		if seen.serving: say(lines,L.t("You make a simple line for its buyers this quarter."),true)
+		return
+	if Season.seat(market)!=0: return
+	say(lines,L.t("A simple line for its buyers costs you more than they pay. But the workshop learns from every order that you leave to it."))
+	var cost: int=Rivals.cheap_line(seen.log)
+	var offer: String=L.f("Make a simple line for its buyers: %s for this quarter",[Figures.money(cost)])
+	var button=Button.new()
+	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	button.disabled=market.firms[0].model.s.cash<cost
+	lines.add_child(button)
+	if button.disabled: say(lines,L.t("Not enough cash for this."))
+	var choose=func(wanted: bool) -> void:
+		parts[0].set_meta("simple",wanted)
+		button.text=L.f("Chosen for this quarter: %s",[offer]) if wanted else offer
+	choose.call(not button.disabled and not seen.log.is_empty() and seen.log.back()=="served") # a line goes on until you stop it
+	button.pressed.connect(func():
+		choose.call(not parts[0].get_meta("simple"))
+		shell.update_menu_layout())
+
+static func simple_pick(shell) -> bool:
+	var found=shell.menu_box.get_node_or_null("Cheap")
+	return found!=null and found.get_meta("simple",false)
+
+## After a year: how the workshop grew, and the year in which the player could still have kept it out.
+static func cheap_review(lines: VBoxContainer, past: Array) -> void:
+	var years: int=past.size()/Season.QUARTERS
+	if years==0: return
+	var takes: int=Rivals.cheap_share(past)
+	var without: int=Rivals.cheap_share(past.map(func(quarter): return "left" if quarter=="served" else quarter))
+	say(lines,L.t("Looking back at the small workshop"),true)
+	say(lines,L.f("Good parts of 100, at the start and after each year: %s.",[", ".join(range(years+1).map(func(year): return str(int(Rivals.cheap_quality(past.slice(0,year*Season.QUARTERS))))))]))
+	if takes>0:
+		say(lines,L.f("It is good enough for trade accounts now and takes %d of every 100 of their orders in the coming year.",[takes]))
+		var chance: Dictionary=Rivals.cheap_chance(past)
+		if chance.share==0: say(lines,L.f("Year %d was the last year in which you could have kept it out. A simple line for its buyers from then on, for %s a quarter, would have held it at %d good parts of 100: too few for trade accounts.",[chance.year,Figures.money(Rivals.CHEAP_LINE),int(chance.good)]))
+		elif chance.share<takes: say(lines,L.f("No year was early enough to keep it out until now. A simple line from year %d on would have left it %d of every 100 trade orders.",[chance.year,chance.share]))
+	elif Rivals.cheap_share(past+["served","served","served","served"])>0: say(lines,L.t("It is almost good enough for trade accounts. A simple line for its buyers can only slow it down now."))
+	else: say(lines,L.f("It is not good enough for trade accounts yet. Year %d is still in time for an answer: a simple line for its buyers.",[years+1]))
+	if without>takes: say(lines,L.f("Your simple line held it back. Without it, it would take %d of every 100 trade orders.",[without]))
+	var best: int=past.count("best")
+	if best>0: say(lines,L.f("In %d of %d quarters you left trade accounts out or asked more than %s. The workshop learned fastest then: buyers with little money had nowhere else to go.",[best,past.size(),Figures.money(Market.LIST_PRICE)]))
+
 static func ready_text(row: Dictionary, firms: Array) -> String:
 	var name: String=firms[row.firm-1]
 	if row.way=="left": return L.f("%s stopped serving these customers and earned %s this year.",[name,Figures.money(row.profit)])
@@ -353,6 +413,7 @@ static func result_card(shell, market) -> void:
 		var place: int=range(table.size()).filter(func(i): return table[i].firm==Season.seat(market))[0]
 		say(lines,L.f("Year %d is over. You are number %d of %d.",[done/Season.QUARTERS,place+1,table.size()]),true)
 		say(lines,L.f("Cash added this year: %s.",", ".join(table.map(func(row): return "%s %s" % [L.t(Figures.NAMES[row.firm]),Figures.money(row.gain)]))))
+		cheap_review(lines,market.season.get("cheap",{}).get("log",[]))
 	if history.is_empty(): return
 	var mine: Dictionary=history.back().firms[Season.seat(market)]
 	if done%Season.QUARTERS==0 and not shell.has_meta("market_replay"): offer_replay(shell,market,lines)

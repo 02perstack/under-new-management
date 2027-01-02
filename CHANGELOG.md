@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **A cheap rival that good management misses:** a new single-player market has a small workshop that sells worse parts to buyers nobody wants, and gets better every year. Look only after your best customers and it takes your trade orders sooner. A simple line for its buyers, begun in time, keeps it out, and after each year the page names the last year in which you could have done that (#1673).
 - **Jobs like the moments you enjoyed** opens at its first line, and no longer shows placeholders such as {sent} in place of a number (#1751).
 - **The workshop opens sooner in the browser:** on a first visit the page stood still for 20 seconds or more. On the laptop where it was measured it is now about 5, and the game says beforehand that it is preparing the workshop (#2267).
 - **A talk in which both sides can lose face:** when an order will be late, you can talk with the customer's planner before you ask for a later date. They have a limit and fears that you only hear hints of. Threats corner them and cost both of you; the best date is one that you can both defend (#1671).
