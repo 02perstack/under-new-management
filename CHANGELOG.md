@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Culture, Agree what may be watched:** an invented case in which the crew negotiates what is measured, who sees it and when it is deleted, and what follows when a limit is broken. A draft that no person who knows the subject has checked.
 - **Alert inbox, Check an automatic suggestion:** six suggestions of an invented planning program with the facts it used; blind trust and needless doubt are counted apart. A draft that no person who knows the subject has checked.
 - **Emergency drills, no two counts alike:** who is inside and who only stands on the list changes from one count to the next, a promise to the crew that is not kept is named a month later, and the customer rings only about an order your floor still has to make (#1517).
 - **Emergency drills, the count and the order to leave:** a silent name is reported at once and never counts against you when the person is safe, a minute without the order to leave is not a good drill, and a locked way out is named as a fault (#1517).

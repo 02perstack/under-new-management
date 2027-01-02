@@ -5060,6 +5060,7 @@ const UI={
 	"named and safe: %d":"comunicados y a salvo: %d",
 	"Each answer to the customer takes 1 minute on top of that.":"Cada respuesta al cliente cuesta 1 minuto más.",
 	"Practise: check an automatic suggestion":"Practicar: comprobar una sugerencia automática",
+	"Practise: agree what may be watched":"Practicar: acordar qué se puede vigilar",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

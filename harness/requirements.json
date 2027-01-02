@@ -37890,5 +37890,61 @@
   "ACC-6762"
  ],
  "next_action": "Needs a person."
+},
+{
+ "id": "ACC-6765",
+ "description": "A case about measuring people in which the crew negotiates three limits (#1730)",
+ "acceptance": "watch_agreement_tests.gd: opened from the Culture page; what is measured, who sees it and when it is deleted are each negotiated with named people of an invented crew, who answer. Nothing is saved or moved, and no statement about a country's law.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/watch-agreement.json",
+  "game/ui/watch_agreement_ui.gd",
+  "game/ui/culture_page.gd"
+ ],
+ "tests": [
+  "tests/watch_agreement_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6766",
+ "description": "The player sees what happens when an agreed limit is broken (#1730)",
+ "acceptance": "watch_agreement_tests.gd screen(): the owner asks for a recording outside the agreement, and the end shows for each of the three limits what follows when it is broken.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/watch-agreement.json",
+  "game/ui/watch_agreement_ui.gd",
+  "game/ui/culture_page.gd"
+ ],
+ "tests": [
+  "tests/watch_agreement_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6765"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6767",
+ "description": "A person who knows workplace monitoring checks the case",
+ "acceptance": "A named person from outside the project has read Training/cases/watch-agreement.json in English and Spanish and said what is wrong; until then the page says it is a draft.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "open",
+ "sources": [
+  "Training/cases/watch-agreement.json"
+ ],
+ "tests": [
+  "tests/watch_agreement_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6765"
+ ],
+ "next_action": "Needs a person."
 }
 ]

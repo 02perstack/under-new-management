@@ -581,6 +581,7 @@
     "vehicles_tests.gd",
     "wall_openings_tests.gd",
     "warehouse_tests.gd",
+    "watch_agreement_tests.gd",
     "way_out_tests.gd",
     "week_after_tests.gd",
     "weekly_review_tests.gd",
@@ -2777,6 +2778,10 @@
     },
     "suggestion_check_tests.gd": {
       "pattern": "PASS: check the suggestion",
+      "count": 1
+    },
+    "watch_agreement_tests.gd": {
+      "pattern": "PASS: what may be watched",
       "count": 1
     }
   }

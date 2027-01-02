@@ -26,6 +26,10 @@ func open() -> void:
 		link(summary(key),func(): show_measure(key))
 	var waiting: Array=Culture.open_commitments(model())
 	if not waiting.is_empty(): lines.append(L.f("Promises still open: %s",[", ".join(waiting)]))
+	link(L.t("Practise: agree what may be watched"),func(): # #1730
+		var watch=load("res://game/ui/watch_agreement_ui.gd").new(main)
+		watch.back=func(): open()
+		watch.open())
 	link(L.t("People desk"),back)
 	finish(lines)
 
