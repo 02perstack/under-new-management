@@ -954,6 +954,7 @@ func start_night() -> String:
 		if index in crew or s.workers[index].has("departed"): continue
 		s.workers[index].night_off=true
 		log_event("%s goes home for the night after the job in hand." % s.workers[index].name)
+	for site in SiteMarket.data(s).get("parked",{}).values(): for worker in site.floor.workers: if not worker.has("departed"): worker.night_off=true # nobody leads a night there
 	log_event("The floor runs unattended until the morning.")
 	return ""
 
@@ -2947,6 +2948,10 @@ func mode() -> String: return str(s.get("mode","training"))
 func is_workplace() -> bool: return mode()=="workplace"
 func is_sandbox() -> bool: return mode()=="sandbox"
 func is_campaign() -> bool: return mode()=="campaign"
+## Whether the stories of the crew run here: tiredness that shows, promises, standards, who spoke up, who is missed. Not on a day
+## written for a role, in a Casual Factory or in a firm of a class market: each was measured without them, and a market firm has nobody to answer.
+func crew_lives_on() -> bool:
+	return is_campaign() and not s.business.has("authored_day") and not s.business.has("market_firm") and not s.get("casual_factory",false)
 ## Campaign or sandbox: a business with its own finance, products and shifts.
 func is_business() -> bool: return mode() in ["campaign","sandbox"]
 
@@ -4016,6 +4021,7 @@ func tick() -> void:
 	advance_site_systems()
 	if s.get("business",{}).has("night") and s.minute==int(s.business.night.until):
 		for worker in s.workers: worker.erase("night_off")
+		for site in SiteMarket.data(s).get("parked",{}).values(): for worker in site.floor.workers: worker.erase("night_off")
 		log_event("The unattended night is over. The morning report is ready.")
 	if check_every_minute:
 		var problem: String=state_problem()
@@ -4286,7 +4292,9 @@ func release_work() -> void:
 			if feeds_constraint: constraint.active+=1
 			job.status="Waiting"
 			job.started=s.minute
-			if s.has(SiteMarket.KEY): job.site=SiteMarket.current(s)
+			if s.has(SiteMarket.KEY):
+				job.site=SiteMarket.current(s)
+				job.cell=[receiving_cell().x,receiving_cell().y] # written while another site was in view, it stood at that site's door
 			trace_order(job,"Released to production.")
 			issue_material(job)
 			Parts.consume(self,job)

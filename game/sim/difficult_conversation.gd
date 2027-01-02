@@ -24,7 +24,7 @@ const RETURNS=10 ## shifts after which an old promise comes up by itself, again 
 
 ## Lessons, scenarios and role days keep the figures they were written and measured with.
 static func remembers(model) -> bool:
-	return model.is_campaign() and not model.s.business.has("authored_day") and not model.s.get("casual_factory",false)
+	return model.crew_lives_on()
 
 ## The shift in which a promise to this person was broken and not made good since, or 0.
 static func broken_in(model, index: int) -> int: return int(model.s.get(KEY,{}).get("trust",{}).get(str(index),{}).get("broken",0))

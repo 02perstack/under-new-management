@@ -54,7 +54,7 @@ const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","sit
 	"equipment","five_s","hazards","maintenance","continuity","public_crisis","neighbours","quality_gates","poka_yoke","outbound","utility_interruption",
 	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles",
 	"floor_walks","safety_walk","claim_walk","energy_walk","safety_drills","kaizen_event","inherited","crew_rapport",
-	"huddle","handover","leadership","delegation","process_audit","weekly_review","passed_on","standards","floor_visits","messages","slow_change","crew_standards","preparation","week_promises"]
+	"huddle","handover","leadership","delegation","process_audit","weekly_review","passed_on","standards","floor_visits","messages","slow_change","crew_standards","preparation","week_promises","capital"]
 const NAMED_HERE="A record on this floor names its crew or machines, so the game could not be saved from the other site. Finish the night run or the open record, then switch."
 ## Business fields that are crew numbers on one floor; they travel with it as its "roles".
 const ROLES=["lead","purchasing_backup"]
@@ -142,6 +142,22 @@ static func swap(model, id: String) -> void:
 	section.current=id
 
 
+static func out_of_view(state: Dictionary) -> bool: return data(state).has("away")
+
+
+## Runs `step` for the crew in view and then for the crew of every other site, each with its own floor in place.
+static func each_crew(model, step: Callable) -> void:
+	step.call(model)
+	var section: Dictionary=data(model.s)
+	var home: String=current(model.s)
+	for id in section.get("parked",{}).keys():
+		swap(model,id)
+		section.away=true
+		step.call(model)
+		section.erase("away")
+		swap(model,home)
+
+
 ## #371: one minute on every parked floor, in the order the viewed floor takes its own (Simulation.tick).
 ## Limit: orders, dispatch bay and cash are shared; scripted cases, delegation and routed work orders stay with the floor in view.
 static func run_parked(model) -> void:
@@ -155,6 +171,7 @@ static func run_parked(model) -> void:
 		if model.s.has(Outage.KEY): Outage.advance(model)
 		if model.s.has("safety_incidents"): model.advance_incidents()
 		for index in model.s.stations.size(): model.advance_station_service(index)
+		if model.s.has(model.CapitalPlan.KEY): model.CapitalPlan.advance(model)
 		if model.s.has(Maintenance.KEY): Maintenance.advance(model)
 		model.pay_crew()
 		Wellbeing.advance(model)
@@ -171,6 +188,9 @@ static func run_parked(model) -> void:
 		model.HarmCheck.advance(model) # the record is one for the whole business, so the result names everybody
 		model.CrewStandards.advance(model)
 		if model.s.has(model.WeekPromises.KEY): model.WeekPromises.advance(model)
+		if model.shift_ended(): # nothing new begins out of view, but what is open falls due as it does in view
+			model.SpokeUp.advance(model)
+			model.DifficultConversation.advance(model)
 		section.erase("away")
 		swap(model,home)
 
@@ -414,7 +434,8 @@ static func take_last_worker(state: Dictionary) -> Dictionary:
 	for job in state.jobs:
 		if int(job.get("last_operator",-1))==index and is_same(floor_of(state,job),state): job.erase("last_operator")
 	drop_finished_records(state,index)
-	for field in ["mentoring_partner","duty"]: worker.erase(field)
+	for field in ["mentoring_partner","duty","sign_off_window"]: worker.erase(field)
+	if worker.has("practice") and int(worker.practice.remaining)==0: worker.practice.mentor=-1
 	for other in state.workers:
 		if other.get("mentoring_partner",-1)==index: other.erase("mentoring_partner")
 		drop_career_peer(other,func(peer): return peer==index)
@@ -422,9 +443,41 @@ static func take_last_worker(state: Dictionary) -> Dictionary:
 	return worker
 
 
-## Finished huddles, handovers, teaching, conversations, duties and audits name crew by position. A handover nobody has
-## taken over yet stays, so the site cannot open until someone has.
+## Every finished record names crew by position. Where the record means something without the person, -1 takes their place
+## (the pages say "Someone now at another site"). What still needs them stays, so the site cannot open until it is closed:
+## a handover nobody has taken over, a safety report before its restart, a repair, an open case or installation.
+## A new record with crew numbers needs a line here and one in site_market_tests.gd:finished_records.
 static func drop_finished_records(state: Dictionary, index: int) -> void:
+	preload("res://game/sim/shift_preparation.gd").drop_worker(state,index)
+	preload("res://game/sim/week_promises.gd").drop_worker(state,index)
+	for incident in state.get("safety_incidents",[]):
+		if int(incident.minute)<=int(state.minute): forget(incident,["reviewer","absent"],index)
+		forget(incident.get("investigation",{}).get("checked",{}),["by"],index)
+	for report in state.get(Safety.REPORTS,{}).get("reports",[]):
+		for entry in report.get("consulted",[]): forget(entry,["worker"],index)
+		var rounds: Array=report.history.duplicate()
+		if report.has("restart"):
+			rounds.append(report)
+			forget(report,["by"],index)
+			forget(report.get("worker_improvement",{}),["worker"],index)
+		forget(report.get("worker_improvement",{}),["approved_by"],index)
+		for entry in rounds:
+			for step in Safety.STEP_KEYS: forget(entry.get(step,{}),["by","owner"],index)
+	for order in state.get(Maintenance.KEY,{}).get("orders",[]):
+		forget(order.checks,order.checks.keys(),index)
+		if order.state=="closed":
+			forget(order,["technician"],index)
+			forget(order.get("restarted",{}),["by"],index)
+	var quality: Dictionary=state.get("quality_gates",{})
+	for entry in quality.get("approvals",[])+quality.get("adjustments",[])+quality.get("tests",[])+quality.get("spc",{}).values(): forget(entry,["by"],index)
+	for entry in quality.get("ncrs",[]):
+		for part in entry.dispositions+[entry.get("containment",{}),entry.get("verification",{}),entry.get("released",{})]: forget(part,["by"],index)
+	for entry in state.get("delegation",{}).get("cases",[]):
+		if entry.state=="verified": forget(entry,["worker"],index)
+	for project in state.get("capital",{}).get("projects",[]):
+		if project.has("install") and not preload("res://game/sim/capital_plan.gd").install_open(project): forget(project.install,["worker"],index)
+	for other in state.workers:
+		if other.has("practice") and int(other.practice.remaining)==0: forget(other.practice,["mentor"],index)
 	for held in state.get("huddle",{}).get("records",[]):
 		held.participants=held.participants.filter(func(at): return int(at)!=index)
 		held.person_minutes=int(held.minutes)*held.participants.size()
@@ -447,6 +500,11 @@ static func drop_finished_records(state: Dictionary, index: int) -> void:
 		if truck.state!="loading" and int(truck.get("handler",-1))==index: truck.erase("handler")
 	for entry in state.get("process_audit",{}).get("audits",[])+state.stations.filter(func(machine): return machine.has("instruction")).map(func(machine): return machine.instruction):
 		if int(entry.by)==index: entry.by=-1
+
+
+static func forget(entry: Dictionary, fields: Array, index: int) -> void:
+	for field in fields:
+		if entry.has(field) and int(entry[field])==index: entry[field]=-1
 
 
 static func drop_career_peer(worker: Dictionary, gone: Callable) -> void:

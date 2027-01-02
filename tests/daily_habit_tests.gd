@@ -94,6 +94,8 @@ func days() -> void:
 	DirAccess.remove_absolute(Journal.PATH)
 
 func screen() -> void:
+	var clock: Dictionary=Time.get_time_dict_from_system()
+	if clock.hour==23 and clock.minute==59: await create_timer(61.0-clock.second,true,false,true).timeout # one answer a day: midnight must not fall between two presses
 	game.shell.open_door("Learn")
 	await settle()
 	game.shell.menu_box.find_child("DailySituation",false,false).pressed.emit()

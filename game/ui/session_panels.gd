@@ -600,6 +600,7 @@ func switch_story(active: bool) -> void:
 	story.visible=active
 	report_home.visible=not active
 	comparison.visible=not active
+	closing.visible=not active and closing.get_child_count()>0
 	var stamp: Button=report_header.get_node("ShiftStamp")
 	stamp.text=L.t("Overview" if active else "Delivery history")
 	if active: render_story()
@@ -814,6 +815,8 @@ var report_header: Label
 var report_lead: String="" # the opening line of the report text that the page already shows above it
 var report_totals: Container
 var comparison: VBoxContainer
+## The last thing of a finished shift, under the figures and the whole text: a place to stop (natural_stop.gd).
+var closing: VBoxContainer
 const Summary=preload("res://game/ui/shift_summary.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
@@ -898,6 +901,10 @@ func setup(game) -> void:
 	briefing.hide()
 	report_body.add_child(story)
 	story.hide()
+	closing=VBoxContainer.new()
+	closing.name="Closing"
+	report_body.add_child(closing)
+	closing.hide()
 	inventory_scroll=wrap_panel_content(host.inventory_panel)
 	crew_scroll=wrap_panel_content(host.people_panel)
 	for scroller in [host.report_scroll,host.business_scroll,inventory_scroll,crew_scroll]:
@@ -1066,6 +1073,8 @@ func set_report_style(kind: String, desk: String="") -> void:
 	directory=kind in ["FINANCE DESK","PEOPLE DESK","SAFETY AND QUALITY DESK","OUTBOUND DESK","PRODUCTION DESK"]
 	report_totals.visible=paper
 	comparison.visible=paper
+	empty_panel(closing)
+	closing.hide()
 	report_header.text=L.t(kind)
 	var stamp: Button=report_header.get_node_or_null("ShiftStamp")
 	if stamp==null:
@@ -1474,11 +1483,12 @@ func size_content(parent: Node, text_scale: float, font_extra: int) -> void:
 		if child is Label and briefing!=null and briefing.is_ancestor_of(child):
 			child.add_theme_font_size_override("font_size",maxi(host.hud.figure_body,roundi((14+font_extra)*text_scale))+roundi(int(child.get_meta("lead",0))*minf(text_scale,1.25)))
 			continue
-		if child is Label or child is BaseButton:
-			if not child.has_meta(FONT_META):
-				child.set_meta(FONT_META,child.get_theme_font_size("font_size"))
-				if child is BaseButton: child.add_theme_stylebox_override("focus",focus_ring)
-			child.add_theme_font_size_override("font_size",roundi((int(child.get_meta(FONT_META))+font_extra)*text_scale))
+		if child is Label or child is BaseButton or child is LineEdit or child is TextEdit or child is SpinBox:
+			var words: Control=child.get_line_edit() if child is SpinBox else child # what is typed is as large as its question
+			if not words.has_meta(FONT_META):
+				words.set_meta(FONT_META,words.get_theme_font_size("font_size"))
+				if words is BaseButton: words.add_theme_stylebox_override("focus",focus_ring)
+			words.add_theme_font_size_override("font_size",roundi((int(words.get_meta(FONT_META))+font_extra)*text_scale))
 		# The main action shares Back's row: wrapped there, it would be one letter wide.
 		if (child is Label and child!=report_header and child.name!="Value") or (child is Button and not child is OptionButton and not child.has_meta("pinned_back") and child!=primary_action and not child.get_parent() is HFlowContainer):
 			child.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

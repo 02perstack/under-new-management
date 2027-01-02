@@ -26,12 +26,18 @@ static func told(rows: Array, judged: bool=true) -> String:
 	return "\n".join(lines+[L.t(DRAFT)])
 
 ## The first thing in the report of a finished shift. A phone shows few lines: there
-## the first name stands above the verdict and the others under it, so the first screen has both.
+## the first name stands above the verdict and the others under it, so the first screen has both. A large window has room for all of it in one place.
 static func report(game) -> void:
 	var rows: Array=HarmCheck.paid(game.model)
 	if rows.is_empty(): return
 	var page: Node=game.session_panels.comparison
-	var phone: bool=UiTheme.phone_window(UiTheme.window_pixels(game.get_window()))
+	var pixels: Vector2i=UiTheme.window_pixels(game.get_window())
+	if not UiTheme.compact_window(pixels):
+		var whole: Label=game.session_panels.note(page,told(rows),UiTheme.WARN_TINT)
+		whole.name="ShiftHarm"
+		page.move_child(whole,0)
+		return
+	var phone: bool=UiTheme.phone_window(pixels)
 	var lead: int=1 if phone else SHOWN
 	var verdict: Array=[L.t(NOT_A_WIN)]
 	var first: Label=game.session_panels.note(page,"\n".join([L.t("WHO PAID FOR THIS DAY")]+rows.slice(0,lead).map(line)+([] if phone else verdict)),UiTheme.WARN_TINT)

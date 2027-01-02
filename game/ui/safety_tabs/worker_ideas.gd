@@ -26,10 +26,10 @@ func build(ui, lines: Array) -> void:
 	lines.append(L.t("IDEAS THAT WORKED"))
 	var credits: Array=[]
 	for station in model.s.stations.size():
-		for row in Work.worker_credits(model,station): credits.append("  "+L.f("%s · %s at %s",[row.name,L.t(row.control),L.dynamic(model.station_name(model.s.stations[station]))]))
+		for row in Work.worker_credits(model,station): credits.append("  "+L.f("%s · %s at %s",[L.t(row.name),L.t(row.control),L.dynamic(model.station_name(model.s.stations[station]))]))
 	lines.append_array(credits if not credits.is_empty() else ["  "+L.t("None checked yet. A name goes here, and at the machine, once a later check shows the fix held.")])
 	for record in Safety.reports(model.s):
-		if record.has("worker_improvement") and not record.has("verified"): lines.append("  "+L.f("Waiting: %s's idea is fitted. Finish report %d: evidence, restart, then the check next shift.",[ui.worker_name(int(record.worker_improvement.worker)),int(record.id)]))
+		if record.has("worker_improvement") and not record.has("verified"): lines.append("  "+L.f("Waiting: %s's idea is fitted. Finish report %d: evidence, restart, then the check next shift.",[ui.recorded_name(int(record.worker_improvement.worker)),int(record.id)]))
 	ui.link(L.t("Safety reports"),func(): ui.main.operations_desk.show_reports())
 	var open: Array=Safety.reports(model.s).filter(func(record): return not Work.worker_idea_options(model,int(record.id),ANY_BUDGET).is_empty())
 	lines.append("")

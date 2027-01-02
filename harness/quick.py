@@ -68,6 +68,8 @@ def run_shared(names, slot, config, root=ROOT):
     except subprocess.TimeoutExpired as late: output = late.stdout or b''
     output = output.decode('utf-8', 'replace')
     (folder/f'{slot}.log').write_text(output, encoding='utf-8')
+    left = re.search(r'^ERROR:.*$', output.rpartition('\nQUICK END ')[2], re.M)
+    if left: print(f'Left behind at exit by one of {", ".join(names)}: {left[0]}\n  verify fails that suite; find it with: python -m harness suite NAME', flush=True)
     return {name for name, (code, text) in split_log(output).items() if judge(code, text, config['completion'][name])}
 
 
