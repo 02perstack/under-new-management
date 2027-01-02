@@ -407,6 +407,7 @@ func all_labels() -> Array:
 		if w.has("departed"): continue
 		var marks: Array=worker_marks(w).map(func(m): return L.t(m.status))
 		out.append(w.name+(" · "+", ".join(marks) if not marks.is_empty() else ""))
+	if not main.room_voices.heard().is_empty(): out.append(main.room_voices.explain()) # #1945
 	# #231: every machine with its tile and state, so the floor can be read without the picture.
 	for index in main.model.s.stations.size(): out.append(machine_text(index))
 	return out

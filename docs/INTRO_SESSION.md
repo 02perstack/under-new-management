@@ -10,7 +10,7 @@
 - **Bring:** one supported desktop per learner or pair, with keyboard and mouse; the prepared game version; a blank prediction sheet each (below); somewhere to keep exported files.
 - **Time:** 75 minutes for the whole sequence, proposed and not timed. One case on its own is shorter ([workshop pack](../Training/Workshop.md)).
 - **Your job:** ask learners to explain choices with evidence, not to chase a score.
-- Safety content is for discussion only. The game and the workshop are free.
+- Safety content is for discussion only. The game and the workshop are free. The hours they take are not: see [what a free game costs](demand/full-cost.md) (estimate).
 - Words learners need, in plain language: a **promise** is the minute the customer was told; a **safe stop** is stopping work that is unsafe, even if an order is late; **resource minutes** are the minutes a machine or person can really work; **work in progress** is started work not yet finished.
 
 ## Objectives, misconceptions and prepared version

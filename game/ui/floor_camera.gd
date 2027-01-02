@@ -12,6 +12,7 @@ const SitePlacement = preload("res://game/sim/site_placement.gd")
 const UsedParts = preload("res://game/ui/used_parts.gd")
 const Builder = preload("res://game/ui/builder_actions.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
+const RoomAbilities = preload("res://game/sim/room_abilities.gd")
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
 const DEFAULT_ZOOM = 1.25
 const RealArt=preload("res://game/render/real_art.gd")
@@ -24,6 +25,7 @@ const Company=preload("res://game/sim/company.gd")
 const GamepadInput=preload("res://game/ui/gamepad_input.gd")
 const ZOOM_ANCHOR=Vector2(720,470)
 const SessionPanels=preload("res://game/ui/session_panels.gd")
+const Words=preload("res://game/ui/device_words.gd")
 
 var main
 ## PX-035: the tile last picked and which of its stacked objects is active (cycled by clicking again or C).
@@ -58,6 +60,8 @@ func _init(host) -> void:
 const PHOTO_DIR="user://photos"
 var photo_hidden: Array[Control]=[]
 var photo_caption_label: Label
+var photo_buttons: HBoxContainer  # a finger has no Enter and no Escape
+var photo_for: Callable  # who gets the next picture in place of the photo folder (#1948)
 
 static func photo_caption(state: Dictionary) -> String:
 	var name: String=Company.name_of(state)
@@ -74,14 +78,29 @@ func enter_photo_mode() -> void:
 	photo_caption_label.text=photo_caption(main.model.s)
 	photo_caption_label.position=Vector2(24,main.size.y-40)
 	main.add_child(photo_caption_label)
+	if main.floor_3d.using=="touch":
+		photo_buttons=HBoxContainer.new()
+		photo_buttons.position=Vector2(24,24)
+		var window: Vector2i=UiTheme.window_pixels(main.get_window())
+		for row in [["Take the picture",take_photo],["Leave photo mode",leave_photo_mode]]:
+			var button:=Button.new()
+			button.text=L.t(row[0])
+			button.custom_minimum_size=Vector2(180,maxf(60.0,UiTheme.on_screen(44.0,window)))  # as the walking buttons of floor_3d.gd
+			button.add_theme_font_size_override("font_size",maxi(UiTheme.BODY_SIZE,UiTheme.least_text(window)))
+			button.pressed.connect(row[1])
+			photo_buttons.add_child(button)
+		main.add_child(photo_buttons)
 	main.queue_redraw()
 
 func leave_photo_mode() -> void:
 	for node in photo_hidden:
 		if is_instance_valid(node): node.show()
 	photo_hidden.clear()
+	photo_for=Callable()
 	if photo_caption_label!=null: photo_caption_label.queue_free()
 	photo_caption_label=null
+	if photo_buttons!=null: photo_buttons.queue_free()
+	photo_buttons=null
 	main.refresh()
 
 ## Writes the image to the user folder and returns the file path, or "" when there is no picture to save.
@@ -92,8 +111,18 @@ static func save_photo(image: Image, stamp: String) -> String:
 	return path if image.save_png(path)==OK else ""
 
 func take_photo() -> void:
+	if photo_buttons!=null: photo_buttons.hide()  # not part of the picture
 	await RenderingServer.frame_post_draw
-	var path: String=save_photo(main.get_viewport().get_texture().get_image(),Time.get_datetime_string_from_system().replace(":","-"))
+	finish_photo(main.get_viewport().get_texture().get_image())
+
+func finish_photo(image: Image) -> void:
+	if photo_hidden.is_empty(): return # photo mode was left, or the key was pressed twice, before the picture was drawn
+	var receiver: Callable=photo_for
+	if receiver.is_valid():
+		leave_photo_mode()
+		receiver.call(image)
+		return
+	var path: String=save_photo(image,Time.get_datetime_string_from_system().replace(":","-"))
 	leave_photo_mode()
 	main.set_status(L.f("Photo saved to %s",ProjectSettings.globalize_path(path)) if not path.is_empty() else L.t("The photo could not be saved."))
 
@@ -243,7 +272,7 @@ func follow_fingers(event) -> void:
 func finger_mouse(event) -> bool:
 	if not event is InputEventMouse or event.device!=InputEvent.DEVICE_ID_EMULATION: return false
 	if pinched and not (event is InputEventMouseButton and not event.pressed): return true
-	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_LEFT or main.placement_tool.drawable(): return false
+	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_LEFT or main.placement_tool.drawable() or not main.placement_tool.pulling.is_empty(): return false
 	if event.pressed:
 		tap=event
 		pan_press=event.position
@@ -253,7 +282,10 @@ func finger_mouse(event) -> bool:
 	if press!=null:
 		press=press.duplicate()
 		press.device=0
+		if main.placement_tool.shows_first(from_screen(press.position)): return false
+		var cash: float=main.model.s.cash
 		_gui_input(press)
+		if main.model.s.cash!=cash: main.placement_tool.shown_at=NO_CELL  # a tool that stays in hand starts again
 	return false
 
 func _gui_input(event) -> void:
@@ -263,6 +295,7 @@ func _gui_input(event) -> void:
 	if finger_mouse(event): return
 	if event is InputEventMouseMotion:
 		if area_start!=NO_CELL: drag_area(from_screen(event.position))
+		if event.button_mask&MOUSE_BUTTON_MASK_LEFT: main.placement_tool.pull_to(from_screen(event.position))
 		var held_left: bool=event.button_mask&MOUSE_BUTTON_MASK_LEFT and pan_press!=Vector2.INF
 		if held_left and not panning and event.position.distance_to(pan_press)>PAN_SLOP:
 			panning=true
@@ -271,7 +304,7 @@ func _gui_input(event) -> void:
 			main.pan+=event.relative
 			main.queue_redraw()
 			return
-	if event is InputEventMouseMotion and not main.keyboard_floor:
+	if event is InputEventMouseMotion and not main.keyboard_floor and event.device!=InputEvent.DEVICE_ID_EMULATION:
 		var tile=from_screen(event.position)
 		if drag_station>=0 and not dragging and tile!=drag_origin and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
 			start_drag()
@@ -283,6 +316,7 @@ func _gui_input(event) -> void:
 		pan_press=Vector2.INF
 		panning=false
 		if area_start!=NO_CELL: finish_area()
+		main.placement_tool.pulling.erase("press")
 		finish_drag(from_screen(event.position))
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_WHEEL_UP: zoom_camera(0.1,event.position)
@@ -301,6 +335,7 @@ func _gui_input(event) -> void:
 						return
 			# #298/#296: a click on an emergency icon or a worker's status mark selects its person or machine.
 			if not main.moving and main.build_kind<0 and not main.walking and (main.floor_signals.click_emergency(event.position) or main.floor_signals.click_status(event.position)): return
+			if not main.moving and main.build_kind<0 and not main.walking and main.room_voices.click(event.position): return # #1945
 			# #319: a click on a problem pictogram selects its machine and explains the problem.
 			if not main.moving and main.build_kind<0 and not main.walking:
 				var pict: Dictionary=main.inventory_surface.pictogram_at(event.position)
@@ -316,6 +351,10 @@ func _gui_input(event) -> void:
 				and main.pending_paste.is_empty() and not main.placement_tool.selecting_region and station_on(pressed_cell)<0:
 				var hit: int=station_at_point(event.position)
 				if hit>=0: pressed_cell=main.model.cell_vec(main.model.s.stations[hit].cell)
+			if not main.placement_tool.pulling.is_empty():
+				main.placement_tool.take_wall(from_screen(event.position))
+				pan_press=Vector2.INF
+				return
 			# A room or zone is drawn by dragging and placed on release.
 			if main.placement_tool.drawable():
 				start_area(pressed_cell,event.ctrl_pressed)
@@ -459,7 +498,7 @@ func pick_next(cell: Vector2i) -> bool:
 			main.refresh()
 		"worker": main.select_worker(int(chosen.index))
 		"item": main.placement_tool.select_site_item(int(chosen.index))
-	main.set_status(L.f("%d of %d here: %s. Click again or press C for the next, Shift for the previous.",[pick_index+1,objects.size(),chip_name(chosen)]))
+	main.set_status(Words.say("%d of %d here: %s. Click again or press C for the next, Shift for the previous.",[pick_index+1,objects.size(),chip_name(chosen)]))
 	main.queue_redraw()
 	return true
 
@@ -542,7 +581,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			if not main.moving and Input.is_key_pressed(KEY_SHIFT): main.placement_tool.update_placement()
 			else: main.placement_tool.cancel_tool()
 			if main.shell.guiding() and main.shell.guide_step<4: message="Moved. Shorter walks should help." # G-021: the Ghost is explained at the comparison
-			if main.keyboard_floor: message+=" Enter inspects the placed machine. Tab returns to tools."
+			if main.keyboard_floor: message+=Words.of(" Enter inspects the placed machine. Tab returns to tools.")
 			main.set_status(main.placement_tool.with_detour(message,walks))
 		else: main.refuse(message)
 		main.refresh()
@@ -582,6 +621,9 @@ func activate_floor_tile(cell: Vector2i) -> void:
 				set_keyboard_floor(false,false)
 				main.hud_panels.focus_station(main.selected_station)
 			else: main.set_floor_drawer("machine",false)
+		elif main.keyboard_floor and main.build_mode and not RoomAbilities.room_at(main.model.s,[cell.x,cell.y]).is_empty():
+			main.placement_tool.RoomWorksUi.open_remarks(main,main.model,RoomAbilities.room_at(main.model.s,[cell.x,cell.y])) # #1945
+			return
 		else:
 			# #299: a click on empty floor clears the inspector, as in other management games.
 			if main.active_drawer=="machine": main.set_floor_drawer("",false)
@@ -671,7 +713,7 @@ func set_keyboard_floor(enabled: bool, restore_focus: bool=true) -> void:
 		if not main.model.floor_has(main.hover): main.hover=main.model.receiving_cell()
 		keep_floor_cursor_in_view()
 		if main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or main.placement_tool.selecting_region or not main.pending_paste.is_empty(): main.placement_tool.update_placement()
-		else: main.set_status("Floor cursor: arrows move, Enter inspects, Tab returns to controls.")
+		else: main.set_status(Words.say("Floor cursor: arrows move, Enter inspects, Tab returns to controls."))
 	else:
 		if restore_focus:
 			var target=main.floor_return_focus.get_ref() if main.floor_return_focus!=null else null
@@ -704,11 +746,11 @@ func handle_floor_cursor(event: InputEventKey) -> bool:
 			else: main.set_status("This tile is outside the factory floor.")
 		KEY_TAB:
 			set_keyboard_floor(false)
-			main.set_status("Floor cursor closed. Tab moves through controls.")
+			main.set_status(Words.say("Floor cursor closed. Tab moves through controls."))
 		KEY_ESCAPE:
 			main.placement_tool.cancel_tool()
 			set_keyboard_floor(false)
-			main.set_status("Floor cursor closed. Tab moves through controls.")
+			main.set_status(Words.say("Floor cursor closed. Tab moves through controls."))
 		_:
 			return false
 	return true

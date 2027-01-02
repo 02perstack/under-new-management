@@ -11,6 +11,7 @@ const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const L=preload("res://game/ui/localization.gd")
 const Investigation=preload("res://game/ui/investigation.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const SmallFloor=preload("res://game/ui/small_floor_ui.gd")
 
 ## #432 Stage 57: the recorded reason an order waits, as the end of "is waiting for ...".
 const WAITING_FOR={"Output blocked":"space for its finished output","Material held":"its held material to be released","Waiting for materials":"materials"}
@@ -40,8 +41,8 @@ static func case_file(name: String) -> String:
 			if data is Dictionary and data.get("name") is String and not case_files.has(data.name): case_files[data.name]=file
 	return str(case_files.get(name,""))
 
-## `guide_step` is -1 outside the guided shift; the callbacks take a Casual Factory challenge name.
-static func objectives(model, guide_step: int, casual_goal: Callable, casual_goal_met: Callable) -> Array:
+## `guide_step` is -1 outside the guided shift; the callbacks take a Casual Factory challenge name; `plain` replaces the objective of a case.
+static func objectives(model, guide_step: int, casual_goal: Callable, casual_goal_met: Callable, plain: String="") -> Array:
 	var out: Array=[]
 	if guide_step>=0:
 		for step in GUIDE_GOALS:
@@ -57,6 +58,9 @@ static func objectives(model, guide_step: int, casual_goal: Callable, casual_goa
 		var orders: int=Stars.target_orders(model)
 		var reached: int=mini(orders,model.on_time())
 		out.append(goal("seeded","Deliver all %d orders on time.",[orders],reached,orders,"met" if reached>=orders else ("missed" if model.shift_ended() else "active")))
+	elif SmallFloor.on(model):
+		var order: Dictionary=model.s.jobs[0]
+		out.append(goal("small_floor","Deliver the order by %s.",[model.clock_at(int(order.due))],0,0,"active" if order.status!="Delivered" else ("met" if int(order.finished)<=int(order.due) else "missed")))
 	elif model.s.has("industry_circuit"):
 		# G-164: the district's commitment stays in sight until the shift has ended, and then says what became of it.
 		var district: Dictionary=IndustryCampaign.STAGES[int(model.s.industry_circuit.stage)]
@@ -67,7 +71,7 @@ static func objectives(model, guide_step: int, casual_goal: Callable, casual_goa
 	elif not workplace.is_empty():
 		var file: String=case_file(workplace)
 		var note: Dictionary=TeachingNotes.for_scenario(file) if not file.is_empty() else {}
-		if not note.is_empty(): out.append(goal("case",str(note.objective),[],0,0,"active"))
+		if not note.is_empty(): out.append(goal("case",str(note.objective) if plain.is_empty() else plain,[],0,0,"active"))
 	out.append_array(ShiftGoals.goals(model))
 	for entry in out:
 		if entry.state=="missed" and not entry.has("reason"): entry.reason=missed_reason(entry)

@@ -157,6 +157,32 @@ Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 worke
 - Giving each worker and machine its own canvas item (moved, not repainted) was **not built**. In the instrumented run, taking all worker drawing script out saved about 11 ms of a 46 ms frame at 1×; about 8 ms of that was the position scan above, since fixed, so little is left to gain for workers.
 - At 60× a tick (median about 5 ms, up to 38) is the limit on how fast game time can pass.
 
+## A site of 500 people, 2026-12-29
+For [#1695](https://github.com/02perstack/under-new-management/issues/1695). `tests/large_site.gd` builds the site in memory: ten halls of the 50-person workshop, 500 people, 220 stations and 170 orders on 120 × 48 tiles. It is invented, and it is larger than the game lets anyone build, open or save.
+
+The code before and after this change ran in turns, minute by minute, in one process on the Intel Iris Xe laptop (debug build, no window). **The laptop was shared with other work at the time, so the times are rough**; the counts do not depend on that.
+
+| Lookups for each person and minute (40 minutes) | Before | After |
+|---|---|---|
+| 50 people | 15.9 | 5.4 |
+| 500 people | 101.1 | 2.7 |
+
+A lookup is one question about a tile or the place of a machine (`service_cell`, `station_cells`, `floor_has`). `tests/large_site_tests.gd` fails when 500 people need half as many again for each person as 50 do.
+
+| One minute, mean (median, p95) | Before | After |
+|---|---|---|
+| 50 people, 480 minutes, run 1 | 19.1 ms (14.5, 38.6) | 10.5 ms (9.1, 17.4) |
+| 50 people, 480 minutes, run 2 | 16.6 ms (12.6, 33.4) | 9.5 ms (8.2, 16.4) |
+| 50 people, 480 minutes, run 3 | 17.0 ms (12.5, 37.1) | 9.6 ms (8.3, 16.4) |
+| 500 people, 120 minutes, run 1 | 812.8 ms (616.7, 2016.6) | 107.2 ms (96.4, 197.1) |
+| 500 people, 120 minutes, run 2 | 1025.1 ms (767.8, 2776.7) | 239.5 ms (122.6, 613.4) |
+| 500 people, 120 minutes, run 3 | 634.5 ms (402.8, 2094.1) | 186.0 ms (52.8, 600.7) |
+
+- Every tenth minute the whole states of both were compared: none differed.
+- On 31 December 2026 the same comparison ran on 22 sample sites, each as it is and again with worn machines, one-way aisles and a closed area: 9,880 minutes, none differed.
+- The time went into idle duties: each person who looked for one read every machine and every other person. The minute now reads them once for everybody, and route searches keep their results by tile number.
+- Still not smooth: at 1× a minute lasts 300 ms, and with 500 people the simulation alone takes a large part of it. The picture of such a site has not been measured.
+
 ## Peak memory in release builds
 Release builds count no static memory, so `harness.perf_release` measures the process from outside: in the browser, the size of the game's WebAssembly memory (it only grows, so its size at the end is the peak of the run); on Windows, the process's peak working set and peak private bytes.
 

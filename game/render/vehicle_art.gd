@@ -9,6 +9,7 @@ const L=preload("res://game/ui/localization.gd")
 
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
+const Company=preload("res://game/sim/company.gd")
 const DockTruckArt=preload("res://game/render/dock_truck_art.gd")
 const PX_PER_M=17.0
 const INK=UiTheme.INK
@@ -201,6 +202,7 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 	var shirt: Color=STRIPE_TEAL
 	var screen_dir: Vector2=canvas.iso(at_cell+heading)-canvas.iso(at_cell)
 	if FloorArt.draw_vehicle(canvas,str(unit.type),canvas.iso(at_cell),screen_dir,zoom,carrying,lift,driven):
+		company_disc(canvas,model.s,canvas.iso(at_cell)+Vector2(0,-24)*zoom,zoom)
 		DockTruckArt.label(canvas,font,canvas.iso(at_cell)+Vector2(0,-50)*zoom,L.site_name(unit.name),10)
 		return
 	var frame=Frame.new(canvas,at_cell,heading,zoom,tile_m())
@@ -212,7 +214,15 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 		"h01","h02": draw_pallet_truck(frame,body,unit.type=="h02",carrying,driven,shirt)
 		"h00": draw_hand_cart(frame,carrying,driven,shirt)
 		_: draw_generic(frame,body,lift,carrying,driven,shirt)
+	company_disc(canvas,model.s,canvas.iso(at_cell)+Vector2(0,-24)*zoom,zoom)
 	DockTruckArt.label(canvas,font,canvas.iso(at_cell)+Vector2(0,-50)*zoom,L.site_name(unit.name),10)
+
+
+## #1940: a vehicle wears the company colour as a round plate; the 3D floor has a flag for it.
+static func company_disc(canvas, state: Dictionary, at: Vector2, zoom: float) -> void:
+	if not Company.chosen(state) or "floor_3d" in canvas and canvas.floor_3d.on: return
+	Batched.circle(canvas,at,6.0*zoom,Company.SIGN_TEXT)
+	Batched.circle(canvas,at,4.6*zoom,Company.colour_of(state))
 
 
 static func draw_load(frame, u: float, v: float, z: float, length: float, depth: float) -> void:

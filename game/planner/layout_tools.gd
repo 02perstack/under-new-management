@@ -190,8 +190,8 @@ func update_summary(message: String="") -> void:
 	if not saved.is_empty() and int(saved.get("version",1))==2:
 		summary.text=L.f("%s · %d machines · %d links · %d zones · %s",[saved.name,saved.stations.size(),saved.links.size(),saved.zones.size(),L.money(paste_cost(game.model,saved))])+"\n"+L.t("Place on any compatible floor. R rotates; Escape cancels. One undo reverses the whole paste.")
 		if not message.is_empty(): summary.text+="\n"+L.dynamic(message)
-	var retimed: int=0 if saved.is_empty() else Partial.retimed(game.model,saved)
-	if retimed>0: summary.text+="\n"+L.f("Machines that get the catalogue's working time: %d.",[retimed])
+	if not saved.is_empty():
+		for line in Partial.sold_note(game.model,saved): summary.text+="\n"+L.f(line[0],[line[1]])
 	if not captured_region.is_empty(): summary.text+="\n"+L.f("Selected rectangle: %d × %d tiles, %d machines. Enter a name and save it.",[captured_region.size[0],captured_region.size[1],captured_region.stations.size()])
 
 func capture() -> void:
@@ -280,7 +280,7 @@ static func from_model(model, item_name: String) -> Dictionary:
 	var stations: Array=[]
 	for station in model.s.stations:
 		var design={"kind":station.kind,"cell":station.cell.duplicate(),"rotation":station.get("rotation",0)}
-		for key in ["footprint","shape","name","process_minutes","infeed","outfeed","utilities","attachment"]:
+		for key in ["footprint","shape","name","process_minutes","infeed","outfeed","utilities","attachment","max_workpiece","output_buffer"]:
 			if station.has(key): design[key]=station[key].duplicate() if station[key] is Array else station[key]
 		stations.append(design)
 	return {"version":1,"name":item_name,"stations":stations}
@@ -302,6 +302,7 @@ static func valid_blueprint(value) -> bool:
 			if not box_size is Array or box_size.size()!=2 or not valid_integer(box_size[0],7) or not valid_integer(box_size[1],7) or box_size[0]<1 or box_size[1]<1: return false
 		if station.has("name") and (not station.name is String or station.name.length()>60 or station.name.strip_edges().is_empty()): return false
 		if station.has("process_minutes") and (not valid_integer(station.process_minutes,221) or station.process_minutes<1): return false
+		if station.has("max_workpiece") and not Model.Parts.valid_size(station.max_workpiece) or not Units.whole(station.get("output_buffer",0),0,8): return false
 		if not Model.MachineServices.valid_station(station) or (station.has("shape") and not Model.valid_shape(station.shape,station.get("footprint",[1,1]))): return false
 	return true
 
@@ -318,13 +319,12 @@ static func apply_to(model, blueprint: Dictionary) -> String:
 	for station in blueprint.stations.map(Partial.sold):
 		var cell=Vector2i(int(station.cell[0]),int(station.cell[1]))
 		var box_size=staged.cell_vec(station.get("footprint",[1,1]))
-		var message: String=staged.place(int(station.kind),cell,-1,int(station.rotation),false,box_size,int(station.get("cost",-1)))
+		var message: String=SitePlacement.machine_blocker(staged,cell,int(station.rotation),box_size)
+		if message.is_empty(): message=staged.place(int(station.kind),cell,-1,int(station.rotation),false,box_size,int(station.get("cost",-1)))
 		if not message.begins_with("Layout updated"):
 			return "Blueprint could not be built: "+message
-		for key in ["name","process_minutes","shape","infeed","outfeed","utilities","attachment"]:
+		for key in ["name","process_minutes","shape","infeed","outfeed","utilities","attachment","max_workpiece","output_buffer"]:
 			if station.has(key): staged.s.stations.back()[key]=station[key]
-		for row in Partial.Catalogue.machines(int(station.kind)): # a saved floor does not hold these, and the machine was paid for (#1910)
-			if row.name==station.get("name",""): staged.s.stations.back().merge({"max_workpiece":{"kg":int(row.max_kg),"cm":int(row.max_cm)},"output_buffer":clampi(int(row.output_buffer),0,8)},true)
 	model.s=staged.s
 	model.record_layout([],before_cash-model.s.cash)
 	model.log_event("Built blueprint: "+blueprint.name)

@@ -30,6 +30,7 @@ const INSTRUCTIONS={
 }
 const LOOK=5
 const RETRY=15 ## minutes before a refused instruction is tried again
+const MOST_SEEN=400 ## kinds of trouble that one window writes down
 const MISSED_AFTER=10 ## minutes trouble may last before an instruction counts as missing
 
 static func data(state: Dictionary) -> Dictionary:
@@ -204,6 +205,7 @@ static func look(model, window: Dictionary) -> void:
 			target=model.material_kind(model.s.jobs[target])
 			if Delegation.incoming(model,target)>0: continue # it is on its way
 		var key: String="%s|%s" % [item.kind,item.ref]
+		if not window.seen.has(key) and window.seen.size()>=MOST_SEEN: continue
 		if not window.seen.has(key): window.seen[key]={"kind":item.kind,"text":str(item.condition).left(300),"first":int(model.s.minute),"last":0}
 		var seen: Dictionary=window.seen[key]
 		seen.last=int(model.s.minute)
@@ -277,10 +279,10 @@ static func valid_fault(row, minute: int) -> bool:
 	if row.fault=="machine": return row.get("cell") is Array and row.cell.size()==2 and row.cell.all(func(part): return Units.whole(part,0,1000))
 	return row.fault!="power" or Units.whole(row.get("outage"),1,100000)
 
-## Whether the person or the material that a fault is aimed at exists in this save.
+## Whether the person or the material that a fault is aimed at exists in this save. Once it has arrived it keeps only its text.
 static func on_floor(state: Dictionary, row: Dictionary) -> bool:
 	match FAULTS[row.fault].target:
-		"person": return int(row.target)>=0 and int(row.target)<state.workers.size()
+		"person": return int(row.fired)>=0 or int(row.target)>=0 and int(row.target)<state.workers.size()
 		"material": return int(row.target)>=0 and int(row.target)<state.get("supply",{}).get("stock",[]).size()
 	return state.has("supply")
 
@@ -288,4 +290,4 @@ static func valid_window(row, state: Dictionary) -> bool:
 	if not row is Dictionary or not Units.whole(row.get("from"),0,int(state.minute)) or not Units.whole(row.get("until"),int(row.from),2147483647) or not row.get("given") is Array or not row.get("seen") is Dictionary: return false
 	if row.given.size()>40 or not row.given.all(func(given): return given is Dictionary and given.get("id") is String and (given.get("kind")=="rule" or (given.get("kind")=="order" and INSTRUCTIONS.has(given.id))) \
 		and Units.whole(given.get("times"),0,1000) and given.get("note") is String and given.note.length()<=400): return false
-	return row.seen.size()<=400 and row.seen.values().all(func(seen): return seen is Dictionary and seen.get("kind") in Daily.KINDS+["power"] and seen.get("text") is String and Units.whole(seen.get("first"),0,int(state.minute)) and Units.whole(seen.get("last"),0,int(state.minute)) and Units.whole(seen.get("again",0),0,2147483647) and seen.get("wait","") is String and str(seen.get("wait","")).length()<=400)
+	return row.seen.size()<=MOST_SEEN and row.seen.values().all(func(seen): return seen is Dictionary and seen.get("kind") in Daily.KINDS+["power"] and seen.get("text") is String and Units.whole(seen.get("first"),0,int(state.minute)) and Units.whole(seen.get("last"),0,int(state.minute)) and Units.whole(seen.get("again",0),0,2147483647) and seen.get("wait","") is String and str(seen.get("wait","")).length()<=400)

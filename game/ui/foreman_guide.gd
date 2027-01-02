@@ -5,6 +5,7 @@ extends RefCounted
 ## Reads shell.guide_step only (shell.gd decides when a step is done); it never changes the model.
 const Batched=preload("res://game/render/batched.gd")
 
+const Words=preload("res://game/ui/device_words.gd")
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 
@@ -74,10 +75,11 @@ func speech() -> String:
 	if main.shell.guide_step==5 and main.session_ended() and not confirming(): return L.t("First Shift complete. Did shorter walking improve delivery? Try another layout to find out.")
 	if confirming(): return L.t(confirm_text)
 	if main.shell.assembly_busy(): return "" if main.running else L.t("Assembly is busy. Press Run, and pause when it is free.")
+	if main.shell.lamp_open(): return "" # #1714: the player's own idea, so nobody points at an answer
 	if main.shell.extra_order_open(): return L.t("Your call: take the extra order, or say no. The guide card has the details.")
 	if on_card(): return L.t("Now press Move on this card.")
-	if placing(): return L.t("Now click the taped tile, closer to Cutting.")
-	return L.t(step().say)
+	if placing(): return Words.say("Now click the taped tile, closer to Cutting.")
+	return Words.say(step().say)
 
 ## The Move step has three presses: the machine, the icon on its card, then the tile. The marks follow them.
 func holds_assembly() -> bool:
@@ -104,7 +106,7 @@ func station_index(name: String) -> int:
 ## The marked target of the current step: {kind: station|button|tile|none, rect: Rect2 in screen space, tile: Vector2i or
 ## null, card: the card a button stands on}.
 func target() -> Dictionary:
-	if not active(): return {"kind":"none"}
+	if not active() or main.shell.lamp_open(): return {"kind":"none"}
 	var spec: String="button:Run" if main.shell.assembly_busy() else "button:Take" if main.shell.extra_order_open() else "button:Relocate" if on_card() else step().target
 	if placing() and move_tile().x>=0:
 		var middle: Vector2=main.floor_camera.iso(Vector2(move_tile()))

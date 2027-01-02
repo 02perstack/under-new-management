@@ -24,6 +24,9 @@ func completion_record() -> void:
 	assert(page.text.contains("2 completed attempts of 1 different cases. 1 incomplete"),page.text)
 	assert(page.text.contains("completed 2026-12-08: game result 40/100, assessed score 80/100") and page.text.contains("assessed score not assessed"))
 	assert(not page.text.contains("Unfinished case") and page.text.contains("not proof of accreditation or competence"))
+	assert(page.text.contains("certifies nobody") and page.html.contains("combat training or proof of calm in danger"),"#1542: the limit on every completion record")
+	var award: Dictionary=Record.certificate({"learner_id":"abc","display_name":"Sam"},"basic",80.0,{"min_score":60,"mandatory_cases":["The Rush Order"]})
+	assert(award.text.contains("proof of calm in danger") and award.html.contains("proof of calm in danger"),"#1542")
 	assert(not Record.concepts("The Rush Order").is_empty() and page.text.contains(Record.concepts("The Rush Order")[0]))
 	assert(Record.concepts("No such case").is_empty())
 	assert(page.html.contains("Sam &lt;b&gt;") and not page.html.contains("Sam <b>") and page.html.contains("80/100"))
@@ -35,9 +38,13 @@ func completion_record() -> void:
 	L.select_locale("es")
 	page=Record.completion_record({"learner_id":"abc","display_name":"Sam <b>","attempts":[done,second,left,lesson]})
 	assert(page.html.contains('lang="es"') and page.html.contains("Sam &lt;b&gt;") and page.html.contains("El pedido urgente") and page.html.contains("Lin (Día de un puesto)"),page.html)
-	for english in ["Completion record","Case version","Game result","Assessed score","completed attempts","Lessons finished","Role day","not assessed","Concepts practised","3 of 4","Protect a premium promise"]:
+	for english in ["Completion record","Case version","Game result","Assessed score","completed attempts","Lessons finished","Role day","not assessed","Concepts practised","3 of 4","Protect a premium promise","certifies nobody","calm in danger"]:
 		assert(not page.html.contains(english),"#1004: no English on the printed record: "+english)
 	assert(page.html.contains("Protege una promesa") and page.html.contains("3 de 4") and page.html.contains("Casos distintos: 1."),page.html)
+	var premio: Dictionary=Record.certificate({"learner_id":"abc","display_name":"Sam"},"Frontline",80.0,{"min_score":60,"mandatory_cases":["The Rush Order"]})
+	assert(premio.html.contains("Certificado provisional") and premio.html.contains("El pedido urgente") and premio.html.contains("El juego no certifica a nadie") and premio.html.contains("mantengas la calma ante un peligro"),"#1542: "+premio.html)
+	for english in ["Provisional certificate","passed the","Cases:","pass mark","certifies nobody","calm in danger","Frontline","The Rush Order"]:
+		assert(not premio.html.contains(english),"#1004: no English on the printed certificate: "+english)
 	L.select_locale("en")
 
 ## #33: transfer is marked by a person, listed apart from practice, with hints and interruptions shown; never inferred.
@@ -309,7 +316,17 @@ func next_learner(game, press: Callable) -> void:
 	var second=Record.new()
 	second.load_record()
 	assert(second.data.learner_id==first.data.learner_id and second.data.attempts.size()==first.data.attempts.size(),"nothing changes without a yes")
+	# The place where the first learner stopped is theirs: the Learn page does not open it for the next one.
+	var Place=preload("res://game/sim/lesson_place.gd")
+	var case: String=preload("res://game/sim/method_cases.gd").cases().keys()[0]
+	for time in 2: assert(Place.keep("case/"+case,preload("res://game/sim/method_cases.gd").cases()[case],{"book":{}})=="") # the second time writes the backup too
+	game.shell.open_door("Learn")
+	assert(game.shell.menu_box.find_child("GoOn",false,false)!=null,"the learner who stopped can go on")
 	ask.call("confirmed")
+	assert(Place.read().is_empty() and FileAccess.file_exists(Place.aside(first.data.learner_id)),"a place stays with the learner who left it")
+	game.shell.open_door("Learn")
+	assert(game.shell.menu_box.find_child("GoOn",false,false)==null,"the next learner is not sent into it")
+	game.shell.close_menu()
 	await process_frame
 	var naming=game.get_node("LearnerName")
 	assert(naming.find_child("Name",true,false).text=="","the name of the learner before is not offered")

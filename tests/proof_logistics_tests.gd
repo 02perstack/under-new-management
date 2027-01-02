@@ -27,6 +27,7 @@ func start_transfer(model, job_index: int=0):
 func run() -> void:
 	preload("res://game/sim/simulation.gd").check_every_minute=true # HC-43: every simulated minute keeps every state rule
 	valid_invalid_full_interrupted_links()
+	held_material_stays_off_the_belt()
 	link_revalidation_on_move_and_removal()
 	save_with_work_in_transit()
 	belt_routing_fallback_and_preflight()
@@ -40,6 +41,19 @@ func run() -> void:
 	quit(1 if not failures.is_empty() else 0)
 
 # AUD-03 -----------------------------------------------------------------------------------------
+
+## #2155: no suite noticed when the belt took a batch whose material was on hold.
+func held_material_stays_off_the_belt() -> void:
+	var model=Scenario.parse(JSON.stringify(linked_draft())).model
+	model.ensure_material_lots()
+	var job: Dictionary=model.s.jobs[0]
+	job.merge({"status":"Waiting","cell":[2,3],"stage":1,"material_lots":[{"id":0,"units":1}]},true)
+	model.s.supply.lots[0].held=true
+	model.advance_automated_transfers()
+	check(job.status=="Waiting","a batch with material on hold does not take the belt: "+job.status)
+	model.s.supply.lots[0].held=false
+	model.advance_automated_transfers()
+	check(job.status=="Automated transfer","the released batch takes the belt: "+job.status)
 
 func valid_invalid_full_interrupted_links() -> void:
 	var parsed: Dictionary=Scenario.parse(JSON.stringify(linked_draft()))

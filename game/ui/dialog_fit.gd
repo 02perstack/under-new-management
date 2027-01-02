@@ -5,6 +5,7 @@ extends RefCounted
 
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const NumberBox=preload("res://game/ui/length_box.gd")
+const GamepadInput=preload("res://game/ui/gamepad_input.gd")
 const MARGIN=16
 
 ## Shows a dialog that removes itself when cancelled or closed: the usual end of a short confirmation.
@@ -23,6 +24,9 @@ static func added(node: Node) -> void:
 	if node is SpinBox and not node.has_meta("typing_watched"):
 		node.set_meta("typing_watched",true)
 		NumberBox.watch_typing(node)
+	if node is Window and not node.has_meta("steered"):
+		node.set_meta("steered",true)
+		GamepadInput.steer(node)
 	if node is Popup: grow(node)
 	if not (node is AcceptDialog or node is Popup) or node is FileDialog: return
 	var ref: WeakRef=weakref(node)

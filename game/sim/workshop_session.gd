@@ -90,9 +90,9 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK: return {"error":"Session pack is not valid JSON."}
 	var pack=json.data
-	var wrong_version: String=FileVersion.refusal(pack.get("version") if pack is Dictionary and pack.get("format")==FORMAT else null)
+	var wrong_version: String=FileVersion.refusal(pack.get("version") if pack is Dictionary and str(pack.get("format"))==FORMAT else null)
 	if not wrong_version.is_empty(): return {"error":wrong_version}
-	if not pack is Dictionary or not Pack.only_keys(pack,KEYS) or pack.get("format")!=FORMAT or not Units.whole(pack.get("version"),VERSION,VERSION):
+	if not pack is Dictionary or not Pack.only_keys(pack,KEYS) or str(pack.get("format"))!=FORMAT or not Units.whole(pack.get("version"),VERSION,VERSION):
 		return {"error":"Expected a version 1 session pack."}
 	if not Pack.valid_id(pack.get("id")) or not Pack.valid_name(pack.get("name")): return {"error":"A session needs a lowercase identifier and a readable name."}
 	var objectives=pack.get("objectives")

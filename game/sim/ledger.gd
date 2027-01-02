@@ -52,12 +52,16 @@ static func open(state: Dictionary) -> void:
 ## #171: a save with no journal gets an opening entry; one whose journal predates inventory accounts keeps every entry and
 ## gets one "migration" entry carrying the stock the records now hold against equity. Running it again changes nothing.
 static func migrate(state: Dictionary) -> void:
+	# Migration runs before validation: leave a damaged section for the validator to refuse.
+	if not state.get("finance",{}) is Dictionary or not state.get("supply",{}) is Dictionary: return
+	var receivables=state.get("finance",{}).get("receivables",0)
+	if not (receivables is int or receivables is float): return
 	if not state.has(KEY):
 		open(state)
 		return
 	if not state.has("finance") or not valid_snapshot(state): return
-	# Migration runs before validation: leave a damaged order for the validator to refuse.
-	if not state.get("jobs",[]).all(func(job): return job is Dictionary and ["cost_cents","fg_cents","cogs_cents"].all(func(key): return job.get(key,0) is int or job.get(key,0) is float)): return
+	# The same for a damaged order.
+	if not state.get("jobs",[]) is Array or not state.get("jobs",[]).all(func(job): return job is Dictionary and ["cost_cents","fg_cents","cogs_cents"].all(func(key): return job.get(key,0) is int or job.get(key,0) is float)): return
 	var accounts: Dictionary=state[KEY].accounts
 	if int(accounts.raw_inventory)!=0 or int(accounts.wip)!=0 or int(accounts.finished_goods)!=0: return
 	var held: Dictionary=custody(state)

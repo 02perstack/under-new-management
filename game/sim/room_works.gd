@@ -21,9 +21,16 @@ const L=preload("res://game/ui/localization.gd")
 
 const KEY="room_works"
 const KINDS=["resize","renovate","demolish"]
+## How a sentence names the work.
+const NAMES={"resize":"resize","renovate":"renovation","demolish":"demolition"}
 const RENOVATION_PERCENT=50
 const BASE_MINUTES={"resize":20,"renovate":30,"demolish":20}
 const MINUTES_PER_TILE=10
+## #1943: what is done in each third of the minutes, and how high a new wall stands then.
+const STAGES={"resize":["marking out the new walls","raising the new walls","finishing the new walls"],
+	"renovate":["clearing the room","fitting out the room","finishing the room"],
+	"demolish":["clearing out","taking the walls down","sweeping up"]}
+const RISE=[0.0,0.5,1.0]
 
 
 static func works(state: Dictionary) -> Array:
@@ -36,6 +43,34 @@ static func active(state: Dictionary, uid: int) -> Dictionary:
 	for work in works(state):
 		if int(work.uid)==uid: return work
 	return {}
+
+
+static func stage(work: Dictionary, minute: int) -> int:
+	return clampi((minute-int(work.start))*STAGES.size()/maxi(1,int(work.finish)-int(work.start)),0,2)
+
+
+## How high the walls of a room stand, from 0 to 1, by its name, where that is not their full height. What the
+## floor adds as meta ("rising", "still_works", building_show.gd) is never part of a save.
+static func rising(model) -> Dictionary:
+	var found: Dictionary=model.get_meta("rising",{}).duplicate()
+	if model.get_meta("still_works",false): return found
+	for work in works(model.s):
+		if work.kind=="demolish": found[str(work.room)]=RISE[2-stage(work,int(model.s.minute))]
+	return found
+
+
+## The rooms that are being resized as they will be: [room, height of the new walls].
+static func planned(model) -> Array:
+	var found: Array=[]
+	for work in works(model.s):
+		if work.kind!="resize": continue
+		var room: Dictionary=room_of(model.s,room_item(model.s,int(work.uid)))
+		if not room.is_empty(): found.append([room.merged({"bounds":work.to},true),0.0 if model.get_meta("still_works",false) else RISE[stage(work,int(model.s.minute))]])
+	return found
+
+
+## For the layers that draw the walls only when they changed.
+static func picture(model) -> Array: return [rising(model),planned(model).map(func(row): return [row[0].bounds,row[1]])]
 
 
 static func room_of(state: Dictionary, item: Dictionary) -> Dictionary:
@@ -89,7 +124,7 @@ static func misfits(model) -> Array[String]:
 	for room in model.s.get("site",{}).get("rooms",[]):
 		if not room is Dictionary or room.get("purpose","work")=="work": continue
 		var found: Dictionary=contents(model,rect_of(room.bounds),PlannerRooms.cells(room))
-		for name in names(found,["machines","stock","items"]): flags.append(L.f("%s does not fit %s.",[name,room.name]))
+		for name in names(found,["machines","stock","items"]): flags.append(L.f("%s does not fit %s.",[name,L.site_name(str(room.name))]))
 	return flags
 
 
@@ -140,15 +175,12 @@ static func quote(model, uid: int, kind: String, arg=null) -> Dictionary:
 				return result
 			var error: String=Placement.check(model,id,target.position,0,target.size,uid)
 			if error.is_empty():
-				var copy: Dictionary=model.s.site.duplicate(true)
-				for entry in copy.rooms:
-					if str(entry.name)==str(room.name): entry.bounds=[target.position.x,target.position.y,target.size.x,target.size.y]
-				if PlannerRooms.parse(copy).has("error"): error=L.t("That room does not fit the site plan.")
+				if PlannerRooms.parse(Placement.site_with_room(model,str(room.name),id,target)).has("error"): error=L.t("That room does not fit the site plan.")
 			if not error.is_empty():
 				result.error=error
 				return result
 			var cut: Dictionary=cut_by(model,old,target)
-			result.blockers=names(cut,["machines","stock","items"])
+			result.blockers=names(cut,["machines","stock","items"])+crossed(model,old,target)
 			var delta: int=Placement.price(id,target.size)-Placement.price(id,old.size)
 			result.delta=delta
 			if target.size.x*target.size.y>old.size.x*old.size.y or delta==0: result.cost=maxi(Placement.MOVE_COST,delta)
@@ -167,6 +199,9 @@ static func quote(model, uid: int, kind: String, arg=null) -> Dictionary:
 		"demolish":
 			var found: Dictionary=contents(model,old)
 			result.blockers=names(found,["machines","crew","stock","items"])
+			if result.blockers.is_empty():
+				result.error=Placement.sealed_by(model,Placement.site_without(model,str(room.name)))
+				if not result.error.is_empty(): return result
 			result.credit=Placement.refund(item)
 			result.minutes=minutes(kind,old.size.x*old.size.y)
 	if model.s.cash<int(result.cost): result.error=L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")
@@ -181,7 +216,7 @@ static func _summary(kind: String, quote: Dictionary) -> String:
 	var parts: Array=[L.f("Takes %d minutes",quote.minutes)]
 	if int(quote.cost)>0: parts.append(L.f("costs %s",L.money(quote.cost)))
 	if int(quote.credit)>0: parts.append(L.f("refunds %s",L.money(quote.credit)))
-	if kind!="resize": parts.append(L.t("the room is closed meanwhile"))
+	parts.append(L.t("work in the room goes on meanwhile") if kind=="resize" else L.t("the room is closed meanwhile"))
 	return ", ".join(PackedStringArray(parts))+"."
 
 
@@ -195,6 +230,22 @@ static func cut_by(model, old: Rect2i, target: Rect2i) -> Dictionary:
 	return {"machines":found.machines.filter(func(name): return _inside(model,gone,str(name))),
 		"stock":found.stock.filter(func(name): return _location_in(model,gone,str(name))),
 		"items":found.items.filter(func(name): return _item_in(model,gone,str(name))),"crew":[]}
+
+
+## #1936: what a pulled wall would run through: machines and placed items, each with the tile people use in front of it.
+## What the walls of `old` already cut, and what cut_by() names, is left out.
+static func crossed(model, old: Rect2i, target: Rect2i) -> Array:
+	var things: Array=[]
+	for index in model.s.stations.size():
+		things.append([model.station_name(model.s.stations[index]),model.station_cells(model.s.stations[index])+[model.service_cell(index)]])
+	for item in Placement.items(model.s):
+		if Placement.layer(str(item.id))!="object": continue
+		things.append([Placement.label(item),Placement.item_cells(item)+[Placement.access_tile(model.cell_vec(item.cell),Vector2i(int(item.size[0]),int(item.size[1])),int(item.rotation))]])
+	return things.filter(func(thing):
+		var body: Array=thing[1].slice(0,-1)
+		if body.any(func(cell): return old.has_point(cell) and not target.has_point(cell)): return false
+		return [old,target].map(func(rect): return thing[1].any(func(cell): return rect.has_point(cell)) and not thing[1].all(func(cell): return rect.has_point(cell)))==[false,true]
+	).map(func(thing): return str(thing[0]))
 
 
 static func _inside(model, tiles: Array, station_name: String) -> bool:
@@ -236,10 +287,10 @@ static func start(model, uid: int, kind: String, arg=null) -> String:
 	model.spend(int(work.cost),"site_items")
 	if model.s.get("friday",false): model.s.interventions+=int(work.cost)
 	model.replan_travel()
-	Placement.record(model,before,int(work.cost),kind+" "+str(room.name))
-	model.log_event("Started %s of %s: ready in %d minutes ($%d)." % [kind,room.name,int(offer.minutes),int(work.cost)])
+	Placement.record(model,before,int(work.cost),NAMES[kind]+" "+str(room.name))
+	model.log_event("Started %s of %s: ready in %d minutes ($%d)." % [NAMES[kind],room.name,int(offer.minutes),int(work.cost)])
 	model.set_meta("room_works_done",true)
-	return L.f("Started %s of %s. Ready at minute %d.",[L.t(kind),str(room.name),int(work.finish)])
+	return L.f("Started %s of %s. Ready at minute %d.",[L.t(NAMES[kind]),L.site_name(str(room.name)),int(work.finish)])
 
 
 static func succeeded(model) -> bool:
@@ -263,7 +314,9 @@ static func finish(model, work: Dictionary) -> void:
 	if failure.is_empty(): return
 	model.spend(-int(work.cost),"site_items")
 	if model.s.get("friday",false): model.s.interventions-=int(work.cost)
-	model.log_event("%s of %s was cancelled: %s Cost returned ($%d)." % [work.kind.capitalize(),work.room,failure,int(work.cost)])
+	var notice: String="%s of %s was cancelled: %s Cost returned ($%d)." % [NAMES[work.kind].capitalize(),work.room,failure,int(work.cost)]
+	model.log_event(notice)
+	model.set_meta("works_cancelled",model.get_meta("works_cancelled",[])+[[int(work.uid),notice,int(model.s.minute)]]) # for who runs the clock on to this minute
 
 
 static func _complete(model, work: Dictionary, item: Dictionary, room: Dictionary) -> String:
@@ -273,12 +326,15 @@ static func _complete(model, work: Dictionary, item: Dictionary, room: Dictionar
 			var target: Rect2i=rect_of(work.to)
 			var error: String=Placement.check(model,str(item.id),target.position,0,target.size,int(work.uid))
 			if error.is_empty():
-				var cut: Array=names(cut_by(model,rect_of(room.bounds),target),["machines","stock","items"])
+				var cut: Array=names(cut_by(model,rect_of(room.bounds),target),["machines","stock","items"])+crossed(model,rect_of(room.bounds),target)
 				if not cut.is_empty(): error=L.f("%s is in the way.",", ".join(PackedStringArray(cut)))
 			if error.is_empty():
+				var old: Dictionary=room.duplicate(true)
+				PlannerRooms.carry_openings(room,target,model.s.site)
 				room.bounds=work.to.duplicate()
 				if PlannerRooms.parse(model.s.site).has("error"):
-					room.bounds=_old_bounds(item)
+					room.clear()
+					room.merge(old)
 					error=L.t("That room does not fit the site plan.")
 			if not error.is_empty(): return error
 			item.cell=[int(work.to[0]),int(work.to[1])]
@@ -305,10 +361,6 @@ static func _complete(model, work: Dictionary, item: Dictionary, room: Dictionar
 			model.log_event("%s was demolished; the floor is open again." % name)
 	model.replan_travel()
 	return ""
-
-
-static func _old_bounds(item: Dictionary) -> Array:
-	return [int(item.cell[0]),int(item.cell[1]),int(item.size[0]),int(item.size[1])]
 
 
 static func _credit(model, credit: int) -> void:

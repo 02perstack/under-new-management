@@ -648,6 +648,67 @@ func whole_floor_price() -> void:
 	written.stations[0].process_minutes=1
 	check(int(Scenario.parse(JSON.stringify(written)).model.s.stations[0].get("process_minutes",0))==1,"A scenario starts with the minutes that are written in it.")
 
+## ACC-6570: a bigger output buffer or workpiece limit from the designer is not sold with the machine, in a group or a
+## whole floor: the bought machine has what the catalogue says, and its buffer is changed on the floor like any other.
+func bought_with_catalogue_limits() -> void:
+	fresh()
+	var row: Dictionary=SitePlacement.Catalogue.machines(0).filter(func(machine): return machine.name=="Fibre laser cutter")[0]
+	var sold: Dictionary={"kg":int(row.max_kg),"cm":int(row.max_cm)}
+	var buffer: int=clampi(int(row.output_buffer),0,8)
+	var draft: Dictionary=plan()
+	var cutter: Dictionary={"kind":0,"x":2,"y":1,"name":row.name,"process_minutes":int(row.minutes),"footprint":row.footprint,"output_buffer":0,"max_workpiece":{"kg":10000,"cm":2000}}
+	draft.stations=[cutter]
+	draft.links=[]
+	editor.open_plan(JSON.stringify(draft,"\t"))
+	var group: Dictionary=Group.to_blueprint(Group.cut(plan(),[["stations",0]]),"Big cutter")
+	check(int(group.stations[0].output_buffer)==0 and int(group.stations[0].max_workpiece.kg)==10000,"The saved group keeps what the designer set: %s" % [group.stations])
+	fresh_floor()
+	var model=game.model
+	game.placement_tool.begin_paste(group)
+	check(game.status.text.contains("output buffer and workpiece limit: 1"),"The preview says which machines change: "+game.status.text)
+	TranslationServer.set_locale("es")
+	game.placement_tool.update_paste_preview()
+	check(game.status.text.contains("límite de pieza del catálogo: 1"),"In Spanish too: "+game.status.text)
+	TranslationServer.set_locale("en")
+	var cash: float=model.s.cash
+	enter(floor_spot())
+	var bought: Dictionary=model.s.stations[-1]
+	check(cash-model.s.cash==LayoutTools.paste_cost(model,group) and cash-model.s.cash==SitePlacement.Catalogue.game_price(row),"For the price that was shown.")
+	check(bought.max_workpiece==sold and int(bought.output_buffer)==buffer,"It has the limits of the machine that was paid for: %s" % [bought])
+	check(model.undo_layout()=="Layout change undone." and model.s.cash==cash,"Undo gives the money back.")
+	check(model.redo_layout()=="Layout change redone." and model.s.stations[-1].max_workpiece==sold,"Redo brings the same machine.")
+	game.cancel_tool()
+	# less than the catalogue sells costs nothing and stays
+	var small: Dictionary=group.duplicate(true)
+	var kept=LayoutTools.Model.new()
+	kept.s.stations[0].merge({"output_buffer":2,"max_workpiece":{"kg":10,"cm":20}},true)
+	var floor_plan: Dictionary=LayoutTools.from_model(kept,"Small")
+	check(floor_plan.stations[0].get("output_buffer")==2 and floor_plan.stations[0].get("max_workpiece")=={"kg":10,"cm":20} and LayoutTools.valid_blueprint(JSON.parse_string(JSON.stringify(floor_plan))),"A saved whole floor keeps a smaller buffer and limit: %s" % [floor_plan.stations[0]])
+	small.stations[0].merge({"output_buffer":1,"max_workpiece":{"kg":10,"cm":2000}},true)
+	var less: Dictionary=LayoutTools.Partial.sold(small.stations[0])
+	check(int(less.output_buffer)==mini(1,buffer) and less.max_workpiece=={"kg":10,"cm":sold.cm},"A smaller limit stays: %s" % [less])
+	check(LayoutTools.Partial.sold({"kind":0,"cell":[0,0],"rotation":0,"output_buffer":3}).output_buffer==3,"So does the buffer of a plain machine, which has none to pay for.")
+	# the same machine in a whole floor, also one that somebody wrote the limits into
+	var whole: Dictionary={"version":1,"name":"Whole","stations":[{"kind":0,"cell":[2,1],"rotation":0,"name":row.name,"footprint":row.footprint.duplicate(),"output_buffer":0,"max_workpiece":{"kg":10000,"cm":2000}},{"kind":1,"cell":[2,5],"rotation":0},{"kind":2,"cell":[6,5],"rotation":0}]}
+	whole=JSON.parse_string(JSON.stringify(whole))
+	var fresh_site=LayoutTools.Model.new()
+	fresh_site.start_business(0)
+	set_cash(fresh_site,50000)
+	check(LayoutTools.apply_to(fresh_site,whole).is_empty() and fresh_site.s.stations[0].max_workpiece==sold and int(fresh_site.s.stations[0].output_buffer)==buffer,"A whole floor gets the same machine: %s" % [fresh_site.s.stations])
+	check(50000-fresh_site.s.cash==LayoutTools.paste_cost(fresh_site,whole),"For the price in the summary.")
+	var panel=game.blueprint_panel
+	panel.blueprints=[whole]
+	panel.refresh_selector(0)
+	check(panel.summary.text.contains("output buffer and workpiece limit: 1"),"The summary says it too: "+panel.summary.text)
+	whole.stations[0].max_workpiece="huge"
+	check(not LayoutTools.valid_blueprint(whole),"A damaged limit is refused.")
+	# a machine that stands already keeps what it has
+	model.s.stations[0].output_buffer=8
+	hold([0],"move")
+	check(not game.status.text.contains("workpiece limit"),"A move changes nothing: "+game.status.text)
+	enter(floor_spot())
+	check(int(model.s.stations[0].output_buffer)==8,"And the machine keeps its buffer.")
+
 ## Machines that stand on a placed item.
 func overlaps() -> Array:
 	var model=game.model
@@ -986,6 +1047,7 @@ func run() -> void:
 	group_is_one_step()
 	bought_at_catalogue_pace()
 	whole_floor_price()
+	bought_with_catalogue_limits()
 	redo_keeps_off()
 	belts_keep_off()
 	long_history()

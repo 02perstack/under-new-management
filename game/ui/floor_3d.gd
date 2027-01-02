@@ -28,6 +28,8 @@ const WALK_PROMPTS={
 const ARROWS={1:["Walk forward",Vector2.UP,"M4 15 L11 7 L18 15"],3:["Step left",Vector2.LEFT,"M15 4 L7 11 L15 18"],
 	5:["Step right",Vector2.RIGHT,"M7 4 L15 11 L7 18"],7:["Walk back",Vector2.DOWN,"M4 7 L11 15 L18 7"]}
 
+const Words=preload("res://game/ui/device_words.gd")
+
 var main
 var view: SubViewport
 var camera: Camera3D
@@ -44,7 +46,10 @@ var aim: Label
 var prompt: Label
 var press:=Vector2.INF
 var shown: Array=[]        # what the last picture was made from
-var using: String="keys"   # the input used last: keys, touch or pad
+var using: String="keys":   # the input used last: keys, touch or pad
+	set(now):
+		using=now
+		Words.hand=now
 var away: bool=false       # another window or a dialog has the input
 var was_free: bool=false   # first person had the input in the last frame
 var pad_device: int=-1
@@ -63,6 +68,7 @@ var focus_before: WeakRef
 
 func _init(host) -> void:
 	main=host
+	using="keys"
 	name="Floor3D"
 	stretch=true
 	show_behind_parent=true
@@ -73,7 +79,6 @@ func _ready() -> void:
 	tree_exited.connect(Scene.unload) # G-017: the loaded models stand outside the tree, so quitting would leave them behind
 	get_window().focus_exited.connect(set_away.bind(true))
 	get_window().focus_entered.connect(set_away.bind(false))
-	(func(): GamepadInput.steer(main.hud.lens_menu)).call_deferred()  # the HUD is built after the floor
 
 func set_away(gone: bool) -> void:
 	away=gone

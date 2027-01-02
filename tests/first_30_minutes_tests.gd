@@ -169,7 +169,7 @@ func rush_order(game) -> void:
 	await rush(game)
 	var s: Dictionary=game.model.s
 	var brief: String=game.shell.RUSH_BRIEF
-	check(brief.contains("due at "+game.model.clock_at(int(s.jobs[0].due))) and brief.contains("It has no kits") and int(s.supply.stock[1])==0,"the brief gives the first order's own time and its missing kits: "+brief)
+	check(brief.contains("due at "+game.model.clock_at(int(s.jobs[0].due))) and brief.contains("It has no electrical kits") and int(s.supply.stock[1])==0,"the brief gives the first order's own time and its missing kits: "+brief)
 	check(s.workers.filter(func(worker): return 1 in worker.skills).map(func(worker): return worker.name)==["Ren"] and brief.contains("Only one person, Ren, can run Assembly"),"it names the one person who can run Assembly")
 	var away: Array=s.workers[3].incident_absences[0]
 	check(brief.contains("away from %s to %s" % [game.model.clock_at(int(away[0])),game.model.clock_at(int(away[1]))]),"and Sam's absence, before the shift (T-006)")

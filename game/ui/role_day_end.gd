@@ -10,6 +10,7 @@ const Days=preload("res://game/ui/role_day_ui.gd")
 const Challenge=preload("res://game/ui/answer_challenge.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Own=preload("res://game/ui/role_day_own.gd")
+const HarmLines=preload("res://game/ui/harm_lines.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const SURE=["It is a guess","I think so","I am fairly sure","I am certain"]
 const LATER="role_days_later" # the last try of a day with a result that arrives on another day (#1558), kept with the player's settings
@@ -82,6 +83,10 @@ static func goal_lines(ctx: Dictionary) -> String:
 	var waiting: Array=withheld(ctx)
 	return "\n".join(ctx.day.get("goals",[]).map(func(goal): return L.f("Not known yet: %s",[goal.text])+"\n   "+goal.later if goal in waiting else L.f("Met: %s" if goal.met else "Not met: %s",[goal.text])))
 
+## #1633: who paid for the day stands above its score; where nobody did, a line under the goals says so.
+static func harm(ctx: Dictionary) -> String: return HarmLines.told(ctx.day.harm,not ctx.dilemma)
+static func nobody(ctx: Dictionary) -> String: return L.t(HarmLines.NOBODY) if ctx.day.harm.is_empty() else ""
+
 ## Each choice with what followed it: cause beside effect.
 static func course(ctx: Dictionary) -> String:
 	var day: Dictionary=ctx.day
@@ -98,7 +103,7 @@ static func result(ctx: Dictionary) -> void:
 	elif not withheld(ctx).is_empty():
 		ctx.game.shell.settings.set_value(LATER,ctx.id,{"picks":ctx.picks,"version":ctx.version,"day":Journal.today(),"expects":false,"shown":false})
 		ctx.game.shell.store_settings()
-	begin(ctx,[L.t("This dilemma is a draft. Nobody has reviewed it.") if ctx.dilemma else score(ctx),"" if ctx.dilemma else goal_lines(ctx),course(ctx),L.t(PRIVATE)])
+	begin(ctx,[L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.") if ctx.dilemma else "",harm(ctx),score(ctx),"" if ctx.dilemma else goal_lines(ctx),nobody(ctx),course(ctx),L.t(PRIVATE)])
 	var field: LineEdit=ProjectPanel.add_input(ctx.game.report_links,"Explanation",L.t("What made the difference? Explain it before the game does."))
 	field.max_length=Journal.LIMIT
 	var go=func():
@@ -116,7 +121,7 @@ static func reasoning(ctx: Dictionary) -> String:
 	if ctx.dilemma or reasons.is_empty(): return ""
 	var shown: int=reasons.filter(func(reason): return reason.met).size()
 	var sound: bool=shown==reasons.size()
-	var won: bool=known(ctx)==ctx.day.goals.size()
+	var won: bool=known(ctx)==ctx.day.goals.size() and ctx.day.harm.is_empty()
 	var verdict: String="Sound reasoning and a good result. The reasoning is what you can repeat." if sound and won else \
 		"Sound reasoning and a poor result. Some of this day was luck; keep the reasoning." if sound else \
 		"A lucky result: it ended well although the reasoning had gaps. Do not count on it next time." if won else \
@@ -195,10 +200,11 @@ static func explain(ctx: Dictionary) -> void:
 	var waiting: Array=withheld(ctx)
 	var debrief: String=day.debrief if waiting.is_empty() else day.debrief_now
 	var said: String=ctx.get("said","")
-	var lines: Array=[L.t("This dilemma is a draft. Nobody has reviewed it.") if ctx.dilemma else "",score(ctx)]
+	var lines: Array=[L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.") if ctx.dilemma else "",harm(ctx),score(ctx)]
 	if said.is_empty(): lines.append(debrief) # the explanation is the lesson, so it comes before the list of what was picked (T-074)
 	else: lines.append_array([L.t("Your explanation")+"\n"+said,L.t("The game's explanation")+"\n"+debrief])
 	if not ctx.dilemma: lines.append(goal_lines(ctx))
+	lines.append(nobody(ctx))
 	lines.append_array([Own.questions(ctx.role,ctx.get("asked",[])),Own.unnoticed(ctx.role,ctx.picks),reasoning(ctx),asking(ctx),comparison(ctx),doubt(ctx),course(ctx)])
 	# T-037: the figures can reward a lie, so the page asks before anybody closes it.
 	if ctx.dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
@@ -234,17 +240,21 @@ static func play_range(ctx: Dictionary, link: Button) -> void:
 	var total: int=RoleDay.versions(ctx.role)
 	var met: Array=ctx.day.goals.map(func(_goal): return 0)
 	var won: int=0
+	var clean: int=0 # of those, the ones that nobody paid for (#1633)
 	link.disabled=true
 	for version in range(1,total+1):
 		link.text=L.f("Playing version %d of %d…",[version,total])
 		for frame in 2: await game.get_tree().process_frame
 		if not is_instance_valid(link) or link.is_queued_for_deletion(): return
-		var goals: Array=RoleDay.play(ctx.id,ctx.picks,false,{},version).goals
+		var day: Dictionary=RoleDay.play(ctx.id,ctx.picks,false,{},version)
+		var goals: Array=day.goals
 		for index in goals.size(): met[index]+=int(goals[index].met)
 		won+=int(goals.all(func(goal): return goal.met))
+		clean+=int(goals.all(func(goal): return goal.met) and day.harm.is_empty())
 	link.hide()
 	var rows: Array=range(met.size()).map(func(index): return {"name":ctx.day.goals[index].text,"count":met[index]})
 	rows.append({"name":L.t("Every goal at once"),"count":won})
+	if clean<won: rows.append({"name":L.t("Every goal at once, and nobody paid for it"),"count":clean})
 	var words: String=range_sentence(won,total,int(ctx.get("sure",-1)))
 	game.report_text.text=words+"\n"+"\n".join(rows.map(func(row): return "• %s: %s" % [row.name,L.f("%d of %d",[row.count,total])]))+"\n\n"+game.report_text.text
 	game.session_panels.add_chart(PageChart.chances(L.f("The same choices on %d versions of the day",[total]),rows,total))
@@ -264,7 +274,7 @@ static func show_example(ctx: Dictionary, example: Dictionary) -> void:
 	var spanish: bool=L.spanish()
 	var picks: Array=example.picks.map(func(pick): return int(pick))
 	var shown: Dictionary=ctx.merged({"picks":picks,"own":{},"version":int(example.version),"day":RoleDay.play(ctx.id,picks,spanish,{},int(example.version))},true)
-	begin(shown,[RoleDay.text(example.title,spanish),RoleDay.text(example.text,spanish),reasoning(shown),goal_lines(shown),course(shown)])
+	begin(shown,[RoleDay.text(example.title,spanish),RoleDay.text(example.text,spanish),harm(shown),reasoning(shown),goal_lines(shown),nobody(shown),course(shown)])
 	for other in ctx.role.play_examples: if other!=example: ctx.game.report_link(RoleDay.text(other.title,spanish),func(): show_example(ctx,other))
 	ctx.game.report_link(L.t("Back to your own day"),func(): explain(ctx))
 	finish(shown)
@@ -311,6 +321,7 @@ static func show_arrival(game, id: String) -> void:
 	var ctx: Dictionary={"game":game,"id":id,"picks":picks,"version":int(kept.get("version",0)),"role":role,"dilemma":false,"job":{},"day":RoleDay.play(id,picks,spanish,{},int(kept.get("version",0)))}
 	var expected: Array=Journal.notes("expect/"+id) if kept.get("expects",false) else []
 	var lines: Array=[L.f("On %s you played this day. One result was not known then. This is how it ended.",[kept.day])]
+	lines.append(harm(ctx))
 	lines.append("\n".join(withheld(ctx).map(func(goal): return L.f("Met: %s" if goal.met else "Not met: %s",[goal.text]))))
 	lines.append(ctx.day.later)
 	lines.append(L.t("You wrote nothing about what you expected.") if expected.is_empty() else L.t("What you expected")+"\n"+expected[0].text)

@@ -6,7 +6,7 @@
 
 **A factory management game that teaches you how a business runs.** Orders are due, a machine has stopped and cash is tight. Make the call, run the shift and see what it cost.
 
-**[▶ Play in your browser](https://02perstack.github.io/under-new-management/)** · free, no account, about 43 MB to load · for a computer with a keyboard and mouse
+**[▶ Play in your browser](https://02perstack.github.io/under-new-management/)** · free, no account, about 43 MB to load · for a computer with a keyboard and mouse · [who should not use it](docs/WHO_IT_IS_NOT_FOR.md)
 
 ![The title screen: a workshop floor with its crew beside the main menu](docs/media/title.png)
 

@@ -10,7 +10,23 @@ const Simulation=preload("res://game/sim/simulation.gd")
 func _initialize() -> void:
 	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
 
+## #2155: no suite noticed when a check-in left rejected goods in the books.
+func rejected_goods_leave_the_books() -> void:
+	var model=Scenario.parse(FileAccess.get_file_as_string("res://Training/short-delivery.json")).model
+	var receiving: Dictionary=model.s.supply.receiving
+	model.buy_material(1)
+	var checked: bool=false
+	for minute in range(600):
+		if receiving.dock.has("cost") and model.check_in_delivery(0,1).begins_with("Checked in"):
+			checked=true
+			break
+		if not receiving.dock.is_empty() and not receiving.dock.has("cost"): model.check_in_delivery(int(receiving.dock.units) if receiving.dock.get("requires_inspection",false) else 0,0)
+		model.tick()
+	var problem: String=Simulation.Ledger.custody_problem(model.s)
+	assert(checked and problem=="","a rejected unit of a bought delivery is written off: "+problem)
+
 func run() -> void:
+	rejected_goods_leave_the_books()
 	ledger_receiving_acceptance()
 	replenishment_rule()
 	zone_capacity_is_hard()

@@ -209,7 +209,7 @@ static func draw_floors(canvas, model, zoom: float) -> void:
 	for room in site.get("rooms",[]):
 		if not room is Dictionary: continue
 		var kind: String=room_kind(room)
-		var finish: String=meta().get("rooms",{}).get(kind,{}).get("finish","")
+		var finish: String=PlannerRooms.finish_of(room,"floor").get("art",meta().get("rooms",{}).get(kind,{}).get("finish",""))
 		if finish.is_empty(): continue
 		for tile in room_tiles(model,room): draw_item(canvas,finish,tile,Vector2i.ONE,zoom,Color(1,1,1,0.62) if RealArt.covers(canvas) else Color.WHITE) # the worn concrete shows through
 	for fixture in fixtures(site):

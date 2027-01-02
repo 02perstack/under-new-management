@@ -31,11 +31,13 @@ static func whole_coordinate(value, extent: int) -> bool:
 	return (value is int or value is float) and value>=0 and value<extent and value==floor(value)
 
 static func set_tile(site: Dictionary, cell: Vector2i, kind: String) -> void:
-	var tiles: Dictionary=parse(site).get("tiles",{})
-	if kind.is_empty(): tiles.erase(cell)
-	else: tiles[cell]=kind
-	var records: Array=[]
-	for point in tiles: records.append({"tile":[point.x,point.y],"kind":tiles[point]})
+	# The records are not parsed here: the mask changes one tile before or after them, and meanwhile the plan is not valid.
+	var records: Array=site.get("structure",[])
+	var at: int=records.find_custom(func(record): return Vector2i(int(record.tile[0]),int(record.tile[1]))==cell)
+	if kind.is_empty():
+		if at>=0: records.remove_at(at)
+	elif at>=0: records[at].kind=kind
+	else: records.append({"tile":[cell.x,cell.y],"kind":kind})
 	if records.is_empty(): site.erase("structure")
 	else: site.structure=records
 

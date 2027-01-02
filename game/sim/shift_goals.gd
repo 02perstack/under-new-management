@@ -5,9 +5,9 @@ extends RefCounted
 const Model=preload("res://game/sim/simulation.gd")
 const DELIVER_TARGET=2
 
-## Casual Factory has no shift end and Sandbox has its own goal, so neither shows shift goals.
+## Casual Factory has no shift end, and Sandbox and the small floor (#1702) have their own goal, so none of them shows shift goals.
 static func enabled(model) -> bool:
-	return not model.s.get("casual_factory",false) and not model.is_sandbox()
+	return not model.s.get("casual_factory",false) and not model.is_sandbox() and not model.s.get("workplace",{}).get("small_floor") is bool
 
 ## The goals shown so far this shift, in the order they appeared: {"id","text","args","progress","target","state"},
 ## where state is "active", "met" or "missed". The text is a template for L.f with args.

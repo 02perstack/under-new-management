@@ -23,9 +23,9 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK or not json.data is Dictionary: return {"error":"Brand pack is not valid JSON."}
 	var data: Dictionary=json.data
-	var wrong_version: String=FileVersion.refusal(data.get("version") if data.get("format")==FORMAT else null)
+	var wrong_version: String=FileVersion.refusal(data.get("version") if str(data.get("format"))==FORMAT else null)
 	if not wrong_version.is_empty(): return {"error":wrong_version}
-	if not Pack.only_keys(data,["format","version","name","logo"]) or data.get("format")!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
+	if not Pack.only_keys(data,["format","version","name","logo"]) or str(data.get("format"))!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
 		return {"error":"Expected a version 1 brand pack with a name and a logo."}
 	if not Pack.valid_name(data.get("name")) or data.name.length()>60 or not Pack.data_only(data.name): return {"error":"The provider name is 1–60 characters without links."}
 	if not data.get("logo") is String or data.logo.is_empty() or data.logo.length()%4!=0 or RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$").search(data.logo)==null:

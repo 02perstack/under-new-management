@@ -24,6 +24,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Release notes](RELEASE_NOTES.md) | What is in the current source build |
 | [Play together](PLAY_TOGETHER.md) | How two to six players run one factory on their own network |
 | [Known limitations](KNOWN_LIMITATIONS.md) | What is unfinished, slow or not checked |
+| [Who should not use it](WHO_IT_IS_NOT_FOR.md) | What the game does not show, who gains most and what to use instead |
 | [Accessibility](ACCESSIBILITY.md) | What is supported, what proves it and what is missing |
 | [Sessions with disabled players](ACCESS_SESSIONS.md) | Who to invite, what everybody tries, what is written down. A draft; none was held |
 | [Accessibility report](ACCESSIBILITY_REPORT.md) | WCAG 2.2 rule by rule, with the failures. A self-assessment |
@@ -78,7 +79,7 @@ These are kept for traceability. They are proposals, dated snapshots or blank te
 | [planning](planning) | Proposals and research, such as the [college-level standard](planning/college-level-standard.md), the [methods catalogue](planning/methods-catalogue.md), [language research](planning/language-research.md) and the [10 December code review](planning/code-review.md) |
 | [research](research/implementation-readiness/README.md) | A dated research handover and its tools |
 | [programme](programme/README.md) | A dated comparison of audit findings, decisions and scope (5 December 2026) |
-| [demand](demand/README.md) | Blank interview templates for finding out who needs the game |
+| [demand](demand/README.md) | Blank interview templates and draft papers for finding out who needs the game |
 | [investment](investment/README.md) | Blank registers for development cost |
 | [archive](archive/README.md) | The original design brief, early backlogs, old release notes, dated triage and playtest notes, and past test records |
 

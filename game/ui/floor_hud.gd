@@ -24,6 +24,8 @@ const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const CashTiming=preload("res://game/sim/cash_timing.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
+const DeviceWords=preload("res://game/ui/device_words.gd")
+const FirstHourWords=preload("res://game/ui/first_hour_words.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 ## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
 ## and a kind word carry the meaning, so it never depends on colour; urgent cues hold longest.
@@ -225,8 +227,8 @@ class CrewPortrait extends Control:
 		if int(state.get("morale",65))>=80 or state.get("served",false): return 2
 		return 1 if int(state.get("morale",65))>=60 else 0
 
-	func present(person: Dictionary) -> void:
-		var next=Look.figure_mesh(person,"stand",{},2.3)
+	func present(person: Dictionary, worn: Dictionary={}) -> void:
+		var next=Look.figure_mesh(person,"stand",worn,2.3)
 		var mood:=mood_for(person)
 		if next==portrait_mesh and expression==mood: return
 		expression=mood
@@ -762,6 +764,9 @@ func build_map_and_status() -> void:
 		if not host.placement_tool.painted.is_empty():
 			host.placement_tool.build_painted()
 			return
+		if not host.placement_tool.pulling.is_empty():
+			host.placement_tool.build_pull()
+			return
 		host.cancel_tool()
 		shelf.rooms_open=not shelf.rooms_open
 		host.refresh())
@@ -1055,7 +1060,7 @@ func rail_pressed(caption: String) -> void:
 			host.cancel_tool()
 			if host.walking: host.toggle_walk()
 			if host.build_mode: host.set_build_mode(false)
-			host.set_status(L.t("Select: click a machine, order marker or person on the floor."))
+			host.set_status(DeviceWords.say("Select: click a machine, order marker or person on the floor."))
 		"Machines": host.hud_panels.open_machine_overview()
 		"Lenses": open_lens_menu()
 		"Undo": host.layout_history_step(false)
@@ -1579,7 +1584,7 @@ func sync_worker_card() -> void:
 	var fatigue: int=int(wellbeing.get("fatigue",0))
 	var energy: int=100-roundi(100.0*fatigue/Wellbeing.FATIGUE_MAX)
 	var state: String=worker_state(worker)
-	crew_portrait.present(worker)
+	crew_portrait.present(worker,host.floor_painter.crew_cloth())
 	worker_name.text=str(worker.name)
 	var skills: Array=[]
 	for skill in worker.get("skills",[]): skills.append(L.t(Catalogue.STAGE_NAMES[clampi(int(skill),0,Catalogue.STAGE_NAMES.size()-1)]))
@@ -1642,7 +1647,7 @@ func sync_order_card() -> void:
 func sync_machine_card() -> void:
 	var empty: bool=card_kind=="empty"
 	worker_name.text=L.t("Inspector") if empty else L.dynamic(host.model.station_name(host.model.s.stations[host.selected_station]))+Status.twin_number(host.model,host.selected_station)
-	card_hint.text=L.t("Click a machine or a person on the floor to inspect it.")
+	card_hint.text=DeviceWords.say("Click a machine or a person on the floor to inspect it.")
 	var issue: String="" if empty else host.hud_panels.machine_issue(host.selected_station)
 	if not empty:
 		var activity: String=host.model.station_activity(host.selected_station)
@@ -1837,7 +1842,7 @@ func sync() -> void:
 	if not host.build_mode or host.build_kind>=0 or host.moving: shelf.rooms_open=false
 	if not host.build_mode or shelf.rooms_open: shelf.family=-1
 	var painting: bool=not host.placement_tool.painted.is_empty()
-	rooms_button.text=L.f("Build · %s",L.money(host.placement_tool.paint_price())) if painting else L.t("Draw room")
+	rooms_button.text=L.f("Build · %s",L.money(host.placement_tool.paint_price())) if painting else L.t("Draw room" if host.placement_tool.pulling.is_empty() else "Build")
 	# The floor stays clear while a room is being painted.
 	shelf.sync(shelf.ROOMS if shelf.rooms_open else shelf.family)
 	# #1223: once a machine or item is picked, the shelf and family buttons leave the floor until it is placed or cancelled.
@@ -1847,7 +1852,7 @@ func sync() -> void:
 	host.build_hint.position=hint_home+Vector2(0,tools_depth if placing else 0.0)
 	rooms_button.position=rooms_home+Vector2(0,tools_depth if placing else 0.0)
 	for tool in host.build_tools: tool.visible=host.build_mode and not placing and tool in bar_tools
-	if placing: rooms_button.visible=painting
+	if placing: rooms_button.visible=painting or not host.placement_tool.pulling.is_empty()
 	fit_tools()
 	rotate_button.position=Vector2(1410.0-rotate_slot.size.x+host.extra_width,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
 	cancel_move_button.text=L.t("Cancel placement" if placing and not host.moving and host.site_moving<0 else "Cancel move")
@@ -1885,7 +1890,7 @@ func gate_guide() -> void:
 		hide.append_array(host.replacing_actions)
 	var previous: Array=gated.duplicate()
 	for control in previous:
-		if not control in hide: control.visible=true
+		if not control in hide: control.visible=not (SimpleMode.enabled(host) and control.get_meta("tool","") in SimpleMode.HIDDEN_TOOLS)
 	gated.clear()
 	for control in hide:
 		if control.visible or control in previous:
@@ -1894,7 +1899,8 @@ func gate_guide() -> void:
 	var look: String="AccentButton" if host.foreman.on_card() else "IconButton"
 	if not machine_proxies.is_empty() and move_action().theme_type_variation!=look: move_action().theme_type_variation=look
 	var menu: PopupMenu=host.game_menu.get_popup()
-	for id in host.shell.GUIDE_BLOCKED_MENU: menu.set_item_disabled(menu.get_item_index(id),guiding)
+	for id in host.shell.GUIDE_BLOCKED_MENU:
+		if menu.get_item_index(id)>=0: menu.set_item_disabled(menu.get_item_index(id),guiding)
 
 
 ## #72: the shift's goals above the notices, shown with the notices. A goal that appears, or is met or missed,
@@ -1902,7 +1908,8 @@ func gate_guide() -> void:
 func sync_goals() -> void:
 	var shell=host.shell
 	var guide_step: int=shell.guide_step if shell!=null and shell.guided_model==host.model else -1
-	var goals: Array=JobTicket.objectives(host.model,guide_step,host.casual_mode.casual_goal,host.casual_mode.casual_goal_met)
+	var first: String=FirstHourWords.kind(host) # #1711: everyday words, and no formal name before it was used
+	var goals: Array=JobTicket.objectives(host.model,guide_step,host.casual_mode.casual_goal,host.casual_mode.casual_goal_met,"" if first.is_empty() else FirstHourWords.RUSH_GOAL)
 	var lines: Array[String]=[]
 	for goal in goals: lines.append(JobTicket.line(goal))
 	if not host.mission.text.is_empty(): lines.push_front("
@@ -1910,7 +1917,7 @@ func sync_goals() -> void:
 ")).map(func(line): return L.dynamic(line))))
 	# #64: the scenario opens with what it practises.
 	var practised: Array=ConceptIndex.for_session(host.model)
-	if not practised.is_empty() and not host.model.is_campaign(): lines.append(L.f("Practising: %s",", ".join(practised)))
+	if not practised.is_empty() and first.is_empty() and not host.model.is_campaign(): lines.append(L.f("Practising: %s",", ".join(practised)))
 	var header: String=L.t("ORDER TICKET")
 	if host.tracked_order>=0 and host.tracked_order<host.model.s.jobs.size():
 		var job: Dictionary=host.model.s.jobs[host.tracked_order]
@@ -1919,13 +1926,14 @@ func sync_goals() -> void:
 		if not progress.is_empty(): lines.push_front(progress)
 		announce_progress(progress)
 		if job.status!="Delivered":
-			var step="#%02d   "%(host.tracked_order+1)+L.job(job.name)+"   /   "+L.dynamic(job.status)
+			var status: String=FirstHourWords.status(host,job)
+			var step="#%02d   "%(host.tracked_order+1)+L.job(job.name)+"   /   "+status
 			for worker in host.model.s.workers:
 				if int(worker.get("job",-1))==host.tracked_order and not worker.has("departed"):
 					step+="   /   "+str(worker.name)
 					break
 			lines.push_front(step)
-			header="#%02d   "%(host.tracked_order+1)+L.dynamic(job.status)
+			header="#%02d   "%(host.tracked_order+1)+status
 	else: progress_said=[host.model,-1,""]
 	# #432: while the guide gives the step, the ticket waits folded, unless the player is following an order on it.
 	var guiding: bool=guide_step>=0 and guide_step<5 and host.tracked_order<0

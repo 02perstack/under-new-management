@@ -278,6 +278,8 @@ static func _attempt_problem(a: Dictionary) -> String:
 		if lesson.has("version") and not Units.whole(lesson.version,1,99): return "bad lesson"
 		# #1756: the ideas behind the first tries of a method lesson, by their ids in the lesson file.
 		if lesson.has("ideas") and (not lesson.ideas is Array or lesson.ideas.size()>IDEAS_MAX or not lesson.ideas.all(func(id): return id is String and id.length()<=NAME_MAX)): return "bad lesson"
+		# #1572: the kinds of mistake behind the answers of a case file (mistake_kinds.gd).
+		if lesson.has("mistakes") and (not lesson.mistakes is Array or lesson.mistakes.size()>IDEAS_MAX or not lesson.mistakes.all(func(id): return id is String and id.length()<=NAME_MAX)): return "bad lesson"
 		if lesson.has("noticed") and not lesson.noticed is bool: return "bad lesson" # #1568: only a day that hides something has it
 	if a.has("oral") and not OralExam.valid(a.oral): return "bad oral judgement" # #1575
 	var c=a.get("competency",null)
@@ -313,6 +315,9 @@ static func concepts(scenario: String) -> Array:
 
 ## Limit (#77): only the newest attempts are listed so the record stays one page.
 const PAGE_ATTEMPTS=15
+
+## #1542: printed on every completion record and certificate.
+const LIMITS="The game certifies nobody. It is not an engineering course, combat training or proof of calm in danger."
 
 ## The completion record of one learner record, as lines of text and as a printable page with the same content.
 static func completion_record(record: Dictionary) -> Dictionary:
@@ -350,7 +355,7 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	var transfer: Array=transfer_lines(record)
 	var later: Array=follow_up_lines(record)
 	var unfinished: Array=record.get("opened",{}).keys().filter(func(case): return not cases.has(case)).map(func(case): return "%s, %s" % [L.dynamic(case),record.opened[case]])
-	var lines: Array=[title,notice,summary]
+	var lines: Array=[title,notice,LIMITS,summary]
 	if hidden>0: lines.append("%d earlier attempts are not listed." % hidden)
 	for row in rows: lines.append("%s (version %s), completed %s: game result %s, assessed score %s" % row)
 	if not other.is_empty(): lines.append_array(["Lessons finished"]+other)
@@ -358,7 +363,7 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	if not practised.is_empty(): lines.append_array(["Concepts practised"]+practised)
 	if not lessons.is_empty(): lines.append_array(["Hazard lessons answered"]+lessons)
 	lines.append_array(transfer+later)
-	var body: Array=["<p><strong>%s</strong></p><p>%s</p>" % [said(notice),said(summary)]]
+	var body: Array=["<p><strong>%s</strong></p><p><strong>%s</strong></p><p>%s</p>" % [said(notice),said(LIMITS),said(summary)]]
 	if hidden>0: body.append("<p>%s</p>" % said("%d earlier attempts are not listed." % hidden))
 	body.append(table(heads,rows.map(func(row): return row.map(func(cell): return L.dynamic(cell)))))
 	if not other.is_empty(): body.append("<h2>%s</h2><ul>" % said("Lessons finished")+"".join(other.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
@@ -394,8 +399,8 @@ static func certificate(record: Dictionary, level: String, mean: float, rule: Di
 	var who: String=record.display_name if not record.display_name.is_empty() else "learner "+str(record.learner_id).left(6)
 	var title: String="Provisional certificate · %s level" % level
 	var lines: Array=["%s passed the %s level with a mean assessed score of %d/100 (pass mark %d)." % [who,level,roundi(mean),int(rule.min_score)],
-		"Cases: %s." % ", ".join(rule.mandatory_cases),
-		"The pass mark is a proposal awaiting course-owner agreement. This is not an accreditation or proof of competence."]
+		"Cases: %s." % ", ".join(rule.mandatory_cases.map(L.dynamic)),
+		"The pass mark is a proposal awaiting course-owner agreement. This is not an accreditation or proof of competence.",LIMITS]
 	return {"text":"\n".join([title]+lines),"html":printable(L.dynamic(title),lines.map(func(line): return "<p>"+said(line)+"</p>"))}
 
 ## A line of a printed page, in the language of the game.

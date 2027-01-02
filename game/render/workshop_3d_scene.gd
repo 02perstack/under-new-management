@@ -10,6 +10,9 @@ const PACK=FOLDER+"/models.zip"  # every model, compressed; made by Art/Foundry/
 const FloorArt=preload("res://game/render/floor_art.gd")
 const FloorPainter=preload("res://game/render/floor_painter.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
+const Company=preload("res://game/sim/company.gd")
+const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
+const RoomWorks=preload("res://game/sim/room_works.gd")
 const VehicleArt=preload("res://game/render/vehicle_art.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const SectorArt=preload("res://game/render/sector_art.gd")
@@ -116,6 +119,13 @@ static func combined(mesh: Mesh) -> ArrayMesh:
 	return made
 
 static var _paints: Dictionary={}
+## #1940: the tiles of the model are beige, so the finish called Blue tiles is the same model under blue paint.
+const BLUE_TILES=Color(0.36,0.62,1.0)
+static func blue_tiles() -> StandardMaterial3D:
+	if not _paints.has("blue"):
+		_paints.blue=point_paint(false).duplicate()
+		_paints.blue.albedo_color=BLUE_TILES.linear_to_srgb()
+	return _paints.blue
 static func point_paint(metal: bool) -> StandardMaterial3D:
 	if not _paints.has(metal):
 		var paint:=StandardMaterial3D.new()
@@ -170,6 +180,8 @@ static func things(model, state_of: Callable=Callable()) -> Dictionary:
 	add_jobs(found,model,size)
 	add_storage(found,model,size)
 	add_yard(found,model,size)
+	if Company.chosen(model.s):
+		for key in found: if key.begins_with("crew:") or key.begins_with("unit:"): found[key].company=Company.colour_of(model.s)
 	return found
 
 ## Which model a machine is, the middle of its tiles, the way it faces and its scale.
@@ -343,13 +355,20 @@ static func surroundings(model) -> Array:
 	var lay=func(id: String, cell: Vector2, lift: float):
 		placed.append([id,Transform3D(Basis.from_scale(Vector3(fit,1,fit)),spot(cell,size,lift))])
 	var floors: Dictionary={}
+	var blue: Dictionary={}
+	var raised: Dictionary={} # the model of a room brings a grey slab, up to 48 mm high: a chosen floor lies on it
 	var zones: Dictionary=Zones.tiles(site)
 	for cell in zones: if ZONE_FLOORS.has(zones[cell]): floors[cell]=ZONE_FLOORS[zones[cell]]
 	for room in site.get("rooms",[]):
 		var kind: String=FloorArt.room_kind(room)
-		if kind.is_empty(): continue
+		var chosen: Dictionary=PlannerRooms.finish_of(room,"floor")
+		if kind.is_empty() and chosen.is_empty(): continue
 		var cells: Array=FloorArt.room_tiles(model,room)
-		for cell in cells: floors[cell]=ROOM_FLOORS.get(kind,"tile")
+		for cell in cells:
+			floors[cell]=chosen.get("model",ROOM_FLOORS.get(kind,"tile"))
+			if chosen.get("model","")=="tile": blue[cell]=true
+			else: blue.erase(cell)
+		if kind.is_empty(): continue
 		var taken: bool=cells.any(func(cell): return model.s.stations.any(func(station): return cell in model.station_cells(station)))
 		if cells.is_empty() or taken: continue  # a machine stands in it: the room keeps its floor only
 		var bounds:=Rect2(Vector2(cells[0]),Vector2.ONE)
@@ -357,6 +376,7 @@ static func surroundings(model) -> Array:
 		var turned: bool=bounds.size.y>bounds.size.x
 		var room_size: Vector2=(Vector2(bounds.size.y,bounds.size.x) if turned else bounds.size)*size*0.96
 		var scale: float=fitted(kind,room_size)
+		if not chosen.is_empty(): for cell in cells: raised[cell]=true
 		placed.append([kind,Transform3D(Basis(Vector3.UP,PI*0.5 if turned else 0.0).scaled(Vector3.ONE*scale),spot(bounds.get_center()-Vector2(0.5,0.5),size,0.01))])
 	for station in model.s.stations: # G-065: the clean floor round a wiring bench
 		if not SectorArt.wiring_area(model,station): continue
@@ -365,7 +385,9 @@ static func surroundings(model) -> Array:
 				for x in range(-1,2):
 					var near: Vector2i=model.cell_vec(tile)+Vector2i(x,y)
 					if model.floor_has(near) and not floors.has(near): floors[near]="cleanroom"
-	for cell in floors: lay.call("kit_floor_"+floors[cell],Vector2(cell),0.004)
+	for cell in floors:
+		lay.call("kit_floor_"+floors[cell],Vector2(cell),0.055 if raised.has(cell) else 0.004)
+		if blue.has(cell) and floors[cell]=="tile": placed.back().append("blue")
 	var bay: Rect2=Rect2(SectorArt.CraneBay.bay(model.s)) # G-065
 	if bay.has_area():
 		var crane_scale: float=fitted("h07",bay.size*size)
@@ -520,12 +542,12 @@ static func sector(model) -> int: return clampi(int(model.s.get("business",{}).g
 static func sides(model, station: Dictionary, front: Vector2, back: bool=false) -> Array:
 	return edges(model.station_cells(station)).filter(func(edge): return Vector2(edge[1])!=front and (back or Vector2(edge[1])!=-front))
 
-## Outer walls and room partitions as [a, b, outward, outer?] in metres.
+## Outer walls and room partitions as [a, b, outward, outer?, panes, paint, height from 0 to 1] in metres.
 static func walls(model) -> Array:
 	var size: float=tile_m(model)
 	var found: Array=[]
 	var view=WallView.new()
-	for wall in view.segments(model): found.append([wall.a*size,wall.b*size,wall.normal,wall.kind=="building"])
+	for wall in view.segments(model): found.append([wall.a*size,wall.b*size,wall.normal,wall.kind=="building",wall.get("panes",[]).map(func(pane): return pane*size),wall.get("paint"),wall.get("rise",1.0)])
 	return found
 
 
@@ -587,7 +609,7 @@ const SLABS=[Color("c2cbcf"),Color("9dbdd0"),Color("cdbd9f")]
 func refresh_shell(model) -> void:
 	finish_cached("slab",5.0).albedo_color=SLABS[clampi(int(model.s.get("factory_finish",0)),0,SLABS.size()-1)]
 	var site: Dictionary=model.s.get("site",{})
-	var key: int=hash([model.site_width(),model.site_height(),site,model.s.get("links",[]).map(func(link): return link.get("route",[])),model.s.stations.map(func(st): return [st.cell,st.get("rotation",0),SectorArt.wiring_area(model,st)])])
+	var key: int=hash([model.site_width(),model.site_height(),site,RoomWorks.picture(model),model.s.get("links",[]).map(func(link): return link.get("route",[])),model.s.stations.map(func(st): return [st.cell,st.get("rotation",0),SectorArt.wiring_area(model,st)])])
 	if key==shell_key and shell!=null: return
 	shell_key=key
 	if shell!=null: shell.queue_free()
@@ -616,11 +638,12 @@ func refresh_shell(model) -> void:
 		if str(piece[0]).begins_with("world_"):  # scenery is left out with the wall it stands behind
 			var from:=Vector2(piece[1].origin.x-width*0.5,piece[1].origin.z-depth*0.5)
 			side=Vector2(signf(from.x),0) if absf(from.x)/width>absf(from.y)/depth else Vector2(0,signf(from.y))
-		groups.get_or_add([piece[0],side],[]).append(piece[1])
+		groups.get_or_add([piece[0],side]+piece.slice(2),[]).append(piece[1])
 	for group in groups:
 		var holder:=Node3D.new()
 		shell.add_child(holder)
 		scatter(group[0],groups[group],holder)
+		if group.size()>2: for part in holder.get_children(): part.material_override=blue_tiles()
 		if group[1]!=Vector2.ZERO: shell_walls.append([holder,group[1],true])
 
 var _finishes: Dictionary={}
@@ -662,6 +685,19 @@ func add_bench_lamp(stand: Dictionary) -> void:
 	light.omni_range=tile*2.2
 	shell.add_child(light)
 
+const PANE_PAINTS={"builder_frame":Color("2b2622"),"builder_glass":Color("6fb6c4")}
+## #1935: a window of the builder as [paint, middle, size]: glass with a bar in the middle and a frame round it, which stand
+## out of the wall on both sides. Inner walls are low here, so their windows are low too.
+static func pane_boxes(pane: Vector2, along_x: bool, outer: bool, size: float) -> Array:
+	var wide: float=size*PlannerRooms.PANE_REACH*2.0
+	var sill: float=1.3 if outer else 0.3
+	var lintel: float=2.5 if outer else ROOM_HEIGHT-0.15
+	var deep: float=0.5 if outer else 0.24
+	var found: Array=[]
+	for part in [["builder_frame",wide+0.16,lintel-sill+0.16,deep],["builder_glass",wide,lintel-sill,deep+0.04],["builder_frame",0.06,lintel-sill,deep+0.08]]:
+		found.append([part[0],Vector3(pane.x,(sill+lintel)*0.5,pane.y),Vector3(part[1] if along_x else part[3],part[2],part[3] if along_x else part[1])])
+	return found
+
 func add_wall(wall: Array) -> void:
 	var a: Vector2=wall[0]
 	var b: Vector2=wall[1]
@@ -671,9 +707,12 @@ func add_wall(wall: Array) -> void:
 	var middle: Vector2=(a+b)*0.5
 	var holder:=Node3D.new()
 	shell.add_child(holder)
+	for pane in wall[4] if wall[6]==1.0 else []:
+		for part in pane_boxes(pane,along_x,wall[3],tile): box(holder,part[1],part[2],flat(part[0],PANE_PAINTS[part[0]],0.15 if part[0]=="builder_glass" else 0.95))
 	if not wall[3]:
 		shell_walls.append([holder,Vector2.ZERO,false]) # G-044: goes with Walls down, never for the camera's sake
-		box(holder,Vector3(middle.x,ROOM_HEIGHT*0.5,middle.y),Vector3(run if along_x else 0.12,ROOM_HEIGHT,0.12 if along_x else run),finish_cached("block",3.2))
+		var high: float=maxf(0.05,ROOM_HEIGHT*wall[6]) # #1943
+		box(holder,Vector3(middle.x,high*0.5,middle.y),Vector3(run if along_x else 0.12,high,0.12 if along_x else run),finish_cached("block",3.2) if wall[5]==null else flat("wall_"+wall[5].to_html(),wall[5]))
 		return
 	shell_walls.append([holder,wall[2],false])
 	box(holder,Vector3(middle.x,0.55,middle.y),Vector3(run if along_x else 0.3,1.1,0.3 if along_x else run),finish_cached("block",3.2))
@@ -683,7 +722,8 @@ func add_wall(wall: Array) -> void:
 	for index in count:
 		var at: Vector2=a.lerp(b,(index+0.5)/count)
 		var turn: Basis=Basis(Vector3.UP,facing(-wall[2]))*Basis.from_scale(Vector3(run/count/4.0,WALL_HEIGHT/6.0,0.6))
-		panels["world_clerestory" if index%3==1 else "world_clad"].append(Transform3D(turn,Vector3(at.x,0,at.y)))
+		var covered: bool=wall[4].any(func(pane): return pane.distance_to(at)<run/count*0.5+tile*PlannerRooms.PANE_REACH) # a window of the builder is there
+		panels["world_clerestory" if index%3==1 and not covered else "world_clad"].append(Transform3D(turn,Vector3(at.x,0,at.y)))
 	for id in panels: scatter(id,panels[id],holder)
 
 const SHAPES=["box","can","dome","patch","haze"]
@@ -788,7 +828,7 @@ var seen: Array=[]
 ## Looks at the simulation again when its minute, its model or something the player changed has moved on. True if it did.
 func follow(main, with_owner_hidden: bool=false) -> bool:
 	var model=main.model
-	var now: Array=[int(model.s.minute),model.get_instance_id(),main.owner_pos,with_owner_hidden,TranslationServer.get_locale(),
+	var now: Array=[int(model.s.minute),model.get_instance_id(),main.owner_pos,with_owner_hidden,TranslationServer.get_locale(),RoomWorks.picture(model),main.building_show.picture(),
 		0 if main.running else hash([model.s.stations,model.s.get("site",{}),model.s.workers.size(),model.s.jobs.size(),model.s.get(Hazards.KEY),model.s.get("factory_finish",0)])]
 	if now==seen: return false
 	seen=now
@@ -799,6 +839,8 @@ func follow(main, with_owner_hidden: bool=false) -> bool:
 ## Moves people and parts for this moment. True while anything is moving.
 func animate_for(main) -> bool:
 	var moving: bool=main.running and not main.reduced_motion
+	for index in main.model.s.stations.size(): # #1943: still in its crate, which the floor painter draws
+		if figures.has("station:%d" % index): figures["station:%d" % index].node.visible=main.building_show.station_step(main.model.s.stations[index])==2
 	main.floor_camera.index_crowds()
 	animate(clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0) if moving and main.speed<=4 else 1.0,moving,func(index: int) -> Vector3:
 		var shift: Vector2=main.floor_camera.side_by_side(main.model.s.workers[index],IdleDuties.shown_cell,0)
@@ -834,7 +876,20 @@ func refresh(model, state_of: Callable, extra: Dictionary={}) -> void:
 		var figure: Dictionary=figures[key]
 		figure.row=row
 		if figure.has("bulb"): figure.bulb.albedo_color=row.light
+		if row.has("company") or figure.has("badge"): wear(figure,row)
 		if not row.has("from"): pose(figure,row.at,row.turn)
+
+## #1940: the company colour as a waistcoat on a person and a flag on a vehicle.
+func wear(figure: Dictionary, row: Dictionary) -> void:
+	if not figure.has("badge"):
+		var person: bool=str(row.id).begins_with("crew_")
+		var top: float=size_of(row.id).y
+		figure.badge=StandardMaterial3D.new()
+		figure.badge.roughness=0.9
+		figure.cloth=box(figure.node,Vector3(0,top*0.72,0) if person else Vector3(0.18,top+0.3,0),Vector3(0.4,top*0.2,0.27) if person else Vector3(0.36,0.24,0.03),figure.badge)
+		if not person: box(figure.cloth,Vector3(-0.18,-0.18,0),Vector3(0.03,0.6,0.03),flat("lamp_post",Color("4a5557")))
+	figure.cloth.visible=row.has("company")
+	figure.badge.albedo_color=row.get("company",Color.WHITE)
 
 func pose(figure: Dictionary, at: Vector3, turn: float) -> void:
 	figure.node.transform=Transform3D(Basis(Vector3.UP,turn).scaled(Vector3.ONE*float(figure.row.scale)),at)

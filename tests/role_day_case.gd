@@ -55,6 +55,9 @@ func playable(id: String, role: Dictionary) -> void:
 		check(day.bare.is_empty(),"%s %s tells every refusal in its own words, not %s" % [id,picks,day.bare])
 		different[JSON.stringify(day.counts)]=true
 		results[picks]=day.goals.filter(func(goal): return goal.met).size()
+		var harmed: Array=day.harm.map(func(row): return row.kind) # #1633
+		check(harmed.is_empty() or results[picks]<day.goals.size(),"%s %s: no day is won at somebody's expense: %s" % [id,picks,day.harm])
+		if role.play_goals.any(func(goal): return goal.fact=="unexposed"): check("exposed" in harmed or int(day.counts.exposed_minutes)==0,"%s %s names who worked beside the danger" % [id,picks])
 		check(("".join(picks.map(func(pick): return str(pick))) in wins)==(results[picks]==day.goals.size()),"%s %s wins or loses as in harness/role-day-sets.json; else measure it again: python -m harness role-day %s" % [id,picks,id])
 	play.call(best)
 	var goals: int=role.play_goals.size()

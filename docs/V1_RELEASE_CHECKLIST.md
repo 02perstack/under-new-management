@@ -61,7 +61,8 @@ Items marked *owner-reported* were reported done on 2026-12-07; **no evidence re
 | [ ] Maximum-site FPS and responsiveness | owner-reported, no evidence record | PX-099 | Candidate acceptance | candidate | owner-reported, no evidence record. Release-build timings on one machine are in [PERFORMANCE.md](PERFORMANCE.md); they are not acceptance |
 | [ ] Fresh player's first 90 seconds, timed; player explains a Ghost comparison | owner-reported, no evidence record | PX-002, PX-006 | Live and review | candidate | owner-reported, no evidence record |
 | [ ] Owner visual review of art, motion, equipment tiers | open | HC-25, HC-26, HC-29 | Owner | candidate | needs human sign-off |
-| [ ] Screen reader, owner Spanish verification, touch, physical controller | owner-reported, no evidence record | HC-30, AUD-08 (claim set by #42/#10: V1 claims keyboard and mouse only) | Art, accessibility, sound | candidate | owner-reported, no evidence record |
+| [ ] Screen reader, owner Spanish verification | owner-reported, no evidence record | HC-30, AUD-08 (claim set by #42/#10: V1 claims keyboard and mouse only) | Art, accessibility, sound | candidate | the owner reported both checks on 2026-12-07 without a record of the screen reader, the pages or the result; open until a named person, a date and what was tried are noted in [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| [ ] Touch screen, physical controller | owner-reported, no evidence record | HC-30, #2181 and #2182 criteria 3 and 4 | Art, accessibility, sound | candidate; after the launch | the owner reported a check on 2026-12-07 without a record of the device or the result; open until a named person, a device and a date are noted in [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | [ ] Visible window sizes 640×360 and 800×600 | owner-reported, no evidence record | PX-095 | Candidate acceptance | candidate | owner-reported, no evidence record |
 | [ ] Blind first sessions, voluntary replay, stoppage diagnosis | owner-reported, no evidence record | PX-091, PX-092, PX-093 | Candidate acceptance | candidate | owner-reported, no evidence record |
 | [ ] Independent facilitator session and learning transfer; player journey through the leadership debrief | open | PX-100, PX-080, HC-40, PX-073 (implemented), PX-050 (implemented) | Ghost and Workshops | candidate; independent facilitator | needs human sign-off; implementation of PX-073/PX-050 is not acceptance |
@@ -80,11 +81,28 @@ Items marked *owner-reported* were reported done on 2026-12-07; **no evidence re
 | [ ] Rush Order and Guided First Shift journeys from clean profiles on Windows and Web | open | HC-31, PX-001 | Live and review | candidates | needs human sign-off; source tests: `proof_campaign_tests.gd`, `guided_shift_tests.gd`, `shell_navigation_tests.gd` |
 | [ ] One batch stays findable from receiving to dispatch at normal zoom | open | PX-005 | Live and review | candidate | needs human sign-off; source tests: `ui_tests.gd` |
 | [ ] Realistic floor: owner looks at it in a release candidate. Decided on 27 December 2026: a new player on Windows sees it first, and the browser version gets it as a download of its own | open | ACC-5719 (implemented) | Live and review | candidate | needs human sign-off; source test: `real_floor_tests.gd` |
-| [ ] One shared case is finished together with the people it is about, who also correct the guide; the owner decides whether co-writers can be paid | open | ACC-6084 | Community | people from outside the project | needs people; source tests: `case_library_tests.gd`, `test_contributor_pages.py` |
-| [ ] A few outsiders react to one unfinished part, and what changed because of it is published | open | ACC-6085 | Community | owner decides on showings | needs people; source test: `test_contributor_pages.py` |
+| [ ] First hour: the two scenes without a purpose (the choice of site after The Rush Order, two first buttons on the title) are removed or kept on purpose | open | ACC-6360 | Interface | the owner's decision in #1693 | both still stand, see the [storyboard](planning/first-hour-storyboard.md#scenes-without-a-purpose); source test: `first_hour_words_tests.gd` |
+| [ ] Trace a drawing in the browser: the browser test `traced-drawing` opens a drawing, refuses one over the limit and sees nothing leave the page | open | ACC-6531 | Build and Sandbox | a browser build on GitHub | has not run in a browser yet; `harness/web_smoke.py` checks it on GitHub; source tests: `trace_drawing_tests.gd`, `test_web_smoke.py` |
+| [ ] A person captures the title, floor and report pictures with a real renderer and approves the first set | open | ACC-6423 | Harness | needs a person | source test: `test_visual.py` |
 | [ ] Scaled floor from a plan: edit cells, route equipment, round-trip and undo on claimed inputs | open | HC-44 | Build and Sandbox | candidate | needs human sign-off; source tests: `measured_planner_tests.gd`, `site_editor_tests.gd`, `scenario_layout_tests.gd`, `physical_belt_tests.gd` |
 | Area templates: route ports and building, aisle, rack, bin hierarchy: moved to V2, not needed for V1 (owner, 21 Dec 2026, #1044) | open, V2 | HF-22 | Build and Sandbox | none for V1 | partial in source (ACC-1507); no evidence for the missing parts |
 | [ ] Power-circuit outage takes only the affected machines offline | implemented, not accepted | MF-029 | People, safety and continuity | none | implemented in source: `utility_interruption_tests.gd`, `operations_desk_tests.gd`; no human playtest |
+
+## After the launch: not needed for 1.0.0
+
+Decided by the owner on 31 December 2026: testers, customers and other outside people come after the launch. These rows stay open and are listed here, but **none of them is a condition for version 1.0.0**.
+
+| Item | Status | Source | Owner | Depends on | Evidence |
+|---|---|---|---|---|---|
+| The owner authorises a channel, people are heard and the problem table is filled without names | open, after the launch | ACC-6460 | Product | owner's yes; people from outside the project | needs people; materials: `docs/demand/`, `test_demand_documents.py` |
+| Each part of a first session is timed and the estimated cost range replaced | open, after the launch | ACC-6463 | Product | a real session | needs people; estimate: `docs/demand/full-cost.md` |
+| One volunteer manager agrees consent and keeps the return diary over months | open, after the launch | ACC-6464 | Product | owner finds a volunteer | needs people; blank diary: `docs/demand/return-diary.md` |
+| Testers say which moment surprised them, and what they remember the next day | open, after the launch | ACC-6362 | Interface | testers who played the first session | needs people; questions: `Training/Playtest-feedback.md` |
+| Finished tasks are recorded with model, result, repeats and time | open, after the launch | ACC-6481 | Harness | a delivery lead records tasks | needs people; blank register: `docs/investment/task-register.csv` |
+| Both ways of working are run on the six tasks and every try is recorded | open, after the launch | ACC-6483 | Harness | owner runs the pilot; a reviewer not told the way | needs people; plan: `docs/investment/PILOT.md` |
+| One shared case is finished together with the people it is about, who also correct the guide; the owner decides whether co-writers can be paid | open, after the launch | ACC-6084 | Community | people from outside the project | needs people; source tests: `case_library_tests.gd`, `test_contributor_pages.py` |
+| A few outsiders react to one unfinished part, and what changed because of it is published | open, after the launch | ACC-6085 | Community | owner decides on showings | needs people; source test: `test_contributor_pages.py` |
+| A trainer agrees or changes the five daily habits and reads the situations | open, after the launch | ACC-6313 | Training | a trainer from outside the project | needs people; drafts: `game/data/daily_habits.json` |
 
 ## 5. Owner decisions and scope reconciliation
 

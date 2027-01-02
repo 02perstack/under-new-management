@@ -6,6 +6,8 @@ extends Control
 const Scene=preload("res://game/render/workshop_3d_scene.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
+const Words=preload("res://game/ui/device_words.gd")
+const GamepadInput=preload("res://game/ui/gamepad_input.gd")
 const FLOOR_NOTE="Live 3D picture of your floor · drag to turn · wheel to zoom · arrows or W A S D to move. Buildings and plants outside are scenery."
 const LIBRARY_NOTE="Pick a model · drag to turn · wheel to zoom. Drafts: nobody has reviewed their technical accuracy."
 const LESSON_NOTE="Example model: %s · drag to turn · wheel to zoom · arrows or W A S D to move. Drafts: nobody has reviewed their technical accuracy."
@@ -117,7 +119,7 @@ func make_bar() -> void:
 	movement.hide()
 	note=Label.new()
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	note.text=L.t(FLOOR_NOTE)
+	note.text=Words.say(FLOOR_NOTE)
 	if not lesson.is_empty(): make_lesson(panel,column)
 	column.add_child(note)
 
@@ -128,7 +130,7 @@ func make_lesson(panel: PanelContainer, column: VBoxContainer) -> void:
 	column.add_theme_constant_override("separation",6 if UiTheme.window_pixels(main.get_window()).y<480 else 12) # a phone has no room to spare
 	for button in [eye_button,names_button,library_button]: button.hide()
 	picker.select(Scene.records().keys().find(lesson.model))
-	note.text=L.f(LESSON_NOTE,[picker.text.get_slice(" · ",1)])
+	note.text=Words.say(LESSON_NOTE,[picker.text.get_slice(" · ",1)])
 	for words in [lesson.title,lesson.situation]:
 		var line:=Label.new()
 		line.text=words
@@ -136,7 +138,7 @@ func make_lesson(panel: PanelContainer, column: VBoxContainer) -> void:
 		column.add_child(line)
 	column.get_child(1).add_theme_font_override("font",UiTheme.heading_font())
 	danger_note=Label.new()
-	danger_note.text=L.t(DANGER_QUESTION)
+	danger_note.text=Words.say(DANGER_QUESTION)
 	danger_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	danger_note.accessibility_live=AccessibilityServer.LIVE_POLITE
 	column.add_child(danger_note)
@@ -240,7 +242,28 @@ func place_camera() -> void:
 	scene.hide_near_walls(Vector2(sin(yaw),cos(yaw)))
 	labels.queue_redraw()
 
+## Two fingers move the floor and zoom it (#2182); the mouse events of the first finger wait meanwhile.
+var fingers: Dictionary={}
+
+func follow_fingers(event) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed: fingers[event.index]=event.position
+		else: fingers.erase(event.index)
+		return
+	if not fingers.has(event.index): return
+	var before: Array=fingers.values()
+	fingers[event.index]=event.position
+	if before.size()!=2: return
+	var after: Array=fingers.values()
+	var moved: Vector2=(after[0]+after[1]-before[0]-before[1])*0.5*span/size.y
+	aim-=Vector3(moved.x,0,moved.y/maxf(sin(tilt),0.3)).rotated(Vector3.UP,yaw)
+	zoom(before[0].distance_to(before[1])/maxf(after[0].distance_to(after[1]),1.0))
+
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag: follow_fingers(event)
+	if fingers.size()>1:
+		accept_event()
+		return
 	if event is InputEventMouseMotion and event.button_mask&(MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_RIGHT):
 		yaw=wrapf(yaw-event.relative.x*0.006,-PI,PI)
 		tilt=clampf(tilt+event.relative.y*0.005,0.05,1.5)
@@ -269,8 +292,10 @@ func slide(delta: float) -> void:
 	if get_viewport().gui_get_focus_owner() is OptionButton: return
 	var x: float=float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	var y: float=float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))-float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
-	if x==0.0 and y==0.0: return
-	aim+=Vector3(x,0,y).normalized().rotated(Vector3.UP,yaw)*span*0.6*delta
+	# shortcut: the first controller only, until two are used at once
+	var push: Vector2=Vector2(x,y).normalized()+GamepadInput.dead_zone(Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y)))
+	if push==Vector2.ZERO: return
+	aim+=Vector3(push.x,0,push.y).rotated(Vector3.UP,yaw)*span*0.6*delta
 	place_camera()
 
 # ------------------------------------------------------------------ following the simulation
@@ -326,7 +351,7 @@ func draw_labels() -> void:
 func show_library(on: bool) -> void:
 	picker.visible=on
 	library_button.text=L.t("Back to live floor" if on else "Model library")
-	note.text=L.t(LIBRARY_NOTE if on else FLOOR_NOTE)
+	note.text=Words.say(LIBRARY_NOTE if on else FLOOR_NOTE)
 	if on: show_model()
 	else:
 		movement.hide()

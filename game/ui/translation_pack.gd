@@ -58,9 +58,9 @@ static func parse(text: String) -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK or not json.data is Dictionary: return {"error":"Translation pack is not valid JSON."}
 	var data: Dictionary=json.data
-	var wrong_version: String=FileVersion.refusal(data.get("version") if data.get("format")==FORMAT else null)
+	var wrong_version: String=FileVersion.refusal(data.get("version") if str(data.get("format"))==FORMAT else null)
 	if not wrong_version.is_empty(): return {"error":wrong_version}
-	if not Pack.only_keys(data,["format","version","locale","name","messages","formats"]) or data.get("format")!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
+	if not Pack.only_keys(data,["format","version","locale","name","messages","formats"]) or str(data.get("format"))!=FORMAT or not Units.whole(data.get("version"),VERSION,VERSION):
 		return {"error":"Expected a version 1 translation pack."}
 	var locale=data.get("locale")
 	if not locale is String or RegEx.create_from_string("^[a-z]{2,3}(_[A-Z][a-z]{3})?(_([A-Z]{2}|[0-9]{3}))?\\z").search(locale)==null or locale in ["en","es"]:

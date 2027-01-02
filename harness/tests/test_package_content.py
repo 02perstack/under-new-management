@@ -119,7 +119,7 @@ class PackageContentTests(unittest.TestCase):
         token = 'ghp_' + 'a' * 36
         home = 'C:' + '\\Users\\someone\\x'
         for name, data in (('first_shift.json', '{}'), ('save_2.backup.json', '{}'), ('a/shell_settings.cfg', ''),
-                           ('market/market.save', ''), ('market/market.save.backup', ''), ('learner-3.save', ''),
+                           ('earlier_plans/plan_1.json', ''), ('site_designer_plan.json.typed.txt', ''), ('market/market.save', ''), ('market/market.save.backup', ''), ('learner-3.save', ''),
                            ('.env', ''), ('godot.log', ''), ('notes.md', token), ('notes.md', home), ('notes.md', 'see /home/' + 'someone/x'),
                            ('copy.json', '{"current":{},"ghost":null}'),
                            ('index.pck', pck('fixtures/format2-sandbox-save.json')), ('index.pck', pck('docs/a.json'))):

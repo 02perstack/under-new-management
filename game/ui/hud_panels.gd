@@ -352,6 +352,9 @@ func talk_to_worker(index: int) -> void:
 	main.report_text.text+="\n\n"+L.dynamic(People.development_summary(main.model,worker))+"\n\n"+L.dynamic(CrewLook.summary(worker))
 	var wellbeing: String=Wellbeing.summary(main.model,worker)
 	if not wellbeing.is_empty(): main.report_text.text+="\n\n"+L.dynamic(wellbeing)
+	for note in Wellbeing.TiredSigns.notes(worker): main.report_text.text+="\n\n"+L.dynamic(note)
+	var only: String=main.Farewell.only_line(main.model,worker)
+	if not only.is_empty(): main.report_text.text+="\n\n"+only
 	var notice: Dictionary=worker.get("wellbeing",{}).get("notice",{})
 	var request: Dictionary=worker.get("wellbeing",{}).get("request",{})
 	if not request.is_empty() and request.status=="pending" and not main.model.shift_ended():
@@ -372,11 +375,13 @@ func talk_to_worker(index: int) -> void:
 			main.report_dialogs.report_navigation_link(L.t("Compare training options"),from_worker,func(): open_training_comparison(index))
 		elif aim=="mentor" or aim=="priorities":
 			main.report_dialogs.report_navigation_link(L.t("Roster board"),from_worker,func(): main.people_surface.show_roster())
+		main.report_dialogs.report_navigation_link("Say thank you",from_worker,func(): preload("res://game/ui/recognition_ui.gd").open(main,index))
 		main.report_dialogs.report_link(L.t("Teach a job (four steps)"),func(): open_teaching(index))
 		main.report_dialogs.report_navigation_link(L.t("Have a difficult conversation"),from_worker,func(): start_conversation(index))
 		for case_id in Leadership.short_cases().get("cases",{}):
 			var id: String=case_id
 			main.report_dialogs.report_link(L.t("Rehearse (13 min): ")+L.t(Leadership.short_cases().cases[id].title),func(): rehearse_case(index,id))
+	preload("res://game/ui/spoke_up_ui.gd").offer(main,from_worker,index)
 	var goals: Array=worker.get("development_goals",[])
 	var active: Dictionary=goals.back() if not goals.is_empty() else {}
 	if active.is_empty() or active.has("reviewed_at"):

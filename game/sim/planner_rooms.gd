@@ -4,6 +4,27 @@ const Zones=preload("res://game/sim/planner_zones.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const SiteAreas=preload("res://game/sim/site_areas.gd")
 
+const Company=preload("res://game/sim/company.gd")
+
+## #1940: the finishes a builder chooses from, saved by id in `room.look`. `art` is the picture of the drawn and realistic
+## floor, `model` that of the 3D floor; `colour` is the swatch of a floor and the paint of a wall. Ink keeps 4.5:1 on each.
+const FINISHES={
+	"floor":{
+		"vinyl":{"name":"Warm vinyl","art":"floor_vinyl_warm","model":"plywood","colour":Color("e8d7ba")},
+		"tile":{"name":"Blue tiles","art":"floor_tile_blue","model":"tile","colour":Color("bfd3df")},
+		"carpet":{"name":"Grey carpet","art":"floor_carpet_grey","model":"office","colour":Color("a9adae")},
+		"epoxy":{"name":"Green epoxy","art":"floor_epoxy_green","model":"epoxy","colour":Color("a9c7a5")},
+		"white":{"name":"White laboratory floor","art":"floor_lab_white","model":"cleanroom","colour":Color("eef1f0")},
+	},
+	"wall":{
+		"white":{"name":"White","colour":Color("f5f2ea")},
+		"sage":{"name":"Sage green","colour":Color("c6d5b4")},
+		"sky":{"name":"Sky blue","colour":Color("bfd8e3")},
+		"rose":{"name":"Rose","colour":Color("ebc4b8")},
+		"sand":{"name":"Sand","colour":Color("dcc592")},
+	},
+}
+
 const DOOR_DIRECTIONS={"west":Vector2i.LEFT,"east":Vector2i.RIGHT,"north":Vector2i.UP,"south":Vector2i.DOWN}
 
 ## A room's tiles: the painted set when it has one, else its whole `bounds` rectangle.
@@ -46,10 +67,9 @@ static func valid_tiles(room: Dictionary) -> bool:
 		seen[cell]=true
 	return true
 
-static func valid_doors(room: Dictionary, site: Dictionary) -> bool:
-	var doors=room.get("doors",[])
+static func valid_openings(room: Dictionary, site: Dictionary, key: String) -> bool:
+	var doors=room.get(key,[])
 	if not doors is Array or doors.size()>64: return false
-	var b: Array=room.bounds
 	var own: Array=cells(room)
 	var extent=Rect2i(0,0,int(site.width),int(site.height))
 	for door in doors:
@@ -59,10 +79,122 @@ static func valid_doors(room: Dictionary, site: Dictionary) -> bool:
 		if not cell in own or outside in own or not extent.has_point(outside): return false
 	return true
 
+static func valid_look(site: Dictionary) -> bool:
+	if site.has("look") and (not site.look is Dictionary or site.look.keys()!=["colour"] or not Zones.coordinate(site.look.colour,Company.SIGNS.size())): return false
+	for room in site.get("rooms",[]):
+		if not room is Dictionary or not room.has("look"): continue
+		if not room.look is Dictionary or room.look.is_empty(): return false
+		for part in room.look:
+			if not FINISHES.has(part) or not room.look[part] is String or not FINISHES[part].has(room.look[part]): return false
+	return true
+
+## What a room's `look` says about its floor or wall, or {}.
+static func finish_of(room: Dictionary, part: String) -> Dictionary: return FINISHES[part].get(room.get("look",{}).get(part,""),{})
+
+## The glass that the building itself has in a stretch of outer wall: [from, to] in tiles from its start, one in every
+## three tiles or so, and none in a stretch of less than three. The drawn floor shows these.
+static func glass_in(length: float) -> Array:
+	var bays: int=floori((length+0.01)/3.0)
+	return range(bays).map(func(bay): return [(bay+0.16)*length/bays,(bay+0.84)*length/bays])
+
+## What a window of the builder covers of a wall, half its width to each side.
+const PANE_REACH=0.34
+
+## The glass of the building that no window of the builder takes the place of. `middles` are theirs, in tiles from the start.
+static func open_glass(length: float, middles: Array) -> Array:
+	return glass_in(length).filter(func(glass): return not middles.any(func(middle): return middle+PANE_REACH>glass[0] and middle-PANE_REACH<glass[1]))
+
+## How many windows let daylight into these tiles (a dictionary): those of the builder and of the building, in walls with
+## the open air behind them. A window between two rooms, or in a wall that stands on the floor, lets none in.
+static func daylight(model, tiles: Dictionary) -> int:
+	var site: Dictionary=model.s.get("site",{})
+	var inner: Dictionary={}
+	for record in site.get("structure",[]): inner[Vector2i(int(record.tile[0]),int(record.tile[1]))]=true
+	var panes: Dictionary={}
+	for pane in site.get("windows",[]): panes[[Vector2i(int(pane[0]),int(pane[1])),DOOR_DIRECTIONS[pane[2]]]]=true
+	var open: Dictionary={model.receiving_cell():true,model.dispatch_cell():true}
+	var wall:=func(cell: Vector2i, side: Vector2i) -> bool: return model.floor_has(cell) and not open.has(cell) and not model.floor_has(cell+side)
+	var found: Dictionary={}
+	for tile in tiles:
+		for side in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
+			if not wall.call(tile,side) or not open_air(model,tile+side,inner): continue
+			if panes.has([tile,side]): found[[tile,side]]=true
+			var along:=Vector2i(absi(side.y),absi(side.x))
+			var start: Vector2i=tile
+			while wall.call(start-along,side): start-=along
+			var length: int=1
+			while wall.call(start+along*length,side): length+=1
+			var middles: Array=range(length).filter(func(step): return panes.has([start+along*step,side])).map(func(step): return step+0.5)
+			var at: int=(tile-start).x+(tile-start).y
+			for glass in open_glass(length,middles):
+				if minf(at+1,glass[1])-maxf(at,glass[0])>0.1: found[[start,side,glass[0]]]=true
+	return found.size()
+
+static func open_air(model, tile: Vector2i, inner: Dictionary) -> bool:
+	var seen: Dictionary={tile:true}
+	var ahead: Array=[tile]
+	while not ahead.is_empty():
+		var at: Vector2i=ahead.pop_back()
+		if model.floor_has(at) or inner.has(at): continue
+		if not Rect2i(0,0,model.site_width(),model.site_height()).has_point(at): return true
+		for side in [Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT]:
+			if not seen.has(at+side):
+				seen[at+side]=true
+				ahead.append(at+side)
+	return false
+
+## #1935: windows in outer walls and wall sections, as [x, y, side].
+static func valid_windows(site: Dictionary) -> bool:
+	var windows=site.get("windows",[])
+	if not windows is Array or windows.size()>256: return false
+	for window in windows:
+		if not window is Array or window.size()!=3 or not Zones.coordinate(window[0],site.width) or not Zones.coordinate(window[1],site.height) \
+			or not window[2] is String or not DOOR_DIRECTIONS.has(window[2]): return false
+	return true
+
+## Doors and windows go along when a room gets new bounds: with the whole room when it only moves, and with their wall
+## when that is pulled. One that would open off the site is left out. Call it before the new bounds are written.
+static func carry_openings(room: Dictionary, to: Rect2i, site: Dictionary) -> void:
+	var from:=Rect2i(int(room.bounds[0]),int(room.bounds[1]),int(room.bounds[2]),int(room.bounds[3]))
+	for key in ["doors","windows"]:
+		if not room.has(key): continue
+		var kept: Array=[]
+		for record in room[key]:
+			var cell:=Vector2i(int(record[0]),int(record[1]))
+			var side: Vector2i=DOOR_DIRECTIONS[record[2]]
+			if from.size==to.size: cell+=to.position-from.position
+			else:
+				if side.x!=0: cell.x=to.position.x if side.x<0 else to.end.x-1
+				if side.y!=0: cell.y=to.position.y if side.y<0 else to.end.y-1
+				cell=cell.clamp(to.position,to.end-Vector2i.ONE)
+			var moved: Array=[cell.x,cell.y,record[2]]
+			if Rect2i(0,0,int(site.width),int(site.height)).has_point(cell+side) and moved not in kept: kept.append(moved)
+		if kept.is_empty(): room.erase(key)
+		else: room[key]=kept
+
+## Leaves out the windows that no longer stand in a wall when the site got another size, and the doors and windows of a
+## room that would open off it. What cannot be read stays for the checks to name.
+static func crop_openings(site: Dictionary) -> void:
+	if site.has("windows") and valid_windows(site.merged({"width":100,"height":100},true)):
+		var mask: Array=site.get("mask",[])
+		var floor:=func(cell: Vector2i): return Rect2i(0,0,int(site.width),int(site.height)).has_point(cell) and (mask.is_empty() or mask[cell.y][cell.x]==".")
+		site.windows=site.windows.filter(func(window):
+			var cell:=Vector2i(int(window[0]),int(window[1]))
+			return floor.call(cell) and not floor.call(cell+DOOR_DIRECTIONS[window[2]]))
+		if site.windows.is_empty(): site.erase("windows")
+	for room in site.get("rooms",[]) if site.get("rooms") is Array else []:
+		if not room is Dictionary or not room.get("bounds") is Array or room.bounds.size()!=4: continue
+		for key in ["doors","windows"]:
+			if not room.has(key) or valid_openings(room,site,key) or not valid_openings(room,site.merged({"width":100,"height":100},true),key): continue
+			room[key]=room[key].filter(func(record): return valid_openings(room.merged({key:[record]},true),site,key))
+			if room[key].is_empty(): room.erase(key)
+
 static func parse(site: Dictionary) -> Dictionary:
 	var records=site.get("rooms",[])
 	var room_tiles: Dictionary={}
 	if not records is Array or records.size()>16: return {"error":"Author at most 16 work rooms."}
+	if not valid_look(site): return {"error":"The look of the site names a finish or colour that does not exist."}
+	if not valid_windows(site): return {"error":"Windows in outer walls need a tile inside the site and a side."}
 	if records.is_empty(): return {"tiles":room_tiles}
 	var names: Dictionary={}
 	var occupied: Dictionary={}
@@ -88,7 +220,8 @@ static func parse(site: Dictionary) -> Dictionary:
 		if not Zones.coordinate(bounds[2],site.width-bounds[0]+1) or bounds[2]==0 or not Zones.coordinate(bounds[3],site.height-bounds[1]+1) or bounds[3]==0:
 			return {"error":"The work room must fit within the site."}
 		if not valid_tiles(room): return {"error":"The work room's painted tiles must lie inside its bounds."}
-		if not valid_doors(room,site): return {"error":"Room doors must open across the room perimeter onto the site."}
+		if not valid_openings(room,site,"doors"): return {"error":"Room doors must open across the room perimeter onto the site."}
+		if not valid_openings(room,site,"windows"): return {"error":"Room windows must stand in the walls of the room."}
 		var floor_count=0
 		for cell in cells(room):
 			if occupied.has(cell): return {"error":"Work rooms may not overlap."}
@@ -116,7 +249,9 @@ static func access_issue(model, tiles: Dictionary, station: int, worker: int, tr
 	if active>=room.capacity: return "%s has reached its work capacity." % room.name
 	return ""
 
-static func advance_break(model, worker: Dictionary, tiles: Dictionary) -> bool:
+## `routes` is the route context of this minute with its `room_tiles` (Simulation.advance_crew).
+static func advance_break(model, worker: Dictionary, routes: Dictionary) -> bool:
+	var tiles: Dictionary=routes.room_tiles
 	var heading=worker.task in ["To break room","Break room"]
 	var available: bool=model.roster_window_active(worker) and not model.worker_incident_active(worker)
 	var on_break: bool=model.calendar_break_active(worker) or worker.get("break_until",0)>model.s.minute
@@ -143,21 +278,21 @@ static func advance_break(model, worker: Dictionary, tiles: Dictionary) -> bool:
 	var start: Vector2i=model.cell_vec(worker.cell)
 	var shortest: Array=[]
 	var at_room=false
+	var seats: Dictionary={} # tile -> people resting there or on their way to it
+	var guests: Dictionary={} # room name -> the same people
+	for peer in model.s.workers:
+		if peer.task not in ["To break room","Break room"]: continue
+		var cell: Vector2i=model.cell_vec(peer.path.back() if not peer.path.is_empty() else peer.cell)
+		seats[cell]=true
+		if tiles.has(cell): guests[tiles[cell].name]=int(guests.get(tiles[cell].name,0))+1
 	for location in tiles:
 		var room: Dictionary=tiles[location]
-		if room.get("purpose","work")!="break" or room.get("closed",false) or model.blocked(location): continue
-		var count=0
-		var occupied=false
-		for peer in model.s.workers:
-			if peer.task not in ["To break room","Break room"]: continue
-			var cell: Vector2i=model.cell_vec(peer.path.back() if not peer.path.is_empty() else peer.cell)
-			if tiles.get(cell,{})==room: count+=1
-			if cell==location: occupied=true
-		if occupied or count>=room.capacity: continue
+		if room.get("purpose","work")!="break" or room.get("closed",false) or not model.floor_has(location) or routes.occupied.has(location): continue
+		if seats.has(location) or guests.get(room.name,0)>=room.capacity: continue
 		if start==location:
 			at_room=true
 			break
-		var path: Array=model.operational_path(start,location)
+		var path: Array=model.route_in(routes,start,location)
 		if not path.is_empty() and (shortest.is_empty() or path.size()<shortest.size()): shortest=path
 	if at_room:
 		worker.task="Break room"

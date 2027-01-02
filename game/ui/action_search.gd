@@ -4,6 +4,7 @@ extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const Desk=preload("res://game/ui/business_desk.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const SimpleMode=preload("res://game/ui/simple_mode.gd")
 
 ## Cost and consequence of the desk actions that carry no note on the desk.
 const OTHER={
@@ -50,6 +51,11 @@ static func index(main) -> Array:
 		if menu.is_item_separator(at) or id==19 or not menu.get_item_submenu_node(at)==null: continue # 19 is this search
 		var name: String=L.t(menu.get_item_text(at))
 		rows.append({"caption":name,"cost":L.t("Also in the Menu."),"why":L.t("Not available now") if menu.is_item_disabled(at) else "","search":fold("%s %s" % [name,menu.get_item_text(at)]),"open":main.handle_game_menu.bind(id)})
+	if menu.get_item_index(SimpleMode.LATER_MENU[0])<0: # the two the first hour leaves out
+		var title: String="First Shift" if main.model.s.get("friday",false) else "Friday Rush"
+		var later: int=main.next_scheduled_order()
+		for entry in [[title,4,""],["Advance to next scheduled order",7,"Not available now" if main.running or later<0 else ""]]:
+			rows.append({"caption":L.t(entry[0]),"cost":L.t("In the Menu of the full interface."),"why":L.t(entry[2]) if entry[2]!="" else "","search":fold("%s %s" % [L.t(entry[0]),entry[0]]),"open":main.handle_game_menu.bind(entry[1])})
 	for entry in main.GAME_MENU[main.DESK_MENU][1]:
 		if menu.get_item_index(entry[1])>=0: continue
 		rows.append({"caption":L.t(entry[0]),"cost":L.t(main.GAME_MENU_TIPS[entry[1]]),"why":L.t("This workplace has no such desk.") if main.desk_missing(entry[1]) else "","search":fold("%s %s" % [L.t(entry[0]),entry[0]]),"open":main.handle_game_menu.bind(entry[1])})

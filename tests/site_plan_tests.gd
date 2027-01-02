@@ -4,6 +4,8 @@ extends "res://tests/test_case.gd"
 const Editor=preload("res://game/planner/site_editor.gd")
 const Localization=preload("res://game/ui/localization.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
+const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
+const WallView=preload("res://game/ui/wall_view.gd")
 
 var editor: Editor
 var source: TextEdit
@@ -172,6 +174,7 @@ func geometry() -> void:
 			var cell=Vector2i(index%size.x,int(index/float(size.x)))
 			if editor.grid.cell_at(tile.get_rect().get_center())!=cell or not tile._has_point(tile.size/2.0) or tile._has_point(Vector2.ONE): same=false
 		check(same,"Every button lies on its drawn tile at %s." % size)
+	var whole: Dictionary=plan()
 	var broken: Dictionary=plan()
 	broken.site.rooms=[{"name":""}]
 	broken.site.terrain="none"
@@ -180,6 +183,33 @@ func geometry() -> void:
 	editor.draw_grid()
 	await process_frame
 	check(editor.grid.s.site.rooms.is_empty() and editor.grid.dispatch_cell()==Vector2i(-1,-1),"A plan with faults is still drawn, without them.")
+	# #1935: one window that cannot be drawn takes no room and no other window with it.
+	var rooms: Array=[{"name":"Bay","bounds":[2,2,3,2],"access":"qualified","capacity":2,"windows":[[2,2,"west"]]},{"name":"Rest","bounds":[6,2,2,2],"access":"qualified","capacity":2}]
+	for windows in [[[1,0,"north"],[99,0,"north"]],[[1,0,"north"],[3]],[[1,0,"north"],[3,0,"up"]],[[1,0,"north"],"none"]]:
+		broken=whole.duplicate(true)
+		broken.site.rooms=rooms.duplicate(true)
+		broken.site.windows=windows
+		await draw(broken)
+		check(editor.grid.s.site.rooms.size()==2 and WallView.window_middles(editor.grid.s.site).size()==2,"Only the bad window is missing: %s" % [windows])
+	broken.site.windows="none"
+	broken.site.rooms[1].windows=[[6,2,"up"]]
+	await draw(broken)
+	check(editor.grid.s.site.rooms.size()==2 and WallView.window_middles(editor.grid.s.site).size()==1,"Also when it stands in a room.")
+	# A narrower site drops the windows that it cuts off.
+	broken.site.windows=[[1,0,"north"],[11,4,"east"],[10,0,"north"]]
+	broken.site.rooms[1]={"name":"Rest","bounds":[6,2,2,2],"access":"qualified","capacity":2,"doors":[[6,2,"west"]],"windows":[[7,2,"east"],[6,3,"west"]]}
+	await draw(broken)
+	editor.width_input.value=8
+	editor.height_input.value=10
+	editor.resize_site()
+	await process_frame
+	check(plan().site.windows==[[1.0,0.0,"north"]] and plan().site.rooms[1].windows==[[6.0,3.0,"west"]],"A narrower site keeps the windows that still stand: %s %s" % [plan().site.get("windows"),plan().site.rooms[1]])
+	check(not PlannerRooms.parse(plan().site).has("error") and editor.grid.s.site.rooms.size()==2,"and both rooms are drawn.")
+
+func draw(broken: Dictionary) -> void:
+	source.text=JSON.stringify(broken)
+	editor.draw_grid()
+	await process_frame
 
 func hover(at: Vector2) -> void:
 	var move=InputEventMouseMotion.new()

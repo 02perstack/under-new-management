@@ -12,6 +12,10 @@ const SERIES=[0,1,2,6]
 
 const COMPARE_NAME=64
 
+## An attempt on a curve: [ink, shape, name].
+const CURVE={"right":[0,0,"Went well"],"wrong":[1,1,"Did not go well"],"again":[3,5,"Same case again, not counted"],"stopped":[3,2,"Started and not finished, not counted"],"unsorted":[3,3,"Kind of mistake not kept, not counted"]}
+const OUTSIDE=["stopped","unsorted"] # these have no result, so they stand under the line of 0 per cent
+
 var title: String=""
 var kind: String=""
 var data: Dictionary={}
@@ -119,6 +123,18 @@ static func ranges(heading: String, rows: Array):
 	chart.legend=[[0,0,L.t("Mean score")],[3,3,L.t("Range that fits the data (95%)")]]
 	return chart
 
+## Attempts in their order, and the share of each group of them with the range that fits it (#1583). `tries` and `points` as skill_curve.gd
+## gives them.
+static func curve(heading: String, tries: Array, points: Array):
+	var chart=new("curve",heading,{"tries":tries,"points":points})
+	var kinds: Array=tries.map(attempt_kind)
+	for shown in CURVE: if shown in kinds: chart.legend.append([CURVE[shown][0],CURVE[shown][1],L.t(CURVE[shown][2])])
+	if not points.is_empty(): chart.legend.append([2,6,L.t("Share of several cases, with the range that fits (95%)")])
+	return chart
+
+static func attempt_kind(one: Dictionary) -> String:
+	return one.state if one.state!="first" else "right" if one.right else "wrong"
+
 ## A long answer cut at a comma, or at a whole word when a comma would leave too little to tell two answers apart.
 static func short(answer: String) -> String:
 	if answer.length()<=COMPARE_NAME: return answer
@@ -225,6 +241,7 @@ func fit() -> void:
 	var body: float=line_height()*6.5
 	match kind:
 		"spans": body=line_height()*(data.rows.size()+2.2)
+		"curve": body=line_height()*(8.0 if data.tries.all(func(one): return not one.state in OUTSIDE) else 9.2)
 		"parts": body=line_height()*1.6
 		"walk": body=line_height()*6.6
 		"matrix": body=line_height()*(data.rows.size()+2.3)
@@ -281,6 +298,7 @@ func _draw() -> void:
 		"floor": draw_floor()
 		"stream": draw_stream()
 		"walk": draw_walk()
+		"curve": draw_curve()
 
 ## Both charts by shift share one frame: per cent up, shift across.
 func draw_shifts() -> void:
@@ -580,6 +598,45 @@ func draw_ranges() -> void:
 		mark(0,at,INKS[0])
 		write(L.num(snappedf(row.mean,0.1)),Vector2(12.0+wide+words*0.5,at.y+words*0.35))
 		hits.append([Rect2(0,y,size.x,line_height()*2.0),said])
+
+func curve_area() -> Rect2:
+	var under: float=line_height()*(1.9 if data.tries.all(func(one): return not one.state in OUTSIDE) else 3.1)
+	return Rect2(words*4.2,top()+words,size.x-words*5.4,size.y-top()-words-under)
+
+## Every attempt with a result stands at 100 or 0 per cent in its order, the others in a row below; a point with its range stands over the middle of the attempts it rests on.
+func draw_curve() -> void:
+	var area: Rect2=curve_area()
+	for step in 3:
+		var y: float=area.end.y-area.size.y*step/2.0
+		draw_line(Vector2(area.position.x,y),Vector2(area.end.x,y),GRID,1.0)
+		write(percent(step/2.0),Vector2(0.0,y+words*0.35),area.position.x-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
+	write(L.t("Attempts, the oldest first"),Vector2(area.position.x,size.y-line_height()*0.4),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	var outside: int=data.tries.filter(func(one): return one.state in OUTSIDE).size()
+	var slot: float=area.size.x/maxi(1,data.tries.size()-outside)
+	var aside: float=minf(words*2.0,area.size.x/maxi(1,outside))
+	var places: Array=[0,0] # taken in the order, and below it
+	var used: Array=[] # where the counted attempts stand
+	for i in data.tries.size():
+		var one: Dictionary=data.tries[i]
+		var look: Array=CURVE[attempt_kind(one)]
+		var below: bool=one.state in OUTSIDE
+		var at:=Vector2(area.position.x+aside*(places[1]+0.5),area.end.y+line_height()*1.1) if below else Vector2(area.position.x+slot*(places[0]+0.5),area.end.y-area.size.y*float(one.right))
+		places[int(below)]+=1
+		mark(look[1],at,INKS[look[0]])
+		remember(at,L.t(look[2]))
+		if one.state=="first": used.append(at.x)
+	var last:=Vector2.ZERO
+	for i in data.points.size():
+		var point: Dictionary=data.points[i]
+		var x: float=(used[point.from]+used[point.to])/2.0
+		var at:=Vector2(x,area.end.y-area.size.y*point.share)
+		for end in [point.low,point.high]: draw_line(Vector2(x-words*0.5,area.end.y-area.size.y*end),Vector2(x+words*0.5,area.end.y-area.size.y*end),INKS[2],3.0)
+		draw_line(Vector2(x,area.end.y-area.size.y*point.low),Vector2(x,area.end.y-area.size.y*point.high),INKS[2],3.0)
+		if i>0: draw_dashed_line(last,at,INKS[2],2.0,5.0)
+		mark(6,at,INKS[2])
+		write(L.f("%d cases",[int(point.n)]),at+Vector2(words*0.8,-words*0.4))
+		remember(at,L.f("%d of %d",[int(point.right),int(point.n)])+" · "+percent(point.share))
+		last=at
 
 func draw_chances() -> void:
 	var step: float=minf(words*1.8,(size.x-words*7.0)/data.total)

@@ -464,6 +464,7 @@ func load_market(saved) -> bool:
 	for row in saved.firms:
 		var model=Model.new()
 		model.s=Model.migrate_state(row.model)
+		if model.s.has("business"): model.s.business.market_firm=true # a session from before this mark goes on by the same rules
 		market.firms.append(row.merged({"model":model},true))
 	teams=saved.teams
 	shifts=saved.shifts

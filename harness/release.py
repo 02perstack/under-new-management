@@ -24,6 +24,7 @@ KINDS = ('Source', 'Windows', 'Web', 'Evidence')
 # The whole Training folder ships with them (shipped()): the workshop guides link its scenario files.
 NOTICES = ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/GODOT-LICENSE.txt', 'licenses/GODOT-COPYRIGHT.txt',
            'Art/Fonts/Baloo2-OFL.txt', 'Art/Fonts/Nunito-OFL.txt', 'Art/Fonts/STIX-OFL.txt', 'docs/LAUNCH_GUIDE.md', 'docs/SUPPORT_GUIDE.md',
+           'docs/WHO_IT_IS_NOT_FOR.md',  # #1542: the launch guide sends readers here before the download
            'docs/KNOWN_LIMITATIONS.md', 'docs/RELEASE_NOTES.md', 'docs/PERFORMANCE.md', 'Training/Workshop.md', 'Training/Transfer-Session.md', 'Training/Playtest-feedback.md')
 
 # #1019: the player documents that must name the version being packaged.
@@ -33,12 +34,12 @@ FONTS = ('.ttf', '.otf', '.woff', '.woff2')
 ASSETS = FONTS + ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico', '.wav', '.ogg', '.mp3', '.mp4', '.webm', '.glb')
 # A player's own files (the user:// names in game/), credentials and logs.
 PRIVATE = re.compile(r"""(^|/)(
-    (first_shift|smoke|autosave|save_\d+)(\.backup|\.pending)?\.json | (learner_record|test_log|content-packs|calibration|brand)\.json |
+    (first_shift|smoke|autosave|save_\d+)(\.backup|\.pending)?\.json | (learner_record|test_log|content-packs|calibration|brand)\.json | site_designer_plan\.json(\.typed\.txt)? |
     factory_(blueprints?|comparison)\.\w+ | seeded-challenge-rankings[^/]* | workshop-result-[^/]* |
     (campaign_progress|casual_progress|scenario_stars|shell_settings|view_settings|ghost_trial_setups|export_credentials)\.cfg |
     [^/]*\.save(\.[^/]*)? | # market, class and learner saves, their backups and damaged copies
     \.env[^/]* | [^/]*\.(log|pem|key|pfx|p12) | settings\.local\.json |
-    (saves|user-data|class_results|cohort|ghost_experiments|ghost_variants|underlays|\.claude)/.* )$""", re.X)
+    (saves|user-data|class_results|cohort|ghost_experiments|ghost_variants|underlays|gallery|earlier_plans|\.claude)/.* )$""", re.X)
 SECRETS = re.compile(rb'BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{36}|github_pat_\w{40}|AKIA[0-9A-Z]{16}|sk-ant-[\w-]{32}')
 HOME_PATH = re.compile(rb'[A-Za-z]:[\\/]{1,2}Users[\\/]{1,2}\w|(?<!\w)/home/[a-z]\w*/|/Users/[A-Z]\w*/')
 NOT_IN_PACK = ('docs/', 'fixtures/', 'harness/', 'tests/')

@@ -225,6 +225,16 @@ func item_at(point: Vector2) -> Array:
 		if not found.is_empty(): return found
 	return []
 
+## The rooms without the windows that cannot be drawn, or none when something else is wrong with one.
+static func sound_rooms(site: Dictionary) -> Array:
+	var rooms=site.get("rooms",[])
+	if not rooms is Array or not rooms.all(func(room): return room is Dictionary): return []
+	var bare: Array=rooms.map(func(room): return room.merged({"windows":[]},true))
+	if Rooms.parse(site.merged({"rooms":bare},true)).has("error"): return []
+	return rooms.map(func(room):
+		var windows: Array=room.windows if room.get("windows") is Array else []
+		return room.merged({"windows":windows.filter(func(window): return Rooms.valid_openings(room.merged({"windows":[window]},true),site,"windows"))},true))
+
 func show_plan(plan: Dictionary, zone_tiles: Dictionary, structure_tiles: Dictionary) -> void:
 	draft=plan
 	# An unfinished plan is drawn too: what cannot be drawn yet is left out of this copy.
@@ -233,7 +243,9 @@ func show_plan(plan: Dictionary, zone_tiles: Dictionary, structure_tiles: Dictio
 	for door in ["receiving","dispatch"]:
 		if site[door].size()!=2: site[door]=[-1,-1]
 	if Terrain.parse(plan.site).has("error"): site.terrain=[]
-	if Rooms.parse(plan.site).has("error"): site.rooms=[]
+	if not Rooms.valid_windows(site):
+		site.windows=(site.windows if site.windows is Array else []).filter(func(window): return Rooms.valid_windows(site.merged({"windows":[window]},true)))
+	if Rooms.parse(site).has("error"): site.rooms=sound_rooms(site)
 	s={"site":site}
 	zones=zone_tiles
 	structure=structure_tiles

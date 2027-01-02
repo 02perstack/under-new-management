@@ -4,6 +4,7 @@ extends RefCounted
 ## A machine has a picture for each way it stands (a: length along the view's x, b: along y) and for each condition.
 const FOLDER="res://Art/Real"
 const Batched=preload("res://game/render/batched.gd")
+const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const LIST=FOLDER+"/pictures.json"
 const PERIOD=4.0 # tiles of wall in one picture
 const GROUND=4.0 # tiles of ground in one picture
@@ -226,24 +227,52 @@ static func ground(canvas: CanvasItem, id: String, from: Vector2, to: Vector2, o
 ## The order of the different stretches of outer wall, so that the same one does not come twice in a row.
 const WALLS=["back","back3","back2","back4"]
 
+const BLANK_WALL="back3"     # the one without a window
+const GLASS_FROM=1.2         # where the window of the others begins and ends, in tiles
+const GLASS_TO=2.85
+
+## The stretch of outer wall that begins `done` tiles from the start; where the builder's own window would lie over the one
+## in the picture, it is the stretch without one.
+static func back_strip(done: float, right: bool, middles: Array) -> String:
+	if middles.any(func(at): return at+PlannerRooms.PANE_REACH>done+GLASS_FROM and at-PlannerRooms.PANE_REACH<done+GLASS_TO): return BLANK_WALL
+	return WALLS[(roundi(done/PERIOD)+(0 if right else 2))%WALLS.size()]
+
+const CUTS=[1.21,1.29,2.9]   # where a stretch can be cut: between the notices and the sill, behind their shadow, behind the window
+const PLAIN=0.1              # so far along BLANK_WALL is plain wall to lie over that shadow
+const BOARDS=[[0.25,1.25],[2.9,3.85]] # the notices and the tools on BLANK_WALL
+
+## That stretch in pieces, [picture, from, to, how far along the picture it is taken from] in tiles: a board on BLANK_WALL makes room for a window of the builder.
+static func back_pieces(done: float, right: bool, middles: Array) -> Array:
+	var look: String=back_strip(done,right,middles)
+	if look!=BLANK_WALL: return [[look,0.0,PERIOD]]
+	var ends: Array=BOARDS.map(func(board): return WALLS[0] if middles.any(func(at): return at+PlannerRooms.PANE_REACH>done+board[0] and at-PlannerRooms.PANE_REACH<done+board[1]) else look)
+	if ends==[look,look]: return [[look,0.0,PERIOD]]
+	return [[ends[0],0.0,CUTS[0]],[look,CUTS[0],CUTS[1],0.0 if ends[0]==look else PLAIN],[look,CUTS[1],CUTS[2]],[ends[1],CUTS[2],PERIOD]]
+
 ## A wall from `start` to `finish` on screen, `length` tiles long: strips of the repeating picture, each cut at the wall's end.
-static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vector2, length: float, zoom: float) -> bool:
+static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vector2, length: float, zoom: float, paint: Color=Color.WHITE, middles: Array=[]) -> bool:
 	var right: bool=finish.x>start.x # along the view's x, else along its y
-	if finish.y<start.y: return wall(canvas,kind,finish,start,length,zoom)
+	if finish.y<start.y: return wall(canvas,kind,finish,start,length,zoom,paint,middles.map(func(at): return length-at))
 	var axis: String="x" if right else "y"
 	if picture("wall_%s_%s" % [kind,axis]).is_empty(): return false
 	var scale: float=0.5*zoom
 	var done: float=0.0
 	while done<length-0.01:
-		var id: String="wall_%s_%s" % [WALLS[(roundi(done/PERIOD)+(0 if right else 2))%WALLS.size()] if kind=="back" else kind,axis]
-		if picture(id).is_empty(): id="wall_%s_%s" % [kind,axis]
-		var rec: Dictionary=picture(id)
-		var tex: Texture2D=texture(id)
-		var part: float=minf(PERIOD,length-done)/PERIOD
-		var foot: Vector2=start.lerp(finish,done/length)-Vector2(0,rec.above)*scale
-		var size:=Vector2(rec.w*part,rec.h)*scale
-		var piece:=Vector2(tex.get_width()*part,tex.get_height())
-		canvas.draw_texture_rect_region(tex,Rect2(foot if right else foot-Vector2(size.x,0),size),Rect2(Vector2.ZERO if right else Vector2(tex.get_width()-piece.x,0),piece))
+		for row in (back_pieces(done,right,middles) if kind=="back" else [[kind,0.0,PERIOD]]):
+			var from: float=row[1]/PERIOD
+			var part: float=minf(row[2],length-done)/PERIOD-from
+			if part<=0.0: break
+			var id: String="wall_%s_%s" % [row[0],axis]
+			if picture(id).is_empty(): id="wall_%s_%s" % [kind,axis]
+			var rec: Dictionary=picture(id)
+			var tex: Texture2D=texture(id)
+			var moved: float=row[3] if row.size()>3 else 0.0
+			var foot: Vector2=start.lerp(finish,done/length)-Vector2(0,rec.above)*scale-Vector2(0,(finish.y-start.y)*moved/length) # of the whole picture, which is cut upright
+			var size:=Vector2(rec.w*part,rec.h)*scale
+			var piece:=Vector2(tex.get_width()*part,tex.get_height())
+			var across: float=rec.w*from*scale
+			var cut: float=tex.get_width()*(from+moved/PERIOD)
+			canvas.draw_texture_rect_region(tex,Rect2(foot+Vector2(across,0) if right else foot-Vector2(across+size.x,0),size),Rect2(Vector2(cut,0) if right else Vector2(tex.get_width()-cut-piece.x,0),piece),paint)
 		done+=PERIOD
 	return true
 
@@ -278,7 +307,7 @@ static func person(canvas: CanvasItem, foot: Vector2, zoom: float, dress: String
 	var at: Array=rec.frames[frame]
 	var size: float=0.5*zoom/float(rec.sharp)
 	canvas.draw_set_transform(foot,0.0,Vector2(-size if mirror else size,size))
-	layer(canvas,body,frame,Vector2.ZERO,tint)
+	layer(canvas,body,frame,Vector2.ZERO,colours.get("cloth",Color.WHITE)*tint)
 	layer(canvas,body+"_skin",frame,Vector2.ZERO,colours.skin*tint)
 	var held: String=frame.get_slice("_",0)+("_work" if "work" in frame or "sweep" in frame or "tired" in frame else "_stand")
 	var head:=Vector2(at[6],at[7])

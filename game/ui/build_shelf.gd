@@ -20,6 +20,7 @@ const ROOMS:=100
 ## The Rooms button keeps the room types on the shelf, so several rooms can be drawn in a row.
 var rooms_open: bool=false
 const SitePlacement=preload("res://game/sim/site_placement.gd")
+const Openings=preload("res://game/sim/wall_openings.gd")
 
 func setup(game) -> void:
 	host=game
@@ -68,6 +69,11 @@ func fill(kind: int) -> void:
 			var card:=add_card(host.build_catalogue.art_texture(id,false),"%s\n%s" % [room_name,L.money(SitePlacement.price(id,SitePlacement.default_size(id)))])
 			card.set_meta("room",id)
 			card.tooltip_text=L.f("%s: drag across the floor tiles to draw it.",room_name)
+			card.pressed.connect(func(): host.begin_site_build(id))
+		for id in Openings.KINDS:
+			var card:=add_card(host.build_catalogue.art_texture("y06",false),"%s\n%s" % [L.t(Openings.KINDS[id].name),L.money(Openings.KINDS[id].price)])
+			card.set_meta("opening",id)
+			card.tooltip_text=L.t("Click a floor tile beside a wall. R or a right click chooses the next wall.")
 			card.pressed.connect(func(): host.begin_site_build(id))
 		return
 	# The plain station takes any size of work; the others are cheapest first.

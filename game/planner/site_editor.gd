@@ -45,6 +45,9 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PlannerTerrainEditor=preload("res://game/planner/planner_terrain_editor.gd")
 const ScenarioRosterEditor=preload("res://game/planner/scenario_roster_editor.gd")
 const Units=preload("res://game/sim/units.gd")
+const PictureFile=preload("res://game/sim/picture_file.gd")
+const Exchange=preload("res://game/ui/document_exchange.gd")
+const RoomWorksUi=preload("res://game/ui/room_works_ui.gd")
 const AISLE_DIRECTIONS=["both","east","west","south","north"]
 const AISLE_SYMBOLS={"both":"A","east":"E","west":"W","south":"S","north":"N"}
 const CM_PER_FOOT=30.48
@@ -137,7 +140,11 @@ var underlay_offset=Vector2.ZERO
 var underlay_turns: int=0
 var underlay_file: String=""
 var lock_dimensions: CheckBox
+var stored: Callable=Exchange.when_kept # a test puts a browser with a blocked storage here
+var known_plan: String="" # a template, a file or a gallery entry as it was opened: it needs no second copy
 const UNDERLAY_DIR="user://underlays/"
+const MAX_DRAWING=8*1024*1024
+const DRAWING_SIDE=4096
 ## What is wrong with the plan now, from find_problems.
 var problems: Array=[]
 ## The plan as it was last read for the estimate of a preview: its text, the shop it makes and its walking (#1904).
@@ -609,15 +616,14 @@ func open_underlay_settings() -> void:
 	var dialog=AcceptDialog.new()
 	dialog.title="Plan underlay"
 	add_child(dialog)
-	var body=VBoxContainer.new()
-	dialog.add_child(body)
+	var body: VBoxContainer=RoomWorksUi.page(dialog)
 	var hint=Label.new()
 	hint.text="Enter the image's real width, or its span in tiles, then its offset and turn. OK saves the calibration with a scaled site; the image stays on this computer."
 	hint.custom_minimum_size.x=380
 	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(hint)
 	var fields=GridContainer.new()
-	fields.columns=4
+	fields.columns=2
 	body.add_child(fields)
 	var inputs: Dictionary={}
 	add_number(fields,inputs,"span_x","Span across",int(underlay_span.x),1,48)
@@ -643,7 +649,7 @@ func open_underlay_settings() -> void:
 	turn.select(underlay_turns)
 	turn.item_selected.connect(func(index: int): underlay_turns=index; grid.queue_redraw())
 	body.add_child(turn)
-	var floor_row=HBoxContainer.new()
+	var floor_row=HFlowContainer.new()
 	body.add_child(floor_row)
 	var floor_inputs: Array=[]
 	for caption in ["Floor width","Floor depth"]:
@@ -665,21 +671,22 @@ func open_underlay_settings() -> void:
 			grid.queue_redraw()
 		)
 	var pick=Button.new()
+	pick.name="LoadDrawing"
 	pick.text="Load PNG or JPEG"
-	pick.disabled=OS.has_feature("web")
-	if pick.disabled: hint.text+=L.t(" Local image selection is available in the desktop build.")
 	body.add_child(pick)
 	var picker=FileDialog.new()
 	picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
 	picker.access=FileDialog.ACCESS_FILESYSTEM
 	picker.filters=PackedStringArray(["*.png,*.jpg,*.jpeg ; Plan images"])
 	dialog.add_child(picker)
-	pick.pressed.connect(func(): picker.popup_centered_ratio(0.65))
-	picker.file_selected.connect(func(path):
-		var error=load_underlay(path)
+	var loaded=func(error: String):
 		if not error.is_empty(): hint.text=Sound.refused(self,error)
 		else: dialog.hide(); dialog.queue_free()
+	pick.pressed.connect(func():
+		if not OS.has_feature("web"): picker.popup_centered_ratio(0.65)
+		else: Exchange.open_picture(dialog,MAX_DRAWING,func(chosen: Dictionary): loaded.call(chosen.error if chosen.has("error") else use_underlay(chosen.name,chosen.bytes))) # #1953
 	)
+	picker.file_selected.connect(func(path): loaded.call(load_underlay(path)))
 	var clear=Button.new()
 	clear.text="Clear underlay"
 	clear.disabled=underlay==null
@@ -945,6 +952,12 @@ func open_equipment_templates() -> void:
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.popup_centered()
 
+## What the Work rooms form has no field for stays: the kind of a room, and its shape, doors and windows while its walls stand.
+static func keep_unshown(old: Dictionary, room: Dictionary) -> void:
+	var stands: bool=range(4).all(func(side): return int(old.bounds[side])==int(room.bounds[side]))
+	for key in old:
+		if not room.has(key) and key!="purpose" and (stands or key not in ["tiles","doors","windows"]): room[key]=old[key]
+
 func open_work_rooms() -> void:
 	var dialog: ConfirmationDialog=tool_dialog("Work rooms","Save room")
 	var body: VBoxContainer=dialog.get_child(0)
@@ -1023,6 +1036,7 @@ func open_work_rooms() -> void:
 			"capacity":int(inputs.room_capacity.value),"access":"lead" if access.selected==1 else "qualified"}
 		if access.selected==2: room.purpose="break"
 		if access.selected==3: room.purpose="office"
+		if picker.selected>0: keep_unshown(records[picker.selected-1],room)
 		if picker.selected==0: updated.append(room)
 		else: updated[picker.selected-1]=room
 		save_rooms.call(updated)
@@ -1033,23 +1047,57 @@ func open_work_rooms() -> void:
 
 func load_underlay(path: String, redraw: bool=true) -> String:
 	var file=FileAccess.open(path,FileAccess.READ)
-	if file==null or file.get_length()>8*1024*1024: return "Choose a local PNG or JPEG under 8 MiB."
-	var bytes=file.get_buffer(file.get_length())
-	var image=Image.new()
-	var extension=path.get_extension().to_lower()
-	var result=ERR_FILE_UNRECOGNIZED
-	if extension=="png": result=image.load_png_from_buffer(bytes)
-	elif extension in ["jpg","jpeg"]: result=image.load_jpg_from_buffer(bytes)
-	if result!=OK or image.is_empty(): return "This image could not be opened. Choose a valid PNG or JPEG."
-	if image.get_width()>4096 or image.get_height()>4096: return "Choose an image no larger than 4096 × 4096."
-	underlay=ImageTexture.create_from_image(image)
-	underlay_file=path.get_file()
-	if not path.begins_with(UNDERLAY_DIR):
-		DirAccess.make_dir_recursive_absolute(UNDERLAY_DIR)
-		var copy=FileAccess.open(UNDERLAY_DIR+underlay_file,FileAccess.WRITE)
-		if copy!=null: copy.store_buffer(bytes)
+	if file==null or file.get_length()>MAX_DRAWING: return Exchange.PICTURE_TOO_LARGE
+	return use_underlay(path.get_file(),file.get_buffer(file.get_length()),redraw,not path.begins_with(UNDERLAY_DIR))
+
+## A drawing from a file or from the browser (#1953): the same limits for both, checked before anything is decoded.
+func use_underlay(file_name: String, bytes: PackedByteArray, redraw: bool=true, store: bool=true) -> String:
+	if bytes.size()>MAX_DRAWING: return Exchange.PICTURE_TOO_LARGE
+	var drawing: Dictionary=PictureFile.read(bytes,DRAWING_SIDE)
+	if drawing.has("error"): return "Choose an image no larger than 4096 × 4096." if drawing.error=="size" else "This image could not be opened. Choose a valid PNG or JPEG."
+	underlay=ImageTexture.create_from_image(drawing.image)
+	var kept_name: String=file_name.get_file().validate_filename()
+	if kept_name.length()>120: kept_name=kept_name.get_basename().left(100)+"."+kept_name.get_extension().left(10) # the longest name a plan may hold
+	if store: kept_name=free_name(kept_name,bytes)
+	underlay_file=kept_name
+	var draft: Dictionary=read_draft() if store else {}
+	if not draft.is_empty() and draft.site.has("underlay") and Units.valid_underlay(draft.site):
+		# The plan names its drawing, and every redraw brings that one back: it takes the new one, as wide as the old.
+		draft.site.underlay.image=kept_name
+		draft.site.underlay.depth_tenths=clampi(roundi(float(draft.site.underlay.width_tenths)*drawing.image.get_height()/drawing.image.get_width()),1,Units.MAX_TENTHS)
+		write_draft(draft)
 	if redraw: draw_grid()
+	if store:
+		DirAccess.make_dir_recursive_absolute(UNDERLAY_DIR)
+		var path: String=UNDERLAY_DIR+kept_name
+		if FileAccess.get_file_as_bytes(path)==bytes or write_whole(path,bytes): stored.call(get_tree(),path,drawing_kept)
+		else: drawing_kept(false)
 	return ""
+
+## Writes the file and reads it back. Half a file is not left behind.
+static func write_whole(path: String, bytes: PackedByteArray) -> bool:
+	var file=FileAccess.open(path,FileAccess.WRITE)
+	if file==null: return false
+	file.store_buffer(bytes)
+	file.close()
+	if FileAccess.get_file_as_bytes(path)==bytes: return true
+	DirAccess.remove_absolute(path)
+	return false
+
+## The name under which this drawing can be kept: plans name their drawing, so a file with another picture is never replaced.
+## A file that is no readable picture, left by a write that failed, counts as free.
+func free_name(wanted: String, bytes: PackedByteArray) -> String:
+	var found: String=wanted
+	var number: int=2
+	while FileAccess.file_exists(UNDERLAY_DIR+found):
+		var there: PackedByteArray=FileAccess.get_file_as_bytes(UNDERLAY_DIR+found)
+		if there==bytes or PictureFile.read(there,DRAWING_SIDE).has("error"): break
+		found="%s_%d.%s" % [wanted.get_basename().left(100),number,wanted.get_extension().left(10)]
+		number+=1
+	return found
+
+func drawing_kept(stays: bool) -> void:
+	if not stays: feedback.text=Sound.refused(self,"The drawing is in use now, but it could not be stored. Load it again next time.")
 
 func draw_underlay() -> void:
 	if underlay==null: return
@@ -2315,6 +2363,7 @@ func resize_site() -> void:
 	Zones.crop(site)
 	Structure.crop(site)
 	Terrain.crop(site)
+	Rooms.crop_openings(site)
 	var terrain_result=Terrain.parse(site)
 	if terrain_result.has("error"):
 		feedback.text=Sound.refused(self,Localization.dynamic(terrain_result.error))
@@ -2425,12 +2474,29 @@ func end_stroke() -> void:
 	write_draft(draft)
 	feedback.text=said
 
-## Another plan in the place of this one, as one step to undo.
-func open_plan(text: String) -> void:
+## Another plan in the place of this one, as one step to undo. The plan that gives way is put aside first (#1948); false
+## when that failed, and then it stays. `elsewhere`: the new plan can be opened again from where it came. `said` is what the
+## caller tells the player; what happened to the old plan follows it.
+func open_plan(text: String, elsewhere: bool=true, said: String="") -> bool:
 	end_stroke()
+	var broken: bool=not Scenario.draft_problem(source.text).is_empty()
+	var old: String=LayoutTest.kept() if broken else source.text # a text broken by hand: its last version that worked
+	var path: String=""
+	if not old in ["",text,known_plan]:
+		path=LayoutTest.set_aside(old)
+		if path.is_empty():
+			feedback.text=Sound.refused(self,"Your plan stays, because it could not be put aside. Free some disk space or save the plan first.")
+			return false
+		if broken: said+=" "+L.t("The text of your plan could not be read. Its last version that worked is under New plan, Your earlier plans.")
+	elif broken: said+=" "+L.t("The text of your plan could not be read and was not put aside. While the designer is open, Undo edit brings it back.")
+	known_plan=text if elsewhere else ""
 	undo_drafts.append({"before":source.text,"after":text})
 	redo_drafts.clear()
 	show_draft(text)
+	feedback.text=said.strip_edges()
+	if not path.is_empty(): stored.call(get_tree(),path,func(stays: bool):
+		if not stays: feedback.text=(feedback.text+" "+Sound.refused(self,L.t("The browser did not store the file, because its storage is full or blocked. It is gone when you close this page."))).strip_edges())
+	return true
 
 func restore_draft(history: Array[Dictionary], reverse: Array[Dictionary], redo: bool) -> void:
 	end_stroke()

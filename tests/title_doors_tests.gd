@@ -40,7 +40,7 @@ func run() -> void:
 	shell.open_title()
 	await settle()
 	var title: Array[String]=names(shell)
-	check(title.slice(0,5)==["Start your first shift","Learn","Play","Train others","Create"] and title.slice(5)==["Load game","Settings","Credits","Quit"],"new player title: four doors then Load, Settings, Credits, Quit: "+str(title))
+	check(title.slice(0,6)==["Start your first shift","Design a small floor","Learn","Play","Train others","Create"] and title.slice(6)==["Load game","Settings","Credits","Quit"],"new player title: four doors then Load, Settings, Credits, Quit: "+str(title))
 	check(not title.has("Continue"),"no Continue without a save")
 	check(shell.menu_box.find_children("StartHere","Label",true,false).size()==1,"a new player sees one Start here mark")
 	var learn: Button=shell.menu_box.get_children().filter(func(c): return c is Button and c.text.begins_with("Learn"))[0]
@@ -68,10 +68,10 @@ func run() -> void:
 	var order: Array[Control]=shell.update_tab_order()
 	var texts: Array[String]=[]
 	for control in order: if control is Button and control!=shell.back_button: texts.append(control.text.split("\n")[0])
-	check(texts==["Start your first shift","Learn","Play","Train others","Create","Load game","Settings","Credits","Quit"],"Tab order follows the doors: "+str(texts))
+	check(texts==["Start your first shift","Design a small floor","Learn","Play","Train others","Create","Load game","Settings","Credits","Quit"],"Tab order follows the doors: "+str(texts))
 	# Each door's contents. ACC-4669: for a player who has kept no promise yet, Play begins with the guided first shift.
-	var contents={"Learn":["Guided First Shift","Plant hazard lessons","Safety walk","Case files","Dilemmas","Method modules","Role days","My practice journal"],"Play":["Guided First Shift","Casual Factory","Campaign","Industry Circuit","Today's challenge","Sandbox practice","Market","Play together"],
-		"Train others":["Run your first session","Workshop scenarios","Run a workshop","Run a live exercise","One request, three levels","Learner record","Cohort and course view (instructor)","Team results (class comparison)"],"Create":["Design a site","Scenario packs","Make a campaign","Change one rule","Brand pack"]}
+	var contents={"Learn":["Guided First Shift","Plant hazard lessons","Safety walk","Case files","The same bench, ten times","Dilemmas","Method modules","Role days","Today's situation","My next cases","My decisions and rules","A method for somebody else","My practice journal"],"Play":["Guided First Shift","Casual Factory","Design a small floor","Campaign","Industry Circuit","Today's challenge","Sandbox practice","Market","Play together"],
+		"Train others":["Run your first session","Workshop scenarios","Run a workshop","Run a live exercise","One request, three levels","Learner record","Cohort and course view (instructor)","Team results (class comparison)"],"Create":["Design a site","Gallery of finished places","Scenario packs","Make a campaign","Change one rule","Brand pack"]}
 	for door in contents:
 		shell.open_title()
 		await settle()
@@ -87,7 +87,7 @@ func run() -> void:
 	shell.open_door("Create")
 	await settle()
 	var icons: Array=shell.menu_box.get_children().filter(func(c): return c is Button and c.icon!=null).map(func(c): return c.icon.get_image().get_data())
-	check(icons.size()==5 and range(5).all(func(i): return icons.count(icons[i])==1),"each Create entry has an icon of its own")
+	check(icons.size()==6 and range(6).all(func(i): return icons.count(icons[i])==1),"each Create entry has an icon of its own")
 	# T-090: a trainer's first page says what is needed and how long it takes, and leads on.
 	shell.open_door("Train others")
 	await settle()

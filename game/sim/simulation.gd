@@ -70,6 +70,7 @@ const CraneBay=preload("res://game/sim/crane_bay.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const LiveExercise=preload("res://game/sim/live_exercise.gd")
+const ShiftIntent=preload("res://game/sim/shift_intent.gd")
 const WeeklyReview=preload("res://game/sim/weekly_review.gd")
 const PassedOn=preload("res://game/sim/passed_on.gd")
 const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
@@ -82,6 +83,11 @@ const Teaching=preload("res://game/sim/teaching.gd")
 const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const ShiftPreparation=preload("res://game/sim/shift_preparation.gd")
+const Recognition=preload("res://game/sim/recognition.gd")
+const Evenings=preload("res://game/sim/evenings.gd")
+const HarmCheck=preload("res://game/sim/harm_check.gd")
+const CrewStandards=preload("res://game/sim/crew_standards.gd")
+const SpokeUp=preload("res://game/sim/spoke_up.gd")
 const WeekPromises=preload("res://game/sim/week_promises.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
@@ -930,9 +936,11 @@ func start_night() -> String:
 	if not is_campaign() or s.get("friday",false): return "Unattended nights are part of the campaign."
 	if not shift_ended(): return "Finish the current shift first."
 	if s.business.has("night"): return "This shift has already had its night run. Advance to the next shift."
-	if Delegation.acting(self,"floor").is_empty() and Delegation.acting(self,"gm").is_empty():
-		return "Appoint a floor lead or general manager on the People desk before leaving the floor."
 	if open_orders()==0: return "No order is open to work on overnight."
+	ShiftIntent.resume(self)
+	if Delegation.acting(self,"floor").is_empty() and Delegation.acting(self,"gm").is_empty():
+		ShiftIntent.end(self)
+		return "Appoint a floor lead or general manager on the People desk before leaving the floor."
 	var crew: Array=[]
 	for entry in s[Delegation.KEY].roles.values():
 		for index in [int(entry.holder),int(entry.backup)]:
@@ -944,6 +952,7 @@ func start_night() -> String:
 		if index in crew or s.workers[index].has("departed"): continue
 		s.workers[index].night_off=true
 		log_event("%s goes home for the night after the job in hand." % s.workers[index].name)
+	for site in SiteMarket.data(s).get("parked",{}).values(): for worker in site.floor.workers: if not worker.has("departed"): worker.night_off=true # nobody leads a night there
 	log_event("The floor runs unattended until the morning.")
 	return ""
 
@@ -1479,7 +1488,7 @@ func change_purchase_limit() -> String:
 
 func lead_replenish() -> void:
 	var business: Dictionary=s.business
-	var limit: int=business.get("purchase_limit",0)
+	var limit: int=ShiftIntent.cap(self,int(business.get("purchase_limit",0)))
 	if limit==0 or business.lead<0 or release_paused(): return
 	var delegate: int=business.lead
 	if not delegation_available(s.workers[delegate]): delegate=business.get("purchasing_backup",-1)
@@ -1502,7 +1511,8 @@ func lead_replenish() -> void:
 		for kind in bill.size():
 			if bill[kind]<=0: continue
 			var cost: int=material_quote(kind,supplier_for(kind))
-			if available[kind]<bill[kind] and cost<=remaining and cost<=s.cash:
+			if available[kind]<bill[kind] and cost<=remaining and cost<=s.cash and ShiftIntent.asks(self,"buy"): ShiftIntent.ask(self,kind)
+			elif available[kind]<bill[kind] and cost<=remaining and cost<=s.cash:
 				var rooms=PlannerRooms
 				if lead.job>=0 and rooms.has_office(s): return
 				if not rooms.advance_office(self,lead): return
@@ -1983,6 +1993,8 @@ func next_business_shift() -> String:
 	Wellbeing.close_shift(self)
 	PerformanceTrend.record(self,int(business.shift))
 	business.shift+=1
+	if s.minute-shift_start()==SHIFT_LENGTH: business.erase("last_start")
+	else: business.last_start=shift_start() # a night or other hours made the last shift longer or shorter (recognition.gd)
 	business.shift_start=s.minute
 	Wellbeing.open_shift(self)
 	var unattended_night: bool=business.has("night") # its minutes were played, so deliveries have travelled already
@@ -2023,6 +2035,7 @@ func next_business_shift() -> String:
 	SlowChange.open_shift(self,first)
 	ShiftProblems.open_shift(self) # a late supplier is late after the night, so it comes before the unloading
 	receive_overnight()
+	SpokeUp.advance(self) # the morning page tells it already
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
 	LosingOrder.next_shift(self)
@@ -2833,7 +2846,8 @@ func workplace_stages() -> Array:
 
 ## Roles and overhead-crane layout data carried by imported workshops.
 static func valid_workshop_layout(state: Dictionary) -> bool:
-	for worker in state.get("workers",[]):
+	var workers=state.get("workers")
+	for worker in workers if workers is Array else []:
 		if worker is Dictionary and worker.has("role") and (not worker.role is String or worker.role not in WORKER_ROLES): return false
 	var workplace=state.get("workplace",{})
 	if not workplace is Dictionary or not workplace.has("overhead_cranes"): return true
@@ -2892,6 +2906,8 @@ static func migrate_state(state):
 	if not state is Dictionary: return state
 	var format=state.get("save_format",0)
 	if not (format is int or format is float) or int(format)>SAVE_FORMAT: return state
+	# The journal needs both as numbers, and the validator refuses a save without them.
+	for key in ["cash","minute"]: if not (state.get(key) is int or state.get(key) is float): return state
 	if not state.has("stage_count"):
 		var jobs=state.get("jobs")
 		for job in jobs if jobs is Array else []:
@@ -2928,6 +2944,10 @@ func mode() -> String: return str(s.get("mode","training"))
 func is_workplace() -> bool: return mode()=="workplace"
 func is_sandbox() -> bool: return mode()=="sandbox"
 func is_campaign() -> bool: return mode()=="campaign"
+## Whether the stories of the crew run here: tiredness that shows, promises, standards, who spoke up, who is missed. Not on a day
+## written for a role, in a Casual Factory or in a firm of a class market: each was measured without them, and a market firm has nobody to answer.
+func crew_lives_on() -> bool:
+	return is_campaign() and not s.business.has("authored_day") and not s.business.has("market_firm") and not s.get("casual_factory",false)
 ## Campaign or sandbox: a business with its own finance, products and shifts.
 func is_business() -> bool: return mode() in ["campaign","sandbox"]
 
@@ -2975,10 +2995,11 @@ func log_event(message: String, context: Dictionary={}) -> void:
 		s.event_history.back().cell=context.cell.duplicate()
 
 func within_worker_calendar(worker: Dictionary, at_minute: int=-1) -> bool:
-	return not worker.has("departed") and not gone_home(worker) and not window_active(worker.get("personal_leave",[]),at_minute) and not window_active(worker.get("incident_absences",[]),at_minute) and roster_window_active(worker,at_minute) \
+	return not worker.has("departed") and not gone_home(worker) and not (worker.has("personal_leave") and window_active(worker.personal_leave,at_minute)) and not (worker.has("incident_absences") and window_active(worker.incident_absences,at_minute)) and roster_window_active(worker,at_minute) \
 		and not calendar_break_active(worker,at_minute) and not Rooms.changing(worker,s.minute if at_minute<0 else at_minute)
 
 func calendar_break_active(worker: Dictionary, at_minute: int=-1) -> bool:
+	if not worker.has("weekly_breaks") and not worker.has("weekly_unpaid_breaks"): return false
 	var minute: int=s.minute if at_minute<0 else at_minute
 	return window_active(worker.get("weekly_breaks",[]),(minute+OPENING_CLOCK_MINUTE)%MINUTES_PER_WEEK) or unpaid_calendar_break_active(worker,at_minute)
 
@@ -3095,6 +3116,7 @@ func routed_layout_addition_conflict(name: String) -> bool:
 	return false
 
 func routed_station_reserved(station: Dictionary) -> bool:
+	if routed_tasks().is_empty(): return false
 	var index: int=s.stations.find(station)
 	if index<0: return false
 	for entry in routed_tasks():
@@ -3476,7 +3498,7 @@ func path_context(closed: Vector2i=Vector2i(-1,-1), restrictions: Dictionary={})
 func route_in(context: Dictionary, start: Vector2i, target: Vector2i, keep: bool=true) -> Array:
 	if start==target or not floor_has(start) or not floor_has(target): return []
 	if context.occupied.has(start) or context.occupied.has(target) or context.restrictions.has(target): return []
-	var previous: Dictionary
+	var previous: PackedInt32Array
 	if context.searches.has(start):
 		previous=context.searches[start]
 	elif keep and not context.get("single",true):
@@ -3484,38 +3506,74 @@ func route_in(context: Dictionary, start: Vector2i, target: Vector2i, keep: bool
 		context.searches[start]=previous
 	else:
 		previous=search_from(context,start,target)
-	if not previous.has(target): return []
+	var width: int=context.width
+	var cursor: int=target.y*width+target.x
+	if previous[cursor]<0: return []
 	var route: Array = []
-	var cursor: Vector2i = target
-	while cursor!=start:
-		route.push_front([cursor.x,cursor.y])
+	var from: int=start.y*width+start.x
+	while cursor!=from:
+		route.append([cursor%width,cursor/width])
 		cursor=previous[cursor]
+	route.reverse()
 	return route
 
 ## Breadth-first search from `start`; stops once `target` is reached (no target: searches the whole floor).
-func search_from(context: Dictionary, start: Vector2i, target: Vector2i) -> Dictionary:
+## Tiles are numbered row by row. Each reached tile holds the number of the tile it was reached from, the others -1.
+func search_from(context: Dictionary, start: Vector2i, target: Vector2i) -> PackedInt32Array:
+	if not context.has("exits"): context.exits=tile_exits(context)
+	var exits: PackedByteArray=context.exits
 	var width: int=context.width
-	var height: int=context.height
-	var mask: Array=context.mask
-	var directions: Dictionary=context.directions
-	var boundaries: Dictionary=context.boundaries
-	var blocked_tiles: Dictionary=context.blocked
-	var queue: Array[Vector2i] = [start]
-	var previous = {start:start}
-	var index = 0
+	var goal: int=target.y*width+target.x if target.x>=0 else -1
+	var first: int=start.y*width+start.x
+	var previous:=PackedInt32Array()
+	previous.resize(exits.size())
+	previous.fill(-1)
+	previous[first]=first
+	var queue:=PackedInt32Array([first])
+	var index: int=0
 	while index<queue.size():
-		var here = queue[index]
+		var here: int=queue[index]
 		index+=1
-		for d in STEPS:
-			var next: Vector2i = here+d
-			if next.x<0 or next.y<0 or next.x>=width or next.y>=height or previous.has(next) or blocked_tiles.has(next): continue
-			if not mask.is_empty() and mask[next.y][next.x]!=".": continue
-			if not boundaries.is_empty() and not boundaries.get(here+next,true): continue
-			if not directions.is_empty() and not Zones.allows_step(directions,here,next): continue
+		var open: int=exits[here]
+		for d in 4: # in the order of STEPS, which decides between routes of the same length
+			if not open&(1<<d): continue
+			var next: int=here+(1 if d==0 else width if d==1 else -1 if d==2 else -width)
+			if previous[next]>=0: continue
 			previous[next]=here
-			if next==target: return previous
+			if next==goal: return previous
 			queue.append(next)
 	return previous
+
+## For every tile the steps a walker may take from it, one bit per entry of STEPS.
+func tile_exits(context: Dictionary) -> PackedByteArray:
+	var width: int=context.width
+	var height: int=context.height
+	var exits:=PackedByteArray()
+	exits.resize(width*height)
+	exits.fill(15)
+	var inside:=Rect2i(0,0,width,height)
+	var shut=func(from: Vector2i, d: int) -> void: if inside.has_point(from): exits[from.y*width+from.x]&=~(1<<d)
+	var closed: Array=context.blocked.keys()
+	for y in height:
+		shut.call(Vector2i(width-1,y),0)
+		shut.call(Vector2i(0,y),2)
+		if not context.mask.is_empty(): for x in width: if context.mask[y][x]!=".": closed.append(Vector2i(x,y))
+	for x in width:
+		shut.call(Vector2i(x,height-1),1)
+		shut.call(Vector2i(x,0),3)
+	for tile in closed: for d in 4: shut.call(tile-STEPS[d],d)
+	for edge in context.boundaries: # keyed by the sum of its two tiles (planner_rooms.room_boundaries)
+		if context.boundaries[edge]: continue
+		var d: int=0 if edge.x%2!=0 else 1
+		var tile: Vector2i=(edge-STEPS[d])/2
+		shut.call(tile,d)
+		shut.call(tile+STEPS[d],d+2)
+	for tile in context.directions: # one-way: in and out of the tile only its own way
+		for d in 4:
+			if STEPS[d]==context.directions[tile]: continue
+			shut.call(tile,d)
+			shut.call(tile-STEPS[d],d)
+	return exits
 
 const STEPS=[Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
 
@@ -3861,6 +3919,14 @@ func replan_travel() -> void:
 		if w.task in ["To pickup","Carrying","Resuming"]:
 			var target = cell_vec(s.jobs[w.job].cell) if w.task=="To pickup" else service_cell(w.station)
 			w.path=operational_path(cell_vec(w.cell),target)
+		# #1935: a stroll without work stops where a wall now stands.
+		if w.get("duty",{}).has("route"):
+			var at: Vector2i=cell_vec(w.duty.get("at",w.cell))
+			for tile in w.duty.route:
+				if not walking_step_allowed(at,cell_vec(tile)):
+					w.duty.erase("route")
+					break
+				at=cell_vec(tile)
 
 func train(index: int) -> String:
 	if shift_ended(): return training_closed()
@@ -3927,6 +3993,7 @@ func tick() -> void:
 	if s.get("casual_factory",false) and s.minute>=shift_start()+SHIFT_LENGTH:
 		Wellbeing.close_shift(self)
 		PerformanceTrend.record(self,int(s.business.shift))
+		ShiftIntent.end(self)
 		s.business.shift+=1
 		s.business.shift_start=s.minute
 		Wellbeing.open_shift(self,false)
@@ -3949,6 +4016,7 @@ func tick() -> void:
 	advance_site_systems()
 	if s.get("business",{}).has("night") and s.minute==int(s.business.night.until):
 		for worker in s.workers: worker.erase("night_off")
+		for site in SiteMarket.data(s).get("parked",{}).values(): for worker in site.floor.workers: worker.erase("night_off")
 		log_event("The unattended night is over. The morning report is ready.")
 	if check_every_minute:
 		var problem: String=state_problem()
@@ -4034,12 +4102,13 @@ func advance_crew() -> Dictionary:
 	var routes=path_context(Vector2i(-1,-1),restrictions)
 	routes.single=false
 	var room_tiles: Dictionary=PlannerRooms.parse(s.get("site",{})).get("tiles",{})
+	routes.room_tiles=room_tiles
 	for index in s.workers.size():
 		var w: Dictionary=s.workers[index]
 		w.previous=w.cell.duplicate()
 		w.erase("aisle_wait_tile")
 		w.erase("aisle_queue_since")
-		IdleDuties.release(self,w)
+		IdleDuties.release(self,w,index,routes)
 		if w.has("weekly_availability"):
 			var on_shift: bool=roster_window_active(w)
 			if on_shift!=roster_window_active(w,s.minute-1):
@@ -4057,7 +4126,7 @@ func advance_crew() -> Dictionary:
 				var message: String="%s is unavailable after an incident." % w.name if interval[0]==s.minute else "%s has returned after an incident." % w.name
 				log_event(message)
 				if w.job>=0: trace_order(s.jobs[w.job],message)
-		if not room_tiles.is_empty() and PlannerRooms.advance_break(self,w,room_tiles): continue
+		if not room_tiles.is_empty() and PlannerRooms.advance_break(self,w,routes): continue
 		if not within_worker_calendar(w): continue
 		if w.task=="To purchasing office":
 			if not w.path.is_empty():
@@ -4090,7 +4159,7 @@ func advance_crew() -> Dictionary:
 				log_event("%s qualified for %s." % [w.name,TYPES[w.train_kind]])
 			continue
 		if w.job<0:
-			IdleDuties.advance(self,w,index,restrictions,room_tiles)
+			IdleDuties.advance(self,w,index,routes)
 			continue
 		if station_outage_active(s.stations[w.station]): continue
 		var job = s.jobs[w.job]
@@ -4105,7 +4174,7 @@ func advance_crew() -> Dictionary:
 					w.path=[]
 			if w.task=="Carrying" and w.get("heavy",false) and s.minute%2==1: continue
 			if w.path.is_empty() and cell_vec(w.cell)!=destination:
-				w.path=operational_path(cell_vec(w.cell),destination)
+				w.path=route_in(routes,cell_vec(w.cell),destination,false)
 			if not w.path.is_empty():
 				if aisle_delays.has(index):
 					w.aisle_wait=int(w.get("aisle_wait",0))+1
@@ -4130,7 +4199,7 @@ func advance_crew() -> Dictionary:
 					job.erase("output_slot")
 					trace_order(job,"%s picked up the batch." % w.name)
 					choose_lift(w,job,service_cell(w.station))
-					w.path=operational_path(cell_vec(w.cell),service_cell(w.station))
+					w.path=route_in(routes,cell_vec(w.cell),service_cell(w.station),false)
 				else:
 					w.erase("heavy")
 					w.task="Processing"
@@ -4218,7 +4287,9 @@ func release_work() -> void:
 			if feeds_constraint: constraint.active+=1
 			job.status="Waiting"
 			job.started=s.minute
-			if s.has(SiteMarket.KEY): job.site=SiteMarket.current(s)
+			if s.has(SiteMarket.KEY):
+				job.site=SiteMarket.current(s)
+				job.cell=[receiving_cell().x,receiving_cell().y] # written while another site was in view, it stood at that site's door
 			trace_order(job,"Released to production.")
 			issue_material(job)
 			Parts.consume(self,job)
@@ -4647,9 +4718,14 @@ static func systems() -> Array[Dictionary]:
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
 		{name="transfer adoption",valid=func(st): return TransferAdoption.valid_state(st)},
 		{name="operating rules",valid=func(st): return OperatingRules.valid_state(st)},
-		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
+		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st),advance=func(sim): DifficultConversation.advance(sim)},
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="shift preparation",valid=func(st): return ShiftPreparation.valid_state(st),advance=func(sim): if sim.s.has(ShiftPreparation.KEY): ShiftPreparation.advance(sim)},
+		{name="thanks",valid=func(st): return Recognition.valid_state(st)},
+		{name="speaking up",valid=func(st): return SpokeUp.valid_state(st),advance=func(sim): SpokeUp.advance(sim)},
+		{name="evenings",valid=func(st): return Evenings.valid_state(st),advance=func(sim): Evenings.advance(sim)},
+		{name="harm",valid=func(st): return HarmCheck.valid_state(st),advance=func(sim): HarmCheck.advance(sim)},
+		{name="crew standards",valid=func(st): return CrewStandards.valid_state(st),advance=func(sim): CrewStandards.advance(sim)},
 		{name="week promises",valid=func(st): return WeekPromises.valid_state(st),advance=func(sim): if sim.s.has(WeekPromises.KEY): WeekPromises.advance(sim)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="utility interruption",valid=func(st): return UtilityInterruption.valid_state(st)},
@@ -4674,6 +4750,7 @@ static func systems() -> Array[Dictionary]:
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="live exercise",valid=func(st): return LiveExercise.valid_state(st),advance=func(sim): if sim.s.has(LiveExercise.KEY): LiveExercise.advance(sim)},
+		{name="intent",valid=func(st): return ShiftIntent.valid_state(st),advance=func(sim): if sim.s.has(ShiftIntent.KEY): ShiftIntent.advance(sim)},
 		{name="weekly review",valid=func(st): return WeeklyReview.valid_state(st)},
 		{name="shift from another learner",valid=func(st): return PassedOn.valid_state(st),advance=func(sim): if sim.s.has(PassedOn.KEY): PassedOn.advance(sim)},
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},

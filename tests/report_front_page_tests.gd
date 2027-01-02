@@ -71,6 +71,33 @@ func phone_figures(which: String) -> void:
 	await settle()
 	check(panels.comparison.get_parent()==game.report_scroll.get_child(0) and panels.comparison.get_global_rect().end.y<=panels.report_totals.get_global_rect().position.y,which+": a full window keeps the result above the figures")
 
+## ACC-6252 (#1633): on a phone the names stand above the figures, and the verdict is still on the first screen.
+func phone_harm(count: int) -> void:
+	var panels=game.session_panels
+	var model=game.model
+	model.s.workers[0].name="Maximiliane Schneider-Gonzalez"
+	for who in count: model.HarmCheck.note(model,who%model.s.workers.size(),"exposed" if who<model.s.workers.size() else "worn",0,"Blocked emergency exit")
+	for lang in ["en","es"]:
+		L.select_locale(lang)
+		root.size=Vector2i(844,390)
+		await settle()
+		game.show_report()
+		for frame in 6: await process_frame
+		var named: Label=panels.comparison.get_node("ShiftHarm")
+		var fold: float=game.report_scroll.get_global_rect().end.y
+		check(named.get_global_rect().end.y<=panels.report_totals.get_global_rect().position.y and named.get_line_count()==named.get_visible_line_count(),"%d, %s: the names stand above the figures: %s, %s" % [count,lang,named.get_global_rect(),panels.report_totals.get_global_rect()])
+		check(panels.comparison.get_node("ShiftVerdict").get_global_rect().end.y<=fold,"%d, %s: the result is above the fold (%s): %s" % [count,lang,fold,panels.comparison.get_node("ShiftVerdict").get_global_rect().end.y])
+		var said: String=named.text+"\n"+panels.comparison.get_node("ShiftHarmMore").text
+		for words in [game.report_dialogs.HarmLines.DRAFT,game.report_dialogs.HarmLines.NOT_A_WIN]: check(said.contains(L.t(words)),"both notes stay")
+		check(model.HarmCheck.paid(model).slice(0,6).all(func(row): return said.contains(game.report_dialogs.HarmLines.line(row))),"and every name of a full window: "+said)
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	model.s.erase("harm")
+	model.s.workers[0].name="Mara"
+	await settle()
+	game.show_report()
+	await settle()
+
 func first_shift() -> void:
 	game.shell.start_guide()
 	game.fork_baseline()
@@ -93,6 +120,7 @@ func first_shift() -> void:
 	game.show_report()
 	await settle()
 	await phone_figures("every promise kept")
+	for count in [1,2,8]: await phone_harm(count)
 	check(panels.primary_action.visible and panels.primary_action.text=="Next: The Rush Order","every promise kept: the main action leads on, not "+panels.primary_action.text)
 	check(game.report_replay.visible and game.report_replay.theme_type_variation!="AccentButton","Replay is still there, quieter")
 	check(link(again).visible,"every promise kept: another question is the replay worth having")

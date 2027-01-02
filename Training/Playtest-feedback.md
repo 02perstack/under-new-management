@@ -8,6 +8,10 @@ Record the build version, operating system and browser if applicable, screen res
 4. Try one campaign or workshop decision. What made it interesting? Did you start another run? If so, what did you change?
 5. Report visual, control or readability issues. Include the screen, action, expected result, and actual result.
 
+6. Did anything surprise you? Write it down as you would tell it to a friend. "Nothing" is a good answer too.
+
+**The next day**, without the game in front of you: what do you remember from it? Write the first thing that comes to mind, before you read your notes.
+
 ## Words that stopped you
 For people who are new to the subject. Open one lesson under **Learn → Method modules**. Read it at your own speed. Nobody is testing you: we are testing the words. Do not write your name.
 

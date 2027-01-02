@@ -1,0 +1,67 @@
+{
+"version": 1,
+"status": "Draft (#1574), written by an AI tool. One invented bench, and every second in it is invented. No qualified person has reviewed it. `work` is the part of a pump that the customer pays for; `seconds` is what one layer of waste adds to each pump.",
+"work": 180,
+"layers": [
+{"seconds": 150, "change": {"en": "The parts stand beside the bench", "es": "Las piezas están junto al banco"},
+ "see": {"en": "The bench makes a small pump and has always worked. For every pump, Omar walks to the store and comes back with the parts for one.", "es": "En este banco se monta una bomba pequeña y siempre ha funcionado. Para cada bomba, Omar va al almacén y vuelve con las piezas de una."},
+ "options": [
+  {"saves": 150, "text": {"en": "Bring the parts for a whole shift to the bench once", "es": "Llevar al banco, de una vez, las piezas de todo el turno"}, "why": {"en": "The walk is gone for every pump.", "es": "Nadie tiene que ir al almacén por cada bomba."}},
+  {"saves": 0, "text": {"en": "Ask Omar to walk faster", "es": "Pedir a Omar que camine más rápido"}, "why": {"en": "He hurries for an hour. Over the day the walk takes as long as before.", "es": "Se da prisa durante una hora. A lo largo del día tarda lo mismo que antes."}},
+  {"saves": -20, "text": {"en": "Put a second person in the store to hand out the parts", "es": "Poner a otra persona en el almacén para entregar las piezas"}, "why": {"en": "Omar still walks, and now he also waits at the counter.", "es": "Omar sigue yendo, y ahora además espera en el mostrador."}}]},
+{"seconds": 90, "change": {"en": "Each tool has its own place", "es": "Cada herramienta tiene su sitio"},
+ "see": {"en": "The parts are at hand. Three screwdrivers and a spanner lie in a full drawer, and Omar digs for the one he needs.", "es": "Las piezas están a mano. En un cajón lleno hay tres destornilladores y una llave, y Omar busca entre todo el que necesita."},
+ "options": [
+  {"saves": -15, "text": {"en": "Buy a second set of tools for the drawer", "es": "Comprar otro juego de herramientas para el cajón"}, "why": {"en": "Now there are more tools to search through.", "es": "Ahora hay más herramientas entre las que buscar."}},
+  {"saves": 90, "text": {"en": "Hang the four tools on the wall, each in its own place", "es": "Colgar las cuatro herramientas en la pared, cada una en su sitio"}, "why": {"en": "The hand goes there without a look.", "es": "La mano va sola, sin mirar."}},
+  {"saves": 0, "text": {"en": "Ask Omar to tidy the drawer every evening before he goes home", "es": "Pedir a Omar que ordene el cajón cada tarde, antes de irse a su casa"}, "why": {"en": "By nine in the morning the drawer is as full as before.", "es": "A las nueve de la mañana el cajón está igual que antes."}}]},
+{"seconds": 60, "change": {"en": "The next pump begins while the tester runs", "es": "La bomba siguiente empieza mientras dura la prueba"},
+ "see": {"en": "Each pump goes on the tester, which runs by itself for a minute. Omar stands beside it with folded arms.", "es": "Cada bomba va al banco de pruebas, que funciona solo durante un minuto. Omar espera al lado con los brazos cruzados."},
+ "options": [
+  {"saves": 0, "text": {"en": "Stop the test early when the pump sounds good", "es": "Parar la prueba antes si la bomba suena bien"}, "why": {"en": "The test needs its minute. The pumps that were stopped early had to be tested again.", "es": "La prueba necesita su minuto. Las bombas que se pararon antes hubo que probarlas otra vez."}},
+  {"saves": -10, "text": {"en": "Let Omar fill in a form about the test while he waits", "es": "Que Omar rellene un impreso sobre la prueba mientras espera"}, "why": {"en": "The wait is filled, and nobody reads the form. It even takes longer than the test.", "es": "La espera queda ocupada y nadie lee el impreso. Además tarda más que la prueba."}},
+  {"saves": 60, "text": {"en": "Start the next pump while the tester runs", "es": "Empezar la bomba siguiente mientras dura la prueba"}, "why": {"en": "The machine works alone, and the person does too.", "es": "La máquina trabaja sola, y la persona también."}}]},
+{"seconds": 40, "change": {"en": "The parts arrive unpacked in trays", "es": "Las piezas llegan en bandejas, sin bolsa"},
+ "see": {"en": "Nobody waits or searches now. Each part comes in its own plastic bag, and the bin under the bench is full of bags.", "es": "Ya nadie espera ni busca. Cada pieza llega en su propia bolsa de plástico, y la papelera bajo el banco está llena de bolsas."},
+ "options": [
+  {"saves": 0, "text": {"en": "Put a larger bin under the bench", "es": "Poner una papelera más grande bajo el banco"}, "why": {"en": "The bags fit better. They still have to be opened one by one.", "es": "Las bolsas caben mejor. Hay que seguir abriéndolas una a una."}},
+  {"saves": 40, "text": {"en": "Agree with the supplier that the parts come in trays", "es": "Acordar con el proveedor que las piezas lleguen en bandejas"}, "why": {"en": "The supplier had packed them only because nobody had asked.", "es": "El proveedor las metía en bolsas solo porque nadie se lo había preguntado."}},
+  {"saves": -12, "text": {"en": "Open all the bags in the morning and lay the parts on the bench", "es": "Abrir todas las bolsas por la mañana y dejar las piezas en el banco"}, "why": {"en": "The same bags are opened, and now the parts lie in the way.", "es": "Se abren las mismas bolsas, y ahora las piezas estorban."}}]},
+{"seconds": 25, "change": {"en": "The pump is turned over only once", "es": "La bomba se gira una sola vez"},
+ "see": {"en": "The work looks smooth. Omar drives two screws, turns the pump over, drives two, turns it back and drives the last two.", "es": "El trabajo parece fluido. Omar pone dos tornillos, da la vuelta a la bomba, pone dos, la vuelve a girar y pone los dos últimos."},
+ "options": [
+  {"saves": 25, "text": {"en": "Change the order: first all four on one side, then the other two", "es": "Cambiar el orden: primero los cuatro de un lado y luego los otros dos"}, "why": {"en": "One turn is left, and nothing had to be bought.", "es": "Queda un solo giro, y no hubo que comprar nada."}},
+  {"saves": -8, "text": {"en": "Clamp the pump, so that it sits firmly", "es": "Sujetar la bomba con una mordaza para que quede firme"}, "why": {"en": "It sits firmly, and every turn now needs the clamp opened and closed.", "es": "Queda firme, y en cada giro hay que abrir y cerrar la mordaza."}},
+  {"saves": 0, "text": {"en": "Buy a stronger screwdriver", "es": "Comprar un destornillador más potente"}, "why": {"en": "The screws were never slow. The turning was.", "es": "Los tornillos nunca fueron lentos. Lo lento era girarla."}}]},
+{"seconds": 16, "change": {"en": "Long and short screws lie in two boxes", "es": "Los tornillos largos y cortos están en dos cajas"},
+ "see": {"en": "You have to watch several pumps to see it. Sometimes Omar takes a screw, looks at it, puts it back and takes another one.", "es": "Hay que mirar varias bombas para notarlo. A veces Omar coge un tornillo, lo mira, lo deja y coge otro."},
+ "options": [
+  {"saves": 0, "text": {"en": "Put up a picture that shows which screw goes where", "es": "Poner un dibujo que indique dónde va cada tornillo"}, "why": {"en": "Omar knows that. He cannot tell 20 from 25 millimetres in a mixed box.", "es": "Omar ya lo sabe. Lo que no distingue, en una caja mezclada, son 20 y 25 milímetros."}},
+  {"saves": -6, "text": {"en": "Let him measure each screw before he drives it", "es": "Que mida cada tornillo antes de ponerlo"}, "why": {"en": "No wrong screw goes in, and every screw takes longer.", "es": "No entra ningún tornillo equivocado, y todos tardan más."}},
+  {"saves": 16, "text": {"en": "Keep long and short screws in two boxes", "es": "Separar los tornillos largos y los cortos en dos cajas"}, "why": {"en": "There is nothing left to look at or to put back.", "es": "Ya no hay nada que mirar ni que devolver."}}]},
+{"seconds": 11, "change": {"en": "The number is written once", "es": "El número se escribe una sola vez"},
+ "see": {"en": "Everything flows. At the end Omar writes the pump's number on the label, and then the same number in a book.", "es": "Todo fluye. Al final, Omar escribe el número de la bomba en la etiqueta y luego el mismo número en un cuaderno."},
+ "options": [
+  {"saves": 11, "text": {"en": "Print each label twice and stick the second one in the book", "es": "Imprimir cada etiqueta dos veces y pegar la segunda en el cuaderno"}, "why": {"en": "The number is right in both places, and nobody writes it.", "es": "El número es correcto en los dos sitios y nadie lo escribe."}},
+  {"saves": -5, "text": {"en": "Move the book to the office, where it is quiet", "es": "Llevar el cuaderno a la oficina, donde hay calma"}, "why": {"en": "Now he writes the number on a note first.", "es": "Ahora primero escribe el número en una nota."}},
+  {"saves": 0, "text": {"en": "Give him a better pen", "es": "Darle un bolígrafo mejor"}, "why": {"en": "He writes the same number twice, more neatly.", "es": "Escribe el mismo número dos veces, con mejor letra."}}]},
+{"seconds": 7, "change": {"en": "The seals lie within reach of the forearm", "es": "Las juntas están al alcance del antebrazo"},
+ "see": {"en": "You film the work and play it slowly. For the seal, Omar leans forward and stretches. The box stands at the back, behind the grease.", "es": "Grabas el trabajo y lo ves a cámara lenta. Para coger la junta, Omar se inclina y se estira. La caja está al fondo, detrás de la grasa."},
+ "options": [
+  {"saves": -3, "text": {"en": "Give him a high stool", "es": "Darle un taburete alto"}, "why": {"en": "The reach is the same, and now he gets up for it.", "es": "Tiene que estirarse igual, y ahora además se levanta."}},
+  {"saves": 7, "text": {"en": "Change the places of the seals and the grease", "es": "Cambiar de sitio las juntas y la grasa"}, "why": {"en": "Every pump needs a seal, and one in ten needs the grease.", "es": "Todas las bombas llevan junta, y solo una de cada diez necesita la grasa."}},
+  {"saves": 0, "text": {"en": "Put more seals in the box", "es": "Poner más juntas en la caja"}, "why": {"en": "The box is fuller and as far away as before.", "es": "La caja está más llena e igual de lejos."}}]},
+{"seconds": 4, "change": {"en": "The screwdriver hangs above the pump", "es": "El destornillador cuelga sobre la bomba"},
+ "see": {"en": "In the film, picture by picture: between two screws Omar puts the screwdriver down, takes a screw and picks the screwdriver up again.", "es": "En el vídeo, imagen a imagen: entre tornillo y tornillo, Omar deja el destornillador, coge un tornillo y vuelve a cogerlo."},
+ "options": [
+  {"saves": 0, "text": {"en": "Mark the spot on the bench where the screwdriver has to lie", "es": "Marcar en el banco el sitio donde debe quedar el destornillador"}, "why": {"en": "He puts it down in the same place, just as often.", "es": "Lo deja en el mismo sitio, las mismas veces."}},
+  {"saves": -2, "text": {"en": "Let him take all six screws into one hand", "es": "Que coja los seis tornillos en una mano"}, "why": {"en": "Now he sorts them between his fingers, and one falls.", "es": "Ahora los ordena entre los dedos, y se le cae uno."}},
+  {"saves": 4, "text": {"en": "Hang the screwdriver from a spring above the pump", "es": "Colgar el destornillador de un muelle sobre la bomba"}, "why": {"en": "It hangs where the next screw is. He only lets go and grips it.", "es": "Cuelga justo donde va el tornillo siguiente. Solo tiene que soltarlo y cogerlo."}}]},
+{"seconds": 2, "change": {"en": "The lamp stands beside the button", "es": "La luz está junto al botón"},
+ "see": {"en": "Nobody at the bench sees anything left to change. In the film, Omar's eyes go to the lamp on the wall, and then back to the start button.", "es": "Nadie en el banco ve nada más que cambiar. En el vídeo, los ojos de Omar van a la luz de la pared y luego vuelven al botón de arranque."},
+ "options": [
+  {"saves": 2, "text": {"en": "Put the lamp beside the start button", "es": "Poner la luz junto al botón de arranque"}, "why": {"en": "Eyes and hand are now in the same place.", "es": "Los ojos y la mano están ahora en el mismo sitio."}},
+  {"saves": 0, "text": {"en": "Fit a brighter lamp in the same place on the wall", "es": "Poner una luz más fuerte en el mismo sitio de la pared"}, "why": {"en": "He sees it as well as before. The way there and back is the same.", "es": "La ve igual que antes. El camino de ida y vuelta es el mismo."}},
+  {"saves": -2, "text": {"en": "Add a sound to the lamp", "es": "Añadir un sonido a la luz"}, "why": {"en": "He hears the sound and then checks the lamp as well.", "es": "Oye el sonido y después comprueba también la luz."}}]}
+]
+}

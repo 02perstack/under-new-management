@@ -11,6 +11,7 @@ const Rooms=preload("res://game/sim/room_abilities.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const L=preload("res://game/ui/localization.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 
 func run() -> void:
@@ -21,7 +22,10 @@ func run() -> void:
 	demolition_blocks_then_closes_refunds_and_opens_floor()
 	undo_before_time_passes_and_no_silent_loss()
 	save_reload_and_ghost_determinism()
+	walls_keep_off_machines()
 	await dialog_from_the_floor()
+	await the_window_fits()
+	await walls_pulled_on_the_floor()
 	if failures.is_empty():
 		print("PASS: room works: resize, renovation and demolition quote cost, refund, time and blockers; closed rooms switch work and abilities off; refunds balance the books; undo, save, reload and Ghost copies agree; the Room works dialog drives them from the floor (%d checks)" % checks)
 	quit(1 if not failures.is_empty() else 0)
@@ -313,6 +317,177 @@ func dialog_from_the_floor() -> void:
 	var spanish: Array=game.find_children("RoomWorksDialog","AcceptDialog",true,false)
 	check(not spanish.is_empty() and spanish.back().find_children("*","Label",true,false).any(func(label): return str(label.text).contains("en curso")),"the dialog is in Spanish while works are under way")
 	L.select_locale("en")
+	game.queue_free()
+	await settle()
+
+
+## ACC-6527: in every window, language and text size the whole window and Close are on the screen, its headings can be
+## read, a button the keyboard reaches scrolls into sight, and running work is named in plain words.
+func the_window_fits() -> void:
+	L.install()
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.restart()
+	game.shell.enter_session()
+	set_cash(game.model,60000)
+	Placement.place(game.model,"r10",Vector2i(4,0))
+	game.set_build_mode(true)
+	for locale in ["en","es"]:
+		for large in [0,1]:
+			game.shell.settings.set_value("accessibility","locale",locale)
+			game.shell.settings.set_value("accessibility","floor_text",large)
+			game.shell.apply_settings()
+			for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(800,600)]:
+				root.size=window
+				await settle()
+				for kind in ["","resize","renovate"]:
+					var place: String="%s %s %d %s" % [window,locale,large,kind]
+					if not kind.is_empty(): Works.start(game.model,room_uid(game.model),kind,[4,0,5,2] if kind=="resize" else "r04")
+					game.placement_tool.open_room_works(room_uid(game.model))
+					await settle()
+					await settle()
+					var dialog: AcceptDialog=game.get_node("RoomWorksDialog")
+					var screen:=Rect2(Vector2.ZERO,root.get_visible_rect().size)
+					check(screen.encloses(Rect2(dialog.position,dialog.size)),"%s: the window is on the screen: %s in %s" % [place,Rect2(dialog.position,dialog.size),screen])
+					var close: Rect2=dialog.get_ok_button().get_global_rect()
+					check(screen.encloses(Rect2(close.position+Vector2(dialog.position),close.size)),"%s: and so is Close: %s" % [place,close])
+					var words: String="\n".join(PackedStringArray(dialog.find_children("*","Label",true,false).map(func(label): return label.text)))
+					if kind.is_empty():
+						var scroll: ScrollContainer=dialog.find_children("*","ScrollContainer",true,false)[0]
+						var last: Button=dialog.find_children("*","Button",true,false).filter(func(button): return button.text==L.t("Start demolition"))[0]
+						last.grab_focus()
+						await settle()
+						check(scroll.get_global_rect().grow(1).encloses(last.get_global_rect()),"%s: the last button scrolls into sight" % place)
+						for label in dialog.find_children("*","Label",true,false):
+							if label.has_theme_color_override("font_color"): check(contrast(label.get_theme_color("font_color"),UiTheme.CREAM)>=4.5,"%s: the heading %s can be read" % [place,label.text])
+					else:
+						var named: String={"resize":"Resize under way","renovate":"Renovation under way"}[kind] if locale=="en" else {"resize":"Redimensionado en curso","renovate":"Reforma en curso"}[kind]
+						check(words.contains(named),"%s: the work is named: %s" % [place,words])
+						check(words.contains(L.t("What the crew say about this room"))==(kind=="resize"),"%s: while people still work in the room, their remarks stand there" % place)
+						Placement.undo(game.model)
+					dialog.queue_free()
+					await settle()
+	# A room that came with the site has no works; the keyboard hears its crew all the same.
+	game.shell.settings.set_value("accessibility","locale","en")
+	game.shell.apply_settings()
+	game.model.s.site.rooms.append({"name":"Old hall","bounds":[0,0,2,2],"purpose":"work"})
+	game.set_keyboard_floor(true)
+	var free: Array=[Vector2i(0,0),Vector2i(1,0),Vector2i(0,1),Vector2i(1,1)].filter(func(tile): return not game.model.blocked(tile) and not game.model.s.workers.any(func(worker): return game.model.cell_vec(worker.cell)==tile))
+	game.activate_floor_tile(free[0])
+	await settle()
+	check(game.has_node("RoomRemarks") and game.get_node("RoomRemarks").find_children("*","Label",true,false).any(func(label): return label.text.contains("Windows to the outside")),"Enter on its floor in Build lists the remarks with their causes")
+	game.queue_free()
+	root.size=Vector2i(1440,900)
+	await settle()
+
+
+func luminance(color: Color) -> float:
+	var line: Color=color.srgb_to_linear()
+	return 0.2126*line.r+0.7152*line.g+0.0722*line.b
+
+
+func contrast(a: Color, b: Color) -> float:
+	return (maxf(luminance(a),luminance(b))+0.05)/(minf(luminance(a),luminance(b))+0.05)
+
+
+## #1936, ACC-6518: machines stay where they are, and the one a pulled wall would run through is named.
+func walls_keep_off_machines() -> void:
+	var two=site_model()
+	Placement.place(two,"r10",Vector2i(4,0))
+	Placement.place(two,"r12",Vector2i(8,0),0,Vector2i(1,1))
+	var said: String=Works.quote(two,room_uid(two),"resize",[4,0,5,2]).error
+	check(said.contains("may not overlap") and said.contains(str(two.s.site.rooms[1].name)),"the room in the way of a wall is named: "+said)
+	check(Placement.move(two,room_uid(two),Vector2i(6,0)).contains(str(two.s.site.rooms[1].name)),"also when a room is moved")
+	var model=site_model()
+	var checked: int=0
+	for index in model.s.stations.size():
+		var body: Array=model.station_cells(model.s.stations[index])
+		var service: Vector2i=model.service_cell(index)
+		var far:=Rect2i(-9,-9,1,1)
+		var name: String=model.station_name(model.s.stations[index])
+		var half:=Rect2i(body[0],Vector2i.ONE)
+		check(name in Works.crossed(model,far,half),"a wall between %s and its operator names it" % name)
+		var whole:=Rect2i(mini(body[0].x,service.x)-3,mini(body[0].y,service.y)-3,12,12)
+		check(name not in Works.crossed(model,far,whole),"a wall around both does not")
+		check(name not in Works.crossed(model,half,half),"a wall that stands already is no news")
+		checked+=1
+	check(checked>=3,"all machines were tried")
+
+
+class Seen extends "res://game/render/floor_painter.gd":
+	var pulled: int=0
+	func draw_pulled_room() -> void: pulled+=1
+
+func walls_pulled_on_the_floor() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.restart()
+	game.shell.enter_session()
+	set_cash(game.model,60000)
+	Placement.place(game.model,"r10",Vector2i(4,0))
+	var uid: int=room_uid(game.model)
+	var tool=game.placement_tool
+	game.set_build_mode(true)
+	tool.open_room_works(uid)
+	await settle()
+	var button: Array=game.find_children("*","Button",true,false).filter(func(one): return one.text=="Pull the walls on the floor")
+	check(button.size()==1,"Room works leads to the walls on the floor")
+	button[0].pressed.emit()
+	await settle()
+	check(game.site_build_id=="pull" and game.hud.rooms_button.visible and game.hud.rooms_button.text=="Build" and game.hud.rotate_button.visible and game.hud.cancel_move_button.visible,"Build, Rotate and Cancel are on the screen")
+	var cash: float=game.model.s.cash
+	var stood: String=JSON.stringify(game.model.s.stations.map(func(station): return station.cell))
+	var event:=InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_LEFT
+	event.pressed=true
+	event.position=game.floor_camera.iso(Vector2(6,1))
+	game.floor_camera._gui_input(event)
+	check(tool.pulling.has("press") and game.placement_rotation==3,"a press takes the nearest wall: %d" % game.placement_rotation)
+	tool.pull_to(Vector2i(8,1))
+	check(tool.pulling.to==[4,0,5,2] and game.build_hint.text.contains("5 × 2") and game.build_hint.text.contains("Takes 1h 10m") and game.build_hint.text.contains("costs $400") and game.build_hint.text.contains("goes on meanwhile"),"size, price and time follow the wall: "+game.build_hint.text)
+	check(game.model.s.cash==cash and not game.model.s.has(Works.KEY),"looking costs nothing")
+	# The pointer leaves the floor: the pulled wall stays in sight, other tools show nothing there.
+	var painter=Seen.new(game)
+	var hovered: Vector2i=game.hover
+	for at in [Vector2i(8,1),Vector2i(-1,-1)]:
+		game.hover=at
+		painter.draw_site_preview()
+	check(painter.pulled==2,"the preview stays when the pointer leaves the floor: %d of 2" % painter.pulled)
+	game.hover=hovered
+	tool.pull_to(Vector2i(30,1))
+	check(tool.pulling.to[0]+tool.pulling.to[2]<=game.model.site_width() and tool.pulling.to[2]<=Placement.MAX_AREA,"a wall stops at the edge and at the limit: "+str(tool.pulling.to))
+	tool.pull_to(Vector2i(-30,1))
+	check(tool.pulling.to==[4,0,1,2],"and leaves one tile")
+	tool.pulling.erase("press")
+	tool.pulling.to=[4,0,3,2]
+	tool.resize_site_tool(Vector2i(1,0))
+	check(tool.pulling.to==[4,0,4,2],"the keys [ and ] move the wall too")
+	game.floor_camera.rotate_tool()
+	game.floor_camera.rotate_tool()
+	tool.resize_site_tool(Vector2i(1,0))
+	check(game.placement_rotation==1 and tool.pulling.to==[3,0,5,2],"R chooses another wall, which goes out to its own side")
+	var station: Vector2i=game.model.cell_vec(game.model.s.stations[0].cell)
+	tool.pulling.to=[station.x,station.y,1,1]
+	tool.update_placement()
+	check(game.build_hint.text.contains(game.model.station_name(game.model.s.stations[0])) and not game.placement_error.is_empty(),"what is in the way is named: "+game.build_hint.text)
+	game.queue_redraw()
+	await settle()
+	game.hud.rooms_button.pressed.emit()
+	check(not game.model.s.has(Works.KEY) and not tool.pulling.is_empty(),"and Build does not start then: "+game.status.text)
+	tool.pulling.to=[4,0,4,2]
+	tool.update_placement()
+	game.queue_redraw()
+	await settle()
+	game.hud.rooms_button.pressed.emit()
+	check(game.model.s.has(Works.KEY) and game.site_build_id.is_empty() and game.model.s.cash<cash and game.status.text.contains("Started"),"Build starts the work: "+game.status.text)
+	check(JSON.stringify(game.model.s.stations.map(func(one): return one.cell))==stood,"no machine moved")
+	Placement.undo(game.model)
+	check(not game.model.s.has(Works.KEY) and is_equal_approx(game.model.s.cash,cash),"undo takes the work back")
+	tool.begin_pull(uid)
+	game.cancel_tool()
+	check(tool.pulling.is_empty() and game.site_build_id.is_empty(),"Cancel leaves the room as it was")
 	game.queue_free()
 	await settle()
 

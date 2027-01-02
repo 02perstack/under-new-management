@@ -32,6 +32,14 @@ static func at(key: String, content) -> Dictionary:
 	var place=read().get(key,{})
 	return place if place is Dictionary and place.get("of")==hash(content) else {}
 
+## The file of a learner who has left this computer.
+static func aside(learner: String) -> String: return FOLDER+"lesson_place_%s.save" % learner.sha256_text().left(16)
+
+## The places belong to the learner who left them: the next one on this computer starts without any, and nothing is deleted.
+static func set_aside(learner: String) -> void:
+	for ending in ["",".backup"]:
+		if FileAccess.file_exists(FOLDER+NAME+ending): DirAccess.rename_absolute(FOLDER+NAME+ending,aside(learner)+ending)
+
 static func drop(key: String) -> void:
 	var all: Dictionary=read()
 	if all.erase(key): write(all)

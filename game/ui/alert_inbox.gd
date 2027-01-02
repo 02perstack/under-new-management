@@ -41,6 +41,13 @@ func hidden(entry: Dictionary) -> bool: return main.model.ClaimWalk.active(main.
 func kept() -> int: return inbox.filter(func(entry): return not hidden(entry)).size()
 
 
+## The open alerts a player can see, the most urgent kinds first.
+func visible_now() -> Array:
+	var open: Array=inbox.filter(func(entry): return entry.open and not hidden(entry))
+	open.sort_custom(func(a,b): return [Investigation.CATEGORIES.find(a.category),int(a.index)]<[Investigation.CATEGORIES.find(b.category),int(b.index)])
+	return open
+
+
 ## Called from main.refresh(): folds the current alerts into the inbox and redraws the stack when it changed.
 func update() -> void:
 	if main.model==null: return

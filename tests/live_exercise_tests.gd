@@ -255,6 +255,26 @@ func session() -> void:
 	var before: bool=game.running
 	root.push_input(space)
 	check(game.running==before,"a key does nothing")
+	# A controller reaches the bar and nothing else (#2181).
+	var pad=func(button: JoyButton) -> void:
+		for down in [true,false]:
+			var event=InputEventJoypadButton.new()
+			event.button_index=button
+			event.pressed=down
+			root.push_input(event)
+			for frame in 3: await process_frame
+	var aim: Vector2i=game.hover
+	for button in [JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_A,JOY_BUTTON_B,JOY_BUTTON_START,JOY_BUTTON_DPAD_RIGHT]: await pad.call(button)
+	check(game.running==before and not game.keyboard_floor and game.hover==aim and not game.shell.is_open() and node.get_node_or_null("SessionBriefPage")==null,"no button of a controller reaches the game")
+	await pad.call(JOY_BUTTON_RIGHT_SHOULDER)
+	check(root.gui_get_focus_owner()==node.find_child("SessionBrief",true,false),"the shoulder button goes to the session's bar: %s" % root.gui_get_focus_owner())
+	await pad.call(JOY_BUTTON_X)
+	check(game.running==before,"on the bar X still does not stop the clock")
+	await pad.call(JOY_BUTTON_A)
+	var brief=node.get_node_or_null("SessionBriefPage")
+	check(brief!=null and brief.visible,"A presses the bar's button")
+	if brief!=null: brief.queue_free()
+	await process_frame
 	for minute in 20:
 		game.model.tick()
 		game.ghost.tick()

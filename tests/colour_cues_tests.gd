@@ -45,6 +45,8 @@ const PLACES={
 		"main.session_ended() else Color(0.06,0.10,0.24,alpha)":LOOK,
 		"if commissioning else Color(\"b66d41\")":"stripes that lean the other way",
 		"var tint: Color=FLOOR_TEAL if main.placement_tool.paint_error()":"a cross on every tile that is refused",
+		"var tint: Color=FLOOR_TEAL if main.placement_error.is_empty() else FLOOR_GOLD":"a cross on every tile when a pulled wall is refused, and the reason in words",
+		"Company.chosen(main.model.s) else UiTheme.CREAM":LOOK,
 		"var colour: Color=WARNING_RED if output_full(index)":"a cross for stopped or full, a ring for waiting",
 		"var colour: Color=WARNING_RED if tags.any(":"a cross, and the reason in words",
 		"if finding.ok else (FLOOR_GOLD if finding[\"class\"]==\"unknown\"":"a cross, and the reason in words",
@@ -276,7 +278,9 @@ func floor_marks() -> void:
 # ------------------------------------------------------------------ ACC-6062
 
 ## Every English text of the game that names a colour. Each names the thing too, or the colour is the subject itself.
-const COLOUR_TEXTS=["%s is not red-tagged.","Colour of the floor","Red-tag %s before disposing of it.","Red-tagged %s (%d crew minutes).","Sign colour · %s","Sort: red-tag %s","Teal","Top green","Top yellow",
+const COLOUR_TEXTS=["%s is not red-tagged.","Colour of the floor","Red-tag %s before disposing of it.","Red-tagged %s (%d crew minutes).","Sign colour · %s","Company colour","No company colour","The look of the site names a finish or colour that does not exist.","Company colour: signs, vehicles and clothing",
+	"Blue tiles","Grey carpet","Green epoxy","Sage green","Sky blue", # the finishes a builder chooses from
+	"Sort: red-tag %s","Teal","Top green","Top yellow",
 	"In 3D, the emergency route is the strip of floor inside a painted outline (green).",
 	"Shift complete. The orange button in the report is your next step. It is already selected.",
 	# A mug, and a sheet of paper that an office writes about.

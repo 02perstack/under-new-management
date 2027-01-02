@@ -11,9 +11,11 @@ import functools
 import http.server
 import json
 import shutil
+import struct
 import tempfile
 import threading
 import time
+import zlib
 
 from .artifacts import files
 from .core import ROOT, now, write_json
@@ -155,7 +157,7 @@ def journey(player):
     asked = []
     page.on('request', lambda request: asked.append(request.url) if request.url.startswith('http') else None)
     page.context.set_offline(True)
-    player.keys('Enter', 'Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Enter workshop; first-shift button, Learn, Play; Sandbox practice
+    player.keys('Enter', 'Tab', 'Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Enter workshop; first-shift button, small floor, Learn, Play; Sandbox practice (#1699: fewer cards at a first launch)
     player.wait(2000)
     first_path = player.export('export-start.json')
     first = json.loads(first_path.read_text(encoding='utf-8'))['current']
@@ -274,15 +276,60 @@ def phone(player):
     return 'a phone is told what to expect before the download starts'
 
 
+def stored(player, name, size, text='', seconds=20):
+    """Waits until the browser's storage holds a file with this in its name, this many bytes at least and this text."""
+    for _ in range(seconds):  # wait_for_function takes a promise for a yes, evaluate waits for its answer
+        if player.page.evaluate(SAVED_JS, [name, size, text]): return
+        player.wait(1000)
+    check(False, f'not in browser storage after {seconds} seconds: {name} {text}')
+
+
+# From the first screen of a first launch: Show everything (the last button, which goes on to Create), Create, Design a site, the group Drawings, Plan underlay, Load PNG or JPEG.
+# tests/trace_drawing_tests.gd presses the same keys in the desktop game. The designer opens on Try it now, with Cancel behind it as on Windows.
+TO_DRAWING = 'Enter Shift+Tab Enter Enter Enter Tab Tab Shift+Tab Tab Tab Tab Tab Tab Tab Tab Enter Tab Tab Tab Enter Shift+Tab Shift+Tab'
+
+
+def plain_png(width, height):
+    """A grey PNG, so that the test needs no picture library."""
+    def part(kind, data): return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    rows = (b'\0' + b'\x80' * width) * height
+    return b'\x89PNG\r\n\x1a\n' + part(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0)) + part(b'IDAT', zlib.compress(rows)) + part(b'IEND', b'')
+
+
+def traced_drawing(player):
+    """#1953: a drawing is opened in the page, one that is too large is refused, and nothing is sent anywhere."""
+    page, sent = player.page, []
+    good, heavy = player.out / 'smoke-drawing.png', player.out / 'smoke-too-large.png'
+    good.write_bytes(plain_png(600, 400))
+    heavy.write_bytes(plain_png(600, 400) + b'\0' * 8 * 1024 * 1024)
+    page.context.on('request', lambda request: None if request.url.startswith(('blob:', 'data:')) else sent.append(request.url))
+    def connected(socket):
+        sent.append(socket.url)
+        socket.on('framesent', lambda _: sent.append(f'a message over {socket.url}'))
+    page.on('websocket', connected)
+    player.boot()
+    sent.clear()  # the game itself; a socket opened until now is still listened to
+    player.keys(*TO_DRAWING.split(), 'Enter')
+    player.choose_file(heavy)
+    player.keys('Enter')  # refused: the window is still open on the same button
+    player.choose_file(good)
+    stored(player, '/underlays/smoke-drawing.png', good.stat().st_size)
+    check(not page.evaluate(SAVED_JS, ['/underlays/smoke-too-large.png', 0, '']), 'a drawing over the limit was stored')
+    page.screenshot(path=player.out / 'traced-drawing.png')
+    player.wait(8000)  # an upload may begin after the file is stored
+    check(not sent, f'something was sent while a drawing was opened: {sent}')
+    page.evaluate("fetch('index.html?seen').then(() => true)")
+    page.evaluate("new WebSocket(location.href.replace('http', 'ws')) && true")
+    player.wait()
+    check(len(sent) == 2, f'this check does not see requests or sockets: {sent}')
+    return 'a drawing is opened under the plan, one over the limit is refused, and no request leaves the page'
+
+
 def realistic_floor(player):
     page, asked = player.page, []
     page.on('request', lambda request: asked.append(request.url) if 'real-floor-' in request.url else None)
-    to_floor_pictures = ['Tab'] * 6 + ['Enter', 'Enter'] + ['Tab'] * 7  # Settings, Display and accessibility
-    def saved(name, size, text, seconds=20):
-        for _ in range(seconds):  # wait_for_function takes a promise for a yes, evaluate waits for its answer
-            if page.evaluate(SAVED_JS, [name, size, text]): return
-            player.wait(1000)
-        check(False, f'not in browser storage after {seconds} seconds: {name} {text}')
+    to_floor_pictures = ['Tab'] * 5 + ['Enter', 'Enter'] + ['Tab'] * 7  # Small floor, Learn, Play, Train others, Settings (#1699: the rest waits at a first launch); Display and accessibility
+    saved = functools.partial(stored, player)
     player.boot()
     check(not asked, 'the realistic pictures were downloaded before anybody chose them')
     player.keys('Enter', *to_floor_pictures, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter')  # Enter workshop; Realistic
@@ -321,7 +368,7 @@ def preview(player):
     page.screenshot(path=player.out / 'preview-first-screen.png')
     player.keys('Enter')  # Enter workshop
     window_shapes(player, 'preview-title')
-    player.keys('Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Play, Sandbox practice
+    player.keys('Tab', 'Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Play, Sandbox practice
     player.wait(2000)
     window_shapes(player, 'preview-floor')
     return 'the preview is marked on the page and in the game, and no common window shape has black bars'
@@ -436,6 +483,7 @@ PAGES = (  # name, check of one fresh page, browser options; each check returns 
     ('first-visit', first_visit, {}),
     ('phone-lesson', phone_lesson, dict(PHONE, viewport={'width': 360, 'height': 640})),
     ('without-connection', without_connection, {'service_workers': 'allow'}),
+    ('traced-drawing', traced_drawing, {}),
     ('realistic-floor', realistic_floor, {}),
     ('preview', preview, {}),
 )

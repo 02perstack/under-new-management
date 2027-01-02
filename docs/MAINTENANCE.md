@@ -76,6 +76,8 @@ A frozen version is a published release with a number such as 1.0.0. One person 
 
 There is no release yet, only the browser preview. The owner approves every release.
 
+Before it, run `python -m harness.growth --base PREVIOUS_RELEASE` and `python -m harness.mutants`, and read [what the tests catch](REGRESSION_EVIDENCE.md).
+
 1. Meet the [release checklist](V1_RELEASE_CHECKLIST.md), or mark the release as a pre-release. Content review follows the [review policy](REVIEW_POLICY.md).
 2. Set `config/version` in `project.godot`. The release notes, known limitations, launch guide and support guide must name the same version, or packaging stops. Update `CITATION.cff` too. Test the rules of the [accessibility report](ACCESSIBILITY_REPORT.md) again on that version, then name it there; a test fails until it does.
 3. In the changelog, rename **Unreleased** to the version and date, and start a new empty **Unreleased**.

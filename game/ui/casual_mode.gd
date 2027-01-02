@@ -730,6 +730,14 @@ func open_casual_orders() -> void:
 	rating.hide()
 	body.add_child(rating)
 	body.move_child(rating,1)
+	var harm=Label.new() # #1633: the person and the cause before every figure
+	harm.name="Harm"
+	harm.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	harm.add_theme_stylebox_override("normal",DeskTheme.panel_style(DeskTheme.WARN_TINT,4,Color("b96f35"),1,1))
+	harm.add_theme_color_override("font_color",Color("25393a"))
+	harm.hide()
+	body.add_child(harm)
+	body.move_child(harm,0)
 	var certificate=DeskTheme.panel_style(Color("fff0be"),6,Color("a76320"),2,1)
 	certificate.set_content_margin_all(10)
 	rating.add_theme_stylebox_override("normal",certificate)
@@ -832,9 +840,12 @@ func open_casual_orders() -> void:
 	)
 	var update=func():
 		var complete: bool=casual_goal_met(challenge)
+		harm.text=preload("res://game/ui/harm_lines.gd").told(Model.HarmCheck.paid(main.model)) if complete or ScenarioStarsUi.Stars.finished(main.model) else ""
+		harm.visible=not harm.text.is_empty()
+		var met: String=L.t("Targets met, but not a win" if harm.visible else "Goal met")
 		balance.text=L.f("Cash %s · Delivered %d",[L.money(int(main.model.s.cash)),main.model.s.completed])
 		if complete:
-			balance.text=L.t("Goal met")+"   /   "+L.duration(main.model.s.minute)+"   /   "+balance.text
+			balance.text=met+"   /   "+L.duration(main.model.s.minute)+"   /   "+balance.text
 		var delivered: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
 		stamp.visible=not delivered.is_empty() and delivered.back().finished<=delivered.back().due
 		var offer: Dictionary=offers[picker.selected]
@@ -897,14 +908,14 @@ func open_casual_orders() -> void:
 		onward.visible=complete and following<CHALLENGES.size()
 		if complete and not main.model.has_meta("goal_told"):
 			main.model.set_meta("goal_told",true)
-			main.workshop_audio.play_cue("training")
+			if not harm.visible: main.workshop_audio.play_cue("training")
 		rating.visible=ScenarioStarsUi.Stars.finished(main.model)
 		if rating.visible:
-			rating.text=(L.t("Goal met")+"\n" if complete else "")+ScenarioStarsUi.summary(main.model)
+			rating.text=(met+"\n" if complete else "")+ScenarioStarsUi.summary(main.model)
 			if complete: rating.text+="\n"+next_rung()
 			rating.add_theme_font_size_override("font_size",22 if complete else 18)
 			ScenarioStarsUi.Stars.record(main.model)
-		if complete: main.shell.record_casual_result(challenge,main.model.s.minute)
+		if complete and not harm.visible: main.shell.record_casual_result(challenge,main.model.s.minute)
 	picker.item_selected.connect(func(_index): update.call())
 	upgrade_target.item_selected.connect(func(_index): update.call())
 	upgrade.pressed.connect(func():
@@ -944,11 +955,12 @@ func open_casual_orders() -> void:
 	dialog.popup_centered(Vector2i(1300 if compact else 800,0)) # as tall as what it says; More details makes it grow
 
 
-func open_site_setup() -> void:
-	open_workplace_import(true)
+## `copy` is a plan to open in place of the one that was left there; Undo brings that one back (#1948).
+func open_site_setup(copy: String="") -> void:
+	open_workplace_import(true,copy)
 
 
-func open_workplace_import(site_setup: bool=false) -> void:
+func open_workplace_import(site_setup: bool=false, copy: String="") -> void:
 	var return_to_title: bool=site_setup and main.shell.is_open() and not main.shell.session_open
 	var scenario_io=ScenarioIo
 	main.running=false
@@ -993,6 +1005,13 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		editor.shell=main.shell
 		content.add_child(editor)
 		editor.setup(input)
+		if kept.is_empty(): editor.known_plan=start_plan
+		var typed: String=LayoutTest.typed_text()
+		if not typed.is_empty():
+			editor.known_plan=input.text # the kept plan stays kept: it needs no second copy
+			editor.open_plan(typed,false,L.t("The text of your plan cannot be read yet. It is here as you left it, under Checks, Edit scenario JSON. Undo edit goes back to a plan that works."))
+		if not copy.is_empty():
+			editor.open_plan(copy,true,L.t("This is a copy. What you change here leaves the gallery as it is."))
 		editor.test.still=main.reduced_motion
 		var raw=CheckButton.new()
 		raw.name="EditScenarioText"

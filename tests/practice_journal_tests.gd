@@ -92,6 +92,27 @@ func store_checks() -> void:
 	FileAccess.open(Journal.PATH,FileAccess.WRITE).store_string("{broken "+MARK)
 	check(Journal.notes().is_empty() and Journal.kept_aside!="" and FileAccess.get_file_as_string("user://"+Journal.kept_aside)=="{broken "+MARK,"an unreadable journal is kept aside, not overwritten")
 	DirAccess.remove_absolute("user://"+Journal.kept_aside)
+	# One bad entry costs that entry, not the journal (#1578).
+	var good: Dictionary={"about":"case/x","text":"mine "+MARK,"written":"2026-12-01"}
+	var row: Dictionary={"run":"r","minute":5,"day":"2026-12-01","case":"sandbox","did":["a"],"missed":[],"reason":"because"}
+	var mixed: Dictionary={"version":1,"notes":[good,{"about":5}],"practised":{"a/b":"2026-12-01","c/d":5},"tries":{"a/b":[]},"later":"kept","bench":{"done":5},
+		"habit":{"id":"look","seen":{"one":{"day":"2026-12-01","pick":1},"two":{"day":"soon","pick":1}}},
+		"decisions":[row,row.merged({"minute":"x"},true),row.merged({"minute":6,"did":range(700).map(func(i): return str(i))},true)],"rules":[{"kind":"clue/Cash","text":"t","at":"2026-12-01T09:00:00","kept":[]},7]}
+	var text: String=JSON.stringify(mixed)
+	Journal.kept_aside=""
+	FileAccess.open(Journal.PATH,FileAccess.WRITE).store_string(text)
+	var read: Dictionary=Journal.read()
+	check(read.notes==[good] and read.practised=={"a/b":"2026-12-01"} and read.decisions.size()==2 and read.decisions[1].reason=="because" and read.rules.size()==1 and read.habit.seen.keys()==["one"] and read.get("later")=="kept" and not read.has("bench"),"a bad entry costs only itself: "+str(read.keys()))
+	check(Journal.valid(read) and Journal.kept_aside!="" and FileAccess.get_file_as_string("user://"+Journal.kept_aside)==text and Journal.valid(JSON.parse_string(FileAccess.get_file_as_string(Journal.PATH))),"the file as it was is kept beside the repaired one")
+	var window: AcceptDialog=JournalUi.open(game)
+	check(texts(window).contains("Part of the journal could not be read"),"and the window says so: "+texts(window))
+	window.free()
+	if Journal.kept_aside!="": DirAccess.remove_absolute("user://"+Journal.kept_aside)
+	Journal.kept_aside=""
+	# What could not be read again is not written.
+	var before: String=FileAccess.get_file_as_string(Journal.PATH)
+	check(Journal.store({"version":1,"notes":[{"about":5}],"practised":{}})!="" and FileAccess.get_file_as_string(Journal.PATH)==before,"an entry that could not be read back is refused, and the file stays")
+	Journal.store({"version":1,"notes":[],"practised":{}})
 	for bad in [{"version":2,"notes":[],"practised":{}},{"version":1,"notes":[{"about":"a","text":"b","written":"soon"}],"practised":{}},{"version":1,"notes":[],"practised":{"a/b":5}},{"version":1,"notes":{}},[]]:
 		check(not Journal.valid(bad),"a wrong journal is refused: "+JSON.stringify(bad))
 
@@ -201,7 +222,7 @@ func export_checks() -> void:
 	for path in scripts("res://game"):
 		if FileAccess.get_file_as_string(path).contains("practice_journal"): users.append(path.get_file())
 	users.sort()
-	check(users==["lesson_list.gd","method_cases_ui.gd","module_player.gd","plant_hazard_ui.gd","practice_journal.gd","practice_journal_ui.gd","report_dialogs.gd","role_day_end.gd","role_day_own.gd"],"ACC-4281: only the screens that open it know the journal: "+str(users))
+	check(users==["daily_habit.gd","daily_habit_ui.gd","decision_log.gd","intent_log.gd","lesson_list.gd","method_cases_ui.gd","module_player.gd","next_cases_ui.gd","own_method.gd","own_rules.gd","plant_hazard_ui.gd","practice_journal.gd","practice_journal_ui.gd","report_dialogs.gd","role_day_end.gd","role_day_own.gd","same_bench.gd","skill_curve_ui.gd"],"ACC-4281: only the screens that open it know the journal: "+str(users))
 
 func files_with(text: String, folder: String) -> Array:
 	var found: Array=[]

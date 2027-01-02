@@ -9,7 +9,11 @@ const Model = preload("res://game/sim/simulation.gd")
 const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const LessonLink=preload("res://game/ui/lesson_link.gd")
+const FirstHourWords=preload("res://game/ui/first_hour_words.gd")
+const SmallFloor=preload("res://game/ui/small_floor_ui.gd")
 const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
+const DecisionFilm=preload("res://game/sim/decision_film.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
 const BuilderActions = preload("res://game/ui/builder_actions.gd")
@@ -29,10 +33,14 @@ const FLOOR_GOLD = UiTheme.FLOOR_GOLD
 const FLOOR_TEAL = UiTheme.FLOOR_TEAL
 var model = Model.new()
 var ghost = null
+var scratch = null ## The model of a shop that is never autosaved, so that it cannot replace the player's last shift (#1696).
 var running = false
 var speed = 1
 var accumulator = 0.0
 var advance_until: int=-1
+## What the clock says when it has run on to that minute.
+var advance_note: String=ORDER_NOTE
+const ORDER_NOTE="Scheduled order received. Review the new commitment."
 ## #429: the first important moment of a session always pauses; later ones only where the player chose it.
 var decision_seen:=false
 var pause_notice: String="" # Only a decision stop pins its explanation, never an ordinary notice.
@@ -192,6 +200,7 @@ const Floor3D=preload("res://game/ui/floor_3d.gd")
 const DetailSteps=preload("res://game/ui/detail_steps.gd")
 const FloorBackdrop=preload("res://game/render/floor_backdrop.gd")
 const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
+const IntentUi=preload("res://game/ui/intent_ui.gd")
 const SessionPanels=preload("res://game/ui/session_panels.gd")
 const FieldGuide=preload("res://game/ui/field_guide.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
@@ -298,6 +307,7 @@ var floor_camera=FloorCamera.new(self)
 var placement_tool=PlacementTool.new(self)
 var report_dialogs=ReportDialogs.new(self)
 var alert_inbox=AlertInbox.new(self)
+var decision_film=DecisionFilm.new()
 var experiment_ui=ExperimentUi.new(self)
 var hud_panels=HudPanels.new(self)
 var casual_mode=CasualMode.new(self)
@@ -310,6 +320,8 @@ var production_surface_module=null
 var floor_callouts=FloorCallouts.new(self)
 ## #295/#296/#298: fading floor labels, worker status marks and emergency icons.
 var floor_signals=FloorSignals.new(self)
+var building_show=preload("res://game/ui/building_show.gd").new(self)
+var room_voices=preload("res://game/ui/room_voices.gd").new(self)
 ## #316: the foreman's speech bubble and floor markings for the guided shift.
 var foreman=ForemanGuide.new(self)
 ## Inventory ledger, dock, scheduling rules, constraint and timed flow in the game.
@@ -375,7 +387,7 @@ func desk_missing(id: int) -> bool:
 ## Fills the Menu again when another set of desks belongs in it. Every entry that stays keeps its text and state.
 func layout_game_menu() -> void:
 	var menu: PopupMenu=game_menu.get_popup()
-	var groups: Array=GAME_MENU.map(func(group): return [group[0],group[1].filter(func(entry): return group!=GAME_MENU[DESK_MENU] or not desk_hidden(entry[1]))])
+	var groups: Array=GAME_MENU.map(func(group): return [group[0],group[1].filter(func(entry): return group!=GAME_MENU[DESK_MENU] or not desk_hidden(entry[1])).filter(func(entry): return not (entry[1] in SimpleMode.LATER_MENU and shell!=null and SimpleMode.enabled(self) and SimpleMode.first_hour(self)))])
 	var wanted: Array=[]
 	for group in groups: wanted.append_array(group[1].map(func(entry): return entry[1]))
 	if menu.get_meta("entries",[])==wanted: return
@@ -398,7 +410,10 @@ func layout_game_menu() -> void:
 	var developer=menu.get_node_or_null("DebugMenu")
 	if developer!=null: menu.add_submenu_node_item("Debug menu",developer)
 
-func name_menu_entry(id: int, text: String) -> void: game_menu.get_popup().set_item_text(game_menu.get_popup().get_item_index(id),text)
+## The simple interface may have left the entry out; refresh() names it again when it is back.
+func name_menu_entry(id: int, text: String) -> void:
+	var index: int=game_menu.get_popup().get_item_index(id)
+	if index>=0: game_menu.get_popup().set_item_text(index,text)
 
 const GAME_MENU_TIPS={19:"Type an action's name to see its cost and why it is unavailable. Key: K.",18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
 	10:"Release, dispatch and assignment rules with the capacity plan.",11:"The constraint stage and timed flow through the floor.",
@@ -465,9 +480,11 @@ func _ready() -> void:
 		cancel_tool()
 	shift_plan.setup(func(): return model,pause_for_plan,refresh,set_status)
 	shift_plan.add_button("Agree a signal to stop",false,"signal")
-	shift_plan.custom_action.connect(func(_action):
+	shift_plan.add_button("State my intent",false,"intent")
+	shift_plan.custom_action.connect(func(action):
 		shift_plan.hide()
-		preparation_page.show_signal())
+		if action=="intent": IntentUi.open(self)
+		else: preparation_page.show_signal())
 	optional_toolbar.append(button_at("Shift plan",Rect2(706,32,112,42),shift_plan.open_plan))
 	floor_tools=MenuButton.new()
 	floor_tools.text="Manage"
@@ -498,8 +515,9 @@ func _ready() -> void:
 	layout_floor_toolbar()  # #309: place the guide and case cards made after the first layout
 	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
 		shell.open_start()
-	set_status("Welcome to First Shift. Press Run to observe, or save a Ghost before changing the layout.")
+	set_status("Welcome to your first shift. Press Run to watch the crew at work.")
 	Scorm.launch(start_workplace_case,func(): return model,set_status,open_hazard_lesson) # #145: a learning package opens its case
+	LessonLink.launch(self) # #1696: a link opens its lesson
 	if "--qa" in OS.get_cmdline_user_args():
 		for i in range(60): model.tick()
 		refresh()
@@ -909,15 +927,18 @@ func make_floor_labels() -> void:
 	compare=label_at("GHOST MODE   /   Save a Ghost, change your plan, compare the same shift.",Vector2(320,166),Vector2(790,64),14,TEAL)
 	floor_caption=label_at("PRODUCTION FLOOR 01",Vector2(320,216),Vector2(230,22),12,MUTED)
 	simple_prompt=label_at("",Vector2(560,216),Vector2(550,22),13,TEAL)
+	simple_prompt.accessibility_live=AccessibilityServer.LIVE_POLITE
 	simple_prompt.hide()
 	mission=label_at("",Vector2(320,704),Vector2(790,50),14,MUTED)
 	rush_promise_button=button_at("Inspect rush order",Rect2(927,708,176,32),report_dialogs.open_pinned_promise)
 	alerts_button=button_at("Alerts",Rect2(927,668,176,32),report_dialogs.open_alert_board)
 	for kind in Model.TYPES.size():
 		var least: int=mini(int(Model.PRICES[kind]),BuildCatalogue.cheapest(kind))
-		var label_for=func(): return L.f("%s from %s",[L.t(Model.TYPES[kind]),L.money(least)])
-		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func(): placement_tool.open_family(kind))
-		var tip_for=func(): return L.f("Show each %s machine you can buy. Choose one, then a floor tile.",L.t(Model.TYPES[kind]))
+		var label_for=func(): return L.t(Model.TYPES[kind])+" "+L.money(int(Model.PRICES[kind])) if SmallFloor.on(model) else L.f("%s from %s",[L.t(Model.TYPES[kind]),L.money(least)])
+		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func():
+			if SmallFloor.on(model): placement_tool.begin_build(kind) # #1702: one machine of each kind, in the hand at once
+			else: placement_tool.open_family(kind))
+		var tip_for=func(): return L.t("Take this machine, then choose a floor tile.") if SmallFloor.on(model) else L.f("Show each %s machine you can buy. Choose one, then a floor tile.",L.t(Model.TYPES[kind]))
 		build_button.tooltip_text=tip_for.call()
 		money_labels.append([build_button,label_for,tip_for])
 		build_tools.append(build_button)
@@ -1347,6 +1368,7 @@ func language_changed() -> void:
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
+	message=SmallFloor.said(model,message)
 	var advised: String=RefusalAdvice.add(message)
 	status.text=L.dynamic(message)+advised.trim_prefix(message)
 	if session_panels!=null: session_panels.show_result(status.text)
@@ -1403,9 +1425,11 @@ func refresh() -> void:
 		L.keep_typed([str(model.s.get("business",{}).get("company","")),str(model.s.get("workplace",{}).get("name",""))]+(model.s.jobs+model.s.workers).map(func(item): return str(item.name)))
 	floor_signals.orders_dirty=true
 	floor_painter.next_state_hash_ms=0
+	building_show.notice()
 	var next_order: int=next_scheduled_order()
 	layout_game_menu()
-	game_menu.get_popup().set_item_disabled(game_menu.get_popup().get_item_index(7),running or next_order<0)
+	var advance_at: int=game_menu.get_popup().get_item_index(7) # -1 on a first shift, which Godot reads as the last entry
+	if advance_at>=0: game_menu.get_popup().set_item_disabled(advance_at,running or next_order<0)
 	var order_clock: int=next_order+Model.OPENING_CLOCK_MINUTE
 	name_menu_entry(7,L.t("Advance to next scheduled order") if next_order<0
 		else L.f("Advance to next scheduled order (%s)",L.clock_time(order_clock%Model.MINUTES_PER_DAY/60,order_clock%60)))
@@ -1458,6 +1482,7 @@ func refresh() -> void:
 		order_button.visible=casual
 		if hud!=null: layout_floor_toolbar()
 	if hud!=null and hud.campaign_button.text!=hud.campaign_caption(): layout_floor_toolbar()
+	if hud!=null and simple_prompt.get_meta("simple",false)!=SimpleMode.enabled(self): layout_floor_toolbar() # the first shift of a new player has the simple interface
 	if casual and model.open_orders()==0: play_button.tooltip_text=L.t("Pick an order to work on, then start the shift clock.")
 	elif running: play_button.tooltip_text=L.t("Pause the shift clock so you can plan while no time passes.")
 	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")
@@ -1511,7 +1536,7 @@ func refresh() -> void:
 		if not terms.is_empty(): business_text.text+="\n"+L.f("Next payment terms: %s",[L.dynamic(terms)])
 		if b.lead>=0:
 			business_text.text+="\n"+L.f("Lead authority: %s",[L.t("Quality holds after two fit failures" if b.get("lead_authority",false) else "Owner controls quality holds")])
-			business_text.text+=L.f("\nLead purchasing: %s spent of %s this shift",[L.money(int(b.get("lead_spend",0))),L.money(int(b.get("purchase_limit",0)))])
+			business_text.text+=L.f("\nLead purchasing: %s spent of %s this shift",[L.money(int(b.get("lead_spend",0))),L.money(Model.ShiftIntent.cap(model,int(b.get("purchase_limit",0))))])
 			var backup: int=b.get("purchasing_backup",-1)
 			business_text.text+=L.f(" · Backup: %s",[model.s.workers[backup].name if backup>=0 else L.t("None")])
 		if b.has("lead_decision"): business_text.text+="\n"+L.dynamic(b.lead_decision)
@@ -1537,12 +1562,14 @@ func refresh() -> void:
 	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.",Investigation.no_alerts(model))
 	if rush_case:
 		var commitment: Dictionary=model.s.jobs[0]
-		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,L.t(str(commitment.status)),L.dynamic(model.reason(commitment))])
+		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,FirstHourWords.status(self,commitment),L.dynamic(model.reason(commitment))])
 	if not model.s.has("business"):
 		business_text.text=L.t("NO BUSINESS OPEN\nStart one from the title screen: Play, then Campaign.")
 	if active_drawer=="orders": refresh_orders()
 	hud_panels.refresh_station_details()
+	decision_film.note(model,opening_shift)
 	alert_inbox.update()
+	decision_film.look(model,alert_inbox.visible_now())
 	event_label.text=L.dynamic("\n".join(model.s.events.slice(0,3)))
 	if hud!=null: hud.sync()
 	fit_button_text()
@@ -1746,6 +1773,23 @@ func advance_to_scheduled_order() -> void:
 	toggle_run()
 	if running: advance_until=target
 
+var advance_works: int=-1 # the room whose works are waited for
+const WORKS_NOTE="The building work is ready."
+
+## #1943: nobody has to watch building work: the clock runs on to its last minute, and stops for whatever it always stops for.
+func run_on_to_works(minute: int, uid: int) -> void:
+	if not running: toggle_run()
+	if not running: return
+	advance_until=minute
+	advance_note=WORKS_NOTE
+	advance_works=uid
+
+## The building works that were cancelled and not told yet: each is said once, at the first minute somebody can hear it (#1943).
+func cancelled_works() -> PackedStringArray:
+	var entries: Array=model.get_meta("works_cancelled",[])
+	model.set_meta("works_cancelled",[])
+	return PackedStringArray(entries.map(func(entry): return L.dynamic(entry[1])))
+
 ## HF-18: hands the floor to the appointed leads until 08:00, at the fastest clock.
 func run_night() -> void:
 	var refusal: String=model.start_night()
@@ -1769,6 +1813,7 @@ func missing_stations() -> Array[String]:
 
 func toggle_run() -> void:
 	advance_until=-1
+	advance_note=ORDER_NOTE
 	if not running and shell.holds_clock():
 		refuse("Move Assembly first, then press Run. To play without the lesson, press Close tutorial.")
 		return
@@ -1785,6 +1830,10 @@ func toggle_run() -> void:
 			set_build_mode(true)
 			refuse(L.f("Orders also need: %s. Place each one before you press Run, or press Run again to go on without.",[", ".join(missing)]))
 			return
+	if not running and SmallFloor.on(model) and not SmallFloor.missing(model).is_empty():
+		set_build_mode(true)
+		refuse(SmallFloor.prompt(self))
+		return
 	if not running and Model.IndustryCampaign.undecided(model): # G-165
 		casual_mode.ask_district()
 		return
@@ -1879,6 +1928,8 @@ func pause_reason(before: Dictionary) -> String:
 		out_of_money_shift=int(model.s.business.shift) # once a shift: small payments can carry the balance over zero and back
 		return L.t("Paused: you have no money left. Look for payments due today, buy nothing, and finish above zero: a shift that ends below zero needs a loan, and on Hard it ends the business.")
 	if Model.ShiftPreparation.signal_now(model): return L.t("Paused: the stop signal that you agreed is here.") # #1720
+	var elsewhere: String=Model.ShiftPreparation.signal_elsewhere(model)
+	if elsewhere!="": return L.f("Paused: the stop signal that you agreed at %s is here. Switch to that site under Sites to stop the plan.",[L.dynamic(elsewhere)])
 	if now.gone>int(before.gone): return L.t("Paused: somebody has left the company.")
 	if model.is_campaign() and int(model.s.minute)%5==0 and starved_shift!=int(model.s.business.shift):
 		var lacking: String=starved_of()
@@ -1955,6 +2006,7 @@ func switch_scenario() -> void:
 		reset_shift(friday)
 		return
 	var dialog=ConfirmationDialog.new()
+	dialog.title=L.t("Switch scenario")
 	dialog.dialog_text="Switch scenario and replace the current unsaved shift?"
 	add_child(dialog)
 	dialog.confirmed.connect(func(): reset_shift(friday); dialog.queue_free())
@@ -2035,7 +2087,7 @@ func reset_shift(friday: bool) -> void:
 		ghost=model.copy_model()
 		set_status("Friday Rush is paused at 08:24. The Ghost is saved. Expect the rush order at 08:42.")
 	else:
-		set_status("Fresh shift. Eight orders, four workers, three shared processes.")
+		set_status("A new shift: eight orders, four people and three machines.")
 	refresh()
 
 func is_rush_workshop() -> bool: return report_dialogs.is_rush_workshop()
@@ -2160,6 +2212,7 @@ func confirm_save_action() -> void:
 		var item_name=save_name.text.strip_edges()
 		var write=saving_slot
 		var dialog=ConfirmationDialog.new()
+		dialog.title=L.t("Save game" if write else "Load game")
 		dialog.dialog_text=L.f("Replace this save?\n%s",[save_selector.get_item_text(slot)]) if write else "Load this save and replace the current unsaved shift?"
 		add_child(dialog)
 		dialog.confirmed.connect(func():
@@ -2189,6 +2242,7 @@ var save_checked: Dictionary={}
 var history_log: Dictionary={}
 
 func save_game(slot: int=0, item_name: String="") -> bool:
+	if slot==3 and (is_same(model,scratch) or SmallFloor.on(model)): return true
 	var paths=slot_paths(slot)
 	var history=history_commit()
 	if history.has("error"):
@@ -2225,7 +2279,7 @@ func save_game(slot: int=0, item_name: String="") -> bool:
 	return true
 
 func snapshot_envelope(item_name: String, history: Dictionary) -> Dictionary:
-	var envelope={"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"run_started":run_started,"name":item_name,"current":OrderLog.snapshot(model.s,history.get("current",0)),"ghost":OrderLog.snapshot(ghost.s,history.get("ghost",0)) if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}
+	var envelope={"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"run_started":run_started,"name":item_name,"current":OrderLog.snapshot(model.s,history.get("current",0)),"ghost":OrderLog.snapshot(ghost.s,history.get("ghost",0)) if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot(),"decision_film":decision_film.stops}
 	if not history.is_empty(): envelope["history"]=history
 	return envelope
 
@@ -2372,6 +2426,7 @@ func parse_save_text(text: String, allow_history: bool=false) -> Dictionary:
 		var progress=data.guide_progress
 		if not progress is Dictionary or (not progress.is_empty() and (not progress.get("step") is int or not progress.get("edit_minute") is int or progress.edit_minute>data.current.minute)):
 			data.erase("guide_progress")
+	if not DecisionFilm.valid(data.get("decision_film")): data.erase("decision_film")
 	if not restore_opening_is_valid(data.get("opening_shift")):
 		data.erase("opening_shift")
 	return data
@@ -2448,6 +2503,7 @@ func restore_save_data(data: Dictionary) -> void:
 		ghost=Model.new()
 		ghost.s=data.ghost
 	history_adopt(data)
+	decision_film.loaded=data.get("decision_film",[])
 	opening_shift=data.get("opening_shift",{}).duplicate(true)
 	floor_camera.fit_site_camera()
 	experiment_panel.hide()
@@ -2490,16 +2546,19 @@ func measure_floor_pressure() -> Dictionary:
 	return {"overdue":overdue,"rush":rush,"waiting":waiting,"open":model.open_orders(),
 		"hold":bool(model.s.get("quality_hold",false)),"outage":model.s.stations.any(func(station): return model.station_outage_active(station))}
 
-## The success music (ACC-972): something shipped, nothing shipped late and nothing is overdue.
+## The success music (ACC-972): something shipped, nothing shipped late, nothing is overdue and nobody paid for it.
 func shift_succeeded() -> bool:
 	var shipped: bool=false
+	var spare: int=shell.extra_orders()
 	for job in model.s.jobs:
 		if job.has("component_for"): continue
 		if job.status=="Delivered":
-			if job.finished>job.due: return false
+			if job.finished>job.due:
+				spare-=1
+				if spare<0: return false
 			shipped=true
 		elif job.due<model.s.minute: return false
-	return shipped
+	return shipped and Model.HarmCheck.paid(model).is_empty() # #1633
 
 func tick_budget_used(ticks: int, elapsed_usec: int) -> bool:
 	return ticks>0 and elapsed_usec>=TICK_BUDGET_USEC
@@ -2531,6 +2590,8 @@ func tell_costs(since: int) -> void:
 
 func _process(delta) -> void:
 	floor_signals.watch_frame()
+	building_show.watch()
+	room_voices.watch()
 	if not cost_pops.is_empty():
 		cost_pops=cost_pops.filter(func(pop): return Time.get_ticks_msec()-pop.at<POP_MS)
 		queue_redraw()
@@ -2550,6 +2611,7 @@ func _process(delta) -> void:
 		accumulator+=MAX_TICKS_PER_FRAME*SECONDS_PER_TICK if advance_until>=0 else delta*speed
 	# Most frames advance no tick; the alert and sound snapshots are taken only when one is due.
 	if running and accumulator>=SECONDS_PER_TICK:
+		decision_film.note(model,opening_shift)
 		var deliveries_before: int=model.s.completed
 		var alerts_before: Dictionary=alert_snapshot()
 		var sound_before: Dictionary=equipment_snapshot()
@@ -2565,6 +2627,7 @@ func _process(delta) -> void:
 			ticks+=1
 			accumulator-=SECONDS_PER_TICK
 			var parts: int=int(model.s.get("supply",{}).get("spares",0))
+			decision_film.ticked=true
 			model.tick()
 			if ghost!=null: ghost.tick()
 			inventory_surface.after_tick()
@@ -2593,10 +2656,20 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				show_pause_notice("Scheduled order received. Review the new commitment." if also.is_empty() else L.t("Scheduled order received. Review the new commitment.")+" "+L.t(also))
+				# A work in this room that was cancelled at an earlier minute says nothing about the one that was waited for.
+				var failed: bool=advance_note==WORKS_NOTE and model.get_meta("works_cancelled",[]).any(func(entry): return entry[0]==advance_works and entry[2]==int(model.s.minute))
+				var said: PackedStringArray=cancelled_works()
+				if not failed: said.insert(0,L.dynamic(advance_note))
+				if not also.is_empty(): said.append(L.t(also))
+				show_pause_notice(" ".join(said))
 				save_game(3)
 				autosave_due=false
 				refresh()
+				break
+			if SmallFloor.over(model): # #1702: one order, so its delivery is the end
+				running=false
+				refresh()
+				SmallFloor.show_result(self)
 				break
 			if session_ended():
 				running=false
@@ -2617,7 +2690,11 @@ func _process(delta) -> void:
 				shell.open_end_report()
 				break
 			# A workshop checkpoint has already stopped the clock with its own prompt.
-			var pause: String="" if workshop_checkpoint or model.s.get("business",{}).has("night") else pause_reason(pause_before)
+			var pause: String="" if workshop_checkpoint or SmallFloor.on(model) or model.s.get("business",{}).has("night") else pause_reason(pause_before)
+			if not (workshop_checkpoint or SmallFloor.on(model) or model.s.get("business",{}).has("night")):
+				var cancelled: PackedStringArray=cancelled_works()
+				if not pause.is_empty(): cancelled.insert(0,L.t(pause))
+				pause=" ".join(cancelled)
 			var broke: bool=alert_snapshot().faults>int(pause_before.faults)
 			var first: bool=first_breakdown(pause_before)
 			pause_before=alert_snapshot()
@@ -2641,6 +2718,7 @@ func _process(delta) -> void:
 			if workshop_checkpoint:
 				workshop_audio.play_cue("complete")
 				break
+		decision_film.note(model,opening_shift)
 		tell_costs(minute_before)
 		# Time the budget could not simulate is dropped, not owed.
 		if paced: accumulator=minf(accumulator,MAX_TICKS_PER_FRAME*SECONDS_PER_TICK)
@@ -2824,6 +2902,7 @@ func _draw() -> void:
 	floor_painter._draw()
 	inventory_surface.draw_floor()
 	floor_signals.draw()
+	room_voices.draw()
 	foreman.draw()
 	placement_tool.draw_blueprint_overlay()
 	floor_camera.draw_stack_chip()
@@ -2887,7 +2966,8 @@ func open_workshop_library(): return casual_mode.open_workshop_library()
 
 func open_campaign_builder() -> void: casual_mode.open_campaign_builder()
 
-func start_workplace_case(source: String) -> String:
+## `noted` is false for the small floor, which leaves no record (#1702).
+func start_workplace_case(source: String, noted: bool=true) -> String:
 	var result: Dictionary=ScenarioIo.parse(source)
 	if result.has("error"): return result.error
 	reset_shift(false)
@@ -2896,7 +2976,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	var record_note: String=LearnerRecord.note_opened(str(model.s.workplace.name)) # #1782
+	var record_note: String=LearnerRecord.note_opened(str(model.s.workplace.name)) if noted else "" # #1782
 	set_status(L.f("Welcome to %s.",L.dynamic(L.t(model.s.workplace.name))) if record_note.is_empty() else record_note)
 	if shell.is_open(): shell.enter_session()
 	refresh()
@@ -2960,7 +3040,7 @@ func open_casual_orders() -> void: casual_mode.open_casual_orders()
 
 func fit_site_camera() -> void: floor_camera.fit_site_camera()
 
-func open_site_setup() -> void: casual_mode.open_site_setup()
+func open_site_setup(copy: String="") -> void: casual_mode.open_site_setup(copy)
 
 func open_workplace_import(site_setup: bool=false) -> void: casual_mode.open_workplace_import(site_setup)
 
