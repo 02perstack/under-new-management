@@ -257,11 +257,14 @@ static func strongest_rapport(model, index: int) -> int:
 ## Shift close review: morale changes, notices, kept/broken retention commitments.
 static func close_shift(model) -> void:
 	if not enabled(model): return
+	LostExperience.close_shift(model)
+	model.SiteMarket.each_crew(model,close_crew)
+
+static func close_crew(model) -> void:
 	ensure(model)
 	var s: Dictionary=model.s
 	var shift: int=int(s.business.get("shift",1))
 	var difficulty: int=clampi(int(s.business.get("difficulty",1)),0,2)
-	LostExperience.close_shift(model)
 	for index in s.workers.size():
 		var worker: Dictionary=s.workers[index]
 		if departed(worker): continue
@@ -326,21 +329,28 @@ static func close_shift(model) -> void:
 			model.log_f("%s handed in notice (%s). Talk to them before shift %d.",[worker.name,cause,shift+NOTICE_SHIFTS])
 		# The review records what morale actually did, including the commitment and the 0-100 limit (#125).
 		state.last_review={"shift":shift,"change":int(state.morale)-start,"reasons":reasons}
+		if model.SiteMarket.out_of_view(s) and int(state.get("notice",{}).get("given_shift",-1))==shift:
+			model.log_f("%s works at %s. Switch to that site under Sites to talk to them.",[worker.name,str(model.SiteMarket.record(s,model.SiteMarket.current(s)).name)])
 
-## New shift: overnight recovery and departures that are now due.
+## New shift: overnight recovery and departures that are now due, at every site.
 static func open_shift(model, rested: bool=true) -> void:
+	start_scheduled_ideas(model)
+	model.SiteMarket.each_crew(model,open_crew.bind(rested))
+
+static func open_crew(model, rested: bool) -> void:
 	RoomAbilities.open_shift(model)
 	People.end_temporary(model)
-	start_scheduled_ideas(model)
 	if not enabled(model): return
 	ensure(model)
 	var shift: int=int(model.s.business.get("shift",1))
+	var unseen: bool=model.SiteMarket.out_of_view(model.s)
+	var awake: Array=[] if unseen else model.s.business.get("night",{}).get("crew",[]).map(func(i): return int(i)) # the night run is of the site in view
 	for index in model.s.workers.size():
 		var worker: Dictionary=model.s.workers[index]
 		if departed(worker): continue
 		var state: Dictionary=worker.wellbeing
 		# #28: no free recovery on a running clock; whoever worked the unattended night earned only their real rest.
-		if rested and index not in model.s.business.get("night",{}).get("crew",[]).map(func(i): return int(i)):
+		if rested and index not in awake:
 			state.fatigue=maxi(0,int(state.fatigue)-OVERNIGHT_RECOVERY)
 		if state.has("notice") and shift>=int(state.notice.leave_shift):
 			state.leaving=true
@@ -349,7 +359,7 @@ static func open_shift(model, rested: bool=true) -> void:
 			else:
 				model.log_f("%s will leave after finishing their current assignment.",[worker.name])
 	People.open_shift_overtime(model)
-	raise_requests(model)
+	if not unseen: raise_requests(model) # nobody could answer there, and no answer would count against the player
 
 ## A worker holding a dock, equipment or vehicle duty still has the load; they leave once it is handed over.
 static func on_duty(worker: Dictionary) -> bool:

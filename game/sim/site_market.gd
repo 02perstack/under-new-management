@@ -142,6 +142,22 @@ static func swap(model, id: String) -> void:
 	section.current=id
 
 
+static func out_of_view(state: Dictionary) -> bool: return data(state).has("away")
+
+
+## Runs `step` for the crew in view and then for the crew of every other site, each with its own floor in place.
+static func each_crew(model, step: Callable) -> void:
+	step.call(model)
+	var section: Dictionary=data(model.s)
+	var home: String=current(model.s)
+	for id in section.get("parked",{}).keys():
+		swap(model,id)
+		section.away=true
+		step.call(model)
+		section.erase("away")
+		swap(model,home)
+
+
 ## #371: one minute on every parked floor, in the order the viewed floor takes its own (Simulation.tick).
 ## Limit: orders, dispatch bay and cash are shared; scripted cases, delegation and routed work orders stay with the floor in view.
 static func run_parked(model) -> void:

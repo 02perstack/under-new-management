@@ -13802,7 +13802,7 @@
     "description": "Both sites run on the shared clock and the owner can switch with orders in production (#371)",
     "release": "v1",
     "owner": "Candidate acceptance",
-    "acceptance": "site_market_tests.gd: with orders in production a switch succeeds; the site out of view keeps working and finishes an order; a second-site order progresses while the first is in view; the state is valid every minute, saves and reloads and runs the same afterwards; the dispatch lead stays with their own site.",
+    "acceptance": "site_market_tests.gd: with orders in production a switch succeeds; the site out of view keeps working and finishes an order; a second-site order progresses while the first is in view; the state is valid every minute, saves and reloads and runs the same afterwards; the dispatch lead stays with their own site. When a shift opens, every crew has had its night's rest, once, and a notice runs its course at a site out of view: who is not asked leaves on the day that was said, who was promised something and got it stays, and the log names the site. The same shop played for three shifts in view and parked has the same work, the same tiredness in every minute and the same people worn out. Requests for time off are made only at the site in view.",
     "status": "implemented",
     "sources": [
       "game/sim/site_market.gd",
@@ -24045,7 +24045,7 @@
   {
     "id": "ACC-4321",
     "description": "#293: a second site can be entered after any everyday crew record at the first, and is never paid for when it cannot",
-    "acceptance": "site_market_tests.gd: after each of a huddle, handover, appointment, talk, lesson and process audit, a second site opens, is entered, saved and left again, with the first site's records as they were; a site that could not be entered is refused before any money is taken. The same holds for every finished record that names crew by their place: a counted or running week, an imagined failure, a stop signal, a plan said back, a stand-in, safety reports and incidents, practice, a scripted case, a work order, the quality book, an installation, an exercise fault and the announced problem of the shift. They keep what happened and say 'Someone now at another site'. A handover, safety report, repair, case or installation that still needs the person is refused with that reason.",
+    "acceptance": "site_market_tests.gd: after each of a huddle, handover, appointment, talk, lesson and process audit, a second site opens, is entered, saved and left again, with the first site's records as they were; a site that could not be entered is refused before any money is taken. The same holds for every finished record that names crew by their place: a counted or running week, an imagined failure, a stop signal, a plan said back, a stand-in, safety reports and incidents, practice, a scripted case, a work order, the quality book, an installation, an exercise fault and the announced problem of the shift, also where a plan said back names them. They keep what happened and say 'Someone now at another site'. A handover, safety report, repair, case or installation that still needs the person is refused with that reason.",
     "release": "v1",
     "owner": "Simulation",
     "status": "implemented",

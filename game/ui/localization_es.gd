@@ -8369,6 +8369,7 @@ const POLISH={
 	"%s and %s now hand work over smoothly.":"%s y %s ya se pasan el trabajo con fluidez.",
 	"%s withdrew their notice. The commitment was kept.":"%s retiró su preaviso. Se cumplió el compromiso.",
 	"%s: the retention commitment was not kept. They will leave at shift %d.":"%s: no se cumplió el compromiso de retención. Se irá en el turno %d.",
+	"%s works at %s. Switch to that site under Sites to talk to them.":"%s trabaja en %s. Cambia a ese sitio en Sitios para hablar con esta persona.",
 	"%s handed in notice (%s). Talk to them before shift %d.":"%s presentó su preaviso (%s). Habla con esta persona antes del turno %d.",
 	"%s will leave after finishing their current assignment.":"%s se irá al terminar su tarea actual.",
 	"%s has left the company (%s). Their assignments are released.":"%s ha dejado la empresa (%s). Sus asignaciones quedan liberadas.",
