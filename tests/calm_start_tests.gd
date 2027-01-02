@@ -172,5 +172,5 @@ func settings_page(shell) -> void:
 	check(Calm.shown(shell).is_empty(),"the calmer screen starts folded again")
 	L.select_locale("es")
 	await show_page(shell,"door_Learn")
-	check(more(shell)!=null and more(shell).text=="Mostrar todo (6 más)","in Spanish the same buttons wait")
+	check(more(shell)!=null and more(shell).text=="Mostrar todo (12 más)","in Spanish the same buttons wait")
 	L.select_locale("en")
