@@ -111,7 +111,7 @@ static func forget(number: int) -> void:
 	for row in results(number): DirAccess.remove_absolute(DIR.path_join(row.file))
 
 ## The first measure in which two days differ: {"winner": 0 or 1, "measure": its row in MEASURES}, or {} when every figure is the same.
-static func decide(a: Dictionary, b: Dictionary) -> Dictionary:
-	for measure in MEASURES:
+static func decide(a: Dictionary, b: Dictionary, measures: Array=MEASURES) -> Dictionary:
+	for measure in measures:
 		if a[measure[0]]!=b[measure[0]]: return {"winner":int((a[measure[0]]<b[measure[0]])==(measure[2]>0)),"measure":measure}
 	return {}

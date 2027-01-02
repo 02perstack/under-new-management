@@ -6,6 +6,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 const Trial=preload("res://game/sim/layout_trial.gd")
 const Gallery=preload("res://game/sim/place_gallery.gd")
+const DuelUi=preload("res://game/planner/layout_duel_ui.gd")
 const WORKSHOP="res://Training/showcase-small-fabrication.json"
 const WIDTH=680.0
 var editor
@@ -19,7 +20,7 @@ func _init(owner_editor, first_plan: String) -> void:
 	var scroller=ScrollContainer.new()
 	scroller.follow_focus=true
 	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	scroller.custom_minimum_size=Vector2(WIDTH,420)
+	scroller.custom_minimum_size=Vector2(WIDTH,minf(420,editor.get_tree().root.get_visible_rect().size.y-140)) # a low window keeps its button in sight
 	add_child(scroller)
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroller.add_child(body)
@@ -30,6 +31,7 @@ func _init(owner_editor, first_plan: String) -> void:
 	heading("Or take a challenge")
 	for challenge in Challenges.LIST:
 		card("Challenge_"+challenge.id,challenge.name,Challenges.task(challenge),JSON.stringify(Challenges.plan(challenge),"\t"),records(Challenges.best(challenge.id)))
+	DuelUi.start_card(self)
 	var earlier: Array=Trial.earlier()
 	if not earlier.is_empty(): heading("Your earlier plans")
 	for entry in earlier: earlier_card(entry)
@@ -73,7 +75,7 @@ func earlier_card(entry: Dictionary) -> void:
 		row.queue_free()
 		get_ok_button().grab_focus()))
 
-func card(key: String, caption: String, brief: String, plan: String, below: String="") -> HBoxContainer:
+func card(key: String, caption: String, brief: String, plan: String, below: String="", press: Callable=Callable()) -> HBoxContainer:
 	var row=HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
 	body.add_child(row)
@@ -83,7 +85,8 @@ func card(key: String, caption: String, brief: String, plan: String, below: Stri
 	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var choose: Button=editor.tool_button(row,key,caption)
 	choose.custom_minimum_size.x=WIDTH*0.34
-	choose.pressed.connect(func():
+	if press.is_valid(): choose.pressed.connect(press)
+	else: choose.pressed.connect(func():
 		editor.open_plan(plan,true,L.t("Undo edit brings your earlier plan back."))
 		hide()
 		queue_free())

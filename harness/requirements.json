@@ -39635,5 +39635,144 @@
   "ACC-6901"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-7150",
+ "description": "Ten short answers of a team leader become a playable case with one decision and no score; the same answers in a file open again, and a damaged, newer or changed file is refused (#1681).",
+ "acceptance": "work_case_tests.gd: each question refuses an empty, too long or unusable answer by name, both answers lead to the end in both languages, the leader's own answer is not always the first, and a file cannot claim a review. file_version_tests.gd: older and newer versions are named.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/work_case.gd",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/work_case_tests.gd",
+  "tests/file_version_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A team leader writes a case from a real day and a colleague plays it."
+},
+{
+ "id": "ACC-7151",
+ "description": "Before the case is saved the game lists words that look like names or contact details, asks to change each one or to call it invented, reminds the leader of details, and says what the check can miss (#1681).",
+ "acceptance": "work_case_tests.gd: names, a company, an e-mail address and a telephone number are found, ordinary starts of sentences are not, nothing is saved while a word is open, and the ticks are remembered.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/work_case.gd",
+  "game/ui/work_case_ui.gd"
+ ],
+ "tests": [
+  "tests/work_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7150"
+ ],
+ "next_action": "Somebody who knows data protection reads the reminder."
+},
+{
+ "id": "ACC-7152",
+ "description": "The form, the page with names and the end of the case work with the keys and on a phone; answers stay after Back and after a refusal, the case is marked as written by a player and not reviewed, and it enters neither the learner record nor a save (#1681).",
+ "acceptance": "work_case_tests.gd: the whole way from the list to the file and from the file to the end, in English and Spanish, the question before answers are replaced, and every control at 844x390 and 800x600 in the largest Spanish text.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/work_case_ui.gd",
+  "game/ui/role_day_ui.gd",
+  "game/ui/role_day_end.gd"
+ ],
+ "tests": [
+  "tests/work_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7150",
+  "ACC-7151"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-7140",
+ "description": "A tested plan of the site designer in which every order left can be saved as a challenge file, which holds the layout and the first orders and no results (#1668)",
+ "acceptance": "layout_duel_tests.gd: files, page: the file opens as the same challenge, and a plan that is not finished or not plain is not saved",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_duel.gd",
+  "game/planner/layout_duel_ui.gd",
+  "game/planner/layout_trial_panel.gd"
+ ],
+ "tests": [
+  "tests/layout_duel_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5854"
+ ],
+ "next_action": "The suite was written without a run. Run it, then let two players exchange a file."
+},
+{
+ "id": "ACC-7141",
+ "description": "Another player opens the file under New plan; known keys and plain data only, a size limit, and the figures of the layout to beat are played again on opening (#1668)",
+ "acceptance": "layout_duel_tests.gd: files, kept: eighteen changed files and three broken ones refused with a reason; file_version_tests.gd: older and newer versions",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_duel.gd",
+  "game/planner/layout_duel_ui.gd",
+  "game/planner/layout_start_dialog.gd"
+ ],
+ "tests": [
+  "tests/layout_duel_tests.gd",
+  "tests/file_version_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7140"
+ ],
+ "next_action": "The suite was written without a run. Run it, then let two players exchange a file."
+},
+{
+ "id": "ACC-7142",
+ "description": "Both layouts play the same simulated shift with the same orders; the page says which measures decide and in which order, a draw is not a win, and machines cost no more than those of the first layout (#1668)",
+ "acceptance": "layout_duel_tests.gd: contest, page, small_windows: win, draw and weaker layout, changed orders, crew, hall and machines do not count, large Spanish text at 844x390 and 800x600",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_duel.gd",
+  "game/planner/layout_duel_ui.gd",
+  "game/sim/layout_challenges.gd",
+  "game/sim/crew_race.gd"
+ ],
+ "tests": [
+  "tests/layout_duel_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7141"
+ ],
+ "next_action": "The suite was written without a run. Run it, then let two players exchange a file."
+},
+{
+ "id": "ACC-7143",
+ "description": "After a win the better layout is the one to beat and a seeded rule changes the demand, always from the first orders with the same pieces; one sentence says what changed (#1668)",
+ "acceptance": "layout_duel_tests.gd: demand, contest, page: forty rounds of three numbers, two layouts that change places when the demand changes, and the same next round for everybody",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_duel.gd",
+  "game/planner/layout_duel_ui.gd"
+ ],
+ "tests": [
+  "tests/layout_duel_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7142"
+ ],
+ "next_action": "The suite was written without a run. Run it, then let two players exchange a file."
 }
 ]

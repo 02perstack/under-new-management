@@ -68,6 +68,8 @@ const DANGER=["exposed_minutes","held_minutes","unexposed","told_at_once","fixed
 
 ## #1551: days a trainer opened from a file in this visit, as role_day_pack.gd checked them: "assessed/<id>" -> {"day", "goals_shown"}.
 static var assessed: Dictionary={}
+## #1681: cases that players wrote about their own work, as work_case.gd made them in this visit: id -> day. Played like a dilemma.
+static var written: Dictionary={}
 
 static var _read: Dictionary={} # each file of days is a megabyte, so it is parsed once
 
@@ -92,6 +94,7 @@ static func open_cases() -> Dictionary:
 ## The day, dilemma or open case with this id, {} when there is none. A copy, so that a day played never changes the data.
 static func entry_for(id: String) -> Dictionary:
 	if assessed.has(id): return assessed[id].day.duplicate(true)
+	if written.has(id): return written[id].duplicate(true)
 	return dilemmas().get(id,open_cases().get(id,roles().get(id,{}))).duplicate(true)
 
 ## A choice can decide how the day goes on (#1556, #1570): an option with `moments` puts those before the ones that follow for everybody,

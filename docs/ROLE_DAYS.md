@@ -42,6 +42,16 @@ Two days added on 25 December 2026. The adviser commands nobody: follow a signat
 
 `tests/open_case_tests.gd` plays the ways through both days.
 
+## A case from your own work (#1681)
+
+A team leader can turn a day from their own work into a case. **A case from your own work**, under **Days without a question** in the role days, asks ten questions: what it is called, who, when and where, the work, what went wrong, what the leader did and what came of it, what else was possible and what would have come of that, and what the leader would do today and why. Each answer is one line of up to 280 characters, the name 80.
+
+`game/sim/work_case.gd` puts the answers into one fixed dilemma with one decision, plays it once from end to end in both languages and keeps nothing. The player writes an own answer first, then chooses, and then reads both answers and what the writer says worked. There is no goal and no score, because only people who were there can say which answer was right; the page says so. Every page of the case says that a player wrote it and nobody has reviewed it, whatever the file claims.
+
+Before saving, the game lists e-mail and web addresses, long numbers, every word with a capital letter in the answer about who takes part, and such words inside a sentence elsewhere. The leader changes each one or ticks that it is invented. **The check misses names** at the start of a sentence and in small letters, and it cannot tell whether a case can still be recognised. The page says that too.
+
+The file holds the ten answers: `{"format": "under-new-management-work-case", "version": 1, "review": "...", "answers": {...}}`. Whoever gets it opens it on the same page with **Play a case from a file**. Nothing is sent, and the case enters neither the learner record nor a save. The words stay in the language they were written in.
+
 ## A career (#540)
 
 `Training/roles/career.json` links days in one company: operator, then team leader or quality inspector, then shift supervisor or production planner, then plant manager. `needs` is how many goals of a day open the next job; `help` asks what the player does for their successor; each line of `carry` lays a `setup` over a later day when a figure of an earlier one is in range. `tests/career_tests.gd` plays every later day after both outcomes: the same choices end differently, and one set wins after either.
