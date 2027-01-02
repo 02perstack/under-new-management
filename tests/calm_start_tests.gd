@@ -9,7 +9,7 @@ const SimpleMode=preload("res://game/ui/simple_mode.gd")
 ## The same count stands in docs/planning/first-hour-screens.md: page -> [buttons in all, for a new player].
 ## The floor of a full game, and of a new player in the first shift, in the same table.
 const FLOOR=[44,23]
-const COUNT={"title":[10,7],"door_Learn":[13,7],"door_Play":[10,5],"door_Train others":[8,5],"door_Create":[6,3]}
+const COUNT={"title":[10,7],"door_Learn":[19,7],"door_Play":[10,5],"door_Train others":[8,5],"door_Create":[6,3]}
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
@@ -172,5 +172,5 @@ func settings_page(shell) -> void:
 	check(Calm.shown(shell).is_empty(),"the calmer screen starts folded again")
 	L.select_locale("es")
 	await show_page(shell,"door_Learn")
-	check(more(shell)!=null and more(shell).text=="Mostrar todo (6 más)","in Spanish the same buttons wait")
+	check(more(shell)!=null and more(shell).text=="Mostrar todo (12 más)","in Spanish the same buttons wait")
 	L.select_locale("en")

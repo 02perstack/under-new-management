@@ -100,6 +100,11 @@ var crisis:
 	get:
 		if crisis_page==null: crisis_page=load("res://game/ui/public_crisis_page.gd").new(main)
 		return crisis_page
+var sensor_page=null           ## #1727: a temperature sensor that can drift, and three ways to check it
+var sensor:
+	get:
+		if sensor_page==null: sensor_page=load("res://game/ui/sensor_page.gd").new(main)
+		return sensor_page
 var scrap_page=null           ## #1758: where scrap comes from and what else it could be
 var scrap:
 	get:
@@ -166,7 +171,7 @@ func hold_text(index: int) -> String:
 func hold_causes(index: int) -> String:
 	var parts: Array=[]
 	for key in s().stations[index].holds:
-		parts.append({"report":L.t("safety report"),"obstruction":L.t("blocked access"),"maintenance":L.t("work order"),"utility":L.t("utility loss")}.get(key,key))
+		parts.append({"report":L.t("safety report"),"obstruction":L.t("blocked access"),"maintenance":L.t("work order"),"utility":L.t("utility loss"),"sensor":L.t("its temperature sensor")}.get(key,key))
 	return ", ".join(parts)
 
 ## Two machines can share a name; wiring must say which one.
@@ -230,6 +235,7 @@ func open_desk() -> void:
 	heading("Machines and power")
 	# G-191: without a technician the page can only say that it is closed. Machines are repaired from their own card.
 	if s().has(Maintenance.KEY) or Maintenance.has_technician(model()): link(L.t("Maintenance work orders"),show_maintenance)
+	if s().has("business") and s().has("supply"): link(L.t("Temperature sensor"),func(): sensor.open())
 	link(L.t("Power outage and safe restart"),show_power)
 	link(L.t("Business continuity"),show_continuity)
 	heading("The whole business")
@@ -1067,6 +1073,7 @@ func show_continuity() -> void:
 	link(L.f("Compare the three responses over %dm",COMPARE_MINUTES),func():
 		last_result=response_comparison(kind,plan)
 		show_continuity())
+	if s().has("business"): link(L.t("Work without the system"),func(): crisis.show_manual())
 	var events: Array=s().get(Maintenance.CONTINUITY,{}).get("events",[])
 	lines.append("")
 	if events.is_empty(): lines.append(L.t("No disruptions recorded."))

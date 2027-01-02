@@ -38023,5 +38023,1017 @@
   "ACC-6227"
  ],
  "next_action": "Somebody who knows how organisations treat people who report problems, and an employment lawyer, read the fifteen short scenes and the three ends. They are drafts and nobody has reviewed them. Twelve shifts stand for the year that the issue names."
+},
+{
+ "id": "ACC-6850",
+ "description": "Every key of the state and of a person has a decided home: one for each site, one for the business, or short-lived.",
+ "acceptance": "every_feature_tests.gd: the keys the sources write and the keys a played campaign holds are compared with FLOOR_KEYS and the tables of the suite; a business record may not name a person, a machine or a tile of one floor. The keys of a person are read under every name the sources use for one, through constants, and from the dictionary of somebody new.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_market.gd"
+ ],
+ "tests": [
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6851",
+ "description": "A save in the middle of any feature loads and goes on exactly as the game that was not saved.",
+ "acceptance": "every_feature_people_tests.gd: each feature is saved, loaded and played on beside the original, and the states are equal; also at five minutes of a shift.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/handover.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/every_feature_people_tests.gd",
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6852",
+ "description": "An older save without a record that came later loads and goes on.",
+ "acceptance": "every_feature_market_tests.gd: each key that the first public save did not have is taken away, and the game loads and plays a shift on.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/ledger.gd"
+ ],
+ "tests": [
+  "tests/every_feature_market_tests.gd",
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6853",
+ "description": "With a second site nothing is lost, nothing exists twice, and what is open falls due out of view as it does in view.",
+ "acceptance": "every_feature_tests.gd: each feature goes there and back unchanged, and two shifts out of view are compared with two shifts in view.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_market.gd"
+ ],
+ "tests": [
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6854",
+ "description": "Somebody who is ill, has the day off or leaves in the middle of a feature breaks nothing, and nothing open waits for somebody who is gone.",
+ "acceptance": "every_feature_people_tests.gd: each feature that names a person is played on for each of the three. Whom a feature waits for is found while they are there, so the check after they have left can fail; where a name may stay, the suite gives the reason in words; where it stays until somebody else is named, somebody else is named.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/crew_wellbeing.gd",
+  "game/sim/week_promises.gd",
+  "game/sim/difficult_conversation.gd"
+ ],
+ "tests": [
+  "tests/every_feature_people_tests.gd",
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6855",
+ "description": "A firm of a class market gets the same result with and without the stories of the crew.",
+ "acceptance": "every_feature_market_tests.gd: a firm plays three shifts with each feature, and its orders, cash and tiredness equal the results stored in fixtures/market-firm-results.json, so that a rule that forgets to ask whether somebody leads the crew is seen; no such record may appear.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/simulation.gd",
+  "game/sim/market.gd",
+  "fixtures/market-firm-results.json"
+ ],
+ "tests": [
+  "tests/every_feature_market_tests.gd",
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6856",
+ "description": "A learner can tell ordinary variation from a real change (#1679)",
+ "acceptance": "ordinary_days_tests.gd: thirty days from a fixed seed are shown before any day can be judged; ten days are then reacted to or waited out, one at a time. Waiting, reacting and the learner's own choices are computed from the same draws and checked by a second calculation; over 200 days reacting to every day lies clearly further from the usual. The average and the limits are in the words and the chart before day 31. The chart tells its lines apart by marker and name, has a name for a screen reader, and every figure is written in the text. Nothing is saved. A draft in English and Spanish, not reviewed.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/ordinary_days.gd",
+  "game/ui/ordinary_days_ui.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/ordinary_days_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who teaches statistical thinking reads the page."
+},
+{
+ "id": "ACC-6857",
+ "description": "A learner can begin a design where the customer uses the product (#1697)",
+ "acceptance": "customer_visit_tests.gd: a shop orders a bigger cabinet; the learner watches three of five moments, none of which states the need, and chooses the place, contents and closing of the product. The result says which parts follow from a moment that was watched, what follows after a month, and what making it as ordered gives. Nothing is saved in the factory. The fitting answer is not always in the same place and is the longest or shortest at most once in three. A draft in English and Spanish, not reviewed.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/customer-visit.json",
+  "game/ui/customer_visit_ui.gd",
+  "game/ui/shell.gd",
+  "game/sim/teaching_notes.gd"
+ ],
+ "tests": [
+  "tests/customer_visit_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who designs products or repairs bicycles reads the case."
+},
+{
+ "id": "ACC-6870",
+ "description": "A learner can take a failed part to pieces: turn it, see the sign and link it to a cause (#1688)",
+ "acceptance": "failed_part_tests.gd: the inner ring of a ball bearing with three marks of different shapes (ragged pit, row of dents, burnt band), each also described in words and reachable by keys; the learner turns it and links each mark to a cause. Nothing is saved.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/failed_part.gd",
+  "game/ui/failed_part_ui.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/failed_part_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "ACC-6871: a fitter checks the marks and causes."
+},
+{
+ "id": "ACC-6871",
+ "description": "A named fitter has checked what each sign on the failed part means (#1688)",
+ "acceptance": "a fitter's check recorded with name and date",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "open",
+ "sources": [
+  "game/sim/failed_part.gd"
+ ],
+ "tests": [
+  "tests/failed_part_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6870"
+ ],
+ "next_action": "Find a fitter."
+},
+{
+ "id": "ACC-6872",
+ "description": "A learner can take seconds out of a high-volume line (#1691)",
+ "acceptance": "line_seconds_tests.gd: one line with one product and four changes; the cost per piece is computed from price over pieces, wages, seconds and scrap after each change, for 20,000 and 2,000,000 pieces; a new press loses the short run and wins the long one; no single change is best in both. Nothing is saved.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/line_seconds.gd",
+  "game/ui/line_seconds_ui.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/line_seconds_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who plans production reads the page."
+},
+{
+ "id": "ACC-6873",
+ "description": "A design is improved through about thirty trials of one change each, with a notebook that keeps every setting and result and says only what the trials rule out (#1694)",
+ "acceptance": "lid_trials_tests.gd: a careful learner ends in 30 trials and a careless one does not; a second search agrees with the notebook over random notebooks; a repeat is not praised; no hint",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/lid_trials.gd",
+  "game/ui/lid_trials_ui.gd"
+ ],
+ "tests": [
+  "tests/lid_trials_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A qualified person reviews the draft text."
+},
+{
+ "id": "ACC-6874",
+ "description": "A door is closed gently with odd parts and a small budget; an answer is judged by the sums of what its parts do, and a working one passes on as a short text (#1700)",
+ "acceptance": "odd_parts_tests.gd: four unlike sets work, the strongest pull alone slams, a code is copied and typed back, and bad texts are refused",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/odd_parts.gd",
+  "game/ui/odd_parts_ui.gd"
+ ],
+ "tests": [
+  "tests/odd_parts_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A qualified person reviews the draft text."
+},
+{
+ "id": "ACC-6859",
+ "description": "A learner judges lines of which some have really changed, and corrects by the average of several days (#1679)",
+ "acceptance": "ordinary_days_tests.gd: after the ten ordinary days come three lines with their average and limits; one has only chance and a day that looks bad, one shows its change by eight days in a row, one by a day outside the limits, so that neither answer is always right. Each answer is explained. The page corrects the real fall by the day of the sign and by the average of the five days after it: the second leaves the line within 2 points of the usual and without a new sign, the first does not; over 190 starting days the first misses by more. A second calculation in the test gives the same sums. The rule of eight is called a sign that chance seldom explains, and the page names the day on which it is wrong. English and Spanish, large text, keyboard. Not reviewed.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/ordinary_days.gd",
+  "game/ui/ordinary_days_ui.gd"
+ ],
+ "tests": [
+  "tests/ordinary_days_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6856"
+ ],
+ "next_action": "A person who teaches statistical thinking reads the page."
+},
+{
+ "id": "ACC-6858",
+ "description": "A save from when two sites shared their vehicles, dock doors, markings, preparation, promised weeks and installations gives each site its own, and both can be entered (#293, #371)",
+ "acceptance": "site_market_tests.gd: a save as the older game wrote it, with either site in view and with or without the vehicles of a scenario, is loaded, switched, saved, loaded again and played on; every vehicle, door, marking, load, operating record, agreement and installation is at its own site, none is lost or doubled. every_feature_tests.gd: the same for each feature. A week or a second plan begun after a night run stays with the site that began it, and who left before the save was written is no longer a warden or first aider at any site.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_split.gd",
+  "game/sim/site_market.gd",
+  "game/sim/simulation.gd",
+  "game/sim/safety_drills.gd"
+ ],
+ "tests": [
+  "tests/site_market_tests.gd",
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6853"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6700",
+ "description": "A crew leader practises the first minute after an alarm with a limit on time and words (#1721)",
+ "acceptance": "first_minute_tests.gd: one smoke alarm sounds on the player's own floor in the middle of a shift, with the crew who are at work then (on a break counts, leave, sickness and having left do not) and one contractor who knows another signal. Sentences cost words and seconds: 40 words, 60 seconds. One press says one sentence. The drill moves no money, time, work or person, goes on after saving and loading or later in the shift, and gives the same result for the same shift and words. English and Spanish have the same number of words.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/emergency_replay.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-3662"
+ ],
+ "next_action": "A qualified person must check the texts and the assumptions. Nobody has played it yet."
+},
+{
+ "id": "ACC-6701",
+ "description": "After the drill the minute is replayed from above with what each person did (#1721)",
+ "acceptance": "first_minute_tests.gd what_people_do() and screen(): the floor from above goes second by second or as a short film, with shapes as well as colours, and stops in steps with reduced motion. The same minute is written out per person: what they heard, from whom, when they left. News changes on its way to the back; one person stands still until named or until the leader says that they are worried too; a claim that everybody is out and a rumour are set against the facts. One point to practise next. Opens at 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/emergency_replay.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the texts and the assumptions. Nobody has played it yet."
+},
+{
+ "id": "ACC-6702",
+ "description": "After an evacuation a crew leader counts people who are not on the roster too (#1724)",
+ "acceptance": "headcount_tests.gd: the crew at work, every contractor who is signed in, a visitor, a lorry driver, a visitor of yesterday and one of the crew in the washroom. People on leave are marked as away; who left the company is not there. Where the leader stands decides what they see. Questions cost seconds, a name can be taken back, and nobody can name a person they have not heard of. Goes on after saving and loading. English, Spanish and 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6703",
+ "description": "The count is compared with who is really inside, and each gap is traced to the morning list (#1724)",
+ "acceptance": "headcount_tests.gd the_gaps() and mended_list(): missed people and names of people who are not inside stand beside the truth, each with its cause. The page shows what the list of the morning did not know. Three habits (drivers sign in, visitors sign out, who leaves the floor says so) change the next list, never a count that is under way. Three public sources with their links are on the page.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6704",
+ "description": "Before machines restart after an alarm, each has its named checks and somebody with the authority says yes (#1728)",
+ "acceptance": "safe_return_tests.gd: three checks for the building and four for each of up to three machines of the player's own floor. What a check finds must be put right. Only a person who may restart in the running game can say yes, by name, and only to a machine without an open check; with nobody there the owner decides by telephone. Leaving machines off is always allowed. Moves nothing in the game. Goes on after saving and loading and after machines are sold. English, Spanish and 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/safe_return.gd",
+  "game/sim/safety_incidents.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/safe_return_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the checks and the examples of harm. Nobody has played it yet."
+},
+{
+ "id": "ACC-6705",
+ "description": "A waiting customer presses for a restart, and a missed check shows its harm (#1728)",
+ "acceptance": "safe_return_tests.gd pressure() and one_missed(): the customer of the next open order rings up to three times; a promise to start at once is named afterwards. A start with an open check is allowed and shows at once what the check would have found and an example of what can follow, in calm words; where nothing was wrong, the page says that this was luck. Two public sources with their links are on the page.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/safe_return.gd",
+  "game/sim/safety_incidents.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/safe_return_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the checks and the examples of harm. Nobody has played it yet."
+},
+{
+ "id": "ACC-6706",
+ "description": "A crew leader lives the week after an accident as an exercise (#1731)",
+ "acceptance": "week_after_tests.gd: an hour for three visits on the next morning and again on day 4, the question of the crew on day 2 with a comfortable and an honest answer, two things for the plan of the first ordinary week, and a month later, where both answers are heard again. The page names who had no visit that was about them, and a question about work on a first visit. Moves no work, money, morale or person. Goes on after saving at every step, when people leave and in the next shift; a second site has its own. One press does one thing. English, Spanish and 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/week_after.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/week_after_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6707",
+ "description": "Six people react to the same accident in six ways, and one of them goes quiet (#1731)",
+ "acceptance": "week_after_tests.gd texts() and who_plays(): the one who was hurt, the one who made the mistake, one who works too fast, one who goes quiet, one who is angry and one who is all right each look different on two days and answer every sentence in their own way. The crew at work plays the parts, others fill up where fewer than six are there, and the parts move on with every start. No reaction is called wrong and nothing is diagnosed.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/week_after.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/ui/safety_tabs/drills.gd"
+ ],
+ "tests": [
+  "tests/week_after_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6706"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6708",
+ "description": "An adviser checks what the week after an accident tells a crew leader (#1731)",
+ "acceptance": "The page says that the texts are an unreviewed draft, no medical or psychological advice, and that a real site follows its own plan. Open, because criterion 3 of #1731 asks that an adviser checks the advice, and nobody has.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "open",
+ "sources": [
+  "game/data/emergency_rehearsal.json"
+ ],
+ "tests": [],
+ "dependencies": [
+  "ACC-6706"
+ ],
+ "next_action": "A named person who supports people after accidents reads the week in both languages."
+},
+{
+ "id": "ACC-6709",
+ "description": "The first minute comes back at another hour, with other people and one changed detail (#1733)",
+ "acceptance": "drill_series_tests.gd what_changes(), what_it_does() and can_hold(): each repeated alarm takes the hour (now, the break, the end of a night shift) and the detail (a locked second door, a loud machine, a telephone that is not in its place) that were drilled least, never those of the last time. The crew stands in other places and from three people on one is away. A floor with one door gets no locked second door. Everybody can be out in every one of these drills on the starting floor. The count and the return change their people and faults with every start, as before, but not the hour. Moves nothing in the game; goes on after saving and loading.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/drill_series.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6700"
+ ],
+ "next_action": "A qualified person must check the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6710",
+ "description": "A crew leader compares the drills with each other (#1733)",
+ "acceptance": "drill_series_tests.gd comparing(), saves() and screen(): the last six drills of each part stand one under another, each with its change in people missed, time and words against the one before, and from the first to the last. A part holds after two drills in a row with nobody missed; two first minutes that are alike do not count, nor does leaving every machine off. 24 drills are kept, and the part with the most makes room. English, Spanish and 844x390.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/drill_series.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd",
+  "game/sim/headcount.gd",
+  "game/sim/safe_return.gd"
+ ],
+ "tests": [
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6709"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6711",
+ "description": "The drills suggest the next weak point (#1733)",
+ "acceptance": "drill_series_tests.gd weak_points(): first the part whose last drill missed the largest share, with how often the same point came up in the last three drills, then a part that was never practised, then a second time, then what is left although it holds, then an hour or a detail that was not tried. The same drills always give the same suggestion.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/drill_series.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6710"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6750",
+ "description": "A supervisor practises on three false messages of growing quality (#1737)",
+ "acceptance": "false_message_tests.gd screen(): opened from the alert inbox; a crude gift card demand, a request for a password under the owner's name, and a changed bank account in the usual thread that asks not to be checked. Every message offers a check through another channel, never in the same place and never as the longest answer, and the end says what gave each one away. Nothing is saved or moved.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/false-messages.json",
+  "game/ui/false_message_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/false_message_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6751",
+ "description": "A person who reports a mistake is praised (#1737)",
+ "acceptance": "false_message_tests.gd screen(): a crew member who is at work says they typed their password into a page; praising them gets the password changed and the owner admits to having been fooled too, blaming or keeping quiet shows what is lost.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/false-messages.json",
+  "game/ui/false_message_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/false_message_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6750"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6752",
+ "description": "A person who knows fraud by message checks the three false messages and the answers",
+ "acceptance": "A named person from outside the project has read Training/cases/false-messages.json in English and Spanish and said what is wrong; until then the page says it is a draft.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "open",
+ "sources": [
+  "Training/cases/false-messages.json",
+  "game/ui/false_message_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/false_message_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6750"
+ ],
+ "next_action": "Needs a named person; see docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6753",
+ "description": "The paper way of working fades when nobody uses it (#1734)",
+ "acceptance": "manual_work_tests.gd fades(): sure for 5 shifts after a practice, slow for 5 more, then forgotten. A sure person enters paper slips in 2 minutes instead of 4 and lets an order start every minute of a records outage; a crew that never practised works as before. When nobody is sure any more, the alert inbox says so.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/manual_work.gd",
+  "game/sim/public_crisis.gd",
+  "game/sim/maintenance.gd"
+ ],
+ "tests": [
+  "tests/manual_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4400"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6754",
+ "description": "A supervisor can let free people practise the paper way on a quiet day (#1734)",
+ "acceptance": "manual_work_tests.gd practice(), screen(): offered when at least half of the people at work have nothing to do; ten real minutes off the floor; who is away, busy, in training or has left is not counted, and nobody practises twice in a shift.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/manual_work.gd",
+  "game/ui/public_crisis_page.gd",
+  "game/ui/operations_desk.gd"
+ ],
+ "tests": [
+  "tests/manual_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6753"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6755",
+ "description": "A supervisor can let the system stop once on a busy day, without a warning (#1734)",
+ "acceptance": "manual_work_tests.gd busy_day(), saves(): only when asked for, only in a busy minute with an hour left in the shift; the page then shows how many at work were sure. Saves in the middle, older saves and a second site are covered.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/manual_work.gd",
+  "game/ui/public_crisis_page.gd",
+  "game/sim/simulation.gd",
+  "game/sim/site_market.gd"
+ ],
+ "tests": [
+  "tests/manual_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6753"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6756",
+ "description": "In the restart drill nobody goes in before everybody is counted and the fire service allows it (#1728)",
+ "acceptance": "safe_return_tests.gd not_allowed_yet() and screen(): a check, a repair or a start inside before the count and the permission are in order shows its harm at once, is the next point to practise and never counts as a good drill, also when every check is done in the end. A missing person is reported to the fire service, not searched for by the crew, and only somebody qualified makes the cause safe. A drill from an older save is read by the order of its checks.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/safe_return.gd",
+  "game/sim/drill_series.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/safe_return_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6704"
+ ],
+ "next_action": "A qualified person must check the order of the steps and the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6757",
+ "description": "Only somebody who is inside and hears the leader can be sent to the people at the back (#1721)",
+ "acceptance": "first_minute_tests.gd errands(): the nearest person inside and within reach of the voice goes from where they are at that second, walks to everybody who cannot hear the leader, tells them face to face and walks out; the replay and the words show it and it costs them that time. Nobody is sent back in, nobody goes past the smoke, and with nobody in reach the sentence is not offered. An older save with such a sentence loads.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6701"
+ ],
+ "next_action": "A qualified person must check whether anybody should be sent at all. Nobody has played it yet."
+},
+{
+ "id": "ACC-6758",
+ "description": "An unaccounted person is reported at once, and a name too many is no mistake (#1724)",
+ "acceptance": "headcount_tests.gd at_once(): every silent name reported before any question gives a good drill; names of people who are safe stand as a second figure beside the people inside who were not named, in the count and in the list of drills. Somebody inside who is left out is still a miss. The texts for both cases teach the same rule: report at once, take the name off as soon as somebody knows better. Rows from older saves load.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/first_minute.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6703"
+ ],
+ "next_action": "A qualified person must check the rule and the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6759",
+ "description": "A first minute without the order to leave is not good, and a locked way out is named as a fault (#1733)",
+ "acceptance": "first_minute_tests.gd what_people_do(): a crew that saved itself gives the order to leave as the next point and no good drill, even with a complete call; what only the street hears stands apart from the words to everybody. drill_series_tests.gd screen(): after a drill with the locked door, and where drills are compared, the page says that a locked way out is itself a fault to put right the same day.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/sim/drill_series.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd",
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6709"
+ ],
+ "next_action": "A qualified person must check the texts against the rules of the player's country. Nobody has played it yet."
+},
+{
+ "id": "ACC-6760",
+ "description": "Two counts in a row are never alike, and two alike do not hold (#1733)",
+ "acceptance": "headcount_tests.gd never_alike(), older_counts() and own_words(): from one count to the next the names change and so does who is inside: the driver, the visitor, both or neither, with or without a name left from yesterday. The row keeps which case it was; two rows of the same case do not hold. Each case can be got right by asking. A count or a row from an older save loads as the first case, and a damaged one is refused. Somebody you knew of and left out has a sentence of its own.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/drill_series.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd",
+  "tests/drill_series_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6709"
+ ],
+ "next_action": "A qualified person must check the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6761",
+ "description": "The week after names a promise that was not kept, and the restart drill counts its minutes and orders right (#1731, #1728)",
+ "acceptance": "week_after_tests.gd what_was_left() and screen(): who promised to tell the crew something on day 5 and plans no word about it reads a month later that they waited; the call to the one at home counts as contact. safe_return_tests.gd pressure() and authority(): the customer rings only about an order that this floor still has to make, never one that is made or belongs to the other site; the time for everything includes the call to the owner, and the page says that each answer to the customer takes a minute more.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/week_after.gd",
+  "game/sim/safe_return.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/week_after_tests.gd",
+  "tests/safe_return_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6706",
+  "ACC-6705"
+ ],
+ "next_action": "A named adviser must check the texts of the week after (ACC-6708). Nobody has played it yet."
+},
+{
+ "id": "ACC-6762",
+ "description": "A supervisor sees the facts behind an automatic suggestion before following it (#1725)",
+ "acceptance": "suggestion_check_tests.gd screen(): opened from the alert inbox; six suggestions, four good and two confidently wrong, each with the facts used and, after a look or after the answer, the one it never had. Two looks in all. Nothing is saved or moved.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/automatic-suggestions.json",
+  "game/ui/suggestion_check_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/suggestion_check_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6763",
+ "description": "Blind trust and needless doubt are counted apart (#1725)",
+ "acceptance": "suggestion_check_tests.gd texts() and screen(): wrong suggestions followed and good ones set aside, each out of its own number.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/automatic-suggestions.json",
+  "game/ui/suggestion_check_ui.gd",
+  "game/ui/alert_inbox.gd"
+ ],
+ "tests": [
+  "tests/suggestion_check_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6762"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6764",
+ "description": "A person who knows planning software checks the six suggestions and their facts",
+ "acceptance": "A named person from outside the project has read Training/cases/automatic-suggestions.json in English and Spanish and said what is wrong; until then the page says it is a draft.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "open",
+ "sources": [
+  "Training/cases/automatic-suggestions.json"
+ ],
+ "tests": [
+  "tests/suggestion_check_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6762"
+ ],
+ "next_action": "Needs a person."
+},
+{
+ "id": "ACC-6765",
+ "description": "A case about measuring people in which the crew negotiates three limits (#1730)",
+ "acceptance": "watch_agreement_tests.gd: opened from the Culture page; what is measured, who sees it and when it is deleted are each negotiated with named people of an invented crew, who answer. Nothing is saved or moved, and no statement about a country's law.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/watch-agreement.json",
+  "game/ui/watch_agreement_ui.gd",
+  "game/ui/culture_page.gd"
+ ],
+ "tests": [
+  "tests/watch_agreement_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6766",
+ "description": "The player sees what happens when an agreed limit is broken (#1730)",
+ "acceptance": "watch_agreement_tests.gd screen(): the owner asks for a recording outside the agreement, and the end shows for each of the three limits what follows when it is broken.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/watch-agreement.json",
+  "game/ui/watch_agreement_ui.gd",
+  "game/ui/culture_page.gd"
+ ],
+ "tests": [
+  "tests/watch_agreement_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6765"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6767",
+ "description": "A person who knows workplace monitoring checks the case",
+ "acceptance": "A named person from outside the project has read Training/cases/watch-agreement.json in English and Spanish and said what is wrong; until then the page says it is a draft.",
+ "release": "v1",
+ "owner": "Training",
+ "status": "open",
+ "sources": [
+  "Training/cases/watch-agreement.json"
+ ],
+ "tests": [
+  "tests/watch_agreement_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6765"
+ ],
+ "next_action": "Needs a person."
+},
+{
+ "id": "ACC-6768",
+ "description": "In the emergency drills luck is no good count, and nobody walks out through the smoke (#1724, #1721)",
+ "acceptance": "headcount_tests.gd left_out(): a listed name without an answer that is neither reported nor asked about, and an empty cab without the question who is not on the list, have a line and a next point of their own and are not a good drill, also when the person was safe. first_minute_tests.gd ways_out(): the way out keeps one tile clear of the smoke, by the other door where there is one; the one who was sent goes back the way they came; who has no way round is shown as cut off, and that is the next point.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/first_minute.gd",
+  "game/sim/drill_series.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd",
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6757",
+  "ACC-6758"
+ ],
+ "next_action": "A qualified person must check the rules and the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6769",
+ "description": "The hidden stop of the records system keeps its secret, its price and its promise (#1734)",
+ "acceptance": "manual_work_tests.gd no_stop_then(), forecasts(), after_a_stop() and screen(): who is away for a practice counts as free, and no stop comes during a practice or a night run. A forecast on a copy runs without the stop that was asked for, and a blueprint built through a copy does not call it off. The page shows what the whole stop costs and the work afterwards before it is asked for, names an outage that is still open and leads to it. A save in the middle of a practice goes on, and an older save without the new field loads.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/manual_work.gd",
+  "game/sim/simulation.gd",
+  "game/planner/layout_tools.gd",
+  "game/sim/partial_blueprints.gd",
+  "game/ui/public_crisis_page.gd"
+ ],
+ "tests": [
+  "tests/manual_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6753",
+  "ACC-6755"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6840",
+ "description": "The sensor of one machine drifts slowly, and its reading and the real state are two values (#1727)",
+ "acceptance": "sensor_check_tests.gd drifts(), stops(), forecasts(), saves(): a new sensor is right, then shows a little more or less with every minute of work, by a draw from the run seed. The page and the automatic stop use the reading, breakdowns the real state; every stop is logged with what can be heard at the machine, and a worn machine with a normal reading is named by its sound. Forecasts do not know the drift; older saves, saves in the middle and a second site are covered.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/sensor_check.gd",
+  "game/ui/sensor_page.gd",
+  "game/sim/simulation.gd",
+  "game/sim/safety_incidents.gd"
+ ],
+ "tests": [
+  "tests/sensor_check_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6841",
+ "description": "A supervisor can check the sensor in three ways (#1727)",
+ "acceptance": "sensor_check_tests.gd ways(), screen(): a free person who knows the machine listens, a hand thermometer gives a second reading, and a machine left to cool must show 20 degrees. Each costs what its button says; people who are away, busy or gone are not asked, nothing is paid twice, and a right sensor is never accused.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/sensor_check.gd",
+  "game/ui/sensor_page.gd",
+  "game/ui/operations_desk.gd"
+ ],
+ "tests": [
+  "tests/sensor_check_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6840"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6842",
+ "description": "The price of a false alarm stands beside that of a missed fault (#1727)",
+ "acceptance": "sensor_check_tests.gd mistakes(), screen(): a false alarm costs 15 minutes of the machine and of whoever works at it, a breakdown the repair and a spare part. The page counts both, and an alarm counts as false only after a check that can tell.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/sensor_check.gd",
+  "game/ui/sensor_page.gd"
+ ],
+ "tests": [
+  "tests/sensor_check_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6840"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6843",
+ "description": "In the first minute the smoke stands round the whole machine, and nobody is put where no way leads out (#1721, #1733)",
+ "acceptance": "first_minute_tests.gd large_machines(), closed_corner() and many_floors(): smoke is on every tile that the machine covers and one tile round them, the same for the way out, the choice of the alarm, who may be sent to the back, a blocked door and the replay. In the plain drill, the break and with the second door locked nobody steps into the smoke or walks through a machine, on floors with machines of one and of several tiles and of an odd shape. Nobody takes the break where no way leads to a door; with somebody shut in no drill is held and the page says so. A save with one tile of smoke loads and goes on.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/ui/emergency_replay.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6768"
+ ],
+ "next_action": "A qualified person must check how far smoke reaches in the exercise. Nobody has played it yet."
 }
 ]

@@ -6,6 +6,30 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **A door and odd parts:** a draft practice in which parts made for something else are judged by what they do, and a working answer is shared as a short text.
+- **A lid that does not leak:** a draft practice in which about thirty trials of one change each find a design, with a notebook of what each ruled out.
+- **Learn, Seconds out of a line:** make and take back four changes on a line with one product, and see the cost of each piece after every change for a short and a long run. A new press wins the long run and loses the short one. A draft, not reviewed.
+- **Learn, A part that failed:** turn a failed bearing ring, find a pit, a row of dents and a burnt band, and link each to its cause. Each mark has its own shape and words. A draft, not checked by a fitter.
+- **Two sites in an older save:** each site has its own vehicles, dock doors and markings again, and the main site can be entered.
+- **Learn, A visit before the design:** a shop orders a bigger cabinet; watch how people work there, then design what they need. A draft, not reviewed.
+- **Learn, An ordinary day or a change:** look at thirty ordinary days, then react to or wait out ten more, and see from the same days what each way gives. Then judge three lines of which some have really changed. A draft, not reviewed.
+- **Saves, sites and people who leave:** a save with two deliveries in one minute loads, and so does a very old one with material on the road. Carts and the wear of the floor stay at their own site. Somebody under notice who finished a practice really leaves, and nobody waits for a promise to a person who is gone.
+- **Emergency drills, smoke round the whole machine:** in the first minute the smoke of a large machine stands round all of it, not round one corner, and the replay shows where. Nobody spends the break in a corner without a way out (#1721).
+- **Safety and quality desk, Temperature sensor:** put a sensor on one machine. It stops the machine when it is too warm, until it slowly begins to lie. Compare it with what you hear, a second reading or a simple test.
+- **Work without the system:** the stop on a busy day no longer comes while people practise or at night, no forecast gives it away, and the page shows its price first and names an outage that has to be closed before (#1734).
+- **Emergency drills, no luck and no smoke:** a silent name or an empty lorry cab that nobody asked about is not a good count, also when the person was safe. Nobody walks out through the smoke any more: they take the other door, or the drill shows who is cut off (#1517).
+- **Culture, Agree what may be watched:** an invented case in which the crew negotiates what is measured, who sees it and when it is deleted, and what follows when a limit is broken. A draft that no person who knows the subject has checked.
+- **Alert inbox, Check an automatic suggestion:** six suggestions of an invented planning program with the facts it used; blind trust and needless doubt are counted apart. A draft that no person who knows the subject has checked.
+- **Emergency drills, no two counts alike:** who is inside and who only stands on the list changes from one count to the next, a promise to the crew that is not kept is named a month later, and the customer rings only about an order your floor still has to make (#1517).
+- **Emergency drills, the count and the order to leave:** a silent name is reported at once and never counts against you when the person is safe, a minute without the order to leave is not a good drill, and a locked way out is named as a fault (#1517).
+- **Emergency drills, safer lessons:** in the restart drill nobody goes in before everybody is counted and the fire service allows it, and only somebody who is inside and hears you can be sent to the people at the back (#1517).
+- **Business continuity, Work without the system:** the crew forgets the paper way when nobody uses it. Let free people practise on a quiet day, then have the system stop on a busy one without a warning.
+- **Alert inbox, Is this message real?:** three false messages in the owner's name, each better made than the last, and a colleague who reports a mistake. A draft that no person who knows the subject has checked.
+- **Emergency drills, Practise the first minute:** an alarm sounds on your own floor. You have one minute and 40 words, and a replay from above shows what each person did.
+- **Emergency drills, Count everybody outside:** a visitor, a driver and somebody in the washroom are easy to forget. Your count is set against who was really inside, and you can mend the morning list for the next time.
+- **Emergency drills, Decide when it is safe to return:** named checks for each machine, somebody with the authority to say yes, and a customer who will not wait. Leave out a check and see what it would have found.
+- **Emergency drills, Care for people in the week after:** six people react in six ways to the same accident. You have two hours for visits, one question to answer and a week to plan.
+- **Emergency drills, Repeat until it holds:** the same alarm at another hour, with other people and one changed detail. Your drills stand side by side, and the page names the next weak point.
 - **Container terminal by keyboard:** the arrows and Page Up and Page Down now scroll its pages of text, and Tab reaches every driver who waits (#1906).
 - **Learn the container yard while playing:** the first shift gives one hint at a time for placing, digging and a driver without a booking; hints can be switched off (#1909).
 - **First shift of the container terminal:** the next truck waits until you have placed a container, and drivers who collect wait until you have dug one out (#1909).

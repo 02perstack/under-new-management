@@ -72,6 +72,7 @@ Items marked *owner-reported* were reported done on 2026-12-07; **no evidence re
 | [ ] Audible QA on exact Windows and Web builds | open | PX-090 | Art, accessibility, sound | candidate | needs human sign-off |
 | [ ] Owner review: hero workshop, sectors, crew legibility, process motion, machine recognition | open | PX-021, PX-022, PX-024, PX-026, HC-25, HC-26, HC-29, HF-25 | Art, accessibility, sound | candidate | needs human sign-off |
 | [ ] Role and benchmark reviews; specialist scenarios checked with subject experts | open | HC-34, HC-37, HC-38, HC-39, AUD-11 | Ghost and Workshops; Live and review | candidate; subject experts | needs human sign-off; record game benchmarks on the [equivalent-task worksheet](BENCHMARK_TASKS.md) |
+| [ ] A fitter checks the three marks on the failed bearing ring and their causes (`game/sim/failed_part.gd`) | open | ACC-6871, #1688 | Learning | a fitter | needs a person; source test: `failed_part_tests.gd` |
 
 ## 4. Other V1 ledger rows still to accept
 
@@ -104,6 +105,10 @@ Decided by the owner on 31 December 2026: testers, customers and other outside p
 | One shared case is finished together with the people it is about, who also correct the guide; the owner decides whether co-writers can be paid | open, after the launch | ACC-6084 | Community | people from outside the project | needs people; source tests: `case_library_tests.gd`, `test_contributor_pages.py` |
 | A few outsiders react to one unfinished part, and what changed because of it is published | open, after the launch | ACC-6085 | Community | owner decides on showings | needs people; source test: `test_contributor_pages.py` |
 | A trainer agrees or changes the five daily habits and reads the situations | open, after the launch | ACC-6313 | Training | a trainer from outside the project | needs people; drafts: `game/data/daily_habits.json` |
+| An adviser who supports people after accidents checks the exercise about the week after | open, after the launch | ACC-6708 | Safety management | a named adviser from outside the project | needs a person; draft texts: `game/data/emergency_rehearsal.json`, source test: `week_after_tests.gd` |
+| A person who knows fraud by message checks the three false messages and their answers | open, after the launch | ACC-6752 | Training | a named person from outside the project | needs a person; draft texts: `Training/cases/false-messages.json`, source test: `false_message_tests.gd` |
+| A person who knows planning software checks the six automatic suggestions and their facts | open, after the launch | ACC-6764 | Training | a named person from outside the project | needs a person; draft texts: `Training/cases/automatic-suggestions.json`, source test: `suggestion_check_tests.gd` |
+| A person who knows workplace monitoring checks the case about measuring people | open, after the launch | ACC-6767 | Training | a named person from outside the project | needs a person; draft texts: `Training/cases/watch-agreement.json`, source test: `watch_agreement_tests.gd` |
 
 ## 5. Owner decisions and scope reconciliation
 

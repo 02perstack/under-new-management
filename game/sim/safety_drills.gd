@@ -96,6 +96,15 @@ static func debrief(model, scenario: String) -> Dictionary:
 	return {"scenario":scenario,"title":SCENARIOS[scenario].title,"seconds":int(last.seconds),"gaps":lines,"closed":closed,
 		"summary":"No gaps found. Keep running drills." if last.gaps.is_empty() else "Each gap has a fix to make before the next drill."}
 
+## Saves from before somebody who leaves gave up their place, at the site in view and at every other one.
+static func migrate(state: Dictionary) -> void:
+	if not valid_state(state): return # the save is refused anyway
+	var parked=state.get("sites",{}).get("parked",{}) if state.get("sites",{}) is Dictionary else {}
+	for floor in [state]+(parked.values().map(func(site): return site.get("floor",{}) if site is Dictionary else {}) if parked is Dictionary else []):
+		if not floor is Dictionary or not floor.has(KEY) or not floor.get("workers") is Array or not valid_state(floor.merged({"minute":state.minute})): continue
+		for role in ["wardens","first_aiders"]:
+			floor[KEY][role]=floor[KEY][role].filter(func(at): return not (floor.workers[int(at)] is Dictionary and floor.workers[int(at)].has("departed")))
+
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var d=state[KEY]

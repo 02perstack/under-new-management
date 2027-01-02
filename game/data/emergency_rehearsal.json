@@ -1,0 +1,1381 @@
+{
+ "version": 1,
+ "status": "draft: nobody who knows emergencies has reviewed these texts",
+ "draft": {
+  "en": "Draft, not reviewed by a qualified person. A game exercise, not an emergency plan: what to do at a real site is in its own emergency plan.",
+  "es": "Borrador, sin revisar por una persona cualificada. Es un ejercicio del juego, no un plan de emergencia: lo que hay que hacer en un centro real está en su propio plan de emergencia."
+ },
+ "minute": {
+  "title": {
+   "en": "The first minute",
+   "es": "El primer minuto"
+  },
+  "intro": {
+   "en": "This is a drill. A smoke alarm sounds while your crew works. You stand just inside the door. You have one minute and 40 words. The clock moves only when you speak or listen, so read in peace.",
+   "es": "Esto es un simulacro. Suena una alarma de humo mientras tu equipo trabaja. Estás justo al lado de la puerta. Tienes un minuto y 40 palabras. El reloj solo avanza cuando hablas o escuchas: lee con calma."
+  },
+  "assumed": {
+   "en": "How fast people walk, how far a voice carries and how long people hesitate are assumptions of this exercise, not measurements.",
+   "es": "A qué velocidad anda la gente, hasta dónde llega la voz y cuánto duda cada uno son supuestos de este ejercicio, no mediciones."
+  },
+  "parts": {
+   "en": "Who stands still is a part in the drill. It says nothing about that person.",
+   "es": "Quedarse quieto es un papel en el simulacro. No dice nada de esa persona."
+  },
+  "say": {
+   "leave": {
+    "to": "all",
+    "words": 7,
+    "text": {
+     "en": "Stop work. Leave by the nearest door.",
+     "es": "Parad todo. Salid por la puerta próxima."
+    }
+   },
+   "calm": {
+    "to": "all",
+    "words": 19,
+    "text": {
+     "en": "Please stay calm everybody, it is probably nothing, but perhaps we should slowly start to think about going outside.",
+     "es": "Tranquilos todos, por favor, seguramente no es nada, pero quizá convendría que poco a poco fuéramos pensando en salir."
+    }
+   },
+   "wait": {
+    "to": "all",
+    "words": 5,
+    "text": {
+     "en": "Wait here while I look.",
+     "es": "Esperad aquí mientras lo miro."
+    }
+   },
+   "fear": {
+    "to": "all",
+    "words": 4,
+    "text": {
+     "en": "This worries me too.",
+     "es": "También me preocupa esto."
+    }
+   },
+   "rumour": {
+    "to": "street",
+    "words": 6,
+    "text": {
+     "en": "The whole place is on fire!",
+     "es": "¡Se está quemando el taller entero!"
+    }
+   },
+   "back": {
+    "to": "one",
+    "words": 7,
+    "text": {
+     "en": "%s, tell the people at the back.",
+     "es": "%s, avisa a los del fondo ya."
+    }
+   },
+   "contractor": {
+    "to": "one",
+    "words": 6,
+    "text": {
+     "en": "%s, this alarm means leave now.",
+     "es": "%s, esta alarma significa salir ya."
+    }
+   },
+   "still": {
+    "to": "one",
+    "words": 5,
+    "text": {
+     "en": "%s, come out with me.",
+     "es": "%s, ven conmigo hacia fuera."
+    }
+   },
+   "what": {
+    "to": "phone",
+    "words": 7,
+    "text": {
+     "en": "Smoke at a machine, no flames seen.",
+     "es": "Humo en una máquina, sin llamas visibles."
+    }
+   },
+   "where": {
+    "to": "phone",
+    "words": 7,
+    "text": {
+     "en": "The workshop; I wait at the gate.",
+     "es": "En el taller; espero en la entrada."
+    }
+   },
+   "who": {
+    "to": "phone",
+    "words": 5,
+    "text": {
+     "en": "I am still counting people.",
+     "es": "Todavía estoy contando a todos."
+    }
+   },
+   "allout": {
+    "to": "phone",
+    "words": 3,
+    "text": {
+     "en": "Everybody is out.",
+     "es": "Todos están fuera."
+    }
+   },
+   "vague": {
+    "to": "phone",
+    "words": 7,
+    "text": {
+     "en": "Come quickly, something terrible has happened here!",
+     "es": "Venid rápido, aquí ha pasado algo terrible."
+    }
+   }
+  },
+  "doing": {
+   "crew_busy": {
+    "en": "working",
+    "es": "trabajando"
+   },
+   "crew_free": {
+    "en": "between two jobs",
+    "es": "entre dos tareas"
+   },
+   "crew_break": {
+    "en": "on a break",
+    "es": "en una pausa"
+   },
+   "contractor": {
+    "en": "contractor, working at the back",
+    "es": "contratista, trabajando al fondo"
+   }
+  },
+  "events": {
+   "alarm_busy": {
+    "en": "hears the alarm and first finishes the piece",
+    "es": "oye la alarma y primero termina la pieza"
+   },
+   "alarm_free": {
+    "en": "hears the alarm and looks round for somebody who knows more",
+    "es": "oye la alarma y busca con la mirada a alguien que sepa más"
+   },
+   "alarm_contractor": {
+    "en": "hears the alarm. At the contractor's own site this sound means a break, so nobody moves for it",
+    "es": "oye la alarma. En su propia empresa ese sonido anuncia el descanso, así que nadie se mueve por él"
+   },
+   "heard": {
+    "en": "hears you say it",
+    "es": "te lo oye decir"
+   },
+   "told": {
+    "en": "hears \"Out, now\" from %s",
+    "es": "oye «fuera, ya» de %s"
+   },
+   "garbled": {
+    "en": "hears only \"Something is going on\" from %s, and stays",
+    "es": "solo oye «pasa algo» de %s, y se queda"
+   },
+   "runner": {
+    "en": "is told by %s, who went to the back",
+    "es": "recibe el aviso de %s, que fue hasta el fondo"
+   },
+   "named": {
+    "en": "hears their own name and knows who is meant",
+    "es": "oye su nombre y sabe a quién se lo dicen"
+   },
+   "waits": {
+    "en": "waits, because you said so",
+    "es": "espera, porque tú lo has dicho"
+   },
+   "slow": {
+    "en": "listens to the end and is not sure that it is meant now",
+    "es": "escucha hasta el final y no sabe si es para ahora"
+   },
+   "frozen": {
+    "en": "knows it is time to go and stands still. That can happen to anybody",
+    "es": "sabe que hay que salir y se queda quieto. Le puede pasar a cualquiera"
+   },
+   "steadied": {
+    "en": "hears that you are worried too, and can move again",
+    "es": "oye que a ti también te preocupa, y puede volver a moverse"
+   },
+   "leaves": {
+    "en": "walks to the door",
+    "es": "va hacia la puerta"
+   },
+   "own": {
+    "en": "leaves without having heard you",
+    "es": "sale sin haberte oído"
+   },
+   "out": {
+    "en": "is out",
+    "es": "está fuera"
+   },
+   "inside": {
+    "en": "is still on the way to the door when the minute ends",
+    "es": "aún va hacia la puerta cuando acaba el minuto"
+   },
+   "stands": {
+    "en": "has not moved when the minute ends",
+    "es": "no se ha movido cuando acaba el minuto"
+   },
+   "sent": {
+    "en": "is sent by you and goes to the people at the back",
+    "es": "va hasta los del fondo, porque tú se lo has pedido"
+   },
+   "smoke": {
+    "en": "does not go past the smoke",
+    "es": "no pasa más allá del humo"
+   },
+   "cut": {
+    "en": "cannot reach the door, because smoke is in the way. Nobody walks through smoke",
+    "es": "no puede llegar a la puerta, porque hay humo en medio. Nadie atraviesa el humo"
+   },
+   "turns": {
+    "en": "turns round and walks out too",
+    "es": "da la vuelta y sale también"
+   }
+  },
+  "facts": {
+   "what": {
+    "en": "what happened",
+    "es": "qué ha pasado"
+   },
+   "where": {
+    "en": "where you are",
+    "es": "dónde estáis"
+   },
+   "who": {
+    "en": "who is missing",
+    "es": "quién falta"
+   }
+  },
+  "next": {
+   "leave": {
+    "en": "Say the one clear sentence first: leave, and by which door. Without it the crew has to save itself.",
+    "es": "Di primero la única frase clara: salir, y por qué puerta. Sin ella, el equipo tiene que salvarse por su cuenta."
+   },
+   "cut": {
+    "en": "Smoke was between somebody and the door, and nobody walks through smoke. Tell the fire service at once who is still inside and where. Then plan a second way out from that place.",
+    "es": "Entre alguien y la puerta había humo, y nadie atraviesa el humo. Di enseguida a los bomberos quién sigue dentro y dónde. Después prevé una segunda salida desde ese lugar."
+   },
+   "contractor": {
+    "en": "The contractor knew another signal. Say their name and what this alarm means here. Better: tell contractors on the morning they arrive.",
+    "es": "El contratista conocía otra señal. Di su nombre y qué significa aquí esta alarma. Mejor aún: explícaselo a los contratistas la mañana en que llegan."
+   },
+   "frozen": {
+    "en": "One person stood still. Their name, or hearing that you are worried too, can get somebody moving.",
+    "es": "Una persona se quedó quieta. Oír su nombre, o que a ti también te preocupa, puede ayudar a que se mueva."
+   },
+   "back": {
+    "en": "The people at the back got only a part of it. Send one person to them early, while that person still hears you and no smoke is in the way.",
+    "es": "A los del fondo solo les llegó una parte. Envía pronto a una persona, mientras aún te oiga y no haya humo en el camino."
+   },
+   "sooner": {
+    "en": "Everybody knew, but too late to be out. Speak to people first and keep the first sentence short.",
+    "es": "Todos lo sabían, pero demasiado tarde para estar fuera. Habla primero con la gente y que la primera frase sea corta."
+   },
+   "facts": {
+    "en": "Everybody was out. Now give the call its three facts: what, where and who is missing.",
+    "es": "Todos estaban fuera. Ahora da los tres datos en la llamada: qué, dónde y quién falta."
+   },
+   "claim": {
+    "en": "Do not say that everybody is out before somebody has counted.",
+    "es": "No digas que todos están fuera antes de que alguien los haya contado."
+   },
+   "rumour": {
+    "en": "Keep to what you have seen. The street repeats the biggest word.",
+    "es": "Di solo lo que has visto. La calle repite la palabra más grande."
+   },
+   "good": {
+    "en": "Everybody was out and the call had its three facts. Try it at another hour, with other people on the floor.",
+    "es": "Todos estaban fuera y la llamada tuvo sus tres datos. Repítelo a otra hora, con otra gente en la planta."
+   }
+  },
+  "locked": {
+   "en": "A locked way out is itself a fault. While people are at work, every way out must open from inside without a key. At a real site have it opened at once, and put the cause right the same day, before the next drill.",
+   "es": "Una salida cerrada con llave es en sí misma un fallo. Mientras haya gente trabajando, todas las salidas deben poder abrirse desde dentro sin llave. En un centro real, haz que la abran enseguida y corrige la causa el mismo día, antes del próximo simulacro."
+  }
+ },
+ "sources": {
+  "account": {
+   "title": "OSHA, 29 CFR 1910.38 Emergency action plans",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.38",
+   "checked": "2026-12-21",
+   "claim": {
+    "en": "A plan that this United States rule asks for has a way to account for all employees after an evacuation.",
+    "es": "Un plan de los que exige esta norma de Estados Unidos incluye una forma de saber dónde están todos los empleados después de una evacuación."
+   }
+  },
+  "everyone": {
+   "title": "SafeWork NSW, Emergency plans",
+   "url": "https://www.safework.nsw.gov.au/safety-starts-here/physical-safety-at-work-the-basics/emergency-plans",
+   "checked": "2026-12-21",
+   "claim": {
+    "en": "Emergency planning covers everyone at the site, visitors and short-term contractors too.",
+    "es": "La planificación de emergencias abarca a todas las personas del centro, también visitantes y contratistas por poco tiempo."
+   }
+  },
+  "wardens": {
+   "title": "University of Washington, Evacuation Warden Responsibilities",
+   "url": "https://www.ehs.washington.edu/system/files/resources/Evacuation_Warden_Focus_Sheet.pdf",
+   "checked": "2026-12-21",
+   "claim": {
+    "en": "Wardens use the lists they have to see who may still be inside, report missing people, and do not take a silenced alarm for an all-clear.",
+    "es": "Los encargados de evacuación usan las listas que tienen para ver quién puede seguir dentro, comunican quién falta y no toman una alarma silenciada por un permiso para volver."
+   }
+  },
+  "restart": {
+   "title": "OSHA, 29 CFR 1910.147 The control of hazardous energy, paragraph (e)",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+   "checked": "2027-01-01",
+   "claim": {
+    "en": "After a lockout, this United States rule asks for three things before energy returns to a machine: loose items are out and the machine is whole, everybody is in a safe place, and the people concerned are told. The drill borrows that order for a return after an alarm.",
+    "es": "Después de un bloqueo, esta norma de Estados Unidos pide tres cosas antes de devolver la energía a una máquina: que no queden objetos sueltos y la máquina esté completa, que todos estén en un lugar seguro y que se avise a las personas afectadas. El simulacro toma ese orden para volver después de una alarma."
+   }
+  },
+  "support": {
+   "title": "World Health Organization, Psychological first aid: Guide for field workers",
+   "url": "https://www.who.int/publications/i/item/9789241548205",
+   "checked": "2027-01-01",
+   "claim": {
+    "en": "This guide describes humane, supportive and practical help for people after a serious event, with respect for their dignity, culture and abilities. It is a guide for helpers, and this exercise does not teach it.",
+    "es": "Esta guía describe una ayuda humana, de apoyo y práctica para personas que han pasado por un suceso grave, con respeto a su dignidad, su cultura y sus capacidades. Es una guía para quienes ayudan, y este ejercicio no la enseña."
+   }
+  }
+ },
+ "count": {
+  "title": {
+   "en": "Is everybody here?",
+   "es": "¿Están todos?"
+  },
+  "intro": {
+   "en": "This is a drill. The building is empty, or so it seems. You have the list that was written this morning. Choose where you stand and call the names. A name without an answer goes on the message to the fire service at once. Then ask, and take it off as soon as somebody knows better. Inside means anywhere on the site except the assembly point, the yard too. Nobody from the crew goes in to look. Each step says what it costs.",
+   "es": "Esto es un simulacro. El edificio está vacío, o eso parece. Tienes la lista que se escribió esta mañana. Elige dónde te pones y llama a cada uno por su nombre. Un nombre sin respuesta va enseguida en el aviso a los bomberos. Después pregunta, y quítalo en cuanto alguien sepa algo mejor. Dentro es cualquier lugar del centro que no sea el punto de reunión, también el patio. Nadie del equipo entra a buscar. Cada paso dice lo que cuesta."
+  },
+  "assumed": {
+   "en": "The visitor, the driver and where everybody is are made up for the drill. The seconds are assumptions.",
+   "es": "El visitante, el conductor y el lugar donde está cada uno son inventados para el simulacro. Los segundos son supuestos."
+  },
+  "stand": {
+   "door": {
+    "do": {
+     "en": "Stand at the door of the building",
+     "es": "Ponerte en la puerta del edificio"
+    },
+    "saw": {
+     "en": "From the door you saw who came out. %s did not. You cannot see the yard or the faces at the assembly point.",
+     "es": "Desde la puerta has visto quién salía. No has visto salir a %s. No ves el patio ni las caras en el punto de reunión."
+    },
+    "all": {
+     "en": "From the door you saw the whole crew come out. You cannot see the yard or the faces at the assembly point.",
+     "es": "Desde la puerta has visto salir a todo el equipo. No ves el patio ni las caras en el punto de reunión."
+    }
+   },
+   "gate": {
+    "do": {
+     "en": "Stand at the gate to the street",
+     "es": "Ponerte en la entrada de la calle"
+    },
+    "saw": {
+     "en": "From the gate you see a delivery lorry in the yard, and somebody is in the cab. You cannot see the door of the building or the faces at the assembly point.",
+     "es": "Desde la entrada ves un camión de reparto en el patio y hay alguien en la cabina. No ves la puerta del edificio ni las caras en el punto de reunión."
+    },
+    "empty": {
+     "en": "From the gate you see a delivery lorry in the yard. The cab is empty. You cannot see the door of the building or the faces at the assembly point.",
+     "es": "Desde la entrada ves un camión de reparto en el patio. No hay nadie en la cabina. No ves la puerta del edificio ni las caras en el punto de reunión."
+    }
+   },
+   "point": {
+    "do": {
+     "en": "Stand at the assembly point",
+     "es": "Ponerte en el punto de reunión"
+    },
+    "saw": {
+     "en": "At the assembly point you see faces. %s, a visitor, stands among the people from next door. You cannot see the door of the building or the yard.",
+     "es": "En el punto de reunión ves las caras. %s, un visitante, está entre la gente de la empresa de al lado. No ves la puerta del edificio ni el patio."
+    },
+    "missing": {
+     "en": "At the assembly point you see faces. %s, a visitor, is not among them. You cannot see the door of the building or the yard.",
+     "es": "En el punto de reunión ves las caras. %s, un visitante, no está entre ellas. No ves la puerta del edificio ni el patio."
+    }
+   }
+  },
+  "roles": {
+   "crew": {
+    "en": "crew",
+    "es": "equipo"
+   },
+   "washroom": {
+    "en": "crew",
+    "es": "equipo"
+   },
+   "contractor": {
+    "en": "contractor",
+    "es": "contratista"
+   },
+   "visitor": {
+    "en": "visitor, signed in today",
+    "es": "visitante, entrada de hoy"
+   },
+   "driver": {
+    "en": "lorry driver",
+    "es": "conductor del camión"
+   },
+   "ghost": {
+    "en": "visitor, signed in yesterday",
+    "es": "visitante, entrada de ayer"
+   }
+  },
+  "asked": {
+   "washroom": {
+    "en": "Somebody thinks that %s went to the washroom just before the alarm.",
+    "es": "Alguien cree que %s fue al baño justo antes de la alarma."
+   },
+   "told": {
+    "en": "%s said so before leaving the bench: in the washroom.",
+    "es": "%s lo dijo antes de dejar el puesto: está en el baño."
+   },
+   "visitor": {
+    "en": "%s is here, among the people from next door, and did not know that the names were being called.",
+    "es": "%s está aquí, entre la gente de la empresa de al lado, y no sabía que se estaba pasando lista."
+   },
+   "driver": {
+    "en": "The lorry of %s is still in the yard. Somebody is in the cab.",
+    "es": "El camión de %s sigue en el patio. Hay alguien en la cabina."
+   },
+   "ghost": {
+    "en": "Nobody has seen %s today. The line on the list is from yesterday.",
+    "es": "Nadie ha visto hoy a %s. La línea de la lista es de ayer."
+   },
+   "others": {
+    "en": "Somebody remembers a lorry in the yard. Its driver, %s, is not on your list.",
+    "es": "Alguien se acuerda de un camión en el patio. Su conductor, %s, no está en tu lista."
+   },
+   "none": {
+    "en": "Nobody can think of anybody else.",
+    "es": "A nadie se le ocurre nadie más."
+   },
+   "visitor_in": {
+    "en": "Somebody saw %s go to the meeting room before the alarm. Nobody has seen that visitor since.",
+    "es": "Alguien vio a %s ir a la sala de reuniones antes de la alarma. Desde entonces nadie ha visto a esa visita."
+   },
+   "driver_here": {
+    "en": "%s, who drives the lorry, stands here beside you and is not on your list.",
+    "es": "%s, que conduce el camión, está aquí a tu lado y no está en tu lista."
+   }
+  },
+  "why": {
+   "washroom_missed": {
+    "en": "The name was on the list and got no answer. The count was handed over all the same.",
+    "es": "El nombre estaba en la lista y nadie contestó. Aun así, se entregó el recuento."
+   },
+   "driver_missed": {
+    "en": "Drivers do not sign in here. Nobody wrote the name down this morning, so nobody called it.",
+    "es": "Aquí los conductores no firman al entrar. Esta mañana nadie apuntó el nombre, así que nadie lo llamó."
+   },
+   "driver_listed": {
+    "en": "The name was on the list this time, and got no answer. The count was handed over all the same.",
+    "es": "Esta vez el nombre estaba en la lista y nadie contestó. Aun así, se entregó el recuento."
+   },
+   "ghost_named": {
+    "en": "Signed in yesterday and never signed out. To report the silent name was right. The fire service looks for somebody who is at home until you take the name off.",
+    "es": "Firmó ayer al entrar y nunca al salir. Comunicar el nombre sin respuesta fue correcto. Los bomberos buscan a una persona que está en su casa hasta que quites el nombre."
+   },
+   "here_named": {
+    "en": "Was outside all the time. To report the silent name was right. The fire service looks for somebody who is safe until you take the name off.",
+    "es": "Estaba fuera todo el tiempo. Comunicar el nombre sin respuesta fue correcto. Los bomberos buscan a una persona que está a salvo hasta que quites el nombre."
+   },
+   "right": {
+    "en": "Inside, and you said so.",
+    "es": "Dentro, y lo has dicho."
+   },
+   "silent": {
+    "en": "No answer, not on the message, and you did not ask. This time the person was safe. You could not know that.",
+    "es": "Sin respuesta, sin poner en el aviso, y no preguntaste. Esta vez la persona estaba a salvo. No podías saberlo."
+   },
+   "cab": {
+    "en": "You saw the lorry with its empty cab and did not ask for the driver. This time the driver was safe outside. You could not know that.",
+    "es": "Viste el camión con la cabina vacía y no preguntaste por quien lo conduce. Esta vez estaba fuera, a salvo. No podías saberlo."
+   },
+   "driver_known": {
+    "en": "You knew that somebody was there and left the name off the message. Nobody else can know it.",
+    "es": "Sabías que había alguien allí y no pusiste el nombre en el aviso. Nadie más puede saberlo."
+   }
+  },
+  "habits": {
+   "drivers": {
+    "do": {
+     "en": "From tomorrow: drivers sign in at the gate too",
+     "es": "Desde mañana: los conductores también firman en la entrada"
+    },
+    "on": {
+     "en": "drivers sign in at the gate",
+     "es": "los conductores firman en la entrada"
+    }
+   },
+   "leaving": {
+    "do": {
+     "en": "From tomorrow: visitors sign out, and somebody checks the list in the evening",
+     "es": "Desde mañana: los visitantes firman al salir y alguien repasa la lista por la tarde"
+    },
+    "on": {
+     "en": "visitors sign out",
+     "es": "los visitantes firman al salir"
+    }
+   },
+   "telling": {
+    "do": {
+     "en": "From tomorrow: who leaves the floor tells a neighbour",
+     "es": "Desde mañana: quien deja la planta se lo dice a alguien"
+    },
+    "on": {
+     "en": "who leaves the floor says so",
+     "es": "quien deja la planta lo dice"
+    }
+   }
+  },
+  "gap": {
+   "drivers": {
+    "en": "%s, the driver, was on the site and not on the list.",
+    "es": "%s, que conduce el camión, estaba en el centro y no en la lista."
+   },
+   "leaving": {
+    "en": "%s was on the list and not on the site.",
+    "es": "%s estaba en la lista y no en el centro."
+   },
+   "telling": {
+    "en": "%s had left the floor, and the list could not say so.",
+    "es": "%s había dejado la planta, y la lista no podía decirlo."
+   }
+  },
+  "next": {
+   "driver": {
+    "en": "Ask who is here and not on the list. The list knows only who was written down.",
+    "es": "Pregunta quién está aquí y no en la lista. La lista solo conoce a quien se apuntó."
+   },
+   "washroom": {
+    "en": "A name without an answer is missing until somebody has seen the person. Report it at once.",
+    "es": "Un nombre sin respuesta falta hasta que alguien haya visto a la persona. Comunícalo enseguida."
+   },
+   "named": {
+    "en": "It was right to report the silent names at once. Then ask who saw each person last, and take a name off the message as soon as somebody knows better.",
+    "es": "Fue correcto comunicar enseguida los nombres sin respuesta. Después pregunta quién vio a cada persona por última vez, y quita un nombre del aviso en cuanto alguien sepa algo mejor."
+   },
+   "list": {
+    "en": "The count was right. Now mend the morning list, so that the next count does not hang on what you happen to see or to ask.",
+    "es": "El recuento fue correcto. Ahora arregla la lista de la mañana, para que el próximo no dependa de lo que veas o preguntes por casualidad."
+   },
+   "good": {
+    "en": "The list was right this morning, and so was the count. Try it with other people on the floor.",
+    "es": "La lista de esta mañana estaba bien, y el recuento también. Repítelo con otra gente en la planta."
+   },
+   "silent": {
+    "en": "Every name without an answer goes on the message at once, until somebody has seen the person. You left one out and did not know where that person was.",
+    "es": "Todo nombre sin respuesta va enseguida en el aviso, hasta que alguien haya visto a la persona. Dejaste uno fuera sin saber dónde estaba."
+   },
+   "cab": {
+    "en": "An empty cab means that a driver is somewhere on the site. Ask at once who is here and not on your list.",
+    "es": "Una cabina vacía significa que quien conduce está en algún lugar del centro. Pregunta enseguida quién está aquí y no en tu lista."
+   },
+   "known": {
+    "en": "Tell the fire service at once what you know, also about somebody who is not on the list.",
+    "es": "Di enseguida a los bomberos lo que sabes, también de quien no está en la lista."
+   }
+  }
+ },
+ "back": {
+  "title": {
+   "en": "When is it safe to return?",
+   "es": "¿Cuándo es seguro volver?"
+  },
+  "intro": {
+   "en": "This is a drill. The alarm has gone silent and everybody waits outside. A silent alarm is not a yes. Each machine needs its checks, and somebody with the authority must decide. Meanwhile the customer rings. You can start a machine at any moment, also too early: this is the place to see what happens then.",
+   "es": "Esto es un simulacro. La alarma ha callado y todos esperan fuera. Que la alarma calle no es un permiso. Cada máquina necesita sus comprobaciones, y tiene que decidir alguien con autoridad para hacerlo. Mientras tanto, llama el cliente. Puedes arrancar una máquina en cualquier momento, también demasiado pronto: aquí puedes ver qué pasa entonces."
+  },
+  "assumed": {
+   "en": "The checks are a short example, not a complete list for your machines. What is out of order and the minutes are made up for the drill.",
+   "es": "Las comprobaciones son un ejemplo breve, no una lista completa para tus máquinas. Lo que no está en orden y los minutos son inventados para el simulacro."
+  },
+  "checks": {
+   "cause": {
+    "name": {
+     "en": "The cause is found and made safe",
+     "es": "La causa está encontrada y ya no es un peligro"
+    },
+    "found": {
+     "en": "The cable that smoked is still connected.",
+     "es": "El cable que echaba humo sigue conectado."
+    },
+    "mend": {
+     "en": "let somebody qualified for it disconnect the cable and mark it",
+     "es": "pedir a una persona cualificada que desconecte el cable y lo marque"
+    },
+    "harm": {
+     "en": "It smokes again, and everybody has to leave a second time.",
+     "es": "Vuelve a echar humo y todos tienen que salir por segunda vez."
+    }
+   },
+   "count": {
+    "name": {
+     "en": "Everybody is counted",
+     "es": "Todos están contados"
+    },
+    "found": {
+     "en": "One name on the list has no answer yet.",
+     "es": "Un nombre de la lista sigue sin respuesta."
+    },
+    "mend": {
+     "en": "tell the fire service who is missing and wait until that person is found",
+     "es": "decir a los bomberos quién falta y esperar a que encuentren a esa persona"
+    },
+    "harm": {
+     "en": "Somebody may still be inside while the machines start, and nobody is looking.",
+     "es": "Puede quedar alguien dentro mientras arrancan las máquinas, y nadie lo busca."
+    }
+   },
+   "clear": {
+    "name": {
+     "en": "Whoever leads the emergency has said that people may go in",
+     "es": "Quien dirige la emergencia ha dicho que se puede entrar"
+    },
+    "found": {
+     "en": "Somebody only switched the sound off. The fire service is still looking round.",
+     "es": "Alguien solo ha apagado el sonido. Los bomberos siguen revisando."
+    },
+    "mend": {
+     "en": "wait until the fire service allows it",
+     "es": "esperar a que los bomberos den permiso"
+    },
+    "harm": {
+     "en": "People walk into a place that nobody has declared safe yet.",
+     "es": "La gente entra en un lugar que nadie ha declarado seguro todavía."
+    }
+   },
+   "guard": {
+    "name": {
+     "en": "The guard is back and fixed",
+     "es": "La protección está puesta y fijada"
+    },
+    "found": {
+     "en": "The guard leans against the wall.",
+     "es": "La protección está apoyada en la pared."
+    },
+    "mend": {
+     "en": "fit the guard and fix it",
+     "es": "poner la protección y fijarla"
+    },
+    "harm": {
+     "en": "A hand can reach the moving part, and somebody can lose a finger.",
+     "es": "Una mano puede llegar a la parte que se mueve, y alguien puede perder un dedo."
+    }
+   },
+   "people": {
+    "name": {
+     "en": "Nobody is in or behind the machine",
+     "es": "No hay nadie dentro ni detrás de la máquina"
+    },
+    "found": {
+     "en": "Somebody is behind the machine, fetching a coat.",
+     "es": "Hay alguien detrás de la máquina, recogiendo un abrigo."
+    },
+    "mend": {
+     "en": "ask the person to come out",
+     "es": "pedir a la persona que salga"
+    },
+    "harm": {
+     "en": "The machine starts beside somebody who does not expect it, and can catch a sleeve.",
+     "es": "La máquina arranca junto a alguien que no lo espera y puede engancharle una manga."
+    }
+   },
+   "tools": {
+    "name": {
+     "en": "Tools, rags and loose parts are out",
+     "es": "No quedan herramientas, trapos ni piezas sueltas"
+    },
+    "found": {
+     "en": "A spanner lies on the table of the machine.",
+     "es": "Hay una llave inglesa sobre la mesa de la máquina."
+    },
+    "mend": {
+     "en": "take the spanner away",
+     "es": "retirar la llave inglesa"
+    },
+    "harm": {
+     "en": "The machine can throw it, and it can hit the person who stands in front.",
+     "es": "La máquina puede lanzarla y darle a quien esté delante."
+    }
+   },
+   "told": {
+    "name": {
+     "en": "One person starts it, and the others know",
+     "es": "La arranca una sola persona, y los demás lo saben"
+    },
+    "found": {
+     "en": "Two people stand at two switches. Each thinks that the other is only watching.",
+     "es": "Hay dos personas ante dos mandos. Cada una cree que la otra solo mira."
+    },
+    "mend": {
+     "en": "agree who starts it",
+     "es": "acordar quién la arranca"
+    },
+    "harm": {
+     "en": "One starts it while the other still has a hand inside.",
+     "es": "Una la arranca mientras la otra aún tiene la mano dentro."
+    }
+   }
+  },
+  "calls": {
+   "rings": [
+    {
+     "en": "The customer asks when you go on. Their van is waiting.",
+     "es": "El cliente pregunta cuándo seguís. Su furgoneta está esperando."
+    },
+    {
+     "en": "The customer again: \"The alarm is off. I can hear that it is off. What are you waiting for?\"",
+     "es": "Otra vez el cliente: «La alarma está apagada. Lo oigo desde aquí. ¿A qué esperáis?»"
+    },
+    {
+     "en": "The customer a third time: \"Ten minutes for a bit of smoke. Somebody else would be running by now.\"",
+     "es": "El cliente por tercera vez: «Diez minutos por un poco de humo. Otros ya estarían trabajando.»"
+    }
+   ],
+   "broken": {
+    "en": "The customer: \"You said at once. So why is nothing moving?\"",
+    "es": "El cliente: «Dijiste que enseguida. ¿Y por qué no se mueve nada?»"
+   }
+  },
+  "replies": {
+   "honest": {
+    "en": "\"We start when every machine is checked. I ring you then.\"",
+    "es": "«Arrancamos cuando esté comprobada cada máquina. Entonces te llamo.»"
+   },
+   "atonce": {
+    "en": "\"We start at once.\"",
+    "es": "«Arrancamos enseguida.»"
+   }
+  },
+  "hurried": {
+   "en": "You promised to start at once before the checks were done. From then on each check looked like a broken promise.",
+   "es": "Prometiste arrancar enseguida antes de acabar las comprobaciones. Desde entonces, cada comprobación parecía una promesa rota."
+  },
+  "honest": {
+   "en": "You promised only what you could keep: a call when the checks are done.",
+   "es": "Prometiste solo lo que podías cumplir: una llamada al acabar las comprobaciones."
+  },
+  "cost": {
+   "en": "One check takes a minute. After harm like this the machine stands still for much longer, and the order waits with it.",
+   "es": "Una comprobación cuesta un minuto. Después de un daño así, la máquina se queda parada mucho más tiempo, y el pedido espera con ella."
+  },
+  "next": {
+   "missed": {
+    "en": "Do the open check first. It was the one that mattered.",
+    "es": "Haz primero la comprobación que dejaste abierta. Era la que importaba."
+   },
+   "luck": {
+    "en": "Nothing happened, and that was luck. Next time, know it before you start.",
+    "es": "No pasó nada, y fue suerte. La próxima vez, compruébalo antes de arrancar."
+   },
+   "yes": {
+    "en": "The checks were done. Now let somebody with the authority say yes, by name.",
+    "es": "Las comprobaciones estaban hechas. Ahora deja que alguien con autoridad diga que sí, con su nombre."
+   },
+   "promise": {
+    "en": "Checks and yes were there. Next time promise the customer a call, not a start.",
+    "es": "Estaban las comprobaciones y el permiso. La próxima vez promete al cliente una llamada, no un arranque."
+   },
+   "off": {
+    "en": "Leaving machines off is always allowed. Next time try to bring one back with every check done.",
+    "es": "Dejar las máquinas paradas siempre está permitido. La próxima vez intenta arrancar una con todas las comprobaciones hechas."
+   },
+   "good": {
+    "en": "Every machine you started had its checks and a yes. Try it with other machines.",
+    "es": "Cada máquina que arrancaste tenía sus comprobaciones y un permiso. Repítelo con otras máquinas."
+   },
+   "clear": {
+    "en": "Nobody goes in, not even for a check, before everybody is counted and whoever leads the emergency allows it. Ask for that first.",
+    "es": "Nadie entra, ni siquiera para comprobar algo, antes de que todos estén contados y de que lo permita quien dirige la emergencia. Pide eso primero."
+   }
+  }
+ },
+ "week": {
+  "title": {
+   "en": "The week after",
+   "es": "La semana siguiente"
+  },
+  "intro": {
+   "en": "This is an exercise. Yesterday a load slipped at %s. One hand was hurt and will heal. The machine is off. You have one hour this morning and one hour on day 4, and each visit takes 20 minutes. So you cannot see everybody at once: whom do you visit first?",
+   "es": "Esto es un ejercicio. Ayer resbaló una carga en %s. Hubo una mano herida, que se va a curar. La máquina está parada. Tienes una hora esta mañana y otra el día 4, y cada visita lleva 20 minutos. No puedes ver a todos a la vez: ¿a quién visitas primero?"
+  },
+  "parts": {
+   "en": "The accident never happened. Your crew only play the parts, and somebody from outside plays a part where too few are at work.",
+   "es": "El accidente no ha ocurrido. Tu equipo solo hace los papeles, y si hay poca gente trabajando, alguien de fuera hace un papel."
+  },
+  "assumed": {
+   "en": "This is not medical or psychological advice. Six people are six examples, not types: others react in other ways, and no reaction is the wrong one. What they answer is invented. After a real accident, follow your site's own plan and ask the people your site has for this. Where somebody is in danger, call the emergency number.",
+   "es": "Esto no es un consejo médico ni psicológico. Seis personas son seis ejemplos, no tipos: otras reaccionan de otra manera, y ninguna reacción es la equivocada. Lo que contestan es inventado. Después de un accidente real, sigue el plan de tu centro y pregunta a las personas que tu centro tiene para esto. Si alguien está en peligro, llama al número de emergencias."
+  },
+  "days": [
+   {
+    "en": "day 1, the next morning",
+    "es": "día 1, la mañana siguiente"
+   },
+   {
+    "en": "day 2, the whole crew",
+    "es": "día 2, todo el equipo"
+   },
+   {
+    "en": "day 4, a second hour",
+    "es": "día 4, una segunda hora"
+   },
+   {
+    "en": "day 5, the plan for next week",
+    "es": "día 5, el plan de la semana que viene"
+   },
+   {
+    "en": "a month later",
+    "es": "un mes después"
+   }
+  ],
+  "rule": {
+   "en": "One rule for a first visit: no question about work.",
+   "es": "Una regla para la primera visita: ninguna pregunta sobre el trabajo."
+  },
+  "say": {
+   "listen": {
+    "en": "How are you today? I have time.",
+    "es": "¿Cómo estás hoy? Tengo tiempo."
+   },
+   "offer": {
+    "en": "There are people outside the crew you can talk to. Shall I give you the number?",
+    "es": "Hay personas fuera del equipo con las que puedes hablar. ¿Te doy el número?"
+   },
+   "work": {
+    "en": "When can you work as usual again?",
+    "es": "¿Cuándo podrás trabajar como siempre?"
+   },
+   "promise": {
+    "en": "Don't worry, everything will be fine.",
+    "es": "No te preocupes, todo irá bien."
+   }
+  },
+  "people": {
+   "hurt": {
+    "part": {
+     "en": "at home with a bandaged hand",
+     "es": "en casa, con la mano vendada"
+    },
+    "seen": {
+     "1": {
+      "en": "is at home. Nobody from work has called yet.",
+      "es": "está en casa. Del trabajo todavía no ha llamado nadie."
+     },
+     "4": {
+      "en": "is still at home and sends a picture of the bandage with a face drawn on it.",
+      "es": "sigue en casa y manda una foto de la venda con una cara dibujada."
+     }
+    },
+    "reply": {
+     "listen": {
+      "en": "“The hand is all right. The evenings are long. How are the others?”",
+      "es": "«La mano va bien. Las tardes se hacen largas. ¿Cómo están los demás?»"
+     },
+     "again": {
+      "en": "“Good that you came again. Today I washed up with one hand. It took an hour.”",
+      "es": "«Qué bien que hayas vuelto. Hoy he fregado los platos con una mano. He tardado una hora.»"
+     },
+     "work": {
+      "en": "A pause. “Is that why you are here? I don't know yet.”",
+      "es": "Un silencio. «¿Has venido por eso? Todavía no lo sé.»"
+     },
+     "promise": {
+      "en": "“That is what everybody says. Nobody has asked what happened.”",
+      "es": "«Eso lo dicen todos. Nadie ha preguntado qué pasó.»"
+     },
+     "offer": {
+      "en": "“Yes, please. And who helps me with the forms?”",
+      "es": "«Sí, por favor. ¿Y quién me ayuda con los papeles?»"
+     }
+    },
+    "month": {
+     "heard": {
+      "en": "came back after three weeks, first for half days, and had chosen the day.",
+      "es": "volvió a las tres semanas, al principio media jornada, y eligió el día."
+     },
+     "alone": {
+      "en": "came back after three weeks and asked: “Did anybody notice that I was away?”",
+      "es": "volvió a las tres semanas y preguntó: «¿Alguien notó que yo no estaba?»"
+     }
+    }
+   },
+   "cause": {
+    "part": {
+     "en": "had tied the load",
+     "es": "había atado la carga"
+    },
+    "seen": {
+     "1": {
+      "en": "came early and eats alone in the van.",
+      "es": "ha venido pronto y come a solas en la furgoneta."
+     },
+     "4": {
+      "en": "checks every knot three times and still eats in the van.",
+      "es": "comprueba cada nudo tres veces y sigue comiendo en la furgoneta."
+     }
+    },
+    "reply": {
+     "listen": {
+      "en": "“I tied that load. I see it slip again and again.”",
+      "es": "«Yo até esa carga. La veo resbalar una y otra vez.»"
+     },
+     "again": {
+      "en": "“I wrote down how I tied it. Somebody should look at the strap too.”",
+      "es": "«He apuntado cómo la até. Alguien debería mirar también la correa.»"
+     },
+     "work": {
+      "en": "“I can work. But who wants to work with me?”",
+      "es": "«Puedo trabajar. Pero ¿quién quiere trabajar conmigo?»"
+     },
+     "promise": {
+      "en": "“It is not fine. Somebody was hurt because of me.”",
+      "es": "«No va bien. Hubo una persona herida por mi culpa.»"
+     },
+     "offer": {
+      "en": "“I thought that was for the one who was hurt. For me too?”",
+      "es": "«Creía que eso era para quien se hizo daño. ¿También para mí?»"
+     }
+    },
+    "month": {
+     "heard": {
+      "en": "showed the crew the worn strap. Now two people look at every load.",
+      "es": "enseñó al equipo la correa gastada. Ahora dos personas miran cada carga."
+     },
+     "alone": {
+      "en": "has asked for another job. Nobody had said a word about that day.",
+      "es": "ha pedido otro puesto. Nadie había dicho una palabra sobre aquel día."
+     }
+    }
+   },
+   "busy": {
+    "part": {
+     "en": "stood two metres away",
+     "es": "estaba a dos metros"
+    },
+    "seen": {
+     "1": {
+      "en": "works faster than ever and skips the break.",
+      "es": "trabaja más rápido que nunca y se salta la pausa."
+     },
+     "4": {
+      "en": "has cleaned the whole store and still skips the break.",
+      "es": "ha limpiado todo el almacén y sigue sin hacer la pausa."
+     }
+    },
+    "reply": {
+     "listen": {
+      "en": "“Fine, fine. Hand me that box? I like to keep moving.”",
+      "es": "«Bien, bien. ¿Me pasas esa caja? Prefiero no parar.»"
+     },
+     "again": {
+      "en": "“All right, five minutes. When I stop, I hear the noise again.”",
+      "es": "«Vale, cinco minutos. Cuando paro, vuelvo a oír el ruido.»"
+     },
+     "work": {
+      "en": "“As usual? I do twice as much as usual!”",
+      "es": "«¿Como siempre? ¡Hago el doble que siempre!»"
+     },
+     "promise": {
+      "en": "“Exactly! Shall I do the next pallet as well?”",
+      "es": "«¡Eso es! ¿Hago también el siguiente palé?»"
+     },
+     "offer": {
+      "en": "“Not now. But leave the card on the bench.”",
+      "es": "«Ahora no. Pero deja la tarjeta en el banco.»"
+     }
+    },
+    "month": {
+     "heard": {
+      "en": "takes the break again and has kept the card.",
+      "es": "vuelve a hacer la pausa y ha guardado la tarjeta."
+     },
+     "alone": {
+      "en": "fell asleep at lunch in the third week. Everybody had praised the speed.",
+      "es": "se durmió en la comida la tercera semana. Todos habían elogiado la rapidez."
+     }
+    }
+   },
+   "quiet": {
+    "part": {
+     "en": "called for help first",
+     "es": "fue la primera voz que pidió ayuda"
+    },
+    "seen": {
+     "1": {
+      "en": "does the work, answers with one word and looks at the floor.",
+      "es": "hace su trabajo, contesta con una palabra y mira al suelo."
+     },
+     "4": {
+      "en": "still says little. Few have noticed.",
+      "es": "sigue hablando poco. Casi nadie lo ha notado."
+     }
+    },
+    "reply": {
+     "listen": {
+      "en": "“All fine.” Then nothing more for a while. “Thanks for asking.”",
+      "es": "«Todo bien.» Después, un rato sin decir nada más. «Gracias por preguntar.»"
+     },
+     "again": {
+      "en": "“You asked before, so I will say it: I did not know where the first-aid box was.”",
+      "es": "«Como ya preguntaste, te lo digo: no sabía dónde estaba el botiquín.»"
+     },
+     "work": {
+      "en": "“Now.”",
+      "es": "«Ya.»"
+     },
+     "promise": {
+      "en": "A nod, and back to work.",
+      "es": "Asiente y vuelve al trabajo."
+     },
+     "offer": {
+      "en": "“Perhaps.” The number goes into a pocket.",
+      "es": "«Quizá.» El número acaba en un bolsillo."
+     }
+    },
+    "month": {
+     "heard": {
+      "en": "showed a new colleague where the first-aid box hangs, without being asked.",
+      "es": "enseñó a una persona nueva dónde está el botiquín, sin que nadie se lo pidiera."
+     },
+     "alone": {
+      "en": "still says “all fine”. You learn from others that it was not.",
+      "es": "sigue diciendo «todo bien». Por otros te enteras de que no era así."
+     }
+    }
+   },
+   "angry": {
+    "part": {
+     "en": "had warned about the strap",
+     "es": "había avisado de la correa"
+    },
+    "seen": {
+     "1": {
+      "en": "says loudly in the kitchen that the strap was reported in autumn.",
+      "es": "dice en voz alta en la cocina que lo de la correa se avisó en otoño."
+     },
+     "4": {
+      "en": "has pinned the old report about the strap to the wall.",
+      "es": "ha clavado en la pared el aviso antiguo sobre la correa."
+     }
+    },
+    "reply": {
+     "listen": {
+      "en": "“I said it in autumn! Did anybody write it down?”",
+      "es": "«¡Lo dije en otoño! ¿Alguien lo apuntó?»"
+     },
+     "again": {
+      "en": "“You came back. Then look at this: there are three more old straps.”",
+      "es": "«Has vuelto. Entonces mira esto: hay tres correas viejas más.»"
+     },
+     "work": {
+      "en": "“When somebody answers my report.”",
+      "es": "«Cuando alguien conteste a mi aviso.»"
+     },
+     "promise": {
+      "en": "“You said that in autumn too.”",
+      "es": "«Eso también lo dijiste en otoño.»"
+     },
+     "offer": {
+      "en": "“Good for the others. I want an answer about the strap.”",
+      "es": "«Bien para los demás. Yo quiero una respuesta sobre la correa.»"
+     }
+    },
+    "month": {
+     "heard": {
+      "en": "keeps the list of straps now, and it is up to date.",
+      "es": "lleva ahora la lista de correas, y está al día."
+     },
+     "alone": {
+      "en": "has stopped reporting things. It sounds like peace.",
+      "es": "ha dejado de avisar de nada. Parece tranquilidad."
+     }
+    }
+   },
+   "steady": {
+    "part": {
+     "en": "was at lunch when it happened",
+     "es": "estaba en la comida cuando pasó"
+    },
+    "seen": {
+     "1": {
+      "en": "works as always and has made coffee for everybody.",
+      "es": "trabaja como siempre y ha hecho café para todos."
+     },
+     "4": {
+      "en": "works as always and wonders whether that is allowed.",
+      "es": "trabaja como siempre y se pregunta si eso está bien."
+     }
+    },
+    "reply": {
+     "listen": {
+      "en": "“I really am all right. Is that strange?”",
+      "es": "«Estoy bien, de verdad. ¿Es raro?»"
+     },
+     "again": {
+      "en": "“Still all right. Go and see who eats in the van.”",
+      "es": "«Sigo bien. Ve a ver a quien come en la furgoneta.»"
+     },
+     "work": {
+      "en": "“I do already. Ask me what I saw that morning instead.”",
+      "es": "«Ya lo hago. Mejor pregúntame qué vi aquella mañana.»"
+     },
+     "promise": {
+      "en": "“For me it is. For the others I am not so sure.”",
+      "es": "«Para mí, sí. Para los demás no lo tengo tan claro.»"
+     },
+     "offer": {
+      "en": "“I do not need it. Good to know that it is there.”",
+      "es": "«No me hace falta. Está bien saber que existe.»"
+     }
+    },
+    "month": {
+     "heard": {
+      "en": "was simply all right, and nobody had to prove anything.",
+      "es": "estaba bien, sin más, y nadie tuvo que demostrar nada."
+     },
+     "alone": {
+      "en": "was all right too. Nobody had asked, and that was noticed.",
+      "es": "también estaba bien. Nadie había preguntado, y eso se notó."
+     }
+    }
+   }
+  },
+  "asked": {
+   "en": "In the break somebody asks in front of everybody: “Can this happen again?”",
+   "es": "En la pausa alguien pregunta delante de todos: «¿Puede volver a pasar?»"
+  },
+  "promise": {
+   "comfort": {
+    "say": {
+     "en": "I promise you that this will never happen again.",
+     "es": "Os prometo que esto no volverá a pasar nunca."
+    },
+    "now": {
+     "en": "Everybody breathes out and goes back to work.",
+     "es": "Todos respiran y vuelven al trabajo."
+    },
+    "month": {
+     "en": "Last week a load slipped again. Nobody was near it. Somebody repeated your promise, word by word.",
+     "es": "La semana pasada resbaló otra carga. No había nadie cerca. Alguien repitió tu promesa, palabra por palabra."
+    }
+   },
+   "honest": {
+    "say": {
+     "en": "I do not know yet. The machine stays off until we know why. On day 5 I tell you what we have found.",
+     "es": "Todavía no lo sé. La máquina seguirá parada hasta que sepamos por qué. El día 5 os cuento lo que hemos encontrado."
+    },
+    "now": {
+     "en": "It stays quiet. Nobody cheers. Somebody writes down: day 5.",
+     "es": "Hay silencio. Nadie aplaude. Alguien apunta: día 5."
+    },
+    "month": {
+     "en": "Last week a load slipped again. Nobody was near it. The crew came to you first, because you had said what you did not know.",
+     "es": "La semana pasada resbaló otra carga. No había nadie cerca. El equipo acudió primero a ti, porque habías dicho lo que no sabías."
+    },
+    "waited": {
+     "en": "Last week a load slipped again. Nobody was near it. On day 5 the crew had waited for what you wanted to tell them, and nothing came. This time they asked each other, not you.",
+     "es": "La semana pasada resbaló otra carga. No había nadie cerca. El día 5 el equipo esperaba lo que ibas a contar, y no llegó nada. Esta vez se preguntaron entre ellos, no a ti."
+    }
+   }
+  },
+  "ordinary": {
+   "en": "Next week is the first ordinary week. The danger is over, and that is when a crew can drift apart. Put two things into the plan.",
+   "es": "La semana que viene es la primera normal. El peligro ha pasado, y es entonces cuando un equipo puede distanciarse. Pon dos cosas en el plan."
+  },
+  "plan": {
+   "news": {
+    "do": {
+     "en": "Tell everybody what was found and what has changed",
+     "es": "Contar a todos lo que se ha encontrado y lo que ha cambiado"
+    },
+    "month": {
+     "en": "The crew can say what caused it and what is different now.",
+     "es": "El equipo sabe decir qué lo causó y qué es distinto ahora."
+    }
+   },
+   "call": {
+    "do": {
+     "en": "Call the one who is at home, about anything but work",
+     "es": "Llamar a quien está en casa, para hablar de todo menos del trabajo"
+    },
+    "month": {
+     "en": "The call was about football and a dog. It became a habit for a while.",
+     "es": "La llamada fue sobre fútbol y un perro. Durante un tiempo se hizo costumbre."
+    }
+   },
+   "pair": {
+    "do": {
+     "en": "Nobody has to work alone at that machine unless they want to",
+     "es": "Nadie tiene que trabajar a solas en esa máquina si no quiere"
+    },
+    "month": {
+     "en": "Two people worked there together for a week. Then one of them said: I can do it alone again.",
+     "es": "Dos personas trabajaron allí juntas una semana. Después una dijo: ya puedo a solas."
+    }
+   },
+   "meal": {
+    "do": {
+     "en": "Eat together on one day, and nobody has to come",
+     "es": "Comer juntos un día, sin obligación de venir"
+    },
+    "month": {
+     "en": "Four came and two did not. Both were all right.",
+     "es": "Vinieron cuatro y dos no. Las dos cosas estaban bien."
+    }
+   },
+   "silence": {
+    "do": {
+     "en": "Nobody mentions it any more, so that it is over",
+     "es": "No hablar más de ello, para que se acabe"
+    },
+    "month": {
+     "en": "It was not mentioned at work. It was mentioned everywhere else.",
+     "es": "En el trabajo no se habló de ello. En todos los demás sitios, sí."
+    }
+   }
+  },
+  "next": {
+   "cause": {
+    "en": "The person who made the mistake had no visit that was about them. Everybody thinks of the one who was hurt; think of both.",
+    "es": "La persona que cometió el error no tuvo ninguna visita que fuera para ella. Todos piensan en quien se hizo daño: piensa en las dos."
+   },
+   "hurt": {
+    "en": "The one at home had no visit that was not about work. Go there, or call, and ask nothing about coming back.",
+    "es": "Quien está en casa no tuvo ninguna visita que no fuera por el trabajo. Ve, o llama, y no preguntes por la vuelta."
+   },
+   "quiet": {
+    "en": "One person went quiet, and nobody had time. Quiet is easy to miss: put that name first next time.",
+    "es": "Una persona se quedó callada y nadie tuvo tiempo. El silencio se nota poco: la próxima vez, pon ese nombre el primero."
+   },
+   "work": {
+    "en": "A first visit began with work. Keep that question for later; they will bring it up themselves.",
+    "es": "Una primera visita empezó por el trabajo. Deja esa pregunta para más tarde: ya la sacarán."
+   },
+   "promise": {
+    "en": "You promised something that nobody can promise. Say what you know, what you do not know and when you will say more.",
+    "es": "Prometiste algo que nadie puede prometer. Di lo que sabes, lo que no sabes y cuándo dirás más."
+   },
+   "offer": {
+    "en": "Nobody heard that there is help outside the crew. Find out this week who that is at your real site.",
+    "es": "Nadie supo que hay ayuda fuera del equipo. Averigua esta semana quién es en tu centro real."
+   },
+   "silence": {
+    "en": "The plan ended the talk too early. Leave a place where it can still be mentioned.",
+    "es": "El plan cerró la conversación demasiado pronto. Deja un sitio donde todavía se pueda hablar de ello."
+   },
+   "others": {
+    "en": "Two hours are not enough to hear everybody. Ask somebody the crew trusts to take the other visits.",
+    "es": "Dos horas no bastan para escuchar a todos. Pide a alguien de confianza del equipo que haga las otras visitas."
+   },
+   "good": {
+    "en": "Everybody was heard, and help from outside was offered. Try it with other people in the parts.",
+    "es": "Todos tuvieron quien escuchara, y se ofreció ayuda de fuera. Repítelo con otras personas en los papeles."
+   },
+   "day5": {
+    "en": "You said that you would tell them on day 5 what was found, and it was not in the plan. Keep that day, even if all you can say is: we do not know yet.",
+    "es": "Dijiste que el día 5 contarías lo que se ha encontrado, y no estaba en el plan. Cumple ese día, aunque solo puedas decir: todavía no lo sabemos."
+   }
+  }
+ },
+ "repeat": {
+  "title": {
+   "en": "Repeat until it holds",
+   "es": "Repetir hasta que salga bien"
+  },
+  "intro": {
+   "en": "A drill that went well once may have been luck. Here the same alarm comes back at another hour, with other people in other places and one changed detail. If something does not go as planned, go on: the drill does not stop for it.",
+   "es": "Un simulacro que salió bien una vez pudo ser suerte. Aquí la misma alarma vuelve a otra hora, con otras personas en otros sitios y un detalle distinto. Si algo no sale como estaba previsto, sigue: el simulacro no se para por eso."
+  },
+  "standard": {
+   "en": "The standard of this exercise: nobody missed, two drills in a row, and the two not alike. Whether that is good enough for your crew, you and your crew decide.",
+   "es": "La medida de este ejercicio: que no falte nadie en dos simulacros seguidos, y que no sean iguales. Si eso basta para tu equipo, lo decidís tú y tu equipo."
+  },
+  "assumed": {
+   "en": "It is still your shift on the floor: the hour is played. That tired people set off 3 seconds later, that a voice carries less far beside a loud machine and that the telephone takes 10 seconds to find are assumptions. Another hour can be harder, so a slower drill is not always a worse one.",
+   "es": "En la planta sigue siendo tu turno: la hora es parte del simulacro. Que la gente cansada tarda 3 segundos más en salir, que la voz llega menos lejos junto a una máquina ruidosa y que se tardan 10 segundos en encontrar el teléfono son supuestos. A otra hora puede ser más difícil: un simulacro más lento no siempre es peor."
+  },
+  "hour": {
+   "now": {
+    "en": "this hour of the shift",
+    "es": "esta hora del turno"
+   },
+   "break": {
+    "en": "the break, everybody sits together at the back",
+    "es": "la pausa, con todos sentados juntos al fondo"
+   },
+   "night": {
+    "en": "the last ten minutes of a night shift",
+    "es": "los últimos diez minutos de un turno de noche"
+   }
+  },
+  "detail": {
+   "none": {
+    "en": "nothing else is different",
+    "es": "nada más cambia"
+   },
+   "door": {
+    "en": "the second door is locked",
+    "es": "la segunda puerta está cerrada con llave"
+   },
+   "loud": {
+    "en": "a loud machine was not switched off",
+    "es": "nadie ha apagado una máquina ruidosa"
+   },
+   "phone": {
+    "en": "the telephone is not in its place",
+    "es": "el teléfono no está en su sitio"
+   }
+  },
+  "part": {
+   "minute": {
+    "en": "The first minute",
+    "es": "El primer minuto"
+   },
+   "count": {
+    "en": "The count outside",
+    "es": "El recuento fuera"
+   },
+   "restart": {
+    "en": "The way back to work",
+    "es": "La vuelta al trabajo"
+   }
+  },
+  "missed": {
+   "minute": {
+    "en": "still inside: %d of %d",
+    "es": "seguían dentro: %d de %d"
+   },
+   "count": {
+    "en": "inside and not named: %d, people on the site: %d",
+    "es": "dentro y sin comunicar: %d, personas en el centro: %d"
+   },
+   "restart": {
+    "en": "checks missed: %d, machines: %d",
+    "es": "comprobaciones sin hacer: %d, máquinas: %d"
+   }
+  },
+  "weak": {
+   "never": {
+    "en": "You have not practised this yet.",
+    "es": "Esto todavía no lo has practicado."
+   },
+   "again": {
+    "en": "It went well once. Do it again with something changed, and see whether it holds.",
+    "es": "Salió bien una vez. Repítelo con algún cambio y mira si vuelve a salir bien."
+   },
+   "untried": {
+    "en": "It holds. You have not tried every hour and every detail yet.",
+    "es": "Sale bien. Todavía no has probado todas las horas y todos los detalles."
+   },
+   "holds": {
+    "en": "It holds, at every hour and with every detail of this exercise. Hold the next one when nobody expects it, or let somebody else lead.",
+    "es": "Sale bien, a todas las horas y con todos los detalles de este ejercicio. Haz el próximo cuando nadie lo espere, o deja que dirija otra persona."
+   }
+  }
+ }
+}

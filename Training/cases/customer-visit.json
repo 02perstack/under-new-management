@@ -1,0 +1,30 @@
+{
+ "about": "#1697: a design that begins where the customer uses the product. Written by an AI tool; nobody who repairs bicycles or designs products has checked it. The shop and its people are invented.",
+ "visits": 3,
+ "order": {"en": "The order, from Mr Soto's bicycle repair shop: one tool cabinet, twice as large as the old one, with eight drawers. Due in three weeks.", "es": "El pedido, del taller de bicicletas del señor Soto: un armario de herramientas el doble de grande que el viejo, con ocho cajones. Plazo: tres semanas."},
+ "as_ordered": {"en": "The cabinet arrives on time and stands against the back wall. A month later Ana still walks to it for every tool, the top of it is covered in loose tools, and four drawers are empty.", "es": "El armario llega a tiempo y queda contra la pared del fondo. Un mes después, Ana sigue caminando hasta él por cada herramienta, encima hay herramientas sueltas y cuatro cajones están vacíos."},
+ "moments": [
+  {"name": {"en": "A repair at the stand", "es": "Una reparación en el soporte"}, "see": {"en": "Ana has a bicycle up on the stand. Five times in one repair she walks to the back wall and returns with one tool. On the way back she holds two screws between her lips.", "es": "Ana tiene una bicicleta en el soporte. Cinco veces en una reparación camina hasta la pared del fondo y vuelve con una herramienta. Al volver sujeta dos tornillos entre los labios."}},
+  {"name": {"en": "The cabinet at noon", "es": "El armario a mediodía"}, "see": {"en": "Two of the six drawers are empty. The same ten tools lie loose on top, and whoever passes takes from the pile and drops them back on it.", "es": "Dos de los seis cajones están vacíos. Las mismas diez herramientas están sueltas encima, y quien pasa coge del montón y las vuelve a dejar caer en él."}},
+  {"name": {"en": "A bicycle by the door", "es": "Una bicicleta junto a la puerta"}, "see": {"en": "The stand is taken. Ben kneels beside a bicycle near the door and lays his tools out on a rag. When the bicycle is moved, he drags the rag after it.", "es": "El soporte está ocupado. Ben se arrodilla junto a una bicicleta cerca de la puerta y extiende sus herramientas sobre un trapo. Cuando mueven la bicicleta, arrastra el trapo detrás."}},
+  {"name": {"en": "Closing time", "es": "La hora de cerrar"}, "see": {"en": "Ana carries the tools back by the armful, counts on her fingers and locks the cabinet. One hex key is not there. She looks for it for ten minutes.", "es": "Ana lleva las herramientas de vuelta a brazadas, cuenta con los dedos y cierra el armario con llave. Falta una llave Allen. La busca durante diez minutos."}},
+  {"name": {"en": "Mr Soto at his desk", "es": "El señor Soto en su mesa"}, "see": {"en": "He does the accounts and has not repaired a bicycle since spring. “We never have enough room,” he says. “Look at the top of that cabinet.”", "es": "Lleva las cuentas y no repara una bicicleta desde la primavera. «Nunca nos cabe todo», dice. «Mira cómo está encima del armario»."}}
+ ],
+ "questions": [
+  {"prompt": {"en": "Where will the product stand?", "es": "¿Dónde estará el producto?"}, "options": [
+   {"text": {"en": "Against the back wall, in the place of the old cabinet", "es": "Contra la pared del fondo, en el sitio del armario viejo"}, "after": {"en": "Every tool is still a walk away.", "es": "Cada herramienta sigue estando a una caminata."}},
+   {"text": {"en": "On wheels, beside whichever bicycle is being repaired", "es": "Sobre ruedas, al lado de la bicicleta que se repara"}, "because": [0, 2], "after": {"en": "The tools stay within reach, at the stand and by the door.", "es": "Las herramientas quedan a mano, en el soporte y junto a la puerta."}},
+   {"text": {"en": "Fixed next to the door, where the bicycles come in", "es": "Fijo junto a la puerta, por donde entran las bicicletas"}, "after": {"en": "Work by the door gets easier, and the stand is now further from its tools.", "es": "El trabajo junto a la puerta es más fácil, y ahora el soporte está más lejos de sus herramientas."}}
+  ]},
+  {"prompt": {"en": "What will it hold?", "es": "¿Qué guardará?"}, "options": [
+   {"text": {"en": "Every tool the shop owns, sorted by size into eight deep drawers", "es": "Todas las herramientas del taller, por tamaño, en ocho cajones hondos"}, "after": {"en": "Tools are opened and shut away all day, so they end up on top again.", "es": "Hay que abrir y cerrar todo el día, así que las herramientas acaban otra vez encima."}},
+   {"text": {"en": "The ten everyday tools, each in sight, and a tray for screws", "es": "Las diez de cada día, a la vista, y una bandeja para tornillos"}, "because": [0, 1], "after": {"en": "Nobody digs in a pile, and no screw is held in a mouth.", "es": "Nadie rebusca en un montón y nadie sujeta tornillos con la boca."}},
+   {"text": {"en": "Spare parts for the common repairs", "es": "Recambios para las reparaciones comunes"}, "after": {"en": "Parts are close now, and the tools are as far away as before.", "es": "Los recambios están cerca, y las herramientas, tan lejos como antes."}}
+  ]},
+  {"prompt": {"en": "What happens to it at closing time?", "es": "¿Qué pasa con él al cerrar?"}, "options": [
+   {"text": {"en": "Each of its drawers is locked with a key of its own", "es": "Cada uno de sus cajones se cierra con su propia llave"}, "after": {"en": "Closing takes longer, and a missing tool is noticed only the next day.", "es": "Cerrar lleva más tiempo y una herramienta que falta no se nota hasta el día siguiente."}},
+   {"text": {"en": "It rolls into a locked bay, and an empty outline shows a missing tool", "es": "Entra rodando en un hueco con llave y una silueta vacía delata lo que falta"}, "because": [3], "after": {"en": "Closing is one push and one look.", "es": "Cerrar es un empujón y una mirada."}},
+   {"text": {"en": "The tools go back into the old cabinet one by one", "es": "Las herramientas vuelven una a una al armario viejo"}, "after": {"en": "Ana still carries and counts every evening.", "es": "Ana sigue cargando y contando cada tarde."}}
+  ]}
+ ]
+}
