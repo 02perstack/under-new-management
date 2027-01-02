@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Emergency drills, no luck and no smoke:** a silent name or an empty lorry cab that nobody asked about is not a good count, also when the person was safe. Nobody walks out through the smoke any more: they take the other door, or the drill shows who is cut off (#1517).
 - **Culture, Agree what may be watched:** an invented case in which the crew negotiates what is measured, who sees it and when it is deleted, and what follows when a limit is broken. A draft that no person who knows the subject has checked.
 - **Alert inbox, Check an automatic suggestion:** six suggestions of an invented planning program with the facts it used; blind trust and needless doubt are counted apart. A draft that no person who knows the subject has checked.
 - **Emergency drills, no two counts alike:** who is inside and who only stands on the list changes from one count to the next, a promise to the crew that is not kept is named a month later, and the customer rings only about an order your floor still has to make (#1517).

@@ -32,7 +32,7 @@ func drill(cells: Array, said: Array=[], kinds: Array=[]) -> Dictionary:
 		var at: Vector2i=cells[index]
 		var path: Array=Minute.straight(at,Vector2i.ZERO)
 		people.append({"name":"P%d" % index,"kind":"contractor" if index==cells.size()-1 else kinds[index] if index<kinds.size() else "crew_free","cell":[at.x,at.y],"far":path.size(),"path":path.slice(0,Minute.SECONDS)})
-	return {"at":0,"you":[0,0],"smoke":[1,1],"machine":"Cutting","people":people,"said":said,"closed":false}
+	return {"at":0,"you":[0,0],"smoke":[30,30],"machine":"Cutting","people":people,"said":said,"closed":false}
 
 func both(value, where: String) -> void:
 	if value is Dictionary and value.has("en"):
@@ -105,6 +105,7 @@ func what_people_do() -> void:
 	said.said=["leave","back","still"]
 	check(heard(said,0,"named") and Minute.result(said).out==4,"so does their own name")
 	errands()
+	ways_out()
 	var quiet: Dictionary=drill([near,near],[],["crew_busy"])
 	check(Minute.play(quiet)[0].start==30 and Minute.play(quiet)[1].out==-1,"without a word the crew finishes first, and the contractor waits for the end of a break")
 	check(Minute.result(quiet).next=="leave","the first sentence is what is missing")
@@ -177,6 +178,61 @@ func errands() -> void:
 	Minute.start(m)
 	m.s[Minute.KEY].minute=beyond
 	check(Minute.say(m,"back").contains("can hear you") and beyond.said.is_empty(),"and the sentence is refused without a cost")
+
+func near_smoke(run: Dictionary) -> bool:
+	return range(run.people.size()).any(func(index): return range(60).any(func(second):
+		var at=at_second(run,index,second)
+		return at!=null and Minute.reach(Minute.tile(at),Minute.tile(run.smoke))<=1))
+
+## Nobody walks out through the smoke either: by the other door where there is one, else cut off and the next point.
+func ways_out() -> void:
+	# A door at 0,0 and one at 20,0: whoever is told at 13,0 has the second one nearer, and the smoke is in between.
+	var run: Dictionary=drill([Vector2i(3,0),Vector2i(13,0),Vector2i(2,0)],["back","leave"])
+	run.people[1].merge({"far":7,"path":Minute.straight(Vector2i(13,0),Vector2i(20,0))},true)
+	run.smoke=[16,1]
+	check(heard(run,1,"runner") and not near_smoke(run),"nobody is shown walking through the smoke: %s" % str(Minute.play(run)[0]))
+	check(at_second(run,0,Minute.play(run)[0].out-1)==[1,0],"the one you sent goes back the way they came")
+	check(heard(run,1,"cut") and Minute.play(run)[1].out==-1 and Minute.result(run).next=="cut" and Minute.result(run).out==2,"who has no other way is cut off, and that is the next point: %s" % str(Minute.play(run)[1]))
+	run.said=["leave"]
+	check(heard(run,1,"cut") and Minute.play(run)[1].start==-1,"also without a word")
+	run.people[0].merge({"cell":[17,0],"far":17,"path":Minute.straight(Vector2i(17,0),Vector2i.ZERO)},true)
+	check(not Minute.play(run)[0].cut,"who stands beside it when the alarm sounds may walk away from it")
+	run.you=[17,0]
+	run.people[0].merge({"cell":[19,0],"far":19,"path":Minute.straight(Vector2i(19,0),Vector2i.ZERO)},true)
+	run.said=[]
+	check(Minute.runner(run)!=0,"who is cut off is not sent anywhere")
+	# On a real floor: every machine in turn, people at their places.
+	var m=business()
+	for minute in 12:
+		m.tick()
+		for id in ["now","break"]:
+			Minute.start(m,{"hour":id,"detail":"none"})
+			var real: Dictionary=m.s[Minute.KEY].minute
+			real.said=["leave","back"]
+			check(not near_smoke_later(real),"nobody walks into it on the floor: %s %d" % [id,minute])
+			check(not Minute.play(real).any(func(life): return life.cut),"and on the first floor nobody is cut off: %s %d" % [id,minute])
+			check(Model.valid_systems(m.s),"the drill is valid")
+	# The smoke stands at the nearer door, so the way is to the other one.
+	var ways: Array=[m.path_context(Vector2i(-1,-1),Minute.smoke_tiles([30,30])),m.path_context()]
+	var near: Vector2i=m.receiving_cell()
+	var free: Array=[]
+	for y in m.site_height(): for x in m.site_width():
+		var cell:=Vector2i(x,y)
+		if not m.blocked(cell) and not m.route_in(ways[1],near,cell).is_empty(): free.append(cell)
+	free.sort_custom(func(a,b): return m.route_in(ways[1],near,a).size()<m.route_in(ways[1],near,b).size())
+	var far: Vector2i=free.back()
+	var stands: Vector2i=free.filter(func(cell): return m.route_in(ways[1],near,cell).size()==4)[0]
+	check(Minute.person(m,ways,"P","crew_free",stands,[near,far],[30,30]).path.back()==[near.x,near.y],"without smoke the nearer door")
+	ways[0]=m.path_context(Vector2i(-1,-1),Minute.smoke_tiles([near.x,near.y]))
+	var goes: Dictionary=Minute.person(m,ways,"P","crew_free",stands,[near,far],[near.x,near.y])
+	check(goes.path.back()==[far.x,far.y] and not Minute.smoky([near.x,near.y],stands,goes.path),"with smoke there the other one")
+	check(Minute.smoky([near.x,near.y],stands,Minute.person(m,ways,"P","crew_free",stands,[near],[near.x,near.y]).path),"and with one door that person is cut off")
+
+## People may start beside the smoke, but nobody comes within a tile of it again.
+func near_smoke_later(run: Dictionary) -> bool:
+	return range(run.people.size()).any(func(index):
+		var walk: Array=range(60).map(func(second): return at_second(run,index,second)).filter(func(at): return at!=null)
+		return Minute.smoky(run.smoke,Minute.tile(walk[0]),walk))
 
 func who_is_here() -> void:
 	var m=business()

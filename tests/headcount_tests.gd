@@ -17,6 +17,7 @@ func run() -> void:
 	never_alike()
 	older_counts()
 	own_words()
+	left_out()
 	mended_list()
 	where_you_stand()
 	saves()
@@ -209,7 +210,42 @@ func own_words() -> void:
 	run=drill(m,"gate")
 	for role in ["washroom","driver"]: Count.name_inside(m,at(m,role))
 	Count.finish(m)
-	check(run.asked.is_empty() and Count.result(run).next=="list" and not Count.texts().next.list.en.contains("because you asked"),"right without a question")
+	check(run.asked.is_empty() and Count.result(run).next=="silent","everybody inside was named, and two silent names were left out without a question")
+	check(not Count.texts().next.list.en.contains("because you asked"),"nobody is praised for a question")
+
+## Point 1 and 4 of the second reader (ACC-6768): luck is no good count.
+func left_out() -> void:
+	var m=business()
+	var run: Dictionary=drill(m,"gate")
+	for role in ["washroom","driver"]: Count.name_inside(m,at(m,role))
+	Count.finish(m)
+	var row: Dictionary=m.s[Minute.KEY].rows.back()
+	check(row.missed==0 and row.next=="silent" and not Series.good(row) and whys(m).count("silent")==2,"two silent names left out is not a good count, also when both are safe: %s" % str(row))
+	check(Model.valid_systems(m.s),"the row is valid")
+	run=drill(m,"gate")
+	for role in ["washroom","driver"]: Count.name_inside(m,at(m,role))
+	for role in ["visitor","ghost"]: Count.ask(m,at(m,role))
+	Count.finish(m)
+	check(Count.result(run).next=="list" and Series.good(m.s[Minute.KEY].rows.back()),"who asked and knows may leave them out")
+	run=drill(m,"gate")
+	for role in ["washroom","driver","visitor"]: Count.name_inside(m,at(m,role))
+	Count.finish(m)
+	check(Count.result(run).next=="silent" and not Series.good(m.s[Minute.KEY].rows.back()),"one name too many does not hide one that was left out")
+	# The second count of a game: the driver is outside and the cab is empty.
+	for place in ["gate","door"]:
+		for asks in [false,true]:
+			drill(m,"door")
+			Count.finish(m)
+			Count.start(m)
+			Count.stand(m,place)
+			run=m.s[Minute.KEY].count
+			for role in ["washroom","visitor","ghost"]: Count.name_inside(m,at(m,role))
+			if asks: Count.ask(m,Count.OTHERS)
+			Count.finish(m)
+			row=m.s[Minute.KEY].rows.back()
+			var unseen: bool=place=="gate" and not asks
+			check(run.case==1 and row.missed==0 and (row.next=="cab")==unseen and Series.good(row)!=unseen,"an empty cab is a reason to ask: %s %s %s" % [place,asks,str(row)])
+			check(whys(m).has("cab")==unseen,"with a line of its own")
 
 func mended_list() -> void:
 	var m=business()

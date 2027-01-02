@@ -80,7 +80,8 @@ static func start(model, turn: Dictionary={}) -> String:
 	if not problem.is_empty(): return problem
 	var d: Dictionary=data(model)
 	var doors: Array=[model.receiving_cell(),model.dispatch_cell()]
-	var context: Dictionary=model.path_context()
+	var machines: int=model.s.stations.size()
+	var smoke: int=(int(model.s.minute)+int(d.made))%machines
 	var crew: Array=model.s.workers.filter(func(worker): return on_site(model,worker))
 	var cells: Array=crew.map(func(worker): return model.cell_vec(worker.cell))
 	var away: int=-1
@@ -89,20 +90,26 @@ static func start(model, turn: Dictionary={}) -> String:
 		cells=range(cells.size()).map(func(i): return cells[(i+1+int(d.made)%maxi(1,cells.size()-1))%cells.size()])
 		if turn.hour=="break": cells=together(model,cells.reduce(func(far,cell): return cell if reach(doors[0],cell)>reach(doors[0],far) else far,cells[0]),cells.size())
 		if crew.size()>2: away=int(d.made)%crew.size()
+	# Smoke beside a door would shut everybody in: then the alarm starts at the next machine, where there is one.
+	for step in machines:
+		var next: int=(smoke+step)%machines
+		if doors.any(func(door): return reach(door,tile(model.s.stations[next].cell))<=1): continue
+		smoke=next
+		break
+	var station: Dictionary=model.s.stations[smoke]
+	var ways: Array=[model.path_context(Vector2i(-1,-1),smoke_tiles(station.cell)),model.path_context()] # round the smoke, and any way
 	var people: Array=[]
 	for index in crew.size():
 		var worker: Dictionary=crew[index]
 		if index==away: continue
 		var kind: String="crew_break" if resting(model,worker) or turn.get("hour","")=="break" else "crew_busy" if int(worker.job)>=0 else "crew_free"
-		people.append(person(model,context,str(worker.name),kind,cells[index],doors))
-	var smoke: int=(int(model.s.minute)+int(d.made))%model.s.stations.size()
+		people.append(person(model,ways,str(worker.name),kind,cells[index],doors,station.cell))
 	var you: Vector2i=doors[0]
 	var back: Vector2i=you
 	for index in model.s.stations.size():
 		var at: Vector2i=model.service_cell(index)
 		if model.floor_has(at) and reach(you,at)>reach(you,back): back=at
-	people.append(person(model,context,contractor_name(model),"contractor",back,doors))
-	var station: Dictionary=model.s.stations[smoke]
+	people.append(person(model,ways,contractor_name(model),"contractor",back,doors,station.cell))
 	d.made=int(d.made)+1
 	d.minute={"at":int(model.s.minute),"you":[you.x,you.y],"smoke":[int(station.cell[0]),int(station.cell[1])],"machine":str(model.station_name(station)),"people":people,"said":[],"closed":false}
 	if not turn.is_empty(): d.minute.turn={"hour":turn.hour,"detail":turn.detail,"away":str(crew[away].name) if away>=0 else ""}
@@ -118,13 +125,32 @@ static func together(model, middle: Vector2i, many: int) -> Array:
 				if maxi(absi(x),absi(y))==ring and model.floor_has(cell) and not model.blocked(cell): free.append(cell)
 	return range(many).map(func(i): return free[i%free.size()])
 
-static func person(model, context: Dictionary, name: String, kind: String, cell: Vector2i, doors: Array) -> Dictionary:
-	var best: Array=[]
+## Somebody with the shortest way out that keeps clear of the smoke, by whichever door. Where every way leads through it, the
+## shortest one is kept and the person is cut off (see smoky).
+static func person(model, ways: Array, name: String, kind: String, cell: Vector2i, doors: Array, smoke: Array) -> Dictionary:
+	var found: Array=[]
 	for door in doors:
-		var path: Array=[] if cell==door else model.route_in(context,cell,door)
-		if path.is_empty() and cell!=door: path=straight(cell,door) # boxed in, or standing on a machine's tile
-		if door==doors[0] or path.size()<best.size(): best=path
+		if cell==door: found.append([])
+		else:
+			var routes: Array=ways.map(func(context): return model.route_in(context,cell,door)).filter(func(path): return not path.is_empty())
+			found.append_array(routes if not routes.is_empty() else [straight(cell,door)]) # boxed in, or standing on a machine's tile
+	var clear: Array=found.filter(func(path): return not smoky(smoke,cell,path))
+	var best: Array=(found if clear.is_empty() else clear).reduce(func(least,path): return path if path.size()<least.size() else least)
 	return {"name":name,"kind":kind,"cell":[cell.x,cell.y],"far":best.size(),"path":best.slice(0,SECONDS).map(func(at): return [int(at[0]),int(at[1])])}
+
+static func smoke_tiles(smoke: Array) -> Dictionary:
+	var tiles: Dictionary={}
+	for y in range(-1,2): for x in range(-1,2): tiles[tile(smoke)+Vector2i(x,y)]=true
+	return tiles
+
+## Whether a walk goes into the smoke or within one tile of it. Who stands there when the alarm sounds may walk out of it.
+static func smoky(smoke: Array, from: Vector2i, tiles: Array) -> bool:
+	var clear: bool=reach(from,tile(smoke))>1
+	for cell in tiles:
+		var near: bool=reach(tile(cell),tile(smoke))<=1
+		if near and clear: return true
+		clear=clear or not near
+	return false
 
 static func straight(from: Vector2i, to: Vector2i) -> Array:
 	var path: Array=[]
@@ -186,7 +212,7 @@ static func nearest(run: Dictionary, lives: Array, second: int) -> int:
 	var least: int=ear(run)+1
 	for index in run.people.size()-1:
 		var at=place(run,lives,index,second)
-		if index==frozen(run) or at==null or reach(you,tile(at))>=least: continue
+		if index==frozen(run) or lives[index].cut or at==null or reach(you,tile(at))>=least: continue
 		best=index
 		least=reach(you,tile(at))
 	return best
@@ -203,7 +229,7 @@ static func say(model, id: String) -> String:
 	var run: Dictionary=data(model).get("minute",{})
 	if run.is_empty() or run.closed: return "No drill is running."
 	if id!=LISTEN and (id in run.said or not possible(run,id)): return "You have said that already."
-	if id!=LISTEN and not offered(run,id): return "Nobody who is still inside can hear you."
+	if id!=LISTEN and not offered(run,id): return "Nobody who can hear you is inside with a clear way out."
 	var now: Dictionary=used(run)
 	if now.words+words(id)>WORDS: return "That sentence has more words than you have left."
 	if id!=LISTEN and now.seconds+takes(run.said,id,dial(run))>SECONDS: return "The minute ends before that sentence does."
@@ -240,7 +266,7 @@ static func play(run: Dictionary) -> Array:
 	var you:=Vector2i(int(run.you[0]),int(run.you[1]))
 	var still: int=frozen(run)
 	var lives: Array=run.people.map(func(one):
-		return {"start":-1,"held":false,"steady":false,"knows":-1,"events":[[0,{"crew_busy":"alarm_busy","contractor":"alarm_contractor"}.get(one.kind,"alarm_free"),""]]})
+		return {"start":-1,"cut":smoky(run.smoke,at_cell(one),one.path),"held":false,"steady":false,"knows":-1,"events":[[0,{"crew_busy":"alarm_busy","contractor":"alarm_contractor"}.get(one.kind,"alarm_free"),""]]})
 	if still>=0: lives[still].events.clear()
 	var before: Array=[]
 	var at: int=0
@@ -284,6 +310,8 @@ static func play(run: Dictionary) -> Array:
 			life.start=own(run,lives,index)
 			life.events.append([life.start,"own",""])
 		elif life.start>=0: life.events.append([life.start,"leaves",""])
+		elif life.cut and not life.events.any(func(event): return event[1]=="cut"): # nobody had to say a word to them
+			life.events.append([SECONDS if life.held or index==still or alone(run,index)<0 else alone(run,index),"cut",""])
 		if not life.has("walk"): life.out=life.start+int(run.people[index].far) if life.start>=0 else -1
 		if life.out>=0 and life.out<=SECONDS: life.events.append([life.out,"out",""])
 		else: life.events.append([SECONDS,"stands" if life.start<0 or life.start>=SECONDS else "inside",""])
@@ -293,7 +321,8 @@ static func play(run: Dictionary) -> Array:
 	return lives
 
 ## The one you send hears the name as you begin to speak and stays for the sentence. Then that person walks, one tile a second,
-## to everybody who cannot hear you, tells each of them face to face and walks out. Nobody goes past the smoke.
+## to everybody who cannot hear you, tells each of them face to face and walks out. Nobody goes past the
+## smoke: where the way of the last one told leads through it, the walk goes back the way it came.
 static func send(run: Dictionary, lives: Array, from: int, at: int) -> void:
 	var sent: int=nearest(run,lives,from)
 	if sent<0: return
@@ -333,7 +362,15 @@ static func send(run: Dictionary, lives: Array, from: int, at: int) -> void:
 	if second<SECONDS: life.events.append([second,"turns",""])
 	var line: Array=line_of(run.people[last])
 	var join: int=closest(here,line)
-	tiles.append_array(straight(here,tile(line[join]))+line.slice(join+1))
+	var out: Array=straight(here,tile(line[join]))+line.slice(join+1)
+	if lives[last].cut or smoky(run.smoke,here,out):
+		last=sent
+		line=line_of(run.people[sent])
+		out=[life.walk.stand]+tiles.slice(0,-1)
+		out.reverse()
+		if tiles.is_empty(): out.clear()
+		out+=line.slice(closest(tile(life.walk.stand),line)+1)
+	tiles.append_array(out)
 	life.out=int(life.start)+tiles.size()+int(run.people[last].far)-run.people[last].path.size()
 
 ## Somebody's place and their way to the door, tile by tile.
@@ -354,7 +391,10 @@ static func way_to(here: Vector2i, one: Dictionary) -> Array:
 
 ## The second at which somebody goes without a word, -1 for never.
 static func own(run: Dictionary, lives: Array, index: int) -> int:
-	return -1 if lives[index].held or index==frozen(run) else int(OWN[run.people[index].kind])+(TIRED_OWN if tired(run) else 0) if run.people[index].kind in OWN else -1
+	return -1 if lives[index].held or lives[index].cut or index==frozen(run) else alone(run,index)
+
+static func alone(run: Dictionary, index: int) -> int:
+	return int(OWN[run.people[index].kind])+(TIRED_OWN if tired(run) else 0) if run.people[index].kind in OWN else -1
 
 static func gone(run: Dictionary, lives: Array, index: int, at: int) -> bool:
 	var start: int=lives[index].start
@@ -368,6 +408,9 @@ static func go(run: Dictionary, lives: Array, index: int, at: int, key: String, 
 	if gone(run,lives,index,at): return
 	var life: Dictionary=lives[index]
 	life.events.append([at,key,name])
+	if life.cut: # wants to go and cannot
+		if not life.events.any(func(event): return event[1]=="cut"): life.events.append([at,"cut",""])
+		return
 	if index==frozen(run) and not life.steady:
 		if life.knows<0: life.events.append([at,"frozen",""])
 		life.knows=at
@@ -431,11 +474,12 @@ static func result(run: Dictionary) -> Dictionary:
 	found.next=weak(run,found)
 	return found
 
-## The one thing to practise next: the order to leave, then what kept most people inside, then the phone, then the words.
+## The one thing to practise next: the order to leave, then who is cut off by the smoke, then what kept most people inside, then the phone, then the words.
 static func weak(run: Dictionary, found: Dictionary) -> String:
 	if "leave" not in run.said: return "leave" # also when the crew saved itself
 	var inside: Array=range(run.people.size()).filter(func(index): return found.people[index].out<0 or found.people[index].out>SECONDS)
 	if not inside.is_empty():
+		if inside.any(func(index): return found.people[index].cut): return "cut"
 		for index in inside: if found.people[index].events.any(func(event): return event[1]=="garbled"): return "back"
 		if frozen(run) in inside and found.people[frozen(run)].start<0: return "frozen"
 		if run.people.size()-1 in inside and found.people.back().start<0: return "contractor"

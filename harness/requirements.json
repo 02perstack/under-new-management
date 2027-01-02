@@ -37946,5 +37946,29 @@
   "ACC-6765"
  ],
  "next_action": "Needs a person."
+},
+{
+ "id": "ACC-6768",
+ "description": "In the emergency drills luck is no good count, and nobody walks out through the smoke (#1724, #1721)",
+ "acceptance": "headcount_tests.gd left_out(): a listed name without an answer that is neither reported nor asked about, and an empty cab without the question who is not on the list, have a line and a next point of their own and are not a good drill, also when the person was safe. first_minute_tests.gd ways_out(): the way out keeps one tile clear of the smoke, by the other door where there is one; the one who was sent goes back the way they came; who has no way round is shown as cut off, and that is the next point.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/headcount.gd",
+  "game/sim/first_minute.gd",
+  "game/sim/drill_series.gd",
+  "game/data/emergency_rehearsal.json",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/headcount_tests.gd",
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6757",
+  "ACC-6758"
+ ],
+ "next_action": "A qualified person must check the rules and the texts. Nobody has played it yet."
 }
 ]

@@ -94,7 +94,7 @@ func what_changes() -> void:
 func drill(said: Array, turn: Dictionary={}) -> Dictionary:
 	var people: Array=[3,8,13,3].map(func(x): return {"name":"P%d" % x,"kind":"crew_free","cell":[x,0],"far":x,"path":Minute.straight(Vector2i(x,0),Vector2i.ZERO)})
 	people[3].kind="contractor"
-	var run: Dictionary={"at":7,"you":[0,0],"smoke":[1,1],"machine":"Cutting","people":people,"said":said,"closed":false}
+	var run: Dictionary={"at":7,"you":[0,0],"smoke":[30,30],"machine":"Cutting","people":people,"said":said,"closed":false}
 	if not turn.is_empty(): run.turn={"hour":turn.get("hour","now"),"detail":turn.get("detail","none"),"away":""}
 	return run
 

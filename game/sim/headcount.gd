@@ -80,6 +80,10 @@ static func role_at(run: Dictionary, role: String) -> int:
 static func known(run: Dictionary, index: int) -> bool:
 	return listed(run,index) or run.people[index].role=="driver" and (run.stand=="gate" and inside(run,index) or OTHERS in run.asked.map(func(at): return int(at)))
 
+## From the gate you saw a lorry without its driver, and the driver is on no list.
+static func empty_cab(run: Dictionary, index: int) -> bool:
+	return run.people[index].role=="driver" and run.stand=="gate" and not listed(run,index) and not inside(run,index) and not known(run,index)
+
 static func was_asked(run: Dictionary, index: int) -> bool:
 	return run.asked.any(func(at): return int(at)==index)
 
@@ -119,7 +123,8 @@ static func name_inside(model, index: int) -> String:
 static func seconds(run: Dictionary) -> int:
 	return CALL_SECONDS*range(run.people.size()).filter(func(index): return listed(run,index)).size()+ASK_SECONDS*run.asked.size()
 
-## A silent name that turns out to be safe is no mistake: only somebody inside who is not named is missed.
+## A silent name on the message that turns out to be safe is no mistake. One that is left out is, unless you know where that
+## person is; only somebody inside counts as missed.
 static func finish(model) -> String:
 	var run: Dictionary=open_run(model)
 	if run.is_empty() or run.stand=="": return "No drill is running."
@@ -142,6 +147,8 @@ static func result(run: Dictionary) -> Dictionary:
 		if role=="driver" and not listed(run,index): gaps.append(["drivers",run.people[index].name])
 		if role=="ghost" and listed(run,index): gaps.append(["leaving",run.people[index].name])
 		if role=="washroom" and "telling" not in run.habits: gaps.append(["telling",run.people[index].name])
+		var left: String="" if really or said else "cab" if empty_cab(run,index) else "silent" if listed(run,index) and not answers(run,index) and knowledge(run,index).is_empty() else ""
+		if left!="": lines.append({"index":index,"why":left,"right":false})
 		if not really and not said: continue
 		var why: String="right" if really and said else ("ghost_named" if role=="ghost" else "here_named") if said \
 			else "washroom_missed" if role!="driver" else "driver_listed" if listed(run,index) else "driver_known" if known(run,index) else "driver_missed"
@@ -150,6 +157,7 @@ static func result(run: Dictionary) -> Dictionary:
 		lines.append({"index":index,"why":why,"right":really and said})
 	var next: String="good" if gaps.is_empty() else "list"
 	for line in lines: if line.why in ["ghost_named","here_named"]: next="named"
+	for why in ["cab","silent"]: if lines.any(func(line): return line.why==why): next=why
 	for line in lines: if line.why in ["driver_missed","driver_known"]: next="driver" if line.why=="driver_missed" else "known"
 	for line in lines: if line.why in ["washroom_missed","driver_listed"]: next="washroom"
 	return {"lines":lines,"missed":missed,"wrong":wrong,"gaps":gaps,"next":next,"seconds":seconds(run),

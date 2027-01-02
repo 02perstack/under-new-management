@@ -34,9 +34,9 @@ static func untried(model) -> bool:
 	var done: Array=rows(model,"minute")
 	return Minute.HOURS.any(func(id): return not done.any(func(row): return row.get("hour","now")==id)) or details(model).any(func(id): return not done.any(func(row): return row.get("detail","none")==id))
 
-## Nobody missed, and not because nothing was started, nobody said yes, somebody went in too early, the order to leave was never given or "everybody is out" came too early.
+## Nobody missed, and not by luck (a silent name or an empty cab that nobody asked about), nor because nothing was started, nobody said yes, somebody went in too early, the order to leave was never given or "everybody is out" came too early.
 static func good(row: Dictionary) -> bool:
-	return int(row.missed)==0 and row.get("next","good") not in ["off","yes","clear","leave","claim"]
+	return int(row.missed)==0 and row.get("next","good") not in ["off","yes","clear","leave","claim","silent","cab"]
 
 static func in_a_row(list: Array) -> int:
 	var sum: int=0

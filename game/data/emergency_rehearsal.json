@@ -223,6 +223,10 @@
     "en": "does not go past the smoke",
     "es": "no pasa más allá del humo"
    },
+   "cut": {
+    "en": "cannot reach the door, because smoke is in the way. Nobody walks through smoke",
+    "es": "no puede llegar a la puerta, porque hay humo en medio. Nadie atraviesa el humo"
+   },
    "turns": {
     "en": "turns round and walks out too",
     "es": "da la vuelta y sale también"
@@ -246,6 +250,10 @@
    "leave": {
     "en": "Say the one clear sentence first: leave, and by which door. Without it the crew has to save itself.",
     "es": "Di primero la única frase clara: salir, y por qué puerta. Sin ella, el equipo tiene que salvarse por su cuenta."
+   },
+   "cut": {
+    "en": "Smoke was between somebody and the door, and nobody walks through smoke. Tell the fire service at once who is still inside and where. Then plan a second way out from that place.",
+    "es": "Entre alguien y la puerta había humo, y nadie atraviesa el humo. Di enseguida a los bomberos quién sigue dentro y dónde. Después prevé una segunda salida desde ese lugar."
    },
    "contractor": {
     "en": "The contractor knew another signal. Say their name and what this alarm means here. Better: tell contractors on the morning they arrive.",
@@ -478,6 +486,14 @@
     "en": "Inside, and you said so.",
     "es": "Dentro, y lo has dicho."
    },
+   "silent": {
+    "en": "No answer, not on the message, and you did not ask. This time the person was safe. You could not know that.",
+    "es": "Sin respuesta, sin poner en el aviso, y no preguntaste. Esta vez la persona estaba a salvo. No podías saberlo."
+   },
+   "cab": {
+    "en": "You saw the lorry with its empty cab and did not ask for the driver. This time the driver was safe outside. You could not know that.",
+    "es": "Viste el camión con la cabina vacía y no preguntaste por quien lo conduce. Esta vez estaba fuera, a salvo. No podías saberlo."
+   },
    "driver_known": {
     "en": "You knew that somebody was there and left the name off the message. Nobody else can know it.",
     "es": "Sabías que había alguien allí y no pusiste el nombre en el aviso. Nadie más puede saberlo."
@@ -549,6 +565,14 @@
    "good": {
     "en": "The list was right this morning, and so was the count. Try it with other people on the floor.",
     "es": "La lista de esta mañana estaba bien, y el recuento también. Repítelo con otra gente en la planta."
+   },
+   "silent": {
+    "en": "Every name without an answer goes on the message at once, until somebody has seen the person. You left one out and did not know where that person was.",
+    "es": "Todo nombre sin respuesta va enseguida en el aviso, hasta que alguien haya visto a la persona. Dejaste uno fuera sin saber dónde estaba."
+   },
+   "cab": {
+    "en": "An empty cab means that a driver is somewhere on the site. Ask at once who is here and not on your list.",
+    "es": "Una cabina vacía significa que quien conduce está en algún lugar del centro. Pregunta enseguida quién está aquí y no en tu lista."
    },
    "known": {
     "en": "Tell the fire service at once what you know, also about somebody who is not on the list.",

@@ -90,9 +90,9 @@ func during(run: Dictionary, lines: Array) -> void:
 		if at!=null and Minute.reach(Vector2i(int(run.you[0]),int(run.you[1])),Vector2i(int(at[0]),int(at[1])))>Minute.ear(run):
 			hidden+=1
 			continue
-		lines.append("  %s: %s" % [one.name,words(t.events.out) if at==null else words(t.events.sent) if lives[index].has("walk") else words(t.events.leaves) if lives[index].start>=0 and lives[index].start<=now.seconds else words(t.doing[one.kind])])
+		lines.append("  %s: %s" % [one.name,words(t.events.out) if at==null else words(t.events.cut) if lives[index].events.any(func(event): return event[1]=="cut" and event[0]<=now.seconds) else words(t.events.sent) if lives[index].has("walk") else words(t.events.leaves) if lives[index].start>=0 and lives[index].start<=now.seconds else words(t.doing[one.kind])])
 	if hidden>0: lines.append("  "+L.f("%d more are too far away to see or to hear you.",hidden))
-	if hidden>0 and Minute.possible(run,"back") and not Minute.offered(run,"back"): lines.append("  "+L.t("Nobody near you can be sent to them: whoever goes must be inside and hear you."))
+	if hidden>0 and Minute.possible(run,"back") and not Minute.offered(run,"back"): lines.append("  "+L.t("Nobody near you can be sent to them: whoever goes must be inside, hear you and have a way out clear of the smoke."))
 	for group in GROUPS:
 		var ids: Array=t.say.keys().filter(func(id): return t.say[id].to==group and Minute.offered(run,id))
 		if ids.is_empty(): continue
