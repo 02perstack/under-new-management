@@ -5792,6 +5792,17 @@ const UI={
 	"The page is headed and ends like this:":"La página empieza y termina así:",
 	"Save the page":"Guardar la página",
 	"Shorten the text: a box holds at most %d characters.":"Acorta el texto: en cada casilla caben como mucho %d caracteres.",
+	"A pack holds 1 to 64 company notes.":"Un paquete contiene de 1 a 64 notas de la empresa.",
+	"Company note %d holds only a day, a decision, its mark, a text and, if you like, one option.":"La nota %d de la empresa contiene solo un día, una decisión, su marca, un texto y, si quieres, una opción.",
+	"The text of company note %d must be one line of 1 to 600 characters, without a web address or file path.":"El texto de la nota %d de la empresa debe ser una sola línea de 1 a 600 caracteres, sin direcciones web ni rutas de archivo.",
+	"Company note %d names a day that this game does not have: %s":"La nota %d de la empresa nombra un día que este juego no tiene: %s",
+	"Company note %d names decision %d, but the day %s has decisions 1 to %d.":"La nota %d de la empresa nombra la decisión %d, pero el día %s tiene las decisiones 1 a %d.",
+	"Company note %d names option %d, but decision %d of %s has options 1 to %d.":"La nota %d de la empresa nombra la opción %d, pero la decisión %d de %s tiene las opciones 1 a %d.",
+	"Company note %d needs the mark %s, which decision %d of %s has in this version of the game. Read the decision again, then write this mark in the note.":"La nota %d de la empresa necesita la marca %s, que es la que tiene la decisión %d de %s en esta versión del juego. Lee otra vez la decisión y escribe esta marca en la nota.",
+	"Your company's own text on decision %d. The game did not write it and has not checked it.":"Texto propio de tu empresa sobre la decisión %d. El juego no lo ha escrito ni lo ha comprobado.",
+	"From the pack:":"Del paquete:",
+	"Company notes in this file, shown after an answer in role days and dilemmas: %d":"Notas de la empresa en este archivo, que se ven después de responder en los días de un puesto y en los dilemas: %d",
+	"Its company notes go with it.":"Sus notas de la empresa se van con él.",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

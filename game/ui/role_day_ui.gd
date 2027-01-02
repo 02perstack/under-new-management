@@ -200,6 +200,16 @@ static func show_people(game, jobs: Dictionary, names: Array) -> void:
 	game.session_panels.briefing.add_child(row)
 	game.session_panels.briefing.show()
 
+## #1678: what the learner's company wrote about a decision, for the page after the answer. An assessed day comes from a file with an
+## id of its own, which no note can name, so its pages never show one.
+static func company_notes(id: String, role: Dictionary, picks: Array, at: int) -> Array:
+	return DayPack.Pack.notes_after(id,at,role.moments[at],int(picks[at])).map(func(note): return "\n".join([L.f("Your company's own text on decision %d. The game did not write it and has not checked it.",[at+1]),note.text,L.t("From the pack:")+" "+note.pack]))
+
+## Cards of their own and not part of the story, whose words are translated line by line: a company's text stays as typed.
+static func show_company(parent: Control, game, notes: Array) -> void:
+	for words in notes: game.session_panels.note(parent,words,UiTheme.BUTTER_TINT).name="CompanyNote"
+	if not notes.is_empty(): parent.show()
+
 static var checks: Dictionary={} # decision -> the line a second source gave there (#1593); one for each decision of the visit
 
 ## One figure at each decision can be compared with a second source. Every figure that may ever fail has the button, so the
@@ -306,6 +316,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	var latest: String=told.call("What happened",day.log.slice(before))
 	var below: Array=[] # what can wait is folded away under the choices
 	var named: Array=[]
+	var company: Array=[] if picks.is_empty() else company_notes(id,role,picks,picks.size()-1)
 	if dilemma: lines.append(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it."))
 	game.session_panels.report_header.text=L.f("%s · decision %d of %d",[heading(role,version,id),picks.size()+1,RoleDay.followed(RoleDay.entry_for(id),picks+[0]).moments.size()]).to_upper()
 	if version>0 and picks.is_empty(): lines.append(L.f("This is version %d of the day. Some facts differ from the day as it was written.",[version]))
@@ -342,9 +353,10 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	if not page.call(below).is_empty(): fold(under,game,page.call(below),L.t("Figures and what happened earlier" if dilemma else "Goals, figures and what happened earlier"),null if day.sources.is_empty() else offer_check(under,game,day,picks.size()))
 	if not dilemma: game.session_panels.note(under,foot(id))
 	under.show()
-	var timed: Label=null if clock.is_empty() or waits else Clock.start(under,game,clock,id,role,picks,day,page.call(lines+day.options+below))
+	var timed: Label=null if clock.is_empty() or waits else Clock.start(under,game,clock,id,role,picks,day,page.call(lines+company+day.options+below))
 	game.report_text.set_meta("story",true) # read before choosing, so a small window never folds it away
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()
 	if timed!=null: game.session_panels.pin_report_action(timed.button)
+	show_company(game.session_panels.briefing,game,company)
 	if UiTheme.window_pixels(game.get_window()).y>=480: show_people(game,role.get("cast",{}),named) # on a phone the first choice comes before the faces

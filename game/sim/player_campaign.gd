@@ -57,6 +57,7 @@ static func edited(pack: Dictionary, name: String, entries: Array, taken: Array=
 	var result: Dictionary=make(name,entries,taken,season)
 	if taken.is_empty(): result.id=pack.id
 	if pack.has("about"): result.about=pack.about.duplicate(true)
+	if pack.has("notes") and taken.is_empty(): result.notes=pack.notes.duplicate(true) # a copy would show each note twice (#1678)
 	for entry in pack.scenarios:
 		if not entry.id in pack.campaign.stages: result.scenarios.append({"id":"other-%d" % (result.scenarios.size()+1),"name":entry.name,"scenario":entry.scenario})
 	return result

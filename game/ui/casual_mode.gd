@@ -200,7 +200,7 @@ func open_workshop_library(campaign: String="", use: Callable=Callable()) -> Con
 				return
 			var parsed: Dictionary=ContentPack.parse(result.get("text",""))
 			if parsed.has("error"):
-				briefing.text=parsed.error
+				briefing.text=L.dynamic(parsed.error)
 				return
 			confirm_pack_install(dialog,result.text,parsed.pack,briefing)))
 	var pack_row=HFlowContainer.new()
@@ -295,13 +295,14 @@ func confirm_pack_install(library: Window, text: String, pack: Dictionary, brief
 		if change.order: told.append(L.t("Its campaign plays other scenarios or another order."))
 		var lost: Array=PlayerCampaignUi.stranded(main,pack)
 		if not lost.is_empty(): told.append(L.f("This campaign progress cannot go on to the next scenario afterwards: %s.",[", ".join(lost)]))
+	if pack.has("notes") or change.kind=="update" and installed_pack(pack.id).has("notes"): told.append(L.f("Company notes in this file, shown after an answer in role days and dilemmas: %d",[pack.get("notes",[]).size()]))
 	confirm.dialog_text="\n".join(told)
 	confirm.get_label().custom_minimum_size.x=468
 	library.add_child(confirm)
 	confirm.confirmed.connect(func():
 		var saved: Dictionary=ContentPack.install(text)
 		if saved.has("error"):
-			briefing.text=saved.error
+			briefing.text=L.dynamic(saved.error)
 			confirm.queue_free()
 		else:
 			library.hide()
@@ -319,7 +320,7 @@ func confirm_pack_removal(library: Window, pack: Dictionary, briefing: Label) ->
 	confirm.title="Remove scenario pack"
 	confirm.ok_button_text="Remove pack"
 	confirm.dialog_autowrap=true
-	confirm.dialog_text=L.f("Remove %s (%d scenarios) from the library?\nShifts you saved from it stay in your saves and still open. The active shift is retained.\nTo use the pack again you need its file, so save it to a file first if you may want it back.",[pack.name,pack.scenarios.size()])
+	confirm.dialog_text=L.f("Remove %s (%d scenarios) from the library?\nShifts you saved from it stay in your saves and still open. The active shift is retained.\nTo use the pack again you need its file, so save it to a file first if you may want it back.",[pack.name,pack.scenarios.size()])+("\n"+L.t("Its company notes go with it.") if pack.has("notes") else "")
 	confirm.get_label().custom_minimum_size.x=468
 	library.add_child(confirm)
 	confirm.confirmed.connect(func():

@@ -39518,5 +39518,43 @@
  ],
  "dependencies": [],
  "next_action": "None."
+},
+{
+ "id": "ACC-7120",
+ "description": "A content pack attaches a company's own text to a decision of a built-in role day or dilemma; unknown days, decisions and options are refused, and a note whose decision has changed is not shown (#1678).",
+ "acceptance": "company_notes_tests.gd: packs without notes stay valid, each wrong day, decision, option, mark or text is refused with its reason in both languages, a missing mark is named, a library with old notes still opens and shows none of them, editing a campaign keeps its notes and removing a pack removes them.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/content_pack.gd",
+  "game/sim/player_campaign.gd",
+  "game/sim/event_text.gd"
+ ],
+ "tests": [
+  "tests/company_notes_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A company tries it with a procedure of its own."
+},
+{
+ "id": "ACC-7121",
+ "description": "After the answer the learner sees the company's text, marked as the company's own and not checked by the game, exactly as typed (#1678).",
+ "acceptance": "company_notes_tests.gd: nothing before the answer, a card on the next page and in the result and explanation of a role day, also in a dilemma and a career day and never in an assessed day, in English and Spanish, the same goals, log and counts with and without notes, nothing in the learner record, save or kept place, the install and remove dialogs, and the longest note at 844x390 and 800x600 in Spanish with the largest text.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/role_day_ui.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/casual_mode.gd"
+ ],
+ "tests": [
+  "tests/company_notes_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7120"
+ ],
+ "next_action": "A team leader says whether the two rules can be told apart at a glance."
 }
 ]

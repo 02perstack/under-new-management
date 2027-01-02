@@ -122,6 +122,7 @@
     "commercial_tests.gd",
     "compact_layout_tests.gd",
     "company_name_tests.gd",
+    "company_notes_tests.gd",
     "concept_index_tests.gd",
     "configured_experiment_tests.gd",
     "constraint_release_tests.gd",
@@ -2912,6 +2913,10 @@
     },
     "employer_page_tests.gd": {
       "pattern": "PASS: employer page",
+      "count": 1
+    },
+    "company_notes_tests.gd": {
+      "pattern": "PASS: company notes \\d+ checks",
       "count": 1
     }
   }

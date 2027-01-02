@@ -54,6 +54,25 @@ Two days added on 25 December 2026. The adviser commands nobody: follow a signat
 
 Add to a role: `play` (`setup` for a running floor, the `station` whose hazard the day follows, `length` in minutes), `moments` (`at`, bilingual `prompt`, two or more `options`, each with bilingual `text` and `after` and the decisions it makes in `do`), `play_goals` (`fact` is a key of `counts` in `play`) and `play_debrief`. `RoleDay.play(id, picks)` replays the day on a fresh model, so the screen (`game/ui/role_day_ui.gd`) keeps no state and the player's own floor is never touched. A day without a machine hazard leaves `station` out. A role lists the numbers it uses in `play.measures`; a new one is added to `RoleDay.measures()`. In `do`, `in` makes a part happen later and `wait` keeps trying what the floor refuses; `play.events` are things others do whatever the player picks; an option with `when` can be refused, and then tells its `else` text. Give the role `play_best`, a set of picks that meets every goal (left out, it means the first options); the suite of its area plays that day and every day one pick away from it, and fails if a goal cannot be met or an option meets them all by itself.
 
+## Your company's own text on a decision (#1678)
+
+The game simplifies procedures. A company can put its own rule beside a decision, so that nobody takes the game's rule for it. The learner sees the text after the answer and again with the result, in a box that says the company wrote it and the game has not checked it.
+
+1. In the library, choose **Save pack to a file** for a pack that you made, and open the file in a text editor. A pack needs at least one scenario.
+2. Add `notes` beside `scenarios`:
+
+```json
+"notes": [{"day": "team_leader", "decision": 1, "mark": "", "text": "Here the shift lead calls maintenance first."}]
+```
+
+3. Choose **Import scenario pack**. The game refuses the empty mark and names the right one. Write it into the file and import again.
+
+`day` is an id in `Training/roles/role-days.json` or `Training/cases/dilemmas.json`. Decisions count from 1. With `"option": 2` the text appears only after the second answer, in the order of the file. A text is one line of up to 600 characters, without web addresses. It is shown as typed and never translated. A pack holds up to 64 notes.
+
+The mark stands for the words of the decision. When a new version of the game changes them, the note is no longer shown and the game does not announce it, so import the file again after an update: the refusal says which note to read again. Until then a campaign with such a note cannot be edited in the game either.
+
+Role days, dilemmas and days of a career show notes. Assessed days do not, because they come from a trainer's own file, and neither do the days without a question. Notes change no goal or result and are not recorded. They travel with the pack, so take them out before you share it outside the company.
+
 ## Against the clock (#1662)
 
 The first page of a day offers **Play against a running clock (optional)**; **Start the day** stays beside Back and has no clock. Each page then gives a fair time: its words at 50, 100 or 200 words a minute, plus 20, 10 or 5 seconds for each answer, and never less than 30 seconds. These speeds are choices of this game and not measured norms. After the fair time a minute of the day passes every 10, 5 or 2.5 seconds, up to the minute before the next decision. `RoleDay.play(..., late)` holds the minutes that each decision waited, and the same simulation runs on meanwhile, so the price of waiting is what really happens. The clock can be stopped at any moment, stands still at first when a screen reader is on, and never runs while the player writes. The best result and the learner record count the choices without the waiting. There is no clock in an assessed day, a day with a warning, a day where a decision books work for a fixed minute, a dilemma, a career or a numbered version.
