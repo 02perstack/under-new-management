@@ -33,11 +33,13 @@ static func begin(ctx: Dictionary, lines: Array) -> void:
 	game.inspector_history.guard("")
 
 ## `again` shows this page once more, for the way back from the page with real help.
-static func finish(ctx: Dictionary, again: Callable) -> void:
+## `answered` is false while the result is still to come: the notes of a company stand beside the choices they are about.
+static func finish(ctx: Dictionary, again: Callable, answered: bool=true) -> void:
 	var game=ctx.game
 	if ctx.role.has("warning"): HardScene.ways_out(game,Days.leave(game,ctx.get("back",Callable())),again)
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)
+	for at in ctx.picks.size() if answered else 0: Days.show_company(under,game,Days.company_notes(ctx.id,ctx.role,ctx.picks,at))
 	if not ctx.dilemma: game.session_panels.note(under,Days.foot(ctx.id))
 	under.show()
 	game.report_text.set_meta("story",true)
@@ -60,7 +62,7 @@ static func ask_sure(ctx: Dictionary) -> void:
 			note(ctx,"role_day",L.f("How sure I was before the result: %s (version %d of the day)",[L.t(SURE[step]),ctx.version]))
 			result(ctx))
 	ctx.game.report_link(L.t("Skip this question"),func(): result(ctx))
-	finish(ctx,func(): ask_sure(ctx))
+	finish(ctx,func(): ask_sure(ctx),false)
 
 ## The goals whose result this player does not know yet; in a career the next job needs them all at once.
 static func withheld(ctx: Dictionary) -> Array:

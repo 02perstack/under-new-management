@@ -22,6 +22,8 @@ Every case is one file in [Training/library](../Training/library). In the game t
 3. If others wrote it with you, first read [Write a case with the people it is about](WRITING_TOGETHER.md). Name only people who agreed to the words.
 4. Choose **Check and save**. The game says what is wrong, or saves one file. Anybody adds that file with **Import scenario pack**.
 
+A pack can also hold [your company's own text on a decision](ROLE_DAYS.md#your-companys-own-text-on-a-decision-1678). Take it out before you share the pack outside the company.
+
 ## Tell one story over several cases
 
 A campaign becomes a **season** when you give it a story. In **Make a campaign**, choose a scenario and then **Story and clues**.

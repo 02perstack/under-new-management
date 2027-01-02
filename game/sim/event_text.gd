@@ -964,6 +964,13 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	# Why the notes of a company do not fit the days of this game (#1678)
+	"Company note %d holds only a day, a decision, its mark, a text and, if you like, one option.":"n",
+	"The text of company note %d must be one line of 1 to 600 characters, without a web address or file path.":"n",
+	"Company note %d names a day that this game does not have: %s":"no",
+	"Company note %d names decision %d, but the day %s has decisions 1 to %d.":"nnon",
+	"Company note %d names option %d, but decision %d of %s has options 1 to %d.":"nnnon",
+	"Company note %d needs the mark %s, which decision %d of %s has in this version of the game. Read the decision again, then write this mark in the note.":"nono",
 	"%s knows the floor, but may not decide on a restart.":"t",
 	"%s may decide, and says yes only to a machine without an open check.":"t",
 	# What is wrong with the site file of the container terminal (#2223)
@@ -2104,6 +2111,7 @@ const MESSAGES={
 	"%s scored %s, below the case floor of %s":"tnn",
 	"mean %s is below %s":"nn",
 	"Seeded Fabrication %d":"n",
+	"Weekly challenge %s":"t",
 	"%s available: %d of %d required":"tnn",
 	"%s equipment: %d ready":"tn",
 	"%s crew: %d qualified":"tn",

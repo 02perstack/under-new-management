@@ -6,6 +6,8 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Your company's rule beside the game's:** a scenario pack can hold your company's own text on a decision of a role day or dilemma. Learners see it after they answer, marked as the company's own and not checked by the game (#1678).
+- **Challenge of the week:** under Casual Factory a new situation opens every Monday, the same for everybody, with one scored attempt. A closed game goes on where it was saved. When the week is over, the best plan the game found stands beside your own day, and another player's file can be brought in. Nothing is sent anywhere (#1665).
 - **The race board counts honestly:** minutes late are now minutes, with orders that never left, and the first order shows when it was started (#1658).
 - **Arrows, ticks and stars in the browser:** signs that the main font lacks were empty boxes in the browser version. They now come from a small font of our own, cut out of one the game already carries.
 - **A role day against the clock:** who wants to can play most role days while their clock runs. Each page gives a fair time for its text; after that the day goes on without the decision and reports come in. The clock can be stopped at any moment, the day without a clock stays the usual way, and waiting never lowers a kept result (#1662).
