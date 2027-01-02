@@ -216,6 +216,7 @@
     "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
     "floor_visits_tests.gd",
+    "floor_walk_tests.gd",
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
     "focus_rules_tests.gd",
@@ -537,6 +538,7 @@
     "shift_problems_tests.gd",
     "shift_rituals_tests.gd",
     "shift_summary_tests.gd",
+    "short_session_tests.gd",
     "signals_and_spares_modules_tests.gd",
     "simple_mode_tests.gd",
     "site_editor_speed_tests.gd",
@@ -2887,6 +2889,14 @@
     },
     "role_day_clock_tests.gd": {
       "pattern": "PASS: \\d+ role day clock checks",
+      "count": 1
+    },
+    "floor_walk_tests.gd": {
+      "pattern": "PASS: ten lessons end with a task",
+      "count": 1
+    },
+    "short_session_tests.gd": {
+      "pattern": "PASS: three scenes fit a fifteen-minute session",
       "count": 1
     }
   }
