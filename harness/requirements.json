@@ -39439,5 +39439,84 @@
  ],
  "dependencies": [],
  "next_action": "Time the session with a real crew"
+},
+{
+ "id": "ACC-7100",
+ "description": "A team leader agrees one action with their own manager: the action, a date and who will ask, from the end of a lesson or role day. It comes back on the date and can be saved as a page for the manager (#1669).",
+ "acceptance": "follow_up_tests.gd: a date of the calendar today or later, due on and after its date and not before, a clock set back, an older journal, one bad entry, a file that cannot be written, the window by keyboard at 800x600 in Spanish with large text, the page for the manager, and the link on the Learn page.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/follow_up_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/module_player.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/lesson_list.gd",
+  "game/ui/practice_journal_ui.gd"
+ ],
+ "tests": [
+  "tests/follow_up_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4280"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-7101",
+ "description": "A team leader records one measure before a change, after it and sixty days later, sees the three drawn, is told honestly whether the gain held or faded, and says what kept or lost it (#1672).",
+ "acceptance": "follow_up_tests.gd: name, number and date refused when wrong, the third figure not before sixty days, a clock set back, a second click, the verdicts for a gain that held, faded, vanished or never was, bars to one scale, and the window at 800x600 in Spanish with large text.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/follow_up_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/lesson_list.gd"
+ ],
+ "tests": [
+  "tests/follow_up_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7100"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-7110",
+ "description": "After three role days the player ticks the moments they liked and gets up to three unplayed roles to try, each linked to a liked moment and with what is hard about it (#1751).",
+ "acceptance": "liked_work_tests.gd: every playable role says what is hard and what it is about in both languages, the question comes after three days and shows no score, ticks are kept once on this device, a second click adds nothing, data that has changed is left out, the window by keyboard at 800x600 in Spanish with large text, and a suggested day opens.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/career.gd",
+  "game/ui/liked_work_ui.gd",
+  "game/ui/career_ui.gd",
+  "Training/roles/liked-work.json"
+ ],
+ "tests": [
+  "tests/liked_work_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who does the jobs reads what is hard about them."
+},
+{
+ "id": "ACC-7111",
+ "description": "An apprentice chooses one decision, changes or empties any part of it, and saves one page with the situation, choice, reason, what they would do differently and its limits (#1754).",
+ "acceptance": "employer_page_tests.gd: a shift decision or a role day moment fills the boxes, own text is not overwritten, an emptied part has no heading, own words are escaped, the limits are on screen and page, an empty or too long page and a file that cannot be written are told, and the window by keyboard at 800x600 in Spanish with large text.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/employer_page_ui.gd",
+  "game/ui/career_ui.gd"
+ ],
+ "tests": [
+  "tests/employer_page_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]

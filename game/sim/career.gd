@@ -73,3 +73,27 @@ static func carried(career: Dictionary, id: String) -> Array:
 
 static func setup(career: Dictionary, id: String) -> Dictionary:
 	return carried(career,id).reduce(func(all,line): return RoleDay.with_carried(all,line.setup),{})
+
+## #1751: for each role, what kind of work its day is and what is hard in it (the game's own words).
+const LIKED="res://Training/roles/liked-work.json"
+const AFTER=3 # role days before the question is worth asking
+const MOST_SUGGESTED=3
+
+## `liked` maps a role id to the moments of its day that were enjoyed. Up to three roles not yet played that share a
+## kind of work with them, most shared first: [{"id", "kind", "from", "moment"}], the last two naming one liked moment.
+static func suggest(liked: Dictionary, played: Array) -> Array:
+	var tags: Dictionary=RoleDay._file(LIKED).roles
+	var why: Dictionary={} # kind -> [weight, role, moment]
+	for id in liked:
+		if not tags.has(id) or liked[id].is_empty(): continue
+		for kind in tags[id].kinds:
+			why.get_or_add(kind,[0,id,int(liked[id][0])])[0]+=liked[id].size()
+	var found: Array=[]
+	for id in tags:
+		if id in played: continue
+		var shared: Array=tags[id].kinds.filter(func(kind): return why.has(kind))
+		if shared.is_empty(): continue
+		shared.sort_custom(func(a,b): return why[a][0]>why[b][0])
+		found.append({"id":id,"kind":shared[0],"from":why[shared[0]][1],"moment":why[shared[0]][2],"score":shared.reduce(func(sum,kind): return sum+why[kind][0],0),"order":found.size()})
+	found.sort_custom(func(a,b): return a.score>b.score or a.score==b.score and a.order<b.order)
+	return found.slice(0,MOST_SUGGESTED)
