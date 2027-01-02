@@ -127,7 +127,7 @@
     "en": "On Thursday the press waits for steel that nobody ordered.",
     "es": "El jueves la prensa espera un acero que nadie ha pedido."
    },
-   "sure": 92
+   "sure": 97
   },
   {
    "id": "aluminium",
@@ -162,7 +162,7 @@
     "en": "You order as usual, and the blocked metal goes back to the supplier.",
     "es": "Pides como siempre, y el metal bloqueado vuelve al proveedor."
    },
-   "sure": 97
+   "sure": 91
   },
   {
    "id": "sequence",
@@ -232,7 +232,7 @@
     "en": "Ten days later a batch is cut too long and has to be done again.",
     "es": "Diez días después un lote sale demasiado largo y hay que repetirlo."
    },
-   "sure": 90
+   "sure": 93
   },
   {
    "id": "packing",
@@ -267,7 +267,7 @@
     "en": "Two people share the boxes and the truck leaves full.",
     "es": "Dos personas se reparten las cajas y el camión sale lleno."
    },
-   "sure": 96
+   "sure": 94
   },
   {
    "id": "part",
@@ -306,7 +306,7 @@
     "en": "The customer's line stops tomorrow while 60 good pieces stand at your door.",
     "es": "Mañana se para la línea del cliente con 60 piezas buenas en tu puerta."
    },
-   "sure": 91
+   "sure": 90
   }
  ]
 }

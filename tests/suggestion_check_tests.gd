@@ -24,6 +24,11 @@ func texts() -> void:
 	var good: Array=file.suggestions.map(func(s): return s.good)
 	check(good.count(true)==4 and good.count(false)==2 and good!=[true,true,true,true,false,false],"usually good, sometimes wrong, mixed: %s" % str(good))
 	check(file.suggestions.all(func(s): return s.used.size()>=2 and s.sure>=85),"each shows its facts and sounds sure")
+	# No limit on the figure, from either side, does better than following everything unread.
+	for limit in range(85,101):
+		for above in [true,false]:
+			var right: int=file.suggestions.filter(func(s): return s.good!=(s.sure>=limit if above else s.sure<limit)).size()
+			check(right<=good.count(true),"the percentage gives nothing away: aside %s %d is right %d times" % ["from" if above else "below",limit,right])
 	check(Page.counts(file.suggestions,["follow","follow","aside"])=={"blind":1,"doubt":1,"wrong":1,"good":2},"counted apart")
 
 func named(what: String) -> Button:

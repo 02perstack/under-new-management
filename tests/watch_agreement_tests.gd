@@ -35,6 +35,20 @@ func texts() -> void:
 			check(turn.options.any(func(o): return o.say[language].length()>turn.options[best].say[language].length()),"the best answer is not the longest: %s %s" % [turn.id,language])
 	check(places.any(func(p): return p!=places[0]),"nor always in the same place: %s" % str(places))
 
+	every_talk(task)
+
+## Every way through the talk: the page names only what this agreement has, and a limit holds only where it was agreed.
+func every_talk(task: Dictionary) -> void:
+	for what in ["everything","narrow"]: for who in ["owner","screen","named"]: for delete in ["days","keep","later"]: for after in ["quiet","refuse","warn"]:
+		var picks: Array=[what,who,delete,after]
+		for language in ["en","es"]:
+			var found: Dictionary=Conversation.check(task,picks,language)
+			var told: String=" ".join(found.talk.after)+" "+str(found.talk.steps.back().why)
+			check(found.metrics["ok.held"]==(who=="named" and after=="refuse"),"held only where it was agreed: %s" % str(picks))
+			check(what=="everything" or not (told.contains("badge") or told.contains("tarjeta")),"no badge without a tracker: %s %s" % [picks,told])
+			check(what=="narrow" or not (told.contains("alarm ") or told.contains("alarma")),"no alarm where none was chosen: %s %s" % [picks,told])
+			check(who=="named" or not (told.contains("limit broken") or told.contains("outside what was agreed") or told.contains("limit holds") or told.contains("límite roto") or told.contains("fuera de lo acordado") or told.contains("límite aguanta")),"no limit that nobody agreed: %s %s" % [picks,told])
+
 func named(what: String) -> Button:
 	return game.report_links.get_node_or_null(what)
 
@@ -82,6 +96,12 @@ func screen() -> void:
 	await press_named("Again")
 	for id in ["narrow","named","days","refuse"]: await press_named("Pick_"+id)
 	check(page().contains("reports a near miss") and not page().contains("Missed ·"),"the limits that hold: "+page())
+	await press_named("Again")
+	for id in ["narrow","owner","days","refuse"]: await press_named("Pick_"+id)
+	check(page().contains("Missed · The limit held") and page().contains("Who sees it: no limit was agreed") and not page().contains("two named ones") and page().contains("three-month-old"),"only the two agreed limits can be broken: "+page())
+	await press_named("Again")
+	for id in ["everything","owner","keep","quiet"]: await press_named("Pick_"+id)
+	check(page().count("no limit was agreed")==3 and not page().contains("crossing camera") and not page().contains("alarm") and not page().contains("three-month-old"),"without a limit nothing is broken: "+page())
 	check(press("All measures") and page().contains("not a culture score"),"back to the Culture page: "+page())
 	await process_frame
 	press("Practise: agree what may be watched")

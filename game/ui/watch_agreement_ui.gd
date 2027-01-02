@@ -41,7 +41,7 @@ func open() -> void:
 		for figure in found.talk.figures: lines.append("%s: %d → %d" % [L.t(figure.name),figure.from,figure.to])
 		lines.append_array(["",words(file.broken)])
 		if "nothing" in now.flags: lines.append(words(file.nobreak))
-		else: for one in file.breaks: lines.append("  • "+words(one))
+		else: for one in file.breaks: lines.append("  • "+words(one.text if Conversation.holds(one["if"],now.flags,now.now) else one.none))
 		once(words(file.again),"Again",func():
 			picks=[]
 			open())

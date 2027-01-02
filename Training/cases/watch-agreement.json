@@ -35,16 +35,49 @@
  },
  "breaks": [
   {
-   "en": "What is measured: the crossing camera is turned on the packing bench too. Ana notices, and the crew asks what else was changed without them.",
-   "es": "Qué se mide: la cámara del cruce se gira también hacia la mesa de embalaje. Ana lo nota, y el equipo pregunta qué más se ha cambiado sin ellos."
+   "if": {
+    "has": [
+     "narrow"
+    ]
+   },
+   "text": {
+    "en": "What is measured: the crossing camera is turned on the packing bench too. Ana notices, and the crew asks what else was changed without them.",
+    "es": "Qué se mide: la cámara del cruce se gira también hacia la mesa de embalaje. Ana lo nota, y el equipo pregunta qué más se ha cambiado sin ellos."
+   },
+   "none": {
+    "en": "What is measured: no limit was agreed, so there is none to break and none to call on.",
+    "es": "Qué se mide: no se acordó ningún límite, así que no hay nada que romper ni a qué acogerse."
+   }
   },
   {
-   "en": "Who sees it: a third person looks through the recordings out of curiosity. The two named ones can no longer say who has seen what, and Ben stops wearing the alarm.",
-   "es": "Quién lo ve: una tercera persona mira las grabaciones por curiosidad. Las dos designadas ya no pueden decir quién ha visto qué, y Ben deja de ponerse la alarma."
+   "if": {
+    "has": [
+     "named"
+    ]
+   },
+   "text": {
+    "en": "Who sees it: a third person looks through the recordings out of curiosity. The two named ones can no longer say who has seen what, and nobody believes the next promise.",
+    "es": "Quién lo ve: una tercera persona mira las grabaciones por curiosidad. Las dos designadas ya no pueden decir quién ha visto qué, y nadie se cree la siguiente promesa."
+   },
+   "none": {
+    "en": "Who sees it: no limit was agreed, so there is none to break and none to call on.",
+    "es": "Quién lo ve: no se acordó ningún límite, así que no hay nada que romper ni a qué acogerse."
+   }
   },
   {
-   "en": "When it is deleted: a three-month-old recording turns up in a talk about somebody's pace. From then on people act for the camera and report less.",
-   "es": "Cuándo se borra: una grabación de hace tres meses aparece en una charla sobre el ritmo de alguien. Desde entonces la gente actúa para la cámara y avisa menos."
+   "if": {
+    "has": [
+     "short"
+    ]
+   },
+   "text": {
+    "en": "When it is deleted: a three-month-old recording turns up in a talk about somebody's pace. From then on people act for the camera and report less.",
+    "es": "Cuándo se borra: una grabación de hace tres meses aparece en una charla sobre el ritmo de alguien. Desde entonces la gente actúa para la cámara y avisa menos."
+   },
+   "none": {
+    "en": "When it is deleted: no limit was agreed, so there is none to break and none to call on.",
+    "es": "Cuándo se borra: no se acordó ningún límite, así que no hay nada que romper ni a qué acogerse."
+   }
   }
  ],
  "talk": {
@@ -384,9 +417,32 @@
        "es": "Sacarla sin decir nada; es solo esta vez"
       },
       "sets": [
-       "broke"
+       "fetched"
       ],
       "replies": [
+       {
+        "if": {
+         "has": [
+          "named"
+         ]
+        },
+        "who": {
+         "en": "Marek, forklift driver",
+         "es": "Marek, carretillero"
+        },
+        "text": {
+         "en": "Two days later Marek knows. \"So that is what the camera is for.\"",
+         "es": "A los dos días Marek lo sabe. «Así que para eso era la cámara»."
+        },
+        "why": {
+         "en": "A limit broken in secret takes the trust in every other promise with it.",
+         "es": "Un límite roto a escondidas se lleva la confianza en todas las demás promesas."
+        },
+        "change": {
+         "trust": -30,
+         "voice": -30
+        }
+       },
        {
         "who": {
          "en": "Marek, forklift driver",
@@ -397,8 +453,8 @@
          "es": "A los dos días Marek lo sabe. «Así que para eso era la cámara»."
         },
         "why": {
-         "en": "A limit broken in secret takes the trust in all three with it.",
-         "es": "Un límite roto a escondidas se lleva la confianza en los tres."
+         "en": "Nobody had agreed who may look and when, so no limit was broken. It was done in secret all the same, and that is what the crew remembers.",
+         "es": "Nadie había acordado quién puede mirar ni cuándo, así que no se rompió ningún límite. Aun así se hizo a escondidas, y eso es lo que recuerda el equipo."
         },
         "change": {
          "trust": -30,
@@ -418,6 +474,11 @@
       ],
       "replies": [
        {
+        "if": {
+         "has": [
+          "named"
+         ]
+        },
         "who": {
          "en": "Ana, press operator",
          "es": "Ana, operaria de prensa"
@@ -434,6 +495,24 @@
          "trust": 15,
          "voice": 10
         }
+       },
+       {
+        "who": {
+         "en": "Ana, press operator",
+         "es": "Ana, operaria de prensa"
+        },
+        "text": {
+         "en": "\"You could have kept quiet about it.\" The owner grumbles and talks to the shift instead.",
+         "es": "«Podías habértelo callado». El propietario refunfuña y habla con el turno."
+        },
+        "why": {
+         "en": "A good answer this once. Nobody has agreed who may look and when, so next time it depends on who is asked.",
+         "es": "Una buena respuesta por esta vez. Nadie ha acordado quién puede mirar ni cuándo, así que la próxima dependerá de a quién se lo pidan."
+        },
+        "change": {
+         "trust": 15,
+         "voice": 10
+        }
        }
       ]
      },
@@ -444,10 +523,15 @@
        "es": "Avisar antes a todo el equipo, para que sea a la vista, y sacarla"
       },
       "sets": [
-       "broke"
+       "fetched"
       ],
       "replies": [
        {
+        "if": {
+         "has": [
+          "named"
+         ]
+        },
         "who": {
          "en": "Ben, works alone at night in the store",
          "es": "Ben, trabaja solo de noche en el almacén"
@@ -459,6 +543,24 @@
         "why": {
          "en": "Open, and still outside what was agreed.",
          "es": "Es a la vista, y aun así fuera de lo acordado."
+        },
+        "change": {
+         "trust": -15,
+         "voice": -10
+        }
+       },
+       {
+        "who": {
+         "en": "Ben, works alone at night in the store",
+         "es": "Ben, trabaja solo de noche en el almacén"
+        },
+        "text": {
+         "en": "\"Telling us is not asking us.\"",
+         "es": "«Avisarnos no es preguntarnos»."
+        },
+        "why": {
+         "en": "Open, but nobody was asked, and no agreed limit was there to call on.",
+         "es": "Es a la vista, pero no se preguntó a nadie, y no había ningún límite acordado al que acogerse."
         },
         "change": {
          "trust": -15,
@@ -500,7 +602,19 @@
     {
      "if": {
       "has": [
-       "broke"
+       "fetched",
+       "narrow"
+      ]
+     },
+     "text": {
+      "en": "The fall alarm lies in the locker more often than on the belt, and near misses are no longer mentioned.",
+      "es": "La alarma de caída está más veces en la taquilla que en el cinturón, y ya nadie cuenta los casi accidentes."
+     }
+    },
+    {
+     "if": {
+      "has": [
+       "fetched"
       ]
      },
      "text": {
@@ -569,6 +683,7 @@
     "id": "held",
     "if": {
      "has": [
+      "named",
       "refused"
      ]
     },
@@ -577,8 +692,8 @@
      "es": "El límite aguantó cuando alguien apretó"
     },
     "why": {
-     "en": "An agreement is tested the first time it is inconvenient.",
-     "es": "Un acuerdo se pone a prueba la primera vez que estorba."
+     "en": "An agreement is tested the first time it is inconvenient, and only what was agreed can hold.",
+     "es": "Un acuerdo se pone a prueba la primera vez que estorba, y solo aguanta lo que se acordó."
     }
    }
   ],
