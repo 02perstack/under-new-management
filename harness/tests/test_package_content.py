@@ -152,6 +152,14 @@ class PackageContentTests(unittest.TestCase):
         workflows = {p.name: p.read_text(encoding='utf-8') for p in (ROOT / '.github/workflows').glob('*.yml')}
         self.assertEqual(['preview.yml'], [name for name, text in workflows.items() if 'mark_preview' in text])
 
+    def test_the_page_leaves_out_only_lamps_the_game_has_not(self):
+        # #2267: game/web/page.html switches area and spot lights off in the browser; one in the game would stay dark there.
+        page = (ROOT / 'game/web/page.html').read_text(encoding='utf-8')
+        for lamp, switch in (('AreaLight3D', 'DISABLE_LIGHT_AREA'), ('SpotLight3D', 'DISABLE_LIGHT_SPOT')):
+            self.assertIn(f'#define {switch}\\n', page)
+            users = [p.name for kind in ('gd', 'tscn', 'tres') for p in (ROOT / 'game').rglob(f'*.{kind}') if lamp in p.read_text(encoding='utf-8')]
+            self.assertEqual([], users, f'{lamp}: take {switch} out of game/web/page.html first')
+
     def test_the_preview_cannot_stand_in_for_the_release(self):
         pages, preview = [(ROOT / '.github/workflows' / name).read_text(encoding='utf-8') for name in ('pages.yml', 'preview.yml')]
         install = re.compile(r'      - name: Install matching Godot.*?(?=      - name: )', re.S)

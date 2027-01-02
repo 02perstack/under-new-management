@@ -116,6 +116,20 @@ The whole game from source (debug build) in a window on one laptop (Intel Iris X
 
 The realistic floor loads a picture when it is first needed and lets go of machine pictures that have not been drawn for 600 frames. Its pictures add about 86 MB to the Windows package. The browser version fetches them only when a player chooses them; its memory use and speed with them have not been measured.
 
+## The first 3D picture in the browser, 2027-01-02
+On a first visit the page stood still for 20 seconds or more when the workshop opened (#2267). Measured on the public preview `9edc37c` in the desktop app's built-in browser (Chromium 156) on one Windows 11 laptop, 1440 × 900, through **Start your first shift**. One run each, other programs open. For a first visit, every shader got a new number, so that the browser could not use one it had kept.
+
+| Opening the workshop | Longest pause |
+|---|---|
+| First visit, before | 26.2 s, of which 25.2 s waiting for the browser to build shaders |
+| First visit, without area and spot lights | 4.6 s |
+| Later visit, shaders kept by the browser | 0.9 s (before the change) |
+
+- **Cause:** Godot builds every 3D material once with all its features, also those that a scene does not use. Ten such programs took about 3 seconds each; the ones the scene then draws with took 0.07 to 0.2 seconds. One of the ten, built alone, took 3.4 to 4.5 seconds, and 0.4 without area lights.
+- **Change:** `game/web/page.html` sets the engine's own switches for area and spot lights, which the game does not have. The picture of the first floor looked the same. Two frames before the first 3D picture the game says in English or Spanish that it is preparing the workshop.
+- **The start of the game** builds two of the same programs. Its longest pause was 13.6 and 15.3 seconds before and 10.0 seconds with the switches; the rest was not looked into.
+- **How:** the "without" figures come from the old build with the same switches put in by hand. **Not measured:** the published build with the change, other browsers and computers, the Windows version, and a first 3D picture outside the workshop, which has no notice.
+
 ## Painting in the site designer, 2026-12-31
 
 How long the game works on one painted tile, as the middle of nine strokes with the wall, the storage area and the floor tool. Measured without a renderer on the development laptop, so the time to draw the picture is not in it. Before this change every tile cost what the end of a stroke costs now, because each tile wrote and redrew the whole plan.

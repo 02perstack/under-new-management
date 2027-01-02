@@ -110,6 +110,16 @@ $GODOT_HEAD_INCLUDE
   // Registered before the game is downloaded, so that a copy of that download opens the game without a connection later.
   if (navigator.serviceWorker && !window.unmCase) navigator.serviceWorker.register('offline.js').catch(function () {});
 
+  // #2267: the engine first builds every 3D material for all kinds of lamps, which took Chrome on Windows 3 seconds each.
+  // The game has no area or spot lights (test_package_content.py), so the engine's own switches leave them out.
+  if (window.WebGL2RenderingContext) {
+    var drawing = WebGL2RenderingContext.prototype, shaderSource = drawing.shaderSource;
+    drawing.shaderSource = function (shader, text) {
+      if (text.indexOf('DISABLE_LIGHT_AREA') >= 0) text = text.replace('\n', '\n#define DISABLE_LIGHT_AREA\n#define DISABLE_LIGHT_SPOT\n');
+      return shaderSource.call(this, shader, text);
+    };
+  }
+
   var loading = true;
   function fail(text, error) {
     if (!loading) return;
