@@ -215,6 +215,7 @@
     "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
     "floor_visits_tests.gd",
+    "floor_walk_tests.gd",
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
     "focus_rules_tests.gd",
@@ -2877,6 +2878,10 @@
     },
     "sensor_check_tests.gd": {
       "pattern": "PASS: a sensor that can be wrong",
+      "count": 1
+    },
+    "floor_walk_tests.gd": {
+      "pattern": "PASS: ten lessons end with a task",
       "count": 1
     }
   }

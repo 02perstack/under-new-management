@@ -39234,5 +39234,23 @@
   "ACC-6806"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-7000",
+ "description": "Ten method lessons end with one task for the learner's own workplace, a one-page sheet to print and a way to write the notes into the private practice journal; the tasks are marked as drafts (#1661)",
+ "acceptance": "floor_walk_tests.gd: ten tasks in English and Spanish; the task shows once every scenario of a lesson is tried; the sheet carries the task, the safety line and the draft notice; the note is kept under the lesson",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_walk.gd",
+  "game/data/floor_walks.json",
+  "game/ui/module_player.gd"
+ ],
+ "tests": [
+  "tests/floor_walk_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A named person who knows the subject checks the ten tasks"
 }
 ]

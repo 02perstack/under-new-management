@@ -110,6 +110,7 @@ scenarios: three or more (tier A 3, B 2, C 1), difficulty rising 1, 2, 3 ...
 follow_up_case: one unfamiliar case, "follow_up": true
 floor_task: optional, both languages: what to try on the player's own floor and which button or panel starts it.
             Shown once every scenario has been tried. Name only a button that exists; module_player_tests.gd checks the shipped ones
+            A task for the player's own workplace, with a sheet to print, is kept by lesson id in game/data/floor_walks.json (drafts)
 registers: {name: register spec}      (only if a scenario uses a register task)
 rubric, misconceptions, instructor
 ```

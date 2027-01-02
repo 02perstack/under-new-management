@@ -5628,6 +5628,16 @@ const UI={
 	"Drivers will soon come for containers that stand under others. Try it before: put %s on another stack.":"Pronto vendrán conductores a por contenedores que están debajo de otros. Pruébalo antes: pon %s en otra pila.",
 	"“One problem at a time” is either true or false.":"«Un problema cada vez» solo puede ser verdadero o falso.",
 	"A driver has come for %s without a booking: bring it to this driver before %s.":"Un conductor ha venido sin reserva a por %s: llévaselo antes de las %s.",
+	"Go within the hour. Stand in one safe place for ten minutes and only look.":"Ve antes de una hora. Quédate diez minutos en un lugar seguro y solo mira.",
+	"Do not touch, stop or open anything. If you see danger, tell the person in charge at once. Write no names.":"No toques, pares ni abras nada. Si ves un peligro, avisa enseguida a la persona responsable. No escribas nombres.",
+	"This task is a draft. No qualified person has checked it.":"Esta tarea es un borrador. Ninguna persona cualificada la ha revisado.",
+	"What I saw":"Lo que he visto",
+	"Back at the game, open this lesson and choose My notes.":"De vuelta en el juego, abre esta lección y elige Mis notas.",
+	"Your floor sheet":"Tu hoja para la planta",
+	"At your own workplace, within the hour":"En tu propio trabajo, antes de una hora",
+	"Print the floor sheet":"Imprimir la hoja para la planta",
+	"File saved. Open it in a browser to print.":"Archivo guardado. Ábrelo en un navegador para imprimirlo.",
+	"Write what you saw":"Escribe lo que has visto",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
