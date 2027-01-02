@@ -51,15 +51,15 @@ static func agree(model, level: int, team: String) -> String:
 static func earned(model) -> int:
 	return -(["revenue","cost_of_sales"]+Statements.EXPENSES).reduce(func(sum,account): return sum+Ledger.balance(model,account)+Ledger.whole_cents(int(model.s[Ledger.KEY].pending[account])),0)
 
-## What closing this shift would pay: {"ends","bonus","profit" in cents,"share","rows": [[name, shifts, dollars]]}. Before
+## What closing this shift would pay: {"ends","earned" in cents,"bonus","profit" in cents,"share","rows": [[name, shifts, dollars]]}. Before
 ## the year ends the share is only what it would be today. Reads only.
 static func owed(model) -> Dictionary:
 	var now: Dictionary=current(model)
-	var due: Dictionary={"ends":ends(model),"bonus":0,"profit":0,"share":0,"rows":[]}
+	var due: Dictionary={"ends":ends(model),"earned":earned(model),"bonus":0,"profit":0,"share":0,"rows":[]}
 	if now.is_empty(): return due
 	var people: Array=crew(model)
 	if now.team=="bonus" and model.on_time()>=model.delivery_target(): due.bonus=BONUS*people.filter(func(worker): return not worker.has("departed") and not Chances.away(model,worker)).size()
-	due.profit=earned(model)-int(now.open)-int(due.bonus)*100
+	due.profit=int(due.earned)-int(now.open)-int(due.bonus)*100
 	if now.team!="share": return due
 	var pool: int=maxi(0,int(due.profit)*SHARE/10000)
 	for worker in people:
@@ -98,7 +98,9 @@ static func next_shift(model, due: Dictionary) -> int:
 	var pay: Dictionary=book(model)
 	if pay.has("next") and not pay.has("now"):
 		pay.percent=int(pay.next.percent)
-		pay.now={"percent":pay.percent,"team":pay.next.team,"from":Chances.shift(model),"open":earned(model),"on_time":0,"shipped":0,"wages":0.0,"bonus":0,"share":0}
+		# A year that follows another begins where that one was counted, so money booked between the two shifts is in it.
+		var open: int=int(due.earned)-(int(amounts.bonus)+int(amounts.share))*100 if due.ends else earned(model)
+		pay.now={"percent":pay.percent,"team":pay.next.team,"from":Chances.shift(model),"open":open,"on_time":0,"shipped":0,"wages":0.0,"bonus":0,"share":0}
 		pay.erase("next")
 		model.log_event("The new agreement on pay begins.")
 	return amounts.bonus+amounts.share

@@ -13,6 +13,7 @@ const People=preload("res://game/sim/people.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
+const SmallBets=preload("res://game/sim/small_bets.gd")
 const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
@@ -24,6 +25,7 @@ func run() -> void:
 	share()
 	loss()
 	absent()
+	between_years()
 	campaign_end()
 	two_sites()
 	calendar()
@@ -222,6 +224,26 @@ func absent() -> void:
 	model.next_business_shift()
 	check(is_equal_approx(cash-model.s.cash,due.share),"ACC-6808: all of it is paid, also to who left")
 	sound(model,"ACC-6808 people")
+
+## A small bet pays between the closing of one year and the opening of the next: no cent falls between two years that follow each other.
+func between_years() -> void:
+	for team in ["share","bonus"]:
+		var model=business(100,team)
+		while int(model.s.business.shift)<17:
+			content(model)
+			if int(model.s.business.shift)>=15: check(SmallBets.fund(model,"kit").begins_with("Paid."),"fixture: the bet is funded")
+			close(model,0,1000)
+		content(model)
+		check(SmallBets.fund(model,"kit").begins_with("Paid."),"fixture: the last stage in the last shift")
+		model.s[SmallBets.KEY].bets.kit.amount=5000
+		check(Pay.agree(model,100,team).begins_with("Pay is agreed"),"fixture: agreed again")
+		close(model,model.delivery_target(),1000)
+		var year: Dictionary=Pay.book(model).log[0]
+		var fresh: int=int(Pay.owed(model).profit)
+		check(int(model.s[SmallBets.KEY].bets.kit.get("returned",0))==5000 and fresh==500000,"ACC-6808: what the bet brings is in the new year (%s): %d" % [team,fresh])
+		check(int(year.profit)-int(year.share)*100+fresh==Pay.earned(model)-int(year.open),"ACC-6808: the two years add up to the accounts (%s): %s" % [team,[year.profit,year.share,fresh,Pay.earned(model),year.open]])
+		if team=="share": check(int(Pay.owed(model).share)==500/model.s.workers.size()*model.s.workers.size(),"ACC-6808: and the crew gets its tenth of it")
+		sound(model,"ACC-6808 between years")
 
 func campaign_end() -> void:
 	var model=business(100,"share")
