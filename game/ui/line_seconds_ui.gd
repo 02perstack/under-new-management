@@ -5,8 +5,8 @@ const L=preload("res://game/ui/localization.gd")
 const Line=preload("res://game/sim/line_seconds.gd")
 const Lessons=preload("res://game/ui/lesson_list.gd")
 
-static func cents(euros: float) -> String:
-	return L.num(snappedf(euros*100.0,0.1))
+static func cents(dollars: float) -> String:
+	return L.num(snappedf(dollars*100.0,0.1))
 
 static func costs(made: Array) -> String:
 	return L.f("over %s pieces %s cents, over %s pieces %s cents",[L.num(Line.VOLUMES[0]),cents(Line.cost(made,Line.VOLUMES[0])),L.num(Line.VOLUMES[1]),cents(Line.cost(made,Line.VOLUMES[1]))])

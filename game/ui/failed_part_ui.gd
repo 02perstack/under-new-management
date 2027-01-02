@@ -57,14 +57,14 @@ static func show(game, turn: int=0, links: Dictionary={}, focus: String="") -> v
 	var found: int=Part.SIGNS.filter(func(sign): return links.get(sign.id,"")==sign.cause).size()
 	var lines: Array=[L.t("A conveyor stopped: a bearing failed. This is its inner ring, seen from the side, where the balls run. Turn it, look at each mark and say what caused it."),in_front(turn)]
 	var buttons: Dictionary={}
-	buttons["Left"]=game.report_link(L.t("Turn the ring left"),func(): show(game,posmod(turn-1,Part.STEPS),links,"Left"))
-	buttons["Right"]=game.report_link(L.t("Turn the ring right"),func(): show(game,posmod(turn+1,Part.STEPS),links,"Right"))
+	buttons["Left"]=game.report_link(L.t("Turn the ring left"),func(): show(game,posmod(turn+1,Part.STEPS),links,"Left"))
+	buttons["Right"]=game.report_link(L.t("Turn the ring right"),func(): show(game,posmod(turn-1,Part.STEPS),links,"Right"))
 	var sign: Dictionary=Part.facing(turn)
 	if not sign.is_empty():
 		var given: String=links.get(sign.id,"")
 		if given==sign.cause: lines.append("%s %s" % [L.t("That is the usual cause."),L.t(sign.why)])
 		else:
-			if given!="": lines.append(L.f("%s would not leave this mark. Look at its shape again.",[L.t(Part.NAMES[given])]))
+			if given!="": lines.append(L.f("“%s” would not leave this mark. Look at its shape again.",[L.t(Part.NAMES[given])]))
 			for i in Text.mixed(Part.CAUSES.size(),["part",sign.id]):
 				var cause: String=Part.CAUSES[i]
 				var now: Dictionary=links.duplicate()
