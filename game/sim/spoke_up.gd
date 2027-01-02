@@ -18,7 +18,7 @@ const GOES=8
 const CAUSE="passed over after speaking up"
 
 static func on(model) -> bool:
-	return model.is_campaign() and not model.s.business.has("authored_day") and not model.s.get("casual_factory",false)
+	return model.crew_lives_on()
 
 ## The roster place of the person whose story is going on, or -1.
 static func followed(model) -> int:
@@ -53,6 +53,7 @@ static func advance(model) -> void:
 ## Only a report of this shift starts a story, so an older save does not begin with an old one. One story for each person.
 static func begin(model) -> void:
 	for report in Safety.reports(model.s):
+		if int(report.by)<0: continue # at another site now
 		var worker: Dictionary=model.s.workers[int(report.by)]
 		if int(report.minute)<model.shift_start() or worker.has(KEY) or worker.has("departed") or worker.has("temporary"): continue
 		worker[KEY]={"since":int(model.s.business.shift),"place":str(model.station_name(model.s.stations[int(report.station)])).left(100),"rows":[],"end":""}

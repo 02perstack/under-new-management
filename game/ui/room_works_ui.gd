@@ -36,7 +36,7 @@ static func open(parent: Node, current: Callable, uid: int, done: Callable, pull
 	content.add_child(summary)
 	var running: Dictionary=Works.active(current.call().s,uid)
 	var b: Array=room.bounds
-	summary.text=L.f("%s · %d × %d tiles · %s",[str(Placement.row(str(item.id)).name),int(b[2]),int(b[3]),L.t("closed for works") if room.get("closed",false) else L.t("open")])
+	summary.text=L.f("%s · %d × %d tiles · %s",[L.row_text(Placement.row(str(item.id)),"name"),int(b[2]),int(b[3]),L.t("closed for works") if room.get("closed",false) else L.t("open")])
 	if not running.is_empty():
 		summary.text+="\n"+upper_first(L.f("%s under way, ready at minute %d.",[L.t(Works.NAMES[running.kind]),int(running.finish)]))
 		var at: int=Works.stage(running,int(current.call().s.minute))

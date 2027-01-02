@@ -12,7 +12,7 @@ static func start(game) -> void:
 	game.ghost=null
 	game.opening_shift=game.model.s.duplicate(true)
 	game.set_build_mode(true)
-	game.set_status(prompt(game))
+	game.set_status("") # the line over the floor says what comes next, and goes on saying it
 
 static func prompt(game) -> String:
 	var left: Array=missing(game.model)

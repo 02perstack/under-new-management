@@ -629,7 +629,7 @@ func show_capital() -> void:
 		if project.has("install"):
 			var job: Dictionary=project.install
 			var waiting: String=Capital.wait_reason(model(),project)
-			lines.append(L.f("  Installer %s from minute %d · %s",[model().s.workers[int(job.worker)].name,int(job.start),
+			lines.append(L.f("  Installer %s from minute %d · %s",[recorded_name(int(job.worker)),int(job.start),
 				L.dynamic(waiting) if not waiting.is_empty() else L.t("installed") if not Capital.install_open(project) else L.t("installing")]))
 		elif project.state=="planned":
 			for index in model().s.workers.size():

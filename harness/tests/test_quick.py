@@ -1,4 +1,5 @@
 """The quick runner may only call a suite passed when its own part of the shared log says so (no Godot needed)."""
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -49,6 +50,16 @@ class QuickTests(unittest.TestCase):
         self.assertEqual(['bad_tests.gd', 'error_tests.gd', 'own_tests.gd', 'silent_tests.gd', 'stopped_tests.gd'], alone.call_args[0][0])
         copies = {p.name for p in (self.root/quick.RUNTIME/'suites').iterdir()}
         self.assertEqual({'case.gd', 'good_tests.gd', 'bad_tests.gd', 'error_tests.gd', 'stopped_tests.gd'}, copies)  # own process, serial: never shared
+
+    def test_what_any_suite_left_behind_at_exit_is_said(self):
+        # Godot says it when it ends, after the last suite: the one that did it looked passed (room_look_tests.gd, 2027-01-01).
+        log = 'QUICK BEGIN good_tests.gd\nPASS: good\nQUICK END 0\nQUICK BEGIN bad_tests.gd\nPASS: bad\nQUICK END 0\n'
+        for left in ('', "ERROR: 1 RID allocations of type 'X' were leaked at exit.\n"):
+            done = subprocess.CompletedProcess([], 0, (log + left).encode())
+            with patch('harness.quick.subprocess.run', return_value=done), patch('harness.quick.godot_path', return_value='godot'), patch('builtins.print') as said:
+                (self.root/quick.RUNTIME).mkdir(parents=True, exist_ok=True)
+                quick.run_shared(['good_tests.gd', 'bad_tests.gd'], 0, self.config, self.root)
+            self.assertEqual(bool(left), 'good_tests.gd, bad_tests.gd' in str(said.call_args))
 
     def test_an_unknown_suite_is_refused(self):
         with self.assertRaises(ValueError): quick.quick(['nothing'], root=self.root)

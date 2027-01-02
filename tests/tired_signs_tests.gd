@@ -168,15 +168,19 @@ func stops() -> void:
 		game.ghost=model.copy_model()
 		game.show_report()
 		for frame in 4: await process_frame
-		check(game.session_panels.comparison.find_child("NaturalStop",true,false)==null,"nobody is told to stop in the middle of a shift")
+		check(game.report_panel.find_child("NaturalStop",true,false)==null,"nobody is told to stop in the middle of a shift")
 		while not model.shift_ended(): model.tick()
 		game.ghost=model.copy_model()
 		game.show_report()
 		for frame in 4: await process_frame
-		var words: Label=game.session_panels.comparison.find_child("NaturalStop",true,false)
-		var stop: Button=game.session_panels.comparison.find_child("StopForToday",true,false)
+		var words: Label=game.report_panel.find_child("NaturalStop",true,false)
+		var stop: Button=game.report_panel.find_child("StopForToday",true,false)
 		check(words!=null and stop!=null and words.text.contains("A GOOD PLACE TO STOP" if lang=="en" else "BUEN MOMENTO PARA PARAR") and words.get_line_count()==words.get_visible_line_count(),"after the shift the report says so, whole: %s %s" % [words.text if words!=null else null,stop])
 		if stop==null: continue
+		var above: Array=[game.session_panels.comparison,game.session_panels.report_totals,game.report_text]+game.report_links.get_children()
+		above=above.filter(func(node): return node is Control and node.is_visible_in_tree())
+		check(above.size()>3 and above.all(func(part): return part.get_global_rect().end.y<=words.get_global_rect().position.y),"it is the last thing of the page, under the result, the figures and the next shift: %s %s" % [words.get_global_rect(),above.map(func(part): return [part.name,part.get_global_rect()])])
+		check(stop.size.x<words.size.x*0.7 and stop.size.x>stop.size.y,"and its button is a quiet one: %s beside %s" % [stop.size,words.size])
 		var cash: float=model.s.cash
 		var level: int=int(model.s.business.difficulty)
 		model.s.cash=-500000.0
@@ -184,13 +188,13 @@ func stops() -> void:
 		if model.campaign_cash_blocker()=="closed":
 			game.show_report()
 			for frame in 4: await process_frame
-			check(game.session_panels.comparison.find_children("NaturalStop*","",true,false).filter(func(node): return not node.is_queued_for_deletion()).is_empty(),"a failed business has no next shift to stop before")
+			check(game.report_panel.find_children("NaturalStop*","",true,false).filter(func(node): return not node.is_queued_for_deletion()).is_empty(),"a failed business has no next shift to stop before")
 		else: check(false,"the business can fail: "+str(model.campaign_cash_blocker()))
 		model.s.cash=cash
 		model.s.business.difficulty=level
 		game.show_report()
 		for frame in 4: await process_frame
-		stop=game.session_panels.comparison.find_child("StopForToday",true,false)
+		stop=game.report_panel.find_child("StopForToday",true,false)
 		game.report_scroll.ensure_control_visible(stop)
 		for frame in 4: await process_frame
 		check(stop.focus_mode==Control.FOCUS_ALL and game.report_scroll.get_global_rect().grow(1).encloses(stop.get_global_rect()),"the button is whole and takes the keyboard")

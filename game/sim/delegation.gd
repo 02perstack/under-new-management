@@ -637,7 +637,7 @@ static func valid_state(state) -> bool:
 		if not ROLES.has(record.get("owner")) or not ROLES.has(record.get("original_owner")): return false
 		if not Units.whole(record.get("minute"),0,2147483647) or not Units.whole(record.get("duration"),1,1440) or not Units.whole(record.get("respond_within"),1,220): return false
 		if not Units.whole(record.get("worker"),-1,workers-1) or not Units.whole(record.get("station"),-1,stations-1): return false
-		if record.kind in ["absence","injury"] and int(record.worker)<0: return false
+		if record.kind in ["absence","injury"] and int(record.worker)<0 and record.state!="verified": return false
 		if record.kind in ["injury","breakdown"] and int(record.station)<0: return false
 		if not record.get("sequence") is Array or record.sequence.size()>STEPS.size(): return false
 		for entry in record.sequence:

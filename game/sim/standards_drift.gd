@@ -29,7 +29,7 @@ static func shift(model) -> int: return int(model.s.get("business",{}).get("shif
 
 ## Not in a role day, which was measured without it, nor on a floor where the player is spared: Supported and casual games.
 static func applies(model) -> bool:
-	return model.is_campaign() and not model.s.business.has("authored_day") and int(model.s.business.get("difficulty",1))>0 and not model.s.get("casual_factory",false)
+	return model.crew_lives_on() and int(model.s.business.get("difficulty",1))>0
 
 static func open_lapses(model) -> Array: return book(model).get("lapses",[]).filter(func(lapse): return not lapse.has("closed"))
 

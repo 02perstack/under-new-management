@@ -70,5 +70,8 @@ func settle_scroll(first: Button) -> void:
 		scroll.ensure_control_visible(first)
 		at=scroll.scroll_vertical
 
+## Who did something that is on record: -1 stands for somebody whose place in the crew went with them to another site.
+func recorded_name(index: int) -> String: return worker_name(index) if index>=0 else L.t(model().SafetyIncidents.ELSEWHERE)
+
 func worker_name(index: int) -> String:
 	return str(model().s.workers[index].name) if index>=0 and index<model().s.workers.size() else L.t("nobody")
