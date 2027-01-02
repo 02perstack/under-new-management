@@ -15,6 +15,7 @@ const Visits=preload("res://game/sim/floor_visits.gd")
 const Desk=preload("res://game/sim/message_desk.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const Market=preload("res://game/sim/market.gd")
+const Manual=preload("res://game/sim/manual_work.gd")
 const FIRST_SAVE="res://fixtures/baseline-2026-11-18-campaign-save.json"
 const START=4 ## the shift the features are tried in: the chapters, the lapses and the announced problems run by then
 
@@ -32,8 +33,10 @@ const SHORT=["quality","replay_objective","hand_send","quality_hold","intent"]
 const WORKER=["name","skills","cell","previous","path","job","station","task","remaining","training","train_kind","worked","note","department","appearance","wellbeing","processing_total",
 	"direct_paid","direct_job","direct_work_order","duty","break_until","departed","incident_absences","personal_leave","thanks","practice","practice_learner","reserved_work","development_goals",
 	"sign_off_window","sign_off_history","heavy","licences","overtime_log","restricted_duties","shift_change_until","trial_absence_until","night_off",
-	"role","temporary","wage","availability","wellbeing.fatigue","wellbeing.morale","wellbeing.ambition","wellbeing.served","wellbeing.unserved_shifts","wellbeing.career","wellbeing.last_review","wellbeing.request","wellbeing.notice",
+	"role","temporary","manual_shift","wage","availability","wellbeing.fatigue","wellbeing.morale","wellbeing.ambition","wellbeing.served","wellbeing.unserved_shifts","wellbeing.career","wellbeing.last_review","wellbeing.request","wellbeing.notice",
 	"departed.minute","departed.shift","departed.cause"]
+## What a machine carries; it goes with the machine.
+const MACHINE=["sensor"]
 ## The stories of a crew that somebody leads (crew_lives_on in simulation.gd). A firm of a class market never gets one.
 const STORIES=["standards","spoke_up","learned","wellbeing.signs","wellbeing.slipped","departed.gap"]
 ## No line in features() brings these into play yet, so parts 2 to 5 say nothing about them. A new key does not belong here.
@@ -125,6 +128,16 @@ func features() -> Dictionary:
 			check(m.Vehicles.request_move(m,{"kind":"receiving"},{"kind":"station","index":0},400)=="","a load waits for the cart")
 			for minute in 30: if drivers(m).is_empty(): m.tick(),drivers],
 		"a quiet message desk":[-1,func(m): Desk.set_level(m,"crew","none"),"It names nobody of the crew."],
+		"the first minute of a drill":[1,func(m): preload("res://game/sim/first_minute.gd").start(m),"It keeps names as words, and the exercise goes on without them."],
+		"a head count outside":[1,func(m): preload("res://game/sim/headcount.gd").start(m),"It keeps names as words, and the exercise goes on without them."],
+		"a return after the alarm":[1,func(m): preload("res://game/sim/safe_return.gd").start(m),"It keeps names as words, and the exercise goes on without them."],
+		"the week after an accident":[1,func(m): preload("res://game/sim/week_after.gd").start(m),"It keeps names as words, and the exercise goes on without them."],
+		"practice of the paper way":[1,func(m):
+			Manual.arm(m,true)
+			for minute in 200:
+				if Manual.refusal(m).is_empty(): break
+				m.tick()
+			check(Manual.practise(m).contains("the paper way"),"somebody practises"),"They come back to the floor by themselves when it ends."],
 		"a sensor on a machine":[-1,func(m): m.SensorCheck.fit(m,0),"It names nobody of the crew."],
 		"a safety walk":[-1,func(m): Walk.start(m),"It names nobody of the crew."],
 		"a claim walk":[-1,func(m): preload("res://game/sim/claim_walk.gd").start(m),"It names nobody of the crew."],
@@ -264,6 +277,7 @@ func note_seen(model) -> void:
 	add.call("",model.s)
 	for key in model.s: if key not in Sites.FLOOR_KEYS and key not in ["ledger","event_history"]: positions(model.s[key],key)
 	add.call("business.",model.s.get("business",{}))
+	for station in model.s.stations: for key in MACHINE: if station.has(key): add.call("station.",{key:true})
 	for worker in model.s.workers:
 		add.call("worker.",worker)
 		add.call("wellbeing.",worker.get("wellbeing",{}))
@@ -322,12 +336,13 @@ func every_key_has_a_home() -> void:
 		if path.begins_with("business."): continue
 		var key: String=path.trim_prefix("worker.")
 		played[key.get_slice(".",1) if "." in key else key]=true
+		if path.begins_with("station."): continue
 		if path.begins_with("worker.") or "." in path: check(key in WORKER or key in STORIES,"A person has a new record, \"%s\". Decide: put it in STORIES when only a crew that somebody leads gets it, else in WORKER, and say in take_last_worker (site_market.gd) what becomes of a colleague it names." % key)
 		else: check(key in Sites.FLOOR_KEYS or key in COMPANY or key in SHORT,"The state has a new key, \"%s\". Decide: FLOOR_KEYS in site_market.gd when each site has its own, COMPANY here when the business has one, SHORT when it is gone by the next shift." % key)
-	var nested: Array=(WORKER+STORIES).map(func(key): return key.get_slice(".",1) if "." in key else key)
+	var nested: Array=(WORKER+STORIES+MACHINE).map(func(key): return key.get_slice(".",1) if "." in key else key)
 	for key in written:
 		if key in NOT_OF_A_WORKER: continue
-		check(key in Sites.FLOOR_KEYS or key in COMPANY or key in SHORT or key in nested or key=="shift_problem","%s writes a new key, \"%s\". Decide: FLOOR_KEYS in site_market.gd when each site has its own, COMPANY, SHORT, WORKER or STORIES in this suite otherwise." % [written[key],key])
+		check(key in Sites.FLOOR_KEYS or key in COMPANY or key in SHORT or key in nested or key=="shift_problem","%s writes a new key, \"%s\". Decide: FLOOR_KEYS in site_market.gd when each site has its own, COMPANY, SHORT, WORKER, MACHINE or STORIES in this suite otherwise." % [written[key],key])
 		check(played.has(key) or key in NOT_PLAYED or key=="shift_problem","Nothing brings \"%s\" (%s) into play. Add one line to features() in this suite." % [key,written[key]])
 	for key in COMPANY+SHORT: check(key not in Sites.FLOOR_KEYS and (key not in COMPANY or key not in SHORT),"\"%s\" stands in two tables." % key)
 	for path in hits: check(POSITIONS.keys().any(func(known): return path.begins_with(known)),"%s names a person, a machine or a tile of one floor (%s), but the business has one record for all its sites. Put its key in FLOOR_KEYS in site_market.gd." % [path,hits[path]])
