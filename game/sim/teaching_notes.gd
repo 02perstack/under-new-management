@@ -4,8 +4,8 @@ extends RefCounted
 ## Format: version 1, covers, title, learning_objectives[], prerequisite, debrief_questions[],
 ## common_misconceptions[], assessment_can_claim, assessment_cannot_claim. Notes are facilitator text, not scoring.
 const DIR="res://Training/cases/"
-## Files a player works through alone, with no facilitator: the campaign's own questions (#441), the dilemmas (#541) and the days without a question (#1493).
-const PLAYED_ALONE=["programme-checks.json","dilemmas.json","open-cases.json"]
+## Files a player works through alone, with no facilitator: the campaign's own questions (#441), the dilemmas (#541) and the days without a question (#1493) and the visit to a customer (#1697).
+const PLAYED_ALONE=["programme-checks.json","dilemmas.json","open-cases.json","customer-visit.json"]
 const LISTS=["learning_objectives","debrief_questions","common_misconceptions"]
 const TEXTS=["title","prerequisite","assessment_can_claim","assessment_cannot_claim"]
 

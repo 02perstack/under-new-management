@@ -37449,5 +37449,24 @@
  ],
  "dependencies": [],
  "next_action": "A person who teaches statistical thinking reads the page."
+},
+{
+ "id": "ACC-6857",
+ "description": "A learner can begin a design where the customer uses the product (#1697)",
+ "acceptance": "customer_visit_tests.gd: a shop orders a bigger cabinet; the learner watches three of five moments, none of which states the need, and chooses the place, contents and closing of the product. The result says which parts follow from a moment that was watched, what follows after a month, and what making it as ordered gives. Nothing is saved in the factory. The fitting answer is not always in the same place and is the longest or shortest at most once in three. A draft in English and Spanish, not reviewed.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/customer-visit.json",
+  "game/ui/customer_visit_ui.gd",
+  "game/ui/shell.gd",
+  "game/sim/teaching_notes.gd"
+ ],
+ "tests": [
+  "tests/customer_visit_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who designs products or repairs bicycles reads the case."
 }
 ]

@@ -140,6 +140,7 @@
     "curriculum_catalogue_tests.gd",
     "custom_product_tests.gd",
     "customer_account_tests.gd",
+    "customer_visit_tests.gd",
     "daily_habit_tests.gd",
     "daily_management_modules_tests.gd",
     "data_and_culture_modules_tests.gd",
@@ -2752,6 +2753,10 @@
     },
     "ordinary_days_tests.gd": {
       "pattern": "PASS: \\d+ ordinary days checks",
+      "count": 1
+    },
+    "customer_visit_tests.gd": {
+      "pattern": "PASS: \\d+ customer visit checks",
       "count": 1
     }
   }
