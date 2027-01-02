@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
 ## ACC-4331 to ACC-4334: the 3D floor lines up with the floor's own clicks and labels, first person walks the same floor,
 ## and the safety walk can be taken there.
+## ACC-7170: the notice before the first 3D picture in the browser.
 ## ACC-4360 to ACC-4365: first person by touch and by controller. All input here is simulated; no phone or controller was used.
 const Scene=preload("res://game/render/workshop_3d_scene.gd")
 const SafetyWalk=preload("res://game/sim/safety_walk.gd")
@@ -41,6 +42,7 @@ func run() -> void:
 	await sharp()
 	await same_play()
 	one_floor_at_a_time()
+	await first_picture()
 	await first_person()
 	await training()
 	await other_floor()
@@ -139,6 +141,29 @@ func one_floor_at_a_time() -> void:
 	check(not RealArt.on,"and the drawn one can be chosen")
 	floor_3d.set_on(true)
 	floor_3d.load_some(INF)
+
+## #2267: in the browser the first 3D picture stops the page, so the words are there two frames before it.
+func first_picture() -> void:
+	var was: Vector2i=root.size
+	for size in [Vector2i(1440,900),Vector2i(844,390)]:
+		for language in ["en","es"]:
+			root.size=size
+			L.select_locale(language)
+			await frames(4)
+			floor_3d.shown=[]
+			floor_3d.first_frames=3
+			for wait in 2:
+				floor_3d.sync(0.0)
+				check(floor_3d.notice!=null and floor_3d.notice.visible and floor_3d.shown.is_empty(),"%s %s: the words come before the first picture" % [size,language])
+			check(Rect2(Vector2.ZERO,game.size).encloses(floor_3d.notice.get_global_rect()),"%s %s: the whole notice is on the screen" % [size,language])
+			check(language=="en" or not floor_3d.notice.text.begins_with("Preparing"),"the notice is in Spanish")
+			floor_3d.sync(0.0)
+			check(floor_3d.notice!=null and not floor_3d.shown.is_empty(),"they stay while the picture is made")
+			floor_3d.sync(0.0)
+			check(floor_3d.notice==null and floor_3d.first_frames==0,"and leave afterwards, once in a visit")
+	L.select_locale("en")
+	root.size=was
+	await frames(4)
 
 func face(cell: Vector2) -> void:
 	floor_3d.heading=Scene.facing(cell-floor_3d.at)+PI

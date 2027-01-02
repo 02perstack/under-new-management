@@ -5990,6 +5990,7 @@ const UI={
 	"This file is too large for a layout challenge.":"Este archivo es demasiado grande para un reto de distribución.",
 	"This file is not a layout challenge.":"Este archivo no es un reto de distribución.",
 	"This layout challenge is damaged or was changed by hand.":"Este reto de distribución está dañado o se cambió a mano.",
+	"Preparing the workshop. The first time, the page can stand still for a few seconds.":"Preparando el taller. La primera vez, la página puede quedarse quieta unos segundos.",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
