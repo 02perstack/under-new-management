@@ -916,6 +916,8 @@ static func _empty_ok(message: String) -> Dictionary:
 	return {"ok":message.is_empty(),"text":message}
 
 static func _apply(model, d: Dictionary) -> Dictionary:
+	# A decision taken late (#1662) can name an order, a load or a machine that is not there.
+	if int(d.get("order",-1))>=model.s.jobs.size() or int(d.get("lot",-1))>=model.s.get("supply",{}).get("lots",[]).size() or int(d.get("station",-1))>=model.s.stations.size(): return {"ok":false,"text":""}
 	match str(d["do"]):
 		"report":
 			var reported: String=Safety.report(model,int(d.worker),int(d.station),str(d.hazard),str(d.note),"concern",false)

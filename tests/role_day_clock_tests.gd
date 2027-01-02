@@ -54,9 +54,10 @@ func simulation() -> void:
 	var costly: Array=[]
 	for id in days:
 		var best: Array=days[id].get("play_best",[]).map(func(pick): return int(pick))
-		if best.is_empty(): best=range(days[id].moments.size()).map(func(_at): return 0)
 		var role: Dictionary=RoleDay.followed(RoleDay.entry_for(id),best)
-		best=best.slice(0,role.moments.size())
+		while best.size()<role.moments.size(): # a choice can add decisions of its own
+			best.append(0)
+			role=RoleDay.followed(RoleDay.entry_for(id),best)
 		var calm: Dictionary=RoleDay.play(id,best)
 		check(calm.done and RoleDay.play(id,best,false,{},0,best.map(func(_pick): return 0)).counts==calm.counts,"%s: no waiting changes nothing" % id)
 		for index in best.size():
@@ -66,7 +67,7 @@ func simulation() -> void:
 			check(slow.done and slow.valid and slow.marks.size()==best.size(),"%s goes on to its end after %d minutes at each decision" % [id,late])
 			if late==999 and met(slow)<met(calm): costly.append(id)
 	check(costly.size()>=5,"waiting has a price on days of their own: %s" % [costly])
-	for id in costly: if day_id.is_empty() and RoleDay.roles().has(id) and not days[id].moments.any(func(moment): return moment.has("own") or moment.has("quiet")) and RoleDay.versions(days[id])==0: day_id=id
+	for id in costly: if day_id.is_empty() and RoleDay.roles().has(id) and days[id].has("play_best") and not days[id].moments.any(func(moment): return moment.has("own") or moment.has("quiet")) and RoleDay.versions(days[id])==0: day_id=id
 	picks=days[day_id].play_best.map(func(pick): return int(pick))
 
 func fairness() -> void:
