@@ -48,6 +48,7 @@ func every_talk(task: Dictionary) -> void:
 			check(what=="everything" or not (told.contains("badge") or told.contains("tarjeta")),"no badge without a tracker: %s %s" % [picks,told])
 			check(what=="narrow" or not (told.contains("alarm ") or told.contains("alarma")),"no alarm where none was chosen: %s %s" % [picks,told])
 			check(who=="named" or not (told.contains("limit broken") or told.contains("outside what was agreed") or told.contains("limit holds") or told.contains("límite roto") or told.contains("fuera de lo acordado") or told.contains("límite aguanta")),"no limit that nobody agreed: %s %s" % [picks,told])
+			check(who=="named" or told.contains("agreed who may look and when" if language=="en" else "acordado quién puede mirar ni cuándo"),"without that limit the page names the one that is missing, not all of them: %s %s" % [picks,told])
 
 func named(what: String) -> Button:
 	return game.report_links.get_node_or_null(what)
