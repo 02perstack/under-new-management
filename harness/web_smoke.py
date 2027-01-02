@@ -326,7 +326,7 @@ def traced_drawing(player):
 
 
 # From the first screen of a first launch: Show everything on the Play page, Container terminal, Start the shift, then the button that waits for the next event.
-# tests/terminal_screen_tests.gd presses the same keys in the desktop game.
+# tests/terminal_keys_tests.gd presses the same keys in the desktop game.
 TO_TERMINAL = 'Enter Tab Tab Tab Enter Shift+Tab Shift+Tab Enter Tab Tab Tab Tab Enter Enter Shift+Tab Shift+Tab'
 
 

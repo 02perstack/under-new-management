@@ -14,7 +14,6 @@
   },
   "suite_timeouts": {
     "godot-import": 300,
-    "terminal_screen_tests.gd": 300,
     "finance_surface_tests.gd": 240,
     "phone_screen_tests.gd": 240,
     "overlay_tests.gd": 240,
@@ -541,6 +540,7 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "terminal_keys_tests.gd",
     "terminal_screen_tests.gd",
     "terminal_tests.gd",
     "theme_contrast_tests.gd",
@@ -2695,6 +2695,10 @@
     },
     "large_site_tests.gd": {
       "pattern": "PASS: large site \\d+ checks",
+      "count": 1
+    },
+    "terminal_keys_tests.gd": {
+      "pattern": "PASS: terminal keys \\d+ checks: ACC-6627",
       "count": 1
     }
   }

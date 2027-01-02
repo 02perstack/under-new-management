@@ -37543,7 +37543,7 @@
 {
  "id": "ACC-6627",
  "description": "The terminal can be played with the keys: every lane, stack and the train are reached by Tab and the arrows, with a focus ring (#1906, #2242)",
- "acceptance": "terminal_screen_tests.gd: the focus neighbours lead to each lane, stack and the train, each has a focus style, and an arrow key goes to the next lane.",
+ "acceptance": "terminal_keys_tests.gd: the focus neighbours lead to each lane, stack and the train, each has a focus style, and an arrow key goes to the next lane.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37551,7 +37551,7 @@
   "game/ui/terminal_screen.gd"
  ],
  "tests": [
-  "tests/terminal_screen_tests.gd"
+  "tests/terminal_keys_tests.gd"
  ],
  "dependencies": [],
  "next_action": "Have a person play a shift with the keyboard."
@@ -37559,7 +37559,7 @@
 {
  "id": "ACC-6628",
  "description": "Each destination of a container has a letter and a shape, named on the page (#1906, #2243)",
- "acceptance": "terminal_screen_tests.gd: the three trains and the road have four different shapes and the page names each with its letter.",
+ "acceptance": "terminal_keys_tests.gd: the three trains and the road have four different shapes and the page names each with its letter.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37567,7 +37567,7 @@
   "game/ui/terminal_screen.gd"
  ],
  "tests": [
-  "tests/terminal_screen_tests.gd"
+  "tests/terminal_keys_tests.gd"
  ],
  "dependencies": [
   "ACC-6627"
@@ -37577,7 +37577,7 @@
 {
  "id": "ACC-6629",
  "description": "A whole shift of the terminal is played with key events only, with Spanish text for every sentence (#1906, #2244, #2245)",
- "acceptance": "terminal_screen_tests.gd: from Play over start, a whole shift, a journey and the next shift only key events are used and the yard equals the one of the rules; every sentence of the page has Spanish.",
+ "acceptance": "terminal_keys_tests.gd: from Play over start, a whole shift, a journey and the next shift only key events are used and the yard equals the one of the rules; every sentence of the page has Spanish.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37585,7 +37585,7 @@
   "game/ui/terminal_screen.gd"
  ],
  "tests": [
-  "tests/terminal_screen_tests.gd"
+  "tests/terminal_keys_tests.gd"
  ],
  "dependencies": [
   "ACC-6627"
@@ -37595,7 +37595,7 @@
 {
  "id": "ACC-6630",
  "description": "The first shift of the terminal brings placing, then digging, then a driver without a booking, with one hint at a time until each was done once (#1909, #2246)",
- "acceptance": "terminal_screen_tests.gd: in shift 1 a truck comes before the first train and the first driver after it; each hint shows when its problem is here, is gone once solved and does not come back, also after the shift is read from its file; shift 2 has none.",
+ "acceptance": "terminal_keys_tests.gd: in shift 1 a truck comes before the first train and the first driver after it; each hint shows when its problem is here, is gone once solved and does not come back, also after the shift is read from its file; shift 2 has none.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37604,7 +37604,7 @@
   "Training/terminal-first-yard.json"
  ],
  "tests": [
-  "tests/terminal_screen_tests.gd"
+  "tests/terminal_keys_tests.gd"
  ],
  "dependencies": [],
  "next_action": "Watch five new players (#2248)."
@@ -37612,7 +37612,7 @@
 {
  "id": "ACC-6631",
  "description": "The hints of the terminal can be switched off and change nothing in the yard (#1909, #2247)",
- "acceptance": "terminal_screen_tests.gd: a key press switches the hints off and on, the choice is kept in the settings, and the state of the yard is the same.",
+ "acceptance": "terminal_keys_tests.gd: a key press switches the hints off and on, the choice is kept in the settings, and the state of the yard is the same.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37620,7 +37620,7 @@
   "game/ui/terminal_screen.gd"
  ],
  "tests": [
-  "tests/terminal_screen_tests.gd"
+  "tests/terminal_keys_tests.gd"
  ],
  "dependencies": [
   "ACC-6630"
@@ -37669,7 +37669,7 @@
 {
  "id": "ACC-6634",
  "description": "A player who has not solved a problem of the first shift keeps the hint that says what is missing (#1909, #2246)",
- "acceptance": "terminal_screen_tests.gd: the hint for placing stands there as long as a truck waits; when no train needs a dig but a driver is kept, a hint names a container to move, and after that move the driver comes.",
+ "acceptance": "terminal_keys_tests.gd: the hint for placing stands there as long as a truck waits; when no train needs a dig but a driver is kept, a hint names a container to move, and after that move the driver comes.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37677,7 +37677,7 @@
   "game/ui/terminal_screen.gd"
  ],
  "tests": [
-  "tests/terminal_screen_tests.gd"
+  "tests/terminal_keys_tests.gd"
  ],
  "dependencies": [
   "ACC-6632"
@@ -37687,7 +37687,7 @@
 {
  "id": "ACC-6635",
  "description": "In a small window a hint of the terminal is said once, not twice (#1909, #2247)",
- "acceptance": "terminal_screen_tests.gd: at 844x390 a new hint stands in the line that stays in view and nowhere else; when other words take that line it stands above the yard; switched off it is nowhere.",
+ "acceptance": "terminal_keys_tests.gd: at 844x390 a new hint stands in the line that stays in view and nowhere else; when other words take that line it stands above the yard; switched off it is nowhere.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37695,7 +37695,7 @@
   "game/ui/terminal_screen.gd"
  ],
  "tests": [
-  "tests/terminal_screen_tests.gd"
+  "tests/terminal_keys_tests.gd"
  ],
  "dependencies": [
   "ACC-6631"
