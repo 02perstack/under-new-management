@@ -39889,7 +39889,7 @@
  "dependencies": [
   "ACC-4331"
  ],
- "next_action": "Repeat the measurement on the public preview after the merge."
+ "next_action": "Measure another browser and another computer. A first 3D picture outside the workshop has no notice."
 },
 {
  "id": "ACC-7180",
@@ -39911,6 +39911,6 @@
  "dependencies": [
   "ACC-6143"
  ],
- "next_action": "Written without a run in Godot: run market_year_tests.gd. Whether the simple line also pays in money over several years was not measured; compare simple=yes in harness/probes/market_strategies.gd. Not tried with players."
+ "next_action": "Whether the simple line also pays in money over several years was not measured; compare simple=yes in harness/probes/market_strategies.gd. Not tried with players."
 }
 ]

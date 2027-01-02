@@ -122,13 +122,14 @@ On a first visit the page stood still for 20 seconds or more when the workshop o
 | Opening the workshop | Longest pause |
 |---|---|
 | First visit, before | 26.2 s, of which 25.2 s waiting for the browser to build shaders |
-| First visit, without area and spot lights | 4.6 s |
+| First visit, without area and spot lights, put in by hand | 4.6 s |
+| First visit, published build `697b211` with the change, two runs | 6.6 s and 2.5 s |
 | Later visit, shaders kept by the browser | 0.9 s (before the change) |
 
 - **Cause:** Godot builds every 3D material once with all its features, also those that a scene does not use. Ten such programs took about 3 seconds each; the ones the scene then draws with took 0.07 to 0.2 seconds. One of the ten, built alone, took 3.4 to 4.5 seconds, and 0.4 without area lights.
 - **Change:** `game/web/page.html` sets the engine's own switches for area and spot lights, which the game does not have. The picture of the first floor looked the same. Two frames before the first 3D picture the game says in English or Spanish that it is preparing the workshop.
-- **The start of the game** builds two of the same programs. Its longest pause was 13.6 and 15.3 seconds before and 10.0 seconds with the switches; the rest was not looked into.
-- **How:** the "without" figures come from the old build with the same switches put in by hand. **Not measured:** the published build with the change, other browsers and computers, the Windows version, and a first 3D picture outside the workshop, which has no notice.
+- **The start of the game** builds two of the same programs. Its longest pause was 13.6 and 15.3 seconds before, 10.0 seconds with the switches put in by hand, and 8.2 and 5.5 seconds in the published build; the rest was not looked into.
+- **How:** the published build was measured in the same way, on the same laptop (Intel Iris Xe graphics) and in the same browser. Its message was on the screen before the pause began. Two runs differ by more than double, so read them as a range. **Not measured:** other browsers and computers, the Windows version, and a first 3D picture outside the workshop, which has no notice.
 
 ## Painting in the site designer, 2026-12-31
 
