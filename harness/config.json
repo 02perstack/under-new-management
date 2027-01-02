@@ -281,6 +281,7 @@
     "lesson_list_tests.gd",
     "lesson_place_tests.gd",
     "lesson_record_tests.gd",
+    "lid_trials_tests.gd",
     "line_seconds_tests.gd",
     "live_exercise_tests.gd",
     "live_scene_tests.gd",
@@ -2767,6 +2768,10 @@
     },
     "line_seconds_tests.gd": {
       "pattern": "PASS: \\d+ line seconds checks",
+      "count": 1
+    },
+    "lid_trials_tests.gd": {
+      "pattern": "PASS: \\d+ lid trial checks",
       "count": 1
     }
   }

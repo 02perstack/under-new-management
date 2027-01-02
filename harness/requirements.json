@@ -37522,5 +37522,22 @@
  ],
  "dependencies": [],
  "next_action": "A person who plans production reads the page."
+},
+{
+ "id": "ACC-6873",
+ "description": "A design is improved through about thirty trials of one change each, with a notebook that keeps every setting and result and says only what the trials rule out (#1694)",
+ "acceptance": "lid_trials_tests.gd: a careful learner ends in 30 trials and a careless one does not; a second search agrees with the notebook over random notebooks; a repeat is not praised; no hint",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/lid_trials.gd",
+  "game/ui/lid_trials_ui.gd"
+ ],
+ "tests": [
+  "tests/lid_trials_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A qualified person reviews the draft text."
 }
 ]
