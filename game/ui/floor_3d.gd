@@ -276,7 +276,8 @@ func prepare() -> bool:
 		notice.add_theme_font_size_override("font_size",maxi(UiTheme.BODY_SIZE,UiTheme.least_text(UiTheme.window_pixels(get_window()))))
 		notice.text=L.t("Preparing the workshop. The first time, the page can stand still for a few seconds.")
 		notice.show()
-	notice.size=Vector2(minf(560.0,main.size.x-40.0),0)
+	notice.size.x=minf(560.0,main.size.x-40.0)
+	notice.size.y=notice.get_minimum_size().y  # asked for after the width: a label without one is a tall column of letters
 	notice.position=(main.size-notice.size)*0.5
 	return first_frames>0
 
