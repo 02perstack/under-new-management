@@ -37504,5 +37504,23 @@
   "ACC-6870"
  ],
  "next_action": "Find a fitter."
+},
+{
+ "id": "ACC-6872",
+ "description": "A learner can take seconds out of a high-volume line (#1691)",
+ "acceptance": "line_seconds_tests.gd: one line with one product and four changes; the cost per piece is computed from price over pieces, wages, seconds and scrap after each change, for 20,000 and 2,000,000 pieces; a new press loses the short run and wins the long one; no single change is best in both. Nothing is saved.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/line_seconds.gd",
+  "game/ui/line_seconds_ui.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/line_seconds_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who plans production reads the page."
 }
 ]

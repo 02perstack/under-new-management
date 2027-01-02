@@ -281,6 +281,7 @@
     "lesson_list_tests.gd",
     "lesson_place_tests.gd",
     "lesson_record_tests.gd",
+    "line_seconds_tests.gd",
     "live_exercise_tests.gd",
     "live_scene_tests.gd",
     "localization_coverage_tests.gd",
@@ -2762,6 +2763,10 @@
     },
     "failed_part_tests.gd": {
       "pattern": "PASS: \\d+ failed part checks",
+      "count": 1
+    },
+    "line_seconds_tests.gd": {
+      "pattern": "PASS: \\d+ line seconds checks",
       "count": 1
     }
   }

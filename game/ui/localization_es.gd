@@ -4896,6 +4896,21 @@ const UI={
 	"One ring, three causes, and three different repairs: a new bearing alone fixes none of them. Find out which cause it was before you fit the next one.":"Un aro, tres causas y tres arreglos distintos: cambiar solo el rodamiento no arregla ninguna. Averigua cuál fue la causa antes de montar el siguiente.",
 	"Start again with the ring":"Empezar de nuevo con el aro",
 	"Source for the marks: SKF, on ISO 15243 bearing damage. A draft: no fitter has checked it.":"Fuente de las marcas: SKF, sobre daños de rodamientos según ISO 15243. Un borrador: ningún mecánico lo ha revisado.",
+	"Seconds out of a line":"Segundos fuera de una línea",
+	"One product, made thousands of times. Take seconds out and watch the cost of each piece.":"Un solo producto, hecho miles de veces. Quita segundos y mira el coste de cada pieza.",
+	"over %s pieces %s cents, over %s pieces %s cents":"en %s piezas %s céntimos, en %s piezas %s céntimos",
+	"%s: price %s, seconds %d, scrap %s.":"%s: precio %s, segundos %d, desecho %s.",
+	"Move the parts bin within reach":"Acercar la caja de piezas al alcance",
+	"Fit a guide that places the piece":"Poner una guía que coloque la pieza",
+	"Turn up the speed":"Subir la velocidad",
+	"Replace the good press with a new one":"Cambiar la prensa buena por una nueva",
+	"One line makes one product. One cycle takes %d seconds and its operator costs %s an hour. The material of a piece costs %s, and %d of every 100 pieces are scrap. The press is good and paid for; it would fetch nothing.":"Una línea hace un solo producto. Un ciclo dura %d segundos y quien la maneja cuesta %s por hora. El material de una pieza cuesta %s y %d de cada 100 piezas son desecho. La prensa funciona bien y está pagada; no te darían nada por ella.",
+	"Cost of a good piece: its share of what the changes cost, plus material and wages, shared over the pieces that are not scrap. How many pieces are still to be made: %s or %s?":"Coste de una pieza buena: su parte de lo que cuestan los cambios, más material y salario repartidos entre las piezas que no son desecho. ¿Cuántas piezas quedan por hacer: %s o %s?",
+	"As it is: %s.":"Tal como está: %s.",
+	"Now: %d seconds, %d of every 100 scrap, %s spent.":"Ahora: %d segundos, %d de cada 100 desechadas, %s gastados.",
+	"A price is shared by all the pieces still to come, a second is saved on each of them. So the same change can pay over a long run and lose over a short one. Fewer seconds with more scrap can lose too.":"Un precio se reparte entre todas las piezas que faltan; un segundo se ahorra en cada una. Por eso un mismo cambio puede compensar en una serie larga y salir caro en una corta. Menos segundos con más desecho también puede salir caro.",
+	"Take back: %s":"Deshacer: %s",
+	"Make: %s":"Hacer: %s",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).
