@@ -67,8 +67,10 @@ static func open(game) -> AcceptDialog:
 	JournalUi.button(L.t("Show jobs to look at"),"ShowJobs",body,func(): show(game,dialog,result))
 	body.add_child(result)
 	# The focus starts at the top, and the list follows it only afterwards: before the text has its width, it would jump.
-	body.find_children("Liked_*","CheckBox",true,false)[0].grab_focus.call_deferred()
-	scroll.set_deferred("follow_focus",true)
+	var start=func() -> void:
+		body.find_children("Liked_*","CheckBox",true,false)[0].grab_focus()
+		scroll.follow_focus=true
+	start.call_deferred()
 	return dialog
 
 static func clear(box: Control) -> void:
