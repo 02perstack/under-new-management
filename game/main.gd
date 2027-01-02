@@ -209,6 +209,7 @@ const ActionSearch=preload("res://game/ui/action_search.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
+const CrewRace=preload("res://game/sim/crew_race.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const PANEL_DARK=UiTheme.PANEL_DARK
 var alerts_button: Button
@@ -2995,18 +2996,22 @@ func open_hazard_lesson(id: String) -> String:
 func casual_source(challenge: String) -> Dictionary: return casual_mode.casual_source(challenge)
 
 func start_seeded_challenge(challenge_seed: int) -> void:
-	var result: Dictionary=SeededChallenge.start(challenge_seed)
-	if result.has("error"):
-		shell.message.text=result.error
-		return
+	var problem: String=open_numbered_day(SeededChallenge.start(challenge_seed))
+	if not problem.is_empty(): shell.message.text=problem
+
+## #1658: "" when the race is on, else why not.
+func start_crew_race(number: int, crew: String) -> String:
+	return open_numbered_day(CrewRace.start(number,crew))
+
+func open_numbered_day(result: Dictionary) -> String:
+	if result.has("error"): return L.t(result.error)
 	var error: String=start_workplace_case(JSON.stringify(result.scenario))
-	if not error.is_empty():
-		shell.message.text=error
-		return
+	if not error.is_empty(): return error
 	model=result.model
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	refresh()
+	return ""
 
 func start_casual_factory(challenge: String="First Workshop") -> void:
 	var source: Dictionary=casual_mode.casual_source(challenge)

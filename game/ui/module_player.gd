@@ -22,6 +22,8 @@ const Journal=preload("res://game/sim/practice_journal.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const SharedIdeas=preload("res://game/sim/shared_ideas.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
+const FloorWalk=preload("res://game/ui/floor_walk.gd")
+const FollowUp=preload("res://game/ui/follow_up_ui.gd")
 const Glossary=preload("res://game/ui/glossary.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
 const LessonLink=preload("res://game/ui/lesson_link.gd")
@@ -728,6 +730,7 @@ static func show_summary(ctx: Dictionary) -> void:
 		for name in DESKS: if str(m.floor_task.en).contains("\"%s\"" % name):
 			button(L.f("Open: %s",[L.t(name)]),"OpenDesk",summary,func(): leave(ctx,desk(ctx.game,name)))
 			break
+	if score.missing.is_empty(): FloorWalk.offer(m,summary,ctx.body.get_window(),ctx.game,label,button,func(): JournalUi.open(ctx.body.get_window(),"module/"+str(m.id)))
 	var weak: Dictionary=Rubric.weakest(m,saved) if score.undone.is_empty() else {} # a part that is not done comes before a weak one
 	if not score.undone.is_empty(): button(L.f("Practise again: %s",[Text.pick(Module.scenario(m,score.undone[0]).title,lang())]),"Practise",summary,func(): go_to(ctx,score.undone[0]))
 	if not weak.is_empty():
@@ -739,6 +742,7 @@ static func show_summary(ctx: Dictionary) -> void:
 		if x.id in named: continue
 		named.append(x.id)
 		label(L.f("You may think: “%s”. In fact: %s",[x.title.trim_suffix("."),x.explain]),summary).name="Slip"
+	if score.missing.is_empty(): button(L.t("Agree an action or check a measure"),"AgreeAction",summary,func(): FollowUp.open(ctx.body.get_window(),"module/"+str(m.id)))
 	show_gaps(ctx)
 
 ## Whether a skill held over a gap: the first try of the latest day beside the first try of the practice day before it.

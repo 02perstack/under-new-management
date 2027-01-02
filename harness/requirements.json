@@ -39276,5 +39276,247 @@
   "ACC-6806"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6900",
+ "description": "One number gives two crews the same start, the same orders and the same three faults at the same minute, whatever a crew does (#1658, criterion 1)",
+ "acceptance": "crew_race_tests.gd: same_day: equal openings, seven numbers with and without decisions, every fault at its planned minute, a save in the middle",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/crew_race.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/crew_race_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6901",
+ "description": "A finished day is kept once and goes to the other crew as a file; a file with another day under the same number is refused (#1658)",
+ "acceptance": "crew_race_tests.gd: files: kept once, the first day counts, two crews with one name, a third crew, and files without a race, unfinished, or with other orders, faults or rules",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/crew_race.gd"
+ ],
+ "tests": [
+  "tests/crew_race_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6900"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6902",
+ "description": "One board shows both days of a race beside each other: who won and by which figure, what each crew met, and each decision with its time (#1658, criterion 2)",
+ "acceptance": "crew_race_tests.gd: played and small_windows: from the menu and from the shift report, the figures of the simulation, Back, and Spanish with large text at 844x390 and 800x600",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/crew_race_ui.gd",
+  "game/ui/debrief_board.gd"
+ ],
+ "tests": [
+  "tests/crew_race_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6900",
+  "ACC-6901"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6903",
+ "description": "Two crews race on two computers in one room (#1658, criterion 3)",
+ "acceptance": "Two people or crews play one number on two computers, exchange the files and read the board on both",
+ "release": "v1",
+ "owner": "Candidate acceptance",
+ "status": "open",
+ "sources": [
+  "game/ui/crew_race_ui.gd"
+ ],
+ "tests": [],
+ "dependencies": [
+  "ACC-6902"
+ ],
+ "next_action": "Play it with two crews in one room. Nobody has done this yet."
+},
+{
+ "id": "ACC-6904",
+ "description": "A player who asks for it plays a role day against a running clock: the day goes on in the same simulation while a decision waits, reports arrive, and the result says what the waiting cost (#1662, criterion 1)",
+ "acceptance": "role_day_clock_tests.gd: simulation: every offered day with waits of 1, 7 and the most minutes; running: reports, the cost, a second click; cut_off: a day that was closed in the middle",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/role_day.gd",
+  "game/ui/role_day_clock.gd",
+  "game/ui/role_day_end.gd"
+ ],
+ "tests": [
+  "tests/role_day_clock_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6905",
+ "description": "Each page gives a fair time for its amount of text and answers, at one of three speeds, before waiting costs anything (#1662, criterion 2)",
+ "acceptance": "role_day_clock_tests.gd: fairness, and running: the fair time costs nothing and a stopped clock waits for ever",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/role_day_clock.gd"
+ ],
+ "tests": [
+  "tests/role_day_clock_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6904"
+ ],
+ "next_action": "None. The reading speeds are choices of this game and not measured norms."
+},
+{
+ "id": "ACC-6906",
+ "description": "Every role day can be played without a clock, which stays the usual way; the clock can be stopped at any moment and never lowers what is kept (#1662, criterion 3)",
+ "acceptance": "role_day_clock_tests.gd: untimed: every offered day; running: the best result and the learner record count the choices without the waiting; small_windows: the stop in sight in Spanish with large text at 844x390 and 800x600",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/role_day_clock.gd",
+  "game/ui/role_day_ui.gd"
+ ],
+ "tests": [
+  "tests/role_day_clock_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6904"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-7000",
+ "description": "Ten method lessons end with one task for the learner's own workplace, a one-page sheet to print and a way to write the notes into the private practice journal; the tasks are marked as drafts (#1661)",
+ "acceptance": "floor_walk_tests.gd: ten tasks in English and Spanish; the task shows once every scenario of a lesson is tried; the sheet carries the task, the safety line and the draft notice; the note is kept under the lesson",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_walk.gd",
+  "game/data/floor_walks.json",
+  "game/ui/module_player.gd"
+ ],
+ "tests": [
+  "tests/floor_walk_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A named person who knows the subject checks the ten tasks"
+},
+{
+ "id": "ACC-7001",
+ "description": "A team leader can run a fifteen-minute session standing up: one of three scenes, one question, one action and a one-page plan to print; the plan is marked as a draft that nobody has timed (#1666)",
+ "acceptance": "short_session_tests.gd: three scenes, steps that add to fifteen minutes, a question for each in English and Spanish, a printable page with room for the action, every link in sight at 800x600 and 844x390",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/short_session.gd",
+  "game/ui/first_session_ui.gd",
+  "game/data/live_scenes.json",
+  "docs/INTRO_SESSION.md"
+ ],
+ "tests": [
+  "tests/short_session_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Time the session with a real crew"
+},
+{
+ "id": "ACC-7100",
+ "description": "A team leader agrees one action with their own manager: the action, a date and who will ask, from the end of a lesson or role day. It comes back on the date and can be saved as a page for the manager (#1669).",
+ "acceptance": "follow_up_tests.gd: a date of the calendar today or later, due on and after its date and not before, a clock set back, an older journal, one bad entry, a file that cannot be written, the window by keyboard at 800x600 in Spanish with large text, the page for the manager, and the link on the Learn page.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/follow_up_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/module_player.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/lesson_list.gd",
+  "game/ui/practice_journal_ui.gd"
+ ],
+ "tests": [
+  "tests/follow_up_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4280"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-7101",
+ "description": "A team leader records one measure before a change, after it and sixty days later, sees the three drawn, is told honestly whether the gain held or faded, and says what kept or lost it (#1672).",
+ "acceptance": "follow_up_tests.gd: name, number and date refused when wrong, the third figure not before sixty days, a clock set back, a second click, the verdicts for a gain that held, faded, vanished or never was, bars to one scale, and the window at 800x600 in Spanish with large text.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/follow_up_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/lesson_list.gd"
+ ],
+ "tests": [
+  "tests/follow_up_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7100"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-7110",
+ "description": "After three role days the player ticks the moments they liked and gets up to three unplayed roles to try, each linked to a liked moment and with what is hard about it (#1751).",
+ "acceptance": "liked_work_tests.gd: every playable role says what is hard and what it is about in both languages, the question comes after three days and shows no score, ticks are kept once on this device, a second click adds nothing, data that has changed is left out, the window by keyboard at 800x600 in Spanish with large text, and a suggested day opens.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/career.gd",
+  "game/ui/liked_work_ui.gd",
+  "game/ui/career_ui.gd",
+  "Training/roles/liked-work.json"
+ ],
+ "tests": [
+  "tests/liked_work_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who does the jobs reads what is hard about them."
+},
+{
+ "id": "ACC-7111",
+ "description": "An apprentice chooses one decision, changes or empties any part of it, and saves one page with the situation, choice, reason, what they would do differently and its limits (#1754).",
+ "acceptance": "employer_page_tests.gd: a shift decision or a role day moment fills the boxes, own text is not overwritten, an emptied part has no heading, own words are escaped, the limits are on screen and page, an empty or too long page and a file that cannot be written are told, and the window by keyboard at 800x600 in Spanish with large text.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/employer_page_ui.gd",
+  "game/ui/career_ui.gd"
+ ],
+ "tests": [
+  "tests/employer_page_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]

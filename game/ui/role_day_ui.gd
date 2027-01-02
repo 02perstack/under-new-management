@@ -14,6 +14,7 @@ const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
 const Own=preload("res://game/ui/role_day_own.gd")
 const HardScene=preload("res://game/ui/hard_scene.gd")
+const Clock=preload("res://game/ui/role_day_clock.gd")
 const SECTION="role_days" # the best result of each role, kept with the player's settings
 
 ## The five areas of the business, each with its jobs from the first rung up. Every playable role belongs to exactly one.
@@ -162,6 +163,7 @@ static func show_start(game, id: String) -> void:
 	var stopped: Dictionary=place("role_day/"+id,id)
 	if not stopped.is_empty(): start=go_on_link(game,stopped,role,func(): show_day(game,id,stopped.picks,Callable(),"",{},int(stopped.version)))
 	if after().arrived(kept): game.report_link(L.t("How your last try ended"),func(): after().show_arrival(game,id))
+	if Clock.offered(id): game.report_link(L.t("Play against a running clock (optional)"),func(): Clock.show_offer(game,id))
 	var count: int=RoleDay.versions(role) # none for an assessed day
 	if count>0: # #1813: the day as written comes first for everybody; a version is a choice, by a number that can be told to others
 		var number: LineEdit=ProjectPanel.add_input(game.report_links,"Version",L.f("This day has %d versions in which some facts are different. Enter a number from 1 to %d; the same number is always the same day.",[count,count]))
@@ -276,20 +278,22 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	var spanish: bool=L.spanish()
 	var dilemma: bool=back.is_valid()
 	var role: Dictionary=RoleDay.followed(RoleDay.entry_for(id),picks)
-	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}),version)
 	var show_again: Callable=func(): show_day(game,id,picks,back,home,job,version,true)
 	var key: String=("dilemma/" if dilemma else "role_day/" if job.is_empty() else "career/")+id
 	if job.is_empty(): way_out(game,L.t(home if dilemma else "All role days"),back if dilemma else func(): show_list(game))
 	else: way_out(game,L.t("Your career"),job.back)
 	if role.has("warning") and not warned: return HardScene.warn(game,RoleDay.entry_for(id),picks,func(from: Array): show_day(game,id,from,back,home,job,version,true),leave(game,back))
-	Own.enter(id,picks,place(key,id,job.get("setup",{})).get("asked",[]))
+	var stopped: Dictionary=place(key,id,job.get("setup",{}))
+	Own.enter(id,picks,stopped.get("asked",[]))
+	var clock: Dictionary=Clock.of(picks,stopped) if job.is_empty() and not dilemma and version==0 and Clock.offered(id) else {}
+	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}),version,clock.get("late",[]))
 	if day.done: Place.drop(key)
 	elif not picks.is_empty():
 		Own.kept=Own.visit
-		var unsaved: String=Place.keep(key,[RoleDay.entry_for(id),job.get("setup",{})],{"picks":picks,"version":version}.merged({} if Own.visit.asked.is_empty() else {"asked":Own.visit.asked}))
+		var unsaved: String=Place.keep(key,[RoleDay.entry_for(id),job.get("setup",{})],{"picks":picks,"version":version}.merged({} if Own.visit.asked.is_empty() else {"asked":Own.visit.asked}).merged({} if clock.is_empty() else {"clock":{"wpm":clock.wpm,"late":clock.late}}))
 		if not unsaved.is_empty(): game.set_status(L.t(unsaved))
 	if day.done:
-		after().open({"game":game,"id":id,"picks":picks,"back":back,"home":home,"job":job,"version":version,"day":day,"role":role,"dilemma":dilemma,"own":Own.visit.said,"asked":Own.visit.asked})
+		after().open({"game":game,"id":id,"picks":picks,"back":back,"home":home,"job":job,"version":version,"day":day,"role":role,"dilemma":dilemma,"own":Own.visit.said,"asked":Own.visit.asked}.merged({} if clock.is_empty() else {"waited":range(picks.size()).map(func(at): return RoleDay.waited(role,clock.late,at))}))
 		return
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILE" if dilemma else "ROLE DAYS")
@@ -318,6 +322,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
 	below.append(told.call("Earlier",day.log.slice(0,before)))
 	var choose: Callable=func(choice: int):
+		Clock.take(clock,picks.size())
 		Own.again(func(): show_day(game,id,picks+[choice],back,home,job,version,true))
 		if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{}),version)
 	if waits: Own.ask(game,id,role,picks.size(),show_again)
@@ -337,7 +342,9 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	if not page.call(below).is_empty(): fold(under,game,page.call(below),L.t("Figures and what happened earlier" if dilemma else "Goals, figures and what happened earlier"),null if day.sources.is_empty() else offer_check(under,game,day,picks.size()))
 	if not dilemma: game.session_panels.note(under,foot(id))
 	under.show()
+	var timed: Label=null if clock.is_empty() or waits else Clock.start(under,game,clock,id,role,picks,day,page.call(lines+day.options+below))
 	game.report_text.set_meta("story",true) # read before choosing, so a small window never folds it away
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()
+	if timed!=null: game.session_panels.pin_report_action(timed.button)
 	if UiTheme.window_pixels(game.get_window()).y>=480: show_people(game,role.get("cast",{}),named) # on a phone the first choice comes before the faces

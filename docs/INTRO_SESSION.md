@@ -13,6 +13,28 @@
 - Safety content is for discussion only. The game and the workshop are free. The hours they take are not: see [what a free game costs](demand/full-cost.md) (estimate).
 - Words learners need, in plain language: a **promise** is the minute the customer was told; a **safe stop** is stopping work that is unsafe, even if an order is late; **resource minutes** are the minutes a machine or person can really work; **work in progress** is started work not yet finished.
 
+## Fifteen minutes, standing up, before a shift
+
+One page for a team leader with a few people and one screen: one question, one short scene, one action. In the game: **Train others → Run your first session → Only fifteen minutes?** opens the same plan and saves it to print. **Draft, not reviewed, and not yet timed with a real crew.**
+
+Before: choose one scene, and print its cards (the scene page saves them).
+
+| Minutes | What you do |
+|---|---|
+| 2 | Read the scene aloud. Ask the question. Nobody answers yet. |
+| 1 | Hand out the cards. Everybody else watches. |
+| 5 | Play the scene. |
+| 4 | Those who watched speak first. Then everybody answers the question. |
+| 3 | Agree one action: what, who and by when. Write it down. |
+
+| Scene | The one question |
+|---|---|
+| The sales manager wants another number | When somebody wants a figure changed, who here can say no, and who backs that person? |
+| Tell the crew what went wrong | When we find a fault in our work, how soon do the people who have it hear of it? |
+| Ask for time that was promised | Which promise to the crew is at risk this week, and who tells them? |
+
+If the time runs out, cut the play short, never the action. Entering the decision on the screen is extra: do it later.
+
 ## Objectives, misconceptions and prepared version
 
 By the end, a learner can:

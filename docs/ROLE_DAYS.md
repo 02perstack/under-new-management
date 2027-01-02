@@ -46,9 +46,17 @@ Two days added on 25 December 2026. The adviser commands nobody: follow a signat
 
 `Training/roles/career.json` links days in one company: operator, then team leader or quality inspector, then shift supervisor or production planner, then plant manager. `needs` is how many goals of a day open the next job; `help` asks what the player does for their successor; each line of `carry` lays a `setup` over a later day when a figure of an earlier one is in range. `tests/career_tests.gd` plays every later day after both outcomes: the same choices end differently, and one set wins after either.
 
+**Moments you liked (#1751).** After three played days the career page asks which moments were enjoyed, never how well they went. `Training/roles/liked-work.json` gives each role two kinds of work and one line on what is hard in its day; both are the game's own words, a draft that nobody who does the job has checked. A suggestion is a role not yet played that shares a kind of work with a ticked moment. A new role needs its entry here (`tests/liked_work_tests.gd`).
+
+**A page for an employer (#1754).** The career page also leads to one page on one decision: a shift decision from the journal, a moment of a played day or the player's own text. Every box can be changed or emptied, and the page says it is practice and not proof of skill.
+
 ## Playable days (#452, shared screen)
 
 Add to a role: `play` (`setup` for a running floor, the `station` whose hazard the day follows, `length` in minutes), `moments` (`at`, bilingual `prompt`, two or more `options`, each with bilingual `text` and `after` and the decisions it makes in `do`), `play_goals` (`fact` is a key of `counts` in `play`) and `play_debrief`. `RoleDay.play(id, picks)` replays the day on a fresh model, so the screen (`game/ui/role_day_ui.gd`) keeps no state and the player's own floor is never touched. A day without a machine hazard leaves `station` out. A role lists the numbers it uses in `play.measures`; a new one is added to `RoleDay.measures()`. In `do`, `in` makes a part happen later and `wait` keeps trying what the floor refuses; `play.events` are things others do whatever the player picks; an option with `when` can be refused, and then tells its `else` text. Give the role `play_best`, a set of picks that meets every goal (left out, it means the first options); the suite of its area plays that day and every day one pick away from it, and fails if a goal cannot be met or an option meets them all by itself.
+
+## Against the clock (#1662)
+
+The first page of a day offers **Play against a running clock (optional)**; **Start the day** stays beside Back and has no clock. Each page then gives a fair time: its words at 50, 100 or 200 words a minute, plus 20, 10 or 5 seconds for each answer, and never less than 30 seconds. These speeds are choices of this game and not measured norms. After the fair time a minute of the day passes every 10, 5 or 2.5 seconds, up to the minute before the next decision. `RoleDay.play(..., late)` holds the minutes that each decision waited, and the same simulation runs on meanwhile, so the price of waiting is what really happens. The clock can be stopped at any moment, stands still at first when a screen reader is on, and never runs while the player writes. The best result and the learner record count the choices without the waiting. There is no clock in an assessed day, a day with a warning, a day where a decision books work for a fixed minute, a dilemma, a career or a numbered version.
 
 ## A win at somebody's expense (#1633)
 

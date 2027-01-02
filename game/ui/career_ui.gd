@@ -6,6 +6,8 @@ const L=preload("res://game/ui/localization.gd")
 const Career=preload("res://game/sim/career.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Days=preload("res://game/ui/role_day_ui.gd")
+const Liked=preload("res://game/ui/liked_work_ui.gd")
+const EmployerPage=preload("res://game/ui/employer_page_ui.gd")
 
 static func read(game) -> Dictionary:
 	var stored=game.shell.settings.get_value("career","state",{})
@@ -40,6 +42,8 @@ static func show_career(game) -> void:
 	else:
 		for index in career.jobs.size(): lines.append(chapter(career,index))
 		add_steps(game,career,lines)
+	add_liked(game,lines)
+	game.report_link(L.t("Show an employer how you decided"),func(): EmployerPage.open(game)).name="EmployerPageLink"
 	lines.append(L.t("The titles are jobs in this game. They say nothing about what you may do at work. No person who does these jobs has checked the days."))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
@@ -118,3 +122,9 @@ static func show_job(game) -> void:
 	game.open_detail_report()
 	game.session_panels.pin_report_action(start)
 	Days.show_people(game,role.cast,role.cast.keys())
+
+## #1751: after a few role days, the question which moments were liked.
+static func add_liked(game, lines: Array) -> void:
+	var played: Array=Liked.played(game)
+	if played.size()<Career.AFTER: lines.append(L.f("After %d role days the game asks which moments you liked and suggests jobs to look at. Played so far: %d.",[Career.AFTER,played.size()]))
+	else: game.report_link(L.t("Jobs like the moments you enjoyed"),func(): Liked.open(game)).name="LikedWork"

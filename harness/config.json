@@ -139,6 +139,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
+    "crew_race_tests.gd",
     "crew_standards_tests.gd",
     "crew_switch_tests.gd",
     "crew_wellbeing_tests.gd",
@@ -175,6 +176,7 @@
     "drill_series_tests.gd",
     "economy_balance_tests.gd",
     "eightd_method_tests.gd",
+    "employer_page_tests.gd",
     "energy_walk_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
@@ -215,9 +217,11 @@
     "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
     "floor_visits_tests.gd",
+    "floor_walk_tests.gd",
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
     "focus_rules_tests.gd",
+    "follow_up_tests.gd",
     "foreign_order_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
@@ -294,6 +298,7 @@
     "lesson_place_tests.gd",
     "lesson_record_tests.gd",
     "lid_trials_tests.gd",
+    "liked_work_tests.gd",
     "line_seconds_tests.gd",
     "live_exercise_tests.gd",
     "live_scene_tests.gd",
@@ -456,6 +461,7 @@
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_chiefs_tests.gd",
+    "role_day_clock_tests.gd",
     "role_day_customers_tests.gd",
     "role_day_directors_tests.gd",
     "role_day_end_tests.gd",
@@ -535,6 +541,7 @@
     "shift_problems_tests.gd",
     "shift_rituals_tests.gd",
     "shift_summary_tests.gd",
+    "short_session_tests.gd",
     "signals_and_spares_modules_tests.gd",
     "simple_mode_tests.gd",
     "site_editor_speed_tests.gd",
@@ -2877,6 +2884,34 @@
     },
     "sensor_check_tests.gd": {
       "pattern": "PASS: a sensor that can be wrong",
+      "count": 1
+    },
+    "crew_race_tests.gd": {
+      "pattern": "PASS: \\d+ crew race checks",
+      "count": 1
+    },
+    "role_day_clock_tests.gd": {
+      "pattern": "PASS: \\d+ role day clock checks",
+      "count": 1
+    },
+    "floor_walk_tests.gd": {
+      "pattern": "PASS: ten lessons end with a task",
+      "count": 1
+    },
+    "short_session_tests.gd": {
+      "pattern": "PASS: three scenes fit a fifteen-minute session",
+      "count": 1
+    },
+    "follow_up_tests.gd": {
+      "pattern": "PASS: follow up",
+      "count": 1
+    },
+    "liked_work_tests.gd": {
+      "pattern": "PASS: liked work",
+      "count": 1
+    },
+    "employer_page_tests.gd": {
+      "pattern": "PASS: employer page",
       "count": 1
     }
   }

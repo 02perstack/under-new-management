@@ -11,6 +11,7 @@ const Challenge=preload("res://game/ui/answer_challenge.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Own=preload("res://game/ui/role_day_own.gd")
 const HardScene=preload("res://game/ui/hard_scene.gd")
+const Clock=preload("res://game/ui/role_day_clock.gd")
 const HarmLines=preload("res://game/ui/harm_lines.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const SURE=["It is a guess","I think so","I am fairly sure","I am certain"]
@@ -74,7 +75,7 @@ static func score(ctx: Dictionary) -> String:
 	var total: int=ctx.day.goals.size()
 	# Where the goals are agreed anew each time, two results cannot be compared, so no best is kept (#1570).
 	if not ctx.job.is_empty() or RoleDay.assessed.has(ctx.id) or RoleDay.open_cases().get(ctx.id,{}).has("play_goals_open"): return L.f("Goals met: %d of %d.",[known(ctx),total])
-	return L.f("Goals met: %d of %d. Your best: %d.",[known(ctx),total,best(ctx.game,ctx.id,known(ctx))])
+	return L.f("Goals met: %d of %d. Your best: %d.",[known(ctx),total,best(ctx.game,ctx.id,known(Clock.calm(ctx)))])
 
 static func best(game, id: String, met: int) -> int:
 	var most: int=maxi(met,int(game.shell.settings.get_value(Days.SECTION,id,0)))
@@ -106,7 +107,7 @@ static func result(ctx: Dictionary) -> void:
 	elif not withheld(ctx).is_empty():
 		ctx.game.shell.settings.set_value(LATER,ctx.id,{"picks":ctx.picks,"version":ctx.version,"day":Journal.today(),"expects":false,"shown":false})
 		ctx.game.shell.store_settings()
-	begin(ctx,[L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.") if ctx.dilemma else "",harm(ctx),score(ctx),"" if ctx.dilemma else goal_lines(ctx),nobody(ctx),course(ctx),L.t(PRIVATE)])
+	begin(ctx,[L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.") if ctx.dilemma else "",harm(ctx),score(ctx),"" if ctx.dilemma else goal_lines(ctx),Clock.cost(ctx),nobody(ctx),course(ctx),L.t(PRIVATE)])
 	var field: LineEdit=ProjectPanel.add_input(ctx.game.report_links,"Explanation",L.t("What made the difference? Explain it before the game does."))
 	field.max_length=Journal.LIMIT
 	var go=func():
@@ -227,6 +228,7 @@ static func explain(ctx: Dictionary) -> void:
 	if ctx.job.is_empty() and not RoleDay.assessed.has(ctx.id): game.report_link(L.t("Play the day again"),func(): Days.show_day(game,ctx.id,[],ctx.back,ctx.home,{},ctx.version))
 	if game.shell.settings.get_value("gameplay","trainer_controls",false): game.report_navigation_link(L.t("Question the learner aloud"),func(): explain(ctx),func(): preload("res://game/ui/oral_exam_ui.gd").of_case(game,ctx.id,RoleDay.text(ctx.role.title,L.spanish()),ctx.picks,ctx.dilemma))
 	if not ctx.dilemma and not RoleDay.assessed.has(ctx.id): game.report_link(L.t(Challenge.LINK),func(): Challenge.open(game,challenge(ctx),func(): explain(ctx),Days.leave(game,ctx.get("back",Callable())) if ctx.role.has("warning") else Callable()))
+	game.report_link(L.t("Agree an action or check a measure"),func(): preload("res://game/ui/follow_up_ui.gd").open(game,("dilemma/" if ctx.dilemma else "role_day/")+ctx.id))
 	if not ctx.job.is_empty(): game.report_link(L.t("Your career"),func(): game.inspector_history.up(game,"CAREER",ctx.job.back))
 	elif ctx.dilemma:
 		if not ctx.role.has("warning"): game.report_link(L.t(ctx.home),ctx.back)

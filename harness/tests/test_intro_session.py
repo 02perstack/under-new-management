@@ -14,7 +14,10 @@ class IntroSessionTests(unittest.TestCase):
     text = DOC.read_text(encoding='utf-8')
 
     def test_plan_is_75_minutes_with_every_part(self):
-        rows = re.findall(r'^\| (\d+) \| ([^|]+) \|', self.text, re.M)
+        long, short = self.text.split('## Fifteen minutes, standing up, before a shift')
+        short, rest = short.split('\n## ', 1)
+        self.assertEqual(sum(int(m) for m in re.findall(r'^\| (\d+) \|', short, re.M)), 15)
+        rows = re.findall(r'^\| (\d+) \| ([^|]+) \|', long + rest, re.M)
         self.assertEqual(sum(int(m) for m, _ in rows), 75)
         self.assertEqual([p.strip() for _, p in rows], ['Orientation', 'Worked example', 'Shift 1, guided', 'Replay',
                          'Shift 2, independent', 'Shift 3, reduced help', 'Debrief', 'Unfamiliar case'])

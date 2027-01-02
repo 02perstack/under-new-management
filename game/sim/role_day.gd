@@ -916,6 +916,8 @@ static func _empty_ok(message: String) -> Dictionary:
 	return {"ok":message.is_empty(),"text":message}
 
 static func _apply(model, d: Dictionary) -> Dictionary:
+	# A decision taken late (#1662) can name an order or a machine that is not there.
+	if int(d.get("order",-1))>=model.s.jobs.size() or int(d.get("station",-1))>=model.s.stations.size(): return {"ok":false,"text":""}
 	match str(d["do"]):
 		"report":
 			var reported: String=Safety.report(model,int(d.worker),int(d.station),str(d.hazard),str(d.note),"concern",false)
@@ -1575,7 +1577,9 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 ## A role may name one `station` whose hazard the day follows; the measures are read off the running floor. With
 ## `overnight` the day runs on into the next shift, so a choice about people or money is seen to land.
 ## In a career (#540) `carried` changes how the day opens: what the player did in an earlier job.
-static func play(id: String, picks: Array, spanish: bool=false, carried: Dictionary={}, version: int=0) -> Dictionary:
+## Against a clock (#1662) `late` holds the minutes each decision waited; the day went on meanwhile. Its entry for the decision not yet
+## taken shows the day after that wait.
+static func play(id: String, picks: Array, spanish: bool=false, carried: Dictionary={}, version: int=0, late: Array=[]) -> Dictionary:
 	var role: Dictionary=entry_for(id)
 	if not role.has("moments"): return {}
 	followed(varied(role,version),picks)
@@ -1600,7 +1604,7 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	var due: Array=role.play.get("events",[])+carried.get("events",[]) # what others do whatever the player picks; later parts of a pick join them
 	for minute in range(int(role.play.length)+1):
 		due=_happen(model,role,due,minute,log,bare,spanish)
-		while next<role.moments.size() and int(role.moments[next].at)==minute:
+		while next<role.moments.size() and int(role.moments[next].at)+waited(role,late,next)==minute:
 			if not fault.is_empty(): reports.append(_report_row(model,fault,reports))
 			if next>=picks.size():
 				var window: Dictionary=view(model,id,spanish,true)
@@ -1664,6 +1668,13 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 		"asked":asked(role,picks),"reasons":role.get("play_reasons",[]).map(func(r): return {"text":text(r.text,spanish),"met":sound(r,picks)}),"log":log,"marks":marks,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least),"later":text(g.get("later",""),spanish)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
+
+## The most minutes a decision can wait: until the one before the next decision, or until the day ends.
+static func longest_wait(role: Dictionary, moment: int) -> int:
+	return maxi(0,(int(role.moments[moment+1].at)-1 if moment+1<role.moments.size() else int(role.play.length))-int(role.moments[moment].at))
+
+static func waited(role: Dictionary, late: Array, moment: int) -> int:
+	return clampi(int(late[moment]),0,longest_wait(role,moment)) if moment<late.size() else 0
 
 ## #1633: who paid for this day, whatever its goals say. What only the day's own text tells stands in the data: `play_harm`.
 static func harmed(model, role: Dictionary, spanish: bool) -> Array:

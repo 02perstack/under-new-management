@@ -3,6 +3,7 @@
  "status": "draft: nobody has reviewed these cards or tried them with a group",
  "scenes": {
   "change-the-record": {
+   "ask": {"en": "When somebody wants a figure changed, who here can say no, and who backs that person?", "es": "Cuando alguien quiere cambiar una cifra, ¿quién puede decir que no aquí y quién respalda a esa persona?"},
    "title": {
     "en": "The sales manager wants another number",
     "es": "El jefe de ventas quiere otro número"
@@ -96,6 +97,7 @@
    ]
   },
   "a-fault-already-delivered": {
+   "ask": {"en": "When we find a fault in our work, how soon do the people who have it hear of it?", "es": "Cuando encontramos un fallo en nuestro trabajo, ¿cuánto tardan en saberlo quienes ya lo tienen?"},
    "title": {
     "en": "Tell the crew what went wrong",
     "es": "Contar al equipo qué ha salido mal"
@@ -211,6 +213,7 @@
    ]
   },
   "time-that-was-promised": {
+   "ask": {"en": "Which promise to the crew is at risk this week, and who tells them?", "es": "¿Qué promesa hecha al equipo está en riesgo esta semana y quién se lo dice?"},
    "title": {
     "en": "Ask for time that was promised",
     "es": "Pedir un tiempo que se había prometido"
