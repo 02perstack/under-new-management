@@ -153,6 +153,50 @@ func rules() -> void:
 	var dropped: Array=range(40).filter(func(year): return Rule.yearly(3,year,4).dropped)
 	check(dropped.size() in range(5,20) and not 0 in dropped and Rule.phase({"id":0,"starts":4,"dropped":true},2)=="sign" and Rule.phase({"id":0,"starts":4,"dropped":true},3)=="dropped","Not every sign becomes a rule: %d of 40." % dropped.size())
 
+## #1673: the small workshop that good management misses.
+func cheap() -> void:
+	var years=func(word: String, count: int) -> Array:
+		var past: Array=[]
+		for quarter in count*4: past.append(word)
+		return past
+	for word in Rivals.CHEAP_LEARNS:
+		var grown: Array=range(9).map(func(year): return Rivals.cheap_quality(years.call(word,year)))
+		check(grown[0]==Rivals.CHEAP_START and range(8).all(func(year): return grown[year+1]>grown[year]) and grown[8]<100.0,"It improves in every year (%s): %s" % [word,grown])
+	check(Rivals.cheap_quality(["left","left","left"])==Rivals.CHEAP_START,"What it learns in a year shows in the next.")
+	check([0,1,2,3].map(func(year): return Rivals.cheap_share(years.call("left",year)))==[0,0,15,34],"A slow start: trade accounts buy there from the third year on.")
+	check(Rivals.cheap_share(years.call("best",1))==6,"Listening only to the best customers brings it a year forward.")
+	check(Rivals.cheap_share(years.call("served",5))==0 and Rivals.cheap_share(years.call("left",1)+years.call("served",4))==0,"A simple line from the first or the second year keeps it out.")
+	var chance: Dictionary=Rivals.cheap_chance(years.call("left",3))
+	check(chance.year==2 and chance.share==0 and int(chance.good)==60,"After three years of waiting the second was the last chance: "+str(chance))
+	check(Rivals.cheap_chance(years.call("best",1)).year==1 and Rivals.cheap_chance([]).is_empty(),"After a first year for the best customers only, that year was.")
+	# The orders it takes are gone for the four firms, and nobody counts them as unmet.
+	var took: Array=[]
+	for past in [null,years.call("left",2)]:
+		var market=Figures.opening()
+		market.season={"done":8}
+		if past!=null: market.season.cheap={"log":past,"serving":false}
+		check(Season.begin(market,2).is_empty(),"the third year begins")
+		shift(market)
+		took.append([market.report.demand,market.report.unmet,market.report.firms.reduce(func(sum,row): return sum+row.orders,0),market.report.get("cheap",-1)])
+	check(took[0]==[29,0,29,-1] and took[1]==[29,0,27,2],"It takes 15 of 100 trade orders: "+str(took))
+	# One quarter of each way to treat its buyers.
+	for case in [[0,true,"served"],[2,false,"best"],[0,false,"left"]]:
+		var market=Figures.opening()
+		set_cash(market.firms[0].model,80000.0)
+		check(Season.begin(market,case[0],0,"",case[1]).is_empty() and not market.outside.has("cheap"),"the first quarter begins")
+		check(is_equal_approx(market.season.profit[0]-Season.Standings.profit(market.firms[0].model),Rivals.CHEAP_LINE if case[1] else 0),"The simple line costs its price, once.")
+		market.season.left=1
+		shift(market)
+		check(market.season.cheap=={"log":[case[2]],"serving":false},"The quarter is remembered: "+str(market.season.cheap))
+	var poor=Figures.opening()
+	set_cash(poor.firms[0].model,Rivals.CHEAP_LINE-1.0)
+	Season.cheap(poor)
+	var was: String=var_to_str([poor.season,poor.firms[0].model.s.cash])
+	check(not Season.begin(poor,0,0,"",true).is_empty() and var_to_str([poor.season,poor.firms[0].model.s.cash])==was,"A line you cannot pay is refused and changes nothing.")
+	var old=Figures.opening()
+	old.season={"done":2,"history":[],"year_cash":[0.0,0.0,0.0,0.0]}
+	check(Season.cheap(old).is_empty() and Season.begin(old,0,0,"",true).is_empty() and not old.season.has("cheap"),"A market from before the workshop goes on without it.")
+
 ## #1748: the weakest firm's worst quarter again. Quarters are cut to two shifts so that the test is short.
 func replay() -> void:
 	for meta in ["market","market_store"]: shell.remove_meta(meta)
@@ -262,7 +306,7 @@ func screen() -> void:
 	check(left==Round.QUARTER_SHIFTS-market.step and button("Play the rest of the quarter (%d" % left)!=null,"A stopped quarter waits with %d shifts left." % left)
 	# A new start of the game keeps the quarter.
 	var saved=Session.open_local(Figures.folder).market
-	check(saved.season.left==left and saved.season.choices==market.season.choices and saved.outside==market.outside,"The quarter is in the save.")
+	check(saved.season.left==left and saved.season.choices==market.season.choices and saved.outside==market.outside and saved.season.cheap==market.season.cheap,"The quarter is in the save.")
 	for meta in ["market","market_store"]: shell.remove_meta(meta)
 	Year.open(shell)
 	await settle()
@@ -292,6 +336,13 @@ func screen() -> void:
 	check(ready_button.text.begins_with("Chosen for this quarter") and Year.ready_pick(shell)=="equip","The keyboard chooses to get ready.")
 	await press(KEY_ENTER)
 	check(Year.ready_pick(shell).is_empty(),"Pressed again it is taken back.")
+	# The small workshop (#1673): one press chooses the simple line, another takes it back.
+	var simple: Button=button("Make a simple line")
+	simple.grab_focus()
+	await press(KEY_ENTER)
+	check(simple.text.begins_with("Chosen for this quarter") and Year.simple_pick(shell),"The keyboard chooses the simple line.")
+	await press(KEY_ENTER)
+	check(not Year.simple_pick(shell),"Pressed again it is taken back.")
 	button("Market settings").pressed.emit()
 	await settle()
 	check(shell.screen=="market_settings" and not shell.menu_box.find_children("*","LineEdit",true,false).is_empty(),"The class number has its own page (G-170).")
@@ -325,6 +376,20 @@ func screen() -> void:
 				var card: Control=shell.menu_box.get_node("Rule")
 				check(shell.menu_box.size.x<=shell.menu_scroll.size.x,"The rule card fits (%s, %d, %d)." % [locale,id,starts])
 				if locale=="es": check(not card.find_children("*","Label",true,false).any(func(line): return line.text.contains(" the ")),"No English on the Spanish card.")
+	# The small workshop after three years, whatever you did about it, in both languages.
+	market.season.done=12
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		for habit in [["left","left","left"],["best","left","left"],["served","served","served"],["left","left","served"],["left","served","served","served","served"]]:
+			market.season.cheap.log=[]
+			for word in habit: for quarter in 4: market.season.cheap.log.append(word)
+			Year.open(shell)
+			await settle()
+			var told: Array=(shell.menu_box.get_node("Result").find_children("*","Label",true,false)+shell.menu_box.get_node("Cheap").find_children("*","Label",true,false)).map(func(line): return line.text)
+			check(shell.menu_box.size.x<=shell.menu_scroll.size.x,"The workshop fits (%s, %s)." % [locale,habit])
+			if locale=="es": check(not told.any(func(line): return line.contains(" the ")),"No English about the workshop on the Spanish page.")
+			elif habit==["left","left","left"]: check(told.any(func(line): return line.begins_with("Year 2 was the last year")) and told.any(func(line): return line.contains("35, 57, 72, 81.")),"The page names the year and what was possible then: "+str(told))
+			elif habit[0]=="served": check(told.any(func(line): return line.begins_with("Your simple line held it back. Without it, it would take 34")),"It says that the answer worked: "+str(told))
 	check(shell.heading.text=="Mercado" and button("Jugar el trimestre")!=null,"The page is in Spanish.")
 	L.select_locale("en")
 	shell.settings.set_value("accessibility","menu_text_size",16)
@@ -337,6 +402,7 @@ func run() -> void:
 	ends()
 	lessons()
 	rules()
+	cheap()
 	await screen()
 	if failures.is_empty(): print("PASS: ACC-5845 ACC-5846 market year %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)

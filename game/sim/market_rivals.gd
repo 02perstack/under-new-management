@@ -10,6 +10,38 @@ const POLICIES={
 }
 const MAX_LOTS=4
 
+## #1673: a small workshop that is no full firm: it sells worse parts, cheaply, to buyers whom the four firms leave alone.
+## All it has is a list with one word a quarter for what the player's firm did, kept by market_season.gd: it made a simple
+## line for these buyers ("served"), left them alone ("left"), or went for the best customers only ("best").
+## Each quarter closes this part of the gap to 100 good parts, so the workshop improves in every year.
+const CHEAP_PRICE=500
+const CHEAP_START=35.0
+const CHEAP_LEARNS={"served":0.01,"left":0.1,"best":0.16}
+## From this many good parts of 100 on, trade accounts buy there too.
+const CHEAP_ENOUGH=65.0
+## What a simple line costs the player's firm in a quarter beyond what these buyers pay. Twice as much once trade accounts buy there.
+const CHEAP_LINE=6000
+
+## Good parts of 100 in the year after the whole years in `past`.
+static func cheap_quality(past: Array) -> float:
+	var quality: float=CHEAP_START
+	for quarter in past.slice(0,past.size()-past.size()%4): quality+=(100.0-quality)*CHEAP_LEARNS[quarter]
+	return quality
+
+## How many of 100 trade orders it takes in that year.
+static func cheap_share(past: Array) -> int: return ceili(2.0*maxf(0.0,cheap_quality(past)-CHEAP_ENOUGH))
+
+static func cheap_line(past: Array) -> int: return CHEAP_LINE*(2 if cheap_share(past)>0 else 1)
+
+## The last year in which a simple line, kept up from then on, would have kept the workshop out of trade accounts until
+## now, and what it would be today. When no year would have, the first one.
+static func cheap_chance(past: Array) -> Dictionary:
+	for year in range(past.size()/4-1,-1,-1):
+		var other: Array=past.slice(0,year*4)
+		while other.size()<past.size(): other.append("served")
+		if year==0 or cheap_share(other)==0: return {"year":year+1,"good":cheap_quality(other),"share":cheap_share(other)}
+	return {}
+
 static func play(market, index: int) -> void:
 	var firm: Dictionary=market.firms[index]
 	if firm.decisions.has(market.step): return

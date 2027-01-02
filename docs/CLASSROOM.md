@@ -287,6 +287,16 @@ The rules and all amounts are invented for the game. They say nothing about a re
 
 The single-player market offers the same after a year: the weakest firm's worst quarter, or your own.
 
+**A cheap rival in the single-player market (#1673)**
+
+A new single-player market also has a small workshop. It sells worse parts for $500 to buyers that none of the four firms wants, and it gets better every year. Trade accounts start to buy there when 65 of 100 of its parts are good.
+
+- Left alone, it takes its first trade orders in the third year. If you serve only urgent buyers or ask more than $900, it learns faster and can arrive in the second.
+- The answer is a simple line for its buyers. It costs $6,000 a quarter, and $12,000 once trade accounts buy from the workshop. Started in the first or second year of a market in which you otherwise left it alone, it keeps the workshop out for years. Later it only slows it down.
+- After each year the page shows how the workshop grew, names the last year in which you could have kept it out, and says what would have happened then.
+
+The class market has no such workshop, and a market that was started before the game had one goes on without it. The amounts are invented, and nobody has played it for several years yet.
+
 ### What is exposed
 
 The host is off unless you start it, and stops when you close it. The [comparison of ways to encrypt it](SECURITY_REVIEW_MARKET.md#ways-to-protect-the-traffic) says why it still uses plain HTTP.

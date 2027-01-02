@@ -39890,5 +39890,27 @@
   "ACC-4331"
  ],
  "next_action": "Repeat the measurement on the public preview after the merge."
+},
+{
+ "id": "ACC-7180",
+ "description": "A player can meet a cheap rival that good management misses (#1673)",
+ "acceptance": "market_year_tests.gd cheap() and screen(): a small workshop sells worse parts to buyers that no firm wants and improves in every year; trade accounts buy there from the third year, or from the second when the player went for the best customers only, and those orders are gone for the four firms; a simple line from the first or second year keeps it out; a line that cannot be paid changes nothing; after a year the page names the last year in which the player could have kept it out and what would have happened then; a class market and a market from before have no workshop; the page fits in English and Spanish.",
+ "release": "v1",
+ "owner": "Market",
+ "status": "implemented",
+ "sources": [
+  "game/sim/market_rivals.gd",
+  "game/sim/market_season.gd",
+  "game/sim/market.gd",
+  "game/ui/market_year.gd",
+  "game/ui/market_panel.gd"
+ ],
+ "tests": [
+  "tests/market_year_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6143"
+ ],
+ "next_action": "Written without a run in Godot: run market_year_tests.gd. Whether the simple line also pays in money over several years was not measured; compare simple=yes in harness/probes/market_strategies.gd. Not tried with players."
 }
 ]
