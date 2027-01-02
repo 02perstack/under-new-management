@@ -10,14 +10,14 @@ Buttons on each page at a first launch on Windows, with no saved game. `tests/ca
 |---|---|---|---|
 | Title | 10 | 7 | Create, Load game, Credits |
 | Learn | 13 | 7 | Method modules, Role days, My next cases, My decisions and rules, A method for somebody else, My practice journal |
-| Play | 9 | 5 | Industry Circuit, Today's challenge, Market, Play together |
+| Play | 10 | 5 | Industry Circuit, Today's challenge, Market, Container terminal, Play together |
 | Train others | 8 | 5 | Run a live exercise, Cohort and course view, Team results |
 | Create | 6 | 3 | Gallery of finished places, Make a campaign, Brand pack |
 | The floor in the first shift | 44 | 23 | The desks, Lenses, Undo, Redo and Friday Rush in the Menu, and what the lesson itself holds back |
 
 The browser build has no **Quit** and no **Play together**, so both of these pages have one button fewer. Settings and the pause menu are left whole, because people open them to look for something.
 
-Together that is 46 buttons on the five menu pages, of which a new player sees 27. On the title alone it is three of ten, a little less than a third.
+Together that is 47 buttons on the five menu pages, of which a new player sees 27. On the title alone it is three of ten, a little less than a third.
 
 ## How a player gets the rest
 

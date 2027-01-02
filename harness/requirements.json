@@ -10529,25 +10529,25 @@
     "next_action": "Model and debrief text proven headless by leadership_cases_tests.gd; 17B surfaces the debrief lines in the shift report, then check the player journey on the final candidate."
   },
   {
-    "id": "ACC-291",
-    "description": "Two authored strategies per origin compared on service, cash and risk, with dominant play investigated",
-    "release": "v1",
-    "owner": "Candidate acceptance",
-    "acceptance": "strategy_policy_tests.gd plays the stage-price and catalogue-median plans for every origin at every difficulty under identical conditions, requires both to win, reports service (promises kept), shifts, closing cash, lowest cash and bridge funding, flags a plan that is at least as good on every measure and better on one, and requires a written investigation (cause, verdict, action) for exactly the flagged cells. The stage-price plan dominates the empty workshop at difficulty 0 and the functioning shop and the turnaround at difficulties 0 and 2; the investigations are recorded in Training/cases/strategy-policies.json. The turnaround catalogue plan reserves operating cash without changing equipment prices, starting capital or the 70% late-payment rule.",
-    "status": "implemented",
-    "sources": [
-      "Training/cases/strategy-policies.json",
-      "economy_balance.gd"
-    ],
-    "tests": [
-      "strategy_policy_tests.gd"
-    ],
-    "dependencies": [
-      "PX-094"
-    ],
-    "notes": "Proved by: strategy_policy_tests.gd:measure, strategy_policy_tests.gd:dominates, strategy_policy_tests.gd:dominance_rule, strategy_policy_tests.gd:two_policies_per_origin",
-    "next_action": "Owner decision on whether catalogue machines should give a measurable benefit at an empty-workshop start; then rerun on the final candidate."
-  },
+ "id": "ACC-291",
+ "description": "Two authored strategies per origin compared on service, cash and risk, with dominant play investigated",
+ "release": "v1",
+ "owner": "Candidate acceptance",
+ "acceptance": "strategy_policy_tests.gd plays the stage-price and catalogue-median plans for every origin at every difficulty under identical conditions, requires both to win, reports service (promises kept), shifts, closing cash, lowest cash and bridge funding, flags a plan that is at least as good on every measure and better on one, and requires a written investigation (cause, verdict, action) for exactly the flagged cells. The stage-price plan dominates the empty workshop at difficulty 0 and the functioning shop and the turnaround at difficulties 0 and 2; the investigations are recorded in Training/cases/strategy-policies.json. The turnaround catalogue plan reserves operating cash without changing equipment prices, starting capital or the 70% late-payment rule.",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/strategy-policies.json",
+  "economy_balance.gd"
+ ],
+ "tests": [
+  "strategy_policy_tests.gd"
+ ],
+ "dependencies": [
+  "PX-094"
+ ],
+ "notes": "Proved by: strategy_policy_tests.gd:measure, strategy_policy_tests.gd:dominates, strategy_policy_tests.gd:dominance_rule, strategy_policy_tests.gd:two_policies_per_origin",
+ "next_action": "Owner decision on whether catalogue machines should give a measurable benefit at an empty-workshop start; then rerun on the final candidate."
+},
   {
     "id": "ACC-292",
     "description": "Interface review faults: no session loss without a question, every dialog and panel on screen, winnable First Shift, honest capacity plan and promise status, captions clear of controls, full crew reachable, long studies cancellable",
@@ -13798,24 +13798,24 @@
     "next_action": "A person has not looked at the chart in play."
   },
   {
-    "id": "ACC-1380",
-    "description": "Both sites run on the shared clock and the owner can switch with orders in production (#371)",
-    "release": "v1",
-    "owner": "Candidate acceptance",
-    "acceptance": "site_market_tests.gd: with orders in production a switch succeeds; the site out of view keeps working and finishes an order; a second-site order progresses while the first is in view; the state is valid every minute, saves and reloads and runs the same afterwards; the dispatch lead stays with their own site. When a shift opens, every crew has had its night's rest, once, and a notice runs its course at a site out of view: who is not asked leaves on the day that was said, who was promised something and got it stays, and the log names the site. The same shop played for three shifts in view and parked has the same work, the same tiredness in every minute and the same people worn out. Requests for time off are made only at the site in view.",
-    "status": "implemented",
-    "sources": [
-      "game/sim/site_market.gd",
-      "game/sim/simulation.gd",
-      "game/sim/save_validation.gd",
-      "game/ui/operations_desk.gd"
-    ],
-    "tests": [
-      "tests/site_market_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "No human playtest. Dispatch, cash and the order book are shared; scripted cases, delegation and routed work orders stay with the site in view; physical freight and racked warehouses refuse a second site."
-  },
+ "id": "ACC-1380",
+ "description": "Both sites run on the shared clock and the owner can switch with orders in production (#371)",
+ "release": "v1",
+ "owner": "Candidate acceptance",
+ "acceptance": "site_market_tests.gd: with orders in production a switch succeeds; the site out of view keeps working and finishes an order; a second-site order progresses while the first is in view; the state is valid every minute, saves and reloads and runs the same afterwards; the dispatch lead stays with their own site. When a shift opens, every crew has had its night's rest, once, and a notice runs its course at a site out of view: who is not asked leaves on the day that was said, who was promised something and got it stays, and the log names the site. The same shop played for three shifts in view and parked has the same work, the same tiredness in every minute and the same people worn out. Requests for time off are made only at the site in view.",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_market.gd",
+  "game/sim/simulation.gd",
+  "game/sim/save_validation.gd",
+  "game/ui/operations_desk.gd"
+ ],
+ "tests": [
+  "tests/site_market_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "No human playtest. Dispatch, cash and the order book are shared; scripted cases, delegation and routed work orders stay with the site in view; physical freight and racked warehouses refuse a second site."
+},
   {
     "id": "ACC-1381",
     "description": "A site issues its own material store before the central store (#121)",
@@ -21556,22 +21556,22 @@
     "next_action": "Automated checks only. Not played or reviewed by a person."
   },
   {
-    "id": "ACC-3691",
-    "description": "Market orders fall due at a pace a shop can meet without a player on the floor, so on-time delivery tells firms apart (#129)",
-    "release": "v1",
-    "owner": "Market",
-    "acceptance": "market_demand_tests.gd: orders fall due one every 45 minutes from minute 86, urgent ones 20 minutes sooner; after 40 shifts the best firm is at least 30% on time and 20 points above the worst. The firms run without the campaign's stories of the crew (#1616, #1620, #1623, #1631, #1636). market_save_tests.gd: a market saved under rules 2 opens, keeps its due times and plays on under rules 3.",
-    "status": "implemented",
-    "sources": [
-      "game/sim/market.gd"
-    ],
-    "tests": [
-      "tests/market_demand_tests.gd",
-      "tests/market_save_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Approved by the owner on 22 December 2026. Tuned from automated runs of 24 shifts on four openings; not played by a person. Results under rules 2 and 3 are not comparable."
-  },
+ "id": "ACC-3691",
+ "description": "Market orders fall due at a pace a shop can meet without a player on the floor, so on-time delivery tells firms apart (#129)",
+ "release": "v1",
+ "owner": "Market",
+ "acceptance": "market_demand_tests.gd: orders fall due one every 45 minutes from minute 86, urgent ones 20 minutes sooner; after 40 shifts the best firm is at least 30% on time and 20 points above the worst. The firms run without the campaign's stories of the crew (#1616, #1620, #1623, #1631, #1636). market_save_tests.gd: a market saved under rules 2 opens, keeps its due times and plays on under rules 3.",
+ "status": "implemented",
+ "sources": [
+  "game/sim/market.gd"
+ ],
+ "tests": [
+  "tests/market_demand_tests.gd",
+  "tests/market_save_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Approved by the owner on 22 December 2026. Tuned from automated runs of 24 shifts on four openings; not played by a person. Results under rules 2 and 3 are not comparable."
+},
   {
     "id": "ACC-3692",
     "description": "#435: a finished shift with a worn machine can be replayed to hand over healthier machines",
@@ -24043,24 +24043,24 @@
     "next_action": "Automated checks and agent-viewed pictures only. Nobody has played it on a real phone."
   },
   {
-    "id": "ACC-4321",
-    "description": "#293: a second site can be entered after any everyday crew record at the first, and is never paid for when it cannot",
-    "acceptance": "site_market_tests.gd: after each of a huddle, handover, appointment, talk, lesson and process audit, a second site opens, is entered, saved and left again, with the first site's records as they were; a site that could not be entered is refused before any money is taken. The same holds for every finished record that names crew by their place: a counted or running week, an imagined failure, a stop signal, a plan said back, a stand-in, safety reports and incidents, practice, a scripted case, a work order, the quality book, an installation, an exercise fault and the announced problem of the shift, also where a plan said back names them. They keep what happened and say 'Someone now at another site'. A handover, safety report, repair, case or installation that still needs the person is refused with that reason.",
-    "release": "v1",
-    "owner": "Simulation",
-    "status": "implemented",
-    "sources": [
-      "game/sim/site_market.gd",
-      "game/sim/process_audit.gd"
-    ],
-    "tests": [
-      "tests/site_market_tests.gd"
-    ],
-    "dependencies": [
-      "ACC-740"
-    ],
-    "next_action": "Delegated duties, huddles, handovers, trust and lessons now belong to one site each. A duty shared by two sites is not modelled."
-  },
+ "id": "ACC-4321",
+ "description": "#293: a second site can be entered after any everyday crew record at the first, and is never paid for when it cannot",
+ "acceptance": "site_market_tests.gd: after each of a huddle, handover, appointment, talk, lesson and process audit, a second site opens, is entered, saved and left again, with the first site's records as they were; a site that could not be entered is refused before any money is taken. The same holds for every finished record that names crew by their place: a counted or running week, an imagined failure, a stop signal, a plan said back, a stand-in, safety reports and incidents, practice, a scripted case, a work order, the quality book, an installation, an exercise fault and the announced problem of the shift, also where a plan said back names them. They keep what happened and say 'Someone now at another site'. A handover, safety report, repair, case or installation that still needs the person is refused with that reason.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_market.gd",
+  "game/sim/process_audit.gd"
+ ],
+ "tests": [
+  "tests/site_market_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-740"
+ ],
+ "next_action": "Delegated duties, huddles, handovers, trust and lessons now belong to one site each. A duty shared by two sites is not modelled."
+},
   {
     "id": "ACC-4322",
     "description": "#451: a role day tells a refused choice in its own words, never as something that happened",
@@ -30036,23 +30036,23 @@
     "next_action": "None."
   },
   {
-    "id": "ACC-5761",
-    "description": "After the lesson the first shift asks one open question: take an extra order that pays well and may make another late, or refuse it (G-024); the goal stays the eight orders it began with",
-    "acceptance": "guided_journey_tests.gd: the finished lesson offers the order once, both answers close the question, and the card then says what to press. hut_lamp_tests.gd: with the extra order taken and eight of nine kept, the guide card shows the goal reached and the end has its success music; a second late order is one too many.",
-    "release": "v1",
-    "owner": "Guidance",
-    "status": "implemented",
-    "sources": [
-      "game/ui/shell.gd",
-      "game/sim/workshop_guide_state.gd"
-    ],
-    "tests": [
-      "tests/guided_journey_tests.gd",
-      "tests/hut_lamp_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "None."
-  },
+ "id": "ACC-5761",
+ "description": "After the lesson the first shift asks one open question: take an extra order that pays well and may make another late, or refuse it (G-024); the goal stays the eight orders it began with",
+ "acceptance": "guided_journey_tests.gd: the finished lesson offers the order once, both answers close the question, and the card then says what to press. hut_lamp_tests.gd: with the extra order taken and eight of nine kept, the guide card shows the goal reached and the end has its success music; a second late order is one too many.",
+ "release": "v1",
+ "owner": "Guidance",
+ "status": "implemented",
+ "sources": [
+  "game/ui/shell.gd",
+  "game/sim/workshop_guide_state.gd"
+ ],
+ "tests": [
+  "tests/guided_journey_tests.gd",
+  "tests/hut_lamp_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
   {
     "id": "ACC-5762",
     "description": "The first shift shows its costs on the floor as they are paid, and its comparison gives the minutes the move saved before the tiles walked (G-027, T-003)",
@@ -37029,6 +37029,700 @@
  "next_action": "Run harness/web_smoke.py with a browser build on GitHub first; when traced-drawing passes there, name the run here, set the row to implemented and say in the release notes that the page sends a drawing nowhere."
 },
 {
+ "id": "ACC-6600",
+ "description": "The clock of the terminal jumps from event to event and loses none (#2219)",
+ "acceptance": "terminal_tests.gd: 500 events at 41 seconds come out once each, by time, then kind, then number. The same site, shift number and choices give the same state, in small steps and in one leap; every way of playing meets the same trucks; another shift brings other times. The state holds whole numbers and no fraction.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/events.gd",
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6601",
+ "description": "Yard, cranes and gate follow rules that need no screen (#2220)",
+ "acceptance": "terminal_tests.gd: in 60 small yards with random play each container is in exactly one place after every step, and the records of time, place and reason lead to the same places. A refused choice gives one sentence and leaves the state byte for byte as it was, for every container and every place, and for what is no choice at all. Which stack a container stands on at the start and when a truck comes are keyed draws of that container.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6600"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6602",
+ "description": "A train comes, takes containers and leaves on time, full or not (#2221)",
+ "acceptance": "terminal_tests.gd: a train stands on the track from its arrival to its departure, to the second. A lift may end at the cut-off and not a second later. Each container that misses its train is recorded with one of six reasons: still on the road, on its truck, taken back by the driver, on a crane, buried or standing free. In 30 shifts none of four simple ways of playing is the best one every time, and the nearest stack costs more than looking ahead.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6603",
+ "description": "The first terminal is a data file of parts with sizes and connection points (#2223)",
+ "acceptance": "terminal_tests.gd: Training/terminal/first-yard.json names the kinds of parts with their size and points for lift, road and rail, the parts on the ground, the times of the work and one shift. Each kind says where its numbers come from or that they are invented. Each of about 1,100 single changes to the file is either refused with one sentence or still gives a shift that runs; a refused site leaves the yard that stands there. A part outside the site, on another part, out of reach of every crane or without its road or rail is named.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_site.gd",
+  "Training/terminal/first-yard.json"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6604",
+ "description": "The yard counts the lifts it takes to reach a container (#2226)",
+ "acceptance": "terminal_tests.gd: the number of containers on top, the lifts to reach one, what a place would bury and the least extra lifts of the whole yard agree with yards counted by hand. They use the timetable and never the hidden arrival times. In a yard without room for what stands on top the answer is that it cannot be reached. The page shows the lifts to reach a buried container that is asked for, and the extra lifts of the whole yard (terminal_screen_tests.gd).",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6605",
+ "description": "The count of buried containers is checked against the best answer (#2228)",
+ "acceptance": "terminal_tests.gd: in 120 small yards of its own, every order of moves is tried. The lifts to reach a container are the fewest possible for all of them, and it is out of reach exactly when the full search finds no way. The extra lifts shown for a whole yard are never more than the best answer needs, and never zero when it needs one; the page therefore says at least.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6604"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6606",
+ "description": "The terminal is a simulation of its own that the factory does not know (#2218)",
+ "acceptance": "docs/TECHNICAL.md names the decision of the owner of 31 December 2026. test_layout.py fails when a file of game/sim/terminal/ loads anything but its own folder and the listed helper draws.gd, or when a file of game/sim/ names the terminal. A path beside the file, a path without res://, a uid and a load of a variable count too.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "docs/TECHNICAL.md",
+  "harness/tests/test_layout.py"
+ ],
+ "tests": [
+  "harness/tests/test_layout.py"
+ ],
+ "dependencies": [],
+ "next_action": "CLAUDE.md names no exception yet: the owner reviews that file."
+},
+{
+ "id": "ACC-6607",
+ "description": "One page shows the yard, the cranes, the trucks and the train, with the time and the next departure always in view (#2222)",
+ "acceptance": "terminal_screen_tests.gd: Play, Container terminal leads to a page that says that it is training, no forecast, and what is invented. The time and the next departure stand above what scrolls. Every place is one button: a container is chosen and put down with a mouse, a finger, the arrow keys and Enter, and the D-pad and A, and every button describes its containers from the top down for a screen reader. Looking, choosing and refused places change nothing in the yard; the page shows no hidden arrival time. Nothing stands outside the window at 1440x900, 960x600, 800x600 and 844x390, in English and Spanish, with standard and extra large menu text in the size that a window of that size has; every button is at least 44 pixels high on the screen and the yard keeps 130. Every sentence of the page and the rules has Spanish. At a first launch the entry waits behind Show everything (calm_start_tests.gd).",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/shell.gd",
+  "game/ui/calm_start.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd",
+  "tests/calm_start_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601",
+  "ACC-6602"
+ ],
+ "next_action": "A native speaker reads the Spanish (#1466). Look at pictures of the page: none was rendered."
+},
+{
+ "id": "ACC-6608",
+ "description": "Before a container is put down, each place shows what it would bury (#2227)",
+ "acceptance": "terminal_screen_tests.gd: with a container chosen, every stack shows the minutes of the crane, how many containers it would bury and, with “!” in the stack and in words, that it costs at least one more lift. A buried container carries a triangle with the number on top of it, and “!” when one of them leaves later; it is also darker. The numbers are the counts of the yard, and a screen reader gets the same words. A full stack or one with a crane at work says so and carries no warning sign.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6604",
+  "ACC-6607"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6609",
+ "description": "One shift of the terminal can be played from the menu to its result (#2225)",
+ "acceptance": "terminal_screen_tests.gd: a whole shift played on the page ends in the same state as the same choices in the rules alone. The result says what left on each train, how long trucks waited and which drivers drove back, what stands in the yard, the extra lifts, and each container that missed its train with the reason; it blames nobody and says that it is no forecast. The same shift can be played again, or the next one with other trucks. Leaving the page keeps the shift while the game is open, and starting again asks first. The Godot suite presses the keys of harness/web_smoke.py terminal() and finds the sign in the settings that only the page of a shift leaves. terminal_tests.gd plays a whole shift on the rules with fixed choices. Not proven yet: terminal() has not run in a browser.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "harness/web_smoke.py"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd",
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6607"
+ ],
+ "next_action": "See that the page terminal of harness/web_smoke.py passes on GitHub. Saving a shift comes with #1903."
+},
+{
+ "id": "ACC-6610",
+ "description": "A yard with 2,000 containers and 100 vehicles stays smooth in the browser (#2224)",
+ "acceptance": "Measured by hand on a named computer and written in docs/PERFORMANCE.md: at least 30 frames a second. tests/terminal_busy.gd builds the same yard every time; the desktop program on one laptop is measured, the browser is not.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "open",
+ "sources": [
+  "tests/terminal_busy.gd",
+  "harness/perf_release.py",
+  "docs/PERFORMANCE.md"
+ ],
+ "tests": [
+  "harness/tests/test_package_content.py"
+ ],
+ "dependencies": [
+  "ACC-6607"
+ ],
+ "next_action": "Run python -m harness.perf_release --target web --scene terminal on a named computer that does nothing else, and write the result in docs/PERFORMANCE.md."
+},
+{
+ "id": "ACC-6611",
+ "description": "Drivers come without a booking to collect containers from the terminal (#2229)",
+ "acceptance": "terminal_tests.gd: each container for the road has one driver, whose second is drawn from the shift number and the name of the container, more often in the busy hour of the site file. No answer of the yard shows a driver before the truck stands at the gate. The driver is served in a lane, the longest wait first; a container is refused before its driver is here and behind the gate. Two trucks in the same second keep one order, a driver who is being served does not leave, one who leaves or still waits at the end of the shift is recorded, and a container is known to be in the way only from the moment its driver is here.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd",
+  "game/sim/terminal/terminal_site.gd",
+  "Training/terminal/first-yard.json"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601",
+  "ACC-6604"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6612",
+ "description": "The page lists who waits at the gate, for which container and for how long (#2230)",
+ "acceptance": "terminal_screen_tests.gd: one line for each waiting driver, the longest wait first: the container, where it stands, what is on top of it, the minutes so far, until when the driver waits, and who stands behind the gate. Each line is a button with the same words for a screen reader; the arrow keys walk along the list, and two presses hand the container over. A buried container says how many lifts it needs, or that the yard is too full. A dot marks a container whose driver is here, “?” one that may be asked for at any time.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6607",
+  "ACC-6611"
+ ],
+ "next_action": "A native speaker reads the Spanish (#1466). No picture was rendered."
+},
+{
+ "id": "ACC-6613",
+ "description": "No simple way of playing the terminal is always the best one (#2231)",
+ "acceptance": "harness/probes/terminal_strategies.gd plays many shifts with twelve simple rules and the rule of the Ghost; docs/TECHNICAL.md has the results for 200 shifts, and the trick that worked before the drivers came. terminal_tests.gd plays 40 shifts with each rule: for every one of them another was better in at least a third of the shifts, and looking ahead still loses fewer containers than the nearest place, serving drivers first or the Ghost.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd",
+  "Training/terminal/first-yard.json",
+  "harness/probes/terminal_strategies.gd",
+  "docs/TECHNICAL.md"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6611"
+ ],
+ "next_action": "Measure again when a number of the site changes. Nobody has played these numbers yet."
+},
+{
+ "id": "ACC-6614",
+ "description": "The visit times of trucks stand beside published ones, with the differences (#2232)",
+ "acceptance": "docs/TECHNICAL.md names two reports of port authorities with address and date of access, says what each of them and the game counts, and why the game differs. terminal_tests.gd measures the mean visit of the game again. The document says that they are seaports and prove nothing for an inland terminal.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "docs/TECHNICAL.md"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6613"
+ ],
+ "next_action": "Add figures of an inland rail terminal if open ones are found."
+},
+{
+ "id": "ACC-6615",
+ "description": "Each container of the terminal has a short history of its own (#2233)",
+ "acceptance": "terminal_tests.gd: one record with time, container, two places and the reason for each lift, arrival, departure and missed train, and no more than three others for each container. The records alone lead from the last yard back to the first one in 20 shifts. They stay until a new shift begins, so the report can read all of them.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd",
+  "game/sim/terminal/causes.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6601"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6616",
+ "description": "The cause of a late container is what held it for the longest time (#2234)",
+ "acceptance": "terminal_tests.gd: every second between the moment a container could first have left and the last moment for a lift belongs to one thing: the road, the queue, a full yard, a crane at work at every stack with room, the container on top and since when, a crane, other work of both cranes, or a free crane that was not used. Small yards with one planted cause name it to the second, two equal causes are both named, and in 180 whole shifts every late container has a cause. In six whole shifts a second count, second by second, gives the same parts; a container on its way onto another is one cause with the time it stands there, and time counts as unused only if the yard would have accepted a choice. Asking changes nothing.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/causes.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6615"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6617",
+ "description": "A late container can be opened and its journey read backwards (#2235)",
+ "acceptance": "terminal_screen_tests.gd: each late container on the result page is a button that works with Enter; its page says what held it longest and since when, which time was counted, and then everything that happened, the last first. Back leads to the result, which stays until the next shift begins. In three whole shifts the words have no gap in English and Spanish and blame nobody.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/shell.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6609",
+  "ACC-6616"
+ ],
+ "next_action": "A native speaker reads the Spanish (#1466). No picture was rendered."
+},
+{
+ "id": "ACC-6618",
+ "description": "The Ghost plays the same shift of the terminal with the same trucks and trains (#2236)",
+ "acceptance": "terminal_tests.gd: in ten shifts both yards meet the same trucks in the same second, the same trains and the same containers, whatever the player did. The player's own choices, given again in the same seconds, lead to the same yard.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/ghost.gd",
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6600",
+  "ACC-6611"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6619",
+ "description": "The Ghost of the terminal follows one rule that the player can read (#2237)",
+ "acceptance": "terminal_tests.gd: the Ghost loads the train first, then serves the driver who has waited longest, uses the lowest free stack, and digs only for a train on the track or a driver at the gate. With other times for the trucks still on the road it chooses the same. ACC-6621 shows the sentence on the page.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/ghost.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6618"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6620",
+ "description": "What a choice was worth is counted against the Ghost (#2238)",
+ "acceptance": "terminal_tests.gd: before and after each choice, and after each time in which a crane waited, the Ghost finishes the shift; the difference is the worth of that moment. In 20 shifts all of them together make exactly the difference between the two results, the largest comes first, and who plays like the Ghost has none.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/ghost.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6619"
+ ],
+ "next_action": "The worth depends on the rule of the Ghost: another rule gives other numbers."
+},
+{
+ "id": "ACC-6621",
+ "description": "The result sets the shift beside the Ghost's (#2238)",
+ "acceptance": "terminal_screen_tests.gd: the rule of the Ghost in one sentence, trains, drivers, late containers, minutes of waiting and extra lifts side by side, and a plain sentence that says whether the player did better or worse; it says exactly as well only when late containers, seconds of waiting and extra lifts are equal. Below it stands the choice that made the largest difference, and the largest one the other way. A screen reader hears with each number what it counts and whose it is. English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6609",
+  "ACC-6620"
+ ],
+ "next_action": "A native speaker reads the Spanish (#1466). No picture was rendered. The time it takes in a browser is not measured."
+},
+{
+ "id": "ACC-6622",
+ "description": "A saved shift of the terminal goes on from the same second with the same yard (#2239)",
+ "acceptance": "terminal_tests.gd: three shifts by two plans are saved at seven moments, also in the middle of a lift. Each file gives the same state to the last key, and both yards played on with the same choices end the same. The file names its format and the version of the game.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6602"
+ ],
+ "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6623",
+ "description": "A damaged terminal save is refused and kept (#2240)",
+ "acceptance": "terminal_tests.gd: a good save is cut off, changed letter by letter and changed value by value in more than 500 fixed ways. Each is refused with a sentence, or gives the same yard. The bad file stays, and a new shift stands beside it.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6622"
+ ],
+ "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6624",
+ "description": "A write that fails keeps the terminal shift saved before (#2239)",
+ "acceptance": "terminal_tests.gd: a file that cannot be opened and a file that cannot be read back each leave the last good save byte for byte, and the next write succeeds.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6622"
+ ],
+ "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6625",
+ "description": "Continue on the title goes on with a saved terminal shift (#2241)",
+ "acceptance": "terminal_screen_tests.gd: the later of the factory, the market and the terminal is offered, one press opens the shift at the same minute, and a new shift asks before the old one is given up. A damaged file and a failed write are said in words. English and Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "game/ui/shell.gd",
+  "game/ui/market_panel.gd",
+  "game/ui/localization_es.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6622"
+ ],
+ "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6626",
+ "description": "Saves of the terminal and of the factory never touch each other (#1903)",
+ "acceptance": "terminal_screen_tests.gd: saving a shift leaves the factory save byte for byte, saving the factory leaves the shift, both still load, and a factory save is refused as a shift.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd",
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6622"
+ ],
+ "next_action": "Keep the test green."
+},
+{
+ "id": "ACC-6627",
+ "description": "The terminal can be played with the keys: every lane, stack and the train are reached by Tab and the arrows, with a focus ring (#1906, #2242)",
+ "acceptance": "terminal_keys_tests.gd: the focus neighbours lead to each lane, stack and the train, each has a focus style, and an arrow key goes to the next lane. Tab meets every driver who waits, also one who came after the page was opened.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_keys_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Have a person play a shift with the keyboard."
+},
+{
+ "id": "ACC-6628",
+ "description": "Each destination of a container has a letter and a shape, named on the page (#1906, #2243)",
+ "acceptance": "terminal_keys_tests.gd: the three trains and the road have four different shapes and the page names each with its letter.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_keys_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6627"
+ ],
+ "next_action": "Have a person read the marks at 844x390."
+},
+{
+ "id": "ACC-6629",
+ "description": "A whole shift of the terminal is played with key events only, with Spanish text for every sentence (#1906, #2244, #2245)",
+ "acceptance": "terminal_keys_tests.gd: from Play over start, a whole shift, a journey and the next shift only key events are used and the yard equals the one of the rules; every sentence of the page has Spanish.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_keys_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6627"
+ ],
+ "next_action": "Have a native speaker review the Spanish; no person has played it by keyboard."
+},
+{
+ "id": "ACC-6630",
+ "description": "The first shift of the terminal brings placing, then digging, then a driver without a booking, with one hint at a time until each was done once (#1909, #2246)",
+ "acceptance": "terminal_keys_tests.gd: in shift 1 a truck comes before the first train and the first driver after it; each hint shows when its problem is here, is gone once solved and does not come back, also after the shift is read from its file; shift 2 has none.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "Training/terminal/first-yard.json"
+ ],
+ "tests": [
+  "tests/terminal_keys_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watch five new players (#2248)."
+},
+{
+ "id": "ACC-6631",
+ "description": "The hints of the terminal can be switched off and change nothing in the yard (#1909, #2247)",
+ "acceptance": "terminal_keys_tests.gd: a key press switches the hints off and on, the choice is kept in the settings, and the state of the yard is the same.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_keys_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6630"
+ ],
+ "next_action": "Have a native speaker review the Spanish hints."
+},
+{
+ "id": "ACC-6632",
+ "description": "In the first shift of a site with one problem at a time, trucks and drivers wait until the problem before is solved (#1909, #2246)",
+ "acceptance": "terminal_tests.gd: one truck at a time until one container was placed, no driver who collects until one was placed and one dug out, one such driver at a time until one was handed over; nobody is kept beyond the last second that the site names. Without the setting and in shift 2 everybody comes by the clock.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd",
+  "game/sim/terminal/terminal_site.gd",
+  "Training/terminal/first-yard.json"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6630"
+ ],
+ "next_action": "Watch five new players (#2248)."
+},
+{
+ "id": "ACC-6633",
+ "description": "A shift saved before the terminal waited for the player goes on as it began (#1909, #2246)",
+ "acceptance": "terminal_tests.gd: a saved shift whose site lacks the setting is read and its trucks come by the clock; one saved while a driver is kept is read, and the driver comes after the dig; a setting that is neither true nor false is refused.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd",
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6632"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6634",
+ "description": "A player who has not solved a problem of the first shift keeps the hint that says what is missing (#1909, #2246)",
+ "acceptance": "terminal_keys_tests.gd: the hint for placing stands there as long as a truck waits; when no train needs a dig but a driver is kept, a hint names a container to move, and after that move the driver comes.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_keys_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6632"
+ ],
+ "next_action": "Have a native speaker review the Spanish hint."
+},
+{
+ "id": "ACC-6635",
+ "description": "In a small window a hint of the terminal is said once, not twice (#1909, #2247)",
+ "acceptance": "terminal_keys_tests.gd: at 844x390 a new hint stands in the line that stays in view and nowhere else; when other words take that line it stands above the yard; switched off it is nowhere.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_keys_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6631"
+ ],
+ "next_action": "Look at pictures of 844x390."
+},
+{
+ "id": "ACC-6636",
+ "description": "The pages of text of the terminal can be read to the last line with the keys alone (#1906, #2238, #2235)",
+ "acceptance": "terminal_keys_tests.gd: on the start page, the result and a journey, at 1440x900 and with large Spanish text at 800x600 and 844x390, every line comes into view with the down arrow alone and with Page Down alone; the arrows end on the last button and lead back to the top.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/shell.gd",
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_keys_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6627"
+ ],
+ "next_action": "Have a person read a result with the keyboard."
+},
+{
  "id": "ACC-6252",
  "description": "The result of a day names who paid for it before any figure (#1633)",
  "acceptance": "harm_check_tests.gd: every floor counts minute by minute who was hurt or taken off the work, who worked beside a reported danger that was not stopped or made safe, and who went on working exhausted (80 or more out of 100); a second count in the test agrees on every training floor and every kind of campaign. Several reports of one danger count a minute once, nobody is counted while away from a machine that runs, and a danger that is reported again after it was made safe is open again. The result of a role day, a dilemma and a finished shift puts the person and the cause above the score and the promises, says that the day does not count as a win, and celebrates nothing; a day without goals names the person and speaks of no win. Where nobody paid, it says that the records show nobody. Goals that were met stay met. The ending of the campaign, a shared factory and Casual Factory do the same: no award, no success music, no stars and no best time, but the contract is kept and the way on stays open (campaign_ending_tests.gd, coop_session_tests.gd, casual_progress_tests.gd). On a phone at 844x390 the first name stands above the verdict and both are on the first screen (report_front_page_tests.gd). Harm that only the text of a day tells is named too. A site out of view names its people as well (site_market_tests.gd). In Casual Factory harm counts up to the minute in which the goal was met, so a clean win stays clean. A save from before it loads; a damaged entry is refused. No line is cut at 1440x900 and 800x600. The note says that the check is a draft and that exhaustion says nothing about health. English and Spanish.",
@@ -37048,10 +37742,10 @@
  ],
  "tests": [
   "tests/harm_check_tests.gd",
-   "tests/campaign_ending_tests.gd",
-   "tests/coop_session_tests.gd",
-   "tests/casual_progress_tests.gd",
-   "tests/report_front_page_tests.gd"
+  "tests/campaign_ending_tests.gd",
+  "tests/coop_session_tests.gd",
+  "tests/casual_progress_tests.gd",
+  "tests/report_front_page_tests.gd"
  ],
  "dependencies": [],
  "next_action": "A person who knows safety at work checks what counts as harm and the words before anybody calls them reviewed."

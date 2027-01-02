@@ -35,6 +35,7 @@ flowchart LR
 | Screens change state only through simulation methods | Each change sits beside the rule that governs it | [`test_layout.py`](../harness/tests/test_layout.py) |
 | Random events are keyed draws: a hash of the run's seed, a purpose, an item and an index | Two plans face the same luck, so a difference in the result comes from the decision | [`draws.gd`](../game/sim/draws.gd), `tests/draws_tests.gd` |
 | The Ghost is a full copy of the model, run by the same code | A comparison cannot drift from the real rules | `copy_model()` in [`simulation.gd`](../game/sim/simulation.gd) |
+| The container terminal is a second simulation, in a folder of its own: [`game/sim/terminal`](../game/sim/terminal). The owner allowed it on 31 December 2026 ([#1849](https://github.com/02perstack/under-new-management/issues/1849)), for terminals only. Everywhere else a model is never written twice | The factory checks every tile each minute and cannot hold a site as large as a terminal. The terminal jumps from one event to the next. What both need exists twice, and neither knows the other | [`test_layout.py`](../harness/tests/test_layout.py), `tests/terminal_tests.gd` |
 | Every saved system has a validator, and invalid saves are refused | A damaged or edited save cannot start a broken game | [`save_validation.gd`](../game/sim/save_validation.gd), `tests/save_format_tests.gd` |
 | Cases and lessons are data, not code | Trainers and authors can add content without programming | [Method module guide](METHOD_MODULES.md) |
 
@@ -56,6 +57,56 @@ Nathan Taylor designs and directs the project. AI coding agents, mainly Claude C
 - Work that needs a person stays open until that person has done it.
 
 [CLAUDE.md](../CLAUDE.md) holds the agents' instructions, and [the rules for larger changes](CONTRIBUTOR_RULES.md#planning-with-cairn) describes the planning process.
+
+## The saved shift of the container terminal
+[`terminal_save.gd`](../game/sim/terminal/terminal_save.gd) writes `user://terminal/shift.json` after everything the player does ([#1903](https://github.com/02perstack/under-new-management/issues/1903)). The file holds a format number, the version of the game, the site, the number of the shift, the time and the player's choices, not the yard itself. Reading it plays the choices again, because the same choices always give the same yard.
+
+- **Damage:** an impossible choice or another check sum refuses the file. It is never written over: a new shift renames it to `shift.json.corrupt-<time>`.
+- **A change of the rules** in `yard.gd` or `draws.gd` that alters what happened also refuses older files, with a sentence. Numbers in the site file may change freely: each save carries its own site.
+- **New keys in the state** need nothing here. A new key that the site must have needs a default for older files.
+- **One problem at a time:** a site with `one_problem_at_a_time` keeps the trucks and drivers of shift 1 back until a container was placed, dug out and handed over, but never beyond the last second that the site names for them ([#1909](https://github.com/02perstack/under-new-management/issues/1909)). A site without the key, also in an older save, plays by the clock.
+- **Apart from the factory:** neither reads or writes the files of the other.
+
+## The container terminal in numbers
+A training game with an invented place. Nothing here says how a real site performs.
+
+### No simple rule always wins
+[`terminal_strategies.gd`](../harness/probes/terminal_strategies.gd) played shifts 1 to 200 with simple rules on 1 January 2027 ([#2231](https://github.com/02perstack/under-new-management/issues/2231)). Each rule uses only what a player can see. 22 containers should leave in a shift: 18 by train and 4 with drivers who come without a booking. "Late" counts those that missed their train or their driver.
+
+| Rule | Late, mean | Among the best | Another rule was better |
+| --- | --- | --- | --- |
+| planned: load what lies on others first, dig for the next train, tidy up, let a truck wait for its train, keep road containers apart | 3.51 | 40.5 % | 59.5 % |
+| patient: dig for the next train, let a truck wait for its train | 3.65 | 33.0 % | 67.0 % |
+| sorted: one destination on each stack | 3.71 | 32.0 % | 68.0 % |
+| apart: dig for the next train, road containers on their own stacks | 3.71 | 31.0 % | 69.0 % |
+| ahead: dig for the next train | 3.79 | 30.5 % | 69.5 % |
+| hold: as ahead, and a truck waits for its train | 3.90 | 27.5 % | 72.5 % |
+| careful: bury as little as possible | 4.01 | 28.5 % | 71.5 % |
+| near: the nearest place | 4.17 | 25.0 % | 75.0 % |
+| ghost: the rule of the Ghost | 4.37 | 27.5 % | 72.5 % |
+| due: always what runs out first | 4.37 | 26.5 % | 73.5 % |
+| trains: trains before drivers | 4.40 | 22.5 % | 77.5 % |
+| gate: empty the gate first | 6.34 | 6.0 % | 94.0 % |
+| drivers: drivers before trains | 6.88 | 2.0 % | 98.0 % |
+
+- **Before this change there was a trick.** Without drivers who collect, and with a lift of 6 minutes, the rule "planned" was among the best in 89.5 % of the same 200 shifts (only five rules compared, mean 1.19 late of 18).
+- **What changed:** four containers for the road, three times as many drivers in the busy hour, and a lift of 5 minutes instead of 6. With 6 minutes no rule got all containers away in any of 100 shifts; now the best of the rules does in 32 of 200.
+- **Thinking pays.** A program that tries each choice in its head, with other times for the trucks still to come, lost 1.33 containers on average in shifts 1 to 12. The simple rules lost about 3 there. Twelve shifts are few.
+- **Not known:** how people play. Nobody has played these numbers yet, and a cleverer simple rule may exist.
+
+### Truck visits beside published ones
+Opened on 1 January 2027 ([#2232](https://github.com/02perstack/under-new-management/issues/2232)). The game counts from the arrival of a truck until a crane has taken its container, or has put one on it.
+
+| Where | Mean visit | What is counted |
+| --- | --- | --- |
+| The game, shifts 1 to 200 | 16 to 21 minutes, by the rules "near" and "planned" | waiting for a crane, and the lift for a driver who collects; 13 trucks a shift |
+| [Port Houston, weekly report of 24 November 2025](https://porthouston.com/wp-content/uploads/2025/11/Terminal-Status-Report-11.24.2025.pdf) | 42 and 43 minutes at two terminals; 35 and 36 with one job, 54 and 57 with two | "truck turn time"; the report does not define it |
+| [Port of Vancouver, week of 6 to 12 October 2024](https://portvancouver.com/sites/default/files/2024-10/October-15-2024-GPS-Weekly-Turn-Time-Report-by-Terminal.pdf) | 24, 34, 41 and 50 minutes at four terminals | by GPS, from the entry of the waiting area to the exit of the terminal |
+
+- **The game is shorter.** It leaves out the gate check, the papers and the drive through the terminal. Its yard has five stacks.
+- **The game has no very long visits.** A driver leaves after 40 minutes, which is invented. In Vancouver 8 to 34 % of the trips in that week took an hour or more.
+- **Busy hours exist in both.** In Vancouver the mean at three of the four terminals was highest for trips that began at 20:00. The busy hour of the game and its strength are invented.
+- **They are seaports.** No open figures for a small inland rail terminal were found, so this comparison proves nothing for one.
 
 ## Known weak spots
 
