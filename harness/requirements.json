@@ -37539,5 +37539,22 @@
  ],
  "dependencies": [],
  "next_action": "A qualified person reviews the draft text."
+},
+{
+ "id": "ACC-6874",
+ "description": "A door is closed gently with odd parts and a small budget; an answer is judged by the sums of what its parts do, and a working one passes on as a short text (#1700)",
+ "acceptance": "odd_parts_tests.gd: four unlike sets work, the strongest pull alone slams, a code is copied and typed back, and bad texts are refused",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/odd_parts.gd",
+  "game/ui/odd_parts_ui.gd"
+ ],
+ "tests": [
+  "tests/odd_parts_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A qualified person reviews the draft text."
 }
 ]

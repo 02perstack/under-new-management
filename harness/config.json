@@ -334,6 +334,7 @@
     "new_stage_content_tests.gd",
     "next_shift_warning_tests.gd",
     "no_pass_by_clicking_tests.gd",
+    "odd_parts_tests.gd",
     "open_case_tests.gd",
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
@@ -2772,6 +2773,10 @@
     },
     "lid_trials_tests.gd": {
       "pattern": "PASS: \\d+ lid trial checks",
+      "count": 1
+    },
+    "odd_parts_tests.gd": {
+      "pattern": "PASS: \\d+ odd parts checks",
       "count": 1
     }
   }
