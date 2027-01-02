@@ -33,8 +33,8 @@ func with_the_keys_of_the_browser_test() -> void:
 	check(shell.screen==Screen.PLAY and root.gui_get_focus_owner()==view().wait,"they end on Wait for the next event: %s, %s" % [shell.screen,root.gui_get_focus_owner()])
 	await press_key(KEY_ENTER)
 	check(shell.get_meta(Screen.PLAY).s.time>0,"and the shift goes on")
-	var sign: String=RegEx.create_from_string("def terminal[\\s\\S]*?'view_settings.cfg', 0, '([^']+)'").search(FileAccess.get_file_as_string("res://harness/web_smoke.py")).get_string(1)
-	check(FileAccess.get_file_as_string(shell.SETTINGS_PATH).contains(sign),"and leaves the sign that the browser test looks for: "+sign)
+	var sign: String=RegEx.create_from_string("def terminal[\\s\\S]*?'/terminal/shift.json', 0, '([^']+)'").search(FileAccess.get_file_as_string("res://harness/web_smoke.py")).get_string(1)
+	check(FileAccess.get_file_as_string(Save.path()).contains(sign),"and leaves the sign that the browser test looks for: "+sign)
 	load("res://game/ui/calm_start.gd").turn(shell,false)
 
 ## Tab until the focus is on it. Only key events move it.

@@ -338,7 +338,7 @@ def terminal(player):
     player.keys('Enter')
     after = player.page.screenshot(path=player.out / 'terminal.png')
     check(before != after, 'the terminal does not go on')
-    stored(player, 'view_settings.cfg', 0, 'last_shift')  # only the page of a shift writes this, when its time goes on
+    stored(player, '/terminal/shift.json', 0, '"orders":')  # the shift is saved when its time goes on
     return 'a shift of the container terminal starts and goes on'
 
 

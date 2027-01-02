@@ -405,7 +405,7 @@ func after(news: Array) -> void:
 	if yard.s.over:
 		Save.clear()
 		return show_result(shell)
-	if shell.settings.get_value("terminal","last_shift",0)!=yard.s.number: # the browser test also looks for this
+	if shell.settings.get_value("terminal","last_shift",0)!=yard.s.number:
 		shell.settings.set_value("terminal","last_shift",yard.s.number)
 		shell.save_settings()
 	var last: String=" ".join(news.slice(-NEWS))

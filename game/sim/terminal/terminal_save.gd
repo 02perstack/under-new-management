@@ -66,4 +66,8 @@ static func write(yard) -> bool:
 
 ## The shift is over or was given up. A file that cannot be read stays.
 static func clear() -> void:
-	if read().has("yard"): DirAccess.remove_absolute(path())
+	if not read().has("yard"): return
+	DirAccess.remove_absolute(path())
+	if OS.has_feature("web"): # a browser stores the folder after a file was written, not after one was removed
+		FileAccess.open(path()+".tmp",FileAccess.WRITE)
+		DirAccess.remove_absolute(path()+".tmp")
