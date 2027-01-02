@@ -295,6 +295,7 @@
     "lesson_place_tests.gd",
     "lesson_record_tests.gd",
     "lid_trials_tests.gd",
+    "liked_work_tests.gd",
     "line_seconds_tests.gd",
     "live_exercise_tests.gd",
     "live_scene_tests.gd",
@@ -2882,6 +2883,10 @@
     },
     "follow_up_tests.gd": {
       "pattern": "PASS: follow up",
+      "count": 1
+    },
+    "liked_work_tests.gd": {
+      "pattern": "PASS: liked work",
       "count": 1
     }
   }

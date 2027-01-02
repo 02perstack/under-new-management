@@ -5680,6 +5680,19 @@ const UI={
 	"This figure cannot be older than the one before it.":"Esta cifra no puede ser anterior a la de antes.",
 	"The third figure is for sixty days after the second or later.":"La tercera cifra es para sesenta días después de la segunda o más tarde.",
 	"A sixty-day check is due":"Toca una comprobación de sesenta días",
+	"After %d role days the game asks which moments you liked and suggests jobs to look at. Played so far: %d.":"Después de %d días de puesto, el juego pregunta qué momentos te gustaron y propone puestos que mirar. Has jugado: %d.",
+	"Jobs like the moments you enjoyed":"Puestos como los momentos que disfrutaste",
+	"Which moments did you like?":"¿Qué momentos te gustaron?",
+	"Tick the moments you liked doing. It does not matter how well they went: nothing here is scored. Your ticks stay on this device.":"Marca los momentos que te gustó hacer. Da igual cómo salieran: aquí no se puntúa nada. Tus marcas se quedan en este dispositivo.",
+	"Your ticks could not be saved on this device.":"No se han podido guardar tus marcas en este dispositivo.",
+	"Show jobs to look at":"Ver puestos que mirar",
+	"Tick at least one moment first.":"Marca primero al menos un momento.",
+	"You have played every job of this kind. Read their days again, or tick other moments.":"Ya has jugado todos los puestos de este tipo. Vuelve a leer sus días o marca otros momentos.",
+	"Ideas to look at, not a judgement of you. What is hard is how this game's day puts it: it is not a study of the job, and no person who does the job has checked it.":"Son ideas que mirar, no un juicio sobre ti. Lo difícil es tal como lo plantea el día de este juego: no es un estudio del puesto, y nadie que haga ese trabajo lo ha revisado.",
+	"You liked this, as %s: %s":"Te gustó esto, como %s: %s",
+	"Both are about %s.":"Las dos cosas tienen que ver con %s.",
+	"What is hard: %s":"Lo difícil: %s",
+	"Open the day: %s":"Abrir el día: %s",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

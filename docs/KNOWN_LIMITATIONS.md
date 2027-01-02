@@ -15,7 +15,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 2020 rows, 1963 marked implemented, 57 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 2021 rows, 1964 marked implemented, 57 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.

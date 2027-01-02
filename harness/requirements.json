@@ -39277,5 +39277,24 @@
   "ACC-7100"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-7110",
+ "description": "After three role days the player ticks the moments they liked and gets up to three unplayed roles to try, each linked to a liked moment and with what is hard about it (#1751).",
+ "acceptance": "liked_work_tests.gd: every playable role says what is hard and what it is about in both languages, the question comes after three days and shows no score, ticks are kept once on this device, a second click adds nothing, data that has changed is left out, the window by keyboard at 800x600 in Spanish with large text, and a suggested day opens.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/career.gd",
+  "game/ui/liked_work_ui.gd",
+  "game/ui/career_ui.gd",
+  "Training/roles/liked-work.json"
+ ],
+ "tests": [
+  "tests/liked_work_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who does the jobs reads what is hard about them."
 }
 ]
