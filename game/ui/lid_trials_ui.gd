@@ -48,6 +48,7 @@ static func show(game, book: Dictionary={}, focus: String="") -> void:
 	var rows: Array=book.rows
 	var now: Dictionary=rows[-1]
 	var lines: Array=[L.f("A food box leaks. Its lid has six settings, each with steps 1 to %d, and each setting has exactly one right step. The bench test shows how many of the six are right, not which. A trial changes one setting by one step.",[Lid.STEPS])]
+	if rows.size()>1: lines.append(entry(rows,rows.size()-1)) # beside the buttons on a wide screen; the notebook ends with it above them on a small one
 	lines.append(Lessons.page_badge()+" "+L.t("The box and its rule are invented."))
 	lines.append(L.t("NOTEBOOK, newest last"))
 	for i in rows.size(): lines.append(entry(rows,i))
