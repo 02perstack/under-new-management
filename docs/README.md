@@ -48,7 +48,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | Page | What it gives you |
 | --- | --- |
 | [How it is built](TECHNICAL.md) | Architecture, testing, use of AI and weak spots |
-| [Two cases](cases/README.md) | One decision of the project, and one paper process before and after it became software |
+| [For employers](cases/README.md) | Three short ways in: leading, improving and building, each with a real case |
 | [Performance](PERFORMANCE.md) | Measured frame rates, memory and sizes |
 | [Shared cases](SHARED_CASES.md) | The cases that come with the game to share, how to make one ready, and the rules proposed for them |
 | [Write a case with the people it is about](WRITING_TOGETHER.md) | How to share the writing and the decisions, with a sheet for credit and consent. A draft that nobody has used yet |
