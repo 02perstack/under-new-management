@@ -14,6 +14,10 @@ func run() -> void:
 	one_alarm()
 	limits()
 	what_people_do()
+	the_way_round()
+	the_way_back()
+	no_way_out()
+	many_floors()
 	who_is_here()
 	saves()
 	await screen()
@@ -173,6 +177,7 @@ func errands() -> void:
 	check(Minute.runner(beyond)==-1,"but not beside a loud machine")
 	var smoky: Dictionary=drill([Vector2i(3,0),Vector2i(5,0),Vector2i(13,0)],["back"])
 	smoky.smoke=[8,1]
+	corridor(smoky,14,[[0,0]])
 	check(not heard(smoky,2,"runner") and heard(smoky,0,"smoke") and range(60).all(func(second): return at_second(smoky,0,second)==null or at_second(smoky,0,second)[0]<7),"nobody walks past the smoke")
 	var m=business()
 	Minute.start(m)
@@ -212,27 +217,179 @@ func ways_out() -> void:
 			check(not near_smoke_later(real),"nobody walks into it on the floor: %s %d" % [id,minute])
 			check(not Minute.play(real).any(func(life): return life.cut),"and on the first floor nobody is cut off: %s %d" % [id,minute])
 			check(Model.valid_systems(m.s),"the drill is valid")
-	# The smoke stands at the nearer door, so the way is to the other one.
-	var ways: Array=[m.path_context(Vector2i(-1,-1),Minute.smoke_tiles([30,30])),m.path_context()]
-	var near: Vector2i=m.receiving_cell()
-	var free: Array=[]
-	for y in m.site_height(): for x in m.site_width():
-		var cell:=Vector2i(x,y)
-		if not m.blocked(cell) and not m.route_in(ways[1],near,cell).is_empty(): free.append(cell)
-	free.sort_custom(func(a,b): return m.route_in(ways[1],near,a).size()<m.route_in(ways[1],near,b).size())
-	var far: Vector2i=free.back()
-	var stands: Vector2i=free.filter(func(cell): return m.route_in(ways[1],near,cell).size()==4)[0]
-	check(Minute.person(m,ways,"P","crew_free",stands,[near,far],[30,30]).path.back()==[near.x,near.y],"without smoke the nearer door")
-	ways[0]=m.path_context(Vector2i(-1,-1),Minute.smoke_tiles([near.x,near.y]))
-	var goes: Dictionary=Minute.person(m,ways,"P","crew_free",stands,[near,far],[near.x,near.y])
-	check(goes.path.back()==[far.x,far.y] and not Minute.smoky([near.x,near.y],stands,goes.path),"with smoke there the other one")
-	check(Minute.smoky([near.x,near.y],stands,Minute.person(m,ways,"P","crew_free",stands,[near],[near.x,near.y]).path),"and with one door that person is cut off")
+	# Smoke beside the nearer door, so the way is to the other one; with one door that person is cut off.
+	var hall: Dictionary=corridor({},20,[[0,0],[19,0]])
+	var doors: Array=[Vector2i(0,0),Vector2i(19,0)]
+	var one=func(smoke: Array, to: Array) -> Dictionary: return Minute.person("P","crew_free",Vector2i(4,0),to,Minute.search(hall,smoke,to),Minute.search(hall,[],to))
+	check(one.call([30,30],doors).path.back()==[0,0],"without smoke the nearer door")
+	check(one.call([1,0],doors).path.back()==[19,0] and not Minute.enters([1,0],one.call([1,0],doors)),"with smoke there the other one")
+	check(Minute.enters([1,0],one.call([1,0],[Vector2i(0,0)])),"and with one door that person is cut off")
 
-## People may start beside the smoke, but nobody comes within a tile of it again.
+## One row of free tiles with these doors.
+func corridor(run: Dictionary, wide: int, doors: Array) -> Dictionary:
+	run.floor=["".join(range(wide).map(func(x): return String.chr(97+(1 if x<wide-1 else 0)+(4 if x>0 else 0))))]
+	run.doors=doors
+	return run
+
+# What follows measures the walks that the replay draws, with its own distances and none of the functions that look for the way.
+
+func in_smoke(run: Dictionary, at: Array) -> bool:
+	return absi(int(at[0])-int(run.smoke[0]))<=1 and absi(int(at[1])-int(run.smoke[1]))<=1
+
+func steps_between(a: Array, b: Array) -> int:
+	return absi(int(a[0])-int(b[0]))+absi(int(a[1])-int(b[1]))
+
+## The tiles that are drawn for somebody, second by second, until they are out.
+func drawn(run: Dictionary, index: int) -> Array:
+	var life: Dictionary=Minute.play(run)[index]
+	return range(61).map(func(second): return Minute.where(run.people[index],life,second)).filter(func(at): return at!=null)
+
+## The first thing wrong in the drawn minute, "" for none: a step into the smoke, a jump, a walk over a machine, an exit without a door.
+func wrong_walk(run: Dictionary, doors: Array, machines: Array=[]) -> String:
+	var lives: Array=Minute.play(run)
+	for index in lives.size():
+		var last: Array=run.people[index].cell
+		for second in range(61):
+			var at=Minute.where(run.people[index],lives[index],second)
+			if at==null:
+				if not doors.any(func(door): return steps_between(last,door)<=1): return "%s is out without a door at 0:%02d from %s" % [run.people[index].name,second,last]
+				break
+			if steps_between(last,at)>1: return "%s jumps from %s to %s" % [run.people[index].name,last,at]
+			if in_smoke(run,at) and not in_smoke(run,last): return "%s walks into the smoke at %s, 0:%02d" % [run.people[index].name,at,second]
+			if at!=last and machines.any(func(box): return box.has_point(Vector2i(int(at[0]),int(at[1])))): return "%s walks over a machine at %s" % [run.people[index].name,at]
+			last=at
+	return ""
+
 func near_smoke_later(run: Dictionary) -> bool:
-	return range(run.people.size()).any(func(index):
-		var walk: Array=range(60).map(func(second): return at_second(run,index,second)).filter(func(at): return at!=null)
-		return Minute.smoky(run.smoke,Minute.tile(walk[0]),walk))
+	return wrong_walk(run,run.doors).contains("smoke")
+
+func boxes(m) -> Array:
+	return m.s.stations.map(func(station): return Rect2i(Vector2i(int(station.cell[0]),int(station.cell[1])),m.footprint_size(station)))
+
+## The operator stands one tile from the machine that smokes, and goes round it although the way past it is shorter.
+func the_way_round() -> void:
+	for place in [[[8,7],[9,7]],[[8,2],[8,1]]]:
+		var m=business()
+		m.s.stations.resize(3)
+		m.s.stations[2].cell=place[0]
+		for station in m.s.stations: station.rotation=0
+		var run: Dictionary={}
+		for turn in 3:
+			for worker in m.s.workers: worker.cell=place[1]
+			Minute.start(m)
+			run=Minute.data(m).minute
+			if str(run.smoke)==str(place[0]): break
+		check(str(run.smoke)==str(place[0]),"the alarm is at the third machine: %s" % str(run.smoke))
+		run.said=["leave"]
+		var walk: Array=drawn(run,0)
+		check(walk[0]==place[1] and walk.filter(func(at): return at!=place[1] and in_smoke(run,at)).size()<=1 and wrong_walk(run,run.doors,boxes(m))=="","out of the smoke at once and round it: %s %s" % [walk,wrong_walk(run,run.doors,boxes(m))])
+	# Nine tiles of smoke and somebody in the middle of one side: the clear tile beside them, not the door behind the smoke.
+	var site: Dictionary={"floor":range(9).map(func(_y): return "p".repeat(12)),"doors":[[0,4]]}
+	var goes: Array=Minute.way(Minute.search(site,[6,4],[Vector2i(0,4)]),Vector2i(7,4))
+	check(goes[0]==[8,4] and goes.size()==13 and goes.filter(func(at): return in_smoke({"smoke":[6,4]},at)).is_empty(),"away from the smoke first, then round it: %s" % str(goes))
+
+## The second reader's floor: two doors, smoke beside the first. Who is sent never comes back through it.
+func the_way_back() -> void:
+	for doors in [[[0,0],[22,0]],[[0,0]]]:
+		for known in [true,false]:
+			for stands in [4,5]: # in the smoke, and one step clear of it
+				var run: Dictionary=drill([Vector2i(stands,0),Vector2i(16,0),Vector2i(2,0)],["what","back","leave","where","who"],["crew_busy","crew_busy"])
+				run.smoke=[3,1]
+				if doors.size()>1:
+					run.people[1].merge({"far":6,"path":Minute.straight(Vector2i(16,0),Vector2i(22,0))},true)
+					run.people[0].merge({"far":22-stands,"path":Minute.straight(Vector2i(stands,0),Vector2i(22,0))},true)
+				if known: corridor(run,23,doors)
+				var where: String="%d doors, from %d, %s" % [doors.size(),stands,"floor known" if known else "older save"]
+				check(Minute.valid_minute(run,0) and wrong_walk(run,doors)=="","nobody comes back through the smoke: %s: %s" % [where,wrong_walk(run,doors)])
+				if doors.size()==1: check(Minute.result(run).next!="good","and with one door it is no good drill: "+where)
+				elif stands==5: check(Minute.play(run)[0].has("walk") and drawn(run,0).back()==[21,0],"out by the clear door: %s %s" % [where,drawn(run,0)])
+				else: check(not Minute.play(run)[0].has("walk"),"who stands in the smoke is sent nowhere: "+where)
+
+## The only door is beside the only machine: that is said before the drill, and nobody has failed one.
+func no_way_out() -> void:
+	var m=business()
+	m.s.stations.resize(1)
+	m.s.stations[0].cell=[1,5]
+	check(Minute.start(m)==Minute.NO_WAY and Minute.hindrance(m)==Minute.NO_WAY and not Minute.data(m).has("minute") and Minute.data(m).rows.is_empty(),"no drill, no row, and the reason")
+	L.select_locale("es")
+	check(L.t(Minute.NO_WAY)!=Minute.NO_WAY,"also in Spanish")
+	L.select_locale("en")
+	m.s.stations[0].cell=[6,2]
+	check(Minute.hindrance(m)=="" and Minute.start(m).contains("alarm sounds"),"with the machine moved the drill is held")
+	# A second machine where smoke shuts nobody in: the alarm is always there.
+	var two=business()
+	two.s.stations.resize(2)
+	two.s.stations[0].cell=[1,5]
+	two.s.stations[1].cell=[8,2]
+	for turn in 4:
+		Minute.start(two)
+		check(str(Minute.data(two).minute.smoke)=="[8, 2]" and not Minute.play(Minute.data(two).minute).any(func(life): return life.cut),"the alarm is where nobody is shut in")
+	# The second door locked would leave only the one in the smoke: then the series does not ask for it.
+	m.s.stations[0].cell=[1,5]
+	m.s.site={"width":m.site_width(),"height":m.site_height(),"receiving":[0,5],"dispatch":[m.site_width()-1,5]}
+	check(Minute.hindrance(m)=="" and Minute.start(m).contains("alarm sounds") and Minute.data(m).minute.you==[m.site_width()-1,5],"with a second door there is a drill, led from the clear one")
+	check(not "door" in Series.details(m),"and that door is not locked in a drill")
+
+## Floors of every kind: nobody walks into the smoke whatever is said, and on each of them some play is good.
+func many_floors() -> void:
+	var plays: Array=[]
+	for extra in [[],["contractor"],["back"],["still"],["fear"],["back","contractor"],["back","still"],["back","fear"],["contractor","still"],["contractor","fear"],["still","fear"]]:
+		for order in orders(["leave"]+extra): plays.append(order+["what","where","who"])
+	var seen: Dictionary={"floors":0,"refused":0,"large":0,"two doors":0,"beside the door":0,"starts in the smoke":0,"sent":0}
+	for seed_of in 24:
+		var chance:=RandomNumberGenerator.new()
+		chance.seed=seed_of
+		var m=business()
+		var wide: int=[12,12,16,20][seed_of%4]
+		var tall: int=[10,10,12,14][seed_of%4]
+		m.s.site={"width":wide,"height":tall,"receiving":[0,5],"dispatch":[wide-1,chance.randi_range(0,tall-1)] if seed_of%2==1 else [0,5]}
+		if seed_of%6==0: m.s.stations.resize(1)
+		for attempt in 400:
+			for index in m.s.stations.size():
+				var station: Dictionary=m.s.stations[index]
+				station.cell=[chance.randi_range(0,wide-2),chance.randi_range(0,tall-2)]
+				station.rotation=chance.randi_range(0,3)
+				station.footprint=[[1,1],[2,1],[2,2],[3,2]][chance.randi_range(0,3)]
+			if seed_of%3==0: m.s.stations[0].cell=[1,5]
+			for index in m.s.workers.size():
+				var at: Vector2i=m.service_cell(index%m.s.stations.size())
+				m.s.workers[index].cell=[at.x,at.y]
+			if m.valid_layout(): break
+		if not m.valid_layout(): continue
+		seen.floors+=1
+		var doors: Array=[m.s.site.receiving,m.s.site.dispatch]
+		for turn in m.s.stations.size():
+			var said: String=Minute.start(m)
+			if said==Minute.NO_WAY:
+				seen.refused+=1
+				check(seed_of%6==0,"only where the one machine stands at the one door: floor %d" % seed_of)
+				break
+			var run: Dictionary=Minute.data(m).minute
+			if m.s.stations.any(func(station): return station.footprint!=[1,1]): seen.large+=1
+			if seed_of%2==1: seen["two doors"]+=1
+			if seed_of%3==0: seen["beside the door"]+=1
+			if run.people.any(func(one): return in_smoke(run,one.cell)): seen["starts in the smoke"]+=1
+			var good: bool=false
+			for play in plays:
+				if good and not "back" in play: continue # the walks of the others are the same in every play
+				run.said=[]
+				for id in play: if Minute.offered(run,id): run.said.append(id)
+				if Minute.used(run).words>Minute.WORDS: continue
+				if run.said.has("back"): seen.sent+=1
+				var fault: String=wrong_walk(run,doors,boxes(m))
+				if fault!="":
+					check(false,"floor %d, %s: %s" % [seed_of,run.said,fault])
+					break
+				good=good or Minute.result(run).next=="good"
+			check(good,"some play is good on floor %d, smoke at %s, people at %s, you at %s" % [seed_of,run.smoke,run.people.map(func(one): return one.cell),run.you])
+			run.said=[]
+	check(seen.values().all(func(many): return many>0) and seen.floors==24,"every kind of floor was there: %s" % str(seen))
+
+func orders(list: Array) -> Array:
+	if list.size()<2: return [list]
+	var out: Array=[]
+	for first in list: for rest in orders(list.filter(func(one): return one!=first)): out.append([first]+rest)
+	return out
 
 func who_is_here() -> void:
 	var m=business()

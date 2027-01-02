@@ -16,11 +16,12 @@ static func rows(model, part: String) -> Array:
 ## The next alarm: the hour and the detail that were drilled least, and never those of the last drill.
 static func next_turn(model) -> Dictionary:
 	var done: Array=rows(model,"minute")
-	return {"hour":rarest(done,"hour",Minute.HOURS),"detail":rarest(done,"detail",details(model))}
+	var hour: String=rarest(done,"hour",Minute.HOURS)
+	return {"hour":hour,"detail":rarest(done,"detail",details(model,hour))}
 
-## Many floors have one door for everything; there no second one can be locked.
-static func details(model) -> Array:
-	return Minute.DETAILS.filter(func(id): return id!="door" or model.receiving_cell()!=model.dispatch_cell())
+## Many floors have one door for everything; there no second one can be locked. Nor where that would shut somebody in.
+static func details(model, hour: String="now") -> Array:
+	return Minute.DETAILS.filter(func(id): return id!="door" or model.receiving_cell()!=model.dispatch_cell() and Minute.hindrance(model,{"hour":hour,"detail":"door"})!=Minute.NO_WAY)
 
 static func rarest(done: Array, field: String, all: Array) -> String:
 	var used=func(id): return done.filter(func(row): return row.get(field,all[0])==id).size()

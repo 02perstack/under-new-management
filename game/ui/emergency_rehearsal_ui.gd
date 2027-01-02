@@ -66,10 +66,10 @@ func first_minute() -> void:
 	if run.is_empty() or run.closed:
 		if run.is_empty(): lines.append_array([words(t.intro),"",words(t.assumed)])
 		else: after(run,lines)
-		var refused: String=Minute.refusal(model())
+		var refused: String=Minute.hindrance(model())
 		if refused.is_empty(): once(L.t("Sound the drill alarm") if run.is_empty() else L.t("Sound the drill alarm again"),"Alarm",func(): act(Minute.start(model()),first_minute))
-		if not run.is_empty(): link(L.t("Repeat until it holds"),repeat_drills)
 		else: lines.append_array(["",L.t(refused)])
+		if not run.is_empty(): link(L.t("Repeat until it holds"),repeat_drills)
 	else: during(run,lines)
 	back_link()
 	finish(lines)
@@ -449,8 +449,8 @@ func repeat_drills() -> void:
 	var run: Dictionary=Minute.data(model()).get("minute",{})
 	if not run.is_empty() and not run.closed: link(L.t("Go on with the open minute"),first_minute).name="OpenMinute"
 	else:
-		var refused: String=Minute.refusal(model())
 		var turn: Dictionary=Series.next_turn(model())
+		var refused: String=Minute.hindrance(model(),turn)
 		if refused.is_empty(): once(L.f("Sound the next alarm: %s",turn_text(turn.hour,turn.detail)),"NextAlarm",func(): act(Minute.start(model(),turn),first_minute))
 		else: lines.append_array(["",L.t(refused)])
 	link(words(t.part.count),headcount).name="GoCount"

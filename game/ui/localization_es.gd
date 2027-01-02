@@ -5066,6 +5066,7 @@ const UI={
 	"Each answer to the customer takes 1 minute on top of that.":"Cada respuesta al cliente cuesta 1 minuto más.",
 	"Practise: check an automatic suggestion":"Practicar: comprobar una sugerencia automática",
 	"Practise: agree what may be watched":"Practicar: acordar qué se puede vigilar",
+	"No drill is held here yet: smoke at any machine would shut somebody in, so this floor has no clear way out. That is a fault of the floor, not of the person who leads. Put it right first: move a machine away from the way to the door, or plan a second way out.":"Aquí todavía no se hace ningún simulacro: el humo en cualquier máquina dejaría a alguien encerrado, así que esta planta no tiene una salida libre. Es un fallo de la planta, no de quien dirige. Corrígelo primero: aparta una máquina del camino a la puerta o prevé una segunda salida.",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

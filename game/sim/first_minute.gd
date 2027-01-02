@@ -30,6 +30,9 @@ const LOOK_FOR_PHONE=10
 const TIRED=3 # seconds more until somebody sets off at the end of a night shift
 const TIRED_OWN=10
 const PARTS={"minute":"minute","count":"count","restart":"back"} # the texts of each kind of row
+const STEPS=[Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP] # the bits of simulation.gd:tile_exits
+const IN_SMOKE=1000000 # one tile in the smoke weighs more than any way round it
+const NO_WAY="No drill is held here yet: smoke at any machine would shut somebody in, so this floor has no clear way out. That is a fault of the floor, not of the person who leads. Put it right first: move a machine away from the way to the door, or plan a second way out."
 const PHONE=["what","where","who","allout","vague"]
 
 static var book: Dictionary={}
@@ -74,46 +77,63 @@ static func ear(run: Dictionary) -> int:
 static func dial(run: Dictionary) -> int:
 	return DIAL+(LOOK_FOR_PHONE if detail(run)=="phone" else 0)
 
+## Why no drill can be held now, "" when one can.
+static func hindrance(model, turn: Dictionary={}) -> String:
+	var problem: String=refusal(model)
+	return NO_WAY if problem.is_empty() and scene(model,turn).is_empty() else problem
+
 ## `turn` makes it another drill (#1733): {"hour","detail"}. Then the crew has changed places and, from three people on, one is away.
 static func start(model, turn: Dictionary={}) -> String:
 	var problem: String=refusal(model)
 	if not problem.is_empty(): return problem
+	var run: Dictionary=scene(model,turn)
+	if run.is_empty(): return NO_WAY
 	var d: Dictionary=data(model)
+	d.made=int(d.made)+1
+	d.minute=run
+	return "The alarm sounds. You have one minute."
+
+## The next drill: who stands where and which machine smokes. The turn passes to the next machine where smoke would shut somebody
+## in or fill every door, and a machine with all doors clear goes first. {} where no machine is left.
+static func scene(model, turn: Dictionary) -> Dictionary:
+	var made: int=int(data(model).made)
 	var doors: Array=[model.receiving_cell(),model.dispatch_cell()]
 	var machines: int=model.s.stations.size()
-	var smoke: int=(int(model.s.minute)+int(d.made))%machines
 	var crew: Array=model.s.workers.filter(func(worker): return on_site(model,worker))
 	var cells: Array=crew.map(func(worker): return model.cell_vec(worker.cell))
 	var away: int=-1
 	if not turn.is_empty():
 		if turn.detail=="door": doors.pop_back()
-		cells=range(cells.size()).map(func(i): return cells[(i+1+int(d.made)%maxi(1,cells.size()-1))%cells.size()])
+		cells=range(cells.size()).map(func(i): return cells[(i+1+made%maxi(1,cells.size()-1))%cells.size()])
 		if turn.hour=="break": cells=together(model,cells.reduce(func(far,cell): return cell if reach(doors[0],cell)>reach(doors[0],far) else far,cells[0]),cells.size())
-		if crew.size()>2: away=int(d.made)%crew.size()
-	# Smoke beside a door would shut everybody in: then the alarm starts at the next machine, where there is one.
+		if crew.size()>2: away=made%crew.size()
+	var site: Dictionary={"floor":floor_rows(model),"doors":doors.map(func(door): return [door.x,door.y])}
+	var open: Dictionary=search(site,[],doors)
+	var second_best: Dictionary={}
 	for step in machines:
-		var next: int=(smoke+step)%machines
-		if doors.any(func(door): return reach(door,tile(model.s.stations[next].cell))<=1): continue
-		smoke=next
-		break
-	var station: Dictionary=model.s.stations[smoke]
-	var ways: Array=[model.path_context(Vector2i(-1,-1),smoke_tiles(station.cell)),model.path_context()] # round the smoke, and any way
-	var people: Array=[]
-	for index in crew.size():
-		var worker: Dictionary=crew[index]
-		if index==away: continue
-		var kind: String="crew_break" if resting(model,worker) or turn.get("hour","")=="break" else "crew_busy" if int(worker.job)>=0 else "crew_free"
-		people.append(person(model,ways,str(worker.name),kind,cells[index],doors,station.cell))
-	var you: Vector2i=doors[0]
-	var back: Vector2i=you
-	for index in model.s.stations.size():
-		var at: Vector2i=model.service_cell(index)
-		if model.floor_has(at) and reach(you,at)>reach(you,back): back=at
-	people.append(person(model,ways,contractor_name(model),"contractor",back,doors,station.cell))
-	d.made=int(d.made)+1
-	d.minute={"at":int(model.s.minute),"you":[you.x,you.y],"smoke":[int(station.cell[0]),int(station.cell[1])],"machine":str(model.station_name(station)),"people":people,"said":[],"closed":false}
-	if not turn.is_empty(): d.minute.turn={"hour":turn.hour,"detail":turn.detail,"away":str(crew[away].name) if away>=0 else ""}
-	return "The alarm sounds. You have one minute."
+		var station: Dictionary=model.s.stations[(int(model.s.minute)+made+step)%machines]
+		var smoke: Array=[int(station.cell[0]),int(station.cell[1])]
+		var safe: Array=doors.filter(func(door): return not smoky(smoke,door))
+		if safe.is_empty(): continue
+		var clear: Dictionary=search(site,smoke,doors)
+		var people: Array=[]
+		for index in crew.size():
+			if index==away: continue
+			var worker: Dictionary=crew[index]
+			var kind: String="crew_break" if resting(model,worker) or turn.get("hour","")=="break" else "crew_busy" if int(worker.job)>=0 else "crew_free"
+			people.append(person(str(worker.name),kind,cells[index],doors,clear,open))
+		var you: Vector2i=safe[0]
+		var back: Vector2i=you
+		for index in machines:
+			var at: Vector2i=model.service_cell(index)
+			if model.floor_has(at) and reach(you,at)>reach(you,back): back=at
+		people.append(person(contractor_name(model),"contractor",back,doors,clear,open))
+		if people.any(func(one): return enters(smoke,one)): continue
+		var run: Dictionary=site.merged({"at":int(model.s.minute),"you":[you.x,you.y],"smoke":smoke,"machine":str(model.station_name(station)),"people":people,"said":[],"closed":false})
+		if not turn.is_empty(): run.turn={"hour":turn.hour,"detail":turn.detail,"away":str(crew[away].name) if away>=0 else ""}
+		if safe.size()==doors.size(): return run
+		if second_best.is_empty(): second_best=run
+	return second_best
 
 ## Places side by side for a break: the free tiles nearest to `middle`.
 static func together(model, middle: Vector2i, many: int) -> Array:
@@ -125,32 +145,76 @@ static func together(model, middle: Vector2i, many: int) -> Array:
 				if maxi(absi(x),absi(y))==ring and model.floor_has(cell) and not model.blocked(cell): free.append(cell)
 	return range(many).map(func(i): return free[i%free.size()])
 
-## Somebody with the shortest way out that keeps clear of the smoke, by whichever door. Where every way leads through it, the
-## shortest one is kept and the person is cut off (see smoky).
-static func person(model, ways: Array, name: String, kind: String, cell: Vector2i, doors: Array, smoke: Array) -> Dictionary:
-	var found: Array=[]
-	for door in doors:
-		if cell==door: found.append([])
-		else:
-			var routes: Array=ways.map(func(context): return model.route_in(context,cell,door)).filter(func(path): return not path.is_empty())
-			found.append_array(routes if not routes.is_empty() else [straight(cell,door)]) # boxed in, or standing on a machine's tile
-	var clear: Array=found.filter(func(path): return not smoky(smoke,cell,path))
-	var best: Array=(found if clear.is_empty() else clear).reduce(func(least,path): return path if path.size()<least.size() else least)
-	return {"name":name,"kind":kind,"cell":[cell.x,cell.y],"far":best.size(),"path":best.slice(0,SECONDS).map(func(at): return [int(at[0]),int(at[1])])}
+## Somebody with their way out: `clear` and `open` are search() to the doors with the smoke and without it. Where every way leads
+## through the smoke, the shortest one is kept and the person is cut off (see enters).
+static func person(name: String, kind: String, cell: Vector2i, doors: Array, clear: Dictionary, open: Dictionary) -> Dictionary:
+	var best=way(clear,cell)
+	if best==null: best=way(open,cell)
+	if best==null: best=straight(cell,doors[0]) # boxed in by machines
+	return {"name":name,"kind":kind,"cell":[cell.x,cell.y],"far":best.size(),"path":best.slice(0,SECONDS)}
 
-static func smoke_tiles(smoke: Array) -> Dictionary:
-	var tiles: Dictionary={}
-	for y in range(-1,2): for x in range(-1,2): tiles[tile(smoke)+Vector2i(x,y)]=true
-	return tiles
+## Whether there is smoke on a tile: on the machine and one tile round it, from the alarm to the last second. It does not spread.
+static func smoky(smoke: Array, cell: Vector2i) -> bool:
+	return not smoke.is_empty() and reach(cell,tile(smoke))<=1
 
-## Whether a walk goes into the smoke or within one tile of it. Who stands there when the alarm sounds may walk out of it.
-static func smoky(smoke: Array, from: Vector2i, tiles: Array) -> bool:
-	var clear: bool=reach(from,tile(smoke))>1
-	for cell in tiles:
-		var near: bool=reach(tile(cell),tile(smoke))<=1
-		if near and clear: return true
-		clear=clear or not near
+## Whether somebody's way out leads from a clear tile into the smoke.
+static func enters(smoke: Array, one: Dictionary) -> bool:
+	var from: Vector2i=at_cell(one)
+	for cell in one.path:
+		if smoky(smoke,tile(cell)) and not smoky(smoke,from): return true
+		from=tile(cell)
 	return false
+
+## The one search for every walk: for each tile [cost, next tile] on the best way to the nearest goal. Nobody steps from a clear tile
+## into the smoke; who stands in it takes as few tiles of it as possible, then the shortest way. Tiles without such a way are missing.
+static func search(site: Dictionary, smoke: Array, goals: Array) -> Dictionary:
+	var best: Dictionary={}
+	for goal in goals: best[goal]=[0,null]
+	var queue: Array=best.keys()
+	var index: int=0
+	while index<queue.size():
+		var to: Vector2i=queue[index]
+		index+=1
+		var thick: bool=smoky(smoke,to)
+		var cost: int=best[to][0]+(IN_SMOKE if thick else 1)
+		for d in 4:
+			var from: Vector2i=to-STEPS[d]
+			if from.y<0 or from.y>=site.floor.size() or from.x<0 or from.x>=site.floor[from.y].length(): continue
+			if not (site.floor[from.y].unicode_at(from.x)-97)&(1<<d) or thick and not smoky(smoke,from): continue
+			if best.has(from) and best[from][0]<=cost: continue
+			best[from]=[cost,to]
+			queue.append(from)
+	return best
+
+## The tiles from here to the goal of a search(), null where there is no way.
+static func way(found: Dictionary, here: Vector2i):
+	if not found.has(here): return null
+	var path: Array=[]
+	while found[here][1]!=null:
+		here=found[here][1]
+		path.append([here.x,here.y])
+	return path
+
+## One letter a tile, "a" plus the steps that can be taken from it: the drill keeps the floor it was held on.
+static func floor_rows(model) -> Array:
+	var exits: PackedByteArray=model.tile_exits(model.path_context())
+	var wide: int=model.site_width()
+	return range(model.site_height()).map(func(y): return "".join(range(wide).map(func(x): return String.chr(97+exits[y*wide+x]))))
+
+## The floor and the doors of a drill.
+## shortcut: a drill from an older save kept neither, so it gets an open floor round its walks; drop it when those saves no longer load.
+static func site_of(run: Dictionary) -> Dictionary:
+	if run.has("floor"): return run
+	var doors: Array=[run.you]
+	var size: Vector2i=tile(run.smoke)
+	for one in run.people:
+		if not one.path.is_empty() and int(one.far)==one.path.size(): doors.append(one.path.back())
+		for cell in [one.cell]+one.path: size=size.max(tile(cell))
+	return {"floor":range(size.y+3).map(func(_y): return "p".repeat(size.x+3)),"doors":doors}
+
+static func exits_of(run: Dictionary) -> Dictionary:
+	var site: Dictionary=site_of(run)
+	return search(site,run.smoke,site.doors.map(tile))
 
 static func straight(from: Vector2i, to: Vector2i) -> Array:
 	var path: Array=[]
@@ -205,14 +269,15 @@ static func runner(run: Dictionary) -> int:
 	if "back" in run.said: before.said=run.said.slice(0,run.said.find("back"))
 	return nearest(before,play(before),used(before).seconds)
 
-## The nearest to you who is still inside, hears you and is not the one that stands still.
+## The nearest to you who is still inside, hears you, stands clear of the smoke with a clear way out and is not the one that stands still.
 static func nearest(run: Dictionary, lives: Array, second: int) -> int:
 	var you: Vector2i=tile(run.you)
 	var best: int=-1
 	var least: int=ear(run)+1
+	var ways: Dictionary=exits_of(run)
 	for index in run.people.size()-1:
 		var at=place(run,lives,index,second)
-		if index==frozen(run) or lives[index].cut or at==null or reach(you,tile(at))>=least: continue
+		if index==frozen(run) or lives[index].cut or at==null or reach(you,tile(at))>=least or smoky(run.smoke,tile(at)) or not ways.has(tile(at)): continue
 		best=index
 		least=reach(you,tile(at))
 	return best
@@ -266,7 +331,7 @@ static func play(run: Dictionary) -> Array:
 	var you:=Vector2i(int(run.you[0]),int(run.you[1]))
 	var still: int=frozen(run)
 	var lives: Array=run.people.map(func(one):
-		return {"start":-1,"cut":smoky(run.smoke,at_cell(one),one.path),"held":false,"steady":false,"knows":-1,"events":[[0,{"crew_busy":"alarm_busy","contractor":"alarm_contractor"}.get(one.kind,"alarm_free"),""]]})
+		return {"start":-1,"cut":enters(run.smoke,one),"held":false,"steady":false,"knows":-1,"events":[[0,{"crew_busy":"alarm_busy","contractor":"alarm_contractor"}.get(one.kind,"alarm_free"),""]]})
 	if still>=0: lives[still].events.clear()
 	var before: Array=[]
 	var at: int=0
@@ -321,8 +386,8 @@ static func play(run: Dictionary) -> Array:
 	return lives
 
 ## The one you send hears the name as you begin to speak and stays for the sentence. Then that person walks, one tile a second,
-## to everybody who cannot hear you, tells each of them face to face and walks out. Nobody goes past the
-## smoke: where the way of the last one told leads through it, the walk goes back the way it came.
+## to everybody who cannot hear you, the nearest first, tells each of them face to face and walks out by the nearest clear way from
+## there. Nobody goes into the smoke, nor to a place without a clear way out.
 static func send(run: Dictionary, lives: Array, from: int, at: int) -> void:
 	var sent: int=nearest(run,lives,from)
 	if sent<0: return
@@ -334,60 +399,33 @@ static func send(run: Dictionary, lives: Array, from: int, at: int) -> void:
 	life.events.append([at,"sent",""])
 	var second: int=life.start
 	var left: Array=range(run.people.size()).filter(func(index): return index!=sent and reach(tile(run.you),at_cell(run.people[index]))>ear(run))
-	var last: int=sent # whose way out the walk follows
-	var goal: int=-1
-	var way: Array=[]
+	var site: Dictionary=site_of(run)
+	var ways: Dictionary=exits_of(run)
+	var route=null
+	var known: int=-1 # how many were left when the route was looked for
 	while second<SECONDS:
 		for index in left.duplicate():
 			var beside: bool=reach(here,at_cell(run.people[index]))<=1
-			if beside and not gone(run,lives,index,second):
-				go(run,lives,index,second,"runner",str(run.people[sent].name),1)
-				last=index
+			if beside and not gone(run,lives,index,second): go(run,lives,index,second,"runner",str(run.people[sent].name),1)
 			if beside or gone(run,lives,index,second): left.erase(index)
-		if goal not in left:
-			goal=-1
-			for index in left.duplicate():
-				var there: Array=way_to(here,run.people[index])
-				if there.any(func(cell): return reach(tile(cell),tile(run.smoke))<=1):
-					left.erase(index)
-					if not life.events.any(func(event): return event[1]=="smoke"): life.events.append([second,"smoke",""])
-				elif goal<0 or there.size()<way.size():
-					goal=index
-					way=there
-			if goal<0: break
-		var step: Array=way.pop_front()
+		if left.size()!=known:
+			known=left.size()
+			var goals: Array=[]
+			for index in left:
+				for y in range(-1,2): for x in range(-1,2):
+					var cell: Vector2i=at_cell(run.people[index])+Vector2i(x,y)
+					if ways.has(cell) and not smoky(run.smoke,cell): goals.append(cell)
+			route=way(search(site,run.smoke,goals),here)
+		if route==null: break
+		var step: Array=route.pop_front()
 		here=tile(step)
 		tiles.append(step)
 		second+=1
-	if second<SECONDS: life.events.append([second,"turns",""])
-	var line: Array=line_of(run.people[last])
-	var join: int=closest(here,line)
-	var out: Array=straight(here,tile(line[join]))+line.slice(join+1)
-	if lives[last].cut or smoky(run.smoke,here,out):
-		last=sent
-		line=line_of(run.people[sent])
-		out=[life.walk.stand]+tiles.slice(0,-1)
-		out.reverse()
-		if tiles.is_empty(): out.clear()
-		out+=line.slice(closest(tile(life.walk.stand),line)+1)
-	tiles.append_array(out)
-	life.out=int(life.start)+tiles.size()+int(run.people[last].far)-run.people[last].path.size()
-
-## Somebody's place and their way to the door, tile by tile.
-static func line_of(one: Dictionary) -> Array:
-	return ([one.cell]+one.path).map(func(at): return [int(at[0]),int(at[1])])
-
-static func closest(here: Vector2i, line: Array) -> int:
-	return range(line.size()).reduce(func(best,at): return at if reach(here,tile(line[at]))<reach(here,tile(line[best])) else best,0)
-
-## The way from `here` to somebody: to the nearest tile of their way to the door, then along it.
-## shortcut: the first tiles are a straight line and may cross a machine; store routes between people when that looks wrong.
-static func way_to(here: Vector2i, one: Dictionary) -> Array:
-	var line: Array=line_of(one)
-	var join: int=closest(here,line)
-	var back: Array=line.slice(0,join)
-	back.reverse()
-	return straight(here,tile(line[join]))+back
+	if second<SECONDS:
+		if not left.is_empty(): life.events.append([second,"smoke",""])
+		life.events.append([second,"turns",""])
+	tiles.append_array(way(ways,here)) # nearest() sends nobody without one
+	life.out=int(life.start)+tiles.size()
 
 ## The second at which somebody goes without a word, -1 for never.
 static func own(run: Dictionary, lives: Array, index: int) -> int:
@@ -504,6 +542,9 @@ static func valid_minute(run, minute: int) -> bool:
 		if not one is Dictionary or not name_ok(one.get("name")) or one.get("kind") not in KINDS or (one.kind=="contractor")!=(index==run.people.size()-1) or not tile_ok(one.get("cell")): return false
 		if not Units.whole(one.get("far"),0,1000000) or not one.get("path") is Array or one.path.size()!=mini(SECONDS,int(one.far)) or not one.path.all(tile_ok): return false
 	if run.has("turn") and not (run.turn is Dictionary and run.turn.get("hour") in HOURS and run.turn.get("detail") in DETAILS and run.turn.get("away") is String and run.turn.away.length()<=120): return false
+	if run.has("floor") or run.has("doors"):
+		if not run.get("doors") is Array or run.doors.is_empty() or run.doors.size()>2 or not run.doors.all(tile_ok): return false
+		if not run.get("floor") is Array or run.floor.is_empty() or run.floor.size()>999 or not run.floor.all(func(row): return row is String and row.length() in range(1,1000) and row.lstrip("abcdefghijklmnop").is_empty()): return false
 	var seen: Array=[]
 	for id in run.said:
 		if not id is String or id!=LISTEN and (id in seen or not possible(run,id)): return false
