@@ -35,9 +35,9 @@ Dependabot watches the GitHub Actions and the Python tools (`harness/requirement
 
 The exact versions are in the parts list of the candidate. Godot does not put the versions of its own libraries there; they are in `thirdparty/README.md` of the Godot source at the matching tag. To look up a library, ask [OSV](https://osv.dev/) for the commit named there.
 
-**Last check, 31 December 2026, by a coding agent.** Sources: GitHub's advisory database (Python tools and Actions), the advisories and releases of Godot, and OSV by commit (libraries in Godot 4.7.2). No person has checked these answers.
+**Last check, 31 December 2026, by a coding agent.** Sources: GitHub's advisory database (Python tools and Actions), the advisories and releases of Godot, and OSV by commit (libraries in Godot 4.7.2). Playwright 1.66.1 was looked up on 2 January 2027. No person has checked these answers.
 
-Versions looked up: Godot Engine 4.7.2; pillow 13.0.0, numpy 2.4.6, scipy 1.17.1, playwright 1.66.0; actions/cache v6, actions/checkout v7, actions/configure-pages v6, actions/deploy-pages v5, actions/download-artifact v8, actions/setup-node v7, actions/setup-python v7, actions/upload-artifact v7, actions/upload-pages-artifact v5.
+Versions looked up: Godot Engine 4.7.2; pillow 13.0.0, numpy 2.4.6, scipy 1.17.1, playwright 1.66.1; actions/cache v6, actions/checkout v7, actions/configure-pages v6, actions/deploy-pages v5, actions/download-artifact v8, actions/setup-node v7, actions/setup-python v7, actions/upload-artifact v7, actions/upload-pages-artifact v5.
 
 Libraries in Godot 4.7.2: accesskit 0.22.3, amd-fsr 1.0.2, amd-fsr2 2.2.1, astcenc 5.3.0, basis_universal b1110111, brotli 1.2.0, certs cc4096be, clipper2 1.5.4, cvtt 350416da, d3d12ma 3.1.0, directx_headers 25411c74, doctest 2.4.12, dr_libs mp3-0.7.3, embree 4.4.0, enet 1.3.18, etcpak 2.0, freetype 2.14.3, glad 2.0.8, glslang vulkan-sdk-1.4.335.0, graphite 1.3.14, grisu2 667d0ed3, harfbuzz 14.2.0, icu4c 78.3, jolt_physics 5.5.0, libbacktrace 4d2dd0b1, libjpeg-turbo 3.1.3, libktx 4.4.2, libogg 1.3.6, libpng 1.6.58, libtheora 1.2.0, libvorbis 1.3.7, libwebp 1.6.0, manifold 3.3.2, mbedtls 3.6.7, meshoptimizer 1.1.1, mingw-std-threads c931bac2, miniupnpc 2.3.3, minizip 1.3.2, msdfgen 1.13, openxr 1.1.54, pcre2 10.47, recastnavigation 1.6.0, re-spirv 29a77fca, rvo2 f7c53802, rvo2 bfc04867, smaa 71c806a8, sdl 3.2.28, spirv-cross fb0c1a30, spirv-headers vulkan-sdk-1.4.335.0, spirv-reflect vulkan-sdk-1.4.335.0, swappy-frame-pacing 1198bb06, thorvg 1.0.3, tinyexr 1.0.13, ufbx 0.21.3, vhacd 1a49edf2, volk vulkan-sdk-1.4.335.0, vulkan vulkan-sdk-1.4.335.0, wayland 1.24.0, wayland 1.47, wslay 1.1.1+git, xatlas f700c779, zlib 1.3.2, zstd 1.5.7.
 
@@ -59,16 +59,19 @@ Libraries in Godot 4.7.2: accesskit 0.22.3, amd-fsr 1.0.2, amd-fsr2 2.2.1, astce
 
 ## Support for a frozen version
 
-**Proposed text, not approved by the owner.** It counts only after that, and for the first release at the earliest. Until then nothing is promised.
+**Approved by the owner on 2 January 2027 (#1791).** It counts from the first release. Until then there is no frozen version, and nothing is promised.
 
-A frozen version is a published release with a number such as 1.0.0. One person maintains the project, so the promise is small:
+A frozen version is a published release with a number such as 1.0.0, for a course or a company that wants the same game for a whole year. One person maintains the project, so the promise is small:
 
-1. **It never changes.** The files of a published version stay as they are. A correction gets a new number.
-2. **It stays available** on the release page for at least 24 months after its date, with its checksums, parts list and record.
-3. **Some faults are corrected** for 12 months after its date: a security problem, lost or damaged saves, a game that does not start, and learning content that is dangerously wrong. Such a correction contains nothing else. Every other fault waits for the next version.
-4. **Corrections are announced** in the changelog and on the release page, with what was wrong and who should install it. The game does not look for updates itself.
-5. **No time to fix is promised.** Reports are read by one person, who may be away.
-6. **Saves of a frozen version** open in its corrections. If a later version cannot open them, its release notes say so first.
+1. **It never changes.** The files of a published version stay as they are. A correction gets a new number, such as 1.0.1.
+2. **It stays available** on the release page for at least 24 months after its date, with its checksums, parts list and record. Keep a copy of your own as well: the [licence](../LICENSE) allows it.
+3. **Serious faults are corrected** for 12 months after its date, in the two newest frozen versions at most. Serious means: a security problem, lost or damaged saves, a game that does not start, or learning content that could get somebody hurt. Such a correction contains nothing else. Every other fault waits for the next version.
+4. **The last day stands there from the first day.** The release page gives both dates, the end of the corrections and the end of the downloads, as calendar dates.
+5. **You are told.** A serious fault that is known stands on the release page with what to do until it is corrected, and a correction says what was wrong and who should install it. The game does not look for updates itself. Choose **Watch, Custom, Releases** on GitHub to get a message.
+6. **No time to fix is promised.** One person reads the reports and may be away. A security problem goes through the [private form](../SECURITY.md).
+7. **Saves of a frozen version** open in its corrections. If a later version cannot open them, its release notes say so first.
+
+**Not promised:** that an old version runs on a later Windows, browser or phone; that laws, prices and sources in a lesson are still right after the date they were read; and help with running a class.
 
 **The record of a version.** `harness/release_record.py` writes it beside the packages: number, source revision, checksums, its section of the changelog, release gates, open points of the checklist, the people who accepted the version and where to report a fault. It names a person only if a signed review in the evidence does. Do not add names by hand.
 

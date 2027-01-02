@@ -9,7 +9,7 @@ Buttons on each page at a first launch on Windows, with no saved game. `tests/ca
 | Page | Buttons in all | A new player sees | Waits behind **Show everything** |
 |---|---|---|---|
 | Title | 10 | 7 | Create, Load game, Credits |
-| Learn | 13 | 7 | Method modules, Role days, My next cases, My decisions and rules, A method for somebody else, My practice journal |
+| Learn | 19 | 7 | Role days, Method modules, six short lessons (*A part that failed*, *An ordinary day or a change*, *A visit before the design*, *Seconds out of a line*, *A lid that does not leak*, *A door and odd parts*), My next cases, My decisions and rules, A method for somebody else, My practice journal |
 | Play | 10 | 5 | Industry Circuit, Today's challenge, Market, Container terminal, Play together |
 | Train others | 8 | 5 | Run a live exercise, Cohort and course view, Team results |
 | Create | 6 | 3 | Gallery of finished places, Make a campaign, Brand pack |
@@ -17,11 +17,22 @@ Buttons on each page at a first launch on Windows, with no saved game. `tests/ca
 
 The browser build has no **Quit** and no **Play together**, so both of these pages have one button fewer. Settings and the pause menu are left whole, because people open them to look for something.
 
-Together that is 47 buttons on the five menu pages, of which a new player sees 27. On the title alone it is three of ten, a little less than a third.
+Together that is 53 buttons on the five menu pages, of which a new player sees 27. On the title alone it is three of ten, a little less than a third.
+
+## Why this choice
+
+Looked up on 2 January 2027 through a search tool that summarises pages, not read in full. The sources are advice from designers, and none of them tested a game like this one.
+
+- A short first page is right when two things hold: what most people need stands on it, and the way to the rest is easy to see and says what is there ([Nielsen Norman Group](https://www.nngroup.com/articles/progressive-disclosure/), [Interaction Design Foundation](https://ixdf.org/encyclopedia/progressive_disclosure.html)). The second did not hold: the button gave only a number. Now it gives names.
+- More than two levels lose people, so there is one press and never a second one behind it.
+- A game should not ask for many choices before they mean something to the player, and the button to play should stand out most ([Apple, onboarding for games](https://developer.apple.com/app-store/onboarding-for-games/)).
+- On Learn a new player keeps one of each kind that is short and needs nothing else first: the first shift, a hazard, a walk, a case, a bench, a dilemma and the situation of the day. Lessons of the same kind and pages that are empty until somebody has played wait.
+
+Whether these seven are the right ones, only people who play it for the first time can show. That is a question for a test session after the launch.
 
 ## How a player gets the rest
 
-- **Show everything** at the foot of a page brings its other buttons back, for good. It says how many there are.
+- **Show everything** at the foot of a page brings its other buttons back, for good. It says how many there are and names three of them, because nobody presses a button without knowing what is behind it.
 - **Settings, Menu pages** switches between "only what a new player needs" and "everything" for all pages.
 - The title page is whole as soon as there is a saved game, because **Load game** is what a returning player looks for.
 - On the floor, **Menu, Full interface** brings everything back. Every game after the first shift has the full interface from the start.

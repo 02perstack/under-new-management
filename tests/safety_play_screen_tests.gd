@@ -11,6 +11,7 @@ const TITLES=["Emergency drills","Safety walk","Rebuild an event","Team exercise
 
 func fresh():
 	var m=business()
+	m.s.business.lead=0
 	game.model=m
 	game.ghost=m.copy_model()
 	game.refresh()
@@ -423,8 +424,12 @@ func worker_ideas() -> void:
 	Safety.report(m,0,0,"Spill","A tray could catch the fluid","concern",false)
 	var id: int=int(Safety.reports(m.s)[0].id)
 	var who: String=str(m.s.workers[0].name)
+	m.s.business.lead=-1
 	open_tab("Worker ideas")
-	check(page().contains("Nobody owns this report yet") and not offered("Pay "),"a report needs an owner first")
+	check(page().contains("Nobody owns this report yet") and not offered("Pay ") and not offered("Give report"),"a report needs an owner first")
+	press("Name who may approve a restart")
+	press("Name %s as business lead" % who)
+	check(m.s.business.lead==0 and page().contains("Nobody owns this report yet"),"with nobody named, the page lets you name somebody and comes back")
 	press("Give report %d to " % id)
 	check(not offered("Pay "),"the worker is asked before any money is spent")
 	choose("Idea:","Idea: Bunded drip trays (change)")

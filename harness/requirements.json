@@ -32771,7 +32771,7 @@
       "harness/tests/test_integrator_scripts.py"
     ],
     "dependencies": [],
-    "next_action": "The owner approves the support promise (#1791)."
+    "next_action": "None."
   },
   {
     "id": "ACC-5994",
@@ -34565,7 +34565,26 @@
  "dependencies": [
   "ACC-5993"
  ],
- "next_action": "The owner approves the support promise (#1791). No version has been released."
+ "next_action": "No version has been released."
+},
+{
+ "id": "ACC-6811",
+ "description": "A frozen version comes with a promise that the owner has approved (#1791)",
+ "acceptance": "docs/MAINTENANCE.md says how long a frozen version stays available, which faults are corrected, in which versions and until when, how a correction is announced and what is not promised. test_release_gates.py: the section names who approved it and when, and the support guide leads to it. Approved by the owner on 2 January 2027.",
+ "release": "v1",
+ "owner": "Training provider",
+ "status": "implemented",
+ "sources": [
+  "docs/MAINTENANCE.md",
+  "docs/SUPPORT_GUIDE.md"
+ ],
+ "tests": [
+  "harness/tests/test_release_gates.py"
+ ],
+ "dependencies": [
+  "ACC-6400"
+ ],
+ "next_action": "No version has been released. The release page of the first one gives both dates."
 },
 {
  "id": "ACC-6401",
@@ -36717,7 +36736,7 @@
 {
  "id": "ACC-6352",
  "description": "At a first launch about a third of each menu page waits behind one button, and nothing is removed (#1699)",
- "acceptance": "calm_start_tests.gd:pages: the buttons of the title and the four doors are counted whole and for a new player, as in docs/planning/first-hour-screens.md. Show everything says how many wait, brings them back for good and puts the keyboard on the first of them; Tab never reaches a hidden one. Settings switches it, a saved game makes the title whole, and a player who had the game before sees no change. What waits is a guess: no new player has been watched.",
+ "acceptance": "calm_start_tests.gd:pages: the buttons of the title and the four doors are counted whole and for a new player, as in docs/planning/first-hour-screens.md. Show everything says how many wait and names three of them, brings them back for good and puts the keyboard on the first of them; Tab never reaches a hidden one. Settings switches it, a saved game makes the title whole, and a player who had the game before sees no change. What waits is a guess: no new player has been watched.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -39215,6 +39234,29 @@
  "dependencies": [
   "ACC-6806"
  ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6810",
+ "description": "In a business only a named person may approve a restart after an accident, a power loss or a crisis",
+ "acceptance": "safety_incidents.gd:has_authority: with a business and no lead, floor lead or general manager, nobody at work may approve; a floor without a business, where nobody can be named, lets anybody as before. operations_desk_tests.gd:nobody_named: the page offers Name who may approve a restart instead of a button that is refused, names a person who is at work, comes back, and then the restart goes through. In the drill for a safe return only the owner may decide, on the telephone. Decided by the owner on 2 January 2027.",
+ "release": "v1",
+ "owner": "Safety",
+ "status": "implemented",
+ "sources": [
+  "game/sim/safety_incidents.gd",
+  "game/sim/simulation.gd",
+  "game/ui/desk_page.gd",
+  "game/ui/operations_desk.gd",
+  "game/ui/public_crisis_page.gd",
+  "game/ui/safety_tabs/worker_ideas.gd",
+  "game/ui/emergency_rehearsal_ui.gd"
+ ],
+ "tests": [
+  "tests/operations_desk_tests.gd",
+  "tests/safety_play_screen_tests.gd"
+ ],
+ "dependencies": [],
  "next_action": "None."
 },
 {

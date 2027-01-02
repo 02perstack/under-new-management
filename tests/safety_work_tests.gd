@@ -14,6 +14,7 @@ const Es=preload("res://game/ui/localization_es.gd")
 func fresh():
 	var m=Model.new()
 	m.start_business(1)
+	m.s.business.lead=0
 	return m
 
 func run() -> void:
@@ -73,6 +74,7 @@ func run() -> void:
 	check(JSON.stringify(challenge.s)==challenge_before,"all challenge operations preserve the live state")
 	# #539: actual report, confirmed worker suggestion, funded trial and verified credit.
 	var ideas=fresh()
+	ideas.s.business.lead=1
 	Hazards.add_area(ideas,0,"spill",3)
 	Hazards.add_area(ideas,1,"spill",3)
 	var idea_area: int=int(ideas.s.hazards.areas[0].id)

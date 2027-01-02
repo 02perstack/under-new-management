@@ -7,6 +7,8 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
 - **Pay for a year:** in a campaign or sandbox business you can agree the level of the wages for sixteen shifts and add a team bonus or a share in the profit. A bonus can go wrong: people speak less about problems. The page shows who left, deliveries on time and cost together (#1638).
+- **Who may approve a restart:** after an accident, a power loss or a crisis, a machine starts again only with the yes of a named person: the floor lead, the general manager or the business lead. Before, anybody at work could do it while no lead was named. With nobody named, the page leads to naming somebody.
+- **Show everything** on the menu pages of a new player now names what is behind it. In Spanish it also holds back the same three buttons of the title page as in English, and the page that names the makers is called Créditos again, not Abonos.
 - **The list on the door** is a dilemma about an old injustice that two groups remember differently. Repair takes four chapters, and the end says what stays open. It is a draft by an AI tool that nobody has reviewed.
 - **The table at the gate** is a dilemma about refusing a rule calmly and together. The refusal costs those who take part, the rule changes slowly, and no end is clean. It is a draft by an AI tool that nobody has reviewed.
 - **Who got which chance:** after each game year the shift report and a page show who was trained, held a post, worked overtime or was heard, and what stands out, without a verdict. The words are a draft without review (#1630).

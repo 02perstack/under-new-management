@@ -255,7 +255,7 @@ func returning(run: Dictionary, lines: Array) -> void:
 	for id in found: lines.append("  "+(machine_name(run,id.to_int())+": " if id.contains(":") else "")+words(t.checks[Back.kind_of(id)].found))
 	lines.append_array(too_early(run))
 	lines.append_array(["",L.t("WHO MAY SAY YES"),"  "+(L.f("%s, to each machine without an open check.",run.yes) if run.yes!="" else L.t("The owner, on the telephone, to each machine without an open check.") if run.owner else L.t("Nobody has said yes yet."))])
-	if not model().s.has("delegation") and int(model().s.get("business",{}).get("lead",-1))<0: lines.append("  "+L.t("No floor lead or general manager is named here, so anybody at work may decide. On a real site that person is named before the day it matters."))
+	if model().s.has("business") and not model().s.has("delegation") and int(model().s.business.get("lead",-1))<0: lines.append("  "+L.t("No lead is named here, so only the owner may decide, on the telephone. On a real site that person is named before the day it matters."))
 	lines.append_array(["",L.t("THE MACHINES")])
 	for index in run.machines.size():
 		var one: Dictionary=Back.started(run,index)

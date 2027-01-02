@@ -2144,6 +2144,7 @@ const MESSAGES={
 	# Pay for a year (#1638)
 	"Share of the year: %s for the crew.":"o",
 	"Paid %s of bonus for the last shift.":"o",
+	"%s is now the business lead.":"o",
 	# The wage tax (#1738)
 	"Wage tax is on. The first payment is due in shift %d.":"n",
 	"The wage tax is now due in shift %d and costs %s more.":"no",

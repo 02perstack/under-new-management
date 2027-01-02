@@ -55,6 +55,9 @@ func follow(id: String, entry: Dictionary) -> void:
 	bilingual(entry,id)
 	check(not RoleDay.roles().has(id) and entry.play_goals.is_empty() and entry.review.status=="draft, not reviewed by anyone","ACC-4260: no goals, no score, and marked as an unreviewed draft: "+id)
 	check(entry.moments.size() in range(3,6) and entry.moments.all(func(m): return m.options.size() in [2,3]) and entry.tradeoffs.size()>=3,"ACC-4260: a few moments, each with two or three options, and what each road gains and costs: "+id)
+	var opening=preload("res://game/sim/simulation.gd").new()
+	if entry.play.setup.has("business"): RoleDay._setup(opening,entry.play.setup)
+	check(entry.play.setup.get("appoint",[]).all(func(named): return opening.s.get("delegation",{}).get("roles",{}).has(named.role)),"everybody whom the setup appoints is qualified and appointed: "+id)
 	var own: Array=written(entry,[])
 	var ends: Dictionary={}
 	for picks in paths(entry.moments):

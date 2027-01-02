@@ -30,6 +30,7 @@ func both(value, where: String) -> void:
 func business():
 	var m=Model.new()
 	m.start_business(1)
+	m.s.business.lead=0
 	return m
 
 func drill(m) -> Dictionary:

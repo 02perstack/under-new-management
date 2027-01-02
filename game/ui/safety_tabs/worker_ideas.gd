@@ -47,6 +47,7 @@ func build(ui, lines: Array) -> void:
 	var approver: int=-1
 	for index in model.s.workers.size():
 		if approver<0 and Safety.has_authority(model,index): approver=index
+	if approver<0: ui.authority_link("",approver,Callable(),func(): ui.open())
 	if not record.has("investigation"):
 		lines.append(L.t("Nobody owns this report yet. Give it an owner before you try a fix."))
 		if approver>=0: ui.link(L.f("Give report %d to %s",[id,ui.worker_name(approver)]),func():

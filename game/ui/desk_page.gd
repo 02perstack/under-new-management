@@ -70,6 +70,19 @@ func settle_scroll(first: Button) -> void:
 		scroll.ensure_control_visible(first)
 		at=scroll.scroll_vertical
 
+## An action that only a named person may take. With nobody named at work, the page leads to naming somebody instead of a button that is refused.
+func authority_link(caption: String, by: int, action: Callable, reopen: Callable) -> void:
+	if by>=0: link(L.f(caption,[worker_name(by)]),action)
+	elif model().s.has("business") and not main.report_links.get_children().any(func(node): return node.has_meta("names_lead") and not node.is_queued_for_deletion()):
+		link(L.t("Name who may approve a restart"),func(): name_lead(reopen)).set_meta("names_lead",true)
+
+func name_lead(reopen: Callable) -> void:
+	begin("WHO MAY APPROVE A RESTART","name_lead")
+	for index in model().s.workers.size():
+		if model().SafetyIncidents.present(model(),index): link(L.f("Name %s as business lead",[worker_name(index)]),func(): act(model().name_business_lead(index),reopen))
+	link(L.t("Back"),reopen)
+	finish([L.t("Nobody who may approve a restart is named and at work. The machine stays off until one person is, so that everybody knows whose yes counts. You can change the lead at any time under Business.")])
+
 ## Who did something that is on record: -1 stands for somebody whose place in the crew went with them to another site.
 func recorded_name(index: int) -> String: return worker_name(index) if index>=0 else L.t(model().SafetyIncidents.ELSEWHERE)
 

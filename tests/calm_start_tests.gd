@@ -9,6 +9,8 @@ const SimpleMode=preload("res://game/ui/simple_mode.gd")
 ## The same count stands in docs/planning/first-hour-screens.md: page -> [buttons in all, for a new player].
 ## The floor of a full game, and of a new player in the first shift, in the same table.
 const FLOOR=[44,23]
+const WAITS={"title":"Create, Load game, Credits","door_Learn":"Role days, Method modules, A part that failed and more","door_Play":"Industry Circuit, Today's challenge, Market and more",
+	"door_Train others":"Run a live exercise, Cohort and course view (instructor), Team results (class comparison)","door_Create":"Gallery of finished places, Make a campaign, Brand pack"}
 const COUNT={"title":[10,7],"door_Learn":[19,7],"door_Play":[10,5],"door_Train others":[8,5],"door_Create":[6,3]}
 
 func settle(frames: int=3) -> void:
@@ -76,7 +78,8 @@ func pages(shell, page: String) -> void:
 	await show_page(shell,page)
 	check(captions(shell).size()==COUNT[page][1],"%s for a new player: %s" % [page,captions(shell)])
 	var button: Button=more(shell)
-	check(button!=null and button.text=="Show everything (%d more)" % (COUNT[page][0]-COUNT[page][1]),"the button says how many wait")
+	check(button!=null and button.text.get_slice("\n",0)=="Show everything (%d more)" % (COUNT[page][0]-COUNT[page][1]),"the button says how many wait")
+	check(button.text.get_slice("\n",1)==WAITS[page],"and what, before anybody presses it: "+button.text)
 	# harness/web_smoke.py walks these two pages by Tab at a first launch.
 	if page=="title": check(captions(shell).find("Settings")==5 and captions(shell).find("Play")==3,"web_smoke.py counts the title: %s" % [captions(shell)])
 	if page=="door_Play": check(captions(shell).find("Sandbox practice")==4,"web_smoke.py counts Play: %s" % [captions(shell)])
@@ -172,5 +175,7 @@ func settings_page(shell) -> void:
 	check(Calm.shown(shell).is_empty(),"the calmer screen starts folded again")
 	L.select_locale("es")
 	await show_page(shell,"door_Learn")
-	check(more(shell)!=null and more(shell).text=="Mostrar todo (12 más)","in Spanish the same buttons wait")
+	check(more(shell)!=null and more(shell).text=="Mostrar todo (12 más)\nJornadas por puesto, Módulos de método, Una pieza que falló y más","in Spanish the same buttons wait")
+	await show_page(shell,"title")
+	check(more(shell)!=null and more(shell).text=="Mostrar todo (3 más)\nCrear, Cargar partida, Créditos","on the title too: "+(more(shell).text if more(shell)!=null else "none"))
 	L.select_locale("en")

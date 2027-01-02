@@ -39,7 +39,7 @@ static func rows(model) -> Array:
 		if job.has("returned_at"): add.call("external","Returns","Order %02d returned by the customer",[int(job.id)+1],int(job.price)*100)
 		if job.has("replaces"): add.call("external","Replacements","Order %02d replaced at no charge",[int(job.replaces)+1],int(job.get("cost_cents",0)))
 	for case in s.get("outbound",{}).get("returns",[]):
-		if case.resolution.get("kind","")=="credit": add.call("external","Credits","Return %s credited",[case.id],int(case.resolution.amount)*100)
+		if case.resolution.get("kind","")=="credit": add.call("external","Customer credits","Return %s credited",[case.id],int(case.resolution.amount)*100)
 	return found
 
 static func totals(model) -> Dictionary:
