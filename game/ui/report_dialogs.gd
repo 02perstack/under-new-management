@@ -2049,6 +2049,7 @@ func show_report() -> void:
 		preload("res://game/ui/spoke_up_ui.gd").report(main)
 		EveningUi.report(main)
 		preload("res://game/ui/chances_ui.gd").report(main)
+		preload("res://game/ui/pay_ui.gd").report(main)
 		HarmLines.report(main)
 		if not failed: NaturalStop.report(main)
 	fold_tools()

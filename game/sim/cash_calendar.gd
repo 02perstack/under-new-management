@@ -8,6 +8,7 @@ const LatePayers=preload("res://game/sim/late_payers.gd")
 const Financing=preload("res://game/sim/financing.gd")
 const Insurance=preload("res://game/sim/insurance.gd")
 const SmallPurchases=preload("res://game/sim/small_purchases.gd")
+const PayPlan=preload("res://game/sim/pay_plan.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
 const WEEK=5
@@ -33,10 +34,13 @@ static func payments(model, agreed_only: bool=false) -> Array:
 	var today: Dictionary=model.cash_outlook()
 	var wages: Array=[float(today.payroll)]
 	var carrying: int=model.carrying_cost()
+	var next_level: int=int(PayPlan.book(model).get("next",{}).get("percent",PayPlan.percent(model)))
 	for day in range(1,DAYS):
 		var wage: float=0.0
 		for minute in range(0,model.SHIFT_LENGTH,SAMPLE): wage+=model.wage_per_minute(close+(day-1)*model.SHIFT_LENGTH+minute)*SAMPLE
-		wages.append(wage)
+		wages.append(wage*next_level/PayPlan.percent(model))
+	var team: Array=PayPlan.expected(model,DAYS)
+	for day in range(1,DAYS): if team[day]>0: rows.append({"id":"team:%d" % day,"day":day,"kind":"team","amount":-team[day]})
 	for day in DAYS:
 		rows.append({"id":"wages:%d" % day,"day":day,"kind":"wages","amount":-roundi(wages[day])})
 		rows.append({"id":"carrying:%d" % day,"day":day,"kind":"carrying","amount":-(int(today.carrying) if day==0 else carrying)})
@@ -46,7 +50,7 @@ static func payments(model, agreed_only: bool=false) -> Array:
 		var before: float=float(model.shift_finances().get("labor",0.0))
 		var counted: int=0
 		while due<DAYS:
-			for index in range(counted,due): before+=float(wages[index])
+			for index in range(counted,due): before+=float(wages[index])+team[index+1]
 			counted=due
 			var first: bool=due==int(tax.next)-int(model.s.business.shift)
 			rows.append({"id":"tax:%d" % (int(model.s.business.shift)+due),"day":due,"kind":"tax","amount":-(WageTax.amount(model,before) if first else roundi(before*WageTax.PERCENT/100.0))})

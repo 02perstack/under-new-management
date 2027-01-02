@@ -352,6 +352,7 @@
     "partial_blueprint_ui_tests.gd",
     "pass_marks_tests.gd",
     "passed_on_tests.gd",
+    "pay_plan_tests.gd",
     "people_case_tests.gd",
     "people_friend_tests.gd",
     "people_leaving_tests.gd",
@@ -2757,6 +2758,10 @@
     },
     "chances_tests.gd": {
       "pattern": "PASS: chances \\d+ checks",
+      "count": 1
+    },
+    "pay_plan_tests.gd": {
+      "pattern": "PASS: pay plan \\d+ checks",
       "count": 1
     }
   }

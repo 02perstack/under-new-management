@@ -27,6 +27,7 @@ extends "res://game/ui/desk_page.gd"
 ##                  person is doing now, fatigue and the safety controls in force.
 ##   HC-21          SITE CASES shows the imported case's brief above its scripted disruptions.
 
+const PayUi=preload("res://game/ui/pay_ui.gd")
 const RecognitionUi=preload("res://game/ui/recognition_ui.gd")
 const StandardsUi=preload("res://game/ui/standards_ui.gd")
 const SkillsMatrix=preload("res://game/sim/skills_matrix.gd")
@@ -123,6 +124,7 @@ func open_desk() -> void:
 		var culture=load("res://game/ui/culture_page.gd").new(main)
 		culture.back=open_desk
 		culture.open())
+	link(L.t(PayUi.LINK),func(): PayUi.show(main,open_desk))
 	heading("This shift")
 	link(L.t("Roster board"),show_roster)
 	link(L.t("Before the shift"),func(): main.preparation_page.open())

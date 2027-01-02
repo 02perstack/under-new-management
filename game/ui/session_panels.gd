@@ -573,8 +573,7 @@ func render_profile() -> void:
 	if not colleagues.is_empty(): facts.append(L.t("Working rapport")+"   "+", ".join(colleagues))
 	if not facts.is_empty(): note(profile,"\n".join(facts),UiTheme.CREAM)
 	var licences: Array=worker.get("licences",[]).map(func(key): return L.t(str(key)))
-	var fallback: float=0.0 if model.s.get("workplace",{}).get("custom_roster",false) else 0.5
-	note(profile,L.f("Wage %s/h · %s",[model.dollars(roundi(60.0*float(worker.get("wage",fallback)))),L.f("Licences: %s",", ".join(licences)) if not licences.is_empty() else L.t("No licences")]))
+	note(profile,L.f("Wage %s/h · %s",[model.dollars(roundi(60.0*model.worker_wage(worker))),L.f("Licences: %s",", ".join(licences)) if not licences.is_empty() else L.t("No licences")]))
 	var active: Array=model.s.workers.filter(func(w): return not w.has("departed"))
 	note(profile,L.t("Qualifications by process")+"   /   "+L.t("Rostered skills, including people off shift"),UiTheme.TEAL_TINT)
 	for kind in model.workplace_stages():

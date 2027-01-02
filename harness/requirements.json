@@ -37453,5 +37453,80 @@
   "ACC-4260"
  ],
  "next_action": "A person who knows the subject checks the case; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6806",
+ "description": "The owner sets the level of the wages for a game year of sixteen shifts; it begins with the next shift and shows in morale and notices (#1638, criterion 1)",
+ "acceptance": "pay_plan_tests.gd: off, wages and pages: without an agreement every figure stays as it was; the new wage is paid by the floor, holds for the year and stays afterwards",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/pay_plan.gd",
+  "game/ui/pay_ui.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/pay_plan_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watch whether owners understand that the wages stay after the year."
+},
+{
+ "id": "ACC-6807",
+ "description": "A team bonus for shifts with enough deliveries on time can also go wrong: people speak less about problems, and a missed bonus sets them against each other (#1638, criterion 2)",
+ "acceptance": "pay_plan_tests.gd: bonus and two_sites: paid once a shift to the people at work, booked as wages; a missed one pays nothing and takes morale and rapport; after some shifts somebody keeps quiet",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/pay_plan.gd",
+  "game/sim/crew_wellbeing.gd"
+ ],
+ "tests": [
+  "tests/pay_plan_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6806"
+ ],
+ "next_action": "Tune the invented figures with playtests."
+},
+{
+ "id": "ACC-6808",
+ "description": "A share in the year's profit is paid once, by the shifts each person was with the company, and a loss pays nothing and takes nothing (#1638)",
+ "acceptance": "pay_plan_tests.gd: share, loss, absent, campaign_end, calendar and saves: once across saves, years, the end of the campaign, a second site and people who are ill, left or were hired; it stands in the cash statement, the accounts and the cash calendar",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/pay_plan.gd",
+  "game/sim/cash_calendar.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/pay_plan_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6806"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6809",
+ "description": "Turnover, service and cost of each year of pay stand together on one page (#1638, criterion 3)",
+ "acceptance": "pay_plan_tests.gd: pages: people who left, deliveries on time, wages, bonus, share and profit of the running and the past years, in English and Spanish, in small windows and with the keys alone",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/pay_ui.gd"
+ ],
+ "tests": [
+  "tests/pay_plan_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6806"
+ ],
+ "next_action": "None."
 }
 ]

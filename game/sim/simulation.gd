@@ -203,6 +203,7 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const LatePayers=preload("res://game/sim/late_payers.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
+const PayPlan=preload("res://game/sim/pay_plan.gd")
 const ForeignOrder=preload("res://game/sim/foreign_order.gd")
 const Insurance=preload("res://game/sim/insurance.gd")
 const Chances=preload("res://game/sim/chances.gd")
@@ -1009,7 +1010,8 @@ func wage_per_minute(at_minute: int=-1) -> float:
 	return wages
 
 func worker_wage(worker: Dictionary) -> float:
-	return float(worker.get("wage",0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5))
+	var wage: float=float(worker.get("wage",0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5))
+	return wage if worker.has("temporary") or PayPlan.percent(self)==100 else wage*PayPlan.percent(self)/100.0 # somebody hired for one shift has an own price
 
 ## #168: the wage of every worker who processed an order during `minute`; it is capitalised to work in progress.
 ## Station processing and routed-task minutes count; external changeover preparation stays in wages.
@@ -1991,6 +1993,7 @@ func next_business_shift() -> String:
 				var plan: Dictionary=business.product_plan
 				business.product_plan={"sector":business.sector,"module":0,"quantity":1,"revision":int(plan.revision)+1}
 	Wellbeing.close_shift(self)
+	var crew_pay: Dictionary=PayPlan.close_shift(self)
 	PerformanceTrend.record(self,int(business.shift))
 	business.shift+=1
 	if s.minute-shift_start()==SHIFT_LENGTH: business.erase("last_start")
@@ -2014,7 +2017,7 @@ func next_business_shift() -> String:
 		s[key]=0
 	var closing_wages: float=float(shift_finances().get("labor",0.0))
 	begin_shift_finances()
-	WageTax.next_shift(self,closing_wages)
+	WageTax.next_shift(self,closing_wages+PayPlan.next_shift(self,crew_pay))
 	Insurance.next_shift(self)
 	SmallPurchases.next_shift(self)
 	business.demand_level=demand_level()
@@ -4764,6 +4767,7 @@ static func systems() -> Array[Dictionary]:
 		{name="insurance",valid=func(st): return Insurance.valid_state(st)},
 		{name="small purchases",valid=func(st): return SmallPurchases.valid_state(st)},
 		{name="large order",valid=func(st): return LosingOrder.valid_state(st)},
+		{name="pay for a year",valid=func(st): return PayPlan.valid_state(st)},
 		{name="wage tax",valid=func(st): return WageTax.valid_state(st)},
 		{name="late payer",valid=func(st): return LatePayers.valid_state(st)},
 		{name="site stock",valid=func(st): return SiteStock.valid_state(st),advance=func(sim): if sim.s.has(SiteStock.KEY): SiteStock.advance(sim)},

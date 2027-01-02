@@ -256,7 +256,7 @@ static func action_cost(model, action: String, target: int, minutes: int) -> int
 			return 0 if target>=0 and target<model.s.stations.size() else -1
 		"overtime":
 			if target<0 or target>=model.s.workers.size() or minutes<1 or minutes>model.SHIFT_LENGTH: return -1
-			var wage: float=float(model.s.workers[target].get("wage",0.5))
+			var wage: float=model.worker_wage(model.s.workers[target])
 			return ceili(wage*minutes*OVERTIME_PERCENT/100.0)
 		"quality_hold":
 			return 0
