@@ -63,6 +63,7 @@ const TEMPLATES=[
 	"%s handed in notice (%s). Talk to them before shift %d.",
 	"%s works at %s. Switch to that site under Sites to talk to them.",
 	"%s will leave after finishing their current assignment.",
+	"A year has ended. The culture page shows who got which chance.",
 	"%s has left the company (%s). Their assignments are released.",
 	"%s asked for %dm away %s for %s.",
 	"%s is unwell and away for the first %dm. Plan cover; nothing is held against them.",
@@ -1568,7 +1569,7 @@ const MESSAGES={
 	"%s reported a near miss at %s: %s":"ott",
 	"%s reported a concern at %s: %s":"ott",
 	"Picked %s: %d travel minutes, %d units expire this shift.":"tnn",
-	"%s joined for $%d and earns $36/hr.":"on",
+	"%s joined for $%d and earns $%d/hr.":"onn",
 	"%s p-chart: %d subgroups of %d, centre %s (baseline %d/%d).":"onnonn",
 	"Out of control (%s): every order is sampled at this gate until a corrective adjustment is made and the alarm is cleared.":"o",
 	"Adjustments: %d, of which %d made while the chart was in control (tampering).":"nn",
@@ -2140,6 +2141,9 @@ const MESSAGES={
 	"%s works for %s now. It looks busy, and pays %s for material before any money comes.":"ooo",
 	"%s has no room for its regular customers this shift: the large order fills its machines.":"o",
 	"%s was paid %s. The work cost it %s: it lost %s.":"oooo",
+	# Pay for a year (#1638)
+	"Share of the year: %s for the crew.":"o",
+	"Paid %s of bonus for the last shift.":"o",
 	# The wage tax (#1738)
 	"Wage tax is on. The first payment is due in shift %d.":"n",
 	"The wage tax is now due in shift %d and costs %s more.":"no",

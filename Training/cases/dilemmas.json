@@ -3984,6 +3984,10 @@
    "review": {
     "status": "draft, not reviewed by anyone"
    },
+   "warning": {
+    "en": "In this scene people come into danger, and one of them may have to go to hospital. No injury is described in detail.",
+    "es": "En esta escena hay personas en peligro, y puede que una de ellas acabe en el hospital. Ninguna lesión se describe con detalle."
+   },
    "title": {
     "en": "Past the limit",
     "es": "Más allá del límite"
@@ -8688,6 +8692,10 @@
    "issue": 1603,
    "review": {
     "status": "draft, not reviewed by anyone"
+   },
+   "warning": {
+    "en": "In this scene somebody puts others down at work, once in front of a customer.",
+    "es": "En esta escena alguien desprecia a otras personas en el trabajo, una vez delante de un cliente."
    },
    "title": {
     "en": "The best pair of hands",
@@ -14671,6 +14679,2784 @@
      "cost": {
       "en": "It costs the time of everybody, those who can do it as well.",
       "es": "Cuesta el tiempo de todos, también de quienes ya saben."
+     }
+    }
+   ]
+  },
+  "a-copy-please": {
+   "issue": 1626,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "warning": {
+    "en": "This scene is about hands hurt at a machine, and about a manager who uses his power against you. Somebody may be hurt again. No injury is described in detail.",
+    "es": "Esta escena trata de manos heridas en una máquina y de un jefe que usa su poder contra ti. Puede que alguien vuelva a hacerse daño. Ninguna lesión se describe con detalle."
+   },
+   "title": {
+    "en": "A copy, please",
+    "es": "Una copia, por favor"
+   },
+   "question": {
+    "en": "You ask for a paper, and your manager says no. You need this job. What do you do with the no?",
+    "es": "Pides un papel, y tu jefe dice que no. Necesitas este trabajo. ¿Qué haces con ese no?"
+   },
+   "sources": [
+    {
+     "publisher": "U.S. OSHA",
+     "title": "29 CFR 1904.35, Employee involvement",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.35",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "U.S. OSHA",
+     "title": "29 CFR 1904.36, Prohibition against discrimination",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.36",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "U.S. OSHA",
+     "title": "29 CFR 1904.1 and 1904.2, Partial exemptions by size and by industry",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "U.S. OSHA",
+     "title": "OSH Act of 1970, section 11",
+     "url": "https://www.osha.gov/laws-regs/oshact/section_11",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "U.S. OSHA",
+     "title": "Worker rights and protections",
+     "url": "https://www.osha.gov/workers",
+     "accessed": "2027-01-01"
+    }
+   ],
+   "play": {
+    "length": 200,
+    "measures": [
+     "right_ask",
+     "right_reply",
+     "right_back",
+     "right_copy",
+     "right_clamp",
+     "saturdays"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "A copy, please",
+      "owner": "Jules"
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_copy",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "An hour later the copy lies on your bench. Four people have been hurt this year, all four at your clamp. Each time a hand was still inside when the pedal went down.",
+       "es": "Una hora después la copia está en tu banco. Este año se han hecho daño cuatro personas, las cuatro en tu mordaza. Cada vez la mano seguía dentro cuando alguien pisó el pedal."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_copy",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "right_reply",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "Monday, five minutes before the end of the day. The copy lies on your bench. Four people have been hurt this year, all four at your clamp. Each time a hand was still inside when the pedal went down.",
+       "es": "Lunes, cinco minutos antes del final de la jornada. La copia está en tu banco. Este año se han hecho daño cuatro personas, las cuatro en tu mordaza. Cada vez la mano seguía dentro cuando alguien pisó el pedal."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_reply",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "Thursday. The owner has had a letter from the authority. Paul brings you the copy himself and does not ask who rang. Four people have been hurt this year, all four at your clamp. Each time a hand was still inside when the pedal went down.",
+       "es": "Jueves. El dueño ha recibido una carta de la autoridad. Paul te trae la copia en persona y no pregunta quién llamó. Este año se han hecho daño cuatro personas, las cuatro en tu mordaza. Cada vez la mano seguía dentro cuando alguien pisó el pedal."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_copy",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "On Monday a sheet lies on your bench: four injuries this year. It does not say at which machine.",
+       "es": "El lunes hay una hoja en tu banco: cuatro heridos este año. No dice en qué máquina."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_clamp",
+        "at_least": 0,
+        "at_most": 0
+       },
+       {
+        "fact": "right_copy",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 140,
+      "after": {
+       "en": "Nine weeks later the clamp catches Sam's hand. It is the fifth one this year. Sam is off work for three weeks.",
+       "es": "Nueve semanas después la mordaza le pilla la mano a Sam. Es la quinta este año. Sam está tres semanas de baja."
+      }
+     },
+     {
+      "do": "away",
+      "worker": 3,
+      "start": 141,
+      "end": 400,
+      "at": 140,
+      "if": [
+       {
+        "fact": "right_clamp",
+        "at_least": 0,
+        "at_most": 0
+       },
+       {
+        "fact": "right_copy",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 120,
+      "after": {
+       "en": "Three weeks later your Saturdays are back. The clamp has a guard that closes before it presses. Beside the clock hangs a sheet with the owner's signature: whoever asks for the log gets a copy the next working day.",
+       "es": "Tres semanas después han vuelto tus sábados. La mordaza tiene una protección que se cierra antes de apretar. Junto al reloj cuelga una hoja con la firma del dueño: quien pida el registro recibe una copia al siguiente día laborable."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "saturdays",
+        "at_least": 11,
+        "at_most": 11
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "Eleven weeks later. The authority has asked its questions, and the firm gives in: your Saturdays are back, and the missed ones are paid.",
+       "es": "Once semanas después. La autoridad ha hecho sus preguntas, y la empresa cede: han vuelto tus sábados, y los perdidos se pagan."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "saturdays",
+        "at_least": 12,
+        "at_most": 12
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "Eleven weeks later. The authority closes the file: nothing shows that Paul knew of your request on the Wednesday when he wrote the roster.",
+       "es": "Once semanas después. La autoridad cierra el expediente: nada demuestra que Paul conociera tu petición el miércoles en que hizo el cuadrante."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "right_clamp",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 151,
+      "after": {
+       "en": "You had sent the four dates along. Since week five the clamp has had a guard that closes before it presses.",
+       "es": "Habías adjuntado las cuatro fechas. Desde la quinta semana la mordaza tiene una protección que se cierra antes de apretar."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "Ten weeks later, the yearly talk. \"That was back in the spring,\" says Paul, and turns the page. A complaint to the authority had to be sent within thirty days.",
+       "es": "Diez semanas después, la entrevista anual. «Eso fue en primavera», dice Paul, y pasa la página. Una queja ante la autoridad había que enviarla en treinta días."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "right_back",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "right_copy",
+        "at_least": 1,
+        "at_most": 2
+       }
+      ],
+      "at": 151,
+      "after": {
+       "en": "The clamp still has no guard. You have shown Sam where the four hands were, and Sam keeps his well away.",
+       "es": "La mordaza sigue sin protección. Le has enseñado a Sam dónde estaban las cuatro manos, y él aparta bien las suyas."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "crew_today"
+     ],
+     "labels": {
+      "crew_today": {
+       "en": "At work today, of those you know",
+       "es": "Hoy trabajan, de la gente que conoces"
+      }
+     },
+     "hidden": [
+      {
+       "id": "log",
+       "why": {
+        "en": "What the log says, and whether your manager may keep it back.",
+        "es": "Qué dice el registro, y si tu jefe puede guardárselo."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Tuesday. You work at the assembly clamp of a firm with fourteen people, somewhere in the United States. In March the clamp caught two of your fingers. They have healed. Yesterday Jules said: \"You were not the first.\" The firm writes its injuries into a log, and you have asked Paul, who manages the workshop, for a copy. \"That is internal,\" he said, and walked on.",
+      "es": "Martes. Trabajas en la mordaza de montaje de una empresa de catorce personas, en algún lugar de Estados Unidos. En marzo la mordaza te pilló dos dedos. Ya se han curado. Ayer Jules te dijo: «No fuiste la primera vez». La empresa anota los heridos en un registro, y le has pedido una copia a Paul, que dirige el taller. «Eso es interno», dijo, y siguió andando."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask Ren, whom the crew has elected to speak for it, to go to Paul with you",
+        "es": "Pedirle a Ren, a quien el equipo eligió como portavoz, que vaya contigo a ver a Paul"
+       },
+       "after": {
+        "en": "You sign one line: Ren may ask for the log in your name. In the office Ren puts it on the desk and says what you want. Paul looks at the two of you differently from the way he looked at you alone. \"I will see,\" he says. Ren writes down the day and the hour.",
+        "es": "Firmas una línea: Ren puede pedir el registro en tu nombre. En el despacho Ren la deja sobre la mesa y dice lo que quieres. Paul no os mira a los dos como te miraba a ti a solas. «Ya veré», dice. Ren apunta el día y la hora."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right ask",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask again in writing: a copy of this year's log, with today's date",
+        "es": "Pedirlo otra vez por escrito: una copia del registro de este año, con la fecha de hoy"
+       },
+       "after": {
+        "en": "Four lines. You keep a photo of them. Paul reads them twice. \"Since when do we write each other letters?\"",
+        "es": "Cuatro líneas. Te guardas una foto. Paul las lee dos veces. «¿Desde cuándo nos escribimos cartas?»"
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right ask",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Go to Paul after work and tell him what worries you",
+        "es": "Ir a ver a Paul al salir y contarle qué te preocupa"
+       },
+       "after": {
+        "en": "He makes you a coffee and listens. \"I do understand you. Let me see what I can do.\" You feel better on the way home. Nobody has written anything down.",
+        "es": "Te prepara un café y te escucha. «Te entiendo, de verdad. A ver qué puedo hacer». De camino a casa te sientes mejor. Nadie ha escrito nada."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right ask",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 50,
+     "prompt": {
+      "en": "Friday. \"There are names in that log,\" says Paul. \"I protect your colleagues. You will not get it.\" It sounds decent.",
+      "es": "Viernes. «En ese registro hay nombres», dice Paul. «Yo protejo a tus compañeros. No te lo voy a dar». Suena decente."
+     },
+     "also": [
+      {
+       "fact": "right_ask",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "He has your letter in his hand.",
+       "es": "Tiene tu carta en la mano."
+      },
+      {
+       "fact": "right_ask",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "He has to say it to Ren as well, and Ren asks him to put the reason in writing. Paul says nothing for a moment.",
+       "es": "Tiene que decírselo también a Ren, y Ren le pide que escriba el motivo. Paul se queda un momento callado."
+      },
+      {
+       "fact": "right_ask",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "He does not mention the coffee.",
+       "es": "Del café no dice nada."
+      },
+      {
+       "fact": "right_ask",
+       "at_least": 1,
+       "en": "Behind him hangs the poster of the safety authority, with a telephone number.",
+       "es": "Detrás de él cuelga el cartel de la autoridad de seguridad, con un número de teléfono."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Say that the totals for the year will do, with no names and no dates in them",
+        "es": "Decirle que te basta con los totales del año, sin nombres y sin ninguna fecha"
+       },
+       "after": {
+        "en": "Paul is relieved. \"You see, we can talk.\" It looks like peace.",
+        "es": "Paul se siente aliviado. «¿Ves? Hablando se entiende la gente». Parece la paz."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right reply",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Look up the rule for this log, and read it to him",
+        "es": "Buscar la norma sobre ese registro, y leérsela"
+       },
+       "after": {
+        "en": "It stands on the authority's page. Whoever works here may have a copy, and the names stay in it. The firm has until the end of the next business day. Paul reads it on your phone, twice.",
+        "es": "Está en la página de la autoridad. Quien trabaja aquí puede pedir una copia, y los nombres se quedan en ella. La empresa tiene hasta el final del siguiente día laborable. Paul lo lee en tu teléfono, dos veces."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right reply",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "right_ask",
+         "at_least": 1,
+         "at_most": 2,
+         "en": "Then he looks at the date of your request. \"That was Tuesday,\" he says.",
+         "es": "Luego mira la fecha de tu petición. «Eso fue el martes», dice."
+        },
+        {
+         "fact": "right_ask",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "\"Then the day begins now,\" he says. \"I only remember a coffee.\"",
+         "es": "«Entonces el plazo empieza ahora», dice. «Yo solo recuerdo un café»."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ring the number on the poster and ask what holds, without your name",
+        "es": "Llamar al número del cartel y preguntar qué vale, sin dar tu nombre"
+       },
+       "after": {
+        "en": "A woman at the authority listens. \"A copy, with the names, by the end of the next business day,\" she says. \"That holds even if your manager sees it differently.\" She will write to the firm, and need not say who rang.",
+        "es": "Una mujer de la autoridad te escucha. «Una copia, con los nombres, antes de que acabe el siguiente día laborable», dice. «Eso vale aunque tu jefe lo vea de otro modo». Escribirá a la empresa, y no tiene que decir quién llamó."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right reply",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 100,
+     "prompt": {
+      "en": "Two weeks later. A new roster hangs on the wall, and your Saturdays are gone. They paid $140 each. \"Saturdays are for people who pull with us,\" says Paul in passing. Jules heard it. At the foot of the roster stands the day on which it was written: that first Wednesday.",
+      "es": "Dos semanas después. En la pared hay un cuadrante nuevo, y tus sábados han desaparecido. Cada uno te daba 140 $. «Los sábados son para quien rema con nosotros», dice Paul al pasar. Jules lo ha oído. Al pie del cuadrante está el día en que se hizo: aquel primer miércoles."
+     },
+     "also": [
+      {
+       "fact": "right_copy",
+       "at_least": 0,
+       "at_most": 0,
+       "en": "The sheet with the total is in your bag.",
+       "es": "Llevas la hoja con el total en la mochila."
+      },
+      {
+       "fact": "right_copy",
+       "at_least": 1,
+       "at_most": 2,
+       "en": "The copy of the log is in your bag.",
+       "es": "Llevas la copia del registro en la mochila."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Talk to the crew, and go to Paul together, with Ren as speaker",
+        "es": "Hablarlo con el equipo, e ir juntos a ver a Paul, con Ren de portavoz"
+       },
+       "after": {
+        "en": "Nine of fourteen come along. Sam does not: \"I need my Saturdays.\" Ren speaks quietly, and the others stand there.",
+        "es": "De catorce van nueve. Sam no: «Yo necesito mis sábados». Ren habla sin levantar la voz, y los demás están ahí."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right back",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "right_copy",
+         "at_least": 1,
+         "at_most": 2,
+         "en": "He reads out the four dates at the clamp.",
+         "es": "Lee en voz alta las cuatro fechas de la mordaza."
+        },
+        {
+         "fact": "right_copy",
+         "at_least": 0,
+         "at_most": 0,
+         "en": "He asks for the log in his own name, as everybody here may, and has it the next day: four dates, all at your clamp.",
+         "es": "Pide el registro en su propio nombre, como puede hacer aquí cualquiera, y al día siguiente lo tiene: cuatro fechas, todas en tu mordaza."
+        },
+        {
+         "fact": "right_ask",
+         "at_least": 1,
+         "en": "Afterwards he marks the thirtieth day in the calendar. Until then a complaint can go to the authority as well.",
+         "es": "Después marca en el calendario el día treinta. Hasta entonces también se puede presentar una queja ante la autoridad."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it for now, and bring it up at your yearly talk in two months' time, when he is calmer",
+        "es": "Dejarlo por ahora, y sacarlo dentro de dos meses en tu entrevista anual, cuando Paul esté más tranquilo"
+       },
+       "after": {
+        "en": "It stays quiet. Jules asks whether you are all right, because you hardly laugh any more.",
+        "es": "No pasa nada más. Jules te pregunta si estás bien, porque ya casi no te ríes."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right back",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Send the authority a complaint about it this week",
+        "es": "Enviar esta semana una queja a la autoridad"
+       },
+       "after": {
+        "en": "There is a form for this, and thirty days to send it. You write down the day, the sentence, and that Jules heard it. Then you go on working beside Paul.",
+        "es": "Hay un formulario para esto, y treinta días para enviarlo. Apuntas el día, la frase y que Jules la oyó. Luego sigues trabajando al lado de Paul."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "right back",
+         "value": 1
+        }
+       ],
+       "also": [
+        {
+         "fact": "right_ask",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "\"When did you first ask?\" the office wants to know. You have a photo of it, from the Tuesday before the roster.",
+         "es": "«¿Cuándo lo pediste por primera vez?», quiere saber la oficina. Tienes una foto, del martes antes del cuadrante."
+        },
+        {
+         "fact": "right_ask",
+         "at_least": 2,
+         "at_most": 2,
+         "en": "\"When did you first ask?\" the office wants to know. Ren has the day and the hour: the Tuesday before the roster.",
+         "es": "«¿Cuándo lo pediste por primera vez?», quiere saber la oficina. Ren tiene el día y la hora: el martes antes del cuadrante."
+        },
+        {
+         "fact": "right_ask",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "\"What shows that he knew of it before he wrote the roster?\" the office wants to know. You think of a coffee.",
+         "es": "«¿Qué demuestra que él lo sabía antes de hacer el cuadrante?», quiere saber la oficina. Piensas en un café."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_harm": [
+    {
+     "if": [
+      {
+       "fact": "right_clamp",
+       "at_least": 0,
+       "at_most": 0
+      },
+      {
+       "fact": "right_copy",
+       "at_least": 0,
+       "at_most": 0
+      }
+     ],
+     "who": "Sam",
+     "text": {
+      "en": "Sam's hand was caught in the clamp that had already caught four others.",
+      "es": "A Sam le pilló la mano la mordaza que ya había pillado a otras cuatro personas."
+     }
+    }
+   ],
+   "play_debrief": {
+    "en": "Three months after the new roster.",
+    "es": "Tres meses después del nuevo cuadrante."
+   },
+   "play_also": [
+    {
+     "fact": "saturdays",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "Three Saturdays without work cost you $420.",
+     "es": "Tres sábados sin trabajo te han costado 420 $."
+    },
+    {
+     "fact": "saturdays",
+     "at_least": 11,
+     "at_most": 11,
+     "en": "For eleven weeks you had $140 a week less, and then the firm paid it back.",
+     "es": "Durante once semanas tuviste 140 $ menos por semana, y luego la empresa te lo devolvió."
+    },
+    {
+     "fact": "saturdays",
+     "at_least": 12,
+     "at_most": 12,
+     "en": "Twelve Saturdays without work have cost you $1,680, and it goes on.",
+     "es": "Doce sábados sin trabajo te han costado 1.680 $, y la cosa sigue."
+    },
+    {
+     "fact": "right_copy",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Your request had a date, so the day that the rule allows was already over when you read it out.",
+     "es": "Tu petición tenía fecha, así que el día que da la norma ya había pasado cuando la leíste."
+    },
+    {
+     "fact": "right_copy",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "The totals kept the peace, and hid the one thing that you wanted to know: where.",
+     "es": "Los totales mantuvieron la paz, y escondieron justo lo que querías saber: dónde."
+    },
+    {
+     "fact": "right_back",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Nine people in a room are harder to take off a roster than one.",
+     "es": "A nueve personas en una sala es más difícil borrarlas de un cuadrante que a una."
+    },
+    {
+     "fact": "right_ask",
+     "at_least": 1,
+     "en": "Paul was no monster. He had a reason, and it sounded decent. The right did not depend on his agreeing.\n\nThe rule in this story. Whoever works at a firm, or used to work there, may ask for a copy of its injury log, alone or through somebody named in writing. The firm has to hand over the first copy free of charge by the end of the next business day. The names stay in it, apart from a few cases that are specially private. Nobody may be punished for asking. A complaint about such a punishment must reach the authority within 30 days.\n\nWhere it holds: in the United States, at firms that have to keep this log. Many firms with ten people or fewer, and many lines of work with little danger, do not have to keep one. Some states run a programme of their own, which must protect people at least as well. In other countries other rules hold: ask a union, a works council or the labour inspectorate there.\n\nSource: OSHA, 29 CFR 1904.35 and 1904.36, and section 11(c) of the OSH Act, on osha.gov, read on 1 January 2027. This page is a draft and no legal advice. No worker representative and no lawyer has checked it.\n\nThere is no score here. Who could stand beside you where you work? And which right there would hold even on a day when nobody likes you?",
+     "es": "Paul no era ningún monstruo. Tenía un motivo, y sonaba decente. El derecho no dependía de que él estuviera de acuerdo.\n\nLa norma de esta historia. Quien trabaja en una empresa, o ha trabajado en ella, puede pedir una copia de su registro de heridos, por su cuenta o a través de alguien a quien nombre por escrito. La empresa tiene que entregar gratis la primera copia antes de que acabe el siguiente día laborable. Los nombres se quedan en ella, salvo en unos pocos casos especialmente privados. A nadie se le puede castigar por pedirla. Una queja por un castigo así tiene que llegar a la autoridad en 30 días.\n\nDónde vale: en Estados Unidos, en las empresas que tienen que llevar este registro. Muchas empresas de diez personas o menos, y muchos ramos con poco peligro, no tienen que llevarlo. Algunos estados tienen un programa propio, que debe proteger al menos igual de bien. En otros países valen otras normas: pregunta allí a un sindicato, a un comité de empresa o a la inspección de trabajo.\n\nFuente: OSHA, 29 CFR 1904.35 y 1904.36, y la sección 11(c) de la ley OSH, en osha.gov, leído el 1 de enero de 2027. Esta página es un borrador y no es asesoramiento legal. Ningún representante de los trabajadores ni ningún abogado la ha revisado.\n\nAquí no hay puntos. ¿Quién podría ponerse a tu lado donde trabajas? ¿Y qué derecho valdría allí incluso un día en que no le caes bien a nadie?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Talk about it in private",
+      "es": "Hablarlo en privado"
+     },
+     "gain": {
+      "en": "It is friendly, and sometimes it is enough.",
+      "es": "Es amable, y a veces basta."
+     },
+     "cost": {
+      "en": "If it is not enough, nothing shows that you asked.",
+      "es": "Si no basta, nada demuestra que lo pediste."
+     }
+    },
+    {
+     "choice": {
+      "en": "Name the rule",
+      "es": "Nombrar la norma"
+     },
+     "gain": {
+      "en": "The answer no longer depends on a mood.",
+      "es": "La respuesta ya no depende de un humor."
+     },
+     "cost": {
+      "en": "The tone changes, and you still work there tomorrow.",
+      "es": "El tono cambia, y mañana sigues trabajando allí."
+     }
+    },
+    {
+     "choice": {
+      "en": "Go with a representative and the crew",
+      "es": "Ir con un representante y el equipo"
+     },
+     "gain": {
+      "en": "Nobody stands there alone, and the rule on the wall is for all.",
+      "es": "Nadie está solo, y la norma de la pared es para todos."
+     },
+     "cost": {
+      "en": "Others risk something too, and not everybody will.",
+      "es": "Otros también arriesgan algo, y no todos quieren."
+     }
+    },
+    {
+     "choice": {
+      "en": "Ring the authority",
+      "es": "Llamar a la autoridad"
+     },
+     "gain": {
+      "en": "It holds even when everybody in the firm is against it.",
+      "es": "Vale aunque toda la empresa esté en contra."
+     },
+     "cost": {
+      "en": "It takes weeks, and it asks for dates and witnesses.",
+      "es": "Tarda semanas, y pide fechas y testigos."
+     }
+    }
+   ]
+  },
+  "after-the-evening-shift": {
+   "issue": 1628,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "After the evening shift",
+    "es": "Después del turno de tarde"
+   },
+   "question": {
+    "en": "A colleague tells you something that nobody else knows. What do you do with it?",
+    "es": "Una compañera te cuenta algo que nadie más sabe. ¿Qué haces con ello?"
+   },
+   "warning": {
+    "en": "This scene is about harassment at work. A colleague tells you about it. Nothing is described in detail.",
+    "es": "Esta escena trata del acoso en el trabajo. Una compañera te habla de ello. Nada se describe con detalle."
+   },
+   "sources": [
+    {
+     "publisher": "U.S. Equal Employment Opportunity Commission",
+     "title": "Harassment",
+     "url": "https://www.eeoc.gov/harassment",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "Acas (United Kingdom)",
+     "title": "Sexual harassment",
+     "url": "https://www.acas.org.uk/sexual-harassment",
+     "accessed": "2027-01-01"
+    },
+    {
+     "publisher": "Acas (United Kingdom)",
+     "title": "Handling a bullying, harassment or discrimination complaint",
+     "url": "https://www.acas.org.uk/handling-a-bullying-harassment-discrimination-complaint",
+     "accessed": "2027-01-01"
+    }
+   ],
+   "play": {
+    "length": 200,
+    "measures": [
+     "care_first",
+     "care_path",
+     "care_move",
+     "care_late",
+     "care_nadia",
+     "care_weeks"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "After the evening shift",
+      "owner": "Jules"
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 140,
+      "after": {
+       "en": "Falk no longer leads the evening shift while the firm looks into it. That is {care_weeks} weeks after the evening in the canteen. He is heard as well. Nadia keeps her place and her pay.",
+       "es": "Falk ya no dirige el turno de tarde mientras la empresa lo investiga. Han pasado {care_weeks} semanas desde aquella tarde en el comedor. A él también se le escucha. Nadia conserva su puesto y su sueldo."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 141,
+      "after": {
+       "en": "Mrs. Adler is the one person whom Nadia can ask. She need not tell it all over again, she is never alone in a room with Falk, and the firm pays for talks with a counsellor.",
+       "es": "Basta con que Nadia pregunte a una sola persona, la señora Adler. No hace falta que lo cuente una y otra vez, nunca está a solas con Falk en una sala, y la empresa paga las conversaciones con una psicóloga."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 140,
+      "after": {
+       "en": "The firm begins to look into it, {care_weeks} weeks after the evening in the canteen. Falk goes on leading the evening shift. Nadia packs boxes in the warehouse, for less money every week.",
+       "es": "La empresa empieza a investigarlo, {care_weeks} semanas después de aquella tarde en el comedor. Falk sigue dirigiendo el turno de tarde. Nadia prepara cajas en el almacén, por menos dinero cada semana."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 140,
+      "after": {
+       "en": "Four months later Nadia hands in her notice. The firm has never looked into it. Nothing was ever written down.",
+       "es": "Cuatro meses después Nadia presenta su renuncia. La empresa nunca lo ha investigado. Nunca se escribió nada."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 160,
+      "after": {
+       "en": "Three months after that the firm has decided: it happened as Nadia said. Falk will not lead people here again.",
+       "es": "Tres meses más tarde la empresa ha decidido: ocurrió como dijo Nadia. Falk no volverá a dirigir a nadie aquí."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "care_nadia",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 160,
+      "after": {
+       "en": "Three months after that the firm has decided: it happened as Nadia said. Falk gets a written warning. Somebody else has Nadia's old place by now.",
+       "es": "Tres meses más tarde la empresa ha decidido: ocurrió como dijo Nadia. Falk recibe una amonestación por escrito. El antiguo puesto de Nadia ya lo ocupa otra persona."
+      }
+     }
+    ],
+    "view": {
+     "sees": [],
+     "labels": {},
+     "hidden": [
+      {
+       "id": "firm",
+       "why": {
+        "en": "What the firm will do when it hears of it.",
+        "es": "Qué hará la empresa cuando se entere."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Ten past ten in the evening. Only Nadia from dispatch is still in the canteen, in her coat. For seven weeks Tom Falk, who leads the evening shift, has been making remarks about her that have nothing to do with the work, and he comes closer than she wants. Twice she has told him to stop. \"I have not told anybody,\" she says. \"Only you.\" Falk writes your roster too.",
+      "es": "Las diez y diez de la noche. En el comedor solo queda Nadia, de expediciones, con el abrigo puesto. Desde hace siete semanas Tom Falk, que dirige el turno de tarde, hace comentarios sobre ella que no tienen nada que ver con el trabajo, y se le acerca más de lo que ella quiere. Dos veces le ha dicho que pare. «No se lo he contado a nadie», dice. «Solo a ti». Falk también hace tu cuadrante."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Promise her that nobody will hear of it from you, and wait with her for the bus",
+        "es": "Prometerle que nadie lo sabrá por ti, y esperar con ella el autobús"
+       },
+       "after": {
+        "en": "She breathes out. On your way home you notice what you have promised: now you may not even ask for help for her. It takes a week before she lets you off.",
+        "es": "Ella respira. De camino a casa te das cuenta de lo que has prometido: ahora ni siquiera puedes pedir ayuda para ella. Pasa una semana hasta que te libera de la promesa."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care first",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Tell her that you believe her, and ask what she needs",
+        "es": "Decirle que la crees, y preguntarle qué necesita"
+       },
+       "after": {
+        "en": "For a moment she says nothing. \"That it stops,\" she says. \"And not to have to do it alone.\" You promise her one thing: to do nothing without her.",
+        "es": "Por un momento no dice nada. «Que pare», dice. «Y no tener que hacerlo a solas». Le prometes una cosa: no hacer nada sin ella."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care first",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Go to Falk before the next shift and tell him to stop",
+        "es": "Ir a ver a Falk antes del próximo turno y decirle que pare"
+       },
+       "after": {
+        "en": "He laughs. By noon three people know his version, and Nadia hears it from them. \"That was not what I asked for,\" she says quietly. It takes three weeks before she talks to you about it again.",
+        "es": "Se ríe. A mediodía tres personas conocen su versión, y Nadia la oye por ellas. «Yo no te había pedido eso», dice en voz baja. Pasan tres semanas hasta que vuelve a hablar de ello contigo."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care first",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 50,
+     "prompt": {
+      "en": "Nadia has decided. She wants to report it, and she wants you to come along. \"Where do we go?\"",
+      "es": "Nadia lo ha decidido. Quiere denunciarlo, y quiere que vayas con ella. «¿Adónde vamos?»"
+     },
+     "also": [
+      {
+       "fact": "care_first",
+       "at_least": 1,
+       "at_most": 1,
+       "en": "It is the day after you talked.",
+       "es": "Es el día después de vuestra conversación."
+      },
+      {
+       "fact": "care_first",
+       "at_least": 2,
+       "at_most": 2,
+       "en": "Falk's version has been going round for three weeks.",
+       "es": "La versión de Falk lleva tres semanas corriendo por ahí."
+      },
+      {
+       "fact": "care_first",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "A week has gone by since the evening in the canteen.",
+       "es": "Ha pasado una semana desde aquella tarde en el comedor."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "To her own manager: he knows Falk well, and can settle it without a lot of people hearing of it",
+        "es": "A su propio jefe: conoce bien a Falk, y puede arreglarlo sin que se entere demasiada gente"
+       },
+       "after": {
+        "en": "He and Falk have known each other for fifteen years. \"I will have a word with him,\" he says. \"Let us not make it bigger than it is.\" He writes nothing down.",
+        "es": "Falk y él se conocen desde hace quince años. «Hablaré con él», dice. «No lo hagamos más grande de lo que es». No apunta nada."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care path",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "To the person whom the firm has named for such reports",
+        "es": "A la persona que la empresa ha nombrado para estas denuncias"
+       },
+       "after": {
+        "en": "Mrs. Adler from the people department closes the door. She writes down what Nadia says, reads it back to her, and tells her what happens next and by when. \"From now on this is our task,\" she says.",
+        "es": "La señora Adler, de personal, cierra la puerta. Apunta lo que dice Nadia, se lo lee, y le explica qué pasa ahora y para cuándo. «A partir de ahora esto es tarea nuestra», dice."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care path",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "First to a quiet table: write down days and words, and ring an advice line",
+        "es": "Primero a una mesa tranquila: apuntar días y palabras, y pedir consejo por teléfono"
+       },
+       "after": {
+        "en": "It fills a page and a half. The woman on the advice line does not hurry her. A week later Nadia takes the page to Mrs. Adler in the people department. You wait outside the door, because that is how she wants it.",
+        "es": "Llena una página y media. La mujer del teléfono no le mete prisa. Una semana después Nadia le lleva la página a la señora Adler, de personal. Tú esperas al otro lado de la puerta, porque ella lo quiere así."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care path",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 100,
+     "prompt": {
+      "en": "You are sitting beside Nadia in a meeting. \"Until this is cleared up, she could pack in the warehouse on the morning shift,\" they say. \"There is no evening allowance there, but she would have her peace.\" Everybody looks at her.",
+      "es": "Estás sentado junto a Nadia en una reunión. «Hasta que esto se aclare, podría preparar cajas en el almacén, en el turno de mañana», dicen. «Allí no hay plus de tarde, pero estaría tranquila». Todo el mundo la mira."
+     },
+     "also": [
+      {
+       "fact": "care_path",
+       "at_least": 1,
+       "at_most": 2,
+       "en": "The idea comes from the head of the department. Mrs. Adler has put down her pen.",
+       "es": "La idea es del jefe del departamento. La señora Adler ha dejado el bolígrafo."
+      },
+      {
+       "fact": "care_path",
+       "at_least": 3,
+       "at_most": 3,
+       "en": "The idea comes from her manager, Falk's old friend. Nobody is taking notes.",
+       "es": "La idea es de su jefe, el viejo amigo de Falk. Nadie toma notas."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Ask for ten minutes' break, and ask Nadia alone what she wants",
+        "es": "Pedir diez minutos de pausa, y preguntarle a Nadia a solas qué quiere"
+       },
+       "after": {
+        "en": "Outside she takes a deep breath. \"I like my work. Why should I be the one to go?\" Back inside she says it herself, in a steady voice.",
+        "es": "Fuera respira hondo. «Me gusta mi trabajo. ¿Por qué tengo que irme yo?» De vuelta en la sala lo dice ella misma, con voz firme."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care move",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "care_late",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "Her manager clears his throat. \"Then I need it in writing.\" That evening you write it down together, and the next day Mrs. Adler in the people department has it, weeks late.",
+         "es": "Su jefe carraspea. «Entonces lo necesito por escrito». Esa noche lo escribís juntos, y al día siguiente lo tiene la señora Adler, de personal, con semanas de retraso."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Advise her to take it, so that it is over",
+        "es": "Aconsejarle que acepte, para que se acabe"
+       },
+       "after": {
+        "en": "She nods, because you say so. On Monday somebody else sits in her place. In the corridor people say that she wanted to go.",
+        "es": "Asiente, porque lo dices tú. El lunes hay otra persona en su sitio. En el pasillo se dice que ella quería irse."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care move",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask aloud why she should move, and not the one who was reported",
+        "es": "Preguntar en voz alta por qué se mueve ella, y no el denunciado"
+       },
+       "after": {
+        "en": "It goes quiet. Nadia sits up a little. \"I would like to stay,\" she says.",
+        "es": "Se hace el silencio. Nadia se endereza un poco. «Me gustaría quedarme», dice."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "care move",
+         "value": 1
+        }
+       ],
+       "also": [
+        {
+         "fact": "care_late",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "Her manager clears his throat. \"Then I need it in writing.\" That evening you write it down together, and the next day Mrs. Adler in the people department has it, weeks late.",
+         "es": "Su jefe carraspea. «Entonces lo necesito por escrito». Esa noche lo escribís juntos, y al día siguiente lo tiene la señora Adler, de personal, con semanas de retraso."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_harm": [
+    {
+     "if": [
+      {
+       "fact": "care_nadia",
+       "at_least": 1,
+       "at_most": 1
+      }
+     ],
+     "who": "Nadia",
+     "text": {
+      "en": "Nadia had to bear it for seven weeks, and then to wait until the firm acted.",
+      "es": "Nadia tuvo que soportarlo siete semanas, y luego esperar hasta que la empresa actuó."
+     }
+    },
+    {
+     "if": [
+      {
+       "fact": "care_nadia",
+       "at_least": 2,
+       "at_most": 2
+      }
+     ],
+     "who": "Nadia",
+     "text": {
+      "en": "Nadia reported it, and lost her place and part of her pay.",
+      "es": "Nadia lo denunció, y perdió su puesto y parte de su sueldo."
+     }
+    },
+    {
+     "if": [
+      {
+       "fact": "care_nadia",
+       "at_least": 3,
+       "at_most": 3
+      }
+     ],
+     "who": "Nadia",
+     "text": {
+      "en": "Nadia has left the firm, and nobody ever looked into it.",
+      "es": "Nadia ha dejado la empresa, y nadie lo investigó nunca."
+     }
+    }
+   ],
+   "play_debrief": {
+    "en": "That evening Nadia had told one person.",
+    "es": "Aquella tarde Nadia se lo había contado a una sola persona."
+   },
+   "play_also": [
+    {
+     "fact": "care_first",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "You believed her, and the next step stayed hers.",
+     "es": "La creíste, y el siguiente paso siguió siendo suyo."
+    },
+    {
+     "fact": "care_first",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "You meant well. But the story was hers, and Falk had three weeks to tell it his way.",
+     "es": "Tu intención era buena. Pero la historia era de ella, y Falk tuvo tres semanas para contarla a su manera."
+    },
+    {
+     "fact": "care_first",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "The promise comforted her, and for a week it kept help away. One that you can keep is: nothing without you.",
+     "es": "La promesa la consoló, y durante una semana mantuvo lejos la ayuda. Una que sí puedes cumplir es: nada sin ti."
+    },
+    {
+     "fact": "care_path",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "The person named for reports wrote it down. From that moment the firm knew of it, and had to act.",
+     "es": "La persona nombrada para las denuncias lo apuntó. Desde ese momento la empresa lo sabía, y tenía que actuar."
+    },
+    {
+     "fact": "care_path",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "With days and words on paper, Nadia did not have to search for anything later.",
+     "es": "Con los días y las palabras en un papel, Nadia no tuvo que buscar nada después."
+    },
+    {
+     "fact": "care_path",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "A word between friends left no trace, so nobody had to do anything.",
+     "es": "Una charla entre amigos no dejó rastro, así que nadie tuvo que hacer nada."
+    },
+    {
+     "fact": "care_nadia",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "She stayed, because somebody asked. A move can be right, when the person who reports asks for it.",
+     "es": "Se quedó, porque alguien preguntó. Un cambio puede estar bien, cuando lo pide quien denuncia."
+    },
+    {
+     "fact": "care_nadia",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "The one who reported it paid for it. Next time somebody else will remember that.",
+     "es": "Lo pagó quien lo denunció. La próxima vez alguien se acordará de eso."
+    },
+    {
+     "fact": "care_nadia",
+     "at_least": 3,
+     "at_most": 3,
+     "en": "Falk still writes the roster.",
+     "es": "Falk sigue haciendo el cuadrante."
+    },
+    {
+     "fact": "care_first",
+     "at_least": 1,
+     "en": "\n\nHow to report: to somebody outside the line of command whom the firm has named, with days, words and who was near, and with a person you trust beside you if you like.\n\nWho must act: the firm, not the person who was harassed. In the United States the strictest rule is for a superior who harasses. If that ends in a dismissal, lost pay or a refused promotion, the firm answers for it automatically. If it makes the work hostile, the firm answers too, unless it proves two things: that it reasonably tried to prevent the harassment and to correct it promptly, and that the person unreasonably left unused the ways to report that the firm offered. For harassment among colleagues a firm answers if it knew of it or should have known and did not act promptly. Both rules are for harassment that the law covers, such as harassment because of sex, origin, religion or disability. In the United Kingdom a firm must take steps against sexual harassment beforehand, should look into a complaint as soon as possible and should treat it confidentially. Other countries have other rules.\n\nWhat support looks like: one person to ask, no telling it again and again, no meeting alone with the other person, and somebody outside to talk to.\n\nSources: EEOC, \"Harassment\", on eeoc.gov, and Acas, \"Sexual harassment\" and \"Handling a bullying, harassment or discrimination complaint\", on acas.org.uk, read on 1 January 2027. This page is a draft and no legal advice. No adviser who knows the subject has read it.\n\nThere is no score here. Do you know whom your own firm has named for such a report? If this is close to something in your life, the page with real help is one button away.",
+     "es": "\n\nCómo denunciar: ante alguien fuera de la línea de mando a quien la empresa haya nombrado, con días, palabras y quién estaba cerca, y con una persona de confianza a tu lado si quieres.\n\nQuién tiene que actuar: la empresa, no la persona acosada. En Estados Unidos la norma más estricta es la del acoso por parte de un superior. Si acaba en un despido, una pérdida de sueldo o un ascenso negado, la empresa responde automáticamente. Si hace hostil el trabajo, la empresa también responde, salvo que demuestre dos cosas: que intentó de forma razonable prevenir el acoso y corregirlo pronto, y que la persona, sin una razón válida, no usó las vías de denuncia que la empresa ofrecía. Del acoso entre compañeros una empresa responde si lo sabía o debía saberlo y no actuó pronto. Las dos normas valen para el acoso que cubre la ley, por ejemplo por razón de sexo, origen, religión o discapacidad. En el Reino Unido una empresa tiene que tomar medidas contra el acoso sexual de antemano, debería investigar una queja lo antes posible y tratarla de forma confidencial. Otros países tienen otras normas.\n\nCómo es el apoyo: una persona a quien preguntar, no tener que contarlo una y otra vez, ninguna reunión a solas con la otra persona, y alguien de fuera con quien hablar.\n\nFuentes: EEOC, «Harassment», en eeoc.gov, y Acas, «Sexual harassment» y «Handling a bullying, harassment or discrimination complaint», en acas.org.uk, leídas el 1 de enero de 2027. Esta página es un borrador y no es asesoramiento legal. Ningún asesor que conozca el tema la ha leído.\n\nAquí no hay puntos. ¿Sabes a quién ha nombrado tu empresa para una denuncia así? Si esto se parece a algo de tu vida, la página con ayuda real está a un botón."
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Promise silence",
+      "es": "Prometer silencio"
+     },
+     "gain": {
+      "en": "Somebody feels safe enough to talk.",
+      "es": "Alguien se siente a salvo para hablar."
+     },
+     "cost": {
+      "en": "You can no longer fetch help without breaking your word.",
+      "es": "Ya no puedes buscar ayuda sin faltar a tu palabra."
+     }
+    },
+    {
+     "choice": {
+      "en": "Settle it between friends",
+      "es": "Arreglarlo entre amigos"
+     },
+     "gain": {
+      "en": "It is quick and quiet.",
+      "es": "Es rápido y discreto."
+     },
+     "cost": {
+      "en": "Nothing is written down, and nobody has to act.",
+      "es": "No se escribe nada, y nadie tiene que actuar."
+     }
+    },
+    {
+     "choice": {
+      "en": "Write it down before you report it",
+      "es": "Escribirlo antes de denunciarlo"
+     },
+     "gain": {
+      "en": "Nothing is forgotten, and the words are her own.",
+      "es": "No se olvida nada, y las palabras son suyas."
+     },
+     "cost": {
+      "en": "It takes time in which it goes on.",
+      "es": "Lleva un tiempo en el que la cosa sigue."
+     }
+    },
+    {
+     "choice": {
+      "en": "Move the one who reported it",
+      "es": "Cambiar de puesto a quien denunció"
+     },
+     "gain": {
+      "en": "The two no longer meet.",
+      "es": "Los dos ya no se cruzan."
+     },
+     "cost": {
+      "en": "It looks as if she were the trouble, and the next person keeps silent.",
+      "es": "Parece que el problema fuera ella, y la siguiente persona se calla."
+     }
+    }
+   ]
+  },
+  "the-table-at-the-gate": {
+   "issue": 1634,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "The table at the gate",
+    "es": "La mesa de la puerta"
+   },
+   "question": {
+    "en": "A rule at work treats your group as suspects. You need the job. How do you say no, and with whom?",
+    "es": "Una regla del trabajo trata a tu grupo como sospechoso. Necesitas el empleo. ¿Cómo dices que no, y con quién?"
+   },
+   "warning": {
+    "en": "This scene is about a check at work that treats one group of people as suspects every evening, and about pressure on those who say no. Somebody may lose their job. Nothing is described in detail.",
+    "es": "Esta escena trata de un control en el trabajo que cada tarde trata como sospechoso a un solo grupo de personas, y de la presión sobre quienes dicen que no. Puede que alguien pierda su empleo. Nada se describe con detalle."
+   },
+   "play": {
+    "length": 200,
+    "measures": [
+     "bag_stand",
+     "bag_hold",
+     "bag_offer",
+     "bag_refusers",
+     "bag_rule",
+     "bag_sam",
+     "bag_paid"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "The table at the gate",
+      "owner": "Jules"
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. One of the six packers still walks past the table with a closed bag. It is you.",
+       "es": "Fin de mes. Uno de los seis empaquetadores sigue pasando junto a la mesa con la mochila cerrada. Eres tú."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. Two of the six packers still walk past the table with a closed bag. You are one of them.",
+       "es": "Fin de mes. Dos de los seis empaquetadores siguen pasando junto a la mesa con la mochila cerrada. Tú eres una de esas personas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. Three of the six packers still walk past the table with a closed bag. You are one of them.",
+       "es": "Fin de mes. Tres de los seis empaquetadores siguen pasando junto a la mesa con la mochila cerrada. Tú eres una de esas personas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 4,
+        "at_most": 4
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. Four of the six packers still walk past the table with a closed bag. You are one of them.",
+       "es": "Fin de mes. Cuatro de los seis empaquetadores siguen pasando junto a la mesa con la mochila cerrada. Tú eres una de esas personas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 5,
+        "at_most": 5
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. Five of the six packers still walk past the table with a closed bag. You are one of them.",
+       "es": "Fin de mes. Cinco de los seis empaquetadores siguen pasando junto a la mesa con la mochila cerrada. Tú eres una de esas personas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_hold",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "bag_stand",
+        "at_least": 1,
+        "at_most": 2
+       }
+      ],
+      "at": 61,
+      "after": {
+       "en": "The pallets wait by the bay, and a customer is told that a load comes later. Paul says the word \"sabotage\". The office, which has to ring the customers, stops saying good morning.",
+       "es": "Los palés esperan junto al muelle, y a un cliente se le dice que una carga llegará más tarde. Paul pronuncia la palabra «sabotaje». La oficina, que tiene que llamar a los clientes, deja de dar los buenos días."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_hold",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "bag_stand",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 61,
+      "after": {
+       "en": "Each evening your pallet is the last by the bay, and one load leaves a day late. Paul says the word \"sabotage\", and everybody knows whom he means. The office, which has to ring the customer, stops saying good morning.",
+       "es": "Cada tarde tu palé es el último junto al muelle, y una carga sale un día tarde. Paul dice la palabra «sabotaje», y todos saben a quién se refiere. La oficina, que tiene que llamar al cliente, deja de dar los buenos días."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_sam",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 120,
+      "after": {
+       "en": "Sam's trial ends. There is no second contract. Nobody says that the list at the gate is why, and Sam does not ask.",
+       "es": "Termina el periodo de prueba de Sam. No hay segundo contrato. Nadie dice que la lista de la puerta sea el motivo, y Sam no pregunta."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The screen is up, and you open your bag behind it. Nobody watches but Paul. Fitters and office walk out as before.",
+       "es": "El biombo está puesto, y abres la mochila detrás de él. Solo mira Paul. Montadores y oficina salen como antes."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The sixth month. A notice hangs at the gate: from Monday a ticket drawn at the gate decides whose bag is looked at, packer, fitter or office, behind the screen and in paid time.",
+       "es": "El sexto mes. En la puerta cuelga un aviso: desde el lunes, un papel sacado en la puerta decide a quién se le mira la mochila, sea de empaquetado, de montaje o de la oficina, detrás del biombo y en tiempo pagado."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "bag_hold",
+        "at_least": 1,
+        "at_most": 2
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The sixth month. The screen is up, for packers only, and you still open nothing. Paul still writes. Too few of you are left for anybody upstairs to have to answer.",
+       "es": "El sexto mes. El biombo está puesto, solo para empaquetado, y tú sigues sin abrir nada. Paul sigue apuntando. Quedáis demasiado pocos para que arriba alguien tenga que contestar."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "bag_hold",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The sixth month. The screen is up, for packers only, and you still open nothing. \"I have not forgotten the pallets,\" says the owner, and she changes nothing else.",
+       "es": "El sexto mes. El biombo está puesto, solo para empaquetado, y tú sigues sin abrir nada. «No me he olvidado de los palés», dice la dueña, y no cambia nada más."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The fourth month. The owner pins up the paper that you wrote together: a ticket drawn at the gate decides whose bag is looked at, packer, fitter or office, behind the screen and in paid time.",
+       "es": "El cuarto mes. La dueña cuelga el papel que escribisteis juntos: un papel sacado en la puerta decide a quién se le mira la mochila, sea de empaquetado, de montaje o de la oficina, detrás del biombo y en tiempo pagado."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The fourth month. \"I have not forgotten the pallets,\" says the owner. She takes the screen out of your paper, and nothing else.",
+       "es": "El cuarto mes. «No me he olvidado de los palés», dice la dueña. De tu papel se queda con el biombo, y con nada más."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The fourth month. Your paper lies in her drawer. You turned the screen down to write it. The table stays where it was.",
+       "es": "El cuarto mes. Tu papel está en su cajón. Rechazaste el biombo para escribirlo. La mesa sigue donde estaba."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "crew_today"
+     ],
+     "labels": {
+      "crew_today": {
+       "en": "At work today, of those you know",
+       "es": "Hoy en el trabajo, de quienes conoces"
+      }
+     },
+     "hidden": [
+      {
+       "id": "end",
+       "why": {
+        "en": "What the owner will change, and when.",
+        "es": "Qué va a cambiar la dueña, y cuándo."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Monday. You pack furniture fittings in a small firm. At the end of each shift the six packers empty their bags on a table by the gate, and Paul, who leads the shift, looks. It takes ten unpaid minutes. Fitters and office staff walk past. Nothing has gone missing that anybody can name. Ren says: \"I am not doing this for another year.\"",
+      "es": "Lunes. Empaquetas herrajes para muebles en una empresa pequeña. Al final de cada turno, las seis personas de empaquetado vacían sus mochilas en una mesa junto a la puerta, y Paul, que lleva el turno, mira. Son diez minutos sin pagar. Montadores y oficina pasan de largo. Que alguien pueda decir, no ha faltado nada. Ren dice: «No pienso hacer esto otro año más»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Write the refusal on one sheet, and ask all packers to sign it at the break, together",
+        "es": "Escribe la negativa en una hoja y pide que todos los de empaquetado la firmen en la pausa, juntos"
+       },
+       "after": {
+        "en": "All five put their names under yours. Sam is on a trial contract, looks round the table first, and signs last.",
+        "es": "Las otras cinco personas ponen su nombre debajo del tuyo. Sam tiene contrato de prueba, mira primero alrededor de la mesa y firma en último lugar."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag stand",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask each one alone what they are ready to do, and count only what they say for themselves",
+        "es": "Pregunta a cada persona a solas qué está dispuesta a hacer, y cuenta solo lo que diga por sí misma"
+       },
+       "after": {
+        "en": "Ren and two others say yes. Jules says: \"I have two children, I need the money.\" Sam says: \"I am on trial.\" Both will open their bags, and you say that this is all right.",
+        "es": "Ren y otras dos personas dicen que sí. Jules dice: «Tengo dos hijos, necesito el dinero». Sam dice: «Estoy a prueba». Las dos abrirán la mochila, y tú dices que está bien."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag stand",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Wait for nobody: this evening, tell Paul politely that you will not open your bag",
+        "es": "No esperes a nadie: esta tarde, dile a Paul con educación que no vas a abrir la mochila"
+       },
+       "after": {
+        "en": "You say it at the table, in your ordinary voice. Paul writes your name down. Behind you the others unzip their bags and do not look at you.",
+        "es": "Lo dices junto a la mesa, con tu voz de siempre. Paul apunta tu nombre. Detrás de ti, los demás abren sus mochilas sin mirarte."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag stand",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 50,
+     "prompt": {
+      "en": "Third week. A notice: whoever does not open their bag loses the monthly bonus of $90 and takes the late shift every other week. \"Nobody is forced,\" says Paul.",
+      "es": "Tercera semana. Un aviso: quien no abra la mochila pierde la prima mensual de 90 $ y hace el turno de tarde una semana sí y otra no. «No se obliga a nadie», dice Paul."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Go on as before: each evening say calmly that you will not, and walk out",
+        "es": "Sigue igual: cada tarde di con calma que no, y sal"
+       },
+       "after": {
+        "en": "\"Not my bag, unless everybody's.\" The same words, every evening. Paul writes, and after a while he does not look up.",
+        "es": "«Mi mochila no, si no son las de todos». Las mismas palabras, cada tarde. Paul apunta, y al cabo de un tiempo ya no levanta la vista."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag hold",
+         "value": 1
+        }
+       ],
+       "also": [
+        {
+         "fact": "bag_stand",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "Two weeks later one other person stops at the door beside you.",
+         "es": "Dos semanas después otra persona se para contigo en la puerta."
+        },
+        {
+         "fact": "bag_stand",
+         "at_least": 2,
+         "at_most": 2,
+         "en": "Of those who signed, some open their bags again without a word.",
+         "es": "Algunos de los que firmaron vuelven a abrir la mochila sin decir nada."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Pack slowly until the table is gone",
+        "es": "Empaqueta despacio hasta que quiten la mesa"
+       },
+       "after": {
+        "en": "You take twice as long over every box. It gets attention at once.",
+        "es": "Tardas el doble con cada caja. Llama la atención enseguida."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag hold",
+         "value": 3
+        }
+       ],
+       "also": [
+        {
+         "fact": "bag_stand",
+         "at_least": 1,
+         "at_most": 2,
+         "en": "You are not the only one, and the pallets fill far more slowly than usual. Some of those who wanted a plain no do not want this.",
+         "es": "No eres la única persona, y los palés se llenan mucho más despacio que de costumbre. Algunos de los que querían un simple no, no quieren esto."
+        },
+        {
+         "fact": "bag_stand",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "Only your own pallet stays half empty. The other five pack as before, and have to fill yours as well.",
+         "es": "Solo tu propio palé se queda medio vacío. Los otros cinco empaquetan como antes, y tienen que llenar también el tuyo."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Before going on, start a tin: whoever can, puts in $20 a month for whoever loses most",
+        "es": "Antes de seguir, abre una hucha: quien pueda pone 20 $ al mes para quien más pierda"
+       },
+       "after": {
+        "en": "An old biscuit tin goes round. You put in your share, on top of the bonus that you will not get.",
+        "es": "Va pasando una vieja lata de galletas. Pones tu parte, además de la prima que no vas a cobrar."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag hold",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "bag_stand",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "Jules counts it through and joins after all.",
+         "es": "Jules echa cuentas con la hucha y al final se suma."
+        },
+        {
+         "fact": "bag_stand",
+         "at_least": 2,
+         "at_most": 2,
+         "en": "It keeps two people in who were about to give up.",
+         "es": "Así se quedan dos personas que estaban a punto de dejarlo."
+        },
+        {
+         "fact": "bag_stand",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "One person joins you because of it.",
+         "es": "Gracias a ella se te une una persona."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 100,
+     "prompt": {
+      "en": "Third month, and the table still stands. The owner comes down for the first time. \"I can put a screen round it,\" she says, \"so that nobody has to watch. The check stays.\"",
+      "es": "Tercer mes, y la mesa sigue ahí. La dueña baja por primera vez. «Puedo ponerle un biombo —dice— para que nadie tenga que verlo. El registro sigue»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Take the screen, thank her for coming down, and end the refusal, so that the late shifts stop today",
+        "es": "Acepta el biombo, agradécele que haya bajado y termina la negativa, para que los turnos de tarde se acaben ya hoy"
+       },
+       "after": {
+        "en": "You say thank you. From tonight the bags are opened again, and the late shifts end.",
+        "es": "Das las gracias. Desde esta tarde las mochilas vuelven a abrirse, y se acaban los turnos de tarde."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag offer",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say no to the screen, and offer to write with her one rule that holds for everybody",
+        "es": "Di que no al biombo y proponle escribir con ella una regla que valga para todos"
+       },
+       "after": {
+        "en": "She looks at you for a long moment. \"Bring me something I can defend to an insurer.\" You sit over it for three evenings. Meanwhile the bonus stays gone.",
+        "es": "Te mira un buen rato. «Tráeme algo que pueda defender ante la aseguradora». Os lleva tres tardes. Mientras, la prima sigue sin llegar."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag offer",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Take the screen as a first step, and say openly that you will go on",
+        "es": "Acepta el biombo como primer paso y di abiertamente que vas a seguir"
+       },
+       "after": {
+        "en": "\"Thank you. It is better, and it is still only us.\" She shrugs. Three more months of late shifts begin.",
+        "es": "«Gracias. Es mejor, y sigue siendo solo para nosotros». Se encoge de hombros. Empiezan otros tres meses de turnos de tarde."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag offer",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "Half a year after the first evening. This case is invented. It is a draft by an AI tool, and nobody has reviewed it. It says nothing about what any law allows.",
+    "es": "Medio año después de la primera tarde. Este caso es inventado. Es un borrador de una herramienta de IA y nadie lo ha revisado. No dice nada sobre lo que permite ninguna ley."
+   },
+   "play_also": [
+    {
+     "fact": "bag_paid",
+     "at_least": 270,
+     "at_most": 270,
+     "en": "The missing bonuses have cost you $270. Nobody pays it back.",
+     "es": "Las primas perdidas te han costado 270 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 330,
+     "at_most": 330,
+     "en": "The missing bonuses and the tin have cost you $330. Nobody pays it back.",
+     "es": "Las primas perdidas y la hucha te han costado 330 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 360,
+     "at_most": 360,
+     "en": "The missing bonuses have cost you $360. Nobody pays it back.",
+     "es": "Las primas perdidas te han costado 360 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 440,
+     "at_most": 440,
+     "en": "The missing bonuses and the tin have cost you $440. Nobody pays it back.",
+     "es": "Las primas perdidas y la hucha te han costado 440 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 540,
+     "at_most": 540,
+     "en": "The missing bonuses have cost you $540. Nobody pays it back.",
+     "es": "Las primas perdidas te han costado 540 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 660,
+     "at_most": 660,
+     "en": "The missing bonuses and the tin have cost you $660. Nobody pays it back.",
+     "es": "Las primas perdidas y la hucha te han costado 660 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_rule",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "The bags are still looked at. Nobody has said that the old way was wrong. Those who never refused have the new rule too, and paid nothing for it.",
+     "es": "Las mochilas se siguen mirando. Nadie ha dicho que lo de antes estuviera mal. Quienes nunca se negaron también tienen la regla nueva, y no han pagado nada por ella."
+    },
+    {
+     "fact": "bag_rule",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "A screen hides the table. It is still the packers alone who stand behind it.",
+     "es": "Un biombo tapa la mesa. Detrás siguen estando solo los de empaquetado."
+    },
+    {
+     "fact": "bag_rule",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Nothing at the gate has changed. Some of the fitters now wait there until the packers are through, and walk out with them.",
+     "es": "En la puerta no ha cambiado nada. Algunos montadores esperan ahora allí a que pase empaquetado, y salen con ellos."
+    },
+    {
+     "fact": "bag_stand",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Sam signed with everybody looking. Nobody had asked Sam alone.",
+     "es": "Sam firmó con todos mirando. Nadie le había preguntado a solas."
+    },
+    {
+     "fact": "bag_stand",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Jules and Sam were never counted in, so nobody had to take a name back.",
+     "es": "A Jules y a Sam nunca se les contó, así que nadie tuvo que retirar su nombre."
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Sign together",
+      "es": "Firmar juntos"
+     },
+     "gain": {
+      "en": "Many names at once.",
+      "es": "Muchos nombres de golpe."
+     },
+     "cost": {
+      "en": "Some sign because others are looking.",
+      "es": "Algunos firman porque los demás miran."
+     }
+    },
+    {
+     "choice": {
+      "en": "Ask each one alone",
+      "es": "Preguntar a solas"
+     },
+     "gain": {
+      "en": "Every yes is meant.",
+      "es": "Cada sí va en serio."
+     },
+     "cost": {
+      "en": "Fewer names, and it takes longer.",
+      "es": "Menos nombres, y se tarda más."
+     }
+    },
+    {
+     "choice": {
+      "en": "Slow the work",
+      "es": "Frenar el trabajo"
+     },
+     "gain": {
+      "en": "Nobody can overlook it.",
+      "es": "Nadie puede pasarlo por alto."
+     },
+     "cost": {
+      "en": "It hits people who did not make the rule.",
+      "es": "Afecta a gente que no hizo la regla."
+     }
+    },
+    {
+     "choice": {
+      "en": "Take a partial offer",
+      "es": "Aceptar una oferta parcial"
+     },
+     "gain": {
+      "en": "Something is better tonight.",
+      "es": "Algo mejora esta misma tarde."
+     },
+     "cost": {
+      "en": "The rest may wait for years.",
+      "es": "Lo demás puede esperar años."
+     }
+    }
+   ]
+  },
+  "the-list-on-the-door": {
+   "issue": 1642,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "The list on the door",
+    "es": "La lista en la puerta"
+   },
+   "question": {
+    "en": "Two groups remember the same Friday differently, and neither is lying. What can you do that one apology cannot?",
+    "es": "Dos grupos recuerdan el mismo viernes de forma distinta, y ninguno miente. ¿Qué puedes hacer que una disculpa no consiga?"
+   },
+   "play": {
+    "length": 220,
+    "measures": [
+     "mend_heard",
+     "mend_step",
+     "mend_rule",
+     "mend_end",
+     "mend_sign",
+     "mend_years",
+     "mend_cut",
+     "mend_future",
+     "mend_stays",
+     "mend_left"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "The list on the door",
+      "owner": "Jules"
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_heard",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 30,
+      "after": {
+       "en": "Both read their own account back. Ren strikes the word \"just\". Oda adds the date. Each asks whether the other has seen it, and you say no.",
+       "es": "Cada grupo relee su propio relato. Ren tacha la palabra «solo». Oda añade la fecha. Cada uno pregunta si el otro lo ha visto, y dices que no."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_heard",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 30,
+      "after": {
+       "en": "It takes nine minutes until somebody says \"liar\". Each side leaves surer than it came in.",
+       "es": "A los nueve minutos alguien dice «mentira». Cada lado sale más seguro de lo que entró."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_heard",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 30,
+      "after": {
+       "en": "The old folder has it. Fourteen people signed the paper that Friday, all from days. Places on days were offered, from 6:00, and the first bus arrived at 6:40. Both sides find their own sentence in it.",
+       "es": "La carpeta vieja lo tiene. Aquel viernes firmaron el papel catorce personas, todas de día. Se ofrecieron puestos de día desde las 6:00, y el primer autobús llegaba a las 6:40. Cada lado encuentra ahí su propia frase."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_step",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 80,
+      "after": {
+       "en": "Ren reads an apology from a card. \"For what, exactly?\" asks Oda. Ren says that he will not be sorry for a tenth of his pay.",
+       "es": "Ren lee una disculpa en una tarjeta. «¿Perdón por qué, exactamente?», pregunta Oda. Ren dice que no va a pedir perdón por una décima parte de su sueldo."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_step",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 80,
+      "after": {
+       "en": "The owner counts the night people's earlier years again, for holiday and for the order of leave. Two day people ask who counts what they gave up.",
+       "es": "La dueña vuelve a contar los años anteriores de la gente de noche, para las vacaciones y el orden de los permisos. Dos personas de día preguntan quién cuenta lo que cedieron."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_rule",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 130,
+      "after": {
+       "en": "The new rule goes up: nothing about a shift is decided unless somebody from that shift is in the room. It says nothing about the past.",
+       "es": "Se cuelga la regla nueva: nada sobre un turno se decide si no hay en la sala alguien de ese turno. Del pasado no dice nada."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_rule",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "mend_step",
+        "at_least": 1,
+        "at_most": 2
+       }
+      ],
+      "at": 130,
+      "after": {
+       "en": "One notice, two lines: the night people's years count again, and the day people carried a tenth less pay for a year. The years cost the firm something each summer.",
+       "es": "Un aviso, dos líneas: los años de la gente de noche vuelven a contar, y la gente de día cobró una décima parte menos durante un año. Los años le cuestan algo a la empresa cada verano."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_rule",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "mend_step",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 130,
+      "after": {
+       "en": "One notice, two lines: the night people's years count, as they have since December, and the day people carried a tenth less pay for a year. Only the second line is news, and the day people stand in front of it for a long time.",
+       "es": "Un aviso, dos líneas: los años de la gente de noche cuentan, como ya lo hacen desde diciembre, y la gente de día cobró una décima parte menos durante un año. Solo la segunda línea es nueva, y la gente de día se queda un buen rato delante."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_rule",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 130,
+      "after": {
+       "en": "It is calm. Nobody mentions the door. The two groups take their breaks at different tables.",
+       "es": "Hay calma. Nadie menciona la puerta. Los dos grupos hacen la pausa en mesas distintas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_stays",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "mend_end",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "Spring. The two accounts hang side by side, and the sheet is still on the wall. People stop in front of it, and some read only one half.",
+       "es": "Primavera. Los dos relatos cuelgan uno al lado del otro, y la hoja sigue en la pared. La gente se para delante, y algunos leen solo una mitad."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_stays",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "mend_end",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "Spring. The one account is short, and it is still on the wall. It leaves out what each side felt most.",
+       "es": "Primavera. El relato único es corto, y sigue en la pared. Deja fuera lo que más le dolió a cada lado."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_stays",
+        "at_least": 0,
+        "at_most": 0
+       },
+       {
+        "fact": "mend_end",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "Spring. By Wednesday the one account has lines struck out in two colours, and by Friday it is gone.",
+       "es": "Primavera. El miércoles el relato único tiene líneas tachadas en dos colores, y el viernes ya no está."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_end",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "mend_left",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "The owner says she is sorry for how it was done. Some clap. Ren and Oda look at the floor, and then everybody goes back to work.",
+       "es": "La dueña dice que lamenta cómo se hizo. Algunos aplauden. Ren y Oda miran al suelo, y luego todos vuelven al trabajo."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_left",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "The owner says she is sorry, and that this closes it. In April Oda gives notice. \"Closed,\" she says, \"is what the list said.\"",
+       "es": "La dueña dice que lo lamenta, y que con esto queda cerrado. En abril Oda presenta su renuncia. «Cerrado —dice— es lo que decía la lista»."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "crew_today"
+     ],
+     "labels": {
+      "crew_today": {
+       "en": "At work today, of those you know",
+       "es": "Hoy en el trabajo, de quienes conoces"
+      }
+     },
+     "hidden": [
+      {
+       "id": "end",
+       "why": {
+        "en": "What each side can live with.",
+        "es": "Con qué puede vivir cada lado."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Chapter one, October. Six years ago this firm stopped its night shift. Two of you who were not here then get asked to sit with both sides, and you are one. Ren, days: \"We gave up a tenth of our pay for a year so the place would live. Every night worker was offered a place on days. They did not take it, and they blame us.\" Oda, nights, back since spring: \"We came in on a Friday and found a list on the door. It was settled while we slept, by people who kept their jobs. The place they offered began at an hour I could not manage.\"",
+      "es": "Capítulo uno, octubre. Hace seis años esta empresa suprimió el turno de noche. A dos que no estabais entonces os piden que os sentéis con ambos lados, y tú eres una de esas dos personas. Ren, de día: «Renunciamos a una décima parte del sueldo durante un año para que esto siguiera vivo. A todos los de noche se les ofreció un puesto de día. No lo cogieron, y nos echan la culpa». Oda, de noche, de vuelta desde primavera: «Llegamos un viernes y nos encontramos una lista en la puerta. Se decidió mientras dormíamos, y lo decidieron los que conservaron su empleo. El puesto que ofrecían empezaba a una hora que yo no podía cumplir»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Bring both sides into one room now, and settle what happened",
+        "es": "Junta ahora a los dos lados en una sala y aclarad qué pasó"
+       },
+       "after": {
+        "en": "Eight chairs, two doors. Ren begins.",
+        "es": "Ocho sillas, dos puertas. Empieza Ren."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend heard",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Hear each side alone, write it down, and read it back to them",
+        "es": "Escucha a cada lado por separado, apúntalo y léeselo"
+       },
+       "after": {
+        "en": "Two evenings, two sheets. You change nothing that they will not change themselves.",
+        "es": "Dos tardes, dos hojas. No cambias nada que no quieran cambiar ellos."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend heard",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Look for the old papers first, and lay them on the table",
+        "es": "Busca primero los papeles viejos y ponlos sobre la mesa"
+       },
+       "after": {
+        "en": "The office lends you a folder that nobody has opened since.",
+        "es": "La oficina te presta una carpeta que nadie ha abierto desde entonces."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend heard",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 60,
+     "prompt": {
+      "en": "Chapter two, December. \"So what happens now?\" asks Oda. Ren, at the other table, wants to know the same and does not ask.",
+      "es": "Capítulo dos, diciembre. «¿Y ahora qué pasa?», pregunta Oda. Ren, en la otra mesa, quiere saber lo mismo y no pregunta."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask the day people to apologise in front of everybody",
+        "es": "Pide a la gente de día que se disculpe delante de todos"
+       },
+       "after": {
+        "en": "Ren agrees to say something. He spends an evening on it.",
+        "es": "Ren acepta decir algo. Le dedica una tarde."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend step",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask the owner to count the night people's earlier years again",
+        "es": "Pide a la dueña que vuelva a contar los años anteriores de la gente de noche"
+       },
+       "after": {
+        "en": "You take the question upstairs. It has a price, and she reads it twice.",
+        "es": "Subes la pregunta arriba. Tiene un precio, y ella la lee dos veces."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend step",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask each side which sentence of the other's account it can sign",
+        "es": "Pregunta a cada lado qué frase del relato del otro puede firmar"
+       },
+       "after": {
+        "en": "It takes five weeks and many walks across the hall.",
+        "es": "Lleva cinco semanas y muchos paseos de un lado a otro de la nave."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend step",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "mend_heard",
+         "at_least": 2,
+         "at_most": 2,
+         "en": "After the shouting, each gives you very little.",
+         "es": "Después de los gritos, cada uno te da muy poco."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 110,
+     "prompt": {
+      "en": "Chapter three, March. The owner gives you a quarter of an hour. \"One thing,\" she says. \"I can carry one thing. Which?\"",
+      "es": "Capítulo tres, marzo. La dueña te concede un cuarto de hora. «Una cosa —dice—. Puedo asumir una cosa. ¿Cuál?»"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "A rule from now on: no shift is decided about unless it is in the room",
+        "es": "Una regla a partir de ahora: nada sobre un turno se decide sin ese turno en la sala"
+       },
+       "after": {
+        "en": "\"That I can promise,\" she says, and writes it down.",
+        "es": "«Eso puedo prometerlo», dice, y lo apunta."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend rule",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Nothing now: it is quieter than it was, so leave it be",
+        "es": "Nada ahora: hay más calma que antes, así que déjalo estar"
+       },
+       "after": {
+        "en": "She looks relieved, and gives you back ten minutes.",
+        "es": "Parece aliviada, y te devuelve diez minutos."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend rule",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "One notice with two lines: the years of the nights count, and days gave up pay",
+        "es": "Un aviso con dos líneas: los años de noche cuentan, y de día se cedió sueldo"
+       },
+       "after": {
+        "en": "\"Both in one? They will each read only their line.\" She does it.",
+        "es": "«¿Las dos cosas juntas? Cada uno leerá solo su línea». Lo hace."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend rule",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 170,
+     "prompt": {
+      "en": "Chapter four, April, a year after Oda came back. The owner asks what should go on the wall about that Friday.",
+      "es": "Capítulo cuatro, abril, un año después de la vuelta de Oda. La dueña pregunta qué debería colgarse en la pared sobre aquel viernes."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Two accounts side by side, each in its own words",
+        "es": "Dos relatos juntos, cada uno con sus palabras"
+       },
+       "after": {
+        "en": "Each side writes its own half, and may not touch the other.",
+        "es": "Cada lado escribe su mitad y no puede tocar la otra."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend end",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "One account of what happened, agreed between you",
+        "es": "Un solo relato de lo que pasó, acordado entre vosotros"
+       },
+       "after": {
+        "en": "You write it, and it goes round three times.",
+        "es": "Lo escribes tú, y da tres vueltas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend end",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "One apology from the owner, and then close the matter",
+        "es": "Una disculpa de la dueña y después cerrar el asunto"
+       },
+       "after": {
+        "en": "She agrees at once. It is the cheapest thing she has been asked for.",
+        "es": "Acepta enseguida. Es lo más barato que le han pedido."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend end",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "A year and a half after Oda came back. This case is invented. It is a draft by an AI tool, and nobody has reviewed it.",
+    "es": "Año y medio después de la vuelta de Oda. Este caso es inventado. Es un borrador de una herramienta de IA y nadie lo ha revisado."
+   },
+   "play_also": [
+    {
+     "fact": "mend_sign",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Both groups sign two sentences: places were offered, and the night shift was not asked.",
+     "es": "Los dos grupos firman dos frases: se ofrecieron puestos, y al turno de noche no se le preguntó."
+    },
+    {
+     "fact": "mend_sign",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Both groups sign one sentence: that it should not have reached anybody as a list on a door.",
+     "es": "Los dos grupos firman una frase: que nadie debió enterarse por una lista en una puerta."
+    },
+    {
+     "fact": "mend_sign",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Neither group signs a sentence of the other.",
+     "es": "Ningún grupo firma una frase del otro."
+    },
+    {
+     "fact": "mend_sign",
+     "at_least": 0,
+     "en": "Still open: whether a decision taken while the night shift slept was fair. Ren says there was no time. Oda says there was a telephone.",
+     "es": "Sigue abierto: si fue justo decidir mientras el turno de noche dormía. Ren dice que no había tiempo. Oda dice que había teléfono."
+    },
+    {
+     "fact": "mend_sign",
+     "at_least": 0,
+     "en": "Still open: the two who never came back. Nobody has asked them.",
+     "es": "Sigue abierto: las dos personas que nunca volvieron. Nadie les ha preguntado."
+    },
+    {
+     "fact": "mend_years",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Still open: the years of the night people, which count from last spring only.",
+     "es": "Sigue abierto: los años de la gente de noche, que solo cuentan desde la primavera pasada."
+    },
+    {
+     "fact": "mend_cut",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Still open: the tenth that the day people gave up, which no notice has named.",
+     "es": "Sigue abierto: la décima parte que cedió la gente de día, que ningún aviso ha nombrado."
+    },
+    {
+     "fact": "mend_future",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Still open: how the next such decision is made, and who is asked.",
+     "es": "Sigue abierto: cómo se tomará la próxima decisión así, y a quién se preguntará."
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Hear each side alone",
+      "es": "Escuchar a cada lado por separado"
+     },
+     "gain": {
+      "en": "Each can speak without defending.",
+      "es": "Cada uno puede hablar sin defenderse."
+     },
+     "cost": {
+      "en": "Neither hears the other.",
+      "es": "Ninguno oye al otro."
+     }
+    },
+    {
+     "choice": {
+      "en": "Go to the papers",
+      "es": "Acudir a los papeles"
+     },
+     "gain": {
+      "en": "Some points stop being a matter of memory.",
+      "es": "Algunos puntos dejan de depender de la memoria."
+     },
+     "cost": {
+      "en": "Papers do not say what it was like.",
+      "es": "Los papeles no dicen cómo se vivió."
+     }
+    },
+    {
+     "choice": {
+      "en": "Change something now",
+      "es": "Cambiar algo ahora"
+     },
+     "gain": {
+      "en": "It can be seen.",
+      "es": "Se puede ver."
+     },
+     "cost": {
+      "en": "It answers one side more than the other.",
+      "es": "Responde más a un lado que al otro."
+     }
+    },
+    {
+     "choice": {
+      "en": "Write one account",
+      "es": "Escribir un solo relato"
+     },
+     "gain": {
+      "en": "One thing to point to.",
+      "es": "Una sola cosa a la que remitirse."
+     },
+     "cost": {
+      "en": "Somebody's part gets shorter.",
+      "es": "La parte de alguien se acorta."
      }
     }
    ]

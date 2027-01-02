@@ -6,6 +6,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Pay for a year:** in a campaign or sandbox business you can agree the level of the wages for sixteen shifts and add a team bonus or a share in the profit. A bonus can go wrong: people speak less about problems. The page shows who left, deliveries on time and cost together (#1638).
+- **The list on the door** is a dilemma about an old injustice that two groups remember differently. Repair takes four chapters, and the end says what stays open. It is a draft by an AI tool that nobody has reviewed.
+- **The table at the gate** is a dilemma about refusing a rule calmly and together. The refusal costs those who take part, the rule changes slowly, and no end is clean. It is a draft by an AI tool that nobody has reviewed.
+- **Who got which chance:** after each game year the shift report and a page show who was trained, held a post, worked overtime or was heard, and what stands out, without a verdict. The words are a draft without review (#1630).
+- **Painful scenes:** eight scenes about serious harm or abuse now warn before every play, can be left on every page with one press that costs nothing, and lead to a page with real help. The words are a draft without review (#1641).
+- **After the evening shift** is a dilemma about helping a colleague to report harassment. A warning comes first, and every page has a way out and a page with real help in six countries. It is a draft by an AI tool: no qualified adviser has read it.
 - **A door and odd parts:** a draft practice in which parts made for something else are judged by what they do, and a working answer is shared as a short text.
 - **A lid that does not leak:** a draft practice in which about thirty trials of one change each find a design, with a notebook of what each ruled out.
 - **Learn, Seconds out of a line:** make and take back four changes on a line with one product, and see the cost of each piece after every change for a short and a long run. A new press wins the long run and loses the short one. A draft, not reviewed.
@@ -59,6 +65,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Four new dilemmas are about people who push back: an experienced colleague who is partly right, a brilliant one who drives others away, a helper who leaves your instruction, and two leaders of the same rank who both have good reasons. An AI tool wrote them, nobody has reviewed them, and every dilemma now says so.
 - On the role days of the team leader, the shift supervisor and the warehouse manager your crew says what it intends to do, and you only ask questions. Ask what somebody has looked at, and the next proposals get better.
 - Three more are about what is hard to say: no to a charming owner, a date for a friend who does not reach the standard, and the step that somebody has not understood although all three said "All clear". They are drafts by an AI tool as well.
+- **A copy, please** is a dilemma from the side of a worker: a manager refuses, and a rule, a representative or the authority helps where goodwill does not. It names the rule, the country where it holds and its source. It is a draft by an AI tool, no legal advice, and no worker representative has checked it.
 - **A season:** a campaign can tell one story over several cases. Each player finds other clues, a question needs the clues of several players, and the makers can answer ideas in the next part. The library holds one invented example, "Who was here in the night?".
 - The workshop scenario library shows shared cases with their setting, length, licence and maintainer, and says when nobody has checked them. **Share a case** checks a case of your own and saves it to a file. The rules are a draft, so the library takes no cases from outside yet.
 - For contributors: one short page takes you through a first change, and the longer rules have a page of their own. A red check says what to do, and one command runs one test suite.

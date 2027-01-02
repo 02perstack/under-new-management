@@ -100,7 +100,7 @@ func there_and_back() -> void:
 		check(game.view_3d==null and not is_instance_valid(view),"the 3D view closes")
 		check(game.report_panel.visible and game.report_text.text==page and game.report_links.get_children().map(func(button): return button.text)==answers,"the same lesson is there with its answer state (answer %d)" % chosen)
 		check(link().has_focus(),"the focus is back on the link")
-	Ui.show_case(game,"bullying-report")
+	Ui.show_case(game,"bullying-report",-1,Ui.player_cases(),true) # past its warning
 	check(link()==null,"a lesson with no fitting model has no link")
 
 ## T-084: the learner finds the danger on the model, with the mouse or with the button.

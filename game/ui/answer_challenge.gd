@@ -26,8 +26,8 @@ static func decision(entry: Dictionary) -> String:
 	if newest.is_empty(): return ""
 	return "%s\n%s" % [L.f("A learner challenged an answer of this lesson. Decided on %s, issue #%d:",[str(newest.date),int(newest.issue)]),Text.pick(newest.decision,"es" if L.spanish() else "en")]
 
-## The page between the result and the browser. `back` draws the result again.
-static func open(game, said: Dictionary, back: Callable) -> void:
+## The page between the result and the browser. `back` draws the result again; after a painful scene `leave` leads out of it.
+static func open(game, said: Dictionary, back: Callable, leave: Callable=Callable()) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("CHALLENGE")
 	game.session_panels.other_floor=true
@@ -44,5 +44,6 @@ static func open(game, said: Dictionary, back: Callable) -> void:
 		var problem: String=Network.open_link(address(said))
 		game.set_status(L.t("The form is open in your browser.") if problem.is_empty() else L.t(problem)))
 	game.report_link(L.t("Back to the result"),back)
+	if leave.is_valid(): preload("res://game/ui/hard_scene.gd").way_out(game,leave)
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()

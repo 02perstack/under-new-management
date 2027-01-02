@@ -39035,5 +39035,204 @@
   "ACC-6768"
  ],
  "next_action": "A qualified person must check how far smoke reaches in the exercise. Nobody has played it yet."
+},
+{
+ "id": "ACC-6800",
+ "description": "A worker can rely on a right when the manager is wrong (#1626)",
+ "acceptance": "In the dilemma \"A copy, please\" the player is a worker whose manager refuses a copy of the injury log. A friendly talk leaves no trace; a dated request, the crew's representative, the rule itself or the authority brings the copy. When the worker then loses paid Saturdays, the crew with its representative, or a complaint with a date, gets them back, and waiting does not. Where nobody learns which machine it was, the next person hurt there is named. The end names the rule, where it holds, its source and the day on which it was read, and says that this is no legal advice and that nobody has checked it. English and Spanish.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_right_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "Worker representatives check the case, and a lawyer the rule; both are open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6801",
+ "description": "A worker can get help after harassment (#1628)",
+ "acceptance": "The dilemma \"After the evening shift\" opens with a plain warning, can be left on every page with one press that asks nothing and costs nothing, and is never offered again by the menu. The player helps a colleague to report harassment: believing her, a person outside the line of command and the question who should move lead to a firm that acts, while a word between friends or a move of the person who reported it does not. The end says how to report, who must act and what support looks like, with sources. \"Where to find real help\" lists services for six countries, each with a line for a crisis, with number, address and the day on which each page was opened, says what was not found, and leads out of the scene at once. The rule for harassment by a superior stands before the one for colleagues. No graphic words; English and Spanish; keys alone in small windows with the largest text.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd",
+  "game/ui/hard_scene.gd",
+  "game/data/support_services.json"
+ ],
+ "tests": [
+  "tests/hard_scene_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260",
+  "ACC-6800"
+ ],
+ "next_action": "A qualified adviser reads the case, the warning and the list of services; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6802",
+ "description": "A worker can leave a painful scene safely (#1641)",
+ "acceptance": "Eight scenes about serious harm or abuse (five dilemmas, one role day, two hazard lessons) open with a plain warning before every play, whatever door leads to them: the list, the shift report, a stopped day and \"Play the day again\". Every page has one press that leads out, asks nothing and changes neither the floor, the learner record nor the best result, and the menu never asks anybody back. \"Where to find real help\" leads back to the same page or out of the scene, and so does \"Challenge this answer\". The list of scenes is in docs/ROLE_DAYS.md and a test compares it with the data. English and Spanish; keys alone in small windows with the largest text.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "game/ui/hard_scene.gd",
+  "game/ui/role_day_ui.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/plant_hazard_ui.gd",
+  "Training/cases/dilemmas.json",
+  "Training/roles/role-days.json",
+  "Training/plant-hazards/draft-cases-511-516.json"
+ ],
+ "tests": [
+  "tests/painful_scene_tests.gd",
+  "tests/hard_scene_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6801"
+ ],
+ "next_action": "A qualified adviser approves the list, the warnings and the words; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6803",
+ "description": "A worker can see whether chances are shared fairly (#1630)",
+ "acceptance": "Training, a post, overtime and a hearing are recorded for the person who got them, once a shift each; refused actions, passing over somebody with the lead button, hired help and shifts off ill are not counted as a chance or as a shift at work. After sixteen shifts the shift report and the page \"Who got which chance\" show the numbers of that year and what stands out, without a verdict, with last year beside it. An older save loads and the page says how much it has seen; all sites are counted together from whichever is in view, with the site beside each name, and overtime counts in the shift and the year in which it is worked. English and Spanish; keys alone in small windows with the largest text.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "game/sim/chances.gd",
+  "game/ui/chances_ui.gd",
+  "game/ui/culture_page.gd"
+ ],
+ "tests": [
+  "tests/chances_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-1275"
+ ],
+ "next_action": "People who have lived unequal chances read the page and help to write the case of criterion 3; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6804",
+ "description": "A worker can refuse peacefully to follow an unjust rule (#1634)",
+ "acceptance": "In the dilemma \"The table at the gate\" one group alone has its bags checked in unpaid time. The player organises a calm refusal: signatures, asking each one alone, or going first. Refusing costs bonus money on every road and one road costs a colleague on trial the job. The rule moves only after months, and only as far as enough people still refuse: whoever asks nobody gets a screen at most, and slow work costs the full rule. It opens with the warning of a painful scene; no end gives the money back or says that the old rule was wrong. English and Spanish, marked as a draft that nobody has checked; no claim about any law.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_right_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who knows the subject checks the case; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6805",
+ "description": "A worker can take part in mending an old injustice (#1642)",
+ "acceptance": "In the dilemma \"The list on the door\" a day group and a night group remember the end of a night shift differently, both memories stand on the first page and each is partly right. Repair takes four chapters over half a year: how each side is heard, a first step, what the owner carries, what hangs on the wall. Every end names what is still open, and two points stay open on every road. English and Spanish, marked as a draft that nobody has checked.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_right_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who knows the subject checks the case; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6806",
+ "description": "The owner sets the level of the wages for a game year of sixteen shifts; it begins with the next shift and shows in morale and notices (#1638, criterion 1)",
+ "acceptance": "pay_plan_tests.gd: off, wages and pages: without an agreement every figure stays as it was; the new wage is paid by the floor, holds for the year and stays afterwards; last_chapter: the page says beforehand that the last chapter ends the year sooner, and the page and the report name it as the reason",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/pay_plan.gd",
+  "game/ui/pay_ui.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/pay_plan_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watch whether owners understand that the wages stay after the year."
+},
+{
+ "id": "ACC-6807",
+ "description": "A team bonus for shifts with enough deliveries on time can also go wrong: people speak less about problems, and a missed bonus sets them against each other (#1638, criterion 2)",
+ "acceptance": "pay_plan_tests.gd: bonus and two_sites: paid once a shift to the people at work, booked as wages; a missed one pays nothing and takes morale and rapport; after some shifts somebody keeps quiet",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/pay_plan.gd",
+  "game/sim/crew_wellbeing.gd"
+ ],
+ "tests": [
+  "tests/pay_plan_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6806"
+ ],
+ "next_action": "Tune the invented figures with playtests."
+},
+{
+ "id": "ACC-6808",
+ "description": "A share in the year's profit is paid once, by the shifts each person was with the company, and a loss pays nothing and takes nothing (#1638)",
+ "acceptance": "pay_plan_tests.gd: share, loss, absent, campaign_end, calendar and saves: once across saves, years that follow each other without a gap, the end of the campaign, a second site and people who are ill, left or were hired; it stands in the cash statement, the accounts and the cash calendar",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/pay_plan.gd",
+  "game/sim/cash_calendar.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/pay_plan_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6806"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6809",
+ "description": "Turnover, service and cost of each year of pay stand together on one page (#1638, criterion 3)",
+ "acceptance": "pay_plan_tests.gd: pages: people who left, deliveries on time, wages, bonus, share and profit of the running and the past years, in English and Spanish, in small windows and with the keys alone",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/pay_ui.gd"
+ ],
+ "tests": [
+  "tests/pay_plan_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6806"
+ ],
+ "next_action": "None."
 }
 ]

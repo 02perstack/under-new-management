@@ -6,6 +6,7 @@ extends RefCounted
 const Ledger=preload("res://game/sim/inventory_policy.gd")
 const Draws=preload("res://game/sim/draws.gd")
 const Units=preload("res://game/sim/units.gd")
+const Chances=preload("res://game/sim/chances.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const COST=240
 const TRAIN_MINUTES=30
@@ -43,6 +44,7 @@ static func train(model, index: int) -> String:
 	worker.training=TRAIN_MINUTES
 	worker.train_kind=TRAIN_KIND
 	worker.task="Training"
+	Chances.mark(model,worker,"training")
 	return ""
 
 ## The trained person on site who would do a scan count now, or -1.

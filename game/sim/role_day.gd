@@ -418,6 +418,41 @@ static func measures() -> Dictionary:
 		"admitted":func(m): return [0,2,0,1][_noted(m,"gap reply")], # #1622: how openly Jules names his own gap after he has heard the answer to Sam
 		"bent_frames":func(m): return [0,2,0,4][_noted(m,"gap check")]+([0,1,0,5][_noted(m,"gap next")] if measures()["admitted"].call(m)==0 else 0),
 		"speaks_up":func(m): return int(measures()["admitted"].call(m))+int(_noted(m,"gap next")==2),
+		"right_ask":func(m): return _noted(m,"right ask"), # #1626: 1 in writing, 2 with the representative, 3 over a coffee that nobody wrote down
+		"right_reply":func(m): return _noted(m,"right reply"), # 1 only totals, 2 reads out the rule, 3 rings the authority
+		"right_back":func(m): return _noted(m,"right back"), # 1 complains to the authority, 2 goes with the crew, 3 waits
+		"right_copy":func(m): return [0,0,1 if _noted(m,"right ask")==3 else 2,1][_noted(m,"right reply")], # 0 never, 1 after days, 2 within the hour, because the request had a date
+		"right_clamp":func(m): return int(_noted(m,"right back")==2 or _noted(m,"right back")==1 and measures()["right_copy"].call(m)>0), # a guard, once somebody in charge has seen the four dates
+		"saturdays":func(m): return [0,12 if _noted(m,"right ask")==3 else 11,3,12][_noted(m,"right back")],
+		"care_first":func(m): return _noted(m,"care first"), # #1628: 1 listens and asks, 2 goes to the harasser, 3 promises silence
+		"care_path":func(m): return _noted(m,"care path"), # 1 the person named for reports, 2 notes and an advice line first, 3 a friend of the harasser
+		"care_move":func(m): return _noted(m,"care move"), # 1 asks why she should move, 2 asks her alone, 3 advises her to go
+		"care_late":func(m): return int(_noted(m,"care path")==3 and _noted(m,"care move") in [1,2]), # only now is anything written down
+		"care_nadia":func(m): return [0,1,1,3 if _noted(m,"care path")==3 else 2][_noted(m,"care move")], # 1 in her place, 2 moved with less pay, 3 has left
+		"care_weeks":func(m): return 0 if measures()["care_nadia"].call(m) in [0,3] else [0,0,3,1][_noted(m,"care first")]+[0,2,3,6][_noted(m,"care path")], # until the firm acts
+		"bag_stand":func(m): return _noted(m,"bag stand"), # #1634: 1 each asked alone, 2 all signed together, 3 alone
+		"bag_hold":func(m): return _noted(m,"bag hold"), # 1 a calm no each evening, 2 with a shared tin, 3 packs slowly
+		"bag_offer":func(m): return _noted(m,"bag offer"), # 1 takes the screen and stops, 2 takes it and goes on, 3 writes a rule with the owner
+		"bag_refusers":func(m): return [[0,0,0,0],[0,4,5,3],[0,2,4,2],[0,2,2,1]][_noted(m,"bag stand")][_noted(m,"bag hold")],
+		"bag_rule":func(m): # 0 the table in front of all, 1 a screen for packers, 2 anyone by lot and in paid time
+			var offer:=_noted(m,"bag offer")
+			var many: bool=measures()["bag_refusers"].call(m)>=3 # never when nobody was asked
+			var slow: bool=_noted(m,"bag hold")==3 # the late loads cost the same, whichever answer comes after them
+			if offer==2: return 2 if many and not slow else 1
+			if offer==3: return 0 if not many else 1 if slow else 2
+			return int(offer==1),
+		"bag_sam":func(m): return int(_noted(m,"bag stand")==2), # signed on trial with everybody looking, and is not kept
+		"bag_paid":func(m): return [0,3,6,4][_noted(m,"bag offer")]*(110 if _noted(m,"bag hold")==2 else 90),
+		"mend_heard":func(m): return _noted(m,"mend heard"), # #1642: 1 each side alone, 2 one room at once, 3 the old papers first
+		"mend_step":func(m): return _noted(m,"mend step"), # 1 an apology from days, 2 sentences both sign, 3 the night people's years
+		"mend_rule":func(m): return _noted(m,"mend rule"), # 1 a rule for the next time, 2 years and pay cut in one notice, 3 nothing
+		"mend_end":func(m): return _noted(m,"mend end"), # 1 one account, 2 two side by side, 3 an apology closes it
+		"mend_sign":func(m): return 0 if _noted(m,"mend step")!=2 else 1+int(_noted(m,"mend heard")!=2), # nobody signs unless somebody asked
+		"mend_years":func(m): return int(_noted(m,"mend step")==3 or _noted(m,"mend rule")==2),
+		"mend_cut":func(m): return int(_noted(m,"mend rule")==2), # only the notice names the pay
+		"mend_future":func(m): return int(_noted(m,"mend rule")==1),
+		"mend_stays":func(m): return int(_noted(m,"mend end")==2 or _noted(m,"mend end")==1 and measures()["mend_sign"].call(m)==2),
+		"mend_left":func(m): return int(_noted(m,"mend end")==3 and measures()["mend_years"].call(m)==0),
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),

@@ -17,10 +17,9 @@ static func compare(model, index: int) -> Dictionary:
 	var open: Array=model.training_gaps(worker)
 	if open.is_empty(): return {"error":"Already qualified for every process in this workplace."}
 	var kind: int=open[0]
-	var default_wage: float=0.0 if model.s.get("workplace",{}).get("custom_roster",false) else 0.5
-	var learner_wage: float=float(worker.get("wage",default_wage))
+	var learner_wage: float=model.worker_wage(worker)
 	var mentor: int=practice_mentor(model,index,kind)
-	var mentor_wage: float=float(workers[mentor].get("wage",default_wage)) if mentor>=0 else 0.0
+	var mentor_wage: float=model.worker_wage(workers[mentor]) if mentor>=0 else 0.0
 	var coverage_now: int=coverage(model,kind,-1)
 	var remaining: int=maxi(0,model.shift_start()+model.SHIFT_LENGTH-int(model.s.minute))
 	var options: Array=[]

@@ -1598,8 +1598,7 @@ func sync_worker_card() -> void:
 	worker_notice_box.visible=wellbeing.has("notice") or state=="stopped"
 	worker_notice.text=L.t("Notice given · talk to them before they leave." if wellbeing.has("notice") else "Stopped · an incident has interrupted their work.")
 	var licences: Array=worker.get("licences",[]).map(func(licence): return L.t(str(licence)))
-	var default_wage: float=0.0 if host.model.s.get("workplace",{}).get("custom_roster",false) else 0.5
-	worker_profile.text=L.f("Wage %s/h · %s",[host.model.dollars(roundi(60.0*float(worker.get("wage",default_wage)))),
+	worker_profile.text=L.f("Wage %s/h · %s",[host.model.dollars(roundi(60.0*host.model.worker_wage(worker))),
 		L.f("Licences: %s",", ".join(licences)) if not licences.is_empty() else L.t("No licences")])
 	var statuses: PackedStringArray=worker_status_lines(worker)
 	worker_statuses.text="

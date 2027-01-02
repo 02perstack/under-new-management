@@ -206,8 +206,10 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const LatePayers=preload("res://game/sim/late_payers.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
+const PayPlan=preload("res://game/sim/pay_plan.gd")
 const ForeignOrder=preload("res://game/sim/foreign_order.gd")
 const Insurance=preload("res://game/sim/insurance.gd")
+const Chances=preload("res://game/sim/chances.gd")
 const SmallPurchases=preload("res://game/sim/small_purchases.gd")
 const LosingOrder=preload("res://game/sim/losing_order.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
@@ -1012,7 +1014,8 @@ func wage_per_minute(at_minute: int=-1) -> float:
 	return wages
 
 func worker_wage(worker: Dictionary) -> float:
-	return float(worker.get("wage",0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5))
+	var wage: float=float(worker.get("wage",0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5))
+	return wage if worker.has("temporary") or PayPlan.percent(self)==100 else wage*PayPlan.percent(self)/100.0 # somebody hired for one shift has an own price
 
 ## #168: the wage of every worker who processed an order during `minute`; it is capitalised to work in progress.
 ## Station processing and routed-task minutes count; external changeover preparation stays in wages.
@@ -1994,6 +1997,7 @@ func next_business_shift() -> String:
 				var plan: Dictionary=business.product_plan
 				business.product_plan={"sector":business.sector,"module":0,"quantity":1,"revision":int(plan.revision)+1}
 	Wellbeing.close_shift(self)
+	var crew_pay: Dictionary=PayPlan.close_shift(self)
 	PerformanceTrend.record(self,int(business.shift))
 	business.shift+=1
 	if s.minute-shift_start()==SHIFT_LENGTH: business.erase("last_start")
@@ -2017,7 +2021,7 @@ func next_business_shift() -> String:
 		s[key]=0
 	var closing_wages: float=float(shift_finances().get("labor",0.0))
 	begin_shift_finances()
-	WageTax.next_shift(self,closing_wages)
+	WageTax.next_shift(self,closing_wages+PayPlan.next_shift(self,crew_pay))
 	Insurance.next_shift(self)
 	SmallPurchases.next_shift(self)
 	business.demand_level=demand_level()
@@ -3959,6 +3963,7 @@ func train(index: int) -> String:
 	if s.get("friday",false): s.interventions+=300
 	log_event("%s begins 30-minute %s training." % [w.name,TYPES[w.train_kind]])
 	Rooms.note_training(self,w,30)
+	Chances.mark(self,w,"training")
 	return "Training started. This person is unavailable for 30 simulated minutes."
 
 ## PX-045 (sweep): pre-choice comparison of paid course, supervised practice and deferral.
@@ -4737,6 +4742,7 @@ static func systems() -> Array[Dictionary]:
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="shift preparation",valid=func(st): return ShiftPreparation.valid_state(st),advance=func(sim): if sim.s.has(ShiftPreparation.KEY): ShiftPreparation.advance(sim)},
 		{name="thanks",valid=func(st): return Recognition.valid_state(st)},
+		{name="chances",valid=func(st): return Chances.valid_state(st)},
 		{name="speaking up",valid=func(st): return SpokeUp.valid_state(st),advance=func(sim): SpokeUp.advance(sim)},
 		{name="evenings",valid=func(st): return Evenings.valid_state(st),advance=func(sim): Evenings.advance(sim)},
 		{name="harm",valid=func(st): return HarmCheck.valid_state(st),advance=func(sim): HarmCheck.advance(sim)},
@@ -4786,6 +4792,7 @@ static func systems() -> Array[Dictionary]:
 		{name="insurance",valid=func(st): return Insurance.valid_state(st)},
 		{name="small purchases",valid=func(st): return SmallPurchases.valid_state(st)},
 		{name="large order",valid=func(st): return LosingOrder.valid_state(st)},
+		{name="pay for a year",valid=func(st): return PayPlan.valid_state(st)},
 		{name="wage tax",valid=func(st): return WageTax.valid_state(st)},
 		{name="late payer",valid=func(st): return LatePayers.valid_state(st)},
 		{name="site stock",valid=func(st): return SiteStock.valid_state(st),advance=func(sim): if sim.s.has(SiteStock.KEY): SiteStock.advance(sim)},

@@ -82,7 +82,7 @@ func late_detail(job: Dictionary, lines: Array) -> void:
 
 # ---------------------------------------------------------------- the next six weeks (#1738)
 
-const PAYMENT_NAMES={"wages":"wages","carrying":"machine and room costs","material":"material","new_material":"material for new orders","tax":"wage tax","insurance":"insurance","purchases":"small purchases","purchases_back":"money back for small purchases","interest":"interest","bridge":"repaying the emergency funding","invoice":"invoices","order":"orders on the book","new":"new orders"}
+const PAYMENT_NAMES={"wages":"wages","carrying":"machine and room costs","material":"material","new_material":"material for new orders","tax":"wage tax","team":"bonus and share","insurance":"insurance","purchases":"small purchases","purchases_back":"money back for small purchases","interest":"interest","bridge":"repaying the emergency funding","invoice":"invoices","order":"orders on the book","new":"new orders"}
 var agreed_only: bool=false
 var moved: String=""  ## the payment the owner looks at arriving later
 var moved_weeks: int=0

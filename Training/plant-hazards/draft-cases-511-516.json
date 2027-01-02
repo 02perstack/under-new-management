@@ -226,6 +226,10 @@
       "figures": [
        {"text": {"en": "starts at 50", "es": "empieza en 50"}, "kind": "invented"}
       ],
+      "warning": {
+       "en": "This lesson is about people who are shouted at by a colleague, again and again.",
+       "es": "Esta lección trata de personas a las que un compañero grita una y otra vez."
+      },
       "title": "The complaint about a top performer",
       "station": 0,
       "sim_hazard": null,
@@ -788,6 +792,10 @@
       "figures": [
        {"text": {"en": "a notifiable incident site is otherwise left undisturbed", "es": "el lugar de un incidente notificable no se altera en lo demás"}, "kind": "real", "source": "https://www.safework.nsw.gov.au/notify-safework/incident-notification"}
       ],
+      "warning": {
+       "en": "This lesson begins with somebody who has been hurt at work and is in pain. No injury is described in detail.",
+       "es": "Esta lección empieza con alguien que se ha hecho daño en el trabajo y tiene dolor. Ninguna lesión se describe con detalle."
+      },
       "title": "Someone is hurt on a busy shift",
       "station": 0,
       "sim_hazard": "Spill",

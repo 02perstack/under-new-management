@@ -13,6 +13,7 @@ const Exchange=preload("res://game/ui/document_exchange.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
 const Own=preload("res://game/ui/role_day_own.gd")
+const HardScene=preload("res://game/ui/hard_scene.gd")
 const SECTION="role_days" # the best result of each role, kept with the player's settings
 
 ## The five areas of the business, each with its jobs from the first rung up. Every playable role belongs to exactly one.
@@ -123,6 +124,10 @@ static func way_out(game, caption: String, to: Callable) -> void:
 		if game.inspector_history.has_entries(game) and game.inspector_history.entries.back().get("caption","")==caption: return
 		game.inspector_history.push(game,to)
 	game.inspector_history.entries.back().caption=caption
+
+## Out of a painful scene: to the list it was opened from, or where Back leads.
+static func leave(game, back: Callable) -> Callable:
+	return back if back.is_valid() else func(): game.inspector_history.back(game)
 
 static func bullets(lines: Array) -> String:
 	return "\n".join(lines.map(func(line): return "• "+str(line)))
@@ -266,16 +271,18 @@ static func heading(role: Dictionary, version: int, id: String) -> String:
 
 ## `back` leads to the case files for a dilemma (#541), which plays the same way but has no goals, no score and no best.
 ## In a career (#540) `job` holds what the player brings along, what to do with the finished day, and the way back.
-static func show_day(game, id: String, picks: Array, back: Callable=Callable(), home: String="All dilemmas", job: Dictionary={}, version: int=0) -> void:
+## Only the pages of the same play pass `warned`, so every door into a painful scene shows its warning first (#1641).
+static func show_day(game, id: String, picks: Array, back: Callable=Callable(), home: String="All dilemmas", job: Dictionary={}, version: int=0, warned: bool=false) -> void:
 	var spanish: bool=L.spanish()
 	var dilemma: bool=back.is_valid()
 	var role: Dictionary=RoleDay.followed(RoleDay.entry_for(id),picks)
 	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}),version)
-	var show_again: Callable=func(): show_day(game,id,picks,back,home,job,version)
+	var show_again: Callable=func(): show_day(game,id,picks,back,home,job,version,true)
 	var key: String=("dilemma/" if dilemma else "role_day/" if job.is_empty() else "career/")+id
-	Own.enter(id,picks,place(key,id,job.get("setup",{})).get("asked",[]))
 	if job.is_empty(): way_out(game,L.t(home if dilemma else "All role days"),back if dilemma else func(): show_list(game))
 	else: way_out(game,L.t("Your career"),job.back)
+	if role.has("warning") and not warned: return HardScene.warn(game,RoleDay.entry_for(id),picks,func(from: Array): show_day(game,id,from,back,home,job,version,true),leave(game,back))
+	Own.enter(id,picks,place(key,id,job.get("setup",{})).get("asked",[]))
 	if day.done: Place.drop(key)
 	elif not picks.is_empty():
 		Own.kept=Own.visit
@@ -311,7 +318,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
 	below.append(told.call("Earlier",day.log.slice(0,before)))
 	var choose: Callable=func(choice: int):
-		Own.again(func(): show_day(game,id,picks+[choice],back,home,job,version))
+		Own.again(func(): show_day(game,id,picks+[choice],back,home,job,version,true))
 		if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{}),version)
 	if waits: Own.ask(game,id,role,picks.size(),show_again)
 	for index in 0 if waits else day.options.size():
@@ -321,9 +328,10 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	if not waits:
 		Own.offer_join(game,id,role.moments[picks.size()],day.prompt,choose,show_again)
 		Own.offer_copy(game,picks.size())
+	if role.has("warning"): HardScene.ways_out(game,leave(game,back),func(): Own.again(show_again))
 	var page=func(parts: Array) -> String: return "\n\n".join(parts.filter(func(part): return not part.is_empty()))
 	game.report_text.text=page.call(lines)
-	game.inspector_history.guard("" if picks.is_empty() else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022
+	game.inspector_history.guard("" if picks.is_empty() or role.has("warning") else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)
 	if not page.call(below).is_empty(): fold(under,game,page.call(below),L.t("Figures and what happened earlier" if dilemma else "Goals, figures and what happened earlier"),null if day.sources.is_empty() else offer_check(under,game,day,picks.size()))

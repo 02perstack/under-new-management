@@ -74,7 +74,7 @@ func run() -> void:
 	check(shown.contains("Meet Noor. Inspector keen to learn other processes.") and game.session_panels.briefing.get_node_or_null("NewHire")!=null,"G-083 the new colleague is introduced by name and face")
 	check(not shown.contains("Candidate 4 ·"),"the hired candidate leaves the shortlist")
 	var joined: String="Noor joined for $480 and earns $36/hr."
-	check(L.spanish_entry("%s joined for $%d and earns $36/hr.")!="","hire message has Spanish")
+	check(L.spanish_entry("%s joined for $%d and earns $%d/hr.")!="","hire message has Spanish")
 	L.select_locale("es")
 	check(L.dynamic(joined).begins_with("Noor se incorpora"),"hire message translates: "+L.dynamic(joined))
 	for message in ["Candidate does not yet meet the recorded required skills.","Specify at least one required process skill."]:

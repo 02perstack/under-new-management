@@ -185,8 +185,10 @@ func scenarios() -> void:
 ## What only the story of a day tells is named as well, and only on that course of the day.
 func told_harm() -> void:
 	var seen: int=0
-	for data in [RoleDay.roles(),RoleDay.dilemmas(),RoleDay.open_cases()]: for id in data: seen+=int(data[id].has("play_harm"))
-	check(seen==2,"two days tell of somebody who is hurt: %d" % seen)
+	for data in [RoleDay.roles(),RoleDay.dilemmas(),RoleDay.open_cases()]: for id in data: if data[id].has("play_harm"):
+		seen+=1
+		check(data[id].has("warning"),"#1641: a day on which somebody may be hurt warns first: "+id)
+	check(seen==4,"four days tell of somebody who is hurt: %d" % seen)
 	var bad: Dictionary=RoleDay.entry_for("warehouse_manager")
 	bad.play_harm[0].who="Somebody else"
 	check(RoleDay.problems("warehouse_manager",bad).any(func(line): return line.contains("names harm")),"harm without the person is refused")

@@ -18,6 +18,7 @@
     "phone_screen_tests.gd": 240,
     "terminal_keys_tests.gd": 240,
     "overlay_tests.gd": 240,
+    "painful_scene_tests.gd": 300,
     "inventory_surface_tests.gd": 240,
     "floor_clear_tests.gd": 240,
     "spanish_screens_tests.gd": 240,
@@ -111,6 +112,7 @@
     "casual_progress_tests.gd",
     "catalogue_access_tests.gd",
     "catalogue_money_tests.gd",
+    "chances_tests.gd",
     "change_rule_tests.gd",
     "changeover_live_tests.gd",
     "class_folder_tests.gd",
@@ -233,6 +235,7 @@
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "handover_tests.gd",
+    "hard_scene_tests.gd",
     "harm_check_tests.gd",
     "harm_days_tests.gd",
     "harm_versions_tests.gd",
@@ -359,6 +362,7 @@
     "own_test_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
+    "painful_scene_tests.gd",
     "panel_callbacks_tests.gd",
     "panel_figures_tests.gd",
     "panel_frame_tests.gd",
@@ -367,10 +371,12 @@
     "partial_blueprint_ui_tests.gd",
     "pass_marks_tests.gd",
     "passed_on_tests.gd",
+    "pay_plan_tests.gd",
     "people_case_tests.gd",
     "people_friend_tests.gd",
     "people_leaving_tests.gd",
     "people_limit_tests.gd",
+    "people_right_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
     "people_truth_tests.gd",
@@ -1605,6 +1611,10 @@
       "pattern": "PASS: dilemma \\d+ checks",
       "count": 1
     },
+    "people_right_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
+      "count": 1
+    },
     "people_limit_tests.gd": {
       "pattern": "PASS: dilemma \\d+ checks",
       "count": 1
@@ -2749,6 +2759,10 @@
       "pattern": "PASS: \\d+ crew standards checks",
       "count": 1
     },
+    "hard_scene_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks",
+      "count": 1
+    },
     "harm_check_tests.gd": {
       "pattern": "PASS: \\d+ harm checks",
       "count": 1
@@ -2775,6 +2789,18 @@
     },
     "tired_signs_tests.gd": {
       "pattern": "PASS: \\d+ checks of tired signs",
+      "count": 1
+    },
+    "painful_scene_tests.gd": {
+      "pattern": "PASS: painful_scene \\d+ checks",
+      "count": 1
+    },
+    "chances_tests.gd": {
+      "pattern": "PASS: chances \\d+ checks",
+      "count": 1
+    },
+    "pay_plan_tests.gd": {
+      "pattern": "PASS: pay plan \\d+ checks",
       "count": 1
     },
     "every_feature_tests.gd": {

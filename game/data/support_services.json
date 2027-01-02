@@ -1,0 +1,168 @@
+{
+ "review": {
+  "status": "draft, not reviewed by anyone"
+ },
+ "read": "2027-01-01",
+ "regions": [
+  {
+   "place": {
+    "en": "United States",
+    "es": "Estados Unidos"
+   },
+   "services": [
+    {
+     "name": "EEOC (Equal Employment Opportunity Commission)",
+     "contact": "1-800-669-4000",
+     "what": {
+      "en": "Federal authority for discrimination and harassment at work",
+      "es": "Autoridad federal contra la discriminación y el acoso en el trabajo"
+     },
+     "url": "https://www.eeoc.gov/harassment"
+    },
+    {
+     "name": "988 Lifeline",
+     "contact": "988",
+     "what": {
+      "en": "Somebody to talk to in a crisis, day and night",
+      "es": "Alguien con quien hablar en una crisis, de día y de noche"
+     },
+     "url": "https://988lifeline.org/"
+    }
+   ]
+  },
+  {
+   "place": {
+    "en": "Canada",
+    "es": "Canadá"
+   },
+   "services": [
+    {
+     "name": "Canadian Human Rights Commission",
+     "contact": "1-888-214-1090",
+     "what": {
+      "en": "Discrimination in the federal government and in federally regulated firms, such as banks, airlines and broadcasters. For most other workplaces, private firms and provincial governments among them, ask the human rights agency of your province or territory",
+      "es": "Discriminación en la administración federal y en empresas reguladas por la federación, como bancos, aerolíneas y emisoras. Para casi todos los demás lugares de trabajo, también empresas privadas y gobiernos provinciales, pregunta al organismo de derechos humanos de tu provincia o territorio"
+     },
+     "url": "https://www.chrc-ccdp.gc.ca/contact-us"
+    },
+    {
+     "name": "9-8-8",
+     "contact": "9-8-8",
+     "what": {
+      "en": "For anybody in distress or with thoughts of suicide, by phone or text, day and night",
+      "es": "Para cualquiera que esté angustiado o piense en el suicidio, por teléfono o mensaje, de día y de noche"
+     },
+     "url": "https://988.ca/about-us"
+    }
+   ]
+  },
+  {
+   "place": {
+    "en": "United Kingdom",
+    "es": "Reino Unido"
+   },
+   "services": [
+    {
+     "name": "Acas",
+     "contact": "0300 123 1100",
+     "what": {
+      "en": "Advice on rights at work, Monday to Friday, also about sexual harassment",
+      "es": "Consultas sobre derechos en el trabajo, de lunes a viernes, también sobre acoso sexual"
+     },
+     "url": "https://www.acas.org.uk/contact/get-advice"
+    },
+    {
+     "name": "Samaritans",
+     "contact": "116 123",
+     "what": {
+      "en": "For anybody who is struggling, about work, illness or anything else, day and night",
+      "es": "Para cualquiera que lo esté pasando mal, por el trabajo, una enfermedad u otra cosa, de día y de noche"
+     },
+     "url": "https://www.samaritans.org/how-we-can-help/contact-samaritan/"
+    }
+   ]
+  },
+  {
+   "place": {
+    "en": "Ireland",
+    "es": "Irlanda"
+   },
+   "services": [
+    {
+     "name": "Workplace Relations Commission",
+     "contact": "+353 59 917 8990",
+     "what": {
+      "en": "Questions about rights at work, equality and discrimination",
+      "es": "Preguntas sobre derechos en el trabajo, igualdad y discriminación"
+     },
+     "url": "https://www.workplacerelations.ie/en/contact_us/"
+    },
+    {
+     "name": "Samaritans",
+     "contact": "116 123",
+     "what": {
+      "en": "For anybody who is struggling, about work, illness or anything else, day and night",
+      "es": "Para cualquiera que lo esté pasando mal, por el trabajo, una enfermedad u otra cosa, de día y de noche"
+     },
+     "url": "https://www.samaritans.org/ireland/how-we-can-help/contact-samaritan/"
+    }
+   ]
+  },
+  {
+   "place": {
+    "en": "Spain",
+    "es": "España"
+   },
+   "services": [
+    {
+     "name": "016",
+     "contact": "016",
+     "what": {
+      "en": "For women who have met with violence and the people around them, day and night. Its page does not say whether harassment at work belongs to it: ask",
+      "es": "Para mujeres que han sufrido violencia y su entorno, de día y de noche. Su página no dice si incluye el acoso en el trabajo: pregúntalo"
+     },
+     "url": "https://violenciagenero.igualdad.gob.es/informacion-3/recursos/telefono016/"
+    },
+    {
+     "name": "024",
+     "contact": "024",
+     "what": {
+      "en": "For people with thoughts of suicide and those close to them, day and night",
+      "es": "Para personas con ideas de suicidio y su entorno, de día y de noche"
+     },
+     "url": "https://www.sanidad.gob.es/linea024/home.htm"
+    }
+   ],
+   "missing": {
+    "en": "For Spain we found no line for other kinds of distress, for instance after an accident, whose own page we could read. A doctor or a health centre can help.",
+    "es": "Para España no hemos encontrado ningún teléfono para otros tipos de angustia, por ejemplo después de un accidente, cuya página hayamos podido leer. Puede ayudarte un médico o un centro de salud."
+   }
+  },
+  {
+   "place": {
+    "en": "Australia",
+    "es": "Australia "
+   },
+   "services": [
+    {
+     "name": "1800RESPECT",
+     "contact": "1800 737 732",
+     "what": {
+      "en": "Counselling about domestic, family and sexual violence, day and night",
+      "es": "Apoyo psicológico sobre violencia doméstica, familiar y sexual, de día y de noche"
+     },
+     "url": "https://www.1800respect.org.au/"
+    },
+    {
+     "name": "Lifeline",
+     "contact": "13 11 14",
+     "what": {
+      "en": "For anybody in distress or in a crisis, day and night",
+      "es": "Para cualquiera que esté angustiado o en una crisis, de día y de noche"
+     },
+     "url": "https://www.lifeline.org.au/"
+    }
+   ]
+  }
+ ]
+}

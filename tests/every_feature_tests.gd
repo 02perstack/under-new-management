@@ -16,6 +16,7 @@ const Desk=preload("res://game/sim/message_desk.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const Market=preload("res://game/sim/market.gd")
 const Manual=preload("res://game/sim/manual_work.gd")
+const Pay=preload("res://game/sim/pay_plan.gd")
 const FIRST_SAVE="res://fixtures/baseline-2026-11-18-campaign-save.json"
 const START=4 ## the shift the features are tried in: the chapters, the lapses and the announced problems run by then
 
@@ -33,7 +34,7 @@ const SHORT=["quality","replay_objective","hand_send","quality_hold","intent"]
 const WORKER=["name","skills","cell","previous","path","job","station","task","remaining","training","train_kind","worked","note","department","appearance","wellbeing","processing_total",
 	"direct_paid","direct_job","direct_work_order","duty","break_until","departed","incident_absences","personal_leave","thanks","practice","practice_learner","reserved_work","development_goals",
 	"sign_off_window","sign_off_history","heavy","licences","overtime_log","restricted_duties","shift_change_until","trial_absence_until","night_off",
-	"role","temporary","manual_shift","wage","availability","wellbeing.fatigue","wellbeing.morale","wellbeing.ambition","wellbeing.served","wellbeing.unserved_shifts","wellbeing.career","wellbeing.last_review","wellbeing.request","wellbeing.notice",
+	"role","temporary","manual_shift","chances","share","wage","availability","wellbeing.fatigue","wellbeing.morale","wellbeing.ambition","wellbeing.served","wellbeing.unserved_shifts","wellbeing.career","wellbeing.last_review","wellbeing.request","wellbeing.notice",
 	"departed.minute","departed.shift","departed.cause"]
 ## What a machine carries; it goes with the machine.
 const MACHINE=["sensor"]
@@ -139,6 +140,16 @@ func features() -> Dictionary:
 				m.tick()
 			check(Manual.practise(m).contains("the paper way"),"somebody practises"),"They come back to the floor by themselves when it ends."],
 		"a sensor on a machine":[-1,func(m): m.SensorCheck.fit(m,0),"It names nobody of the crew."],
+		"a year of pay with a bonus":[-1,func(m):
+			Pay.agree(m,90,"bonus")
+			finish_shift(m)
+			m.next_business_shift(),"The bonus goes to whoever is at work in the shift."],
+		"a year of pay with a share":[1,func(m):
+			Pay.agree(m,110,"share")
+			finish_shift(m)
+			m.next_business_shift()
+			finish_shift(m)
+			m.next_business_shift(),"Who leaves keeps the part for the shifts they worked."],
 		"a safety walk":[-1,func(m): Walk.start(m),"It names nobody of the crew."],
 		"a claim walk":[-1,func(m): preload("res://game/sim/claim_walk.gd").start(m),"It names nobody of the crew."],
 		"an energy walk":[-1,func(m): preload("res://game/sim/energy_walk.gd").start(m),"It names nobody of the crew."],

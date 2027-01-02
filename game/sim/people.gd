@@ -11,6 +11,7 @@ const ONBOARDING_SHIFTS=1
 const Receipt=preload("res://game/sim/receiving.gd")
 const CrewWellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook=preload("res://game/sim/crew_profile.gd")
+const Chances=preload("res://game/sim/chances.gd")
 const Units=preload("res://game/sim/units.gd")
 const CANDIDATES=[
 	{"name":"Avery","skills":[0,1],"note":"Fabricator who wants to develop as a mentor"},
@@ -48,7 +49,7 @@ static func hire(model, candidate_index: int=-1) -> String:
 	model.spend(price)
 	model.s.workers.append(candidate)
 	CrewLook.ensure_worker(candidate)
-	var message="%s joined for $%d and earns $36/hr." % [candidate.name,price]
+	var message="%s joined for $%d and earns $%d/hr." % [candidate.name,price,roundi(60.0*model.worker_wage(candidate))]
 	model.log_event(message)
 	return message
 

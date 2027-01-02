@@ -6,6 +6,7 @@ const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
 const SalesPipeline=preload("res://game/sim/sales_pipeline.gd")
 const MarketPlan=preload("res://game/sim/market_plan.gd")
 const Units=preload("res://game/sim/units.gd")
+const PayPlan=preload("res://game/sim/pay_plan.gd")
 const Culture=preload("res://game/sim/culture.gd")
 const Projects=preload("res://game/sim/project_record.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
@@ -256,6 +257,7 @@ static func strongest_rapport(model, index: int) -> int:
 
 ## Shift close review: morale changes, notices, kept/broken retention commitments.
 static func close_shift(model) -> void:
+	People.Chances.close_shift(model)
 	if not enabled(model): return
 	LostExperience.close_shift(model)
 	model.SiteMarket.each_crew(model,close_crew)
@@ -300,6 +302,9 @@ static func close_crew(model) -> void:
 		if strongest_rapport(model,index)>=RAPPORT_FAMILIAR:
 			change+=2
 			reasons.append("works well with the team")
+		for part in PayPlan.review(model,index):
+			change+=part[0]
+			reasons.append(part[1])
 		state.morale=clampi(int(state.morale)+change,0,100)
 		state.served=false
 		if state.has("notice"):
@@ -321,7 +326,7 @@ static func close_crew(model) -> void:
 		elif state.morale<=NOTICE_MORALE[difficulty]:
 			var cause: String=reasons[0] if not reasons.is_empty() else "low morale"
 			for reason in reasons:
-				if reason not in ["ambition supported","works well with the team","was off ill"]:
+				if reason not in ["ambition supported","works well with the team","was off ill","paid more than usual","the bonus was earned"]:
 					cause=reason
 					break
 			state.notice={"given_shift":shift,"leave_shift":shift+NOTICE_SHIFTS,"cause":cause}

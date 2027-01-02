@@ -137,6 +137,8 @@ func screen() -> void:
 	for from in lessons:
 		preload("res://game/ui/method_cases_ui.gd").opener(from).call(game)
 		await settle()
+		for link in game.report_links.get_children(): if link is Button and not link.is_queued_for_deletion() and link.text==L.t("Go on to the scene"): link.pressed.emit() # a painful lesson warns first (#1641)
+		await settle()
 		check(shown().contains(JournalUi.subject(from)),"the lesson opens: "+from)
 		for open in root.find_children("ModulePlayer*","AcceptDialog",true,false): open.queue_free()
 		await settle()

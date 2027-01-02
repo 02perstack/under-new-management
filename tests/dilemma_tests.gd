@@ -80,8 +80,8 @@ func result(entry: Dictionary, end: Dictionary) -> Array:
 
 ## The dilemmas this suite plays; dilemma_limits_tests.gd and the people suites play the others, so that neither takes long.
 const APART=["a-hospital-under-water","past-the-limit","a-step-nobody-can-explain"]
-## Epic #1499: people_case_tests.gd, people_limit_tests.gd, people_truth_tests.gd and people_friend_tests.gd play these.
-const PEOPLE=["ren-was-there-last-time","the-best-pair-of-hands","before-you-know-how-it-ends","two-who-are-both-right","the-owner-has-an-idea","a-date-for-a-friend","all-clear"]
+## Epic #1499: people_case_tests.gd, people_limit_tests.gd, people_truth_tests.gd, people_friend_tests.gd and (epic #1503) people_right_tests.gd and hard_scene_tests.gd play these.
+const PEOPLE=["ren-was-there-last-time","the-best-pair-of-hands","before-you-know-how-it-ends","two-who-are-both-right","the-owner-has-an-idea","a-date-for-a-friend","all-clear","a-copy-please","after-the-evening-shift","the-table-at-the-gate","the-list-on-the-door"]
 
 ## What the learner can only find out: none of it may stand on the first page, folded away or not. A new dilemma needs a line here.
 const SECRETS={
@@ -103,7 +103,11 @@ const SECRETS={
 	"two-who-are-both-right":["has held","has not held","se ha mantenido"],
 	"the-owner-has-an-idea":["mill closed","two of his","fábrica cerró","dos de sus"],
 	"a-date-for-a-friend":["evenings","crooked","never been told","tardes","torcid","nadie se lo ha dicho"],
-	"all-clear":["gap","missing","not clear","one step","bent","hueco","falta","no está claro","un paso","doblad"]}
+	"all-clear":["gap","missing","not clear","one step","bent","hueco","falta","no está claro","un paso","doblad"],
+	"a-copy-please":["1904","business day","día laborable","all four","las cuatro","a guard","una protección","right to","derecho"],
+	"after-the-evening-shift":["adler","old friend","viejo amigo","warehouse","almacén","less money","menos dinero"],
+	"the-table-at-the-gate":["screen","biombo","by lot","a sorteo","bonus","prima","contract","contrato"],
+	"the-list-on-the-door":["first bus","primer autobús","signed the paper","firmaron el papel"]}
 
 func mine(id: String) -> bool:
 	return id not in APART+PEOPLE
@@ -242,6 +246,7 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 	CasesUi.show_list(game)
 	press(L.t("Dilemmas"))
 	press(RoleDay.text(entry.title,spanish))
+	if entry.has("warning"): press(L.t("Go on to the scene"))
 	var page: String=whole_page()
 	check(page.contains(RoleDay.text(entry.play.view.hidden[0].why,spanish).to_lower()) and page.contains(RoleDay.text(entry.moments[0].options[0].text,spanish).to_lower()),"the whole first page is read, the fold and the answers too: "+id)
 	for words in SECRETS[id]: check(not page.contains(words),"#1622: the first page does not tell what the learner has to find out: %s %s \"%s\"" % [id,locale,words])
@@ -258,6 +263,9 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 	if spanish: check(not shown.contains("What happened") and not shown.contains("This dilemma"),"ACC-4103: no English left: "+id)
 	check(game.model.s==floor_before,"ACC-4103: the player's own floor is untouched: "+id)
 	press(L.t("Play the day again"))
+	if entry.has("warning"):
+		check(not game.report_text.text.contains(RoleDay.text(entry.moments[0].prompt,spanish).get_slice("{",0)),"#1628: the warning comes before every play: "+id)
+		press(L.t("Go on to the scene"))
 	check(game.report_text.text.contains(RoleDay.text(entry.moments[0].prompt,spanish).get_slice("{",0)),"ACC-4103: it can be played again: "+id)
-	press(L.t("All dilemmas"))
+	press(L.t("Leave this scene now" if entry.has("warning") else "All dilemmas"))
 	check(game.report_links.get_children().any(func(b): return b.text==RoleDay.text(entry.title,spanish)) and game.report_text.text.contains(L.t("Not reviewed: no qualified person has checked these lessons yet.")),"ACC-4103: the way back leads to the list of dilemmas: "+id)
