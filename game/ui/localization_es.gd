@@ -5642,7 +5642,7 @@ const UI={
 	"Both crews can then race this number again. Files that you saved stay where they are.":"Después, los dos equipos pueden volver a correr este número. Los archivos que guardaste se quedan donde están.",
 	"No crew has finished this race here.":"Ningún equipo ha terminado esta carrera aquí.",
 	"Finished here: %s":"Han terminado aquí: %s",
-	"This day has no Ghost beside it, so it cannot be kept for the race.":"Este día no tiene un Fantasma al lado, así que no se puede guardar para la carrera.",
+	"This day has no Ghost beside it, so it cannot be kept for the race.":"Este día no tiene un Ghost al lado, así que no se puede guardar para la carrera.",
 	"Race %d: the day of %s is kept. The first finished day of a crew counts.":"Carrera %d: el día de %s está guardado. Cuenta el primer día terminado de cada equipo.",
 	"Race board: both days":"Tablero de la carrera: los dos días",
 	"Bring in the other crew's file…":"Traer el archivo del otro equipo…",

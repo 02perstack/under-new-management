@@ -26,7 +26,9 @@ var away: bool=false
 var button: Button ## stops the clock or lets it run
 
 static func offered(day: String) -> bool:
-	return not RoleDay.assessed.has(day) and not RoleDay.entry_for(day).has("warning") # never in a painful scene, nor in an assessment
+	var entry: Dictionary=RoleDay.entry_for(day)
+	# Never in a painful scene, nor in an assessment. A decision that books work for a fixed minute cannot be taken after that minute.
+	return not RoleDay.assessed.has(day) and not entry.has("warning") and not JSON.stringify(entry.get("moments",[])).contains("\"start\":")
 
 static func fair_seconds(text: String, answers: int, wpm: int) -> int:
 	var words: int=text.replace("\n"," ").split(" ",false).size()

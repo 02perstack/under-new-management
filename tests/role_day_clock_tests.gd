@@ -82,6 +82,7 @@ func untimed() -> void:
 		pinned().pressed.emit()
 		check(label()==null and not Own.visit.has("clock"),"%s starts without a clock" % id)
 	for id in RoleDay.roles(): if RoleDay.roles()[id].has("warning"): check(not Clock.offered(id),"no clock in a painful scene: "+id)
+	check(not Clock.offered("project_manager") and not Clock.offered("people_adviser"),"no clock where a decision books work for a fixed minute")
 	Days.show_start(game,day_id)
 	press("Play against a running clock (optional)")
 	check(pinned().text=="Play without a clock","the page about the clock keeps the way without one beside Back")
