@@ -46,7 +46,7 @@ static func open(game) -> AcceptDialog:
 	var ticked: Dictionary=liked(game)
 	for id in ticked:
 		var role: Dictionary=RoleDay.roles()[id]
-		JournalUi.label(text(role.title),body).theme_type_variation="HeaderSmall"
+		JournalUi.label(text(role.title),body).theme_type_variation="HeadingLabel"
 		for at in role.moments.size():
 			var box:=CheckBox.new()
 			box.name="Liked_%s_%d" % [id,at]
@@ -82,7 +82,7 @@ static func show(game, dialog: AcceptDialog, result: VBoxContainer) -> void:
 	JournalUi.label(L.t("Ideas to look at, not a judgement of you. What is hard is how this game's day puts it: it is not a study of the job, and no person who does the job has checked it."),result).name="Limits"
 	for index in found.size():
 		var idea: Dictionary=found[index]
-		JournalUi.label(text(roles[idea.id].title),result).theme_type_variation="HeaderSmall"
+		JournalUi.label(text(roles[idea.id].title),result).theme_type_variation="HeadingLabel"
 		JournalUi.label(L.f("You liked this, as %s: %s",[text(roles[idea.from].title).to_lower(),text(roles[idea.from].moments[idea.moment].prompt)]),result).name="Because%d" % index
 		JournalUi.label(L.f("Both are about %s.",[text(file.kinds[idea.kind])]),result)
 		JournalUi.label(L.f("What is hard: %s",[text(file.roles[idea.id].hard)]),result).name="Hard%d" % index

@@ -36,7 +36,7 @@ static func render(ctx: Dictionary, message: String="") -> void:
 	JournalUi.label(message,body).name="Feedback"
 	actions(ctx)
 	measures(ctx)
-	ctx.dialog.get_ok_button().grab_focus()
+	(body.find_child("ActionWhat",true,false) if message.is_empty() else ctx.dialog.get_ok_button()).grab_focus()
 
 static func field(text: String, node_name: String, body: VBoxContainer, value: String="") -> LineEdit:
 	JournalUi.label(text,body)
@@ -57,7 +57,7 @@ static func own_words(text: String, node_name: String, parent: Node) -> void:
 
 static func actions(ctx: Dictionary) -> void:
 	var body: VBoxContainer=ctx.body
-	JournalUi.label(L.t("One action, agreed with your manager"),body).theme_type_variation="HeaderSmall"
+	JournalUi.label(L.t("One action, agreed with your manager"),body).theme_type_variation="HeadingLabel"
 	var what: LineEdit=field(L.t("The one action you will take"),"ActionWhat",body)
 	var due: LineEdit=field(L.t("On which date will it be asked about? (year-month-day)"),"ActionDue",body,
 		Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_datetime_string(Journal.today()))+30*86400))
@@ -93,7 +93,7 @@ static func actions(ctx: Dictionary) -> void:
 
 static func measures(ctx: Dictionary) -> void:
 	var body: VBoxContainer=ctx.body
-	JournalUi.label(L.t("One measure: before, after and sixty days later"),body).theme_type_variation="HeaderSmall"
+	JournalUi.label(L.t("One measure: before, after and sixty days later"),body).theme_type_variation="HeadingLabel"
 	var rows: Array=Journal.read().get("checks",[])
 	for index in rows.size():
 		var row: Dictionary=rows[index]
