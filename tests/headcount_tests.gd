@@ -158,6 +158,18 @@ func never_alike() -> void:
 		check(copy.s[Minute.KEY].rows.back().missed==0 and copy.s[Minute.KEY].rows.back().extra==0,"who asks gets it right: %s" % str(Count.result(copy.s[Minute.KEY].count).lines))
 		Count.finish(m)
 		before=run
+	# The same when other drills are held in between: each of them counts in "made".
+	var mixed=business()
+	var seen: Array=[]
+	for round in 8:
+		for other in 2: Minute.data(mixed).made+=1
+		Count.start(mixed)
+		Count.stand(mixed,"door")
+		Count.finish(mixed)
+		var now: Dictionary={}
+		for one in mixed.s[Minute.KEY].count.people: if one.role not in ["crew","contractor"]: now[one.role]=one.name
+		if not seen.is_empty(): for role in now: check(now[role]!=seen.back().get(role),"another name after other drills: %s %s" % [now,seen.back()])
+		seen.append(now)
 	check([true,false,true] in truths and [false,true,true] in truths and [true,true,false] in truths and [false,false,true] in truths,"driver, visitor and yesterday change: %s" % str(truths))
 	var rows: Array=Series.rows(m,"count")
 	check(Series.holds(rows),"two good counts that differ hold")

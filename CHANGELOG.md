@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Work without the system:** the stop on a busy day no longer comes while people practise or at night, no forecast gives it away, and the page shows its price first and names an outage that has to be closed before (#1734).
 - **Emergency drills, no luck and no smoke:** a silent name or an empty lorry cab that nobody asked about is not a good count, also when the person was safe. Nobody walks out through the smoke any more: they take the other door, or the drill shows who is cut off (#1517).
 - **Culture, Agree what may be watched:** an invented case in which the crew negotiates what is measured, who sees it and when it is deleted, and what follows when a limit is broken. A draft that no person who knows the subject has checked.
 - **Alert inbox, Check an automatic suggestion:** six suggestions of an invented planning program with the facts it used; blind trust and needless doubt are counted apart. A draft that no person who knows the subject has checked.

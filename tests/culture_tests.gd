@@ -79,5 +79,7 @@ func desk() -> void:
 	check(game.report_text.text.contains("Promises kept: 0 of 1") and game.report_text.text.contains("no data yet"),"the dashboard shows counts and gaps: "+game.report_text.text)
 	await press(game,"Promises kept")
 	check(game.report_text.text.contains("Mara · promise broken"),"a measure opens to its events: "+game.report_text.text)
+	await press(game,"All measures")
+	check(game.report_text.text.contains("Counts of what happened") and game.report_text.text.contains("Promises kept: 0 of 1"),"and leads back to all of them: "+game.report_text.text)
 	game.queue_free()
 	await settle()

@@ -130,14 +130,21 @@ func show_manual() -> void:
 		lines.append("  • "+worker_name(index)+": "+text)
 	lines.append("")
 	lines.append(L.f("At work with nothing to do: %d of %d. %s",[Manual.idle(model()).size(),Manual.at_work(model()).size(),L.t("It is quiet." if Manual.quiet(model()) else "It is not quiet.")]))
+	var away: int=Manual.practising(model()).size()
+	if away>0: lines.append(L.f("Practising now, and counted as free: %d.",[away]))
 	var no: String=Manual.refusal(model())
 	var people: int=Manual.learners(model()).size()
 	if not no.is_empty(): lines.append(L.t(no))
 	else: link(L.f("Practise now with one person who is free (%d minutes)",Manual.PRACTICE_MINUTES) if people==1 else L.f("Practise now with the %d people who are free (%d minutes)",[people,Manual.PRACTICE_MINUTES]),func(): act(Manual.practise(model()),show_manual))
+	lines.append(L.f("Price of a stop: %s, and work afterwards. For every order started or shipped on paper somebody leaves the floor for %d to %d minutes to enter the slip, and an order started on paper cannot ship before that.",[L.money(Manual.price(model())),Manual.SLIP_MINUTES.sure,Manual.SLIP_MINUTES.never]))
+	var open: Dictionary=Manual.unclosed(model())
+	if not open.is_empty():
+		lines.append(L.f("Outage %d is still open. No stop can come before it is closed with the recovery check.",[int(open.id)]))
+		link(L.f("Go to outage %d",int(open.id)),show_records)
 	if Manual.armed(model()):
-		lines.append(L.t("The system will stop once, on a busy day. Nobody hears when."))
+		lines.append(L.t(Manual.promise(model())))
 		link(L.t("Do not stop the system"),func(): act(Manual.arm(model(),false),show_manual))
-	else: link(L.f("Stop the system for %d minutes on a busy day, without a warning",Manual.STOP_MINUTES),func(): act(Manual.arm(model(),true),show_manual))
+	else: link(L.f("Stop the system for %d minutes on a busy day, without a warning (%s)",[Manual.STOP_MINUTES,L.money(Manual.price(model()))]),func(): act(Manual.arm(model(),true),show_manual))
 	var last: Dictionary=s().get(Manual.KEY,{}).get("last",{})
 	if not last.is_empty():
 		lines.append("")

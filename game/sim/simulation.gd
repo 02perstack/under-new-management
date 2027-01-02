@@ -2967,7 +2967,14 @@ func copy_model():
 	other.s = s.duplicate(true)
 	# Nobody is there to press Send in a Ghost or a trial.
 	other.s.erase("hand_send")
+	# A forecast must not give away the minute of the stop that nobody is to know (#1734).
+	if ManualWork.armed(other): other.s[ManualWork.KEY].armed=false
 	return other
+
+## A change that was tried on a copy becomes the real floor, with what copy_model() leaves out.
+func adopt(copy) -> void:
+	for key in ["hand_send",ManualWork.KEY]: if s.has(key): copy.s[key]=s[key]
+	s=copy.s
 
 ## E5: log an event from a declared EventText template, so it translates without a regex.
 func log_f(template: String, args: Array, context: Dictionary={}) -> void:

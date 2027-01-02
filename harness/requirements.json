@@ -37970,5 +37970,28 @@
   "ACC-6758"
  ],
  "next_action": "A qualified person must check the rules and the texts. Nobody has played it yet."
+},
+{
+ "id": "ACC-6769",
+ "description": "The hidden stop of the records system keeps its secret, its price and its promise (#1734)",
+ "acceptance": "manual_work_tests.gd no_stop_then(), forecasts(), after_a_stop() and screen(): who is away for a practice counts as free, and no stop comes during a practice or a night run. A forecast on a copy runs without the stop that was asked for, and a blueprint built through a copy does not call it off. The page shows what the whole stop costs and the work afterwards before it is asked for, names an outage that is still open and leads to it. A save in the middle of a practice goes on, and an older save without the new field loads.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/manual_work.gd",
+  "game/sim/simulation.gd",
+  "game/planner/layout_tools.gd",
+  "game/sim/partial_blueprints.gd",
+  "game/ui/public_crisis_page.gd"
+ ],
+ "tests": [
+  "tests/manual_work_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6753",
+  "ACC-6755"
+ ],
+ "next_action": "Nobody has played it yet."
 }
 ]

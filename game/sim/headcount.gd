@@ -34,12 +34,19 @@ static func start(model) -> String:
 		if worker.has("departed"): continue
 		if Minute.on_site(model,worker): people.append({"name":str(worker.name),"role":"crew"})
 		else: away.append(str(worker.name))
-	if people.size()>1: people[(int(model.s.minute)/5+int(d.made))%people.size()].role="washroom"
+	# Nobody plays the same part in two counts in a row, whatever drills were held in between.
+	var last: Array=d.get("count",{}).get("people",[])
+	var played=func(role): return last.filter(func(one): return one.role==role).map(func(one): return one.name)
+	if people.size()>1:
+		var lost: int=(int(model.s.minute)/5+int(d.made))%people.size()
+		if people[lost].name in played.call("washroom"): lost=(lost+1)%people.size()
+		people[lost].role="washroom"
 	var guests: Array=model.s.get(Authority.KEY,{}).get("contractors",[]).filter(func(one): return one.on_site).map(func(one): return str(one.name))
 	for name in guests if not guests.is_empty() else [Minute.CONTRACTOR]: people.append({"name":name,"role":"contractor"})
 	var before: Array=d.rows.filter(func(row): return row.part=="count")
 	var turn: int=0 if before.is_empty() else (int(before.back().get("case",0))+1)%CASES.size()
-	for role in INVENTED: if role!="ghost" or role in CASES[turn]: people.append({"name":INVENTED[role][int(d.made)%INVENTED[role].size()],"role":role})
+	var names: int=INVENTED.visitor.find(str((played.call("visitor")+[""])[0]))+1
+	for role in INVENTED: if role!="ghost" or role in CASES[turn]: people.append({"name":INVENTED[role][names%INVENTED[role].size()],"role":role})
 	d.made=int(d.made)+1
 	d.count={"at":int(model.s.minute),"case":turn,"people":people,"away":away,"habits":habits(model).duplicate(),"stand":"","asked":[],"named":[],"closed":false}
 	return "You have this morning's list. Where do you stand?"

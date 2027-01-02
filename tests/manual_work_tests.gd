@@ -6,6 +6,7 @@ const Crisis=preload("res://game/sim/public_crisis.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Sites=preload("res://game/sim/site_market.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
+const LayoutTools=preload("res://game/planner/layout_tools.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 
 func run() -> void:
@@ -14,6 +15,9 @@ func run() -> void:
 	fades()
 	practice()
 	busy_day()
+	no_stop_then()
+	forecasts()
+	after_a_stop()
 	saves()
 	await screen()
 	if failures.is_empty(): print("PASS: work without the system (%d checks)." % checks)
@@ -116,16 +120,90 @@ func stop_at(m, busy: int) -> int:
 		if m.s.has("continuity"): return minute
 	return -1
 
+## The same floor once more, with the stop that copy_model() leaves out.
+func twin_of(m):
+	var twin=m.copy_model()
+	if m.s.has("manual_work"): twin.s.manual_work=m.s.manual_work.duplicate(true)
+	return twin
+
+## Two people practise and two work: that is no busy day, and neither is a night with the leads alone.
+func no_stop_then() -> void:
+	var m=shop()
+	Manual.arm(m,true)
+	for begin in range(60,210,5):
+		var day=twin_of(m)
+		day.s.minute=begin
+		occupy(day,2)
+		check(Manual.practise(day).begins_with("2 people practise"),"two practise from minute %d" % begin)
+		for minute in range(begin,begin+Manual.PRACTICE_MINUTES):
+			day.s.minute=minute
+			check(Manual.quiet(day) and Manual.practising(day)==[2,3] and not Manual.refusal(day).contains("busy"),"who practises counts as free: minute %d" % minute)
+			Manual.advance(day)
+		check(not day.s.has("continuity") and Manual.armed(day),"no stop while they practise, from minute %d" % begin)
+		day.s.minute=begin+Manual.PRACTICE_MINUTES
+		check(Manual.practising(day).is_empty() and Manual.at_work(day).size()==4,"then they are back")
+	var fresh=Model.new()
+	fresh.start_business(1)
+	fresh.s.minute=Model.ShiftPreparation.OPENING_MINUTES+1
+	Manual.arm(fresh,true)
+	check(Manual.practise(fresh).begins_with("4 people practise"),"four practise")
+	check(Manual.practising(reload(fresh)).size()==4,"a save in the middle of it goes on")
+	var late=twin_of(m)
+	occupy(late,2)
+	Manual.practise(late)
+	check(stop_at(late,4)>=late.s.manual_work.get("until",0) and late.s.has("continuity"),"a practice does not call the stop off")
+	for broken in [-1,"x",999]:
+		var bad=twin_of(m)
+		bad.s.manual_work.until=broken
+		check(not bad.validate_state(),"refused: until %s" % str(broken))
+	var night=twin_of(m)
+	night.s.business.night={"from":60,"until":900,"crew":[0,1]}
+	for index in [2,3]: night.s.workers[index].night_off=true
+	check(stop_at(night,2)==-1,"no stop at night")
+
+## What a player can look up must not give the hidden minute away, and a change tried on a copy must not lose it.
+func forecasts() -> void:
+	var m=shop(6)
+	var plain=m.copy_model()
+	Manual.arm(m,true)
+	check(not Manual.armed(m.copy_model()) and Manual.armed(m),"a forecast runs without the stop that was asked for")
+	var seen: Array=[m,plain].map(func(one):
+		var ahead=one.copy_model()
+		while not ahead.shift_ended(): ahead.tick()
+		return [ahead.s.cash,ahead.s.jobs.map(func(job): return job.finished)])
+	check(seen[0]==seen[1],"the likely result is the same with and without it: %s" % str(seen))
+	var stock=Model.new()
+	stock.start_business(1)
+	var blueprint: Dictionary=LayoutTools.from_model(stock,"Whole floor")
+	stock.s.stations.clear()
+	stock.s.cash=500000
+	stock.s.hand_send=0
+	Manual.arm(stock,true)
+	var said: String=LayoutTools.apply_to(stock,blueprint)
+	check(not stock.s.stations.is_empty() and Manual.armed(stock) and stock.s.get("hand_send",-1)==0,"a blueprint does not call the stop off: "+said)
+
+## The price on the page is what a stop costs, and after one the page names what has to be closed first.
+func after_a_stop() -> void:
+	var m=shop(6)
+	Manual.arm(m,true)
+	while not m.s.has("continuity"): m.tick()
+	var event: Dictionary=m.s.continuity.events[0]
+	while event.state in ["scheduled","active"]: m.tick()
+	check(event.state=="ended" and int(event.cost)==Manual.price(m),"the price of the whole hour: %s %d" % [str(event.cost),Manual.price(m)])
+	check(Manual.unclosed(m).id==event.id and Manual.arm(m,true).contains("after the open outage is closed"),"no promise that cannot be kept")
+	event.state="recovered"
+	check(Manual.unclosed(m).is_empty() and Manual.promise(m).contains("Nobody hears when"),"closed, it can come again")
+
 func busy_day() -> void:
 	var m=Model.new()
 	m.start_business(1)
 	check(stop_at(m.copy_model(),4)==-1,"nobody asked, so nothing stops")
 	check(Manual.arm(m,true).contains("busy day") and Manual.arm(m,true).contains("already"),"asked for once")
-	check(stop_at(m.copy_model(),1)==-1,"on a quiet day the system goes on working")
+	check(stop_at(twin_of(m),1)==-1,"on a quiet day the system goes on working")
 	m.s.workers[2].manual_shift=1
-	var twin=m.copy_model()
+	var twin=twin_of(m)
 	var at: int=stop_at(m,4)
-	check(at>=6 and at<m.shift_limit()-Manual.STOP_MINUTES and stop_at(twin,4)==at,"on a busy one it stops, with the whole hour left, and a copy meets the same: minute %d" % at)
+	check(at>=6 and at<m.shift_limit()-Manual.STOP_MINUTES and stop_at(twin,4)==at,"on a busy one it stops, with the whole hour left, and the same floor meets the same: minute %d" % at)
 	var event: Dictionary=m.s.continuity.events[0]
 	check(event.kind=="systems" and event.response=="manual_fallback" and int(event.end)-int(event.start)==60,"the crew goes on by hand")
 	check(m.s.manual_work=={"armed":false,"last":{"id":int(event.id),"shift":1,"minute":at,"sure":1,"crew":4}},"the page knows who was sure: "+str(m.s.manual_work))
@@ -161,7 +239,7 @@ func saves() -> void:
 	check(m.validate_state(),"sound before the damage")
 	for damage in [func(s): s.manual_work.armed=1,func(s): s.manual_work.last={"id":1},func(s): s.manual_work.extra=1,func(s): s.workers[0].manual_shift=2,func(s): s.workers[0].manual_shift="1",
 		func(s): s.manual_work.last={"id":1,"shift":1,"minute":1,"sure":5,"crew":4}]:
-		var bad=m.copy_model()
+		var bad=twin_of(m)
 		damage.call(bad.s)
 		check(not bad.validate_state(),"a damaged record is refused")
 	check("manual_work" in Sites.FLOOR_KEYS,"a second site has its own")
@@ -194,6 +272,7 @@ func screen() -> void:
 	check(press("Practise now with the 2 people who are free (10 minutes)"),"the offer")
 	check(m.s.workers[2].manual_shift==1 and not m.s.workers[0].has("manual_shift") and page().contains("Everybody who is free has practised"),"they practise: "+page())
 	check(not links().any(func(button): return button.text.begins_with("Practise now")),"and are not offered it twice")
+	check(page().contains("Price of a stop: $354, and work afterwards") and page().contains("2 to 4 minutes") and links().any(func(button): return button.text.ends_with("without a warning ($354)")),"what it costs, before the press: "+page())
 	check(press("Stop the system for 1h on a busy day") and Manual.armed(m) and page().contains("Nobody hears when"),"the stop is asked for")
 	check(press("Do not stop the system") and not Manual.armed(m),"and called off")
 	m.s.business.shift=5
@@ -211,6 +290,11 @@ func screen() -> void:
 	Maintenance.disrupt(m,"systems",int(m.s.minute),60,"manual_fallback")
 	game.operations_desk.crisis.show_manual()
 	check(page().contains("forgotten, practised 10 shifts ago") and page().contains("LAST STOP · shift 2, 08:40 · at work and sure of the paper way: 1 of 4") and page().contains("Paper slips: 0 · cost $0"),"what the last stop showed: "+page())
+	m.s.continuity.events.back().state="ended"
+	Manual.arm(m,true)
+	game.operations_desk.crisis.show_manual()
+	check(page().contains("Outage 1 is still open") and page().contains("after the open outage is closed") and not page().contains("Nobody hears when"),"the page names what has to be closed first: "+page())
+	check(press("Go to outage 1") and page().contains("RECORDS SYSTEM OUTAGE"),"and leads to it")
 	L.select_locale("es")
 	game.shell.settings.set_value("accessibility","menu_text_size",game.shell.MENU_TEXT_SIZES.back())
 	for size in [Vector2i(844,390),Vector2i(800,600)]:
@@ -221,10 +305,10 @@ func screen() -> void:
 		for button in links():
 			check(button.size.x<=game.report_scroll.size.x+1.0 and button.focus_mode==Control.FOCUS_ALL,"%s fits %s" % [button.text,size])
 			check(L.raw(button.text) in ["",button.text],"in Spanish: "+button.text)
-	for word in ["practised","shift ","At work","Nobody","sure","LAST"]: check(not page().contains(word),"%s in Spanish: %s" % [word,page()])
+	for word in ["practised","shift ","At work","Nobody","sure","LAST","Price","Outage"]: check(not page().contains(word),"%s in Spanish: %s" % [word,page()])
 	for text in ["2 people practise the paper way for 10 minutes.","Jules practises the paper way for 10 minutes.","The records system stopped without a warning. At work and sure of the paper way: 1 of 4.","The paper way is being forgotten",
 		"Practice belongs to a running business.","This shift is too short for a practice now.","The shift has just opened. See first how much work there is.","The records system is down. This is no practice.",
-		"It is busy now. Practise when at least half of the people have nothing to do.","Everybody who is free has practised in this shift.","That is already so.","The system will not be stopped.","The system will stop once, on a busy day. Nobody hears when."]:
+		"It is busy now. Practise when at least half of the people have nothing to do.","Everybody who is free has practised in this shift.","That is already so.","The system will not be stopped.","The system will stop once, on a busy day. Nobody hears when.","The system will stop once, on a busy day after the open outage is closed with the recovery check."]:
 		check(L.dynamic(text)!=text,"in Spanish: "+text)
 	L.select_locale("en")
 	root.size=Vector2i(1440,900)
