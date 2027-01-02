@@ -15,6 +15,7 @@ const PLAY="terminal"
 const START="terminal_start"
 const RESULT="terminal_result"
 const JOURNEY="terminal_journey"
+const TEXT_PAGES=[START,RESULT,JOURNEY] # the arrows also scroll these
 const SAVED="This shift is saved on this computer after everything you do. Close the game and go on later as you like."
 const UNSAVED="This shift could not be saved on this computer. You can go on playing, but closing the game loses what you did since the last save."
 ## Each destination has a letter, in the name of the container, and a shape: one for each train, and the last for the road.
@@ -568,6 +569,7 @@ func show_lane(place: Place, index: int, here: Array) -> void:
 ## Everybody who waits, the longest wait first. Pressing a line does the same as pressing the truck in its lane.
 func show_waiting(here: Array) -> void:
 	nobody.visible=here.is_empty()
+	var shown: int=waiters.get_children().filter(func(line): return line.visible).size()
 	while waiters.get_child_count()<here.size():
 		var line:=Button.new()
 		line.alignment=HORIZONTAL_ALIGNMENT_LEFT
@@ -584,6 +586,7 @@ func show_waiting(here: Array) -> void:
 		line.show()
 		line.text=waiting_text(here[i],i)
 		UiTheme.set_accessible(line,line.text,"")
+	if shown!=here.size(): shell.update_tab_order()
 
 func press_waiter(index: int) -> void:
 	var here: Array=yard.waiting()

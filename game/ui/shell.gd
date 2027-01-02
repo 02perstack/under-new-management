@@ -867,6 +867,27 @@ func finish_page(revision: int) -> void:
 		menu_scroll.scroll_vertical=int(page_scroll[screen])
 		menu_scroll.ensure_control_visible(owner_now)
 
+## Keys for what has no control in it. Page Up and Page Down turn any page. On a page of text the arrows go to the next
+## control only once it is in view, so that nothing between two controls is passed over unread.
+func _input(event: InputEvent) -> void:
+	var owner_now: Control=get_viewport().gui_get_focus_owner()
+	if not is_visible_in_tree() or not owner_now is BaseButton or not shell_panel.is_ancestor_of(owner_now): return
+	var page: int=int(event.is_action_pressed("ui_page_down",true))-int(event.is_action_pressed("ui_page_up",true))
+	var step: int=int(event.is_action_pressed("ui_down",true))-int(event.is_action_pressed("ui_up",true)) if screen in Terminal.TEXT_PAGES else 0
+	if page==0 and step==0: return
+	get_viewport().set_input_as_handled()
+	var before: int=menu_scroll.scroll_vertical
+	if page!=0:
+		menu_scroll.scroll_vertical+=roundi(page*menu_scroll.size.y*0.8)
+		return
+	var controls: Array[Control]=update_tab_order()
+	var at: int=controls.find(owner_now)+step
+	var next: Control=controls[at] if at>=0 and at<controls.size() else null
+	if next==null or not menu_box.is_ancestor_of(next) or not next.get_global_rect().intersects(menu_scroll.get_global_rect()):
+		menu_scroll.scroll_vertical+=roundi(step*menu_scroll.size.y*0.25)
+		if menu_scroll.scroll_vertical!=before: return
+	if next!=null: next.grab_focus()
+
 func update_tab_order() -> Array[Control]:
 	var controls: Array[Control]=[]
 	if can_focus(back_button): controls.append(back_button)

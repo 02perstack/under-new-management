@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Container terminal by keyboard:** the arrows and Page Up and Page Down now scroll its pages of text, and Tab reaches every driver who waits (#1906).
 - **Learn the container yard while playing:** the first shift gives one hint at a time for placing, digging and a driver without a booking; hints can be switched off (#1909).
 - **First shift of the container terminal:** the next truck waits until you have placed a container, and drivers who collect wait until you have dug one out (#1909).
 - **Container terminal by keyboard:** each destination of a container has a shape beside its letter, and a whole shift can be played with the keys (#1906).

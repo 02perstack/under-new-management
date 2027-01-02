@@ -1,12 +1,14 @@
 extends "res://tests/terminal_screen_tests.gd"
-## The keys and the hints of the container terminal (#1906, #1909): ACC-6627 to ACC-6631, ACC-6634 and ACC-6635. A suite of its
+## The keys and the hints of the container terminal (#1906, #1909): ACC-6627 to ACC-6631 and ACC-6634 to ACC-6636. A suite of its
 ## own, so that each stays well under the time limit.
 
-func passed() -> String: return "PASS: terminal keys %d checks: ACC-6627 ACC-6628 ACC-6629 ACC-6630 ACC-6631 ACC-6634 ACC-6635"
+func passed() -> String: return "PASS: terminal keys %d checks: ACC-6627 ACC-6628 ACC-6629 ACC-6630 ACC-6631 ACC-6634 ACC-6635 ACC-6636"
 
 func parts() -> void:
 	await with_the_keys_of_the_browser_test()
 	await by_keys_alone()
+	await every_line_by_keys()
+	await every_driver_by_tab()
 	await hints_of_the_first_shift()
 	await the_hint_stays()
 	await said_once_in_a_small_window()
@@ -111,6 +113,90 @@ func by_keys_alone() -> void:
 	check(shell.screen=="door_Play","Back leaves by key")
 	Save.clear()
 	if shell.settings.has_section("terminal"): shell.settings.erase_section("terminal")
+
+## Presses a key until it changes nothing any more, and returns what was read: its first and its last pixel stood in view at
+## some moment. One press never moves the page by more than its height, so the middle did too.
+func lines_seen(key: int) -> Array:
+	var tops: Array=[]
+	var ends: Array=[]
+	for press in 300:
+		var room: Rect2=shell.menu_scroll.get_global_rect().grow(1)
+		for line in shell.menu_box.find_children("*","Control",true,false):
+			var spot: Rect2=line.get_global_rect()
+			if not line in tops and spot.position.y>=room.position.y and spot.position.y<=room.end.y: tops.append(line)
+			if not line in ends and spot.end.y>=room.position.y and spot.end.y<=room.end.y: ends.append(line)
+		var was: Array=[shell.menu_scroll.scroll_vertical,root.gui_get_focus_owner()]
+		await press_key(key)
+		if was==[shell.menu_scroll.scroll_vertical,root.gui_get_focus_owner()]: return tops.filter(func(line): return line in ends)
+	check(false,"the key never comes to an end")
+	return []
+
+## ACC-6636: the three pages of text, read to the last line with the arrows alone and with Page Down alone, and back up.
+func every_line_by_keys() -> void:
+	shell.set_meta("real_text_scale",true)
+	var longer: int=0
+	for window in [Vector2i(1440,900),Vector2i(800,600),Vector2i(844,390)]:
+		root.size=window
+		shell.settings.set_value("accessibility","locale","en" if window.x==1440 else "es")
+		shell.settings.set_value("accessibility","menu_text_size",16 if window.x==1440 else 24)
+		shell.apply_settings()
+		for page in Screen.TEXT_PAGES:
+			for key in [KEY_DOWN,KEY_PAGEDOWN]:
+				shell.remove_meta(Screen.PLAY)
+				Save.clear()
+				if page==Screen.START: Screen.open(shell)
+				else:
+					var yard=await begin(2)
+					Plays.play(yard,"near",2)
+					Screen.show_result(shell)
+					if page==Screen.JOURNEY: Screen.show_journey(shell,yard.result().missed[0].box)
+				await settle(6)
+				var at: String="%s %s %s" % [window,page,OS.get_keycode_string(key)]
+				longer+=int(shell.menu_scroll.get_v_scroll_bar().max_value>shell.menu_scroll.size.y+1)
+				await lines_seen(KEY_UP if key==KEY_DOWN else KEY_PAGEUP) # a page opens on its first button, which may stand below its first lines
+				var seen: Array=await lines_seen(key)
+				var missed: Array=shell.menu_box.find_children("*","Label",true,false).filter(func(line): return not line in seen)
+				check(missed.is_empty(),"%s: every line comes into view, not: %s" % [at,missed.map(func(line): return line.text)])
+				if key==KEY_DOWN:
+					check(root.gui_get_focus_owner()==shell.page_bar.get_children().filter(func(one): return one is Button).back(),"%s: the arrows end on the last button: %s" % [at,root.gui_get_focus_owner()])
+					seen=await lines_seen(KEY_UP)
+					check(root.gui_get_focus_owner()==shell.back_button and shell.menu_scroll.scroll_vertical==0,"%s: and lead back to the top" % at)
+				else:
+					await lines_seen(KEY_PAGEUP)
+					check(shell.menu_scroll.scroll_vertical==0,"%s: Page Up leads back to the top" % at)
+	check(longer>=12,"most of these pages are longer than the window: %d of 18" % longer)
+	shell.remove_meta("real_text_scale")
+	root.size=Vector2i(1440,900)
+	shell.settings.set_value("accessibility","locale","en")
+	shell.settings.set_value("accessibility","menu_text_size",16)
+	shell.apply_settings()
+	await settle(6)
+
+## ACC-6627: once round with Tab, and every driver who waits was on the way, in the order of the page; who has left is not.
+func every_driver_by_tab() -> void:
+	for window in [Vector2i(1440,900),Vector2i(844,390)]:
+		root.size=window
+		await settle(6)
+		await begin_by_the_clock()
+		var page=view()
+		var most: int=0
+		while page.yard.s.time<6000:
+			page.wait.grab_focus()
+			await press_key(KEY_ENTER)
+			var here: Array=page.waiters.get_children().filter(func(line): return line.visible)
+			if here.size()==most: continue
+			most=here.size()
+			var met: Array=[]
+			for step in 40:
+				await press_key(KEY_TAB)
+				var now: Control=root.gui_get_focus_owner()
+				if now==page.wait: break
+				if page.waiters.is_ancestor_of(now): met.append(now)
+			check(met==here and root.gui_get_focus_owner()==page.wait,"%s at %s: Tab meets the %d drivers who wait: %s" % [window,page.headline(),here.size(),met])
+		check(page.yard.result().back+page.yard.result().empty>0,"some came and some left")
+	root.size=Vector2i(1440,900)
+	await settle(6)
+	Save.clear()
 
 func hint_line() -> String:
 	var line: Label=shell.page_bar.get_node_or_null("Hint")

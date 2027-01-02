@@ -37543,7 +37543,7 @@
 {
  "id": "ACC-6627",
  "description": "The terminal can be played with the keys: every lane, stack and the train are reached by Tab and the arrows, with a focus ring (#1906, #2242)",
- "acceptance": "terminal_keys_tests.gd: the focus neighbours lead to each lane, stack and the train, each has a focus style, and an arrow key goes to the next lane.",
+ "acceptance": "terminal_keys_tests.gd: the focus neighbours lead to each lane, stack and the train, each has a focus style, and an arrow key goes to the next lane. Tab meets every driver who waits, also one who came after the page was opened.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
@@ -37701,5 +37701,24 @@
   "ACC-6631"
  ],
  "next_action": "Look at pictures of 844x390."
+},
+{
+ "id": "ACC-6636",
+ "description": "The pages of text of the terminal can be read to the last line with the keys alone (#1906, #2238, #2235)",
+ "acceptance": "terminal_keys_tests.gd: on the start page, the result and a journey, at 1440x900 and with large Spanish text at 800x600 and 844x390, every line comes into view with the down arrow alone and with Page Down alone; the arrows end on the last button and lead back to the top.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/shell.gd",
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_keys_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6627"
+ ],
+ "next_action": "Have a person read a result with the keyboard."
 }
 ]

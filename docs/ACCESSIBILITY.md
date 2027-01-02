@@ -37,7 +37,7 @@
 
 ## Container terminal with the keyboard
 
-Tab and the arrow keys reach every lane, stack, the train and each waiting driver; Enter chooses and places. `tests/terminal_keys_tests.gd` plays a whole shift from the Play page to the next shift with key events only. No person has tried it yet, and nobody has reviewed the Spanish of these pages ([#1906](https://github.com/02perstack/under-new-management/issues/1906)). The first shift gives one hint at a time, which a button switches off; in a small window a new hint stands in the line above the button, and moves above the yard when other words take that line. No new player has been watched ([#2248](https://github.com/02perstack/under-new-management/issues/2248)).
+Tab and the arrow keys reach every lane, stack, the train and each waiting driver; Enter chooses and places. On the start page, the result and the journey of a container the up and down arrows also scroll the text, and on every menu page Page Up and Page Down do. `tests/terminal_keys_tests.gd` plays a whole shift from the Play page to the next shift with key events only. No person has tried it yet, and nobody has reviewed the Spanish of these pages ([#1906](https://github.com/02perstack/under-new-management/issues/1906)). The first shift gives one hint at a time, which a button switches off; in a small window a new hint stands in the line above the button, and moves above the yard when other words take that line. No new player has been watched ([#2248](https://github.com/02perstack/under-new-management/issues/2248)).
 
 ## Colour is never alone
 
