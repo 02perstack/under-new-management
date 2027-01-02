@@ -141,7 +141,7 @@ func running() -> void:
 	var calm: Dictionary=RoleDay.play(day_id,picks)
 	var said: String=game.report_text.text
 	var End=load("res://game/ui/role_day_end.gd")
-	check(met(slow)<met(calm) and said.contains("The day waited %d minutes for your decisions after the fair time." % late.reduce(func(sum,part): return sum+part,0)) and said.contains("With the waiting: %d." % End.known({"id":day_id,"dilemma":false,"job":{},"day":slow})),"the result says what the waiting cost: "+said.left(900))
+	check(met(slow)<met(calm) and said.contains(L.f("The day waited %d minutes for your decisions after the fair time.",[late.reduce(func(sum,part): return sum+part,0)])) and said.contains("With the waiting: %d." % End.known({"id":day_id,"dilemma":false,"job":{},"day":slow})),"the result says what the waiting cost: "+said.left(900))
 	check(int(game.shell.settings.get_value(Days.SECTION,day_id,-1))==End.known({"id":day_id,"dilemma":false,"job":{},"day":calm}),"the best result counts the choices without the waiting")
 	var record=LearnerRecord.new()
 	record.load_record()
