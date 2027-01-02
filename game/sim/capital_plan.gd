@@ -289,7 +289,7 @@ static func book_installer(model, id: String, worker: int, start: int, after: St
 	var project: Dictionary=find(model,id)
 	if project.is_empty() or project.state!="planned": return "Only a planned project takes an installer."
 	if worker<0 or worker>=model.s.workers.size() or model.s.workers[worker].has("departed") or int(project.kind) not in model.s.workers[worker].skills: return "Choose a qualified worker."
-	if project.has("install") and not model.s.workers[int(project.install.worker)].has("departed"): return "%s already has an installer." % id
+	if project.has("install") and (int(project.install.worker)<0 or not model.s.workers[int(project.install.worker)].has("departed")): return "%s already has an installer." % id
 	if after.is_empty():
 		for other in model.s[KEY].projects:
 			if other.id!=id and install_open(other) and int(other.install.worker)==worker: after=other.id
@@ -509,7 +509,7 @@ static func valid_state(state) -> bool:
 		if project.has("asset_worked") and not Units.whole(project.asset_worked,0,2147483647): return false
 		if project.has("install"):
 			var job=project.install
-			if not job is Dictionary or not Units.whole(job.get("worker"),0,state.workers.size()-1) or not Units.whole(job.get("start"),0,2147483647) or not Units.whole(job.get("done"),0,INSTALL_MINUTES) or not job.get("after") is String: return false
+			if not job is Dictionary or not Units.whole(job.get("worker"),0 if install_open(project) else -1,state.workers.size()-1) or not Units.whole(job.get("start"),0,2147483647) or not Units.whole(job.get("done"),0,INSTALL_MINUTES) or not job.get("after") is String: return false
 		if project.has("variation"):
 			var row=project.variation
 			if not project.has("approved") or not row is Dictionary or row.get("state") not in VARIATION_CHOICES+["open"] or not Units.whole(row.get("extra"),0,2147483647) or not Units.whole(row.get("minute"),0,2147483647) or not row.get("approver") is String or not row.get("reason") is String: return false

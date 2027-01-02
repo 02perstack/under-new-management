@@ -805,15 +805,15 @@ static func valid_maintenance(state: Dictionary) -> bool:
 		if not Units.whole(order.get("technician"),-1,workers-1) or not Units.whole(order.get("until"),-1,2147483647) or not order.get("spare") is bool: return false
 		if not order.get("checks") is Dictionary or not order.get("waiting_for") is String or order.waiting_for.length()>60: return false
 		for check in order.checks:
-			if check not in checks or not Units.whole(order.checks[check],0,workers-1): return false
+			if check not in checks or not Units.whole(order.checks[check],-1,workers-1): return false
 		if order.state=="repair" and (int(order.technician)<0 or int(order.until)<0): return false
 		if order.state!="restart" and order.state!="closed" and not order.checks.is_empty(): return false
 		# An order closed because nobody could start it (hand_back) has no technician and no restart.
-		if order.has("restarted") != (order.state=="closed" and int(order.technician)>=0): return false
+		if order.has("restarted") and order.state!="closed" or not order.has("restarted") and order.state=="closed" and int(order.technician)>=0: return false
 		if order.has("priority") and not Units.whole(order.priority,1,1000000): return false
 		if order.has("estimate") and not Units.whole(order.estimate,1,1440): return false
 		if order.size()!=12+int(order.has("restarted"))+int(order.has("priority"))+int(order.has("estimate")): return false
-		if order.has("restarted") and (not order.restarted is Dictionary or order.restarted.size()!=2 or not Units.whole(order.restarted.get("by"),0,workers-1) or not Units.whole(order.restarted.get("minute"),0,minute)): return false
+		if order.has("restarted") and (not order.restarted is Dictionary or order.restarted.size()!=2 or not Units.whole(order.restarted.get("by"),-1,workers-1) or not Units.whole(order.restarted.get("minute"),0,minute)): return false
 		if order.state!="closed":
 			if open.has(int(order.station)): return false
 			open[int(order.station)]=int(order.id)

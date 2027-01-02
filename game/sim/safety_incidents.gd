@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Receipt=preload("res://game/sim/receiving.gd")
+const HarmCheck=preload("res://game/sim/harm_check.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Units=preload("res://game/sim/units.gd")
 const HAZARDS=["Blocked access","Near miss","Guard fault","Spill"]
@@ -60,12 +61,12 @@ static func valid_state(state: Dictionary, shift_length: int, max_size: int) -> 
 		previous=incident.minute
 		if incident.has("controlled_at"):
 			if not Units.whole(incident.controlled_at,int(incident.minute)+int(incident.control_minutes),int(state.minute)): return false
-			if not Units.whole(incident.get("reviewer"),0,state.workers.size()-1): return false
+			if not Units.whole(incident.get("reviewer"),-1,state.workers.size()-1): return false
 			var evidence=incident.get("evidence")
 			if not evidence is String or evidence.strip_edges().is_empty() or evidence.length()>160: return false
 		elif incident.has("reviewer") or incident.has("evidence"):
 			return false
-		if incident.has("absent") and (not Units.whole(incident.absent,0,state.workers.size()-1) or not Units.whole(incident.get("absent_minutes"),1,shift_length)): return false
+		if incident.has("absent") and (not Units.whole(incident.absent,-1 if int(incident.minute)<=int(state.minute) else 0,state.workers.size()-1) or not Units.whole(incident.get("absent_minutes"),1,shift_length)): return false
 		if incident.has("recovered_at") and (not incident.has("controlled_at") or not Units.whole(incident.recovered_at,int(incident.controlled_at),int(state.minute))): return false
 	return true
 
@@ -101,6 +102,8 @@ static func restricted_tiles(state: Dictionary) -> Dictionary:
 
 const REPORTS="safety_reports"
 const REPORT_KINDS=["concern","near_miss"]
+## Stands for the name of somebody whose place in the crew is gone (site_market.gd:drop_finished_records).
+const ELSEWHERE="Someone now at another site"
 const REPORT_HAZARDS=["Blocked access","Near miss","Guard fault","Spill","Lifting","Noise","Dust","Hot work","Stored energy","Vehicle crossing","Obstruction",
 	"Chemical","Biological","Heat","Severe weather","Sharp edge","Flammable liquid","Racking","Radiation"]
 const ESCALATE_MINUTES=10
@@ -216,14 +219,19 @@ static func escalation_owner(model, level: int) -> String:
 ## at the machine while the concern stood; `held` is time it was stopped, `lost` the part with an order waiting for it.
 ## These are exposure minutes, not predicted injuries.
 static func count_exposure(model) -> void:
+	var told: Array=[] # #1633: several reports of one danger are one minute beside it
 	for record in reports(model.s):
 		if record.has("restart"): continue
 		var machine: Dictionary=model.s.stations[int(record.station)]
 		if record.stopped:
 			record.held=int(record.get("held",0))+1
 			if model.floor_jobs().any(func(job): return job.status=="Waiting" and int(job.stage)==int(machine.kind)): record.lost=int(record.get("lost",0))+1
-		elif int(machine.busy)>=0 and model.s.workers[int(machine.busy)].task=="Processing" and not machine.has("holds"):
+		elif int(machine.busy)>=0 and model.s.workers[int(machine.busy)].task=="Processing" and HarmCheck.works(model,model.s.workers[int(machine.busy)]):
 			record.exposed=int(record.get("exposed",0))+1
+			var spot_cleared: bool=model.s.get("safety_incidents",[]).any(func(incident): return int(incident.station)==int(record.station) and incident.hazard==record.hazard and int(incident.get("controlled_at",-1))>=int(record.minute))
+			if spot_cleared or [record.station,record.hazard] in told: continue
+			told.append([record.station,record.hazard])
+			HarmCheck.note(model,int(machine.busy),"exposed",int(record.station),str(record.hazard))
 
 ## Tick: a report nobody owns climbs the role ladder every ESCALATE_MINUTES, at once when the
 ## current level has nobody acting.
@@ -338,6 +346,7 @@ static func verify_report(model, id: int, by: int, held: bool, note: String) -> 
 	record.history.append({"investigation":record.investigation,"action":record.action,"evidence":record.evidence,"restart":record.restart,
 		"failed":{"by":by,"minute":int(model.s.minute),"note":note.strip_edges()}})
 	for key in ["action","evidence","restart","owner_ok"]: record.erase(key)
+	if int(record.investigation.owner)<0: record.erase("investigation") # they work at another site now: somebody here takes it over
 	refresh_hold(model,int(record.station))
 	if record.has("zone"): model.replan_travel()
 	model.log_f("Report %d correction did not hold: %s Work stopped again at %s.",[id,note.strip_edges(),model.station_name(machine)])
@@ -354,7 +363,7 @@ static func report_status(record: Dictionary) -> String:
 static func report_lines(model) -> Array:
 	var lines: Array=[]
 	for record in reports(model.s):
-		lines.push_front("Report %d · %dm · %s · %s · %s · %s" % [int(record.id),int(record.minute),model.s.workers[int(record.by)].name,
+		lines.push_front("Report %d · %dm · %s · %s · %s · %s" % [int(record.id),int(record.minute),str(model.s.workers[int(record.by)].name) if int(record.by)>=0 else ELSEWHERE,
 			record.hazard,model.station_name(model.s.stations[int(record.station)]),report_status(record)])
 	return lines
 
@@ -376,7 +385,7 @@ static func valid_step(value, keys: Dictionary, workers: int, minute: int) -> bo
 	if not value is Dictionary or value.size()!=keys.size(): return false
 	for key in keys:
 		match keys[key]:
-			"worker": if not Units.whole(value.get(key),0,workers-1): return false
+			"worker": if not Units.whole(value.get(key),-1,workers-1): return false
 			"minute": if not Units.whole(value.get(key),0,minute): return false
 			"note": if not note_ok(value.get(key)): return false
 			"future": if not Units.whole(value.get(key),1,2147483647): return false
@@ -395,7 +404,7 @@ static func valid_reports(state: Dictionary, max_size: int) -> bool:
 	for record in book.reports:
 		if not record is Dictionary or not Units.whole(record.get("id"),1,int(book.next)-1) or ids.has(record.id): return false
 		ids[record.id]=true
-		if not Units.whole(record.get("by"),0,workers-1) or not Units.whole(record.get("station"),0,state.stations.size()-1): return false
+		if not Units.whole(record.get("by"),-1,workers-1) or not Units.whole(record.get("station"),0,state.stations.size()-1): return false
 		if record.get("hazard") not in REPORT_HAZARDS or record.get("kind") not in REPORT_KINDS or not note_ok(record.get("note")): return false
 		if not Units.whole(record.get("minute"),0,minute) or not record.get("stopped") is bool or not Units.whole(record.get("level"),0,2): return false
 		for key in ["exposed","held","lost"]:

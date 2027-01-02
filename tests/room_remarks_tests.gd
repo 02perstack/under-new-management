@@ -106,15 +106,17 @@ func counted_in_the_room() -> void:
 	check(said(model,room).is_empty(),"nobody speaks of a closed room")
 	# the pictures: the glass of the building gives way to a window of the builder
 	check(Rooms.open_glass(12.0,[]).size()==4 and Rooms.open_glass(12.0,[4.5]).size()==3 and Rooms.open_glass(2.0,[]).is_empty(),"on the drawn floor")
-	# the boards on the stretch without a window make room as well: in tiles of a stretch, notices 0.28 to 1.22, tools 2.95 to 3.8
+	# the boards on the stretch without a window make room as well: in tiles of a stretch, notices with their shadow 0.28 to 1.28, tools 2.95 to 3.8
 	for middle in [0.5,1.5,2.5,3.5]:
 		for done in [0.0,4.0]:
 			var pieces: Array=RealArt.back_pieces(done,true,[done+middle])
 			check(pieces[0][1]==0.0 and pieces[-1][2]==RealArt.PERIOD and range(1,pieces.size()).all(func(index): return pieces[index][1]==pieces[index-1][2]),"the pieces make a whole stretch: "+str(pieces))
-			for board in [[0.28,1.22],[2.95,3.8]]:
+			for board in [[0.28,1.28],[2.95,3.8]]:
 				if middle+0.34<=board[0] or middle-0.34>=board[1]: continue
-				check(not pieces.any(func(piece): return piece[0]==RealArt.BLANK_WALL and piece[1]<board[1] and piece[2]>board[0]),"a window at %.1f has no board at its side: %s" % [done+middle,pieces])
+				var gone: Array=pieces.map(func(piece): return [piece[0],piece[1]+(piece[3] if piece.size()>3 else 0.0),piece[2]+(piece[3] if piece.size()>3 else 0.0)]) # where in the picture
+				check(not gone.any(func(piece): return piece[0]==RealArt.BLANK_WALL and piece[1]<board[1] and piece[2]>board[0]),"a window at %.1f has no board at its side: %s" % [done+middle,pieces])
 			check(not pieces.any(func(piece): return piece[0]!=RealArt.BLANK_WALL and middle+0.34>RealArt.GLASS_FROM and middle-0.34<RealArt.GLASS_TO and piece[1]<RealArt.GLASS_TO and piece[2]>RealArt.CUTS[0]),"and no second window: "+str(pieces))
+			check(pieces[0][0]==RealArt.BLANK_WALL or pieces.size()==1 or pieces[0][2]<=1.21,"nor its sill, which begins at 1.21: "+str(pieces))
 	check(RealArt.back_pieces(4.0,true,[])==[[RealArt.BLANK_WALL,0.0,RealArt.PERIOD]],"without a window of the builder the boards hang there")
 	check(RealArt.back_strip(0.0,true,[])=="back" and RealArt.back_strip(0.0,true,[2.0])==RealArt.BLANK_WALL and RealArt.back_strip(0.0,true,[3.5])=="back" and RealArt.back_strip(8.0,true,[10.0])==RealArt.BLANK_WALL,"on the realistic floor")
 	for outer in [true,false]:

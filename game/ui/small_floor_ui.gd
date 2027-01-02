@@ -6,18 +6,27 @@ const L=preload("res://game/ui/localization.gd")
 const Model=preload("res://game/sim/simulation.gd")
 
 static func start(game) -> void:
-	var error: String=game.start_workplace_case(JSON.stringify(source()))
+	var error: String=game.start_workplace_case(JSON.stringify(source()),false)
 	if not error.is_empty(): return game.refuse(error)
 	empty(game.model)
 	game.ghost=null
 	game.opening_shift=game.model.s.duplicate(true)
 	game.set_build_mode(true)
-	game.set_status(prompt(game))
+	game.set_status("") # the line over the floor says what comes next, and goes on saying it
 
 static func prompt(game) -> String:
 	var left: Array=missing(game.model)
 	if not left.is_empty(): return L.f("Place a machine for: %s.",[", ".join(left.map(func(kind): return L.t(Model.TYPES[kind])))])
 	return L.t("Watch the floor. Pause any time to plan." if game.running else "Press Run to start the shift clock.")
+
+## No customer pays before the order is delivered, so the usual advice to wait for payments is wrong here.
+## It names Undo only while Undo works. `message` may hold the refusal in English or in the player's language.
+static func said(model, message: String) -> String:
+	if not on(model): return message
+	var way: String="Not enough cash for this. Press Undo to take your last purchase back and get its full price." if can_undo(model) else "Not enough cash for this. Remove a machine for a part of its price, or choose Restart in the Menu to start again with all the money."
+	var refusal: RegExMatch=RegEx.create_from_string("Insufficient cash[^.]*\\. Wait for customer payments or choose a cheaper option\\.").search(message)
+	if refusal!=null: return message.replace(refusal.get_string(),way)
+	return message.replace(L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option."),L.t(way))
 
 ## What happened, in facts: why it took that long is for the player to find out.
 static func result(model) -> String:

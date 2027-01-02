@@ -61,6 +61,7 @@ var outside: Dictionary={}
 func add_firm(origin: int, difficulty: int=1, policy: String="") -> int:
 	var model=Model.new()
 	model.start_business(origin,difficulty)
+	model.s.business.market_firm=true
 	# Demand comes from the market only. A turnaround has already released its opening orders, so it
 	# keeps them as existing commitments.
 	if model.s.minute==0: model.s.jobs.clear()

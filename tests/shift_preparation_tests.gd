@@ -38,6 +38,7 @@ func run() -> void:
 	L.select_locale("en")
 	failure_named_first()
 	stop_signal()
+	kept_after_a_broken_promise()
 	plan_said_back()
 	second_plan()
 	week_promised()
@@ -343,6 +344,17 @@ func failure_page() -> void:
 	game.preparation_page.show_failure()
 	check(page().contains("no ocurrió") and offered("Volver a la preparación del turno"),"the page is in Spanish: "+page())
 	L.select_locale("en")
+
+## #1620: after a broken promise a signal that was kept gives half the trust too, and the log gives each figure.
+func kept_after_a_broken_promise() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.tick()
+	Prep.Talk.trust_map(model)["0"]=Prep.Talk.state_for(model,0).merged({"broken":1})
+	var had: int=int(Prep.Talk.state_for(model,0).trust)
+	Prep.settle_signal(model,{"state":"open","told":[0,1]},"kept")
+	check(trust(model,0)==had+1 and trust(model,1)==50+Prep.KEPT_TRUST,"half for the one who was let down: %d, %d" % [trust(model,0),trust(model,1)])
+	for figure in ["rises by 1 for 1","rises by 3 for 1"]: check(model.s.events.any(func(event): return str(event).contains(figure)),"the log says: "+figure)
 
 func signal_page() -> void:
 	var model=fixture()

@@ -18,6 +18,7 @@ func run() -> void:
 	await on_the_floor()
 	await a_cancelled_work_says_so()
 	await each_work_is_named()
+	await said_on_a_normal_clock()
 	await things_arrive()
 	await another_site_stands()
 	await the_caption_is_whole()
@@ -191,6 +192,25 @@ func the_caption_is_whole() -> void:
 			await settle(2)
 			check(painter.caption_rects.size()>0 and not painter.caption_rects.any(func(rect): return rect.intersects(game.floor_signals.icon_rect(mark))),"the caption keeps off the mark of a machine at %d, %d" % [x,y])
 	check(tried>0,"a mark stood in the way")
+	station.broken=false
+	for column in [1400,1200,20]: # the room near an edge of the window
+		game.floor_camera.centre_floor(Vector2i(4,0),Vector2(column,400))
+		game.queue_redraw()
+		await settle(2)
+		var room: Vector2=game.floor_camera.iso(Vector2(4,0))
+		var near: Array=painter.caption_rects.filter(func(rect): return absf(rect.size.x-caption.size.x)<1.0 and absf(rect.position.y-room.y)<120.0)
+		check(near.size()==1 and near[0].position.x>=0.0 and near[0].end.x<=game.size.x,"at %s the caption is whole in the window %s: %s" % [room,game.size,near])
+	game.set_build_mode(true)
+	L.select_locale("es")
+	game.placement_tool.open_room_works(uid(game.model))
+	await settle()
+	var lines: String="\n".join(PackedStringArray(game.find_children("RoomWorksDialog","AcceptDialog",true,false)[0].find_children("*","Label",true,false).map(func(label): return label.text)))
+	check(lines.contains("Taller de mantenimiento · ") and not lines.contains("Maintenance bay"),"and Room works names the room in Spanish: "+lines)
+	Placement.place(game.model,"r10",Vector2i(0,7))
+	check(game.model.s.site_items.size()==2,"a second room stands")
+	var began: String=Works.start(game.model,int(game.model.s.site_items[-1].uid),"renovate","r04")
+	check(began.contains("Taller de mantenimiento") and not began.contains("Maintenance bay"),"so does the line that says the work has begun: "+began)
+	L.select_locale("en")
 	game.queue_free()
 	await settle()
 
@@ -248,19 +268,57 @@ func each_work_is_named() -> void:
 		if works.size()<2: return
 		var waited: Dictionary=works[0]
 		var other: Dictionary=works[1]
-		other.finish=int(waited.finish)-2
+		other.finish=int(waited.finish)-10 # the clock stops in between, for what the cancelling changed
 		for work in ([waited,other] if waited_fails else [other]): # a resize that runs off the site
 			work.merge({"kind":"resize","to":[4,0,40,2],"delta":0,"credit":0},true)
 		var names: Array=[waited.room,other.room]
 		check(names[0]!=names[1],"with names of their own: "+str(names))
+		var stops: Array=[]
 		for frame in 400:
 			if not game.running:
+				if frame>0: stops.append([int(game.model.s.minute),game.status.text])
 				if int(game.model.s.minute)>=int(waited.finish): break
 				game.run_on_to_works(int(waited.finish),int(waited.uid))
 			game._process(0.05)
-		var said: String=game.status.text
+		check(stops.any(func(stop): return stop[0]==int(other.finish) and stop[1].contains(names[1]+" was cancelled")),"the clock stops at the minute the other one is cancelled and says so: "+str(stops))
+		check(stops.filter(func(stop): return stop[1].contains(names[1]+" was cancelled")).size()==1,"and says it once")
+		var said: String=" ".join(PackedStringArray(stops.map(func(stop): return stop[1])))
 		check(said.contains("The building work is ready")!=waited_fails,"what was waited for is ready or not: "+said)
 		check(said.contains(names[1]+" was cancelled") and said.contains(names[0]+" was cancelled")==waited_fails,"and each cancelled work is named: "+said)
+		check(game.model.get_meta("works_cancelled",[]).is_empty(),"and only once")
+		game.queue_free()
+		await settle()
+
+## Who goes on with Run hears of a cancelled work too, and new work in the same room takes no word away.
+func said_on_a_normal_clock() -> void:
+	for way in ["run","after a stop","same room"]:
+		var game=await start_game()
+		Placement.place(game.model,"r10",Vector2i(4,0))
+		Works.start(game.model,uid(game.model),"renovate","r04")
+		var work: Dictionary=Works.works(game.model.s)[0]
+		var room: String=work.room
+		work.merge({"kind":"resize","to":[4,0,40,2],"delta":0,"credit":0},true)
+		if way=="after a stop":
+			game.run_on_to_works(int(work.finish),uid(game.model))
+			game._process(0.05)
+			game.toggle_run()
+			check(not game.running and game.model.s.has(Works.KEY),"the player stops the clock first")
+		if way=="same room": # cancelled while nobody could be told, as in a night
+			game.model.s.minute=int(work.finish)
+			Works.advance(game.model)
+			Works.start(game.model,uid(game.model),"renovate","r04")
+			check(game.model.s.has(Works.KEY),"new work in the same room")
+			game.run_on_to_works(int(Works.works(game.model.s)[0].finish),uid(game.model))
+		var said: Array=[]
+		for frame in 1200:
+			if not game.running:
+				if frame>0: said.append(game.status.text)
+				if not game.model.s.has(Works.KEY): break
+				if way=="same room": game.run_on_to_works(int(Works.works(game.model.s)[0].finish),uid(game.model))
+				else: game.toggle_run()
+			game._process(0.25)
+		check(said.filter(func(text): return text.contains(room+" was cancelled")).size()==1,"%s: the cancelled work is said once: %s" % [way,said])
+		if way=="same room": check(said.back().contains("The building work is ready"),"and the new one is ready: "+str(said))
 		game.queue_free()
 		await settle()
 

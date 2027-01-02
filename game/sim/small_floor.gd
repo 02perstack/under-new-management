@@ -1,6 +1,7 @@
 extends RefCounted
 ## #1702: the order and the empty room of the small floor. game/ui/small_floor_ui.gd opens it and shows the result.
 const Scenario=preload("res://game/sim/scenario_io.gd")
+const SitePlacement=preload("res://game/sim/site_placement.gd")
 const NAME="Design a small floor"
 const ROUTE=[0,3,1,2] # Cutting, Forming, Assembly, Inspection
 ## Set by trying layouts (tests/small_floor_tests.gd): machines in the far corners miss it, a short path makes it.
@@ -26,6 +27,16 @@ static func empty(model) -> void:
 ## The steps of the order that no machine on the floor can do.
 static func missing(model) -> Array:
 	return ROUTE.filter(func(kind): return not model.s.stations.any(func(station): return int(station.kind)==kind))
+
+## Whether Undo would give money back now: not after the clock ran, not in a loaded save, and not after a removal, whose
+## credit it takes away. Rooms and items have a history of their own, and the newest edit of the two goes first.
+static func can_undo(model) -> bool:
+	var site: Array=SitePlacement.history(model)
+	if not site.is_empty() and SitePlacement.tail_matches(site.back().tail,model.layout_history):
+		return int(site.back().cost)>0 and int(site.back().minute)==int(model.s.minute) and SitePlacement.snapshot(model.s)==site.back().after
+	if model.layout_history.is_empty(): return false
+	var edit: Dictionary=model.layout_history.back()
+	return edit.cost>0 and not edit.has("closed") and int(edit.minute)==int(model.s.minute) and edit.after==model.s.stations and (not edit.has("context_after") or edit.context_after==model.layout_context())
 
 static func over(model) -> bool:
 	return on(model) and (model.s.jobs[0].status=="Delivered" or model.shift_ended())

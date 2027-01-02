@@ -9,6 +9,7 @@ const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const People=preload("res://game/sim/people.gd")
 const Units=preload("res://game/sim/units.gd")
+const Lost=preload("res://game/sim/lost_experience.gd")
 
 static func start(model, index: int) -> String:
 	if model.shift_ended() or not worker_index(model.s.workers,index):
@@ -18,10 +19,25 @@ static func start(model, index: int) -> String:
 	if not available(model,learner) or learner.has("mentoring_partner"):
 		return "Choose an available learner."
 	if model.workplace_stages().all(func(kind): return kind in learner.skills): return "This worker already covers all processes."
-	for mentor_index in model.s.workers.size():
+	# #1623: what would go with somebody under notice is learned from that person, and from nobody else.
+	var last_chance: Dictionary={}
+	for at in model.s.workers.size():
+		if at!=index and not model.s.workers[at].has("departed") and model.s.workers[at].get("wellbeing",{}).has("notice"):
+			for kind in Lost.only(model,at): last_chance.get_or_add(int(kind),[]).append(at)
+	var leaving: Array=range(model.s.workers.size()).filter(func(at): return last_chance.values().any(func(few): return at in few))
+	var mentors: Array=leaving+range(model.s.workers.size()).filter(func(at): return at not in leaving)
+	var open: Array=model.training_gaps(learner)
+	var gaps: Array=open.filter(func(kind): return last_chance.has(int(kind)))+open.filter(func(kind): return not last_chance.has(int(kind)))
+	for turn in mentors.size()*2: # the last chances first, then the rest
+		var mentor_index: int=mentors[turn%mentors.size()]
+		if turn==mentors.size():
+			# Somebody who is here but busy is worth a few minutes; nobody waits for a person who is away.
+			var here: Array=model.ShiftPreparation.crew(model)
+			for kind in gaps: for at in last_chance.get(int(kind),[]): if at in here: return wait_text(model,at)
 		var mentor: Dictionary=model.s.workers[mentor_index]
 		if mentor_index==index or mentor.has("mentoring_partner"): continue
-		for kind in model.training_gaps(learner):
+		for kind in gaps.filter(func(gap): return last_chance.has(int(gap))==(turn<mentors.size())):
+			if mentor_index not in last_chance.get(int(kind),[mentor_index]): continue
 			if not model.available_for_assignment(mentor,kind): continue
 			learner.practice={"kind":kind,"mentor":mentor_index,"remaining":PRACTICE_MINUTES}
 			learner.training=PRACTICE_MINUTES
@@ -35,7 +51,10 @@ static func start(model, index: int) -> String:
 			RoomAbilities.note_training(model,learner,PRACTICE_MINUTES)
 			return "%s and %s are assigned to %dm of %s practice. Sign-off follows." % [
 				learner.name,mentor.name,PRACTICE_MINUTES,model.TYPES[kind]]
+	for kind in gaps: if last_chance.has(int(kind)): return wait_text(model,last_chance[int(kind)][0])
 	return "No available qualified mentor."
+
+static func wait_text(model, at: int) -> String: return "Only %s can show this, and is busy now. Try again in a few minutes." % model.s.workers[at].name
 
 static func advance(model) -> void:
 	for learner in model.s.workers:
@@ -76,6 +95,8 @@ static func sign_off(model, learner_index: int, mentor_index: int) -> String:
 		record_history(model,learner,window,"completed",in_window,mentor.name)
 		learner.erase("sign_off_window")
 	learner.skills.append(kind)
+	var teacher: Dictionary=workers[int(learner.practice.mentor)] if int(learner.practice.mentor)>=0 else {}
+	if not teacher.is_empty() and Lost.on(model) and Lost.mastered(model,teacher,kind): learner.get_or_add(Lost.LEARNED,{})[str(kind)]=str(teacher.name)
 	model.Wellbeing.remember(model,learner,"qualified",kind)
 	learner.erase("practice")
 	model.s.training+=1
@@ -134,9 +155,10 @@ static func valid_learner(workers: Array, index: int, skill_count: int) -> bool:
 	var learner: Dictionary=workers[index]
 	var practice=learner.practice
 	if not practice is Dictionary or not Units.whole(practice.get("kind"),0,skill_count-1) \
-		or not worker_index(workers,practice.get("mentor")) or practice.mentor==index \
+		or not Units.whole(practice.get("mentor"),-1,workers.size()-1) or practice.mentor==index \
 		or not Units.whole(practice.get("remaining"),0,PRACTICE_MINUTES):
 		return false
+	if int(practice.mentor)<0: return practice.remaining==0 and practice.kind not in learner.skills # the mentor works at another site now
 	var mentor: Dictionary=workers[int(practice.mentor)]
 	if practice.kind in learner.skills or practice.kind not in mentor.skills: return false
 	if practice.remaining==0: return mentor.get("practice_learner",-1)!=index and not learner.has("mentoring_partner")

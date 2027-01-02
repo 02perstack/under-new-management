@@ -44,7 +44,7 @@ static func play(task: Dictionary, said: Array) -> Dictionary:
 			return out
 		var option: Dictionary=picked[0]
 		if option.has("approach"):
-			var felt: Array=Talk.outcome(str(option.approach),int(now.trust),int(task.get("recent",0)),str(task.get("topic","performance")))
+			var felt: Array=Talk.outcome(str(option.approach),int(now.trust),int(task.get("recent",0)),str(task.get("topic","performance")),bool(task.get("doubted",false)))
 			_shift(now,{"trust":felt[0],"voice":felt[1],"clarity":felt[2]})
 		_shift(now,option.get("change",{}))
 		flags.append_array(option.get("sets",[]))

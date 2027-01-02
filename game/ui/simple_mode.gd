@@ -24,6 +24,7 @@ static func set_enabled(game, on: bool) -> void:
 	game.shell.settings.set_value("interface","simple_mode",on)
 	game.shell.store_settings()
 	game.layout_floor_toolbar() # restores every control, then apply() hides the optional ones again
+	game.refresh() # names the Menu entries that came back
 
 static func toggle(game) -> void:
 	set_enabled(game,not enabled(game))
@@ -57,9 +58,10 @@ static func apply(game) -> void:
 		if simple and control.get_meta("source_text","") in HIDDEN: control.visible=false
 	for tool in HIDDEN_TOOLS:
 		var button: Button=game.hud.rail_button(tool)
-		if button!=null: button.visible=not simple
+		if button!=null: button.visible=not simple or (tool=="Undo" and SmallFloor.on(game.model)) # the only way to get money back there
 	game.simple_prompt.set_meta("simple",simple)
 	game.simple_prompt.visible=simple and not first_shift(game) # the guide card says what comes next there
+	game.simple_prompt.add_theme_font_size_override("font_size",game.hud.figure_body)
 	update_prompt(game)
 	game.layout_game_menu()
 	var leads_to: String="Full interface" if simple else "Simple guided mode"

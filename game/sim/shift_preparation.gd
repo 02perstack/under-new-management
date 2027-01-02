@@ -71,6 +71,7 @@ static func open_jobs(model) -> Array:
 # ---------------------------------------------------------------- the failure imagined first (#1717)
 
 const ASK_MINUTES=4
+const ELSEWHERE=-3 ## the plan named somebody who works at another site now; -1 is nobody
 const REASONS=["machine","away","material","late","rework"]
 ## Known: it is so already. Guessed: a number points to it. Hoped: nothing points to it, and nothing stands against it.
 const SURE=["known","guessed","hoped"]
@@ -231,7 +232,7 @@ static func came_true(model, record: Dictionary, reason: Dictionary) -> bool:
 		"machine":
 			var ref: int=int(reason.ref)
 			return held(model,"machine",int(reason.step))>int(reason.base) or (ref<model.s.stations.size() and int(model.s.stations[ref].kind)==int(reason.step) and model.s.stations[ref].get("broken",false))
-		"away": return absent_minutes(model,int(reason.ref),int(record.minute))>=SHORT_MINUTES
+		"away": return int(reason.ref)<0 or absent_minutes(model,int(reason.ref),int(record.minute))>=SHORT_MINUTES
 		"material": return held(model,"material",-1)-int(reason.base)>=SHORT_MINUTES
 		"late": return overdue(model,model.s.jobs[int(reason.ref)])
 		"rework": return int(model.s.get("business",{}).get("defects",0))>0
@@ -319,8 +320,17 @@ static func stop_plan(model) -> String:
 	return result if not result.is_empty() else "The rule is switched off."
 
 ## True in the minute in which the signal comes, for the reminder.
-static func signal_now(model) -> bool:
-	var record: Dictionary=today(model,"signals")
+static func signal_now(model) -> bool: return comes_now(model,today(model,"signals"))
+
+## The name of the site out of view whose signal comes in this minute, or "".
+static func signal_elsewhere(model) -> String:
+	var parked: Dictionary=model.SiteMarket.data(model.s).get("parked",{})
+	for id in parked:
+		for record in parked[id].floor.get(KEY,{}).get("signals",[]).slice(-1):
+			if int(record.shift)==shift(model) and comes_now(model,record): return str(model.SiteMarket.record(model.s,id).name)
+	return ""
+
+static func comes_now(model, record: Dictionary) -> bool:
 	return not record.is_empty() and int(record.reached)==int(model.s.minute) and int(record.stopped)<0
 
 static func watch_signal(model, record: Dictionary) -> void:
@@ -339,12 +349,16 @@ static func watch_signal(model, record: Dictionary) -> void:
 static func settle_signal(model, record: Dictionary, state: String) -> void:
 	record.state=state
 	var change: int={"kept":KEPT_TRUST,"broken":BROKEN_TRUST}.get(state,0)
+	var gains: Dictionary={} # points: people
 	if change!=0:
 		for at in record.told:
+			var worth: int=Talk.gain(model,int(at),change)
+			gains[worth]=int(gains.get(worth,0))+1
 			var trust: Dictionary=Talk.state_for(model,int(at))
-			trust.trust=clampi(int(trust.trust)+change,0,100)
+			trust.trust=clampi(int(trust.trust)+worth,0,100)
 			Talk.trust_map(model)[str(int(at))]=trust
-	if state=="kept": model.log_event("The plan was stopped at the agreed signal. Trust rises by %d for %d people." % [change,record.told.size()])
+	if state=="kept":
+		for worth in gains: model.log_event("The plan was stopped at the agreed signal. Trust rises by %d for %d people." % [worth,gains[worth]])
 	elif state=="broken": model.log_event("The plan ran on after the agreed signal. Trust falls by %d for %d people." % [-change,record.told.size()])
 
 # ---------------------------------------------------------------- the plan said back (#1723)
@@ -558,6 +572,28 @@ static func advance(model) -> void:
 	for record in kept.get("signals",[]).slice(-1): watch_signal(model,record)
 	if kept.has("spare"): watch_spare(model,kept.spare)
 
+## Somebody who goes to another site: what the crew said stays, without their place in the crew. An open stop signal goes
+## to a colleague who heard it, and a stand-in kept ready for them is sent home.
+static func drop_worker(state: Dictionary, index: int) -> void:
+	var kept: Dictionary=state.get(KEY,{})
+	for record in kept.get("failures",[]):
+		for reason in record.reasons:
+			if int(reason.who)==index: reason.who=-1
+			if reason.kind=="away" and int(reason.ref)==index: reason.ref=-1
+	for record in kept.get("signals",[]):
+		record.told=record.told.filter(func(at): return int(at)!=index)
+		if int(record.holder)==index: record.holder=int(record.told[0]) if record.state=="open" and not record.told.is_empty() else -1
+		var parts: PackedStringArray=record.mark.split("|") # settings(): the plan is the same without them
+		if parts.size()==4: parts[2]=",".join(Array(parts[2].split(",")).map(func(at): return "-1" if at==str(index) else at))
+		record.mark="|".join(parts)
+	if kept.has("signals"): kept.signals=kept.signals.filter(func(record): return record.state!="open" or int(record.holder)>=0)
+	for record in kept.get("repeats",[]):
+		record.people=record.people.filter(func(at): return int(at)!=index)
+		record.said=record.said.filter(func(row): return int(row.who)!=index)
+		for row in record.said: if row.key=="who" and int(row.value)==index: row.value=ELSEWHERE
+	if kept.has("repeats"): kept.repeats=kept.repeats.filter(func(record): return not record.people.is_empty())
+	if kept.get("spare",{}).get("kind","")=="person" and int(kept.spare.ref)==index: kept.spare.merge({"ref":-1,"on":false},true)
+
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var kept=state[KEY]
@@ -574,24 +610,24 @@ static func valid_failure(record: Dictionary, state: Dictionary, crew_size: int)
 	if not record.get("reasons") is Array or record.reasons.is_empty() or record.reasons.size()>REASONS.size() or not record.get("judged") is bool: return false
 	if not Units.whole(record.get("choice"),-1,record.reasons.size()-1) or not Units.whole(record.get("minutes"),0,1000) or not Units.whole(record.get("cost"),0,1000000): return false
 	if not record.get("action") is String or (record.action!="" and record.action not in ACTIONS): return false
-	return record.reasons.all(func(reason): return reason is Dictionary and reason.get("kind") in REASONS and reason.get("sure") in SURE and Units.whole(reason.get("who"),0,crew_size-1) \
-		and Units.whole(reason.get("ref"),0,{"away":crew_size-1,"material":2,"late":state.jobs.size()-1,"rework":state.jobs.size()-1}.get(reason.kind,100000)) and Units.whole(reason.get("step"),-1,100) \
+	return record.reasons.all(func(reason): return reason is Dictionary and reason.get("kind") in REASONS and reason.get("sure") in SURE and Units.whole(reason.get("who"),-1,crew_size-1) \
+		and Units.whole(reason.get("ref"),-1 if reason.kind=="away" else 0,{"away":crew_size-1,"material":2,"late":state.jobs.size()-1,"rework":state.jobs.size()-1}.get(reason.kind,100000)) and Units.whole(reason.get("step"),-1,100) \
 		and Units.whole(reason.get("a"),-1000000,1000000) and Units.whole(reason.get("b"),0,1000000000) and Units.whole(reason.get("base"),0,1000000000) and (not record.judged or reason.get("happened") is bool))
 
 static func valid_signal(record: Dictionary, crew_size: int) -> bool:
 	if not SIGNALS.has(record.get("kind")) or not Units.whole(record.get("value"),0,1000000) or not record.get("plan") is String or record.plan not in ["floor","rule:0","rule:1","rule:2"]: return false
-	if not Units.whole(record.get("holder"),0,crew_size-1) or not record.get("told") is Array or record.told.size()>crew_size or not record.told.all(func(at): return Units.whole(at,0,crew_size-1)): return false
+	if not Units.whole(record.get("holder"),0 if record.get("state")=="open" else -1,crew_size-1) or not record.get("told") is Array or record.told.size()>crew_size or not record.told.all(func(at): return Units.whole(at,0,crew_size-1)): return false
 	return record.get("mark") is String and record.mark.length()<200 and Units.whole(record.get("reached"),-1,1000000000) and Units.whole(record.get("stopped"),-1,1000000000) and record.get("state") in VERDICTS
 
 static func valid_repeat(record: Dictionary, state: Dictionary, crew_size: int) -> bool:
-	if not record.get("people") is Array or record.people.size()!=2 or not record.people.all(func(at): return Units.whole(at,0,crew_size-1)) or not Units.whole(record.get("minutes"),0,100): return false
+	if not record.get("people") is Array or record.people.size() not in [1,2] or not record.people.all(func(at): return Units.whole(at,0,crew_size-1)) or not Units.whole(record.get("minutes"),0,100): return false
 	if not record.get("corrected") is String or (record.corrected!="" and record.corrected not in POINTS) or not record.get("said") is Array or record.said.size()>2*POINTS.size(): return false
 	return record.said.all(func(row): return row is Dictionary and Units.whole(row.get("who"),0,crew_size-1) and row.get("key") in POINTS and row.get("heard") in HEARD and Units.whole(row.get("step"),0,100) \
-		and Units.whole(row.get("value"),-1,state.jobs.size()-1 if row.key=="first" else 100) and Units.whole(row.get("other"),-2,maxi(state.jobs.size(),100)))
+		and Units.whole(row.get("value"),ELSEWHERE if row.key=="who" else -1,state.jobs.size()-1 if row.key=="first" else 100) and Units.whole(row.get("other"),-2,maxi(state.jobs.size(),100)))
 
 static func valid_spare(plan, state: Dictionary, crew_size: int) -> bool:
 	if not plan is Dictionary: return false
 	if plan.is_empty(): return true
-	if plan.get("kind") not in SPARES or not plan.get("on") is bool or not Units.whole(plan.get("ref"),0,{"person":crew_size-1,"material":2}.get(plan.kind,100000)) or not Units.whole(plan.get("step"),-1,100): return false
+	if plan.get("kind") not in SPARES or not plan.get("on") is bool or not Units.whole(plan.get("ref"),-1 if plan.kind=="person" and not plan.on else 0,{"person":crew_size-1,"material":2}.get(plan.kind,100000)) or not Units.whole(plan.get("step"),-1,100): return false
 	if plan.kind!="person" and not state.has("supply") or not plan.get("days") is Array or plan.days.is_empty() or plan.days.size()>MAX_DAYS: return false
 	return plan.days.all(func(day): return day is Dictionary and day.get("kind") in SPARES and Units.whole(day.get("shift"),1,int(state.business.shift)) and Units.whole(day.get("cost"),0,1000) and Units.whole(day.get("used"),-1,int(state.minute)))

@@ -43,6 +43,7 @@ static func alerts(game) -> Array[Dictionary]:
 		if not model.worker_incident_active(worker): continue
 		found.append({"category":"Staffing","entity":"person","index":index,"issue":"Unavailable","name":str(worker.name)})
 	for row in Capital.waiting(model): found.append({"category":"Equipment","entity":"project","index":row[0],"issue":row[1],"name":str(model.s.capital.projects[row[0]].id)})
+	if not model.CrewStandards.book(model).get("slip",{}).is_empty(): found.append({"category":"Staffing","entity":"standard","index":0,"issue":"One of the crew's own standards has slipped","name":"A colleague has seen it"}) # #1636
 	for kind in model.ShiftIntent.requests(model): found.append({"category":"Stock","entity":"request","index":kind,"issue":"The crew asks before it orders","name":model.MATERIALS[kind]})
 	var forecast: Dictionary={}
 	for job in model.s.jobs:
@@ -259,6 +260,8 @@ static func person_card(game, index: int) -> Dictionary:
 	if not leaving.is_empty():
 		result.status=L.t("Handed in notice")
 		result.cause=leaving
+		var only: String=preload("res://game/ui/farewell.gd").only_line(model,worker)
+		if not only.is_empty(): result.evidence.append(only)
 	result.evidence.append(L.f("Task · %s",L.t(str(worker.task))))
 	var skills: Array=[]
 	for kind in worker.get("skills",[]): skills.append(L.t(model.TYPES[kind]))

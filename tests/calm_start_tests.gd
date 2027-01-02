@@ -3,8 +3,12 @@ extends "res://tests/test_case.gd"
 ## back for good. ACC-6353: the floor of a new player's first shift has the simple interface. Who knows the game keeps every page.
 const L=preload("res://game/ui/localization.gd")
 const Calm=preload("res://game/ui/calm_start.gd")
+const ActionSearch=preload("res://game/ui/action_search.gd")
+const SmallFloor=preload("res://game/ui/small_floor_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 ## The same count stands in docs/planning/first-hour-screens.md: page -> [buttons in all, for a new player].
+## The floor of a full game, and of a new player in the first shift, in the same table.
+const FLOOR=[44,23]
 const COUNT={"title":[10,7],"door_Learn":[13,7],"door_Play":[10,5],"door_Train others":[8,5],"door_Create":[6,3]}
 
 func settle(frames: int=3) -> void:
@@ -65,7 +69,7 @@ func run() -> void:
 	check(captions(shell).has("Load game") and more(shell)==null,"with a save the title is whole")
 	clear_saves(game)
 	Calm.turn(shell,false)
-	if failures.is_empty(): print("PASS: calm start %d checks: ACC-6352 ACC-6353" % checks)
+	if failures.is_empty(): print("PASS: calm start %d checks: ACC-6352 ACC-6353 ACC-6356" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func pages(shell, page: String) -> void:
@@ -93,12 +97,46 @@ func floor_controls(game) -> Array:
 	var entries: Array=range(menu.item_count).filter(func(i): return not menu.is_item_separator(i)).map(func(i): return "Menu: "+menu.get_item_text(i))
 	return game.find_children("*","BaseButton",true,false).filter(func(b): return b.is_visible_in_tree() and not game.shell.is_ancestor_of(b)).map(func(b): return str(b.text)+" ("+str(b.name)+")")+entries
 
+## Every entry of the Menu as [name, whether it can be used]. ACC-6356: an entry that is not there may not rename another.
+func menu(game) -> Dictionary:
+	var popup: PopupMenu=game.game_menu.get_popup()
+	var out: Dictionary={}
+	for at in popup.item_count:
+		if not popup.is_item_separator(at) and popup.get_item_submenu_node(at)==null: out[popup.get_item_id(at)]=[L.t(popup.get_item_text(at)),not popup.is_item_disabled(at)]
+	return out
+
+func the_menu(game, where: String, calm: bool) -> void:
+	game.refresh()
+	var now: Dictionary=menu(game)
+	var wanted: Dictionary={0:"Save",1:"Load",2:"Restart",17:"Shift report",100:"Main menu",3:"Field guide",19:"Find an action",18:"Full interface" if calm else "Simple guided mode",5:"Motion: reduced" if game.reduced_motion else "Motion: smooth",6:"Grid contrast: high" if game.strong_grid else "Grid contrast: normal"}
+	for id in wanted: check(now.get(id)==[L.t(wanted[id]),not (game.shell.guiding() and id in game.shell.GUIDE_BLOCKED_MENU)],"%s: the Menu has %s: %s" % [where,wanted[id],now.get(id)])
+	check((now.has(4) or now.has(7))!=calm,"%s: Friday Rush and the next order %s" % [where,"wait" if calm else "are there"])
+	if not calm:
+		wanted[4]="Friday Rush"
+		wanted[7]=""
+		for entry in game.GAME_MENU[game.DESK_MENU][1]:
+			if game.desk_missing(entry[1]): continue
+			wanted[entry[1]]=entry[0]
+			check(now.get(entry[1])==[L.t(entry[0]),true],"%s: the Menu has %s: %s" % [where,entry[0],now.get(entry[1])])
+		check(now.size()==wanted.size() and wanted.size()>=18,"%s: and nothing else: %s" % [where,now.values()])
+	if calm: check(now.size()==wanted.size(),"%s: nothing else stands there: %s" % [where,now.values()])
+	else: check(now[4]==[L.t("Friday Rush"),true] and now[7][0].begins_with(L.t("Advance to next scheduled order").left(8)) and now[7][1]==(not game.running and game.next_scheduled_order()>=0),"%s: both have their own name and state: %s %s" % [where,now[4],now[7]])
+	var found: Array=ActionSearch.index(game).map(func(row): return row.caption)
+	for caption in ["Friday Rush","Advance to next scheduled order"]: check(found.any(func(name): return name.begins_with(L.t(caption))),"%s: Find an action has %s" % [where,caption])
+
 func the_floor(game, whole: Array) -> void:
 	game.shell.start_guide()
 	await settle()
 	check(SimpleMode.enabled(game) and not game.simple_prompt.visible and game.shell.guide_card.visible,"the first shift has the simple interface, and only the guide says what comes next")
 	var taught: int=floor_controls(game).size()
-	check(taught<=whole.size()*2/3.0,"the lesson shows at most two thirds: %d of %d" % [taught,whole.size()])
+	check([whole.size(),taught]==FLOOR and "| %d | %d | The desks" % FLOOR in FileAccess.get_file_as_string("res://docs/planning/first-hour-screens.md"),"the lesson shows %d of %d, as the page says" % [taught,whole.size()])
+	check(taught<=whole.size()*2/3.0,"at most two thirds")
+	the_menu(game,"first shift",true)
+	L.select_locale("es")
+	game.localise_toolbar()
+	the_menu(game,"first shift in Spanish",true)
+	L.select_locale("en")
+	game.localise_toolbar()
 	game.shell.stop_guide()
 	game.refresh()
 	await settle()
@@ -109,12 +147,18 @@ func the_floor(game, whole: Array) -> void:
 	game.handle_game_menu(18)
 	await settle()
 	check(not SimpleMode.enabled(game) and floor_controls(game).size()>=whole.size(),"the Menu brings the full interface back")
+	check(menu(game)[7][0].begins_with("Advance to next scheduled order") and menu(game)[7][1]==(game.next_scheduled_order()>=0),"with the right state at once")
+	the_menu(game,"full interface",false)
 	game.shell.settings.erase_section_key("interface","simple_mode")
 	game.refresh()
 	check(SimpleMode.enabled(game),"without a choice it is the simple one")
+	SmallFloor.start(game)
+	await settle()
+	the_menu(game,"small floor",true)
 	game.shell.launch(1,true)
 	await settle()
 	check(not SimpleMode.enabled(game) and game.hud.rail_button("Undo").visible and not game.simple_prompt.visible,"every other game has the full interface at once")
+	the_menu(game,"the next game",false)
 
 func settings_page(shell) -> void:
 	for calm in [true,false]:

@@ -34,12 +34,12 @@ FONTS = ('.ttf', '.otf', '.woff', '.woff2')
 ASSETS = FONTS + ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico', '.wav', '.ogg', '.mp3', '.mp4', '.webm', '.glb')
 # A player's own files (the user:// names in game/), credentials and logs.
 PRIVATE = re.compile(r"""(^|/)(
-    (first_shift|smoke|autosave|save_\d+)(\.backup|\.pending)?\.json | (learner_record|test_log|content-packs|calibration|brand)\.json |
+    (first_shift|smoke|autosave|save_\d+)(\.backup|\.pending)?\.json | (learner_record|test_log|content-packs|calibration|brand)\.json | site_designer_plan\.json(\.typed\.txt)? |
     factory_(blueprints?|comparison)\.\w+ | seeded-challenge-rankings[^/]* | workshop-result-[^/]* |
     (campaign_progress|casual_progress|scenario_stars|shell_settings|view_settings|ghost_trial_setups|export_credentials)\.cfg |
     [^/]*\.save(\.[^/]*)? | # market, class and learner saves, their backups and damaged copies
     \.env[^/]* | [^/]*\.(log|pem|key|pfx|p12) | settings\.local\.json |
-    (saves|user-data|class_results|cohort|ghost_experiments|ghost_variants|underlays|gallery|\.claude)/.* )$""", re.X)
+    (saves|user-data|class_results|cohort|ghost_experiments|ghost_variants|underlays|gallery|earlier_plans|\.claude)/.* )$""", re.X)
 SECRETS = re.compile(rb'BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{36}|github_pat_\w{40}|AKIA[0-9A-Z]{16}|sk-ant-[\w-]{32}')
 HOME_PATH = re.compile(rb'[A-Za-z]:[\\/]{1,2}Users[\\/]{1,2}\w|(?<!\w)/home/[a-z]\w*/|/Users/[A-Z]\w*/')
 NOT_IN_PACK = ('docs/', 'fixtures/', 'harness/', 'tests/')

@@ -42,7 +42,10 @@
     "role_day_chiefs_tests.gd": 240,
     "role_day_directors_tests.gd": 240,
     "cash_guard_ui_tests.gd": 240,
-    "uncertain_case_tests.gd": 240
+    "uncertain_case_tests.gd": 240,
+    "harm_check_tests.gd": 240,
+    "harm_days_tests.gd": 300,
+    "harm_versions_tests.gd": 240
   },
   "godot_suites": [
     "a3_method_tests.gd",
@@ -64,6 +67,7 @@
     "brand_pack_tests.gd",
     "breakdown_cause_tests.gd",
     "breakdown_choices_tests.gd",
+    "broken_promise_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
@@ -130,6 +134,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
+    "crew_standards_tests.gd",
     "crew_switch_tests.gd",
     "crew_wellbeing_tests.gd",
     "culture_tests.gd",
@@ -184,6 +189,7 @@
     "financing_tests.gd",
     "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
+    "first_hour_words_tests.gd",
     "first_shifts_tests.gd",
     "five_s_tests.gd",
     "floor_3d_tests.gd",
@@ -216,6 +222,9 @@
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "handover_tests.gd",
+    "harm_check_tests.gd",
+    "harm_days_tests.gd",
+    "harm_versions_tests.gd",
     "hazard_results_tests.gd",
     "hazard_review_tests.gd",
     "heijunka_tests.gd",
@@ -225,6 +234,7 @@
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
     "huddle_tests.gd",
+    "hut_lamp_tests.gd",
     "improvement_modules_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
@@ -519,6 +529,7 @@
     "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
+    "spoke_up_tests.gd",
     "standard_cost_tests.gd",
     "standard_work_tests.gd",
     "standards_drift_tests.gd",
@@ -544,9 +555,11 @@
     "terminal_keys_tests.gd",
     "terminal_screen_tests.gd",
     "terminal_tests.gd",
+    "the_gap_tests.gd",
     "theme_contrast_tests.gd",
     "three_shifts_tests.gd",
     "time_control_tests.gd",
+    "tired_signs_tests.gd",
     "title_doors_tests.gd",
     "touch_tests.gd",
     "tpm_practice_tests.gd",
@@ -2700,6 +2713,46 @@
     },
     "terminal_keys_tests.gd": {
       "pattern": "PASS: terminal keys \\d+ checks: ACC-6627",
+      "count": 1
+    },
+    "hut_lamp_tests.gd": {
+      "pattern": "PASS: hut lamp \\d+ checks: ACC-6361",
+      "count": 1
+    },
+    "first_hour_words_tests.gd": {
+      "pattern": "PASS: first hour words \\d+ checks: ACC-6358 ACC-6359",
+      "count": 1
+    },
+    "crew_standards_tests.gd": {
+      "pattern": "PASS: \\d+ crew standards checks",
+      "count": 1
+    },
+    "harm_check_tests.gd": {
+      "pattern": "PASS: \\d+ harm checks",
+      "count": 1
+    },
+    "harm_days_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
+      "count": 1
+    },
+    "harm_versions_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
+      "count": 1
+    },
+    "the_gap_tests.gd": {
+      "pattern": "PASS: \\d+ checks of the gap somebody leaves",
+      "count": 1
+    },
+    "spoke_up_tests.gd": {
+      "pattern": "PASS: \\d+ checks of somebody who spoke up",
+      "count": 1
+    },
+    "broken_promise_tests.gd": {
+      "pattern": "PASS: \\d+ checks of broken promises",
+      "count": 1
+    },
+    "tired_signs_tests.gd": {
+      "pattern": "PASS: \\d+ checks of tired signs",
       "count": 1
     }
   }

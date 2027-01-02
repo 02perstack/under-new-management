@@ -85,6 +85,9 @@ const Huddle=preload("res://game/sim/huddle.gd")
 const ShiftPreparation=preload("res://game/sim/shift_preparation.gd")
 const Recognition=preload("res://game/sim/recognition.gd")
 const Evenings=preload("res://game/sim/evenings.gd")
+const HarmCheck=preload("res://game/sim/harm_check.gd")
+const CrewStandards=preload("res://game/sim/crew_standards.gd")
+const SpokeUp=preload("res://game/sim/spoke_up.gd")
 const WeekPromises=preload("res://game/sim/week_promises.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
@@ -949,6 +952,7 @@ func start_night() -> String:
 		if index in crew or s.workers[index].has("departed"): continue
 		s.workers[index].night_off=true
 		log_event("%s goes home for the night after the job in hand." % s.workers[index].name)
+	for site in SiteMarket.data(s).get("parked",{}).values(): for worker in site.floor.workers: if not worker.has("departed"): worker.night_off=true # nobody leads a night there
 	log_event("The floor runs unattended until the morning.")
 	return ""
 
@@ -1989,6 +1993,8 @@ func next_business_shift() -> String:
 	Wellbeing.close_shift(self)
 	PerformanceTrend.record(self,int(business.shift))
 	business.shift+=1
+	if s.minute-shift_start()==SHIFT_LENGTH: business.erase("last_start")
+	else: business.last_start=shift_start() # a night or other hours made the last shift longer or shorter (recognition.gd)
 	business.shift_start=s.minute
 	Wellbeing.open_shift(self)
 	var unattended_night: bool=business.has("night") # its minutes were played, so deliveries have travelled already
@@ -2029,6 +2035,7 @@ func next_business_shift() -> String:
 	SlowChange.open_shift(self,first)
 	ShiftProblems.open_shift(self) # a late supplier is late after the night, so it comes before the unloading
 	receive_overnight()
+	SpokeUp.advance(self) # the morning page tells it already
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
 	LosingOrder.next_shift(self)
@@ -2937,6 +2944,10 @@ func mode() -> String: return str(s.get("mode","training"))
 func is_workplace() -> bool: return mode()=="workplace"
 func is_sandbox() -> bool: return mode()=="sandbox"
 func is_campaign() -> bool: return mode()=="campaign"
+## Whether the stories of the crew run here: tiredness that shows, promises, standards, who spoke up, who is missed. Not on a day
+## written for a role, in a Casual Factory or in a firm of a class market: each was measured without them, and a market firm has nobody to answer.
+func crew_lives_on() -> bool:
+	return is_campaign() and not s.business.has("authored_day") and not s.business.has("market_firm") and not s.get("casual_factory",false)
 ## Campaign or sandbox: a business with its own finance, products and shifts.
 func is_business() -> bool: return mode() in ["campaign","sandbox"]
 
@@ -4005,6 +4016,7 @@ func tick() -> void:
 	advance_site_systems()
 	if s.get("business",{}).has("night") and s.minute==int(s.business.night.until):
 		for worker in s.workers: worker.erase("night_off")
+		for site in SiteMarket.data(s).get("parked",{}).values(): for worker in site.floor.workers: worker.erase("night_off")
 		log_event("The unattended night is over. The morning report is ready.")
 	if check_every_minute:
 		var problem: String=state_problem()
@@ -4275,7 +4287,9 @@ func release_work() -> void:
 			if feeds_constraint: constraint.active+=1
 			job.status="Waiting"
 			job.started=s.minute
-			if s.has(SiteMarket.KEY): job.site=SiteMarket.current(s)
+			if s.has(SiteMarket.KEY):
+				job.site=SiteMarket.current(s)
+				job.cell=[receiving_cell().x,receiving_cell().y] # written while another site was in view, it stood at that site's door
 			trace_order(job,"Released to production.")
 			issue_material(job)
 			Parts.consume(self,job)
@@ -4704,11 +4718,14 @@ static func systems() -> Array[Dictionary]:
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
 		{name="transfer adoption",valid=func(st): return TransferAdoption.valid_state(st)},
 		{name="operating rules",valid=func(st): return OperatingRules.valid_state(st)},
-		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
+		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st),advance=func(sim): DifficultConversation.advance(sim)},
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="shift preparation",valid=func(st): return ShiftPreparation.valid_state(st),advance=func(sim): if sim.s.has(ShiftPreparation.KEY): ShiftPreparation.advance(sim)},
 		{name="thanks",valid=func(st): return Recognition.valid_state(st)},
+		{name="speaking up",valid=func(st): return SpokeUp.valid_state(st),advance=func(sim): SpokeUp.advance(sim)},
 		{name="evenings",valid=func(st): return Evenings.valid_state(st),advance=func(sim): Evenings.advance(sim)},
+		{name="harm",valid=func(st): return HarmCheck.valid_state(st),advance=func(sim): HarmCheck.advance(sim)},
+		{name="crew standards",valid=func(st): return CrewStandards.valid_state(st),advance=func(sim): CrewStandards.advance(sim)},
 		{name="week promises",valid=func(st): return WeekPromises.valid_state(st),advance=func(sim): if sim.s.has(WeekPromises.KEY): WeekPromises.advance(sim)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
 		{name="utility interruption",valid=func(st): return UtilityInterruption.valid_state(st)},

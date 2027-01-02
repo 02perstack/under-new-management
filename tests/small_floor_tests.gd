@@ -2,13 +2,17 @@ extends "res://tests/test_case.gd"
 ## ACC-6354 (#1702): the title offers an empty room, four machines and one order, and the result leads to the first lesson.
 ## ACC-6355: where the machines stand decides whether the order is on time, by mouse or by keyboard, and no save changes.
 const L=preload("res://game/ui/localization.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
 const Floor=preload("res://game/ui/small_floor_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
 ## Where Cutting, Forming, Assembly and Inspection stand.
 const CORNERS=[[10,1],[1,1],[10,6],[3,6]]
 const SPREAD=[[3,2],[8,2],[3,6],[9,6]]
 const LINE=[[3,3],[5,3],[7,3],[9,3]]
+## Minutes until the order is delivered; docs/planning/first-hour-screens.md names the same two.
+const TOOK={SPREAD:97,LINE:75}
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
@@ -63,14 +67,29 @@ func run() -> void:
 	var goals: Array=JobTicket.objectives(game.model,-1,Callable(),Callable())
 	check(goals.size()==1 and JobTicket.line(goals[0]).begins_with("[ ] Deliver the order by "),"one goal: %s" % [goals])
 	check(game.simple_prompt.is_visible_in_tree() and game.simple_prompt.text=="Place a machine for: Cutting, Forming, Assembly, Inspection.","one line says what comes next: "+game.simple_prompt.text)
+	check(game.status.text.is_empty(),"and it stands there once: "+game.status.text)
+	root.size=Vector2i(800,600)
+	game.layout_floor_toolbar()
+	await settle()
+	check(game.simple_prompt.get_theme_font_size("font_size")>=game.hud.least_text,"in a small window it is large enough to read: %d, at least %d" % [game.simple_prompt.get_theme_font_size("font_size"),game.hud.least_text])
+	root.size=Vector2i(1440,900)
+	game.layout_floor_toolbar()
+	await settle()
 	game.toggle_run()
 	check(not game.running and game.build_mode,"without its machines the clock does not start")
 	for places in [CORNERS,SPREAD,LINE]:
 		var job: Dictionary=finish(game,places)
 		print("small floor: finished %d, due %d, walked %d, status %s, %s" % [int(job.finished),int(job.due),int(game.model.s.travel),job.status,Floor.result(game.model).replace("\n"," ")])
+		check(not TOOK.has(places) or int(job.finished)==TOOK[places],"the page names this time: %d" % int(job.finished))
 		check((int(job.finished)<=int(job.due))==(places==LINE),"only the short path is on time")
 	await the_result(game)
 	await by_hand(game)
+	await out_of_money(game)
+	await what_undo_gives(game)
+	await no_undo(game)
+	var record=LearnerRecord.new()
+	record.load_record()
+	check(not LearnerRecord.last_opened([record.data]).has(Floor.NAME),"and it stands in no record")
 	check(range(4).all(func(slot): return game.read_slot(slot).is_empty()),"nothing was saved")
 	await every_language(game)
 	# Last, because this one is saved as usual.
@@ -81,6 +100,88 @@ func run() -> void:
 	game.set_build_mode(false)
 	if failures.is_empty(): print("PASS: small floor %d checks: ACC-6354 ACC-6355" % checks)
 	quit(0 if failures.is_empty() else 1)
+
+## ACC-6357: a player who bought too much gets the money back with what is on the screen.
+func out_of_money(game) -> void:
+	Floor.start(game)
+	await settle()
+	for bought in [[3,Vector2i(5,3)],[3,Vector2i(7,6)],[3,Vector2i(9,6)],[0,Vector2i(3,3)]]:
+		check(game.model.place(bought[0],bought[1]).begins_with("Layout updated"),"three Forming machines and one Cutting machine fit")
+	game.refresh()
+	game.build_tools[1].pressed.emit()
+	game.floor_camera.set_keyboard_floor(true)
+	game.hover=Vector2i(7,3)
+	game.update_placement()
+	check(game.placement_error.contains("Press Undo") and not game.build_hint.text.contains("customer payments"),"the preview names a way out: "+game.build_hint.text)
+	var enter:=InputEventKey.new()
+	enter.keycode=KEY_ENTER
+	enter.pressed=true
+	game.floor_camera.handle_floor_cursor(enter)
+	check(game.status.text.contains("Press Undo") and not game.status.text.contains("customer payments"),"so does the refusal: "+game.status.text)
+	var undo: Button=game.hud.rail_button("Undo")
+	for left in [3,2,1]:
+		await settle()
+		check(undo.is_visible_in_tree() and not undo.disabled,"Undo can be seen and pressed")
+		undo.pressed.emit()
+		check(game.model.s.stations.size()==left,"it takes one machine back: "+game.status.text)
+	for kind in [0,1,2]: check(game.model.place(kind,[Vector2i(3,3),Vector2i(7,3),Vector2i(9,3)][kind]).begins_with("Layout updated"),"the money is back")
+	game.refresh()
+	play(game)
+	check(int(game.model.s.jobs[0].finished)==TOOK[LINE],"and the floor runs as if nothing had happened")
+
+## Undo is named when it gives money back: not after Remove, whose credit it would take away, but after a room too.
+func what_undo_gives(game) -> void:
+	var short: String="Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
+	Floor.start(game)
+	await settle()
+	build(game,LINE)
+	check(game.model.dismantle_station(3).begins_with("Dismantled"),"a machine is removed")
+	check(Floor.said(game.model,short).contains("Remove a machine"),"Undo would take the credit away: "+Floor.said(game.model,short))
+	Floor.start(game)
+	await settle()
+	var cash: float=game.model.s.cash
+	check(Placement.place(game.model,"r10",Vector2i(4,0)).begins_with("Placed") and game.model.layout_history.is_empty() and game.model.s.cash<cash,"a room is bought, no machine")
+	check(Floor.said(game.model,short).contains("Press Undo"),"Undo gives its price back: "+Floor.said(game.model,short))
+	Placement.undo(game.model)
+	check(game.model.s.cash==cash,"and it does")
+	check(Placement.place(game.model,"r10",Vector2i(4,0)).begins_with("Placed"),"bought again")
+	game.model.tick()
+	check(Floor.said(game.model,short).contains("Remove a machine"),"not once the clock has run")
+
+## Undo does nothing once the clock has run or in a loaded floor, so there the game names what works.
+func no_undo(game) -> void:
+	for loaded in [false,true]:
+		Floor.start(game)
+		await settle()
+		build(game,LINE)
+		check(game.model.s.cash<2600 and Floor.can_undo(game.model),"the money is spent, and Undo would work")
+		if loaded:
+			check(game.save_game(1),"saved")
+			game.load_game(1)
+			await settle()
+		else:
+			for tick in 3: game.model.tick()
+		for path in game.slot_paths(1): DirAccess.remove_absolute(path)
+		check(Floor.on(game.model) and not Floor.can_undo(game.model) and not game.model.undo_layout().contains("undone"),"Undo does nothing here (loaded %s)" % loaded)
+		game.set_build_mode(true)
+		game.begin_build(3)
+		game.hover=Vector2i(3,6)
+		game.update_placement()
+		check(game.build_hint.text.contains("Remove a machine") and not game.build_hint.text.contains("Undo"),"the preview: "+game.build_hint.text)
+		game.cancel_tool()
+		for lang in ["en","es"]:
+			L.select_locale(lang)
+			for said in ["Insufficient cash for this upgrade. Wait for customer payments or choose a cheaper option.",L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option.")]:
+				game.refuse(said)
+				check(game.status.text.contains("Remove a machine" if lang=="en" else "Quita una máquina") and not game.status.text.contains("customer payments") and not game.status.text.contains("clientes"),"every refusal: "+game.status.text)
+			game.placement_tool.say("X: "+L.t("Insufficient cash for this change. Wait for customer payments or choose a cheaper option."))
+			check(game.build_hint.text.contains("Remove a machine" if lang=="en" else "Quita una máquina"),"and a preview of a room: "+game.build_hint.text)
+		L.select_locale("en")
+		if loaded:
+			var cash: float=game.model.s.cash
+			check(game.model.dismantle_station(3).begins_with("Dismantled") and game.model.s.cash>cash and game.model.s.cash<cash+game.Model.PRICES[2],"Remove gives a part of the price")
+			game.restart()
+			check(Floor.on(game.model) and game.model.s.stations.is_empty() and int(game.model.s.cash)==10000,"Restart gives all of it")
 
 ## The four machines with the keyboard alone, and a save that the player makes.
 func by_hand(game) -> void:
