@@ -37434,5 +37434,24 @@
   "ACC-4260"
  ],
  "next_action": "A person who knows the subject checks the case; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6805",
+ "description": "A worker can take part in mending an old injustice (#1642)",
+ "acceptance": "In the dilemma \"The list on the door\" a day group and a night group remember the end of a night shift differently, both memories stand on the first page and each is partly right. Repair takes four chapters over half a year: how each side is heard, a first step, what the owner carries, what hangs on the wall. Every end names what is still open, and two points stay open on every road. English and Spanish, marked as a draft that nobody has checked.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_right_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who knows the subject checks the case; open in docs/V1_RELEASE_CHECKLIST.md."
 }
 ]

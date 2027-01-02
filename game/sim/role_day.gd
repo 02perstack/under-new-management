@@ -442,6 +442,16 @@ static func measures() -> Dictionary:
 			return int(offer==1),
 		"bag_sam":func(m): return int(_noted(m,"bag stand")==2), # signed on trial with everybody looking, and is not kept
 		"bag_paid":func(m): return [0,3,6,4][_noted(m,"bag offer")]*(110 if _noted(m,"bag hold")==2 else 90),
+		"mend_heard":func(m): return _noted(m,"mend heard"), # #1642: 1 each side alone, 2 one room at once, 3 the old papers first
+		"mend_step":func(m): return _noted(m,"mend step"), # 1 an apology from days, 2 sentences both sign, 3 the night people's years
+		"mend_rule":func(m): return _noted(m,"mend rule"), # 1 a rule for the next time, 2 years and pay cut in one notice, 3 nothing
+		"mend_end":func(m): return _noted(m,"mend end"), # 1 one account, 2 two side by side, 3 an apology closes it
+		"mend_sign":func(m): return int(_noted(m,"mend heard")!=2)+int(_noted(m,"mend step")==2),
+		"mend_years":func(m): return int(_noted(m,"mend step")==3 or _noted(m,"mend rule")==2),
+		"mend_cut":func(m): return int(_noted(m,"mend rule")==2 or _noted(m,"mend step")==2 and _noted(m,"mend heard")!=2),
+		"mend_future":func(m): return int(_noted(m,"mend rule")==1),
+		"mend_stays":func(m): return int(_noted(m,"mend end")==2 or _noted(m,"mend end")==1 and measures()["mend_sign"].call(m)==2),
+		"mend_left":func(m): return int(_noted(m,"mend end")==3 and measures()["mend_years"].call(m)==0),
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),

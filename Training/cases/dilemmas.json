@@ -16694,6 +16694,676 @@
      }
     }
    ]
+  },
+  "the-list-on-the-door": {
+   "issue": 1642,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "The list on the door",
+    "es": "La lista en la puerta"
+   },
+   "question": {
+    "en": "Two groups remember the same Friday differently, and neither is lying. What can you do that one apology cannot?",
+    "es": "Dos grupos recuerdan el mismo viernes de forma distinta, y ninguno miente. ¿Qué puedes hacer que una disculpa no consiga?"
+   },
+   "play": {
+    "length": 220,
+    "measures": [
+     "mend_heard",
+     "mend_step",
+     "mend_rule",
+     "mend_end",
+     "mend_sign",
+     "mend_years",
+     "mend_cut",
+     "mend_future",
+     "mend_stays",
+     "mend_left"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "The list on the door",
+      "owner": "Jules"
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_heard",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 30,
+      "after": {
+       "en": "Both read their own account back. Ren strikes the word \"just\". Oda adds the date. Each asks whether the other has seen it, and you say no.",
+       "es": "Cada grupo relee su propio relato. Ren tacha la palabra «solo». Oda añade la fecha. Cada uno pregunta si el otro lo ha visto, y dices que no."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_heard",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 30,
+      "after": {
+       "en": "It takes nine minutes until somebody says \"liar\". Each side leaves surer than it came in.",
+       "es": "A los nueve minutos alguien dice «mentira». Cada lado sale más seguro de lo que entró."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_heard",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 30,
+      "after": {
+       "en": "The old folder has it. Fourteen people signed the paper that Friday, all from days. Places on days were offered, from 6:00, and the first bus arrived at 6:40. Both sides find their own sentence in it.",
+       "es": "La carpeta vieja lo tiene. Aquel viernes firmaron el papel catorce personas, todas de día. Se ofrecieron puestos de día desde las 6:00, y el primer autobús llegaba a las 6:40. Cada lado encuentra ahí su propia frase."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_step",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 80,
+      "after": {
+       "en": "Ren reads an apology from a card. \"For what, exactly?\" asks Oda. Ren says that he will not be sorry for a tenth of his pay.",
+       "es": "Ren lee una disculpa en una tarjeta. «¿Perdón por qué, exactamente?», pregunta Oda. Ren dice que no va a pedir perdón por una décima parte de su sueldo."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_step",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 80,
+      "after": {
+       "en": "The owner counts the night people's earlier years again, for holiday and for the order of leave. Two day people ask who counts what they gave up.",
+       "es": "La dueña vuelve a contar los años anteriores de la gente de noche, para las vacaciones y el orden de los permisos. Dos personas de día preguntan quién cuenta lo que cedieron."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_rule",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 130,
+      "after": {
+       "en": "The new rule goes up: nothing about a shift is decided unless somebody from that shift is in the room. It says nothing about the past.",
+       "es": "Se cuelga la regla nueva: nada sobre un turno se decide si no hay en la sala alguien de ese turno. Del pasado no dice nada."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_rule",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 130,
+      "after": {
+       "en": "One notice, two lines: the night people's years count again, and the day people carried a tenth less pay for a year. The years cost the firm something each summer.",
+       "es": "Un aviso, dos líneas: los años de la gente de noche vuelven a contar, y la gente de día cobró una décima parte menos durante un año. Los años le cuestan algo a la empresa cada verano."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_rule",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 130,
+      "after": {
+       "en": "It is calm. Nobody mentions the door. The two groups take their breaks at different tables.",
+       "es": "Hay calma. Nadie menciona la puerta. Los dos grupos hacen la pausa en mesas distintas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_stays",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "mend_end",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "Spring. The two accounts hang side by side, and the sheet is still on the wall. People stop in front of it, and some read only one half.",
+       "es": "Primavera. Los dos relatos cuelgan uno al lado del otro, y la hoja sigue en la pared. La gente se para delante, y algunos leen solo una mitad."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_stays",
+        "at_least": 1,
+        "at_most": 1
+       },
+       {
+        "fact": "mend_end",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "Spring. The one account is short, and it is still on the wall. It leaves out what each side felt most.",
+       "es": "Primavera. El relato único es corto, y sigue en la pared. Deja fuera lo que más le dolió a cada lado."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_stays",
+        "at_least": 0,
+        "at_most": 0
+       },
+       {
+        "fact": "mend_end",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "Spring. By Wednesday the one account has lines struck out in two colours, and by Friday it is gone.",
+       "es": "Primavera. El miércoles el relato único tiene líneas tachadas en dos colores, y el viernes ya no está."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_end",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "mend_left",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "The owner says she is sorry for how it was done. Some clap. Ren and Oda look at the floor, and then everybody goes back to work.",
+       "es": "La dueña dice que lamenta cómo se hizo. Algunos aplauden. Ren y Oda miran al suelo, y luego todos vuelven al trabajo."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_left",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 180,
+      "after": {
+       "en": "The owner says she is sorry, and that this closes it. In April Oda gives notice. \"Closed,\" she says, \"is what the list said.\"",
+       "es": "La dueña dice que lo lamenta, y que con esto queda cerrado. En abril Oda presenta su renuncia. «Cerrado —dice— es lo que decía la lista»."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "crew_today"
+     ],
+     "labels": {
+      "crew_today": {
+       "en": "At work today, of those you know",
+       "es": "Hoy en el trabajo, de quienes conoces"
+      }
+     },
+     "hidden": [
+      {
+       "id": "end",
+       "why": {
+        "en": "What each side can live with.",
+        "es": "Con qué puede vivir cada lado."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Chapter one, October. Six years ago this firm stopped its night shift. Two of you who were not here then get asked to sit with both sides, and you are one. Ren, days: \"We gave up a tenth of our pay for a year so the place would live. Every night worker was offered a place on days. They did not take it, and they blame us.\" Oda, nights, back since spring: \"We came in on a Friday and found a list on the door. It was settled while we slept, by people who kept their jobs. The place they offered began at an hour I could not manage.\"",
+      "es": "Capítulo uno, octubre. Hace seis años esta empresa suprimió el turno de noche. A dos que no estabais entonces os piden que os sentéis con ambos lados, y tú eres una de esas dos personas. Ren, de día: «Renunciamos a una décima parte del sueldo durante un año para que esto siguiera vivo. A todos los de noche se les ofreció un puesto de día. No lo cogieron, y nos echan la culpa». Oda, de noche, de vuelta desde primavera: «Llegamos un viernes y nos encontramos una lista en la puerta. Se decidió mientras dormíamos, y lo decidieron los que conservaron su empleo. El puesto que ofrecían empezaba a una hora que yo no podía cumplir»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Bring both sides into one room now, and settle what happened",
+        "es": "Junta ahora a los dos lados en una sala y aclarad qué pasó"
+       },
+       "after": {
+        "en": "Eight chairs, two doors. Ren begins.",
+        "es": "Ocho sillas, dos puertas. Empieza Ren."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend heard",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Hear each side alone, write it down, and read it back to them",
+        "es": "Escucha a cada lado por separado, apúntalo y léeselo"
+       },
+       "after": {
+        "en": "Two evenings, two sheets. You change nothing that they will not change themselves.",
+        "es": "Dos tardes, dos hojas. No cambias nada que no quieran cambiar ellos."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend heard",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Look for the old papers first, and lay them on the table",
+        "es": "Busca primero los papeles viejos y ponlos sobre la mesa"
+       },
+       "after": {
+        "en": "The office lends you a folder that nobody has opened since.",
+        "es": "La oficina te presta una carpeta que nadie ha abierto desde entonces."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend heard",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 60,
+     "prompt": {
+      "en": "Chapter two, December. \"So what happens now?\" asks Oda. Ren, at the other table, wants to know the same and does not ask.",
+      "es": "Capítulo dos, diciembre. «¿Y ahora qué pasa?», pregunta Oda. Ren, en la otra mesa, quiere saber lo mismo y no pregunta."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask the day people to apologise in front of everybody",
+        "es": "Pide a la gente de día que se disculpe delante de todos"
+       },
+       "after": {
+        "en": "Ren agrees to say something. He spends an evening on it.",
+        "es": "Ren acepta decir algo. Le dedica una tarde."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend step",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask the owner to count the night people's earlier years again",
+        "es": "Pide a la dueña que vuelva a contar los años anteriores de la gente de noche"
+       },
+       "after": {
+        "en": "You take the question upstairs. It has a price, and she reads it twice.",
+        "es": "Subes la pregunta arriba. Tiene un precio, y ella la lee dos veces."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend step",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask each side which sentence of the other's account it can sign",
+        "es": "Pregunta a cada lado qué frase del relato del otro puede firmar"
+       },
+       "after": {
+        "en": "It takes five weeks and many walks across the hall.",
+        "es": "Lleva cinco semanas y muchos paseos de un lado a otro de la nave."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend step",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "mend_heard",
+         "at_least": 2,
+         "at_most": 2,
+         "en": "After the shouting, each gives you very little.",
+         "es": "Después de los gritos, cada uno te da muy poco."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 110,
+     "prompt": {
+      "en": "Chapter three, March. The owner gives you a quarter of an hour. \"One thing,\" she says. \"I can carry one thing. Which?\"",
+      "es": "Capítulo tres, marzo. La dueña te concede un cuarto de hora. «Una cosa —dice—. Puedo asumir una cosa. ¿Cuál?»"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "A rule from now on: no shift is decided about unless it is in the room",
+        "es": "Una regla a partir de ahora: nada sobre un turno se decide sin ese turno en la sala"
+       },
+       "after": {
+        "en": "\"That I can promise,\" she says, and writes it down.",
+        "es": "«Eso puedo prometerlo», dice, y lo apunta."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend rule",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Nothing now: it is quieter than it was, so leave it be",
+        "es": "Nada ahora: hay más calma que antes, así que déjalo estar"
+       },
+       "after": {
+        "en": "She looks relieved, and gives you back ten minutes.",
+        "es": "Parece aliviada, y te devuelve diez minutos."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend rule",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "One notice that gives the years back and names the pay that days gave up",
+        "es": "Un aviso que devuelva los años y nombre el sueldo que cedió la gente de día"
+       },
+       "after": {
+        "en": "\"Both in one? They will each read only their line.\" She does it.",
+        "es": "«¿Las dos cosas juntas? Cada uno leerá solo su línea». Lo hace."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend rule",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 170,
+     "prompt": {
+      "en": "Chapter four, April, a year after Oda came back. The owner asks what should go on the wall about that Friday.",
+      "es": "Capítulo cuatro, abril, un año después de la vuelta de Oda. La dueña pregunta qué debería colgarse en la pared sobre aquel viernes."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Two accounts side by side, each in its own words",
+        "es": "Dos relatos juntos, cada uno con sus palabras"
+       },
+       "after": {
+        "en": "Each side writes its own half, and may not touch the other.",
+        "es": "Cada lado escribe su mitad y no puede tocar la otra."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend end",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "One account of what happened, agreed between you",
+        "es": "Un solo relato de lo que pasó, acordado entre vosotros"
+       },
+       "after": {
+        "en": "You write it, and it goes round three times.",
+        "es": "Lo escribes tú, y da tres vueltas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend end",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "One apology from the owner, and then close the matter",
+        "es": "Una disculpa de la dueña y después cerrar el asunto"
+       },
+       "after": {
+        "en": "She agrees at once. It is the cheapest thing she has been asked for.",
+        "es": "Acepta enseguida. Es lo más barato que le han pedido."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "mend end",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_harm": [],
+   "play_debrief": {
+    "en": "A year and a half after Oda came back. This case is invented. It is a draft by an AI tool, and nobody has reviewed it.",
+    "es": "Año y medio después de la vuelta de Oda. Este caso es inventado. Es un borrador de una herramienta de IA y nadie lo ha revisado."
+   },
+   "play_also": [
+    {
+     "fact": "mend_sign",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Both groups sign two sentences: places were offered, and the night shift was not asked.",
+     "es": "Los dos grupos firman dos frases: se ofrecieron puestos, y al turno de noche no se le preguntó."
+    },
+    {
+     "fact": "mend_sign",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Both groups sign one sentence: that it should not have reached anybody as a list on a door.",
+     "es": "Los dos grupos firman una frase: que nadie debió enterarse por una lista en una puerta."
+    },
+    {
+     "fact": "mend_sign",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Neither group signs a sentence of the other.",
+     "es": "Ningún grupo firma una frase del otro."
+    },
+    {
+     "fact": "mend_sign",
+     "at_least": 0,
+     "en": "Still open: whether a decision taken while the night shift slept was fair. Ren says there was no time. Oda says there was a telephone.",
+     "es": "Sigue abierto: si fue justo decidir mientras el turno de noche dormía. Ren dice que no había tiempo. Oda dice que había teléfono."
+    },
+    {
+     "fact": "mend_sign",
+     "at_least": 0,
+     "en": "Still open: the two who never came back. Nobody has asked them.",
+     "es": "Sigue abierto: las dos personas que nunca volvieron. Nadie les ha preguntado."
+    },
+    {
+     "fact": "mend_years",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Still open: the years of the night people, which count from last spring only.",
+     "es": "Sigue abierto: los años de la gente de noche, que solo cuentan desde la primavera pasada."
+    },
+    {
+     "fact": "mend_cut",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Still open: the tenth that the day people gave up, which no notice has named.",
+     "es": "Sigue abierto: la décima parte que cedió la gente de día, que ningún aviso ha nombrado."
+    },
+    {
+     "fact": "mend_future",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Still open: how the next such decision is made, and who is asked.",
+     "es": "Sigue abierto: cómo se tomará la próxima decisión así, y a quién se preguntará."
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Hear each side alone",
+      "es": "Escuchar a cada lado por separado"
+     },
+     "gain": {
+      "en": "Each can speak without defending.",
+      "es": "Cada uno puede hablar sin defenderse."
+     },
+     "cost": {
+      "en": "Neither hears the other.",
+      "es": "Ninguno oye al otro."
+     }
+    },
+    {
+     "choice": {
+      "en": "Go to the papers",
+      "es": "Acudir a los papeles"
+     },
+     "gain": {
+      "en": "Some points stop being a matter of memory.",
+      "es": "Algunos puntos dejan de depender de la memoria."
+     },
+     "cost": {
+      "en": "Papers do not say what it was like.",
+      "es": "Los papeles no dicen cómo se vivió."
+     }
+    },
+    {
+     "choice": {
+      "en": "Change something now",
+      "es": "Cambiar algo ahora"
+     },
+     "gain": {
+      "en": "It can be seen.",
+      "es": "Se puede ver."
+     },
+     "cost": {
+      "en": "It answers one side more than the other.",
+      "es": "Responde más a un lado que al otro."
+     }
+    },
+    {
+     "choice": {
+      "en": "Write one account",
+      "es": "Escribir un solo relato"
+     },
+     "gain": {
+      "en": "One thing to point to.",
+      "es": "Una sola cosa a la que remitirse."
+     },
+     "cost": {
+      "en": "Somebody's part gets shorter.",
+      "es": "La parte de alguien se acorta."
+     }
+    }
+   ]
   }
  }
 }

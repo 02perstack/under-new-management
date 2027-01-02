@@ -19,7 +19,8 @@ var good: Dictionary={
 	"all-clear":func(c): return c.gap_check==2 and c.speaks_up>=2,
 	"a-copy-please":func(c): return c.right_copy>0 and c.right_clamp==1 and c.saturdays<12,
 	"after-the-evening-shift":func(c): return c.care_nadia==1 and c.care_weeks<=4,
-	"the-table-at-the-gate":func(c): return c.bag_rule==2 and c.bag_sam==0}
+	"the-table-at-the-gate":func(c): return c.bag_rule==2 and c.bag_sam==0,
+	"the-list-on-the-door":func(c): return c.mend_stays==1 and c.mend_years==1 and (c.mend_sign==2 or c.mend_future==1)}
 
 func stories() -> void:
 	check(PEOPLE.all(func(id): return RoleDay.dilemmas().has(id)) and good.keys()==PEOPLE,"#1499: every case is in the file, and has a best end to look for")

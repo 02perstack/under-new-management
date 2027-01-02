@@ -1,6 +1,6 @@
 extends "res://tests/people_case_tests.gd"
 ## Epic #1503, told from the side of somebody who depends on others: a right that holds although the manager is wrong (#1626).
-const MINE=["a-copy-please","the-table-at-the-gate"]
+const MINE=["a-copy-please","the-table-at-the-gate","the-list-on-the-door"]
 
 func mine(id: String) -> bool:
 	return id in MINE
@@ -8,6 +8,36 @@ func mine(id: String) -> bool:
 func tales() -> void:
 	refused()
 	table()
+	door()
+
+## #1642 (ACC-6805): two memories of one event, both right in part, mended over four chapters, and the end says what stays open.
+func door() -> void:
+	const CASE="the-list-on-the-door"
+	const ROW="ACC-6805"
+	var moments: Array=RoleDay.dilemmas()[CASE].moments
+	check(moments.size()==4 and range(1,4).all(func(at): return int(moments[at].at)>int(moments[at-1].at)),ROW+": four chapters, one after the other")
+	var first: String=played(CASE,[]).prompt
+	check(first.contains("Ren") and first.contains("a tenth of our pay") and first.contains("Oda") and first.contains("while we slept"),ROW+": both memories stand on the first page, in the words of those who have them")
+	true_on_every_road(CASE,ROW,{
+		"Still open: whether a decision taken while the night shift slept was fair":func(_c): return true,
+		"Still open: the two who never came back":func(_c): return true,
+		"Still open: the years of the night people":func(c): return c.mend_years==0,
+		"Still open: the tenth that the day people gave up":func(c): return c.mend_cut==0,
+		"Still open: how the next such decision is made":func(c): return c.mend_future==0,
+		"Both groups sign two sentences":func(c): return c.mend_sign==2,
+		"Both groups sign one sentence":func(c): return c.mend_sign==1,
+		"Neither group signs a sentence of the other":func(c): return c.mend_sign==0,
+		"is still on the wall":func(c): return c.mend_stays==1,
+		"Oda gives notice":func(c): return c.mend_left==1,
+		"It is a draft by an AI tool, and nobody has reviewed it":func(_c): return true})
+	true_on_every_road(CASE,ROW,{
+		"Sigue abierto: si fue justo decidir mientras el turno de noche dormía":func(_c): return true,
+		"Sigue abierto: los años de la gente de noche":func(c): return c.mend_years==0,
+		"Sigue abierto: la décima parte que cedió la gente de día":func(c): return c.mend_cut==0,
+		"Oda presenta su renuncia":func(c): return c.mend_left==1,
+		"nadie lo ha revisado":func(_c): return true},true)
+	sums(CASE,ROW,[])
+	check(RoleDay.dilemmas()[CASE].review.status=="draft, not reviewed by anyone",ROW+": marked as not reviewed")
 
 ## #1634 (ACC-6804): an organised, calm refusal of a rule. It costs those who refuse, the rule moves slowly, and no end is clean.
 func table() -> void:
