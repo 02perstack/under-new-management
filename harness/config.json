@@ -173,6 +173,7 @@
     "equipment_dispatch_tests.gd",
     "escape_keys_tests.gd",
     "evenings_tests.gd",
+    "every_feature_market_tests.gd",
     "every_feature_people_tests.gd",
     "every_feature_tests.gd",
     "evidence_and_training_modules_tests.gd",
@@ -2777,6 +2778,10 @@
     },
     "odd_parts_tests.gd": {
       "pattern": "PASS: \\d+ odd parts checks",
+      "count": 1
+    },
+    "every_feature_market_tests.gd": {
+      "pattern": "PASS: every feature: .*a class market",
       "count": 1
     }
   }

@@ -375,12 +375,17 @@ static func depart(model, index: int) -> void:
 	worker.task="Left the company"
 	Culture.record(model,worker.name,"left",worker.departed.cause)
 	worker.path=[]
-	if int(s.business.get("lead",-1))==index: s.business.lead=-1
-	if int(s.business.get("purchasing_backup",-1))==index: s.business.purchasing_backup=-1
+	release_posts(s,index)
+	model.log_f("%s has left the company (%s). Their assignments are released.",[worker.name,worker.departed.cause])
+
+## Nobody who has left keeps a lead, a place in the crew plan or a part in the emergency drills.
+static func release_posts(s: Dictionary, index: int) -> void:
+	for role in ["lead","purchasing_backup"]: if int(s.business.get(role,-1))==index: s.business[role]=-1
 	if s.has("crew_plan"):
 		for kind in s.crew_plan.size():
 			if int(s.crew_plan[kind])==index: s.crew_plan[kind]=-1
-	model.log_f("%s has left the company (%s). Their assignments are released.",[worker.name,worker.departed.cause])
+	if s.has("safety_drills"):
+		for list in ["wardens","first_aiders"]: s.safety_drills[list]=s.safety_drills[list].filter(func(at): return int(at)!=index)
 
 ## The people under notice, and whether the owner has agreed something with them yet.
 static func leavers(model) -> Array:

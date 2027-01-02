@@ -37333,7 +37333,7 @@
 {
  "id": "ACC-6850",
  "description": "Every key of the state and of a person has a decided home: one for each site, one for the business, or short-lived.",
- "acceptance": "every_feature_tests.gd: the keys the sources write and the keys a played campaign holds are compared with FLOOR_KEYS and the tables of the suite; a business record may not name a person, a machine or a tile of one floor.",
+ "acceptance": "every_feature_tests.gd: the keys the sources write and the keys a played campaign holds are compared with FLOOR_KEYS and the tables of the suite; a business record may not name a person, a machine or a tile of one floor. The keys of a person are read under every name the sources use for one, through constants, and from the dictionary of somebody new.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37367,7 +37367,7 @@
 {
  "id": "ACC-6852",
  "description": "An older save without a record that came later loads and goes on.",
- "acceptance": "every_feature_tests.gd: each key that the first public save did not have is taken away, and the game loads and plays a shift on.",
+ "acceptance": "every_feature_market_tests.gd: each key that the first public save did not have is taken away, and the game loads and plays a shift on.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37375,6 +37375,7 @@
   "game/sim/ledger.gd"
  ],
  "tests": [
+  "tests/every_feature_market_tests.gd",
   "tests/every_feature_tests.gd"
  ],
  "dependencies": [],
@@ -37399,7 +37400,7 @@
 {
  "id": "ACC-6854",
  "description": "Somebody who is ill, has the day off or leaves in the middle of a feature breaks nothing, and nothing open waits for somebody who is gone.",
- "acceptance": "every_feature_people_tests.gd: each feature that names a person is played on for each of the three.",
+ "acceptance": "every_feature_people_tests.gd: each feature that names a person is played on for each of the three. Whom a feature waits for is found while they are there, so the check after they have left can fail; where a name may stay, the suite gives the reason in words; where it stays until somebody else is named, somebody else is named.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37418,15 +37419,17 @@
 {
  "id": "ACC-6855",
  "description": "A firm of a class market gets the same result with and without the stories of the crew.",
- "acceptance": "every_feature_tests.gd: the same firm is played with and without them, and no such record may appear.",
+ "acceptance": "every_feature_market_tests.gd: a firm plays three shifts with each feature, and its orders, cash and tiredness equal the results stored in fixtures/market-firm-results.json, so that a rule that forgets to ask whether somebody leads the crew is seen; no such record may appear.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
  "sources": [
   "game/sim/simulation.gd",
-  "game/sim/market.gd"
+  "game/sim/market.gd",
+  "fixtures/market-firm-results.json"
  ],
  "tests": [
+  "tests/every_feature_market_tests.gd",
   "tests/every_feature_tests.gd"
  ],
  "dependencies": [],
@@ -37435,7 +37438,7 @@
 {
  "id": "ACC-6856",
  "description": "A learner can tell ordinary variation from a real change (#1679)",
- "acceptance": "ordinary_days_tests.gd: thirty days from a fixed seed are shown before any day can be judged; ten days are then reacted to or waited out, one at a time. Waiting, reacting and the learner's own choices are computed from the same draws and checked by a second calculation; over 200 days reacting to every day lies clearly further from the usual. The same days with a real fall show that one correction after a sign is right. The chart tells its lines apart by marker and name, has a name for a screen reader, and every figure is written in the text. Nothing is saved. A draft in English and Spanish, not reviewed.",
+ "acceptance": "ordinary_days_tests.gd: thirty days from a fixed seed are shown before any day can be judged; ten days are then reacted to or waited out, one at a time. Waiting, reacting and the learner's own choices are computed from the same draws and checked by a second calculation; over 200 days reacting to every day lies clearly further from the usual. The average and the limits are in the words and the chart before day 31. The chart tells its lines apart by marker and name, has a name for a screen reader, and every figure is written in the text. Nothing is saved. A draft in English and Spanish, not reviewed.",
  "release": "v1",
  "owner": "Learning",
  "status": "implemented",
@@ -37556,5 +37559,46 @@
  ],
  "dependencies": [],
  "next_action": "A qualified person reviews the draft text."
+},
+{
+ "id": "ACC-6859",
+ "description": "A learner judges lines of which some have really changed, and corrects by the average of several days (#1679)",
+ "acceptance": "ordinary_days_tests.gd: after the ten ordinary days come three lines with their average and limits; one has only chance and a day that looks bad, one shows its change by eight days in a row, one by a day outside the limits, so that neither answer is always right. Each answer is explained. The page corrects the real fall by the day of the sign and by the average of the five days after it: the second leaves the line within 2 points of the usual and without a new sign, the first does not; over 190 starting days the first misses by more. A second calculation in the test gives the same sums. The rule of eight is called a sign that chance seldom explains, and the page names the day on which it is wrong. English and Spanish, large text, keyboard. Not reviewed.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/ordinary_days.gd",
+  "game/ui/ordinary_days_ui.gd"
+ ],
+ "tests": [
+  "tests/ordinary_days_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6856"
+ ],
+ "next_action": "A person who teaches statistical thinking reads the page."
+},
+{
+ "id": "ACC-6858",
+ "description": "A save from when two sites shared their vehicles, dock doors, markings, preparation, promised weeks and installations gives each site its own, and both can be entered (#293, #371)",
+ "acceptance": "site_market_tests.gd: a save as the older game wrote it, with either site in view and with or without the vehicles of a scenario, is loaded, switched, saved, loaded again and played on; every vehicle, door, marking, load, operating record, agreement and installation is at its own site, none is lost or doubled. every_feature_tests.gd: the same for each feature. A week or a second plan begun after a night run stays with the site that began it, and who left before the save was written is no longer a warden or first aider at any site.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_split.gd",
+  "game/sim/site_market.gd",
+  "game/sim/simulation.gd",
+  "game/sim/safety_drills.gd"
+ ],
+ "tests": [
+  "tests/site_market_tests.gd",
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6853"
+ ],
+ "next_action": "None."
 }
 ]

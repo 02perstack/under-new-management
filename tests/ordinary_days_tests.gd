@@ -1,5 +1,6 @@
 extends "res://tests/test_case.gd"
-## ACC-6856 (#1679): thirty ordinary days before any judgement, ten days to react to or wait out, and both ways from the same days.
+## ACC-6856, ACC-6859 (#1679): thirty ordinary days before any judgement, ten days to react to or wait out, and both ways from the same days;
+## then three lines of which two have really changed, and how much to correct.
 const Days=preload("res://game/sim/ordinary_days.gd")
 const Ui=preload("res://game/ui/ordinary_days_ui.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -55,12 +56,40 @@ func figures() -> void:
 	check(is_equal_approx(off.call(waited),Days.off(waited)) and off.call(reacted)>1.2*off.call(waited),"reacting is clearly worse over %d days: %s against %s" % [Days.LONG,off.call(reacted),off.call(waited)])
 	check(off.call(reacted.slice(0,10))>off.call(waited.slice(0,10)),"and already over the ten watched days")
 	check(Days.signal_day(seen)==-1 and Days.signal_day(waited.slice(0,Days.WATCHED))==-1,"no ordinary day shown looks like a change")
-	var fallen: Array=Days.run(Days.AFTER,[],Days.FALL)
-	var found: int=Days.signal_day(fallen)
-	check(found>=Days.FALL_AT and range(Days.AFTER).all(func(i): return fallen[i]==waited[i]-(Days.FALL if i>=Days.FALL_AT else 0)),"the real change is the same days, lower, and its sign comes after it: %d" % found)
-	var mended: Array=Days.run(Days.AFTER,range(Days.AFTER).map(func(i): return i==found),Days.FALL)
-	check(range(Days.AFTER).all(func(i): return mended[i]==fallen[i]+(aim-fallen[found] if i>found else 0)),"one correction moves the later days by the gap of the sign")
-	check(off.call(mended.slice(found+1))<off.call(fallen.slice(found+1))/2.0,"and there reacting is right")
+	# The rule of eight, by a second way: no eight days in a row on one side in the days shown, and one such row in the 200.
+	var rows=func(values: Array) -> Array: return range(7,values.size()).filter(func(i): return values.slice(i-7,i+1).all(func(v): return v>aim) or values.slice(i-7,i+1).all(func(v): return v<aim))
+	check(rows.call(waited)[0]==15 and Days.signal_day(waited)==15 and draw.all(func(d): return absi(d)<=Days.limit()),"chance alone gives eight in a row now and then, here on day 46: %d" % Days.signal_day(waited))
+	var moves: float=range(1,30).reduce(func(sum,i): return sum+absi(seen[i]-seen[i-1]),0)/29.0
+	check(Days.limit()==roundi(2.66*moves),"the limits are the average and 2.66 mean moving ranges")
+	# Three lines, by the draws themselves. The best answer is not always the same.
+	var all: Array=Days.draws()
+	var signs: Array=[]
+	for at in Days.LINES.size():
+		var line: Dictionary=Days.LINES[at]
+		var days: Array=Days.line(at)
+		check(days.size()==12 and range(12).all(func(i): return days[i]==75+all[line.start+i]+(line.change if i>=line.from else 0)),"line %d is ordinary days with its change" % (at+1))
+		var outside: Array=range(12).filter(func(i): return absi(days[i]-aim)>Days.limit())
+		signs.append([(outside+[null])[0],(rows.call(days)+[null])[0]])
+		check((outside.is_empty() and rows.call(days).is_empty())==(line.change==0),"line %d shows a sign just when it has changed: %s" % [at+1,signs.back()])
+		check(line.start>=30 and (signs.back()[0]==null or signs.back()[0]>=line.from) and (signs.back()[1]==null or signs.back()[1]-7>=line.from),"and the sign is of the change, in days not seen before")
+	check(signs[0]==[null,null] and signs[1][0]==null and signs[1][1]!=null and signs[2][0]!=null,"one only chance, one by the row, one by the limits: %s" % [signs])
+	check(Days.line(0).min()<=65,"the line without a change has a day that looks bad")
+	# The correction: the day of the sign alone, and the average of the five days after it.
+	var long: Array=Days.line(2,Days.AFTER)
+	var first: int=signs[2][0]
+	var alone: int=long[first]-aim
+	var five: int=roundi((long[first+1]+long[first+2]+long[first+3]+long[first+4]+long[first+5])/5.0)-aim
+	check(Days.gaps(long,first)==[alone,five],"the two corrections: %s" % [[alone,five]])
+	var after=func(gap: int) -> Array: return long.slice(first+6).map(func(v): return v-gap)
+	check(absf(Days.mean(after.call(five))-aim)<=2.0 and Days.signal_day(after.call(five))==-1,"by five days the line is usual again: %s" % Days.mean(after.call(five)))
+	check(absf(Days.mean(after.call(alone))-aim)>5.0 and Days.signal_day(after.call(alone))>=0,"by one day it is not, and there is a new sign: %s" % Days.mean(after.call(alone)))
+	var sums: Array=[0.0,0.0]
+	for start in range(30,220):
+		var hit: int=range(start,230).filter(func(i): return absi(all[i]-20+75-aim)>Days.limit())[0]
+		sums[0]+=absi(all[hit]+75-aim)/190.0
+		sums[1]+=absi(roundi((all[hit+1]+all[hit+2]+all[hit+3]+all[hit+4]+all[hit+5])/5.0-20+75-aim)+20)/190.0
+	var missed: Dictionary=Days.misses(-20)
+	check(missed.starts==190 and is_equal_approx(missed.one,sums[0]) and is_equal_approx(missed.several,sums[1]) and sums[0]>1.5*sums[1],"wherever the fall begins, one day misses it by more: %s, %s" % [sums,missed])
 
 func screen() -> void:
 	root.size=Vector2i(1440,900)
@@ -73,8 +102,9 @@ func screen() -> void:
 	cards[0].pressed.emit()
 	await settle()
 	var text: String=game.report_text.text
-	check(text.contains(Ui.listed(1,Days.seen())) and text.contains("Not reviewed") and link("React")==null and chart()!=null and chart().data.rows.size()==30,"thirty days are shown before any can be judged")
+	check(text.contains(Ui.listed(1,Days.seen())) and text.contains("Not reviewed") and link("React")==null and chart()!=null and chart().data.points.size()==30,"thirty days are shown before any can be judged")
 	check(chart().legend[0][2].begins_with("Finished") and chart().accessibility_name.contains("Output by day"),"the chart has a name for a screen reader and a legend: "+chart().accessibility_name)
+	check(text.contains("between 61 and 89 per cent") and text.contains("chance seldom explains") and chart().kind=="control" and chart().data.points.all(func(point): return point.lower==0.61 and point.upper==0.89) and is_equal_approx(chart().data.center,0.75) and chart().legend[2][2]=="Average 75%" and chart().legend[3][2]=="Limits 61% and 89%","the average and the limits are in the words and the chart before day 31")
 	await press("Start")
 	link("React").grab_focus()
 	check(link("React").has_focus() and link("Wait")!=null,"the keys reach both answers")
@@ -92,6 +122,10 @@ func screen() -> void:
 	# Markers differ in shape, so the lines can be told apart without colour.
 	var shapes: Array=chart().legend.map(func(entry): return entry[1])
 	check(shapes==[0,1,2] and chart().data.rows.map(func(row): return roundi(row.values[2]*100))==three[2],"the chart has the three lines, each with its own marker: "+str(shapes))
+	check(text.contains("first sign comes on day 46, and nothing had changed") and not text.contains("does not explain"),"the page says that the rule of eight is not certain")
+	await three_lines()
+	Ui.show(game,chosen)
+	await settle()
 	await press("Again")
 	check(link("React")!=null and game.report_text.text.contains("Day 31"),"the days can be judged again")
 	await press("React")
@@ -104,9 +138,35 @@ func screen() -> void:
 		L.select_locale("es")
 		Ui.show(game,[])
 		await settle()
-		for name_now in ["React","Wait"]:
+		for name_now in ["React","Wait","Lines","Chance","Change","Next"]:
+			if name_now=="Lines": Ui.show(game,Days.every_day(10))
+			if name_now=="Chance": Ui.judge(game,[])
+			if name_now=="Next": Ui.judge(game,[true],true)
+			await settle()
 			link(name_now).grab_focus()
 			await settle()
 			check(link(name_now).has_focus() and Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(link(name_now).get_global_rect()),"%s can be reached in large Spanish text at %s" % [name_now,size])
+	check(game.report_text.text.contains("No acertaste"),"a wrong answer is told in Spanish")
+	Ui.show(game,[])
+	await settle()
 	check(game.report_text.text.contains("Día 31") and chart().legend[0][2].begins_with("Terminado"),"in Spanish too")
 	L.select_locale("en")
+
+## Always the same answer is right once or twice, never three times.
+func three_lines() -> void:
+	for answers in [[false,true,true],[true,true,true],[false,false,false]]:
+		await press("Lines")
+		for at in 3:
+			var text: String=game.report_text.text
+			check(text.contains("Line %d of 3" % (at+1)) and text.contains(Ui.listed(1,Days.line(at))) and text.contains("between 61 and 89") and not text.contains("really"),"line %d shows its days and the limits, and not the answer" % (at+1))
+			link("Change").grab_focus()
+			check(link("Change").has_focus() and link("Chance")!=null,"the keys reach both answers")
+			await press("Change" if answers[at] else "Chance")
+			text=game.report_text.text
+			check(text.contains("You were right.")==(answers[at]==[false,true,true][at]),"line %d is judged" % (at+1))
+			check(text.contains(["Nothing had changed.","From day 4 on, this line really gained 7 points. No day lies outside the limits, but days 4 to 11 all lie on one side","From day 7 on, this line really lost 20 points. Day 7, with 48 per cent, lies outside"][at]),"and explained: "+text)
+			await press("Next")
+		var last: String=game.report_text.text
+		check(last.contains("Lines judged right: %d of 3." % {[false,true,true]:3,[true,true,true]:2,[false,false,false]:1}[answers]),"the answers are counted")
+		check(last.contains("lay 27 points low") and last.contains("The 5 days after it lay 20 points low") and last.contains("gives 82.6 per cent") and last.contains("it gives 75.6.") and last.contains("any one of 190 days"),"both corrections are shown with what they give: "+last)
+		check(chart().data.rows.size()==Days.AFTER-12 and chart().legend.size()==2,"and drawn")

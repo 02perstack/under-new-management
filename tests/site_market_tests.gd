@@ -57,6 +57,8 @@ func run() -> void:
 	a_notice_runs_out_of_view()
 	each_crew_has_its_own_agreements()
 	a_save_with_shared_vehicles()
+	a_week_after_a_night()
+	a_warden_who_left_long_ago()
 	await sites_desk()
 	if failures.is_empty():
 		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, both run on the shared clock, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 ACC-1380 ACC-4063 (%d checks)" % checks)
@@ -795,6 +797,60 @@ func a_save_with_shared_vehicles() -> void:
 					var has: Dictionary=owned(copy,id)
 					for what in wanted[id]: check(JSON.stringify(has[what])==JSON.stringify(wanted[id][what]),"%s, %s: %s of %s are %s and not %s" % [label,way,what,id,has[what],wanted[id][what]])
 					check(has.items.all(func(link): return link=="" or link in has.units+has.docks),"%s, %s: every item at %s has its vehicle or door: %s" % [label,way,id,has])
+
+
+## After a night the shifts are not 220 minutes long. A week and a second plan that began at the second site stay there, whether the log
+## still has the start of the shift or not, and those of the main site go back to it.
+func a_week_after_a_night() -> void:
+	for site in ["canal","hq"]:
+		for log in ["the whole log","no start of a shift in the log"]:
+			var label: String="a week begun at %s after a night, %s" % [site,log]
+			var model=owner(200000)
+			for at in 2: model.s.workers[at].skills=[0,1,2]
+			check(Delegation.appoint(model,"floor",0,1,80)!="","a lead for the night")
+			while not model.shift_ended(): model.tick()
+			check(model.start_night()=="","the night is worked: "+model.start_night())
+			while not model.shift_ended(): model.tick()
+			model.next_business_shift()
+			check(int(model.s.business.shift)==2 and int(model.s.business.shift_start)>1000,"the second shift opens in the morning: %d" % model.s.business.shift_start)
+			while not Sites.open_site(model,"canal").contains("Opened") and not model.shift_ended(): model.tick()
+			check(Sites.count(model.s)==2,"the second site opens")
+			while not model.shift_ended(): model.tick()
+			model.next_business_shift()
+			if site=="canal": old_switch(model,"canal")
+			check(Week.start(model).contains("started"),"a week starts")
+			model.s.week_promises.weeks[0].promises.resize(1)
+			model.s.week_promises.weeks[0].promises[0].open=[] # a site without machines has fewer obstacles
+			model.s.get_or_add("preparation",{}).spare={"kind":"person","ref":0,"step":0,"on":true,"days":[{"shift":3,"kind":"person","cost":60,"used":-1}]}
+			model.log_event("A second plan is ready. It costs $60 a shift, needed or not.")
+			if site=="hq": old_switch(model,"canal")
+			if log!="the whole log": model.s.event_history=model.s.event_history.filter(func(event): return not event.text.begins_with("Shift "))
+			model.s.sites.erase("apart")
+			check(save_problem(model)=="",label+" is what the older game wrote: "+save_problem(model))
+			var copy=reloaded(model)
+			Model.migrate_state(copy.s)
+			check(save_problem(copy)=="",label+" loads: "+save_problem(copy))
+			for id in ["hq","canal"]:
+				check(floor_of(copy,id).get("week_promises",{}).get("weeks",[]).size()==int(id==site),"%s: %s has its weeks" % [label,id])
+				check(floor_of(copy,id).get("preparation",{}).has("spare")==(id==site),"%s: %s has its second plan" % [label,id])
+
+
+## Before people who leave gave up their place in the drills, the name stayed for good.
+func a_warden_who_left_long_ago() -> void:
+	for view in ["hq","canal"]:
+		var model=owner()
+		for at in 2:
+			Drills.assign(model,"wardens",at)
+			Drills.assign(model,"first_aiders",at)
+		model.Wellbeing.depart(model,1)
+		for list in ["wardens","first_aiders"]: model.s.safety_drills[list]=[0,1]
+		Sites.open_site(model,"canal")
+		if view=="canal": check(Sites.switch(model,"canal").contains("Now running"),"the other site is in view")
+		check(save_problem(model)=="","the older save is valid: "+save_problem(model))
+		var copy=reloaded(model)
+		Model.migrate_state(copy.s)
+		for list in ["wardens","first_aiders"]: check(floor_of(copy,"hq").safety_drills[list]==[0],"with %s in view nobody who has left is in %s: %s" % [view,list,floor_of(copy,"hq").safety_drills[list]])
+		check(save_problem(copy)=="","and it can be saved: "+save_problem(copy))
 
 
 func save_rules() -> void:
