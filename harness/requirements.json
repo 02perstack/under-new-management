@@ -39774,5 +39774,101 @@
   "ACC-7142"
  ],
  "next_action": "The suite was written without a run. Run it, then let two players exchange a file."
+},
+{
+ "id": "ACC-7160",
+ "description": "The customer's planner has a limit that they cannot pass and one or two fears, drawn from the run's seed and the order, so that a save and a replay meet the same person (#1671)",
+ "acceptance": "date_talk_tests.gd: drawn, saves: limits of 45 to 120 minutes, every fear occurs, a copy and a loaded save give the same answers, changed files are refused and older saves load",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/date_talk.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/date_talk_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6130"
+ ],
+ "next_action": "The suite was written without a run. Run it. The numbers are authored: a player must say whether they feel fair."
+},
+{
+ "id": "ACC-7161",
+ "description": "Both sides hear only signs: 3 in 4 signs of a fear are right, a time can be 20 minutes off, and 1 in 4 questions is heard as a reproach; the page says so and never shows the hidden number while the talk runs (#1671)",
+ "acceptance": "date_talk_tests.gd: signs, page_deal: the shares over 2000 seeds are the ones on the page, and the limit stands there only after the end",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/date_talk.gd",
+  "game/ui/date_talk_ui.gd"
+ ],
+ "tests": [
+  "tests/date_talk_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7160"
+ ],
+ "next_action": "The suite was written without a run. Run it."
+},
+{
+ "id": "ACC-7162",
+ "description": "A threat, public blame and refused offers corner the planner, who then accepts less and can break off; both sides lose, and a promise or an open door calms them (#1671)",
+ "acceptance": "date_talk_tests.gd: corner, threat_accepted, six_turns, left_open, page_broken: the offer that was good at first ends the talk after a threat, and a threat that works costs goodwill",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/date_talk.gd",
+  "game/sim/late_payers.gd"
+ ],
+ "tests": [
+  "tests/date_talk_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7160"
+ ],
+ "next_action": "The suite was written without a run. Run it."
+},
+{
+ "id": "ACC-7163",
+ "description": "The best deal is one that both can defend to their own boss or bank; it goes through the order's own date, price and credit, and the end page says why with the real figures, the fears and how near the limit it was (#1671)",
+ "acceptance": "date_talk_tests.gd: defended, books, page_deal: goodwill only for a deal with something to show and time to spare, credit paid once, figures equal to the simulation",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/date_talk.gd",
+  "game/ui/date_talk_ui.gd"
+ ],
+ "tests": [
+  "tests/date_talk_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7160"
+ ],
+ "next_action": "The suite was written without a run. Run it, then let a player say whether the end page explains the result."
+},
+{
+ "id": "ACC-7164",
+ "description": "The talk is optional and opens from a late order and from Daily management, by mouse and by keyboard, in English and Spanish and in small windows; class market firms and role days keep only the contract way (#1671)",
+ "acceptance": "date_talk_tests.gd: page_deal, small_windows, elsewhere, wording: 844x390 and 800x600 in large Spanish text, Back to the order, a look back afterwards",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/date_talk_ui.gd",
+  "game/ui/finance_surface.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/date_talk_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7163"
+ ],
+ "next_action": "The suite was written without a run. Run it. The Spanish was not reviewed by a native speaker."
 }
 ]

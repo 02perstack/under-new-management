@@ -153,6 +153,7 @@
     "daily_management_modules_tests.gd",
     "data_and_culture_modules_tests.gd",
     "data_modules_tests.gd",
+    "date_talk_tests.gd",
     "debrief_board_tests.gd",
     "debrief_talk_tests.gd",
     "decision_film_tests.gd",
@@ -2924,6 +2925,10 @@
     },
     "weekly_challenge_tests.gd": {
       "pattern": "PASS: \\d+ weekly challenge checks",
+      "count": 1
+    },
+    "date_talk_tests.gd": {
+      "pattern": "PASS: date talk \\d+ checks",
       "count": 1
     },
     "work_case_tests.gd": {
