@@ -285,8 +285,8 @@ def stored(player, name, size, text='', seconds=20):
 
 
 # From the first screen of a first launch: Show everything (the last button, which goes on to Create), Create, Design a site, the group Drawings, Plan underlay, Load PNG or JPEG.
-# tests/trace_drawing_tests.gd presses the same keys in the desktop game.
-TO_DRAWING = 'Enter Shift+Tab Enter Enter Enter Tab Shift+Tab Tab Tab Tab Tab Tab Tab Tab Enter Tab Tab Tab Enter Shift+Tab Shift+Tab'
+# tests/trace_drawing_tests.gd presses the same keys in the desktop game. The designer opens on Try it now, with Cancel behind it as on Windows.
+TO_DRAWING = 'Enter Shift+Tab Enter Enter Enter Tab Tab Shift+Tab Tab Tab Tab Tab Tab Tab Tab Enter Tab Tab Tab Enter Shift+Tab Shift+Tab'
 
 
 def plain_png(width, height):
