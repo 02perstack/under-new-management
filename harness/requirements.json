@@ -39635,5 +39635,86 @@
   "ACC-6901"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-7140",
+ "description": "A tested plan of the site designer in which every order left can be saved as a challenge file, which holds the layout and the first orders and no results (#1668)",
+ "acceptance": "layout_duel_tests.gd: files, page: the file opens as the same challenge, and a plan that is not finished or not plain is not saved",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_duel.gd",
+  "game/planner/layout_duel_ui.gd",
+  "game/planner/layout_trial_panel.gd"
+ ],
+ "tests": [
+  "tests/layout_duel_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-5854"
+ ],
+ "next_action": "The suite was written without a run. Run it, then let two players exchange a file."
+},
+{
+ "id": "ACC-7141",
+ "description": "Another player opens the file under New plan; known keys and plain data only, a size limit, and the figures of the layout to beat are played again on opening (#1668)",
+ "acceptance": "layout_duel_tests.gd: files, kept: eighteen changed files and three broken ones refused with a reason; file_version_tests.gd: older and newer versions",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_duel.gd",
+  "game/planner/layout_duel_ui.gd",
+  "game/planner/layout_start_dialog.gd"
+ ],
+ "tests": [
+  "tests/layout_duel_tests.gd",
+  "tests/file_version_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7140"
+ ],
+ "next_action": "The suite was written without a run. Run it, then let two players exchange a file."
+},
+{
+ "id": "ACC-7142",
+ "description": "Both layouts play the same simulated shift with the same orders; the page says which measures decide and in which order, a draw is not a win, and machines cost no more than those of the first layout (#1668)",
+ "acceptance": "layout_duel_tests.gd: contest, page, small_windows: win, draw and weaker layout, changed orders, crew, hall and machines do not count, large Spanish text at 844x390 and 800x600",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_duel.gd",
+  "game/planner/layout_duel_ui.gd",
+  "game/sim/layout_challenges.gd",
+  "game/sim/crew_race.gd"
+ ],
+ "tests": [
+  "tests/layout_duel_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7141"
+ ],
+ "next_action": "The suite was written without a run. Run it, then let two players exchange a file."
+},
+{
+ "id": "ACC-7143",
+ "description": "After a win the better layout is the one to beat and a seeded rule changes the demand, always from the first orders with the same pieces; one sentence says what changed (#1668)",
+ "acceptance": "layout_duel_tests.gd: demand, contest, page: forty rounds of three numbers, two layouts that change places when the demand changes, and the same next round for everybody",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/layout_duel.gd",
+  "game/planner/layout_duel_ui.gd"
+ ],
+ "tests": [
+  "tests/layout_duel_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7142"
+ ],
+ "next_action": "The suite was written without a run. Run it, then let two players exchange a file."
 }
 ]

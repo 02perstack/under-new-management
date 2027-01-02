@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Beat another player's layout:** after **Test this layout** in the site designer, save your plan as a challenge file. Another player opens it under **New plan** and tries to beat it in the same shift with the same orders. A better layout becomes the one to beat and the demand changes for the next round. Nobody has tried it with two players yet (#1668).
 - **Your company's rule beside the game's:** a scenario pack can hold your company's own text on a decision of a role day or dilemma. Learners see it after they answer, marked as the company's own and not checked by the game (#1678).
 - **Challenge of the week:** under Casual Factory a new situation opens every Monday, the same for everybody, with one scored attempt. A closed game goes on where it was saved. When the week is over, the best plan the game found stands beside your own day, and another player's file can be brought in. Nothing is sent anywhere (#1665).
 - **The race board counts honestly:** minutes late are now minutes, with orders that never left, and the first order shows when it was started (#1658).

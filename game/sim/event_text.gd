@@ -2112,6 +2112,7 @@ const MESSAGES={
 	"mean %s is below %s":"nn",
 	"Seeded Fabrication %d":"n",
 	"Weekly challenge %s":"t",
+	"Layout challenge %d, round %d":"nn",
 	"%s available: %d of %d required":"tnn",
 	"%s equipment: %d ready":"tn",
 	"%s crew: %d qualified":"tn",
