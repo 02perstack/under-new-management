@@ -7,6 +7,9 @@ const Yard=preload("res://game/sim/terminal/yard.gd")
 const Plays=preload("res://tests/terminal_plays.gd")
 
 func _initialize() -> void:
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
+
+func run() -> void:
 	var asked: Dictionary={"shifts":"200","first":"1","ways":",".join(Plays.WAYS.keys()),"set":""}
 	for arg in OS.get_cmdline_user_args(): asked[arg.get_slice("=",0)]=arg.get_slice("=",1)
 	var site: Dictionary=Yard.Site.read("res://Training/terminal-first-yard.json").site
