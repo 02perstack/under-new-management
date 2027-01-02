@@ -37607,7 +37607,7 @@
   "tests/terminal_screen_tests.gd"
  ],
  "dependencies": [],
- "next_action": "Watch five new players (#2248). The trucks and drivers follow the clock; they do not wait for the player to have solved the problem before."
+ "next_action": "Watch five new players (#2248)."
 },
 {
  "id": "ACC-6631",
@@ -37626,5 +37626,62 @@
   "ACC-6630"
  ],
  "next_action": "Have a native speaker review the Spanish hints."
+},
+{
+ "id": "ACC-6632",
+ "description": "In the first shift of a site with one problem at a time, trucks and drivers wait until the problem before is solved (#1909, #2246)",
+ "acceptance": "terminal_tests.gd: one truck at a time until one container was placed, no driver who collects until one was placed and one dug out, one such driver at a time until one was handed over; nobody is kept beyond the last second that the site names. Without the setting and in shift 2 everybody comes by the clock.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/yard.gd",
+  "game/sim/terminal/terminal_site.gd",
+  "Training/terminal-first-yard.json"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6630"
+ ],
+ "next_action": "Watch five new players (#2248)."
+},
+{
+ "id": "ACC-6633",
+ "description": "A shift saved before the terminal waited for the player goes on as it began (#1909, #2246)",
+ "acceptance": "terminal_tests.gd: a saved shift whose site lacks the setting is read and its trucks come by the clock; one saved while a driver is kept is read, and the driver comes after the dig; a setting that is neither true nor false is refused.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/terminal/terminal_save.gd",
+  "game/sim/terminal/yard.gd"
+ ],
+ "tests": [
+  "tests/terminal_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6632"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6634",
+ "description": "A player who has not solved a problem of the first shift keeps the hint that says what is missing (#1909, #2246)",
+ "acceptance": "terminal_screen_tests.gd: the hint for placing stands there as long as a truck waits; when no train needs a dig but a driver is kept, a hint names a container to move, and after that move the driver comes.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6632"
+ ],
+ "next_action": "Have a native speaker review the Spanish hint."
 }
 ]

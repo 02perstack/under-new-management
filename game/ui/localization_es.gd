@@ -5043,6 +5043,8 @@ const UI={
 	"Turn hints on":"Poner las pistas",
 	"A truck brings %s: choose it in its lane, then the stack where it should stand.":"Un camión trae %s: elígelo en su carril y después la pila donde debe quedarse.",
 	"%s is wanted, but %s stands on it: put %s on another stack first.":"Hace falta %s, pero %s está encima: pon primero %s en otra pila.",
+	"Drivers will soon come for containers that stand under others. Try it before: put %s on another stack.":"Pronto vendrán conductores a por contenedores que están debajo de otros. Pruébalo antes: pon %s en otra pila.",
+	"“One problem at a time” is either true or false.":"«Un problema cada vez» solo puede ser verdadero o falso.",
 	"A driver has come for %s without a booking: bring it to this driver before %s.":"Un conductor ha venido sin reserva a por %s: llévaselo antes de las %s.",
 }
 

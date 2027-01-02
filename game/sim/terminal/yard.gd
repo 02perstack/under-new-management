@@ -137,6 +137,9 @@ func happen(event: Dictionary) -> bool:
 		"train_in": s.trains[event.who].state="here"
 		"truck_in":
 			var truck: Dictionary=s.trucks[event.who]
+			if too_early(truck):
+				Events.add(s.events,mini(s.time+60,latest(truck)),"truck_in",event.who) # asks again
+				return false
 			truck.came=s.time
 			if truck.collects: note(truck.box,at_rest(truck.box),at_rest(truck.box),"called")
 			else: move(truck.box,ROAD,gate,"truck_in")
@@ -156,6 +159,21 @@ func happen(event: Dictionary) -> bool:
 			s.over=true
 			for i in waiting(): if s.trucks[i].collects: miss(s.trucks[i].box,"missed_shift")
 	return true
+
+## #2246: a site with "one_problem_at_a_time" brings placing, digging and a driver without a booking one after the other in
+## its first shift. Until one container was placed, one truck comes at a time; until one was dug out, no driver comes to
+## collect; until one was handed over, one such driver at a time. Nobody is kept beyond the last second that the site names.
+## Shifts saved before this rule carry a site without the key, and go on as they began.
+func too_early(truck: Dictionary) -> bool:
+	if s.number!=1 or not s.site.shift.get("one_problem_at_a_time",false) or s.time>=latest(truck): return false
+	var solved=func(reason): return s.log.any(func(record): return record.reason==reason)
+	if truck.collects and not (solved.call("placed") and solved.call("moved")): return true
+	if solved.call("handed" if truck.collects else "placed"): return false
+	return s.trucks.any(func(one): return one.collects==truck.collects and one.came>=0 and (one.left<0 or kinds.get(s.boxes[one.box].place)=="crane"))
+
+func latest(truck: Dictionary) -> int:
+	var shift: Dictionary=s.site.shift
+	return shift.road.until if truck.collects else shift.trains[s.boxes[truck.box].train].cutoff-shift.trucks_until_before_cutoff
 
 func miss(box: int, why: String) -> void:
 	s.boxes[box].missed=why

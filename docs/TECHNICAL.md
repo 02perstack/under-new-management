@@ -64,13 +64,14 @@ Nathan Taylor designs and directs the project. AI coding agents, mainly Claude C
 - **Damage:** an impossible choice or another check sum refuses the file. It is never written over: a new shift renames it to `shift.json.corrupt-<time>`.
 - **A change of the rules** in `yard.gd` or `draws.gd` that alters what happened also refuses older files, with a sentence. Numbers in the site file may change freely: each save carries its own site.
 - **New keys in the state** need nothing here. A new key that the site must have needs a default for older files.
+- **One problem at a time:** a site with `one_problem_at_a_time` keeps the trucks and drivers of shift 1 back until a container was placed, dug out and handed over, but never beyond the last second that the site names for them ([#1909](https://github.com/02perstack/under-new-management/issues/1909)). A site without the key, also in an older save, plays by the clock.
 - **Apart from the factory:** neither reads or writes the files of the other.
 
 ## The container terminal in numbers
 A training game with an invented place. Nothing here says how a real site performs.
 
 ### No simple rule always wins
-[`terminal_strategies.gd`](../harness/probes/terminal_strategies.gd) played shifts 1 to 200 with simple rules on 1 January 2027 ([#2231](https://github.com/02perstack/under-new-management/issues/2231)). Each rule uses only what a player can see. 22 containers should leave in a shift: 18 by train and 4 with drivers who come without a booking. "Late" counts those that missed their train or their driver.
+[`terminal_strategies.gd`](../harness/probes/terminal_strategies.gd) played shifts 1 to 200 with simple rules on 1 January 2027, before shift 1 waited for the player, ([#2231](https://github.com/02perstack/under-new-management/issues/2231)). Each rule uses only what a player can see. 22 containers should leave in a shift: 18 by train and 4 with drivers who come without a booking. "Late" counts those that missed their train or their driver.
 
 | Rule | Late, mean | Among the best | Another rule was better |
 | --- | --- | --- | --- |

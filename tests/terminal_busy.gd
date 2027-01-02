@@ -22,6 +22,7 @@ static func site() -> Dictionary:
 	for i in 667: out.parts.append({"id":10+i,"kind":"stack","at_mm":[17000+i%30*13000,8000+i/30*3000]})
 	for i in 8: out.parts.append({"id":1000+i,"kind":"crane","at_mm":[0,0]})
 	out.work.patience_seconds=604800
+	out.shift.erase("one_problem_at_a_time")
 	out.shift.road.merge({"letter":"Z","boxes":0,"busy":[]},true)
 	out.shift.merge({"lasts":200000,"trucks_from":0,"trucks_until_before_cutoff":100000,"trains":[]},true)
 	for i in 25: out.shift.trains.append({"letter":char(65+i),"to":"Ashmere","arrives":100000+i*1200,"cutoff":101000+i*1200,"leaves":101100+i*1200,"boxes":80,"in_yard":76})

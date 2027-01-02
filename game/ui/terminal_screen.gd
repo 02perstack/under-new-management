@@ -475,6 +475,11 @@ func hint() -> String:
 			if not yard.s.boxes[box].missed.is_empty() or yard.over(box)==0 or yard.lifts(box)<0: continue
 			var top: int=yard.stack_at(yard.s.boxes[box].place).boxes.back()
 			if not top in wanted: return L.f("%s is wanted, but %s stands on it: put %s on another stack first.",[name_of(box),name_of(top),name_of(top)])
+		# No train needs it now, but a driver waits for the first dig: it must not stay a secret that one is missing.
+		if yard.s.trucks.any(func(truck): return truck.collects and truck.came<0 and truck.arrives<=yard.s.time):
+			for stack in yard.s.stacks:
+				if stack.boxes.size()<2 or not yard.pick_problem(stack.boxes.back()).is_empty(): continue
+				if yard.s.stacks.any(func(other): return yard.goal_problem(stack.boxes.back(),other.part).is_empty()): return L.f("Drivers will soon come for containers that stand under others. Try it before: put %s on another stack.",[name_of(stack.boxes.back())])
 	if not "handed" in done:
 		for box in collects:
 			var truck: Dictionary=yard.s.trucks[yard.driver_for(box)]

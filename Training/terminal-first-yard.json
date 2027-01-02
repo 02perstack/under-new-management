@@ -53,6 +53,7 @@
   "work": {"lift_seconds": 300, "mm_per_second": 500, "patience_seconds": 2400},
   "shift": {
     "starts": 21600, "lasts": 10800,
+    "one_problem_at_a_time": true,
     "trucks_from": 120, "trucks_until_before_cutoff": 600,
     "road": {"letter": "R", "boxes": 4, "from": 600, "until": 8100, "busy": [{"from": 2700, "until": 5400, "times": 3}]},
     "trains": [

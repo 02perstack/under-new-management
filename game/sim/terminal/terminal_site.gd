@@ -105,6 +105,7 @@ static func shift_problem(site: Dictionary) -> String:
 	var shift=site.get("shift")
 	if not shift is Dictionary or not is_whole(shift.get("starts"),0,86399) or not is_whole(shift.get("lasts"),60,604800) or not is_list(shift.get("trains"),1,26): return "The times of the shift are missing or wrong."
 	if not is_whole(shift.get("trucks_from"),0,shift.lasts) or not is_whole(shift.get("trucks_until_before_cutoff"),0,shift.lasts): return "The times of the trucks are missing or wrong."
+	if not shift.get("one_problem_at_a_time",false) is bool: return "“One problem at a time” is either true or false." # need not be there
 	var letters: Dictionary={}
 	var free: int=0
 	var standing: int=0

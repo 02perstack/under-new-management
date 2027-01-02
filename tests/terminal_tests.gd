@@ -9,15 +9,19 @@ const Save=preload("res://game/sim/terminal/terminal_save.gd")
 const Plays=preload("res://tests/terminal_plays.gd")
 const FIRST="res://Training/terminal-first-yard.json"
 
-var site: Dictionary={}
+var first: Dictionary={} # the file as it is played; its first shift waits for the player
+var site: Dictionary={} # the same without that, for the rules that hold on every site
 
 func run() -> void:
 	var read: Dictionary=Site.read(FIRST)
 	check(not read.has("problem"),"the first site is sound: %s" % read.get("problem",""))
-	site=read.get("site",{})
-	if site.is_empty(): return quit(1)
+	first=read.get("site",{})
+	if first.is_empty(): return quit(1)
+	check(first.shift.one_problem_at_a_time==true,"the first site brings one problem at a time")
+	site=first.duplicate(true)
+	site.shift.erase("one_problem_at_a_time")
 	Save.folder="user://terminal_tests_%d" % Time.get_ticks_usec()
-	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,one_record_for_each_move,planted_causes,every_late_one_has_a_cause,the_ghost_meets_the_same,the_rule_of_the_ghost,what_a_choice_was_worth,a_save_goes_on,a_damaged_save,a_write_that_fails,no_trick_always_wins]:
+	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,one_record_for_each_move,planted_causes,every_late_one_has_a_cause,the_ghost_meets_the_same,the_rule_of_the_ghost,what_a_choice_was_worth,a_save_goes_on,a_damaged_save,a_write_that_fails,one_problem_at_a_time,no_trick_always_wins]:
 		part.call()
 	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605 ACC-6611 ACC-6613 ACC-6614 ACC-6615 ACC-6616 ACC-6618 ACC-6619 ACC-6620 ACC-6622 ACC-6623 ACC-6624" % checks)
 	quit(0 if failures.is_empty() else 1)
@@ -235,7 +239,7 @@ func trains_leave_on_time() -> void:
 		check(y.s.boxes[0].missed==("missed_back" if patience==60 else "missed_gate"),"a container still on its truck, or taken back")
 
 func whole_shift() -> void:
-	var y=yard(site,1)
+	var y=yard(first,1)
 	var orders: int=Plays.play(y,"ahead")
 	var result: Dictionary=y.result()
 	var left: int=result.trains.reduce(func(sum,train): return sum+train.left,0)
@@ -251,10 +255,10 @@ func damaged_sites() -> void:
 	# Every single value of the good file, taken away or replaced: a sentence or a sound site, never a broken start.
 	var accepted: int=0
 	var tried: int=0
-	for path in paths(site):
+	for path in paths(first):
 		for value in [null,"x",-1,0,1.5,1000000000000,[],{},true]:
 			if path.size()>4 and value in [0,true] : continue
-			var bad: Dictionary=site.duplicate(true)
+			var bad: Dictionary=first.duplicate(true)
 			var holder=bad
 			for key in path.slice(0,-1): holder=holder[key]
 			if value==null and holder is Dictionary: holder.erase(path.back())
@@ -286,7 +290,7 @@ func damaged_sites() -> void:
 		"More containers stand in the yard than it has places.":func(s): s.kinds.stack.high=1,
 		"This site file was made for another version of the game.":func(s): s.format=2}
 	for sentence in cases:
-		var bad: Dictionary=site.duplicate(true)
+		var bad: Dictionary=first.duplicate(true)
 		cases[sentence].call(bad)
 		check(Site.problem(bad)==sentence,"%s · got: %s" % [sentence,Site.problem(bad)])
 
@@ -619,7 +623,7 @@ func the_rule_of_the_ghost() -> void:
 	# It cannot know who comes next: with other times for what is still on the road it chooses the same.
 	var wrong: int=0
 	for n in range(1,11):
-		y=yard(site,n)
+		y=yard(first,n)
 		while not y.s.over:
 			var other=Yard.new()
 			other.s=y.s.duplicate(true)
@@ -637,7 +641,7 @@ func what_a_choice_was_worth() -> void:
 	var worse: int=0
 	var began: int=Time.get_ticks_msec()
 	for n in range(1,21):
-		var y=yard(site,n)
+		var y=yard(first,n)
 		Plays.play(y,["planned","near","random","drivers"][n%4],n)
 		var found: Dictionary=Ghost.compare(y)
 		var mine: Array=Ghost.counts(y.result())
@@ -653,13 +657,71 @@ func what_a_choice_was_worth() -> void:
 		worse+=int(mine[0]>its[0])
 	print("the Ghost beside 20 shifts: %d ms each" % [(Time.get_ticks_msec()-began)/20])
 	check(better>=2 and worse>=3,"some ways do better than the Ghost and some worse: %d, %d" % [better,worse])
-	var same=yard(site,4)
+	var same=yard(first,4)
 	Ghost.finish(same)
 	check(Ghost.compare(same)=={"result":same.result(),"turns":[]},"who plays like the Ghost differs in nothing")
-	var idle=yard(site,4)
+	var idle=yard(first,4)
 	idle.advance(100000)
 	var turns: Array=Ghost.compare(idle).turns
 	check(turns.size()==1 and turns[0].box==-1 and turns[0].late==22-same.result().missed.size(),"who does nothing has one turn: time passed: %s" % [turns])
+
+# ------------------------------------------------------------------ ACC-6632, ACC-6633: the first shift waits for the player
+
+func came(y, collects: bool) -> Array: return y.s.trucks.filter(func(truck): return truck.collects==collects and truck.came>=0)
+
+func one_problem_at_a_time() -> void:
+	# Who does nothing meets one truck at a time, and still everybody comes while the site says that they come.
+	var y=yard(first,1)
+	var alone: bool=true
+	while not y.s.over:
+		y.advance_to_next()
+		if y.s.time<y.latest(y.s.trucks[0]): alone=alone and y.waiting().size()<=1 and came(y,true).is_empty()
+	check(alone,"with nothing placed one truck stands there, and no driver comes to collect")
+	check(y.s.trucks.all(func(truck): return truck.came>=truck.arrives and truck.came<=maxi(truck.arrives,y.latest(truck))),"nobody is kept for ever: %s" % [y.s.trucks.map(func(truck): return [truck.arrives,truck.came])])
+	# Who solves each problem late brings the next one with it.
+	y=yard(first,1)
+	while came(y,false).is_empty(): y.advance_to_next()
+	y.advance(900)
+	check(came(y,false).size()==1 and y.s.trucks.filter(func(truck): return not truck.collects and truck.arrives<=y.s.time).size()>1,"the second truck is due and waits")
+	check(y.act(y.choices().filter(func(choice): return y.s.boxes[choice.box].place==y.gate)[0])=="","the first is placed")
+	y.advance(y.s.cranes[0].until-y.s.time-1)
+	check(came(y,false).size()==1,"while it hangs on the crane it is not placed")
+	y.advance(61)
+	check(came(y,false).size()==y.s.trucks.filter(func(truck): return not truck.collects and truck.arrives<=y.s.time-60).size() and came(y,false).size()>1,"a minute later those who waited are here")
+	while y.s.trucks.filter(func(truck): return truck.collects and truck.arrives<=y.s.time).size()<2: y.advance(60)
+	check(came(y,true).is_empty() and y.s.time<y.latest(y.s.trucks.back()),"two drivers are due, and nothing was dug out yet")
+	var kept: String=Save.text_of(y)
+	var dig: Dictionary=y.choices().filter(func(choice): return y.kinds[y.s.boxes[choice.box].place]=="stack" and y.kinds[choice.to]=="stack")[0]
+	check(y.act(dig)=="","one is dug out")
+	y.advance(y.s.cranes.map(func(crane): return crane.until if crane.box>=0 else 0).max()-y.s.time+60)
+	check(came(y,true).size()==1,"then one driver comes, and not both: %d" % came(y,true).size())
+	var driver: Dictionary=came(y,true)[0]
+	while driver.left<0:
+		var choice=Plays.pick(y,"drivers",RandomNumberGenerator.new())
+		if choice==null: y.advance_to_next()
+		else: y.act(choice)
+		if driver.left<0 and y.s.time<y.latest(driver): check(came(y,true).size()==1,"the next one waits until this one is served")
+	check(y.s.log.back().reason=="handed","the driver has the container")
+	y.advance(60)
+	check(came(y,true).size()>=2,"and then the next one comes")
+	# Saved while a driver is kept: the same wait goes on.
+	var back=Save.parse(kept).get("yard")
+	check(back!=null and came(back,true).is_empty(),"a shift saved in the middle is read")
+	back.act(dig)
+	back.advance(back.s.cranes.map(func(crane): return crane.until if crane.box>=0 else 0).max()-back.s.time+60)
+	check(came(back,true).size()==1,"and its driver comes after the dig")
+	# Without the setting, and in every other shift, all come by the clock. That is also how a shift of an older save goes on.
+	for pair in [[site,1],[first,2]]:
+		var other=yard(pair[0],pair[1])
+		other.advance(4000)
+		var old=Save.parse(Save.text_of(other)).get("yard")
+		check(old!=null and not old.s.site.shift.has("one_problem_at_a_time")==(pair[1]==1),"it is saved and read as it is")
+		for one in [other,old]:
+			one.advance(100000)
+			check(one.s.trucks.all(func(truck): return truck.came==truck.arrives),"shift %d: nobody waits for the player" % pair[1])
+	var plain: Dictionary=site.duplicate(true)
+	plain.shift.one_problem_at_a_time="yes"
+	check(Site.problem(plain)=="“One problem at a time” is either true or false.","a wrong setting is refused")
 
 # ------------------------------------------------------------------ ACC-6613: no trick always wins
 
@@ -670,7 +732,7 @@ func no_trick_always_wins() -> void:
 	var visits: Dictionary={}
 	for way in Plays.WAYS:
 		late[way]=range(1,shifts+1).map(func(n):
-			var one=yard(site,n)
+			var one=yard(first,n)
 			Plays.play(one,way,n)
 			if way in ["near","planned"]: visits[way]=visits.get(way,0)+one.result().waited
 			return one.result().missed.size())
@@ -697,7 +759,7 @@ func a_save_goes_on() -> void:
 	for number in [1,2,3]:
 		for way in ["ahead","ghost"]:
 			for minute in [0,7,26,45,71,118,163]:
-				var y=yard(site,number)
+				var y=yard(first,number)
 				while y.s.time<minute*60 and y.s.events.back().time<minute*60: step(y,way)
 				if y.s.time<minute*60: y.advance(minute*60-y.s.time) # also in the middle of a lift
 				lifting+=int(not y.s.cranes.all(func(crane): return crane.box<0))
@@ -721,7 +783,7 @@ func a_save_goes_on() -> void:
 
 ## A shift in its second hour and its file.
 func played():
-	var y=yard(site,2)
+	var y=yard(first,2)
 	while y.s.time<4800: step(y,"ahead")
 	return y
 

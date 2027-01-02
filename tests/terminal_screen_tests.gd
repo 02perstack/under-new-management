@@ -37,10 +37,11 @@ func run() -> void:
 	await with_the_keys_of_the_browser_test()
 	await by_keys_alone()
 	await hints_of_the_first_shift()
+	await the_hint_stays()
 	await it_fits()
 	game.queue_free()
 	await settle()
-	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621 ACC-6625 ACC-6626 ACC-6627 ACC-6628 ACC-6629 ACC-6630 ACC-6631" % checks)
+	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621 ACC-6625 ACC-6626 ACC-6627 ACC-6628 ACC-6629 ACC-6630 ACC-6631 ACC-6634" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func view(): return shell.menu_box.get_node("Terminal")
@@ -86,9 +87,15 @@ func the_way_in() -> void:
 	check(shell.screen==Screen.PLAY and shell.message.text=="Time 06:00 · Next departure: train A at 07:10, cut-off 07:05","time and next departure stand above the yard: "+shell.message.text)
 	check(not shell.menu_box.is_ancestor_of(shell.message) and not shell.menu_box.is_ancestor_of(view().said),"and outside what scrolls")
 
+## Shift 1 by the clock alone, as on a site that does not wait for the player.
+func begin_by_the_clock():
+	var yard=await begin()
+	yard.s.site.shift.erase("one_problem_at_a_time")
+	return yard
+
 ## A yard with known stacks: A1 and B1 on stack 1, the rest as it came is taken away.
 func planted():
-	var yard=await begin()
+	var yard=await begin_by_the_clock()
 	for stack in yard.s.stacks: stack.boxes=[]
 	for box in yard.s.boxes: if box.place>0: box.place=Yard.ROAD
 	yard.s.events=yard.s.events.filter(func(event): return event.kind!="truck_in" or not yard.s.trucks[event.who].collects)
@@ -306,7 +313,7 @@ func a_whole_shift() -> void:
 	# Shift 3 played by this plan, to the second: another computer or a change of the rules would show here.
 	check([result.missed.map(func(one): return yard.s.boxes[one.box].name),result.waited,result.longest,result.extra]==[["A2","A3"],2885,798,10],"the numbers of shift 3: %s" % [[result.missed.map(func(one): return yard.s.boxes[one.box].name),result.waited,result.longest,result.extra]])
 	# A shift in which nobody does anything: every reason has words, and nobody is blamed.
-	yard=await begin(1)
+	yard=await begin_by_the_clock()
 	var page=view()
 	while shell.screen==Screen.PLAY: page.wait.pressed.emit()
 	check(all_words().count("could not wait longer and had taken it back")+all_words().count("still on its truck at the gate")==9 and all_words().contains("Drivers who could not wait longer and drove back: 9."),"nine drivers left: "+all_words())
@@ -688,6 +695,33 @@ func hints_of_the_first_shift() -> void:
 	await begin(2)
 	view().wait.pressed.emit()
 	check(hint_line()=="" and not shell.menu_box.has_node("Hints"),"the second shift has none")
+	Save.clear()
+	if shell.settings.has_section("terminal"): shell.settings.erase_section("terminal")
+
+## #2246: the next problem waits, so a player who has not solved one reads at every step what is missing.
+func the_hint_stays() -> void:
+	var yard=await begin(1)
+	await wait_for("A truck brings")
+	var without: Array=[]
+	while yard.s.time<yard.latest(yard.s.trucks[0]):
+		if not yard.waiting().is_empty() and not hint_line().begins_with("A truck brings"): without.append(view().headline())
+		view().wait.pressed.emit()
+	check(without.is_empty(),"the hint for placing stays until one is placed: %s" % [without])
+	yard=await begin(1)
+	await wait_for("A truck brings")
+	put_away(yard.s.trucks[yard.waiting()[0]].box)
+	await wait_for("Drivers will soon come")
+	check(hint_line().begins_with("Drivers will soon come for containers that stand under others. Try it before: put ") and not yard.s.trucks.any(func(truck): return truck.collects and truck.came>=0),"no train needs a dig now and a driver is kept: the page says what is missing: "+hint_line())
+	L.select_locale("es")
+	view().refresh()
+	check(hint_line().begins_with("Pronto vendrán conductores"),"Spanish: "+hint_line())
+	L.select_locale("en")
+	view().refresh()
+	var top: int=named(hint_line().get_slice("put ",1).get_slice(" on",0))
+	check(yard.over(top)==0 and yard.pick_problem(top).is_empty(),"and names one that can be lifted")
+	put_away(top)
+	await wait_for("A driver has come")
+	check(hint_line().begins_with("A driver has come") and yard.s.trucks.filter(func(truck): return truck.collects and truck.came>=0).size()==1,"done as told, and the first driver comes: "+hint_line())
 	Save.clear()
 	if shell.settings.has_section("terminal"): shell.settings.erase_section("terminal")
 
