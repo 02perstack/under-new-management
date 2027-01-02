@@ -1431,6 +1431,7 @@ static func _setup(model, setup: Dictionary) -> void:
 	if setup.has("job_minutes"): for station in model.s.stations: station.process_minutes=int(setup.job_minutes)
 	for appointment in setup.get("appoint",[]):
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
+	if setup.has("lead"): model.s.business.lead=int(setup.lead)
 	model.s.supply.spares=int(setup.get("spares",1))
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
 	for given in setup.get("notices",[]):

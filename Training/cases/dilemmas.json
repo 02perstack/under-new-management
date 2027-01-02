@@ -2310,14 +2310,7 @@
       300,
       330
      ],
-     "appoint": [
-      {
-       "role": "floor",
-       "holder": 0,
-       "backup": 2,
-       "limit": 500
-      }
-     ]
+     "lead": 0
     },
     "events": [
      {
