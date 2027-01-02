@@ -32,6 +32,7 @@ func run() -> void:
 	saves()
 	await pages()
 	await last_chapter()
+	await failed()
 	for failure in failures: printerr(failure)
 	print(("PASS: pay plan %d checks: ACC-6806 ACC-6807 ACC-6808 ACC-6809" % checks) if failures.is_empty() else ("FAIL: pay plan %d of %d checks" % [failures.size(),checks]))
 	quit(0 if failures.is_empty() else 1)
@@ -363,6 +364,41 @@ func last_chapter() -> void:
 	Ui.show(game,game.show_report)
 	await settle()
 	check(game.report_text.text.contains(Ui.SHORT) and not game.report_text.text.contains("ends the year sooner"),"ACC-6806: the reason stays on record, and the next year has its sixteen shifts")
+	game.queue_free()
+	await settle()
+
+## A failed business has no next shift, so the report promises no money from it.
+func failed() -> void:
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	for origin in [0,1]: # 0 ends with a share, 1 without a cent to pay
+		game.model.start_business(0,2,false)
+		var model=game.model
+		set_cash(model,90000)
+		Wellbeing.ensure(model)
+		Pay.agree(model,100,"share")
+		close(model)
+		for shift in 15:
+			content(model)
+			close(model,0,1000 if origin==0 else -100)
+		finish(model,0,1000 if origin==0 else -100)
+		set_cash(model,-500)
+		game.ghost=model.copy_model()
+		check(model.campaign_cash_blocker()=="closed" and Pay.ends(model) and (int(Pay.owed(model).share)>0)==(origin==0),"fixture: failed in the last shift of the year")
+		for locale in ["en","es"]:
+			game.shell.settings.set_value("accessibility","locale",locale)
+			L.select_locale(locale)
+			var words: String=L.f("The business has closed. The %s that the crew has earned on top of the wages cannot be paid.",[L.money(Pay.owed(model).share)]) if origin==0 else L.t("The business has closed, so no agreement on pay goes on.")
+			game.show_report()
+			await settle()
+			var told: Node=game.session_panels.comparison.get_node_or_null("PayYear")
+			check(told!=null and told.text.contains(words) and not told.text.contains(L.t("Of the cash, %s belongs to the crew. It is paid when the next shift opens.").get_slice("%s",1)),"ACC-6808: the report says that it cannot be paid: "+("" if told==null else told.text))
+			Ui.show(game,game.show_report)
+			await settle()
+			check(game.report_text.text.contains(words) and button(L.t("Agree this for a year"))==null,"ACC-6808: the page too, and nothing can be agreed")
+		game.shell.settings.set_value("accessibility","locale","en")
+		L.select_locale("en")
 	game.queue_free()
 	await settle()
 

@@ -44,6 +44,9 @@ static func ends(model) -> bool:
 static func cut_short(model, year: Dictionary) -> bool:
 	return (year.has("to") or ends(model)) and int(year.get("to",Chances.shift(model)))<int(year.from)+YEAR-1
 
+## No next shift opens, so nothing more is paid.
+static func closed(model) -> bool: return model.shift_ended() and model.campaign_cash_blocker()=="closed"
+
 ## It begins with the next shift. Until then it can be changed; once it runs it holds for the year.
 static func agree(model, level: int, team: String) -> String:
 	if not available(model) or level not in LEVELS or team not in TEAMS: return "An agreement on pay is for a campaign or sandbox business."

@@ -27,7 +27,8 @@ func open() -> void:
 	else: parts.append(L.f("AGREED UNTIL THE END OF SHIFT %d",[Pay.Chances.shift(model()) if Pay.cut_short(model(),now) else int(now.from)+Pay.YEAR-1])+"\n"+said(now))
 	if pay.has("next"): parts.append(L.t("FROM THE NEXT SHIFT")+"\n"+said(pay.next))
 	for year in Pay.years(model()): parts.append(result(year))
-	if now.is_empty() or Pay.ends(model()): offer(parts)
+	if Pay.closed(model()): parts.append(unpaid(model()))
+	elif now.is_empty() or Pay.ends(model()): offer(parts)
 	parts.append(L.t("The figures are invented for the game. This page says nothing about the law on wages."))
 	link(L.t("Back"),back)
 	finish(["\n\n".join(parts)])
@@ -70,6 +71,11 @@ static func shared(year: Dictionary) -> String:
 	if int(year.profit)<=0: return L.t("No profit, no share.")
 	return L.t("The share for each person")+": "+" · ".join(year.rows.map(func(row): return "%s %s" % [row[0],L.money(int(row[2]))]))
 
+static func unpaid(model) -> String:
+	var due: Dictionary=Pay.owed(model)
+	var sum: int=int(due.bonus)+(int(due.share) if due.ends else 0)
+	return L.t("The business has closed, so no agreement on pay goes on.") if sum==0 else L.f("The business has closed. The %s that the crew has earned on top of the wages cannot be paid.",[L.money(sum)])
+
 ## Under the report of the last shift of the year: the cash shown there still holds this money.
 static func report(game) -> void:
 	if not game.model.shift_ended() or not Pay.ends(game.model): return
@@ -78,7 +84,8 @@ static func report(game) -> void:
 	if Pay.cut_short(game.model,year): lines.insert(1,L.t(SHORT))
 	if year.team=="share": lines.append(shared(year))
 	var due: Dictionary=Pay.owed(game.model)
-	if due.bonus+due.share>0: lines.append(L.f("Of the cash, %s belongs to the crew. It is paid when the next shift opens.",[L.money(due.bonus+due.share)]))
+	if Pay.closed(game.model): lines.append(unpaid(game.model))
+	elif due.bonus+due.share>0: lines.append(L.f("Of the cash, %s belongs to the crew. It is paid when the next shift opens.",[L.money(due.bonus+due.share)]))
 	game.session_panels.note(game.session_panels.comparison,"\n".join(lines),UiTheme.CREAM).name="PayYear"
 	game.report_navigation_link(L.t(LINK),game.show_report,func(): show(game,game.show_report))
 

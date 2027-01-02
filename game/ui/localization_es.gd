@@ -4891,6 +4891,8 @@ const UI={
 	"The share for each person":"La parte de cada persona",
 	"The shift that fulfilled the last chapter of the campaign ended this agreement before its sixteen shifts.":"El turno que cumplió el último capítulo de la campaña terminó este acuerdo antes de sus dieciséis turnos.",
 	"The shift that fulfils the last chapter of the campaign ends the year sooner. A bonus ends then too, and a share is paid for the shifts so far.":"El turno que cumple el último capítulo de la campaña termina el año antes. Entonces también acaba la prima, y la parte del beneficio se paga por los turnos hasta ese momento.",
+	"The business has closed, so no agreement on pay goes on.":"El negocio ha cerrado, así que ningún acuerdo sobre el salario sigue adelante.",
+	"The business has closed. The %s that the crew has earned on top of the wages cannot be paid.":"El negocio ha cerrado. Los %s que la plantilla se ha ganado además del salario no se pueden pagar.",
 	"THE YEAR OF PAY IS OVER":"EL AÑO DEL SALARIO HA TERMINADO",
 	"Of the cash, %s belongs to the crew. It is paid when the next shift opens.":"De la caja, %s son de la plantilla. Se pagan cuando abre el próximo turno.",
 	"bonus and share":"prima y parte del beneficio",
