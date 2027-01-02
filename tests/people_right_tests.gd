@@ -1,12 +1,45 @@
 extends "res://tests/people_case_tests.gd"
 ## Epic #1503, told from the side of somebody who depends on others: a right that holds although the manager is wrong (#1626).
-const MINE=["a-copy-please"]
+const MINE=["a-copy-please","the-table-at-the-gate"]
 
 func mine(id: String) -> bool:
 	return id in MINE
 
 func tales() -> void:
 	refused()
+	table()
+
+## #1634 (ACC-6804): an organised, calm refusal of a rule. It costs those who refuse, the rule moves slowly, and no end is clean.
+func table() -> void:
+	const CASE="the-table-at-the-gate"
+	const ROW="ACC-6804"
+	var sentences: Dictionary={
+		"cost you $270":func(c): return c.bag_paid==270,
+		"cost you $660":func(c): return c.bag_paid==660,
+		"There is no second contract":func(c): return c.bag_sam==1,
+		"told that a load comes later":func(c): return c.bag_hold==3,
+		"you open your bag behind it":func(c): return c.bag_offer==1,
+		"The table stays where it was":func(c): return c.bag_rule==0,
+		"lies in her drawer":func(c): return c.bag_rule==0,
+		"a ticket drawn at the gate":func(c): return c.bag_rule==2,
+		"Nobody has said that the old way was wrong":func(c): return c.bag_rule==2,
+		"paid nothing for it":func(c): return c.bag_rule==2,
+		"It is a draft by an AI tool, and nobody has reviewed it":func(_c): return true}
+	for at in range(1,6): sentences[["","One","Two","Three","Four","Five"][at]+" of the six packers still"]=func(c): return c.bag_refusers==at
+	true_on_every_road(CASE,ROW,sentences)
+	true_on_every_road(CASE,ROW,{
+		"te han costado 270 $":func(c): return c.bag_paid==270,
+		"No hay segundo contrato":func(c): return c.bag_sam==1,
+		"un papel sacado en la puerta":func(c): return c.bag_rule==2,
+		"Nadie ha dicho que lo de antes estuviera mal":func(c): return c.bag_rule==2,
+		"nadie lo ha revisado":func(_c): return true},true)
+	sums(CASE,ROW,[20])
+	for picks in all_roads(CASE):
+		var c: Dictionary=ends(CASE,picks)
+		check(c.bag_paid>=270,ROW+": refusing costs on every road: "+str(picks))
+		check(played(CASE,picks.slice(0,2)).prompt.contains("the table still stands"),ROW+": months pass before anything moves: "+str(picks))
+		check(c.bag_offer!=1 or c.bag_rule==1,ROW+": whoever stops at the first step gets only the first step: %s %s" % [picks,c])
+	check(RoleDay.dilemmas()[CASE].review.status=="draft, not reviewed by anyone",ROW+": marked as not reviewed")
 
 ## #1626 (ACC-6800): a worker asks for the injury log. A date, a representative or the authority carries the request; goodwill alone does not.
 func refused() -> void:

@@ -37415,5 +37415,24 @@
   "ACC-1275"
  ],
  "next_action": "People who have lived unequal chances read the page and help to write the case of criterion 3; open in docs/V1_RELEASE_CHECKLIST.md."
+},
+{
+ "id": "ACC-6804",
+ "description": "A worker can refuse peacefully to follow an unjust rule (#1634)",
+ "acceptance": "In the dilemma \"The table at the gate\" one group alone has its bags checked in unpaid time. The player organises a calm refusal: signatures, asking each one alone, or going first. Refusing costs bonus money on every road and one road costs a colleague on trial the job. The rule moves only after months, and only as far as enough people still refuse; no end gives the money back or says that the old rule was wrong. English and Spanish, marked as a draft that nobody has checked; no claim about any law.",
+ "release": "v1",
+ "owner": "Training design",
+ "status": "implemented",
+ "sources": [
+  "Training/cases/dilemmas.json",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/people_right_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4260"
+ ],
+ "next_action": "A person who knows the subject checks the case; open in docs/V1_RELEASE_CHECKLIST.md."
 }
 ]

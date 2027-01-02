@@ -430,6 +430,18 @@ static func measures() -> Dictionary:
 		"care_late":func(m): return int(_noted(m,"care path")==3 and _noted(m,"care move") in [1,2]), # only now is anything written down
 		"care_nadia":func(m): return [0,1,1,3 if _noted(m,"care path")==3 else 2][_noted(m,"care move")], # 1 in her place, 2 moved with less pay, 3 has left
 		"care_weeks":func(m): return 0 if measures()["care_nadia"].call(m) in [0,3] else [0,0,3,1][_noted(m,"care first")]+[0,2,3,6][_noted(m,"care path")], # until the firm acts
+		"bag_stand":func(m): return _noted(m,"bag stand"), # #1634: 1 each asked alone, 2 all signed together, 3 alone
+		"bag_hold":func(m): return _noted(m,"bag hold"), # 1 a calm no each evening, 2 with a shared tin, 3 packs slowly
+		"bag_offer":func(m): return _noted(m,"bag offer"), # 1 takes the screen and stops, 2 takes it and goes on, 3 writes a rule with the owner
+		"bag_refusers":func(m): return [[0,0,0,0],[0,4,5,3],[0,2,4,2],[0,3,2,1]][_noted(m,"bag stand")][_noted(m,"bag hold")],
+		"bag_rule":func(m): # 0 the table in front of all, 1 a screen for packers, 2 anyone by lot and in paid time
+			var offer:=_noted(m,"bag offer")
+			var many: bool=measures()["bag_refusers"].call(m)>=3
+			if offer==2: return 2 if many else 1
+			if offer==3: return 0 if not many else (1 if _noted(m,"bag hold")==3 else 2)
+			return int(offer==1),
+		"bag_sam":func(m): return int(_noted(m,"bag stand")==2), # signed on trial with everybody looking, and is not kept
+		"bag_paid":func(m): return [0,3,6,4][_noted(m,"bag offer")]*(110 if _noted(m,"bag hold")==2 else 90),
 		"fix_reset":func(m): return _noted(m,"reset"),
 		"fix_borrow":func(m): return _noted(m,"borrow"),
 		"fix_stay":func(m): return _noted(m,"stay"),

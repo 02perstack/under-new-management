@@ -16029,6 +16029,671 @@
      }
     }
    ]
+  },
+  "the-table-at-the-gate": {
+   "issue": 1634,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "The table at the gate",
+    "es": "La mesa de la puerta"
+   },
+   "question": {
+    "en": "A rule at work treats your group as suspects. You need the job. How do you say no, and with whom?",
+    "es": "Una regla del trabajo trata a tu grupo como sospechoso. Necesitas el empleo. ¿Cómo dices que no, y con quién?"
+   },
+   "play": {
+    "length": 200,
+    "measures": [
+     "bag_stand",
+     "bag_hold",
+     "bag_offer",
+     "bag_refusers",
+     "bag_rule",
+     "bag_sam",
+     "bag_paid"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 9,
+     "job_minutes": 9,
+     "appoint": [
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 1500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "The table at the gate",
+      "owner": "Jules"
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. One of the six packers still walks past the table with a closed bag. It is you.",
+       "es": "Fin de mes. Uno de los seis empaquetadores sigue pasando junto a la mesa con la mochila cerrada. Eres tú."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. Two of the six packers still walk past the table with a closed bag. You are one of them.",
+       "es": "Fin de mes. Dos de los seis empaquetadores siguen pasando junto a la mesa con la mochila cerrada. Tú eres una de esas personas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. Three of the six packers still walk past the table with a closed bag. You are one of them.",
+       "es": "Fin de mes. Tres de los seis empaquetadores siguen pasando junto a la mesa con la mochila cerrada. Tú eres una de esas personas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 4,
+        "at_most": 4
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. Four of the six packers still walk past the table with a closed bag. You are one of them.",
+       "es": "Fin de mes. Cuatro de los seis empaquetadores siguen pasando junto a la mesa con la mochila cerrada. Tú eres una de esas personas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_refusers",
+        "at_least": 5,
+        "at_most": 5
+       }
+      ],
+      "at": 60,
+      "after": {
+       "en": "The end of the month. Five of the six packers still walk past the table with a closed bag. You are one of them.",
+       "es": "Fin de mes. Cinco de los seis empaquetadores siguen pasando junto a la mesa con la mochila cerrada. Tú eres una de esas personas."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_hold",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 61,
+      "after": {
+       "en": "The pallets wait by the bay, and a customer is told that a load comes later. Paul says the word \"sabotage\". The office, which has to ring the customers, stops saying good morning.",
+       "es": "Los palés esperan junto al muelle, y a un cliente se le dice que una carga llegará más tarde. Paul pronuncia la palabra «sabotaje». La oficina, que tiene que llamar a los clientes, deja de dar los buenos días."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_sam",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 120,
+      "after": {
+       "en": "Sam's trial ends. There is no second contract. Nobody says that the list at the gate is why, and Sam does not ask.",
+       "es": "Termina el periodo de prueba de Sam. No hay segundo contrato. Nadie dice que la lista de la puerta sea el motivo, y Sam no pregunta."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The screen is up, and you open your bag behind it. Nobody watches but Paul. Fitters and office walk out as before.",
+       "es": "El biombo está puesto, y abres la mochila detrás de él. Solo mira Paul. Montadores y oficina salen como antes."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The sixth month. A notice hangs at the gate: from Monday a ticket drawn at the gate decides whose bag is looked at, packer, fitter or office, behind the screen and in paid time.",
+       "es": "El sexto mes. En la puerta cuelga un aviso: desde el lunes, un papel sacado en la puerta decide a quién se le mira la mochila, sea de empaquetado, de montaje o de la oficina, detrás del biombo y en tiempo pagado."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The sixth month. The screen is up, for packers only, and you still open nothing. Paul still writes. Too few of you are left for anybody upstairs to have to answer.",
+       "es": "El sexto mes. El biombo está puesto, solo para empaquetado, y tú sigues sin abrir nada. Paul sigue apuntando. Quedáis demasiado pocos para que arriba alguien tenga que contestar."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 2,
+        "at_most": 2
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The fourth month. The owner pins up the paper that you wrote together: a ticket drawn at the gate decides whose bag is looked at, packer, fitter or office, behind the screen and in paid time.",
+       "es": "El cuarto mes. La dueña cuelga el papel que escribisteis juntos: un papel sacado en la puerta decide a quién se le mira la mochila, sea de empaquetado, de montaje o de la oficina, detrás del biombo y en tiempo pagado."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 1,
+        "at_most": 1
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The fourth month. \"I have not forgotten the pallets,\" says the owner. She takes the screen out of your paper, and nothing else.",
+       "es": "El cuarto mes. «No me he olvidado de los palés», dice la dueña. De tu papel se queda con el biombo, y con nada más."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "bag_rule",
+        "at_least": 0,
+        "at_most": 0
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The fourth month. Your paper lies in her drawer. You turned the screen down to write it. The table stays where it was.",
+       "es": "El cuarto mes. Tu papel está en su cajón. Rechazaste el biombo para escribirlo. La mesa sigue donde estaba."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "crew_today"
+     ],
+     "labels": {
+      "crew_today": {
+       "en": "At work today, of those you know",
+       "es": "Hoy en el trabajo, de quienes conoces"
+      }
+     },
+     "hidden": [
+      {
+       "id": "end",
+       "why": {
+        "en": "What the owner will change, and when.",
+        "es": "Qué va a cambiar la dueña, y cuándo."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Monday. You pack furniture fittings in a small firm. At the end of each shift the six packers empty their bags on a table by the gate, and Paul, who leads the shift, looks. It takes ten unpaid minutes. Fitters and office staff walk past. Nothing has gone missing that anybody can name. Ren says: \"I am not doing this for another year.\"",
+      "es": "Lunes. Empaquetas herrajes para muebles en una empresa pequeña. Al final de cada turno, las seis personas de empaquetado vacían sus mochilas en una mesa junto a la puerta, y Paul, que lleva el turno, mira. Son diez minutos sin pagar. Montadores y oficina pasan de largo. Que alguien pueda decir, no ha faltado nada. Ren dice: «No pienso hacer esto otro año más»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Write the refusal on one sheet, and ask all packers to sign it at the break, together",
+        "es": "Escribe la negativa en una hoja y pide que todos los de empaquetado la firmen en la pausa, juntos"
+       },
+       "after": {
+        "en": "All five put their names under yours. Sam is on a trial contract, looks round the table first, and signs last.",
+        "es": "Las otras cinco personas ponen su nombre debajo del tuyo. Sam tiene contrato de prueba, mira primero alrededor de la mesa y firma en último lugar."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag stand",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask each one alone what they are ready to do, and count only what they say for themselves",
+        "es": "Pregunta a cada persona a solas qué está dispuesta a hacer, y cuenta solo lo que diga por sí misma"
+       },
+       "after": {
+        "en": "Ren and two others say yes. Jules says: \"I have two children, I need the money.\" Sam says: \"I am on trial.\" Both will open their bags, and you say that this is all right.",
+        "es": "Ren y otras dos personas dicen que sí. Jules dice: «Tengo dos hijos, necesito el dinero». Sam dice: «Estoy a prueba». Las dos abrirán la mochila, y tú dices que está bien."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag stand",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Wait for nobody: this evening, tell Paul politely that you will not open your bag",
+        "es": "No esperes a nadie: esta tarde, dile a Paul con educación que no vas a abrir la mochila"
+       },
+       "after": {
+        "en": "You say it at the table, in your ordinary voice. Paul writes your name down. Behind you the others unzip their bags and do not look at you.",
+        "es": "Lo dices junto a la mesa, con tu voz de siempre. Paul apunta tu nombre. Detrás de ti, los demás abren sus mochilas sin mirarte."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag stand",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 50,
+     "prompt": {
+      "en": "Third week. A notice: whoever does not open their bag loses the monthly bonus of $90 and takes the late shift every other week. \"Nobody is forced,\" says Paul.",
+      "es": "Tercera semana. Un aviso: quien no abra la mochila pierde la prima mensual de 90 $ y hace el turno de tarde una semana sí y otra no. «No se obliga a nadie», dice Paul."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Go on as before: each evening say calmly that you will not, and walk out",
+        "es": "Sigue igual: cada tarde di con calma que no, y sal"
+       },
+       "after": {
+        "en": "\"Not my bag, unless everybody's.\" The same words, every evening. Paul writes, and after a while he does not look up.",
+        "es": "«Mi mochila no, si no son las de todos». Las mismas palabras, cada tarde. Paul apunta, y al cabo de un tiempo ya no levanta la vista."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag hold",
+         "value": 1
+        }
+       ],
+       "also": [
+        {
+         "fact": "bag_stand",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "In the second week two others stop at the door beside you.",
+         "es": "En la segunda semana, otras dos personas se paran en la puerta a tu lado."
+        },
+        {
+         "fact": "bag_stand",
+         "at_least": 2,
+         "at_most": 2,
+         "en": "Of those who signed, some open their bags again without a word.",
+         "es": "Algunos de los que firmaron vuelven a abrir la mochila sin decir nada."
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Pack slowly until the table is gone",
+        "es": "Empaqueta despacio hasta que quiten la mesa"
+       },
+       "after": {
+        "en": "The pallets fill at half their usual pace. It gets attention at once. Some of those who wanted a plain no do not want this.",
+        "es": "Los palés se llenan a la mitad del ritmo de siempre. Llama la atención enseguida. A algunos que querían un no sin más, esto no les gusta."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag hold",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Before going on, start a tin: whoever can, puts in $20 a month for whoever loses most",
+        "es": "Antes de seguir, abre una hucha: quien pueda pone 20 $ al mes para quien más pierda"
+       },
+       "after": {
+        "en": "An old biscuit tin goes round. You put in your share, on top of the bonus that you will not get.",
+        "es": "Va pasando una vieja lata de galletas. Pones tu parte, además de la prima que no vas a cobrar."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag hold",
+         "value": 2
+        }
+       ],
+       "also": [
+        {
+         "fact": "bag_stand",
+         "at_least": 1,
+         "at_most": 1,
+         "en": "Jules counts it through and joins after all.",
+         "es": "Jules echa cuentas con la hucha y al final se suma."
+        },
+        {
+         "fact": "bag_stand",
+         "at_least": 2,
+         "at_most": 2,
+         "en": "It keeps two people in who were about to give up.",
+         "es": "Así se quedan dos personas que estaban a punto de dejarlo."
+        },
+        {
+         "fact": "bag_stand",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "One person joins you because of it.",
+         "es": "Gracias a ella se te une una persona."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 100,
+     "prompt": {
+      "en": "Third month, and the table still stands. The owner comes down for the first time. \"I can put a screen round it,\" she says, \"so that nobody has to watch. The check stays.\"",
+      "es": "Tercer mes, y la mesa sigue ahí. La dueña baja por primera vez. «Puedo ponerle un biombo —dice— para que nadie tenga que verlo. El registro sigue»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Take the screen, thank her for coming down, and end the refusal, so that the late shifts stop today",
+        "es": "Acepta el biombo, agradécele que haya bajado y termina la negativa, para que los turnos de tarde se acaben ya hoy"
+       },
+       "after": {
+        "en": "You say thank you. From tonight the bags are opened again, and the late shifts end.",
+        "es": "Das las gracias. Desde esta tarde las mochilas vuelven a abrirse, y se acaban los turnos de tarde."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag offer",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say no to the screen, and offer to write with her one rule that holds for everybody",
+        "es": "Di que no al biombo y proponle escribir con ella una regla que valga para todos"
+       },
+       "after": {
+        "en": "She looks at you for a long moment. \"Bring me something I can defend to an insurer.\" You sit over it for three evenings. Meanwhile the bonus stays gone.",
+        "es": "Te mira un buen rato. «Tráeme algo que pueda defender ante la aseguradora». Os lleva tres tardes. Mientras, la prima sigue sin llegar."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag offer",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Take the screen as a first step, and say openly that you will go on",
+        "es": "Acepta el biombo como primer paso y di abiertamente que vas a seguir"
+       },
+       "after": {
+        "en": "\"Thank you. It is better, and it is still only us.\" She shrugs. Three more months of late shifts begin.",
+        "es": "«Gracias. Es mejor, y sigue siendo solo para nosotros». Se encoge de hombros. Empiezan otros tres meses de turnos de tarde."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "bag offer",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_harm": [],
+   "play_debrief": {
+    "en": "Half a year after the first evening. This case is invented. It is a draft by an AI tool, and nobody has reviewed it. It says nothing about what any law allows.",
+    "es": "Medio año después de la primera tarde. Este caso es inventado. Es un borrador de una herramienta de IA y nadie lo ha revisado. No dice nada sobre lo que permite ninguna ley."
+   },
+   "play_also": [
+    {
+     "fact": "bag_paid",
+     "at_least": 270,
+     "at_most": 270,
+     "en": "The missing bonuses have cost you $270. Nobody pays it back.",
+     "es": "Las primas perdidas te han costado 270 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 330,
+     "at_most": 330,
+     "en": "The missing bonuses and the tin have cost you $330. Nobody pays it back.",
+     "es": "Las primas perdidas y la hucha te han costado 330 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 360,
+     "at_most": 360,
+     "en": "The missing bonuses have cost you $360. Nobody pays it back.",
+     "es": "Las primas perdidas te han costado 360 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 440,
+     "at_most": 440,
+     "en": "The missing bonuses and the tin have cost you $440. Nobody pays it back.",
+     "es": "Las primas perdidas y la hucha te han costado 440 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 540,
+     "at_most": 540,
+     "en": "The missing bonuses have cost you $540. Nobody pays it back.",
+     "es": "Las primas perdidas te han costado 540 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_paid",
+     "at_least": 660,
+     "at_most": 660,
+     "en": "The missing bonuses and the tin have cost you $660. Nobody pays it back.",
+     "es": "Las primas perdidas y la hucha te han costado 660 $. Nadie te lo devuelve."
+    },
+    {
+     "fact": "bag_rule",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "The bags are still looked at. Nobody has said that the old way was wrong. Those who never refused have the new rule too, and paid nothing for it.",
+     "es": "Las mochilas se siguen mirando. Nadie ha dicho que lo de antes estuviera mal. Quienes nunca se negaron también tienen la regla nueva, y no han pagado nada por ella."
+    },
+    {
+     "fact": "bag_rule",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "A screen hides the table. It is still the packers alone who stand behind it.",
+     "es": "Un biombo tapa la mesa. Detrás siguen estando solo los de empaquetado."
+    },
+    {
+     "fact": "bag_rule",
+     "at_least": 0,
+     "at_most": 0,
+     "en": "Nothing at the gate has changed. Some of the fitters now wait there until the packers are through, and walk out with them.",
+     "es": "En la puerta no ha cambiado nada. Algunos montadores esperan ahora allí a que pase empaquetado, y salen con ellos."
+    },
+    {
+     "fact": "bag_stand",
+     "at_least": 2,
+     "at_most": 2,
+     "en": "Sam signed with everybody looking. Nobody had asked Sam alone.",
+     "es": "Sam firmó con todos mirando. Nadie le había preguntado a solas."
+    },
+    {
+     "fact": "bag_stand",
+     "at_least": 1,
+     "at_most": 1,
+     "en": "Jules and Sam were never counted in, so nobody had to take a name back.",
+     "es": "A Jules y a Sam nunca se les contó, así que nadie tuvo que retirar su nombre."
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Sign together",
+      "es": "Firmar juntos"
+     },
+     "gain": {
+      "en": "Many names at once.",
+      "es": "Muchos nombres de golpe."
+     },
+     "cost": {
+      "en": "Some sign because others are looking.",
+      "es": "Algunos firman porque los demás miran."
+     }
+    },
+    {
+     "choice": {
+      "en": "Ask each one alone",
+      "es": "Preguntar a solas"
+     },
+     "gain": {
+      "en": "Every yes is meant.",
+      "es": "Cada sí va en serio."
+     },
+     "cost": {
+      "en": "Fewer names, and it takes longer.",
+      "es": "Menos nombres, y se tarda más."
+     }
+    },
+    {
+     "choice": {
+      "en": "Slow the work",
+      "es": "Frenar el trabajo"
+     },
+     "gain": {
+      "en": "Nobody can overlook it.",
+      "es": "Nadie puede pasarlo por alto."
+     },
+     "cost": {
+      "en": "It hits people who did not make the rule.",
+      "es": "Afecta a gente que no hizo la regla."
+     }
+    },
+    {
+     "choice": {
+      "en": "Take a partial offer",
+      "es": "Aceptar una oferta parcial"
+     },
+     "gain": {
+      "en": "Something is better tonight.",
+      "es": "Algo mejora esta misma tarde."
+     },
+     "cost": {
+      "en": "The rest may wait for years.",
+      "es": "Lo demás puede esperar años."
+     }
+    }
+   ]
   }
  }
 }
