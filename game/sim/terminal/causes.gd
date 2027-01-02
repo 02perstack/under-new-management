@@ -77,7 +77,9 @@ static func find(yard, box: int) -> Dictionary:
 			next+=1
 		if cuts[i]<span[0] or cuts[i+1]>span[1] or cuts[i+1]==cuts[i]: continue
 		var held: Array=held_by(yard,box,truck,cuts[i],stacks,hanging)
-		var key: Array=[held[0],held[1],put.get(held[1],-1) if held[1]>=0 else -1]
+		var since: int=put.get(held[1],-1) if held[1]>=0 else -1
+		for one in hanging: if one.box==held[1] and box in stacks.get(one.to,[]): since=one.time+yard.lift_seconds(one.from,one.to) # on its way here: the same stay as after it has landed
+		var key: Array=[held[0],held[1],since]
 		sums[key]=sums.get(key,0)+cuts[i+1]-cuts[i]
 	if sums.is_empty(): sums[["short",-1,-1]]=maxi(0,span[2]-span[0])
 	for key in sums: out.parts.append({"kind":key[0],"by":key[1],"since":key[2],"seconds":sums[key]})

@@ -21,7 +21,7 @@ func run() -> void:
 	site=first.duplicate(true)
 	site.shift.erase("one_problem_at_a_time")
 	Save.folder="user://terminal_tests_%d" % Time.get_ticks_usec()
-	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,one_record_for_each_move,planted_causes,every_late_one_has_a_cause,the_ghost_meets_the_same,the_rule_of_the_ghost,what_a_choice_was_worth,a_save_goes_on,a_damaged_save,a_write_that_fails,one_problem_at_a_time,no_trick_always_wins]:
+	for part in [queue_in_order,same_start_same_result,nothing_is_lost,refused_changes_nothing,trains_leave_on_time,whole_shift,damaged_sites,buried_by_hand,against_the_best_answer,drivers_come_unannounced,drivers_are_served,one_record_for_each_move,planted_causes,each_second_counted_again,every_late_one_has_a_cause,the_ghost_meets_the_same,the_rule_of_the_ghost,what_a_choice_was_worth,a_save_goes_on,a_damaged_save,a_write_that_fails,one_problem_at_a_time,no_trick_always_wins]:
 		part.call()
 	if failures.is_empty(): print("PASS: terminal rules %d checks: ACC-6600 ACC-6601 ACC-6602 ACC-6603 ACC-6604 ACC-6605 ACC-6611 ACC-6613 ACC-6614 ACC-6615 ACC-6616 ACC-6618 ACC-6619 ACC-6620 ACC-6622 ACC-6623 ACC-6624" % checks)
 	quit(0 if failures.is_empty() else 1)
@@ -567,6 +567,69 @@ func planted_causes() -> void:
 	var before: String=var_to_str(y.s)
 	Causes.find(y,0)
 	check(var_to_str(y.s)==before,"asking changes nothing")
+
+## The same shift again, second by second, with a sum of its own: who stood on each late container, hung over it, and since when.
+func each_second_counted_again() -> void:
+	# B1 is put on A1 while the train stands there: the way and the standing are one stay.
+	var y=yard()
+	stand(y,[["A1"],["B1"]])
+	y.s.events=y.s.events.filter(func(event): return event.kind!="truck_in")
+	y.advance(2850)
+	check(y.act({"box":number_of(y,"B1"),"to":y.s.stacks[0].part}).is_empty(),"B1 goes onto A1")
+	var lands: int=y.s.cranes[0].until
+	y.advance(5000)
+	var until: int=site.shift.trains[0].cutoff-y.lift_seconds(y.s.stacks[0].part,y.track)
+	check(cause_of(y,"A1")==[["buried","B1",lands,until-2850]],"one container is one cause: %s" % [Causes.find(y,number_of(y,"A1"))])
+	var late: int=0
+	var on_the_way: int=0
+	for n in range(1,7):
+		y=yard(site,n)
+		Plays.play(y,["near","gate","random"][n%3],n)
+		var causes: Dictionary={}
+		var own: Dictionary={}
+		for one in y.result().missed:
+			causes[one.box]=Causes.find(y,one.box)
+			own[one.box]={}
+		var twin=yard(site,n)
+		var next: int=0
+		for second in int(site.shift.lasts):
+			twin.advance(second-twin.s.time)
+			while next<y.s.orders.size() and y.s.orders[next].time==second:
+				twin.act(y.s.orders[next])
+				next+=1
+			for box in causes:
+				if second<causes[box].from or second>=causes[box].until: continue
+				var key: Array=held_now(twin,box)
+				own[box][key]=own[box].get(key,0)+1
+				on_the_way+=int(key[2]>second)
+		check(next==y.s.orders.size(),"shift %d is played to its end" % n)
+		for box in causes:
+			late+=1
+			if causes[box].most[0].kind=="short": continue
+			var said: Dictionary={}
+			var whole: int=0
+			for part in causes[box].parts:
+				var key: Array=[part.kind if part.kind in ["road","crane","buried"] else "open",part.by,part.since]
+				said[key]=said.get(key,0)+part.seconds
+				whole+=part.seconds
+			if said!=own[box] or whole!=causes[box].until-causes[box].from: check(false,"shift %d, %s: the page counts %s, the clock %s" % [n,y.s.boxes[box].name,said,own[box]])
+	check(late>=20 and on_the_way>0,"%d late containers counted again, %d seconds under one on its way" % [late,on_the_way])
+
+## [kind, the container on top or -1, the second at which that one lands or landed here or -1], read from the yard as it stands.
+func held_now(y, box: int) -> Array:
+	var place: int=y.s.boxes[box].place
+	if place==Yard.ROAD: return ["road",-1,-1]
+	if y.kinds.get(place)=="crane": return ["crane",-1,-1]
+	if y.kinds.get(place)=="stack":
+		var above: Array=y.stack_at(place).boxes.slice(y.stack_at(place).boxes.find(box)+1)
+		for crane in y.s.cranes:
+			if crane.box<0 or not above.is_empty(): continue
+			if crane.to==place: return ["buried",crane.box,crane.until]
+			if crane.from==place: above=[crane.box]
+		if not above.is_empty():
+			var came_here: Array=y.s.log.filter(func(record): return record.box==above[0] and record.to==place and record.reason in ["placed","moved"])
+			return ["buried",above[0],-1 if came_here.is_empty() else came_here.back().time]
+	return ["open",-1,-1]
 
 func every_late_one_has_a_cause() -> void:
 	var late: int=0

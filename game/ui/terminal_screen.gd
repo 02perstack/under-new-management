@@ -297,7 +297,7 @@ func setup(host, of_yard) -> void:
 	for i in yard.s.trains.size()+1: timetable.append(add_line(self,"")) # the last one is the road
 	recent=add_line(self,"")
 	for_a_finger(shell.add_action(L.t("Start this shift again"),func(): shell.confirm_discard("Start this shift again?",func(): begin(shell,yard.s.site,yard.s.number),"What you did in this shift is lost.",["Start again","Go on"]))).name="Again"
-	kept=add_line(shell.menu_box,L.t(SAVED))
+	kept=add_line(shell.menu_box,L.t(SAVED if yard.get_meta("kept",true) else UNSAVED))
 	if yard.s.number==1:
 		var switch: Button=for_a_finger(shell.add_action(L.t("Turn hints off" if hints_on() else "Turn hints on"),func(): pass))
 		switch.name="Hints"
@@ -408,7 +408,8 @@ func after(news: Array) -> void:
 	var last: String=" ".join(news.slice(-NEWS))
 	recent.text=L.f("Last news: %s",[last])
 	var was: String=kept.text
-	kept.text=L.t(SAVED if Save.write(yard) else UNSAVED)
+	yard.set_meta("kept",Save.write(yard)) # the page may be left and opened again before the next write
+	kept.text=L.t(SAVED if yard.get_meta("kept") else UNSAVED)
 	if kept.text!=was: say(kept.text) # once, where it is seen; the news stand in their own line too
 	else: say(last if scale_of(shell)>=0.6 else " ".join(news.slice(-NEWS/2)))
 	refresh()
