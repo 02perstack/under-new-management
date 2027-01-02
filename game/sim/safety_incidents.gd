@@ -113,7 +113,7 @@ const MAX_REPORTS=64
 const MAX_NOTE=160
 ## #439: shown on every safety screen until a lesson has a reviewed jurisdiction.
 const BASIS="Generic exercise: not based on any country's law, not reviewed by a qualified person, and not legal advice."
-const HOLD_KEYS=["report","obstruction","maintenance","utility"]
+const HOLD_KEYS=["report","obstruction","maintenance","utility","sensor"]
 
 static func note_ok(value) -> bool:
 	return value is String and not value.strip_edges().is_empty() and value.length()<=MAX_NOTE
@@ -126,7 +126,7 @@ static func find_report(model, id: int) -> Dictionary:
 		if int(record.id)==id: return record
 	return {}
 
-## station.holds {report, obstruction, maintenance, utility}: any entry stops that machine only.
+## station.holds {report, obstruction, maintenance, utility, sensor}: any entry stops that machine only.
 static func hold(station: Dictionary, key: String, value) -> void:
 	var holds: Dictionary=station.get("holds",{})
 	holds[key]=value
@@ -155,7 +155,7 @@ static func valid_holds(state: Dictionary) -> bool:
 			var value=holds[key]
 			if key=="obstruction":
 				if not note_ok(value): return false
-			elif not Units.whole(value,1,100000): return false
+			elif not Units.whole(value,1,2147483647 if key=="sensor" else 100000): return false
 	return true
 
 static func present(model, index: int) -> bool:

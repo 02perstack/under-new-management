@@ -325,7 +325,7 @@ static func apply_to(model, blueprint: Dictionary) -> String:
 			return "Blueprint could not be built: "+message
 		for key in ["name","process_minutes","shape","infeed","outfeed","utilities","attachment","max_workpiece","output_buffer"]:
 			if station.has(key): staged.s.stations.back()[key]=station[key]
-	model.s=staged.s
+	model.adopt(staged)
 	model.record_layout([],before_cash-model.s.cash)
 	model.log_event("Built blueprint: "+blueprint.name)
 	return ""
@@ -381,7 +381,7 @@ static func paste_at(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 		if not message.begins_with("Layout updated"): return "Blueprint could not be placed: "+message
 		for key in COPY_KEYS:
 			if station.has(key) and key!="footprint": staged.s.stations.back()[key]=station[key].duplicate(true) if station[key] is Array or station[key] is Dictionary else station[key]
-	model.s=staged.s
+	model.adopt(staged)
 	model.record_layout(before,before_cash-model.s.cash)
 	model.replan_travel()
 	model.log_event("Placed %s (%d machines)." % [blueprint.name,blueprint.stations.size()])

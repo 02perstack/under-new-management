@@ -166,6 +166,7 @@
     "document_exchange_tests.gd",
     "doubtful_report_tests.gd",
     "draws_tests.gd",
+    "drill_series_tests.gd",
     "economy_balance_tests.gd",
     "eightd_method_tests.gd",
     "energy_walk_tests.gd",
@@ -185,6 +186,7 @@
     "failed_part_tests.gd",
     "failure_costs_tests.gd",
     "fair_trial_tests.gd",
+    "false_message_tests.gd",
     "figure_labels_tests.gd",
     "file_version_tests.gd",
     "finance_module_tests.gd",
@@ -194,6 +196,7 @@
     "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
     "first_hour_words_tests.gd",
+    "first_minute_tests.gd",
     "first_shifts_tests.gd",
     "five_s_tests.gd",
     "floor_3d_tests.gd",
@@ -231,6 +234,7 @@
     "harm_versions_tests.gd",
     "hazard_results_tests.gd",
     "hazard_review_tests.gd",
+    "headcount_tests.gd",
     "heijunka_tests.gd",
     "hire_between_shifts_tests.gd",
     "hiring_page_tests.gd",
@@ -299,6 +303,7 @@
     "maintenance_modules_tests.gd",
     "maintenance_tests.gd",
     "management_rows_tests.gd",
+    "manual_work_tests.gd",
     "market_course_tests.gd",
     "market_demand_tests.gd",
     "market_late_pay_tests.gd",
@@ -464,6 +469,7 @@
     "run_record_tests.gd",
     "run_rubric_tests.gd",
     "rush_assessment_tests.gd",
+    "safe_return_tests.gd",
     "safety_authority_tests.gd",
     "safety_drills_tests.gd",
     "safety_ergonomics_screen_tests.gd",
@@ -504,6 +510,7 @@
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
+    "sensor_check_tests.gd",
     "service_agreement_tests.gd",
     "session_panels_tests.gd",
     "session_time_plan_tests.gd",
@@ -552,6 +559,7 @@
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "stream_modules_tests.gd",
+    "suggestion_check_tests.gd",
     "supervised_practice_tests.gd",
     "supplier_choice_modules_tests.gd",
     "supply_module_tests.gd",
@@ -583,7 +591,9 @@
     "vehicles_tests.gd",
     "wall_openings_tests.gd",
     "warehouse_tests.gd",
+    "watch_agreement_tests.gd",
     "way_out_tests.gd",
+    "week_after_tests.gd",
     "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
     "worked_books_tests.gd",
@@ -2782,6 +2792,46 @@
     },
     "every_feature_market_tests.gd": {
       "pattern": "PASS: every feature: .*a class market",
+      "count": 1
+    },
+    "first_minute_tests.gd": {
+      "pattern": "PASS: the first minute of an emergency",
+      "count": 1
+    },
+    "safe_return_tests.gd": {
+      "pattern": "PASS: when it is safe to return",
+      "count": 1
+    },
+    "false_message_tests.gd": {
+      "pattern": "PASS: is this message real",
+      "count": 1
+    },
+    "drill_series_tests.gd": {
+      "pattern": "PASS: the same drill until it holds",
+      "count": 1
+    },
+    "week_after_tests.gd": {
+      "pattern": "PASS: the week after an accident",
+      "count": 1
+    },
+    "headcount_tests.gd": {
+      "pattern": "PASS: the count after an evacuation",
+      "count": 1
+    },
+    "manual_work_tests.gd": {
+      "pattern": "PASS: work without the system",
+      "count": 1
+    },
+    "suggestion_check_tests.gd": {
+      "pattern": "PASS: check the suggestion",
+      "count": 1
+    },
+    "watch_agreement_tests.gd": {
+      "pattern": "PASS: what may be watched",
+      "count": 1
+    },
+    "sensor_check_tests.gd": {
+      "pattern": "PASS: a sensor that can be wrong",
       "count": 1
     }
   }

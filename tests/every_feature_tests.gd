@@ -125,6 +125,7 @@ func features() -> Dictionary:
 			check(m.Vehicles.request_move(m,{"kind":"receiving"},{"kind":"station","index":0},400)=="","a load waits for the cart")
 			for minute in 30: if drivers(m).is_empty(): m.tick(),drivers],
 		"a quiet message desk":[-1,func(m): Desk.set_level(m,"crew","none"),"It names nobody of the crew."],
+		"a sensor on a machine":[-1,func(m): m.SensorCheck.fit(m,0),"It names nobody of the crew."],
 		"a safety walk":[-1,func(m): Walk.start(m),"It names nobody of the crew."],
 		"a claim walk":[-1,func(m): preload("res://game/sim/claim_walk.gd").start(m),"It names nobody of the crew."],
 		"an energy walk":[-1,func(m): preload("res://game/sim/energy_walk.gd").start(m),"It names nobody of the crew."],

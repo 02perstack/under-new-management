@@ -229,7 +229,7 @@ static func paste(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 		if error.is_empty(): error=SitePlacement.belt_blocker(staged,staged.s.links.slice(-blueprint.links.size()))
 		if not error.is_empty(): return "Blueprint could not be placed: "+error
 	if not staged.valid_layout() or not staged.validate_state(): return "Blueprint would block access or create an invalid factory."
-	model.s=staged.s
+	model.adopt(staged)
 	model.record_layout(before_stations,before_cash-model.s.cash)
 	model.layout_history.back().context_before=before_context
 	model.layout_history.back().context_after=model.layout_context()
