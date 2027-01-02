@@ -94,6 +94,7 @@ const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
 const SafetyErgonomics=preload("res://game/sim/safety_ergonomics.gd")
 const UtilityInterruption=preload("res://game/sim/utility_interruption.gd")
 const SiteMarket=preload("res://game/sim/site_market.gd")
+const SiteSplit=preload("res://game/sim/site_split.gd")
 const Equipment=preload("res://game/sim/equipment_profiles.gd")
 # Hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
@@ -4777,7 +4778,7 @@ static func systems() -> Array[Dictionary]:
 		{name="environment",valid=func(st): return EnvironmentRollup.valid_state(st)},
 		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
 		{name="performance trend",valid=func(st): return PerformanceTrend.valid(st),advance=func(sim): PerformanceTrend.advance(sim)},
-		{name="site market",valid=func(st): return SiteMarket.valid_state(st),advance=func(sim): SiteMarket.advance(sim)},
+		{name="site market",valid=func(st): return SiteMarket.valid_state(st),migrate=func(st): SiteSplit.migrate(st),advance=func(sim): SiteMarket.advance(sim)},
 		{name="root cause evidence",valid=func(st): return RcaEvidence.valid(st)},
 		{name="method modules",valid=func(st): return MethodModules.valid_state(st)},
 		{name="safety authority",valid=func(st): return preload("res://game/sim/safety_authority.gd").valid_state(st)},

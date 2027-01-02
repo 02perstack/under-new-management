@@ -26,6 +26,7 @@ const Maintenance=preload("res://game/sim/maintenance.gd")
 const Gates=preload("res://game/sim/quality_gates.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Live=preload("res://game/sim/live_exercise.gd")
+const Equipment=preload("res://game/sim/equipment_profiles.gd")
 const Problems=preload("res://game/sim/shift_problems.gd")
 const ProblemCard=preload("res://game/ui/shift_problem_card.gd")
 const PrepPage=preload("res://game/ui/preparation_page.gd")
@@ -55,6 +56,7 @@ func run() -> void:
 	out_of_view_is_as_in_view()
 	a_notice_runs_out_of_view()
 	each_crew_has_its_own_agreements()
+	a_save_with_shared_vehicles()
 	await sites_desk()
 	if failures.is_empty():
 		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, both run on the shared clock, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 ACC-1380 ACC-4063 (%d checks)" % checks)
@@ -712,6 +714,87 @@ func each_crew_has_its_own_agreements() -> void:
 	var now: Dictionary=model.s[Standards.KEY]
 	check(not now.slip.is_empty() or not now.past.is_empty(),"its standards were followed meanwhile")
 	check(now.past.all(func(row): return int(row.after)<=Standards.GIVEN_UP),"and a colleague did not wait for the site to be looked at: %s" % [now.past])
+
+
+## As the game switched sites before each had its own vehicles, preparation, weeks and installations: they stayed with the site in view.
+const ONCE_SHARED=["fleet","footfall","preparation","week_promises","capital"]
+func old_switch(model, id: String) -> void:
+	var shared: Dictionary={}
+	for key in ONCE_SHARED: if model.s.has(key): shared[key]=model.s[key]
+	for key in shared: model.s.erase(key)
+	Sites.stamp(model)
+	Sites.swap(model,id)
+	model.s.merge(shared,true)
+	model.log_event("Switched to %s." % Sites.record(model.s,id).name)
+
+
+func put(model, id: String, from: int=0) -> Dictionary:
+	for at in range(from,model.site_width()*model.site_height()):
+		var cell:=Vector2i(at%model.site_width(),at/model.site_width())
+		if Placement.place(model,id,cell,0,Vector2i.ONE if id in ["y07","y08"] else Vector2i.ZERO).begins_with("Placed"): return model.s.site_items.back()
+	check(false,"%s finds a place" % id)
+	return {}
+
+
+func floor_of(model, id: String) -> Dictionary: return model.s if Sites.current(model.s)==id else model.s.sites.parked[id].floor
+
+
+## What each site owns: the vehicles and doors that its items and records name, its lines, loads, agreements and installations.
+func owned(model, id: String) -> Dictionary:
+	var floor: Dictionary=floor_of(model,id)
+	var fleet: Dictionary=floor.get("fleet",{"units":[],"docks":[],"moves":[],"walkways":[],"lanes":[],"crossings":[]})
+	return {"units":fleet.units.map(func(unit): return unit.name),"docks":fleet.docks.map(func(dock): return dock.name),"walkways":fleet.walkways,"lanes":fleet.lanes,
+		"loads":fleet.moves.map(func(move): return int(move.kg)),"items":Placement.items(floor).map(func(item): return item.get("link","")),
+		"records":floor.get("equipment",{}).get("units",[]).map(func(entry): return fleet.units[int(entry.fleet)].name if int(entry.fleet)>=0 else ""),
+		"signals":floor.get("preparation",{}).get("signals",[]).size(),"weeks":floor.get("week_promises",{}).get("weeks",[]).size(),"projects":floor.get("capital",{}).get("projects",[]).map(func(project): return project.owner)}
+
+
+## A game saved before each site had its own vehicles goes on with everything, whichever site was in view: the main site can be entered again.
+func a_save_with_shared_vehicles() -> void:
+	for view in ["hq","canal"]:
+		for scenario in [false,true]: # a fleet that came with a scenario has vehicles and lines that no placed item names
+			var label: String="a save with %s in view%s" % [view," and the vehicles of its scenario" if scenario else ""]
+			var model=owner(200000)
+			if scenario:
+				check(model.Vehicles.configure(model,{"units":[{"type":"h00","cell":[9,1],"name":"Old cart"}],"docks":[],"walkways":[[9,2]]})=="","the scenario has a cart")
+			check(Prep.set_signal(model,"floor","cash",0,0,false).contains("agreed") and Week.start(model).contains("started"),"the main crew agrees a signal and a week")
+			model.s.week_promises.weeks[0].promises.resize(1) # the older game let nobody in where more people were named than work there
+			check(not Capital.plan_project(model,"buy",str(model.s.workers[0].name)).has("error"),"and plans a machine")
+			var main: Dictionary={"units":(["Old cart"] if scenario else [])+[put(model,"h03").link],"docks":[put(model,"y00").link],"walkways":([[9,2]] if scenario else [])+[put(model,"y07").cell],"lanes":[put(model,"y08",80).cell]}
+			check(Equipment.add_unit(model,"counterbalance_2t5",true,main.units.size()-1).contains("added"),"the truck has an operating record")
+			check(model.Vehicles.request_move(model,{"kind":"receiving"},{"kind":"door","index":0},41)=="","a load waits for it")
+			check(Sites.open_site(model,"canal").contains("Opened"),"a second site opens")
+			old_switch(model,"canal")
+			var second: Dictionary={"units":[put(model,"h03",60).link,put(model,"h00",60).link],"docks":[put(model,"y02").link],"walkways":[put(model,"y07",70).cell],"lanes":[]}
+			check(model.Vehicles.request_move(model,{"kind":"receiving"},{"kind":"door","index":1},42)=="","a load waits there too")
+			if view=="hq":
+				old_switch(model,"hq")
+				Placement.refresh_marks(model)
+			var steps: Dictionary=model.s.get("footfall",{}).duplicate()
+			model.s.sites.erase("apart")
+			check(save_problem(model)=="",label+" is what the older game wrote: "+save_problem(model))
+			var copy=reloaded(model)
+			Model.migrate_state(copy.s)
+			check(save_problem(copy)=="" and copy.s.get("footfall",{}).hash()==steps.hash(),label+" loads: "+save_problem(copy))
+			var wanted: Dictionary={"hq":main.merged({"loads":[41],"records":[main.units.back()],"signals":1,"weeks":1,"projects":[model.s.capital.projects[0].owner]}),
+				"canal":second.merged({"loads":[42],"records":[],"signals":0,"weeks":0,"projects":[]})}
+			for way in ["as loaded","after a switch","after a second save","and back","a shift later"]:
+				match way:
+					"after a switch","and back":
+						var other: String="canal" if Sites.current(copy.s)=="hq" else "hq"
+						var said: String=Sites.switch(copy,other)
+						check(said.contains("Now running"),"%s: %s can be entered %s: %s" % [label,other,way,said])
+					"after a second save":
+						copy=reloaded(copy)
+						Model.migrate_state(copy.s)
+					"a shift later":
+						run_until(copy,int(copy.s.minute)+200)
+						for id in wanted: wanted[id].erase("loads")
+				check(save_problem(copy)=="","%s can be saved %s: %s" % [label,way,save_problem(copy)])
+				for id in wanted:
+					var has: Dictionary=owned(copy,id)
+					for what in wanted[id]: check(JSON.stringify(has[what])==JSON.stringify(wanted[id][what]),"%s, %s: %s of %s are %s and not %s" % [label,way,what,id,has[what],wanted[id][what]])
+					check(has.items.all(func(link): return link=="" or link in has.units+has.docks),"%s, %s: every item at %s has its vehicle or door: %s" % [label,way,id,has])
 
 
 func save_rules() -> void:

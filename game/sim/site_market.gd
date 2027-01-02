@@ -10,6 +10,9 @@ extends RefCounted
 ## works its own orders. #371: a parked site runs on the shared clock (run_parked): each minute its floor is swapped in,
 ## takes the same floor steps as the one in view, and is set aside again. An unrouted order waits for the site in view.
 ##
+## `apart` is missing in saves from before every FLOOR_KEY was one: site_split.gd brings them up to date. A key that moves into FLOOR_KEYS
+## after a release needs the same, with a mark of its own.
+##
 ## Money moves through Ledger.move with unique refs (kind "site", ref "<what>:<site>:<minute>"): deposits, prices and
 ## fit-out are capitalised to `equipment`; moving costs, agent fees and rent are expenses. Returned deposits and sale
 ## proceeds credit `equipment` back. A relocation closes the floor for its minutes (no order released, nobody assigned)
@@ -72,7 +75,7 @@ static func data(state: Dictionary) -> Dictionary:
 static func ensure(model) -> Dictionary:
 	if not model.s.has(KEY):
 		if not model.s.has("site"): model.s.site={"width":model.site_width(),"height":model.site_height(),"receiving":[0,5]}
-		model.s[KEY]={"current":HOME,"seq":0,"parked":{},"list":[{"id":HOME,"name":"Main site","width":model.site_width(),"height":model.site_height(),
+		model.s[KEY]={"current":HOME,"seq":0,"apart":true,"parked":{},"list":[{"id":HOME,"name":"Main site","width":model.site_width(),"height":model.site_height(),
 			"tenure":"owned","rent":0,"deposit":0,"price":0,"opened":0}]}
 	return model.s[KEY]
 

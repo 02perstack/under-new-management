@@ -14,7 +14,6 @@ const Thanks=preload("res://game/sim/recognition.gd")
 const Visits=preload("res://game/sim/floor_visits.gd")
 const Desk=preload("res://game/sim/message_desk.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
-const Equipment=preload("res://game/sim/equipment_profiles.gd")
 const Market=preload("res://game/sim/market.gd")
 const FIRST_SAVE="res://fixtures/baseline-2026-11-18-campaign-save.json"
 const START=4 ## the shift the features are tried in: the chapters, the lapses and the announced problems run by then
@@ -375,6 +374,15 @@ func a_second_site() -> void:
 		if not said.contains("Now running"): continue
 		check(save_problem(model)=="",name+": and saved there: "+save_problem(model))
 		for key in home: if key not in COMPANY and key not in SHORT and key not in ["site","stations"] and model.s.has(key): check(JSON.stringify(plain(model.s[key]))!=JSON.stringify(home[key]),"%s: %s of the main site is not at the other one as well" % [name,key])
+		var older=model.copy_model() # as it was saved when these were shared and stood with the site in view
+		for key in ONCE_SHARED:
+			if older.s.sites.parked.hq.floor.has(key): older.s[key]=older.s.sites.parked.hq.floor[key]
+			older.s.sites.parked.hq.floor.erase(key)
+		older.s.sites.erase("apart")
+		older=loaded(older)
+		said=Sites.switch(older,"hq")
+		check(said.contains("Now running") and save_problem(older)=="",name+": in an older save with both sites the main one can be entered: "+said+save_problem(older))
+		for key in ONCE_SHARED: if key!="footfall": check(older.s.has(key)==home.has(key),"%s: in an older save with both sites %s is still at the main one" % [name,key])
 		Sites.switch(model,"hq")
 		var back: Dictionary=plain(model.s)
 		for state in [home,back]: for key in ["events","event_history","sites"]: state.erase(key)
