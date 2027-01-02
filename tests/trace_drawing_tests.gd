@@ -142,7 +142,11 @@ func found_with_the_keys_of_the_browser_test() -> void:
 	load("res://game/ui/calm_start.gd").turn(game.shell,true) # the browser test is a first launch
 	game.shell.open_landing()
 	await settle(10)
-	for key in found.get_string(1).split(" "): await press(key)
+	for key in found.get_string(1).split(" "):
+		await press(key)
+		for dialog in root.find_children("*","ConfirmationDialog",true,false): # without a display Cancel stands first; in a browser and on Windows OK does
+			var ok: Button=dialog.get_ok_button()
+			if dialog.get_cancel_button().get_index()<ok.get_index(): ok.get_parent().move_child(dialog.get_cancel_button(),ok.get_index())
 	var at: Control=focused()
 	check(at!=null and at.name=="LoadDrawing" and not at.disabled,"they end on Load PNG or JPEG: "+str(at))
 	game.queue_free()
