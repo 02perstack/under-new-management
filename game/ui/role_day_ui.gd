@@ -49,7 +49,6 @@ static func show_list(game) -> void:
 		var ids: Array=playable(roles,area)
 		if ids.is_empty(): continue
 		game.report_link(L.t(area[0])+" · "+L.f("%d played of %d",[ids.filter(func(id): return game.shell.settings.has_section_key(SECTION,id)).size(),ids.size()]),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): show_area(game,area)))
-	game.report_link(L.t("A case from your own work"),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): load("res://game/ui/work_case_ui.gd").show_form(game))) # #1681
 	game.report_text.text=L.t("Role days (draft, not reviewed)")
 	game.open_detail_report()
 
@@ -99,6 +98,7 @@ static func show_cases(game) -> void:
 	game.session_panels.directory=true
 	game.session_panels.other_floor=true
 	for id in RoleDay.open_cases(): card(game,id,RoleDay.open_cases()[id],func(): show_cases(game))
+	game.report_link(L.t("A case from your own work"),func(): game.inspector_history.step(game,"ROLE AREA",func(): show_cases(game),func(): load("res://game/ui/work_case_ui.gd").show_form(game))) # #1681
 	game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): show_list(game)))
 	game.report_text.text=L.t("Days without a question")
 	game.report_scroll.set_deferred("scroll_vertical",0)

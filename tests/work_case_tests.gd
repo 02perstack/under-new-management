@@ -115,7 +115,7 @@ func on_screen() -> void:
 	Ui.draft={}
 	Ui.invented=[]
 	game.inspector_history.clear()
-	Days.show_list(game)
+	Days.show_cases(game)
 	press(L.t("A case from your own work"))
 	await settle()
 	check(game.report_links.get_children().filter(func(node): return node is LineEdit).size()==10,"the form asks ten questions")
@@ -155,7 +155,7 @@ func played_from_file() -> void:
 	RoleDay.written.clear()
 	Ui.draft={"title":"Something else"}
 	game.inspector_history.clear()
-	Days.show_list(game)
+	Days.show_cases(game)
 	press(L.t("A case from your own work"))
 	Ui.open_file(game,{"text":"{ broken"})
 	check(game.status.text==L.t(WorkCase.DAMAGED) and RoleDay.written.is_empty(),"a damaged file says so: "+game.status.text)

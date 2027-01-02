@@ -44,7 +44,7 @@ Two days added on 25 December 2026. The adviser commands nobody: follow a signat
 
 ## A case from your own work (#1681)
 
-A team leader can turn a day from their own work into a case. **A case from your own work**, at the end of the list of role days, asks ten questions: what it is called, who, when and where, the work, what went wrong, what the leader did and what came of it, what else was possible and what would have come of that, and what the leader would do today and why. Each answer is one line of up to 280 characters, the name 80.
+A team leader can turn a day from their own work into a case. **A case from your own work**, under **Days without a question** in the role days, asks ten questions: what it is called, who, when and where, the work, what went wrong, what the leader did and what came of it, what else was possible and what would have come of that, and what the leader would do today and why. Each answer is one line of up to 280 characters, the name 80.
 
 `game/sim/work_case.gd` puts the answers into one fixed dilemma with one decision, plays it once from end to end in both languages and keeps nothing. The player writes an own answer first, then chooses, and then reads both answers and what the writer says worked. There is no goal and no score, because only people who were there can say which answer was right; the page says so. Every page of the case says that a player wrote it and nobody has reviewed it, whatever the file claims.
 

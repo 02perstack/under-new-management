@@ -49,10 +49,10 @@ static func show_form(game) -> void:
 	game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): Days.show_list(game)))
 	game.open_detail_report()
 
-## The form, one step under the list of role days, whatever pages were open in between.
+## The form, one step under the days without a question, whatever pages were open in between.
 static func to_form(game) -> void:
 	var entries: Array=game.inspector_history.entries
-	var at: int=entries.rfind_custom(func(entry): return entry.get("page","")=="ROLE DAYS")
+	var at: int=entries.rfind_custom(func(entry): return entry.get("page","")=="ROLE AREA")
 	if at>=0: entries.resize(at+1)
 	show_form(game)
 
