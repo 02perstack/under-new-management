@@ -32,6 +32,7 @@ const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const TestPanel=preload("res://game/planner/layout_trial_panel.gd")
 const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
 const Challenges=preload("res://game/sim/layout_challenges.gd")
+const DuelUi=preload("res://game/planner/layout_duel_ui.gd")
 const Checks=preload("res://game/sim/scenario_preflight.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
@@ -3079,10 +3080,11 @@ func show_one(draft: Dictionary) -> void:
 	if grid.picked.is_empty() or grid.picked[1]>=SitePlan.items(draft,grid.picked[0]).size():
 		grid.picked=[]
 		var challenge: Dictionary=Challenges.of(draft)
-		if not challenge.is_empty():
+		var words: String=DuelUi.task(draft) if challenge.is_empty() else L.t(challenge.name)+"\n"+Challenges.task(challenge)
+		if not words.is_empty():
 			var task=Label.new()
 			task.name="Challenge"
-			task.text=L.t(challenge.name)+"\n"+Challenges.task(challenge)
+			task.text=words
 			task.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 			details.add_child(task)
 		var select_row=HFlowContainer.new()

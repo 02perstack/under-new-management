@@ -48,8 +48,10 @@ static func of(draft: Dictionary) -> Dictionary:
 	return {}
 
 ## Why a result does not count, or "". Only the machines and where everything stands may change.
-static func broken_rule(challenge: Dictionary, draft: Dictionary) -> String:
-	var start: Dictionary=plan(challenge)
+static func broken_rule(challenge: Dictionary, draft: Dictionary) -> String: return changed_rule(plan(challenge),draft)
+
+## The same against any plan that a challenge starts from (#1668).
+static func changed_rule(start: Dictionary, draft: Dictionary) -> String:
 	if draft.get("orders")!=start.orders: return "This no longer counts for the challenge: the orders changed."
 	# People may start anywhere; everything else about them stays.
 	var team=func(workers: Array) -> Array: return workers.map(func(worker):

@@ -3,6 +3,7 @@ extends ScrollContainer
 ## last one, in the place of the tools. The strip under the plan replays it and chooses what the floor shows.
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const Challenges=preload("res://game/sim/layout_challenges.gd")
+const DuelUi=preload("res://game/planner/layout_duel_ui.gd")
 const BadDaysDialog=preload("res://game/planner/layout_bad_days_dialog.gd")
 const WalkDialog=preload("res://game/planner/layout_walk_dialog.gd")
 const VoicesDialog=preload("res://game/planner/layout_voices_dialog.gd")
@@ -174,6 +175,7 @@ func show_studies() -> void:
 	study(studies,"BadDays","Ten bad days",BadDaysDialog)
 	study(studies,"Voices","What the crew says",VoicesDialog)
 	study(studies,"Sheet","Print one sheet",SheetDialog)
+	DuelUi.offer(self,studies)
 
 func study(row: Control, key: String, caption: String, window: Script) -> void:
 	var button: Button=editor.tool_button(row,"Open"+key,caption)
@@ -185,6 +187,7 @@ func study(row: Control, key: String, caption: String, window: Script) -> void:
 ## In a challenge: whether the goal is reached, and which of the player's own records this version broke.
 func show_challenge() -> void:
 	var draft: Dictionary=JSON.parse_string(result.plan)
+	if DuelUi.show_outcome(self,draft): return
 	var challenge: Dictionary=Challenges.of(draft)
 	if challenge.is_empty(): return
 	var words=Label.new()
@@ -210,6 +213,11 @@ func worded(key: String, amount: int, change: bool=false, of: Dictionary=result)
 		"minutes": return L.f("%d min",amount) if change or of.out==of.orders else L.t("Not all out")
 		"cost": return L.money(amount)
 	return str(amount)
+
+## The next test stands alone: a version with other orders says nothing about this plan.
+func forget() -> void:
+	last={}
+	before={}
 
 ## Back to the tools: any change to the plan ends the replay, because it no longer shows this plan.
 func close() -> void:
