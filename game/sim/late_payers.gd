@@ -80,11 +80,15 @@ static func goodwill(model, customer: String) -> int:
 	return int(model.s.get("business",{}).get("goodwill",{}).get(customer,0))
 
 static func add_goodwill(model, job: Dictionary, change: int) -> void:
-	if change==0: return
+	job.overdue.goodwill=int(job.overdue.goodwill)+change_goodwill(model,job.customer,change)
+
+## Returns the change that was still possible.
+static func change_goodwill(model, customer: String, change: int) -> int:
+	if change==0: return 0
 	var book: Dictionary=model.s.business.get_or_add("goodwill",{})
-	var before: int=int(book.get(job.customer,0))
-	book[job.customer]=clampi(before+change,-GOODWILL,GOODWILL)
-	job.overdue.goodwill=int(job.overdue.goodwill)+int(book[job.customer])-before
+	var before: int=int(book.get(customer,0))
+	book[customer]=clampi(before+change,-GOODWILL,GOODWILL)
+	return int(book[customer])-before
 
 ## Asked each minute from the due minute on: true while the money has not come. Collects the instalments that are due.
 static func holds(model, job: Dictionary) -> bool:

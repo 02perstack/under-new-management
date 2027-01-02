@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **A talk in which both sides can lose face:** when an order will be late, you can talk with the customer's planner before you ask for a later date. They have a limit and fears that you only hear hints of. Threats corner them and cost both of you; the best date is one that you can both defend (#1671).
 - **Your company's rule beside the game's:** a scenario pack can hold your company's own text on a decision of a role day or dilemma. Learners see it after they answer, marked as the company's own and not checked by the game (#1678).
 - **Challenge of the week:** under Casual Factory a new situation opens every Monday, the same for everybody, with one scored attempt. A closed game goes on where it was saved. When the week is over, the best plan the game found stands beside your own day, and another player's file can be brought in. Nothing is sent anywhere (#1665).
 - **The race board counts honestly:** minutes late are now minutes, with orders that never left, and the first order shows when it was started (#1658).

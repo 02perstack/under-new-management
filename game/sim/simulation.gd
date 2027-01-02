@@ -205,6 +205,7 @@ const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const LatePayers=preload("res://game/sim/late_payers.gd")
+const DateTalk=preload("res://game/sim/date_talk.gd")
 const WageTax=preload("res://game/sim/wage_tax.gd")
 const PayPlan=preload("res://game/sim/pay_plan.gd")
 const ForeignOrder=preload("res://game/sim/foreign_order.gd")
@@ -1076,6 +1077,7 @@ func later_date(id: int) -> Dictionary:
 		if id in [int(current.first_order),int(current.first_order)+1,int(current.get("regular",-1))]: return {"error":"The chapter depends on this date. The customer will not move it."}
 	if str(job.get("customer","")).is_empty(): return {"error":"This order has no date to move."}
 	if job.get("renegotiated",false): return {"error":"The customer has moved this date once and will not do it again."}
+	if DateTalk.of(job).end=="broken": return {"error":"The customer broke off the talk about this date. The date stays."}
 	if s.minute>=int(job.due): return {"error":"The promised time has passed. Deliver as soon as you can."}
 	for row in DailyManagement.estimate(self):
 		if int(row.id)!=id: continue
@@ -4802,6 +4804,7 @@ static func systems() -> Array[Dictionary]:
 		{name="pay for a year",valid=func(st): return PayPlan.valid_state(st)},
 		{name="wage tax",valid=func(st): return WageTax.valid_state(st)},
 		{name="late payer",valid=func(st): return LatePayers.valid_state(st)},
+		{name="date talk",valid=func(st): return DateTalk.valid_state(st)},
 		{name="site stock",valid=func(st): return SiteStock.valid_state(st),advance=func(sim): if sim.s.has(SiteStock.KEY): SiteStock.advance(sim)},
 		{name="organisation",valid=func(st): return Organisation.valid_state(st)},
 		{name="culture",valid=func(st): return Culture.valid_state(st)},

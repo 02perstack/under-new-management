@@ -52,6 +52,8 @@ const SitesPage=preload("res://game/ui/sites_page.gd")
 var sites_page
 const CashGuard=preload("res://game/ui/cash_guard_ui.gd")
 var cash_guard
+const DateTalkUi=preload("res://game/ui/date_talk_ui.gd")
+var talk_page
 const LIMITS=[1500,500,300,0]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
@@ -80,6 +82,11 @@ func ensure_baseline() -> void:
 	var shift: int=int(model().s.get("business",{}).get("shift",1))
 	if baseline.is_empty() or int(baseline.shift)!=shift or baseline.model!=model().get_instance_id() or int(baseline.card.minute)>int(model().s.minute):
 		baseline={"shift":shift,"model":model().get_instance_id(),"card":Daily.scorecard(model())}
+
+## The page of a talk about a later date (#1671), built when a late order first offers it.
+func date_talks():
+	if talk_page==null: talk_page=DateTalkUi.new(main)
+	return talk_page
 
 ## The pages of epic #1519, built when the desk first opens.
 func guard():
@@ -870,6 +877,7 @@ func show_daily() -> void:
 		var id: int=int(row.id)
 		var later: Dictionary=model().later_date(id)
 		if not later.has("error"): link(L.f("Order %02d: ask %s for %s instead · %s less",[id+1,later.customer,model().clock_at(int(later.due)),L.money(int(later.discount))]),func(): act(model().ask_later_date(id),show_daily))
+		date_talks().offer_link(id,later,show_daily)
 	var actions: Array=model().s.business.get("daily_actions",[])
 	if model().shift_ended(): lines.insert(0,L.t("Hold the daily meeting while a shift runs, so that the work can be done."))
 	else: link(L.t("Hold the daily meeting"),func():

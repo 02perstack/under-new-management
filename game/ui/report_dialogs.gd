@@ -331,6 +331,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 			main.set_status(main.model.ask_later_date(id))
 			main.refresh()
 			inspect_order(id,queue_kind))
+	main.finance_surface.date_talks().offer_link(id,later,from_order)
 	if job.status=="Blocked output":
 		for index in main.model.s.stations.size():
 			if main.model.s.stations[index].get("blocked_job",-1)==id:
