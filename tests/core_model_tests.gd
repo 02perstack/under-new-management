@@ -7,6 +7,7 @@ func without_wellbeing(workers: Array) -> Array:
 	for worker in workers:
 		var copy: Dictionary=worker.duplicate(true)
 		copy.erase("wellbeing")
+		copy.erase("chances")
 		result.append(copy)
 	return result
 
@@ -65,7 +66,7 @@ func _initialize() -> void:
 	# ACC-075: one on-time delivery misses the delivery target, so the next shift opens six orders.
 	check(campaign.s.business.demand_level=="weak" and campaign.s.jobs.size()==8+6,"new orders append after the existing book")
 	check(campaign.s.jobs.slice(0,8)==previous_jobs,"existing orders and event history survive closing")
-	# Shift close updates wellbeing (fatigue recovery, morale review) by design; everything else must survive.
+	# Shift close updates wellbeing (fatigue recovery, morale review) and counts the shift in chances (#1630) by design; everything else must survive.
 	check(without_wellbeing(campaign.s.workers)==without_wellbeing(previous_workers),"assignments and training survive closing")
 	check(campaign.s.cash==cash_before,"shift rollover does not change solvent cash")
 	check(campaign.shift_start()==Model.SHIFT_LENGTH and not campaign.shift_ended(),"new shift starts on the same clock")

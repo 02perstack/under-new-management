@@ -52,7 +52,7 @@ func given(table: Array, kind: String) -> String:
 
 ## Under the report of the last shift of a year.
 static func report(game) -> void:
-	if Chances.shift(game.model)%Chances.YEAR!=0: return
+	if not game.model.s.has("business") or Chances.shift(game.model)%Chances.YEAR!=0: return
 	var table: Array=Chances.rows(game.model,Chances.year(Chances.shift(game.model)))
 	game.session_panels.note(game.session_panels.comparison,"\n".join([L.t("THE YEAR IS OVER: WHO GOT WHICH CHANCE")]+found(table)+[L.t(DRAFT)]),UiTheme.CREAM).name="Chances"
 	game.report_navigation_link(L.t(LINK),game.show_report,func(): show(game,game.show_report))
