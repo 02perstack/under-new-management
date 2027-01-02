@@ -44,8 +44,9 @@ const BODY_SIZE=16
 
 const BODY_PATH="res://Art/Fonts/Nunito-Variable.ttf"
 const HEADING_PATH="res://Art/Fonts/Baloo2-Variable.ttf"
-## Arrows, ticks and other signs that the two fonts lack. A browser has no fonts of the system to borrow them from.
-const SIGNS_PATH="res://Art/Fonts/STIXGeneral.ttf"
+## Arrows, ticks and other signs that the two fonts lack. A browser has no fonts of the system to borrow them
+## from. Cut with the line height of the body font (harness/art_source/signs_font.py), because the tallest fallback sets every line.
+const SIGNS_PATH="res://Art/Fonts/WorkshopSigns.ttf"
 
 ## Crew and machine states. Each pairs a colour with a shape and a word so colour is never the only cue.
 const STATES={

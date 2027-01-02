@@ -59,6 +59,10 @@ func theme_checks(game) -> void:
 		check(FileAccess.get_file_as_string(path).contains("SIL Open Font License"),"font licence bundled: "+path)
 	for letter in "ñáéíóúü¿¡×·…":
 		check(UiTheme.body_font().has_char(letter.unicode_at(0)) and UiTheme.heading_font().has_char(letter.unicode_at(0)),"fonts cover Spanish pilot glyph "+letter)
+	for face in [UiTheme.body_font(),UiTheme.strong_font(),UiTheme.heading_font()]:
+		var plain: FontVariation=face.duplicate()
+		plain.fallbacks=[ThemeDB.fallback_font]
+		for size in [12,16,19,24,33]: check(is_equal_approx(face.get_height(size),plain.get_height(size)),"the signs leave every line as tall as it was, at %d" % size)
 	signs("res://game")
 	signs("res://Training")
 	check(game.theme!=null and game.theme.default_font==UiTheme.body_font(),"main applies the shared theme")
