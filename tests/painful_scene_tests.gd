@@ -225,17 +225,25 @@ func small_windows() -> void:
 			await reached(L.t("Go on to the scene"),window)
 			await reached(L.t("Not today: back to the list"),window)
 			press(L.t("Go on to the scene"))
-			await reached(L.t(LEAVE),window)
+			await in_sight(window)
 			await reached(L.t(HardScene.HELP),window)
 			press(L.t(HardScene.HELP))
-			await reached(L.t(LEAVE),window)
+			await in_sight(window)
 			press(L.t("Back to where you were"))
 		Hazards.show_case(game,"injury-response",0)
-		await reached(L.t(LEAVE),window)
+		await in_sight(window)
 	game.shell.settings.set_value("accessibility","menu_text_size",text_before)
 	game.shell.apply_settings()
 	L.select_locale("en")
 	root.size=Vector2i(1440,900)
+
+## The way out stands in the bottom bar: on the screen in full before anybody scrolls, and it does what its link does.
+func in_sight(window: Vector2i) -> void:
+	await settle(4)
+	var way: Button=game.session_panels.primary_action
+	var source: Button=button(L.t(LEAVE))
+	check(way.is_visible_in_tree() and way.text==L.t(LEAVE) and source!=null and way.pressed.is_connected(source.pressed.emit),"ACC-6802: the way out stands beside Back at %s" % window)
+	check(Rect2(Vector2.ZERO,game.ui.size).grow(1.0).encloses(way.get_global_rect()) and not game.report_scroll.is_ancestor_of(way),"ACC-6802: and no text pushes it out of sight at %s: %s" % [window,way.get_global_rect()])
 
 func reached(text: String, window: Vector2i) -> void:
 	await settle(4)

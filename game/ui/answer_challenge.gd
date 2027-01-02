@@ -44,6 +44,6 @@ static func open(game, said: Dictionary, back: Callable, leave: Callable=Callabl
 		var problem: String=Network.open_link(address(said))
 		game.set_status(L.t("The form is open in your browser.") if problem.is_empty() else L.t(problem)))
 	game.report_link(L.t("Back to the result"),back)
-	if leave.is_valid(): game.report_link(L.t("Leave this scene now"),leave).name="LeaveScene"
+	if leave.is_valid(): preload("res://game/ui/hard_scene.gd").way_out(game,leave)
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()

@@ -40,9 +40,15 @@ static func warn(game, entry: Dictionary, picks: Array, begin: Callable, back: C
 	game.report_link(L.t(HELP),func(): show_help(game,func(): warn(game,entry,picks,begin,back),back))
 	page(game,"Before you begin",warning(entry))
 
+## The way out of a painful scene stands in the bottom bar beside Back, where no text can push it out of sight.
+static func way_out(game, leave: Callable) -> void:
+	var link: Button=game.report_link(L.t("Leave this scene now"),leave)
+	link.name="LeaveScene"
+	game.session_panels.pin_report_action(link)
+
 ## Under the answers of every page of such a scene.
 static func ways_out(game, leave: Callable, again: Callable) -> void:
-	game.report_link(L.t("Leave this scene now"),leave).name="LeaveScene"
+	way_out(game,leave)
 	game.report_link(L.t(HELP),func(): show_help(game,again,leave)).name="RealHelp"
 
 ## Opened from any page; Back, Escape and its own button lead to the page before it. From a painful scene `leave` leads out at once.
@@ -54,9 +60,9 @@ static func show_help(game, back: Callable, leave: Callable=Callable()) -> void:
 	var day: PackedStringArray=str(list.read).split("-")
 	clear(game)
 	game.report_link(L.t("Back to where you were"),func(): game.inspector_history.back(game))
-	if leave.is_valid(): game.report_link(L.t("Leave this scene now"),func():
+	if leave.is_valid(): way_out(game,func():
 		game.inspector_history.entries.pop_back() # the way back into the scene
-		leave.call()).name="LeaveScene"
+		leave.call())
 	page(game,HELP,"\n\n".join([L.t("If you are in danger now, ring the emergency number of your country."),
 		L.t("Somebody you trust can come with you: a friend, a colleague, a doctor, a union or a works council. In many countries an equality body or the labour inspectorate also answers questions about harassment at work, often without asking for your name.")]
 		+list.regions.map(func(region): return RoleDay.text(region.place,spanish).strip_edges().to_upper()+"\n"+"\n".join(region.services.map(func(row): return "• %s: %s\n   %s.\n   %s" % [row.name,row.contact,RoleDay.text(row.what,spanish),row.url]))+("\n"+RoleDay.text(region.missing,spanish) if region.has("missing") else ""))

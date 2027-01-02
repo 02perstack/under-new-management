@@ -86,7 +86,7 @@ static func close_shift(model) -> Dictionary:
 	for worker in crew(model): if not worker.has("departed"): worker.share=int(worker.get("share",0))+1
 	now.on_time+=maxi(0,model.on_time())
 	now.shipped+=int(model.s.completed)
-	now.wages+=float(model.shift_finances().get("labor",0.0))
+	now.wages=snappedf(float(now.wages)+float(model.shift_finances().get("labor",0.0)),0.01) # a sum of cents, the same after a save
 	now.bonus+=int(due.bonus)
 	if not due.ends: return due
 	for worker in crew(model): worker.erase("share")
@@ -120,9 +120,9 @@ static func review(model, index: int) -> Array:
 	if team=="none" or Chances.away(model,model.s.workers[index]): return out
 	var won: bool=model.on_time()>=model.delivery_target()
 	if team=="bonus": out.append([MOOD if won else -MOOD,"the bonus was earned" if won else "the bonus was missed"])
-	var person: Dictionary=Talk.state_for(model,index)
-	person.voice=clampi(int(person.voice)+(1 if team=="share" else -VOICE),0,100)
-	Talk.trust_map(model)[str(index)]=person
+	var trust: Dictionary=Talk.state_for(model,index)
+	trust.voice=clampi(int(trust.voice)+(1 if team=="share" else -VOICE),0,100)
+	Talk.trust_map(model)[str(index)]=trust
 	var bonds: Dictionary=model.s.get("crew_rapport",{})
 	for other in range(index+1,model.s.workers.size()):
 		var pair: String="%d:%d" % [index,other]
