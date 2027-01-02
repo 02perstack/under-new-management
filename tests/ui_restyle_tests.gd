@@ -40,12 +40,27 @@ func run() -> void:
 		print("FAIL: %d restyle checks failed." % failures.size())
 		quit(1)
 
+## Every sign in the texts of the game has a shape in the fonts we ship: in a browser a missing one is an empty box.
+func signs(folder: String) -> void:
+	var comment:=RegEx.create_from_string("(?m)^\\s*#.*$")
+	var unusual:=RegEx.create_from_string("[^\\x{00}-\\x{7E}\\x{7F}\\x{202F}\\x{66B}\\x{66C}\\x{FEFF}\\x{FFFF}]") # the last ones are only looked for, never shown
+	for name in DirAccess.get_files_at(folder):
+		if not name.get_extension() in ["gd","json"]: continue
+		var text: String=FileAccess.get_file_as_string(folder.path_join(name))
+		if name.ends_with(".gd"): text=comment.sub(text,"",true)
+		var missing:={}
+		for found in unusual.search_all(text): if not UiTheme.body_font().has_char(found.get_string().unicode_at(0)): missing[found.get_string()]=true
+		check(missing.is_empty(),"our fonts have the signs of %s: %s" % [name,missing.keys()])
+	for name in DirAccess.get_directories_at(folder): signs(folder.path_join(name))
+
 func theme_checks(game) -> void:
 	check(UiTheme.fonts_bundled(),"Baloo 2 and Nunito load from Art/Fonts")
 	for path in ["res://Art/Fonts/Baloo2-OFL.txt","res://Art/Fonts/Nunito-OFL.txt"]:
 		check(FileAccess.get_file_as_string(path).contains("SIL Open Font License"),"font licence bundled: "+path)
 	for letter in "ñáéíóúü¿¡×·…":
 		check(UiTheme.body_font().has_char(letter.unicode_at(0)) and UiTheme.heading_font().has_char(letter.unicode_at(0)),"fonts cover Spanish pilot glyph "+letter)
+	signs("res://game")
+	signs("res://Training")
 	check(game.theme!=null and game.theme.default_font==UiTheme.body_font(),"main applies the shared theme")
 	var normal: StyleBoxFlat=game.theme.get_stylebox("normal","Button")
 	check(normal.border_width_left==2 and normal.border_color==UiTheme.INK and normal.bg_color==UiTheme.CREAM,"buttons use cream faces with 2 px ink outlines at rest")

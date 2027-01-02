@@ -7,6 +7,7 @@ const Live=preload("res://game/sim/live_exercise.gd")
 const Cohort=preload("res://game/sim/cohort_view.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Model=preload("res://game/sim/simulation.gd")
+const Moments=preload("res://game/sim/debrief_moments.gd")
 const Ui=preload("res://game/ui/crew_race_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 var game
@@ -106,6 +107,11 @@ func files() -> void:
 	clean()
 
 func scoring() -> void:
+	check(Race.minutes_late({"minute":300,"jobs":[{"due":100,"finished":90},{"due":100,"finished":130},{"due":100,"finished":-1},{"due":400,"finished":-1}]})==230,"late minutes count late orders and orders that never left")
+	var quiet: Dictionary=day(7794,"Early",false)
+	check(Race.entry(quiet.text).late==Race.minutes_late(quiet.model.s),"the board shows minutes, not the number of late orders")
+	var begun: Array=quiet.model.s.jobs.filter(func(job): return int(job.started)>=0).map(func(job): return int(job.started))
+	check(Moments.choices(quiet.model,quiet.model).orders.minute==begun.min(),"the time beside the first order is its start, not its delivery")
 	var a: Dictionary={"team":"A","on_time":2,"delivered":3,"late":10,"cash":100,"travel":50}
 	for row in [["on_time",3,1],["on_time",1,0],["delivered",2,0],["late",9,1],["late",11,0],["cash",99,0],["travel",40,1]]:
 		check(Race.decide(a,a.merged({row[0]:row[1]},true)).get("winner")==row[2],"the winner by %s" % row[0])

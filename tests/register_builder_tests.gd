@@ -140,7 +140,7 @@ func ui_checks(s: Dictionary) -> void:
 	find_by_name(spanish_table,"CheckButton").pressed.emit()
 	await process_frame
 	var spanish_text: String=read.call(find_by_name(spanish_table,"Feedback"))
-	check(spanish_table.names.crane[0].text.contains("✗"),"ACC-5721: a wrong row is marked with a sign and words")
+	check(spanish_table.names.crane[0].text.contains("× "),"ACC-5721: a wrong row is marked with a sign and words")
 	check(spanish_text.contains("0 de 2 entradas correctas") and spanish_text.contains("Sin rellenar"),"Spanish feedback: "+spanish_text)
 	L.select_locale("en")
 	await shapes(s)

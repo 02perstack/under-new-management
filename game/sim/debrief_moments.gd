@@ -26,8 +26,9 @@ static func choices(model, ghost) -> Dictionary:
 	var add=func(id: String, text: String, event: Dictionary, minute: int=-1): out[id]={"text":text,"event":event,"minute":int(event.get("minute",minute))}
 	var started: Array=model.s.jobs.filter(func(job): return int(job.started)>=0 and not job.has("component_for"))
 	started.sort_custom(func(a,b): return int(a.id)<int(b.id) if int(a.started)==int(b.started) else int(a.started)<int(b.started))
+	var released: Array=[] if started.is_empty() else rows.filter(func(row): return row.order==int(started[0].id) and row.text=="Released to production.")
 	add.call("orders",L.t("No order was started.") if started.is_empty() else L.f("First: %s",", ".join(started.slice(0,FIRST_ORDERS).map(func(job): return L.job(job.name)))),
-		{} if started.is_empty() else first.call(func(text): return text.begins_with("Order %02d " % (int(started[0].id)+1))),-1 if started.is_empty() else int(started[0].started))
+		{} if released.is_empty() else released[0],-1 if started.is_empty() else int(started[0].started))
 	var floor_changes: Array=[]
 	for kind in model.TYPES.size():
 		var more: int=model.s.stations.filter(func(st): return int(st.kind)==kind).size()-ghost.s.stations.filter(func(st): return int(st.kind)==kind).size()
