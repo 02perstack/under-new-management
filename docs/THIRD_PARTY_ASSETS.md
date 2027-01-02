@@ -17,6 +17,7 @@ Rules for this file:
 | `Art/Fonts/Baloo2-Variable.ttf` | font | SIL OFL 1.1, text in `Art/Fonts/Baloo2-OFL.txt` (copyright 2019 The Baloo 2 Project Authors) | google/fonts repository, per `Art/README.md`; version 1.700 | Upstream commit not recorded |
 | `Art/Fonts/Nunito-Variable.ttf` | font | SIL OFL 1.1, text in `Art/Fonts/Nunito-OFL.txt` (copyright 2014 The Nunito Project Authors) | google/fonts repository, per `Art/README.md`; version 3.602 | Upstream commit not recorded |
 | `Art/Fonts/STIXGeneral*.ttf` | font | STIX Font License, text in `Art/Fonts/STIX-OFL.txt` | Copied from the matplotlib package font folder; converted from OTF to TTF, as stated in `Art/Fonts/STIX-OFL.txt` | Version 1.0.0 (from the font files) |
+| `Art/Fonts/WorkshopSigns.ttf` | font | STIX Font License, text in `Art/Fonts/STIX-OFL.txt` | 18 signs cut out of `Art/Fonts/STIXGeneral.ttf` by `harness/art_source/signs_font.py`, under another name | None |
 | `Art/Brand/` | picture | Project licence (`LICENSE`). Lettering uses the two OFL fonts above; `workshop-sign.png` uses the heading font | `harness/art_source/brand.py`; `workshop-sign.png` rendered in Godot 4.7.2 by `game/ui/shell.gd` | AI-made (ChatGPT and Claude); approved by the owner on 16 Dec 2026 (#1020) |
 | `Art/Menu/backdrop.webp` | picture | Project licence (per `Art/PROVENANCE.md`) | `harness/art_source/brand.py` | AI-made (ChatGPT and Claude); approved by the owner on 16 Dec 2026 (#1020) |
 | `Art/Catalogue/` | picture | Project licence | `harness/art_source/catalogue.py` (Pillow, NumPy, fixed seed) | None |

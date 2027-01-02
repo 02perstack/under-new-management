@@ -806,7 +806,7 @@ func live_ui_walk() -> void:
 		compare_walk(pages[0],pages[1],names,"%s menu" % screen)
 		if screen=="settings":
 			var note: Label=shell.menu_box.get_node("LocaleNote")
-			check(not note.text.contains("pilot") and note.text.contains("planta"),"settings note describes the current Spanish coverage: "+note.text)
+			check(note.text.contains("herramientas de IA") and note.text.contains("hablante nativo"),"the settings say who wrote the Spanish and that nobody checked it: "+note.text)
 	shell.settings.set_value("accessibility","locale","en")
 	shell.close_menu()
 	L.select_locale("en")

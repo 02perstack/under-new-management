@@ -7,7 +7,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
 - **The race board counts honestly:** minutes late are now minutes, with orders that never left, and the first order shows when it was started (#1658).
-- **Arrows, ticks and stars in the browser:** signs that the main font lacks were empty boxes in the browser version. They are now drawn from a font the game already carries.
+- **Arrows, ticks and stars in the browser:** signs that the main font lacks were empty boxes in the browser version. They now come from a small font of our own, cut out of one the game already carries.
 - **A role day against the clock:** who wants to can play most role days while their clock runs. Each page gives a fair time for its text; after that the day goes on without the decision and reports come in. The clock can be stopped at any moment, the day without a clock stays the usual way, and waiting never lowers a kept result (#1662).
 - **Race another crew:** under Casual Factory two crews play the same bad day from one number, with the same three faults at the same minute, one after the other or on two computers. A board shows both days side by side, decision by decision, and says what decided the race. Nobody has tried it with two crews in one room yet (#1658).
 - **Fifteen minutes before a shift:** choose one of three scenes, with one question, one action and a one-page plan to print. Nobody has timed it with a crew yet (#1666).

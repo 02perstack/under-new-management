@@ -16,7 +16,8 @@ REPO = 'https://github.com/02perstack/under-new-management'
 FONTS = (('Baloo 2', '1.700', 'OFL-1.1', ('Baloo2-Variable.ttf',)),
          ('Nunito', '3.602', 'OFL-1.1', ('Nunito-Variable.ttf',)),
          ('STIX General', '1.0.0', 'LicenseRef-STIX-Font-License',
-          ('STIXGeneral.ttf', 'STIXGeneralBol.ttf', 'STIXGeneralItalic.ttf')))
+          ('STIXGeneral.ttf', 'STIXGeneralBol.ttf', 'STIXGeneralItalic.ttf')),
+         ('Workshop Signs', '1.000', 'LicenseRef-STIX-Font-License', ('WorkshopSigns.ttf',)))
 
 
 def engine_parts(text):
