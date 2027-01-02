@@ -37993,5 +37993,63 @@
   "ACC-6755"
  ],
  "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6840",
+ "description": "The sensor of one machine drifts slowly, and its reading and the real state are two values (#1727)",
+ "acceptance": "sensor_check_tests.gd drifts(), stops(), forecasts(), saves(): a new sensor is right, then shows a little more or less with every minute of work, by a draw from the run seed. The page and the automatic stop use the reading, breakdowns the real state; every stop is logged with what can be heard at the machine, and a worn machine with a normal reading is named by its sound. Forecasts do not know the drift; older saves, saves in the middle and a second site are covered.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/sensor_check.gd",
+  "game/ui/sensor_page.gd",
+  "game/sim/simulation.gd",
+  "game/sim/safety_incidents.gd"
+ ],
+ "tests": [
+  "tests/sensor_check_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6841",
+ "description": "A supervisor can check the sensor in three ways (#1727)",
+ "acceptance": "sensor_check_tests.gd ways(), screen(): a free person who knows the machine listens, a hand thermometer gives a second reading, and a machine left to cool must show 20 degrees. Each costs what its button says; people who are away, busy or gone are not asked, nothing is paid twice, and a right sensor is never accused.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/sensor_check.gd",
+  "game/ui/sensor_page.gd",
+  "game/ui/operations_desk.gd"
+ ],
+ "tests": [
+  "tests/sensor_check_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6840"
+ ],
+ "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6842",
+ "description": "The price of a false alarm stands beside that of a missed fault (#1727)",
+ "acceptance": "sensor_check_tests.gd mistakes(), screen(): a false alarm costs 15 minutes of the machine and of whoever works at it, a breakdown the repair and a spare part. The page counts both, and an alarm counts as false only after a check that can tell.",
+ "release": "v1",
+ "owner": "People, safety and continuity",
+ "status": "implemented",
+ "sources": [
+  "game/sim/sensor_check.gd",
+  "game/ui/sensor_page.gd"
+ ],
+ "tests": [
+  "tests/sensor_check_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6840"
+ ],
+ "next_action": "Nobody has played it yet."
 }
 ]

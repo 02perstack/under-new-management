@@ -501,6 +501,7 @@
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
+    "sensor_check_tests.gd",
     "service_agreement_tests.gd",
     "session_panels_tests.gd",
     "session_time_plan_tests.gd",
@@ -2782,6 +2783,10 @@
     },
     "watch_agreement_tests.gd": {
       "pattern": "PASS: what may be watched",
+      "count": 1
+    },
+    "sensor_check_tests.gd": {
+      "pattern": "PASS: a sensor that can be wrong",
       "count": 1
     }
   }
