@@ -24,6 +24,7 @@ Then open `http://localhost:8000/under-new-management/`. The subfolder matches t
 - Keep all the generated files together. `harness.real_pack` adds the realistic pictures, the phone lesson (`lesson.html`) and the script that opens both the lesson and the game without a connection (`offline.js`).
 - The browser needs WebAssembly and WebGL 2. The build uses a single thread, so the server needs no special headers.
 - The page around the game is [`game/web/page.html`](../game/web/page.html). It shows the download progress, says why the game cannot run, and tells the size of the game before it downloads anything: on a first visit, after a change of the game's size, and always on a phone or tablet. The words come before the engine script, so they are there within a second or two on a slow line ([measured](PERFORMANCE.md#a-first-visit-on-a-slow-connection-2026-12-29)). It loads nothing from other sites.
+- The page also switches off two kinds of lamp that the game does not have, area and spot lights, because the engine prepares every 3D material for them and that took most of the first wait ([measured](PERFORMANCE.md#the-first-3d-picture-in-the-browser-2027-01-02)). Take a switch out before you put such a lamp in the game; a test reminds you.
 - A window wider than 16:10 is filled by the game. In a taller one the page colours the space above and below.
 - Browser saves are separate from Windows saves, and clearing site data deletes them.
 

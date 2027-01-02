@@ -65,6 +65,10 @@ var hazard_button: Button
 var leave_button: Button
 var text_size: int=0
 var focus_before: WeakRef
+## #2267: the first 3D picture of a visit makes the browser build the shaders, and the page stands still meanwhile.
+## The words come two frames before that picture and leave after it.
+static var first_frames: int=3 if OS.has_feature("web") else 0
+var notice: Label
 
 func _init(host) -> void:
 	main=host
@@ -189,7 +193,7 @@ func sync(delta: float, due: bool=true) -> void:
 		walk_pad.visible=free and thumbs_wanted()
 		actions.visible=walk_pad.visible
 	fade_hud(delta)
-	if not visible: return
+	if not visible or prepare(): return
 	scene.set_night(float(main.floor_painter.daylight().alpha)/0.26)
 	position=Vector2.ZERO
 	Scene.fit_window(self,main.size,main.detail.step().size)
@@ -257,6 +261,25 @@ func stand() -> void:
 	if not can_stand(Vector2i(at.round())): at=Vector2(free_tile())
 	heading=Scene.facing(Vector2(main.model.site_width(),main.model.site_height())*0.5-at)+PI
 	pitch=-0.08
+
+## True while the first picture still has to wait for its notice.
+func prepare() -> bool:
+	if first_frames==0:
+		if notice!=null: notice.queue_free()
+		notice=null
+		return false
+	first_frames-=1
+	if notice==null:
+		notice=make_label(HORIZONTAL_ALIGNMENT_CENTER)
+		main.move_child(notice,-1)  # over the panels: nothing else says why the page stands still
+		notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		notice.add_theme_font_size_override("font_size",maxi(UiTheme.BODY_SIZE,UiTheme.least_text(UiTheme.window_pixels(get_window()))))
+		notice.text=L.t("Preparing the workshop. The first time, the page can stand still for a few seconds.")
+		notice.show()
+	notice.size.x=minf(560.0,main.size.x-40.0)
+	notice.size.y=notice.get_minimum_size().y  # asked for after the width: a label without one is a tall column of letters
+	notice.position=(main.size-notice.size)*0.5
+	return first_frames>0
 
 ## #1698: the soft edges, the shadows and the size of the picture (detail_steps.gd).
 func apply_detail(step: Dictionary) -> void:

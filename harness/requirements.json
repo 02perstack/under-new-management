@@ -39870,5 +39870,25 @@
   "ACC-7163"
  ],
  "next_action": "The suite was written without a run. Run it. The Spanish was not reviewed by a native speaker."
+},
+{
+ "id": "ACC-7170",
+ "description": "In the browser, a notice in English and Spanish comes before the first 3D picture of a visit, and the page leaves out the shader code for area and spot lights, which the game does not have (#2267)",
+ "acceptance": "floor_3d_tests.gd: first_picture; test_package_content.py: test_the_page_leaves_out_only_lamps_the_game_has_not; docs/PERFORMANCE.md, The first 3D picture in the browser",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/floor_3d.gd",
+  "game/web/page.html"
+ ],
+ "tests": [
+  "tests/floor_3d_tests.gd",
+  "harness/tests/test_package_content.py"
+ ],
+ "dependencies": [
+  "ACC-4331"
+ ],
+ "next_action": "Repeat the measurement on the public preview after the merge."
 }
 ]
