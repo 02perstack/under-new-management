@@ -210,6 +210,7 @@ const SaveValidation=preload("res://game/sim/save_validation.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const CrewRace=preload("res://game/sim/crew_race.gd")
+const WeeklyUi=preload("res://game/ui/weekly_challenge_ui.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const PANEL_DARK=UiTheme.PANEL_DARK
 var alerts_button: Button
@@ -2034,6 +2035,9 @@ func confirm_restart() -> void:
 	else: confirm_session_change("Restart from the beginning of this shift?",restart)
 
 func restart() -> void:
+	if WeeklyUi.scored(self):
+		refuse("This is your one scored attempt of the week, so it cannot start over. Practice comes after it.")
+		return
 	if session_ended(): shell.keep_attempt(model) # PX-010
 	if model.s.has("replay_objective") and not opening_shift.is_empty(): # a save can lose its opening; never load {}
 		report_dialogs.ReplayQuestion.start(self,model.s.replay_objective.variant)
@@ -2244,6 +2248,7 @@ var history_log: Dictionary={}
 
 func save_game(slot: int=0, item_name: String="") -> bool:
 	if slot==3 and (is_same(model,scratch) or SmallFloor.on(model)): return true
+	WeeklyUi.keep_place(self) # #1665
 	var paths=slot_paths(slot)
 	var history=history_commit()
 	if history.has("error"):

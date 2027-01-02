@@ -39556,5 +39556,84 @@
   "ACC-7120"
  ],
  "next_action": "A team leader says whether the two rules can be told apart at a glance."
+},
+{
+ "id": "ACC-7130",
+ "description": "The ISO year and week give one situation for everybody, also over the turn of the year, without a server (#1665)",
+ "acceptance": "weekly_challenge_tests.gd: weeks, situation: fifteen fixed dates, equal openings, other orders in the next week",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/weekly_challenge.gd"
+ ],
+ "tests": [
+  "tests/weekly_challenge_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6900"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-7131",
+ "description": "One attempt of a week is scored and kept on this device; starting uses it, a closed game goes on from the last save, and it cannot start over (#1665)",
+ "acceptance": "weekly_challenge_tests.gd: attempt, played: open attempt continued from a save and from the menu, restart refused, a second day and a damaged file change nothing",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/weekly_challenge.gd",
+  "game/ui/weekly_challenge_ui.gd",
+  "game/main.gd",
+  "game/ui/report_dialogs.gd"
+ ],
+ "tests": [
+  "tests/weekly_challenge_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7130"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-7132",
+ "description": "Practice of the week opens after the scored day and is never scored; opening the solutions first uses the attempt, also when the clock is set back (#1665)",
+ "acceptance": "weekly_challenge_tests.gd: played, studied: practice leaves the kept day as it is, a week whose solutions were seen gives practice only",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/weekly_challenge.gd",
+  "game/ui/weekly_challenge_ui.gd"
+ ],
+ "tests": [
+  "tests/weekly_challenge_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7131"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-7133",
+ "description": "When the week is over, the best of the game's fixed plans stands beside the player's own day, and beside another player's file, decision by decision (#1665)",
+ "acceptance": "weekly_challenge_tests.gd: solutions, studied, small_windows: no tried plan is better, board with two and three days, 844x390 and 800x600 in large Spanish text",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/sim/weekly_challenge.gd",
+  "game/ui/weekly_challenge_ui.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/weekly_challenge_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7131",
+  "ACC-6901"
+ ],
+ "next_action": "None."
 }
 ]

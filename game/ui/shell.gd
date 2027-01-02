@@ -31,6 +31,7 @@ const SmallFloor=preload("res://game/ui/small_floor_ui.gd")
 const CoopHost=preload("res://game/coop_host.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const CrewRaceUi=preload("res://game/ui/crew_race_ui.gd")
+const WeeklyUi=preload("res://game/ui/weekly_challenge_ui.gd")
 const BarrierReport=preload("res://game/ui/barrier_report.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
@@ -644,6 +645,7 @@ func open_casual_start() -> void:
 		add_mode(challenge,goal,func(): game.start_casual_factory(challenge))
 	add_mode("Seeded fabrication challenge","Replay a numbered factory case and compare local results for that seed.",open_seeded_challenge)
 	add_mode("Race another crew","Two crews play the same bad day. At the end both days stand side by side.",func(): CrewRaceUi.show_page(self))
+	add_mode("Challenge of the week","One situation a week, the same for everybody, with one scored attempt. The solutions open when the week is over.",func(): WeeklyUi.show_page(self,Time.get_date_dict_from_system()))
 
 ## G-162: today's goal, your best so far and the days in a row.
 func daily_text(today: Dictionary) -> String:
@@ -809,7 +811,7 @@ func close_menu() -> void:
 		LANDING: open_title()
 		"campaign","casual_start","market_year","circuit","shared_factory",Terminal.START,Terminal.PLAY,Terminal.RESULT: open_door("Play")
 		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
-		"seeded_challenge",CrewRaceUi.SCREEN: open_casual_start()
+		"seeded_challenge",CrewRaceUi.SCREEN,WeeklyUi.SCREEN: open_casual_start()
 		"controls","display","audio": open_settings()
 		"settings","load": open_previous()
 		"market_standings": MarketPanel.open(self)
