@@ -35,6 +35,7 @@ func run() -> void:
 	await out_of_help()
 	await other_doors()
 	await small_windows()
+	await one_press()
 	for failure in failures: printerr(failure)
 	print(("PASS: painful_scene %d checks: ACC-6802" % checks) if failures.is_empty() else ("FAIL: painful_scene %d of %d checks" % [failures.size(),checks]))
 	quit(0 if failures.is_empty() else 1)
@@ -236,6 +237,16 @@ func small_windows() -> void:
 	game.shell.apply_settings()
 	L.select_locale("en")
 	root.size=Vector2i(1440,900)
+
+## A lesson opened by its address pins the next step to the same place. The way out takes it, and one press does one thing.
+func one_press() -> void:
+	var link=load("res://game/ui/lesson_link.gd")
+	link.opened="injury-response"
+	Hazards.show_case(game,"injury-response",0)
+	await in_sight(root.size)
+	var next: Button=button(link.next_caption())
+	check(game.session_panels.primary_action.pressed.get_connections().size()==1 and next!=null and next.visible,"ACC-6802: leaving does not start the next step as well, which stands in the list")
+	link.opened=""
 
 ## The way out stands in the bottom bar: on the screen in full before anybody scrolls, and it does what its link does.
 func in_sight(window: Vector2i) -> void:

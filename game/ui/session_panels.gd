@@ -1180,7 +1180,10 @@ func clear_primary_action() -> void:
 	primary_action.hide()
 	host.report_replay.theme_type_variation="AccentButton"
 
+## One action stands beside Back. A second one takes its place, and the first goes back into the list.
 func pin_report_action(source: Button) -> void:
+	for earlier in host.report_links.get_children(): if earlier is Button and primary_action.pressed.is_connected(earlier.pressed.emit): earlier.show()
+	clear_primary_action()
 	host.report_replay.theme_type_variation=""
 	primary_action.text=source.text
 	primary_action.icon=source.icon
