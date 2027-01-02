@@ -614,6 +614,7 @@
     "watch_agreement_tests.gd",
     "way_out_tests.gd",
     "week_after_tests.gd",
+    "weekly_challenge_tests.gd",
     "weekly_review_tests.gd",
     "wiring_chapter_tests.gd",
     "worked_books_tests.gd",
@@ -2912,6 +2913,10 @@
     },
     "employer_page_tests.gd": {
       "pattern": "PASS: employer page",
+      "count": 1
+    },
+    "weekly_challenge_tests.gd": {
+      "pattern": "PASS: \\d+ weekly challenge checks",
       "count": 1
     }
   }

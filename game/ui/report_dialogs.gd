@@ -58,6 +58,7 @@ const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const CrewRaceUi=preload("res://game/ui/crew_race_ui.gd")
+const WeeklyUi=preload("res://game/ui/weekly_challenge_ui.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
 const ChangeRuleUi=preload("res://game/ui/change_rule_ui.gd")
@@ -1854,7 +1855,9 @@ func show_report() -> void:
 	if main.model.s.get("workplace",{}).has("seeded_challenge") and main.model.shift_ended():
 		var result: Dictionary=SeededChallenge.record(main.model)
 		lines.append(result.get("error","Seed %d result recorded in local rankings." % main.model.s.workplace.seeded_challenge.seed))
-	var raced: bool=main.model.shift_ended() and not CrewRaceUi.Race.mark(main.model.s).is_empty()
+	var weekly: bool=main.model.shift_ended() and WeeklyUi.Weekly.of_state(main.model.s)>0
+	if weekly: lines.append(WeeklyUi.finish(main))
+	var raced: bool=main.model.shift_ended() and not weekly and not CrewRaceUi.Race.mark(main.model.s).is_empty()
 	if raced: lines.append(CrewRaceUi.finish(main))
 	main.inventory_surface.sync()
 	lines.append_array(main.inventory_surface.pick_result_lines())
