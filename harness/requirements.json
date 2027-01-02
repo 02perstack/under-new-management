@@ -38051,5 +38051,24 @@
   "ACC-6840"
  ],
  "next_action": "Nobody has played it yet."
+},
+{
+ "id": "ACC-6843",
+ "description": "In the first minute the smoke stands round the whole machine, and nobody is put where no way leads out (#1721, #1733)",
+ "acceptance": "first_minute_tests.gd large_machines(), closed_corner() and many_floors(): smoke is on every tile that the machine covers and one tile round them, the same for the way out, the choice of the alarm, who may be sent to the back, a blocked door and the replay. In the plain drill, the break and with the second door locked nobody steps into the smoke or walks through a machine, on floors with machines of one and of several tiles and of an odd shape. Nobody takes the break where no way leads to a door; with somebody shut in no drill is held and the page says so. A save with one tile of smoke loads and goes on.",
+ "release": "v1",
+ "owner": "Safety management",
+ "status": "implemented",
+ "sources": [
+  "game/sim/first_minute.gd",
+  "game/ui/emergency_replay.gd"
+ ],
+ "tests": [
+  "tests/first_minute_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6768"
+ ],
+ "next_action": "A qualified person must check how far smoke reaches in the exercise. Nobody has played it yet."
 }
 ]

@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Emergency drills, smoke round the whole machine:** in the first minute the smoke of a large machine stands round all of it, not round one corner, and the replay shows where. Nobody spends the break in a corner without a way out (#1721).
 - **Safety and quality desk, Temperature sensor:** put a sensor on one machine. It stops the machine when it is too warm, until it slowly begins to lie. Compare it with what you hear, a second reading or a simple test.
 - **Work without the system:** the stop on a busy day no longer comes while people practise or at night, no forecast gives it away, and the page shows its price first and names an outage that has to be closed before (#1734).
 - **Emergency drills, no luck and no smoke:** a silent name or an empty lorry cab that nobody asked about is not a good count, also when the person was safe. Nobody walks out through the smoke any more: they take the other door, or the drill shows who is cut off (#1517).

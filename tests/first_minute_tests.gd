@@ -17,6 +17,8 @@ func run() -> void:
 	the_way_round()
 	the_way_back()
 	no_way_out()
+	large_machines()
+	closed_corner()
 	many_floors()
 	who_is_here()
 	saves()
@@ -29,12 +31,19 @@ func business():
 	m.start_business(1)
 	return m
 
+func straight(from: Vector2i, to: Vector2i) -> Array:
+	var path: Array=[]
+	while from!=to:
+		from+=Vector2i(signi(to.x-from.x),0) if from.x!=to.x else Vector2i(0,signi(to.y-from.y))
+		path.append([from.x,from.y])
+	return path
+
 ## A drill with people where the test wants them, seen from a door at 0,0.
 func drill(cells: Array, said: Array=[], kinds: Array=[]) -> Dictionary:
 	var people: Array=[]
 	for index in cells.size():
 		var at: Vector2i=cells[index]
-		var path: Array=Minute.straight(at,Vector2i.ZERO)
+		var path: Array=straight(at,Vector2i.ZERO)
 		people.append({"name":"P%d" % index,"kind":"contractor" if index==cells.size()-1 else kinds[index] if index<kinds.size() else "crew_free","cell":[at.x,at.y],"far":path.size(),"path":path.slice(0,Minute.SECONDS)})
 	return {"at":0,"you":[0,0],"smoke":[30,30],"machine":"Cutting","people":people,"said":said,"closed":false}
 
@@ -193,17 +202,17 @@ func near_smoke(run: Dictionary) -> bool:
 func ways_out() -> void:
 	# A door at 0,0 and one at 20,0: whoever is told at 13,0 has the second one nearer, and the smoke is in between.
 	var run: Dictionary=drill([Vector2i(3,0),Vector2i(13,0),Vector2i(2,0)],["back","leave"])
-	run.people[1].merge({"far":7,"path":Minute.straight(Vector2i(13,0),Vector2i(20,0))},true)
+	run.people[1].merge({"far":7,"path":straight(Vector2i(13,0),Vector2i(20,0))},true)
 	run.smoke=[16,1]
 	check(heard(run,1,"runner") and not near_smoke(run),"nobody is shown walking through the smoke: %s" % str(Minute.play(run)[0]))
 	check(at_second(run,0,Minute.play(run)[0].out-1)==[1,0],"the one you sent goes back the way they came")
 	check(heard(run,1,"cut") and Minute.play(run)[1].out==-1 and Minute.result(run).next=="cut" and Minute.result(run).out==2,"who has no other way is cut off, and that is the next point: %s" % str(Minute.play(run)[1]))
 	run.said=["leave"]
 	check(heard(run,1,"cut") and Minute.play(run)[1].start==-1,"also without a word")
-	run.people[0].merge({"cell":[17,0],"far":17,"path":Minute.straight(Vector2i(17,0),Vector2i.ZERO)},true)
+	run.people[0].merge({"cell":[17,0],"far":17,"path":straight(Vector2i(17,0),Vector2i.ZERO)},true)
 	check(not Minute.play(run)[0].cut,"who stands beside it when the alarm sounds may walk away from it")
 	run.you=[17,0]
-	run.people[0].merge({"cell":[19,0],"far":19,"path":Minute.straight(Vector2i(19,0),Vector2i.ZERO)},true)
+	run.people[0].merge({"cell":[19,0],"far":19,"path":straight(Vector2i(19,0),Vector2i.ZERO)},true)
 	run.said=[]
 	check(Minute.runner(run)!=0,"who is cut off is not sent anywhere")
 	# On a real floor: every machine in turn, people at their places.
@@ -214,13 +223,13 @@ func ways_out() -> void:
 			Minute.start(m,{"hour":id,"detail":"none"})
 			var real: Dictionary=m.s[Minute.KEY].minute
 			real.said=["leave","back"]
-			check(not near_smoke_later(real),"nobody walks into it on the floor: %s %d" % [id,minute])
+			check(wrong_walk(real,real.doors,covered(m))=="","nobody walks into it on the floor: %s %d" % [id,minute])
 			check(not Minute.play(real).any(func(life): return life.cut),"and on the first floor nobody is cut off: %s %d" % [id,minute])
 			check(Model.valid_systems(m.s),"the drill is valid")
 	# Smoke beside the nearer door, so the way is to the other one; with one door that person is cut off.
 	var hall: Dictionary=corridor({},20,[[0,0],[19,0]])
 	var doors: Array=[Vector2i(0,0),Vector2i(19,0)]
-	var one=func(smoke: Array, to: Array) -> Dictionary: return Minute.person("P","crew_free",Vector2i(4,0),to,Minute.search(hall,smoke,to),Minute.search(hall,[],to))
+	var one=func(smoke: Array, to: Array) -> Dictionary: return Minute.person("P","crew_free",Vector2i(4,0),Minute.search(hall,smoke,to),Minute.search(hall,[],to))
 	check(one.call([30,30],doors).path.back()==[0,0],"without smoke the nearer door")
 	check(one.call([1,0],doors).path.back()==[19,0] and not Minute.enters([1,0],one.call([1,0],doors)),"with smoke there the other one")
 	check(Minute.enters([1,0],one.call([1,0],[Vector2i(0,0)])),"and with one door that person is cut off")
@@ -233,8 +242,16 @@ func corridor(run: Dictionary, wide: int, doors: Array) -> Dictionary:
 
 # What follows measures the walks that the replay draws, with its own distances and none of the functions that look for the way.
 
-func in_smoke(run: Dictionary, at: Array) -> bool:
-	return absi(int(at[0])-int(run.smoke[0]))<=1 and absi(int(at[1])-int(run.smoke[1]))<=1
+## The tiles of each machine: the ones on which nothing else can be placed (simulation.gd:blocked).
+func covered(m) -> Array:
+	return m.s.stations.map(func(station): return m.station_cells(station))
+
+## In the smoke of the machine that stands at the alarm, however much of it the drill knows; a made-up drill has one tile.
+func in_smoke(run: Dictionary, at: Array, machines: Array=[]) -> bool:
+	var first: Array=run.smoke[0] if run.smoke[0] is Array else run.smoke
+	var burning: Array=[Vector2i(int(first[0]),int(first[1]))]
+	for cells in machines: if burning[0] in cells: burning=cells
+	return burning.any(func(cell): return absi(int(at[0])-cell.x)<=1 and absi(int(at[1])-cell.y)<=1)
 
 func steps_between(a: Array, b: Array) -> int:
 	return absi(int(a[0])-int(b[0]))+absi(int(a[1])-int(b[1]))
@@ -255,16 +272,10 @@ func wrong_walk(run: Dictionary, doors: Array, machines: Array=[]) -> String:
 				if not doors.any(func(door): return steps_between(last,door)<=1): return "%s is out without a door at 0:%02d from %s" % [run.people[index].name,second,last]
 				break
 			if steps_between(last,at)>1: return "%s jumps from %s to %s" % [run.people[index].name,last,at]
-			if in_smoke(run,at) and not in_smoke(run,last): return "%s walks into the smoke at %s, 0:%02d" % [run.people[index].name,at,second]
-			if at!=last and machines.any(func(box): return box.has_point(Vector2i(int(at[0]),int(at[1])))): return "%s walks over a machine at %s" % [run.people[index].name,at]
+			if in_smoke(run,at,machines) and not in_smoke(run,last,machines): return "%s walks into the smoke at %s, 0:%02d" % [run.people[index].name,at,second]
+			if at!=last and machines.any(func(cells): return Vector2i(int(at[0]),int(at[1])) in cells): return "%s walks over a machine at %s" % [run.people[index].name,at]
 			last=at
 	return ""
-
-func near_smoke_later(run: Dictionary) -> bool:
-	return wrong_walk(run,run.doors).contains("smoke")
-
-func boxes(m) -> Array:
-	return m.s.stations.map(func(station): return Rect2i(Vector2i(int(station.cell[0]),int(station.cell[1])),m.footprint_size(station)))
 
 ## The operator stands one tile from the machine that smokes, and goes round it although the way past it is shorter.
 func the_way_round() -> void:
@@ -278,11 +289,11 @@ func the_way_round() -> void:
 			for worker in m.s.workers: worker.cell=place[1]
 			Minute.start(m)
 			run=Minute.data(m).minute
-			if str(run.smoke)==str(place[0]): break
-		check(str(run.smoke)==str(place[0]),"the alarm is at the third machine: %s" % str(run.smoke))
+			if run.smoke==[place[0]]: break
+		check(run.smoke==[place[0]],"the alarm is at the third machine: %s" % str(run.smoke))
 		run.said=["leave"]
 		var walk: Array=drawn(run,0)
-		check(walk[0]==place[1] and walk.filter(func(at): return at!=place[1] and in_smoke(run,at)).size()<=1 and wrong_walk(run,run.doors,boxes(m))=="","out of the smoke at once and round it: %s %s" % [walk,wrong_walk(run,run.doors,boxes(m))])
+		check(walk[0]==place[1] and walk.filter(func(at): return at!=place[1] and in_smoke(run,at)).size()<=1 and wrong_walk(run,run.doors,covered(m))=="","out of the smoke at once and round it: %s %s" % [walk,wrong_walk(run,run.doors,covered(m))])
 	# Nine tiles of smoke and somebody in the middle of one side: the clear tile beside them, not the door behind the smoke.
 	var site: Dictionary={"floor":range(9).map(func(_y): return "p".repeat(12)),"doors":[[0,4]]}
 	var goes: Array=Minute.way(Minute.search(site,[6,4],[Vector2i(0,4)]),Vector2i(7,4))
@@ -296,8 +307,8 @@ func the_way_back() -> void:
 				var run: Dictionary=drill([Vector2i(stands,0),Vector2i(16,0),Vector2i(2,0)],["what","back","leave","where","who"],["crew_busy","crew_busy"])
 				run.smoke=[3,1]
 				if doors.size()>1:
-					run.people[1].merge({"far":6,"path":Minute.straight(Vector2i(16,0),Vector2i(22,0))},true)
-					run.people[0].merge({"far":22-stands,"path":Minute.straight(Vector2i(stands,0),Vector2i(22,0))},true)
+					run.people[1].merge({"far":6,"path":straight(Vector2i(16,0),Vector2i(22,0))},true)
+					run.people[0].merge({"far":22-stands,"path":straight(Vector2i(stands,0),Vector2i(22,0))},true)
 				if known: corridor(run,23,doors)
 				var where: String="%d doors, from %d, %s" % [doors.size(),stands,"floor known" if known else "older save"]
 				check(Minute.valid_minute(run,0) and wrong_walk(run,doors)=="","nobody comes back through the smoke: %s: %s" % [where,wrong_walk(run,doors)])
@@ -323,19 +334,76 @@ func no_way_out() -> void:
 	two.s.stations[1].cell=[8,2]
 	for turn in 4:
 		Minute.start(two)
-		check(str(Minute.data(two).minute.smoke)=="[8, 2]" and not Minute.play(Minute.data(two).minute).any(func(life): return life.cut),"the alarm is where nobody is shut in")
+		check(Minute.data(two).minute.smoke==[[8,2]] and not Minute.play(Minute.data(two).minute).any(func(life): return life.cut),"the alarm is where nobody is shut in")
 	# The second door locked would leave only the one in the smoke: then the series does not ask for it.
 	m.s.stations[0].cell=[1,5]
 	m.s.site={"width":m.site_width(),"height":m.site_height(),"receiving":[0,5],"dispatch":[m.site_width()-1,5]}
 	check(Minute.hindrance(m)=="" and Minute.start(m).contains("alarm sounds") and Minute.data(m).minute.you==[m.site_width()-1,5],"with a second door there is a drill, led from the clear one")
 	check(not "door" in Series.details(m),"and that door is not locked in a drill")
 
+## Floor 12 x 10 with these machines [cell, rotation, footprint], one door and everybody at their machine.
+func floor_with(door: Array, machines: Array):
+	var m=business()
+	m.s.site={"width":12,"height":10,"receiving":door,"dispatch":door}
+	m.s.stations.resize(machines.size())
+	for index in machines.size():
+		m.s.stations[index].merge({"cell":machines[index][0],"rotation":machines[index][1],"footprint":machines[index][2]},true)
+	for index in m.s.workers.size():
+		var at: Vector2i=m.service_cell(index%machines.size())
+		m.s.workers[index].cell=[at.x,at.y]
+	return m
+
+## The second reader's floors with a machine of several tiles: smoke stands round all of it, not round its first corner.
+func large_machines() -> void:
+	var m=floor_with([0,5],[[[5,4],0,[3,2]],[[9,2],0,[1,1]],[[9,7],0,[1,1]]])
+	check(m.valid_layout() and Minute.start(m).contains("alarm sounds"),"a floor with a large machine")
+	var run: Dictionary=Minute.data(m).minute
+	check(run.smoke==[[5,4],[6,4],[7,4],[5,5],[6,5],[7,5]] and run.people[2].cell==[9,8],"the alarm is at the large machine: %s" % str(run.smoke))
+	for said in [["leave"],["back","leave"],["leave","back"]]:
+		run.said=said.filter(func(id): return Minute.offered(run,id))
+		check(wrong_walk(run,run.doors,covered(m))=="","nobody walks along the machine that smokes: %s %s" % [said,wrong_walk(run,run.doors,covered(m))])
+	check(drawn(run,2).all(func(at): return not in_smoke(run,at,covered(m))),"the third operator goes round it: %s" % str(drawn(run,2)))
+	# b) Its operator stands against its front, in the smoke, two tiles from its first corner too.
+	for at in [[5,6],[7,6],[8,5]]:
+		for person in run.people: person.cell=at
+		run.said=[]
+		run.you=[7,8]
+		check(Minute.runner(run)==-1,"who stands at the machine that smokes is not sent farther in: %s" % str(at))
+	# The replay shows the smoke on the same tiles.
+	var replay=Replay.new(m,run)
+	var shown: Array=replay.smoke
+	replay.free()
+	for y in 10: for x in 12: check((Vector2i(x,y) in shown)==in_smoke(run,[x,y],covered(m)),"smoke in the replay at %d,%d" % [x,y])
+	# c) The far end of the machine touches the only door.
+	m=floor_with([11,5],[[[8,5],0,[3,1]]])
+	check(m.valid_layout() and Minute.start(m)==Minute.NO_WAY and not Minute.data(m).has("minute"),"the blocked door is named")
+	# A machine of an odd shape: no smoke in the corner that it leaves free.
+	m=floor_with([0,5],[[[6,1],0,[4,4]]])
+	m.s.stations[0].shape=["####","#...","#...","#..."]
+	Minute.start(m)
+	check(Minute.data(m).minute.smoke.size()==7 and Minute.smoky(Minute.data(m).minute.smoke,Vector2i(9,1)) and not Minute.smoky(Minute.data(m).minute.smoke,Vector2i(9,4)),"smoke follows the tiles that the machine covers")
+	check(Model.valid_systems(m.s),"and such a drill can be saved")
+
+## The second reader's closed corner at 11,0: no way leads out of it, so nobody takes a break there, and nobody is drilled there.
+func closed_corner() -> void:
+	var m=floor_with([0,5],[[[10,0],0,[1,1]],[[11,1],1,[1,1]],[[5,2],0,[1,1]]])
+	for turn in 30: m.s.minute+=1
+	for index in 3: m.s.workers[index].cell=[[10,1],[10,1],[5,3]][index]
+	m.s.workers.resize(3)
+	check(m.valid_layout() and Minute.start(m,{"hour":"break","detail":"none"}).contains("alarm sounds"),"a break beside the closed corner")
+	var run: Dictionary=Minute.data(m).minute
+	check(run.smoke==[[10,0]] and run.people.all(func(one): return one.cell!=[11,0]),"nobody sits where no way leads out: %s" % str(run.people.map(func(one): return one.cell)))
+	run.said=["leave"]
+	check(wrong_walk(run,run.doors,covered(m))=="","and nobody walks over a machine: "+wrong_walk(run,run.doors,covered(m)))
+	for worker in m.s.workers: worker.cell=[11,0]
+	check(Minute.start(m)==Minute.NO_WAY,"with somebody shut in there, that comes first")
+
 ## Floors of every kind: nobody walks into the smoke whatever is said, and on each of them some play is good.
 func many_floors() -> void:
 	var plays: Array=[]
 	for extra in [[],["contractor"],["back"],["still"],["fear"],["back","contractor"],["back","still"],["back","fear"],["contractor","still"],["contractor","fear"],["still","fear"]]:
 		for order in orders(["leave"]+extra): plays.append(order+["what","where","who"])
-	var seen: Dictionary={"floors":0,"refused":0,"large":0,"two doors":0,"beside the door":0,"starts in the smoke":0,"sent":0}
+	var seen: Dictionary={"floors":0,"refused":0,"large":0,"two doors":0,"beside the door":0,"starts in the smoke":0,"sent":0,"break":0,"locked":0,"odd shape":0}
 	for seed_of in 24:
 		var chance:=RandomNumberGenerator.new()
 		chance.seed=seed_of
@@ -350,6 +418,8 @@ func many_floors() -> void:
 				station.cell=[chance.randi_range(0,wide-2),chance.randi_range(0,tall-2)]
 				station.rotation=chance.randi_range(0,3)
 				station.footprint=[[1,1],[2,1],[2,2],[3,2]][chance.randi_range(0,3)]
+				station.erase("shape")
+				if station.footprint==[3,2] and index%2==0: station.shape=["###","#.."]
 			if seed_of%3==0: m.s.stations[0].cell=[1,5]
 			for index in m.s.workers.size():
 				var at: Vector2i=m.service_cell(index%m.s.stations.size())
@@ -358,17 +428,24 @@ func many_floors() -> void:
 		if not m.valid_layout(): continue
 		seen.floors+=1
 		var doors: Array=[m.s.site.receiving,m.s.site.dispatch]
-		for turn in m.s.stations.size():
-			var said: String=Minute.start(m)
+		var changes: Array=[{},{"hour":"break","detail":"none"}]
+		if doors[0]!=doors[1]: changes.append({"hour":"now","detail":"door"})
+		for turn in m.s.stations.size()*changes.size():
+			var change: Dictionary=changes[turn%changes.size()]
+			var open: Array=[doors[0]] if change.get("detail","")=="door" else doors
+			var said: String=Minute.start(m,change)
 			if said==Minute.NO_WAY:
 				seen.refused+=1
-				check(seed_of%6==0,"only where the one machine stands at the one door: floor %d" % seed_of)
-				break
+				check(seed_of%6==0,"only where the one machine stands at the one door: floor %d %s" % [seed_of,change])
+				continue
 			var run: Dictionary=Minute.data(m).minute
 			if m.s.stations.any(func(station): return station.footprint!=[1,1]): seen.large+=1
-			if seed_of%2==1: seen["two doors"]+=1
+			if m.s.stations.any(func(station): return station.has("shape")): seen["odd shape"]+=1
+			if open.size()>1 and doors[0]!=doors[1]: seen["two doors"]+=1
 			if seed_of%3==0: seen["beside the door"]+=1
-			if run.people.any(func(one): return in_smoke(run,one.cell)): seen["starts in the smoke"]+=1
+			if change.get("hour","")=="break": seen["break"]+=1
+			if change.get("detail","")=="door": seen.locked+=1
+			if run.people.any(func(one): return in_smoke(run,one.cell,covered(m))): seen["starts in the smoke"]+=1
 			var good: bool=false
 			for play in plays:
 				if good and not "back" in play: continue # the walks of the others are the same in every play
@@ -376,12 +453,12 @@ func many_floors() -> void:
 				for id in play: if Minute.offered(run,id): run.said.append(id)
 				if Minute.used(run).words>Minute.WORDS: continue
 				if run.said.has("back"): seen.sent+=1
-				var fault: String=wrong_walk(run,doors,boxes(m))
+				var fault: String=wrong_walk(run,open,covered(m))
 				if fault!="":
-					check(false,"floor %d, %s: %s" % [seed_of,run.said,fault])
+					check(false,"floor %d, %s, %s: %s" % [seed_of,change,run.said,fault])
 					break
 				good=good or Minute.result(run).next=="good"
-			check(good,"some play is good on floor %d, smoke at %s, people at %s, you at %s" % [seed_of,run.smoke,run.people.map(func(one): return one.cell),run.you])
+			check(good,"some play is good on floor %d, %s, smoke at %s, people at %s, you at %s" % [seed_of,change,run.smoke,run.people.map(func(one): return one.cell),run.you])
 			run.said=[]
 	check(seen.values().all(func(many): return many>0) and seen.floors==24,"every kind of floor was there: %s" % str(seen))
 
@@ -425,10 +502,14 @@ func saves() -> void:
 	copy.s=JSON.parse_string(JSON.stringify(m.s))
 	check(Model.valid_systems(copy.s),"a save in the middle of the minute is valid")
 	check(Minute.say(copy,"what")=="Said." and Minute.say(m,"what")=="Said." and JSON.stringify(Minute.play(copy.s[Minute.KEY].minute))==JSON.stringify(Minute.play(m.s[Minute.KEY].minute)),"and goes on the same after loading")
+	# Before the smoke stood round the whole machine, a save kept one tile.
+	var older: Dictionary=copy.s.duplicate(true)
+	older[Minute.KEY].minute.smoke=older[Minute.KEY].minute.smoke[0]
+	check(older[Minute.KEY].minute.smoke.size()==2 and Model.valid_systems(older) and JSON.stringify(Minute.play(older[Minute.KEY].minute))==JSON.stringify(Minute.play(copy.s[Minute.KEY].minute)),"an older save with one tile of smoke goes on")
 	for turn in 200: m.tick()
 	check(Minute.say(m,"where")=="Said." and Minute.valid_state(m.s),"a minute left open goes on later in the shift")
 	check(Sites.FLOOR_KEYS.has(Minute.KEY),"a second site has its own drills")
-	for broken in [["said",["leave","leave"]],["said",["nothing like it"]],["said",["leave","calm","what","where","who"]],["people",[]],["you",[0]],["closed",1],["at",99999],["machine",""],["floor",["xyz"]],["floor",[]],["doors",[]],["doors",[[0]]]]:
+	for broken in [["said",["leave","leave"]],["said",["nothing like it"]],["said",["leave","calm","what","where","who"]],["people",[]],["you",[0]],["smoke",[]],["smoke",[[0]]],["smoke",[[1,2],3]],["closed",1],["at",99999],["machine",""],["floor",["xyz"]],["floor",[]],["doors",[]],["doors",[[0]]]]:
 		var bad: Dictionary=copy.s.duplicate(true)
 		bad[Minute.KEY].minute[broken[0]]=broken[1]
 		check(not Model.valid_systems(bad),"refused: %s %s" % broken)

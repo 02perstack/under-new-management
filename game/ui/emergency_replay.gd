@@ -7,6 +7,7 @@ const Minute=preload("res://game/sim/first_minute.gd")
 var model
 var run: Dictionary
 var lives: Array
+var smoke: Array # the tiles of the floor with smoke
 var second: int=0
 var moving: Tween
 
@@ -14,6 +15,7 @@ func _init(host_model, drill: Dictionary) -> void:
 	model=host_model
 	run=drill
 	lives=Minute.play(run)
+	smoke=Minute.smoke_tiles(run.smoke).keys().filter(model.floor_has)
 	super("plan","",{})
 	legend=[[0,0,L.t("Walks to the door")],[1,1,L.t("Has not set off")],[2,2,L.t("Contractor")],[3,6,L.t("You")]]
 	show_second(0)
@@ -67,9 +69,13 @@ func _draw() -> void:
 	for door in [model.receiving_cell(),model.dispatch_cell()]:
 		draw_rect(box.call(door),UiTheme.INK,false,2.0)
 		write(L.t("Locked") if door==model.dispatch_cell() and Minute.detail(run)=="door" else L.t("Door"),box.call(door).position+Vector2(0.0,-2.0))
-	var smoke: Rect2=box.call(Vector2i(int(run.smoke[0]),int(run.smoke[1])))
-	draw_rect(smoke.grow(2.0),UiTheme.INK,false,3.0)
-	write(L.t("Smoke"),smoke.position+Vector2(0.0,-4.0))
+	for cell in smoke: # a thick line round all of it
+		var at: Rect2=box.call(cell)
+		for side_of in 4:
+			if cell+Minute.STEPS[side_of] in smoke: continue
+			var corners: Array=[at.position,Vector2(at.end.x,at.position.y),at.end,Vector2(at.position.x,at.end.y)]
+			draw_line(corners[(side_of+1)%4],corners[(side_of+2)%4],UiTheme.INK,3.0)
+	if not smoke.is_empty(): write(L.t("Smoke"),box.call(smoke[0]).position+Vector2(0.0,-4.0))
 	mark(6,box.call(Vector2i(int(run.you[0]),int(run.you[1]))).get_center(),INKS[3])
 	for index in lives.size():
 		var at=Minute.where(run.people[index],lives[index],second)
