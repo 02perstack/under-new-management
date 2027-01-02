@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Race another crew:** under Casual Factory two crews play the same bad day from one number, with the same three faults at the same minute, one after the other or on two computers. A board shows both days side by side, decision by decision, and says what decided the race. Nobody has tried it with two crews in one room yet (#1658).
 - **Pay for a year:** in a campaign or sandbox business you can agree the level of the wages for sixteen shifts and add a team bonus or a share in the profit. A bonus can go wrong: people speak less about problems. The page shows who left, deliveries on time and cost together (#1638).
 - **The list on the door** is a dilemma about an old injustice that two groups remember differently. Repair takes four chapters, and the end says what stays open. It is a draft by an AI tool that nobody has reviewed.
 - **The table at the gate** is a dilemma about refusing a rule calmly and together. The refusal costs those who take part, the rule changes slowly, and no end is clean. It is a draft by an AI tool that nobody has reviewed.

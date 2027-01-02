@@ -139,6 +139,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
+    "crew_race_tests.gd",
     "crew_standards_tests.gd",
     "crew_switch_tests.gd",
     "crew_wellbeing_tests.gd",
@@ -2877,6 +2878,10 @@
     },
     "sensor_check_tests.gd": {
       "pattern": "PASS: a sensor that can be wrong",
+      "count": 1
+    },
+    "crew_race_tests.gd": {
+      "pattern": "PASS: \\d+ crew race checks",
       "count": 1
     }
   }

@@ -39,6 +39,8 @@ var moments: Array=[]
 var picked: int=0
 var own_shift: bool=true
 var class_only: bool=false # opened from the team results or a lesson: no shift of its own to compare
+var verdict: Label # who won the race, above both days
+var race: Dictionary={} # #1658: two crews side by side, from crew_race_ui.gd: {"title","heads","verdict","note","rows","actions"}
 var lines: Array=[] # {"text","turn"}, never written to a file
 var lines_shown: bool=false
 var prompt: int=0
@@ -92,6 +94,10 @@ func setup(parent: Control, plan: Callable, ghost: Callable, cover_report: Calla
 	content=VBoxContainer.new()
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	content.minimum_size_changed.connect(func(): if visible: place.call_deferred())
+	verdict=cell("")
+	verdict.name="Verdict"
+	verdict.add_theme_font_override("font",UiTheme.heading_font())
+	content.add_child(verdict)
 	talk=VBoxContainer.new()
 	talk.name="Talk"
 	content.add_child(talk)
@@ -128,6 +134,7 @@ func prediction_note() -> String:
 
 func open() -> void:
 	cover.call()
+	race={}
 	data=Board.gather(plan_of.call(),ghost_of.call(),prediction_note())
 	var teams: Array=teams_of.call() if teams_of.is_valid() else []
 	own_shift=teams.size()<2
@@ -135,6 +142,16 @@ func open() -> void:
 
 ## Without a shift of its own: the results of a class, or only the lines after a lesson.
 func open_class(teams: Array, back: Callable, at: String="") -> void:
+	race={}
+	show_class(teams,back,at)
+
+## #1658: the two days of a race, and under them the three moments in which the crews differ most.
+func open_race(sheet: Dictionary, crews: Array, back: Callable) -> void:
+	race=sheet
+	show_class(crews,back)
+	turned.emit() # the actions of this race are new
+
+func show_class(teams: Array, back: Callable, at: String="") -> void:
 	cover.call()
 	own_shift=false
 	begin(teams,true,back)
@@ -203,18 +220,28 @@ func shown(id: String, value: int, text: String) -> String:
 	return text if parts.size()<2 else L.f("%d of %d",[int(parts[0]),int(parts[1])])
 
 func rebuild() -> void:
-	find_child("Title",true,false).text=L.t("CLASS DEBRIEF") if class_only else L.t("CASE DEBRIEF · prediction, outcome and unchanged Ghost")
+	find_child("Title",true,false).text=race.title if not race.is_empty() else L.t("CLASS DEBRIEF") if class_only else L.t("CASE DEBRIEF · prediction, outcome and unchanged Ghost")
 	find_child("BoardBack",true,false).text=L.t("Back") if class_only else L.t("Back to the report")
 	find_child("ExportPage",true,false).visible=not class_only
 	Talk.fill(self)
-	grid.visible=mode.is_empty() and not class_only
-	if class_only:
+	grid.visible=mode.is_empty() and (not class_only or not race.is_empty())
+	content.move_child(talk,1 if race.is_empty() else 2)
+	verdict.visible=mode.is_empty() and not race.is_empty()
+	verdict.text="\n".join([race.get("note",""),race.get("verdict","")]).strip_edges()
+	verdict.add_theme_font_size_override("font_size",words())
+	fill_race_actions()
+	if class_only and race.is_empty():
 		size_buttons()
 		return
 	full_button.text=L.t("Exit full screen") if fullscreen else L.t("Show full screen")
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
+	grid.columns=4 if race.is_empty() else maxi(1,race.heads.size())
+	if not race.is_empty():
+		fill_race()
+		size_buttons()
+		return
 	for head in ["",L.t("PREDICTED"),L.t("OUTCOME"),L.t("GHOST (unchanged)")]: grid.add_child(cell(head,true))
 	var note: String=data.prediction if not str(data.prediction).is_empty() else L.t("No prediction was recorded.")
 	for index in data.rows.size():
@@ -265,6 +292,29 @@ func rebuild() -> void:
 		place_of.add_child(link)
 		grid.add_child(place_of)
 	size_buttons()
+
+func fill_race_actions() -> void:
+	var actions: Container=full_button.get_parent()
+	for child in actions.get_children():
+		if not child.has_meta("race"): continue
+		actions.remove_child(child)
+		child.queue_free()
+	for row in race.get("actions",[]):
+		var made=Button.new()
+		made.name=row[0]
+		made.text=row[1]
+		made.set_meta("race",true)
+		made.pressed.connect(row[2])
+		actions.add_child(made)
+
+func fill_race() -> void:
+	for head in race.heads: grid.add_child(cell(head,true))
+	for row in race.rows:
+		for index in row.size():
+			var part: Label=cell(row[index])
+			part.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+			if index==0: part.add_theme_font_override("font",UiTheme.heading_font())
+			grid.add_child(part)
 
 func export_page() -> void:
 	DocumentExchange.save_text(get_parent(),"shift_debrief.html",page(plan_of.call(),ghost_of.call(),prediction_note()),func(outcome: Dictionary):

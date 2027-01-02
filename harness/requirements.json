@@ -39234,5 +39234,76 @@
   "ACC-6806"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-6900",
+ "description": "One number gives two crews the same start, the same orders and the same three faults at the same minute, whatever a crew does (#1658, criterion 1)",
+ "acceptance": "crew_race_tests.gd: same_day: equal openings, seven numbers with and without decisions, every fault at its planned minute, a save in the middle",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/crew_race.gd",
+  "game/main.gd"
+ ],
+ "tests": [
+  "tests/crew_race_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6901",
+ "description": "A finished day is kept once and goes to the other crew as a file; a file with another day under the same number is refused (#1658)",
+ "acceptance": "crew_race_tests.gd: files: kept once, the first day counts, two crews with one name, a third crew, and files without a race, unfinished, or with other orders, faults or rules",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/crew_race.gd"
+ ],
+ "tests": [
+  "tests/crew_race_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6900"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6902",
+ "description": "One board shows both days of a race beside each other: who won and by which figure, what each crew met, and each decision with its time (#1658, criterion 2)",
+ "acceptance": "crew_race_tests.gd: played and small_windows: from the menu and from the shift report, the figures of the simulation, Back, and Spanish with large text at 844x390 and 800x600",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/crew_race_ui.gd",
+  "game/ui/debrief_board.gd"
+ ],
+ "tests": [
+  "tests/crew_race_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6900",
+  "ACC-6901"
+ ],
+ "next_action": "None."
+},
+{
+ "id": "ACC-6903",
+ "description": "Two crews race on two computers in one room (#1658, criterion 3)",
+ "acceptance": "Two people or crews play one number on two computers, exchange the files and read the board on both",
+ "release": "v1",
+ "owner": "Candidate acceptance",
+ "status": "open",
+ "sources": [
+  "game/ui/crew_race_ui.gd"
+ ],
+ "tests": [],
+ "dependencies": [
+  "ACC-6902"
+ ],
+ "next_action": "Play it with two crews in one room. Nobody has done this yet."
 }
 ]
