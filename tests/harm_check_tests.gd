@@ -228,6 +228,7 @@ func role_pages() -> void:
 	check(text().contains("Elsa Brandt") and text().contains(L.t("WHO PAID FOR THIS DAY")) and not text().contains(L.t(Lines.NOT_A_WIN)),"a dilemma names her and cannot be won: "+text().left(400))
 
 func shift_report() -> void:
+	root.size=Vector2i(1440,900) # alone in its process a headless suite starts with a tiny window
 	game.shell.launch(1,false)
 	await settle()
 	for harmed in [false,true]:
