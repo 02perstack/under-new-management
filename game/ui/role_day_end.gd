@@ -11,6 +11,7 @@ const Challenge=preload("res://game/ui/answer_challenge.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Own=preload("res://game/ui/role_day_own.gd")
 const HardScene=preload("res://game/ui/hard_scene.gd")
+const Clock=preload("res://game/ui/role_day_clock.gd")
 const HarmLines=preload("res://game/ui/harm_lines.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const SURE=["It is a guess","I think so","I am fairly sure","I am certain"]
@@ -74,7 +75,7 @@ static func score(ctx: Dictionary) -> String:
 	var total: int=ctx.day.goals.size()
 	# Where the goals are agreed anew each time, two results cannot be compared, so no best is kept (#1570).
 	if not ctx.job.is_empty() or RoleDay.assessed.has(ctx.id) or RoleDay.open_cases().get(ctx.id,{}).has("play_goals_open"): return L.f("Goals met: %d of %d.",[known(ctx),total])
-	return L.f("Goals met: %d of %d. Your best: %d.",[known(ctx),total,best(ctx.game,ctx.id,known(ctx))])
+	return L.f("Goals met: %d of %d. Your best: %d.",[known(ctx),total,best(ctx.game,ctx.id,known(Clock.calm(ctx)))])
 
 static func best(game, id: String, met: int) -> int:
 	var most: int=maxi(met,int(game.shell.settings.get_value(Days.SECTION,id,0)))
@@ -106,7 +107,7 @@ static func result(ctx: Dictionary) -> void:
 	elif not withheld(ctx).is_empty():
 		ctx.game.shell.settings.set_value(LATER,ctx.id,{"picks":ctx.picks,"version":ctx.version,"day":Journal.today(),"expects":false,"shown":false})
 		ctx.game.shell.store_settings()
-	begin(ctx,[L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.") if ctx.dilemma else "",harm(ctx),score(ctx),"" if ctx.dilemma else goal_lines(ctx),nobody(ctx),course(ctx),L.t(PRIVATE)])
+	begin(ctx,[L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it.") if ctx.dilemma else "",harm(ctx),score(ctx),"" if ctx.dilemma else goal_lines(ctx),Clock.cost(ctx),nobody(ctx),course(ctx),L.t(PRIVATE)])
 	var field: LineEdit=ProjectPanel.add_input(ctx.game.report_links,"Explanation",L.t("What made the difference? Explain it before the game does."))
 	field.max_length=Journal.LIMIT
 	var go=func():

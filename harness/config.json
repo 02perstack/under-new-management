@@ -457,6 +457,7 @@
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_chiefs_tests.gd",
+    "role_day_clock_tests.gd",
     "role_day_customers_tests.gd",
     "role_day_directors_tests.gd",
     "role_day_end_tests.gd",
@@ -2882,6 +2883,10 @@
     },
     "crew_race_tests.gd": {
       "pattern": "PASS: \\d+ crew race checks",
+      "count": 1
+    },
+    "role_day_clock_tests.gd": {
+      "pattern": "PASS: \\d+ role day clock checks",
       "count": 1
     }
   }
