@@ -222,7 +222,7 @@ func export_checks() -> void:
 	for path in scripts("res://game"):
 		if FileAccess.get_file_as_string(path).contains("practice_journal"): users.append(path.get_file())
 	users.sort()
-	check(users==["daily_habit.gd","daily_habit_ui.gd","decision_log.gd","intent_log.gd","lesson_list.gd","method_cases_ui.gd","module_player.gd","next_cases_ui.gd","own_method.gd","own_rules.gd","plant_hazard_ui.gd","practice_journal.gd","practice_journal_ui.gd","report_dialogs.gd","role_day_end.gd","role_day_own.gd","same_bench.gd","skill_curve_ui.gd"],"ACC-4281: only the screens that open it know the journal: "+str(users))
+	check(users==["daily_habit.gd","daily_habit_ui.gd","decision_log.gd","follow_up_ui.gd","intent_log.gd","lesson_list.gd","method_cases_ui.gd","module_player.gd","next_cases_ui.gd","own_method.gd","own_rules.gd","plant_hazard_ui.gd","practice_journal.gd","practice_journal_ui.gd","report_dialogs.gd","role_day_end.gd","role_day_own.gd","same_bench.gd","skill_curve_ui.gd"],"ACC-4281: only the screens that open it know the journal: "+str(users))
 
 func files_with(text: String, folder: String) -> Array:
 	var found: Array=[]

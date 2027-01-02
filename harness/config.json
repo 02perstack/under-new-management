@@ -218,6 +218,7 @@
     "flow_metrics_tests.gd",
     "flow_modules_tests.gd",
     "focus_rules_tests.gd",
+    "follow_up_tests.gd",
     "foreign_order_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
@@ -2877,6 +2878,10 @@
     },
     "sensor_check_tests.gd": {
       "pattern": "PASS: a sensor that can be wrong",
+      "count": 1
+    },
+    "follow_up_tests.gd": {
+      "pattern": "PASS: follow up",
       "count": 1
     }
   }

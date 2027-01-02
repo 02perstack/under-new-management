@@ -227,6 +227,7 @@ static func explain(ctx: Dictionary) -> void:
 	if ctx.job.is_empty() and not RoleDay.assessed.has(ctx.id): game.report_link(L.t("Play the day again"),func(): Days.show_day(game,ctx.id,[],ctx.back,ctx.home,{},ctx.version))
 	if game.shell.settings.get_value("gameplay","trainer_controls",false): game.report_navigation_link(L.t("Question the learner aloud"),func(): explain(ctx),func(): preload("res://game/ui/oral_exam_ui.gd").of_case(game,ctx.id,RoleDay.text(ctx.role.title,L.spanish()),ctx.picks,ctx.dilemma))
 	if not ctx.dilemma and not RoleDay.assessed.has(ctx.id): game.report_link(L.t(Challenge.LINK),func(): Challenge.open(game,challenge(ctx),func(): explain(ctx),Days.leave(game,ctx.get("back",Callable())) if ctx.role.has("warning") else Callable()))
+	game.report_link(L.t("Agree one action at work"),func(): preload("res://game/ui/follow_up_ui.gd").open(game,("dilemma/" if ctx.dilemma else "role_day/")+ctx.id))
 	if not ctx.job.is_empty(): game.report_link(L.t("Your career"),func(): game.inspector_history.up(game,"CAREER",ctx.job.back))
 	elif ctx.dilemma:
 		if not ctx.role.has("warning"): game.report_link(L.t(ctx.home),ctx.back)

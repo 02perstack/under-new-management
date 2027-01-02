@@ -8,6 +8,7 @@ const Modules=preload("res://game/sim/method_modules.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
+const FollowUp=preload("res://game/ui/follow_up_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
@@ -182,6 +183,7 @@ static func show(game, opening: String="") -> void:
 			row.name="Lesson_"+str(m.id)
 			row.theme_type_variation="ChipButton"
 			ctx.rows[m.id]=row
+	if not Journal.due_actions().is_empty(): game.report_link(L.t("An agreed action is due"),func(): FollowUp.open(game)).name="ActionDue"
 	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
 	var finger: float=UiTheme.on_screen(UiTheme.TARGET,UiTheme.window_pixels(game.get_window()))
 	for link in game.report_links.get_children():

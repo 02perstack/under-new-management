@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Agree one action:** from the end of a lesson or role day, write one action, a date and who will ask; the game brings it back on that date and saves a page for the manager. It stays on this device (#1669).
 - **Pay for a year:** in a campaign or sandbox business you can agree the level of the wages for sixteen shifts and add a team bonus or a share in the profit. A bonus can go wrong: people speak less about problems. The page shows who left, deliveries on time and cost together (#1638).
 - **The list on the door** is a dilemma about an old injustice that two groups remember differently. Repair takes four chapters, and the end says what stays open. It is a draft by an AI tool that nobody has reviewed.
 - **The table at the gate** is a dilemma about refusing a rule calmly and together. The refusal costs those who take part, the rule changes slowly, and no end is clean. It is a draft by an AI tool that nobody has reviewed.

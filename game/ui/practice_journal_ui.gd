@@ -84,6 +84,7 @@ static func render(ctx: Dictionary, editing: Dictionary={}, message: String="") 
 	if ctx.about!="": label(L.f("Notes about: %s",[subject(ctx.about)]),body).name="Subject"
 	label(L.t("Your notes stay in a file on this device. No report, save, export or shared file contains them. Anyone who can open this game on this device can read them."),body)
 	if Journal.kept_aside!="": label(L.f("Part of the journal could not be read and was left out. The file as it was is kept as %s." if Journal.in_part else "The journal could not be read. It was kept as %s and a new one was started.",[Journal.kept_aside]),body)
+	else: button(L.t("Follow up at work"),"FollowUpOpen",body,func(): load("res://game/ui/follow_up_ui.gd").open(ctx.dialog))
 	var field: LineEdit=null
 	if ctx.about!="" or not editing.is_empty():
 		field=LineEdit.new()

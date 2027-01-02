@@ -39234,5 +39234,28 @@
   "ACC-6806"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-7100",
+ "description": "A team leader agrees one action with their own manager: the action, a date and who will ask, from the end of a lesson or role day. It comes back on the date and can be saved as a page for the manager (#1669).",
+ "acceptance": "follow_up_tests.gd: a date of the calendar today or later, due on and after its date and not before, a clock set back, an older journal, one bad entry, a file that cannot be written, the window by keyboard at 800x600 in Spanish with large text, the page for the manager, and the link on the Learn page.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/follow_up_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/module_player.gd",
+  "game/ui/role_day_end.gd",
+  "game/ui/lesson_list.gd",
+  "game/ui/practice_journal_ui.gd"
+ ],
+ "tests": [
+  "tests/follow_up_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-4280"
+ ],
+ "next_action": "None."
 }
 ]
