@@ -184,6 +184,7 @@ func cheap() -> void:
 		var market=Figures.opening()
 		set_cash(market.firms[0].model,80000.0)
 		check(Season.begin(market,case[0],0,"",case[1]).is_empty() and not market.outside.has("cheap"),"the first quarter begins")
+		market.firms[0].model.Ledger.post_accruals(market.firms[0].model) # the books take small costs later, and profit reads the books
 		check(is_equal_approx(market.season.profit[0]-Season.Standings.profit(market.firms[0].model),Rivals.CHEAP_LINE if case[1] else 0),"The simple line costs its price, once.")
 		market.season.left=1
 		shift(market)
