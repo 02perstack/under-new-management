@@ -428,7 +428,7 @@ func saves() -> void:
 	for turn in 200: m.tick()
 	check(Minute.say(m,"where")=="Said." and Minute.valid_state(m.s),"a minute left open goes on later in the shift")
 	check(Sites.FLOOR_KEYS.has(Minute.KEY),"a second site has its own drills")
-	for broken in [["said",["leave","leave"]],["said",["nothing like it"]],["said",["leave","calm","what","where","who"]],["people",[]],["you",[0]],["closed",1],["at",99999],["machine",""]]:
+	for broken in [["said",["leave","leave"]],["said",["nothing like it"]],["said",["leave","calm","what","where","who"]],["people",[]],["you",[0]],["closed",1],["at",99999],["machine",""],["floor",["xyz"]],["floor",[]],["doors",[]],["doors",[[0]]]]:
 		var bad: Dictionary=copy.s.duplicate(true)
 		bad[Minute.KEY].minute[broken[0]]=broken[1]
 		check(not Model.valid_systems(bad),"refused: %s %s" % broken)
@@ -501,6 +501,18 @@ func screen() -> void:
 	replay.queue_redraw()
 	await process_frame
 	check(replay.custom_minimum_size.y>100 and replay.size.x>200,"the floor has room: %s" % replay.size)
+	# A floor with no clear way out says so in place of the button, here and in the series.
+	var kept: Array=m.s.stations
+	m.s.stations=[kept[0].duplicate(true)]
+	m.s.stations[0].cell=[1,5]
+	press("Repeat until it holds")
+	await process_frame
+	check(page().contains("no clear way out") and named("NextAlarm")==null,"said before the next drill: "+page())
+	press("Emergency drills")
+	press("Practise the first minute")
+	await process_frame
+	check(page().contains("no clear way out") and named("Alarm")==null,"and on the page of the minute: "+page())
+	m.s.stations=kept
 	root.size=Vector2i(844,390)
 	for frame in 4: await process_frame
 	var pages=game.operations_desk.safety_management
