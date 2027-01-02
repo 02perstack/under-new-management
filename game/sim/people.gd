@@ -96,8 +96,7 @@ static func end_temporary(model) -> void:
 		worker.departed={"minute":int(model.s.minute),"shift":current_shift(model),"cause":"temporary cover ended"}
 		worker.task="Left the company"
 		worker.path=[]
-		if int(model.s.business.get("lead",-1))==index: model.s.business.lead=-1
-		if int(model.s.business.get("purchasing_backup",-1))==index: model.s.business.purchasing_backup=-1
+		CrewWellbeing.release_posts(model.s,index)
 		model.log_f("%s has left the company (%s). Their assignments are released.",[worker.name,worker.departed.cause])
 
 static func overtime_cost_cents(model, plan: Dictionary) -> int:

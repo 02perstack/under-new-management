@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Two sites in an older save:** each site has its own vehicles, dock doors and markings again, and the main site can be entered.
 - **Learn, A visit before the design:** a shop orders a bigger cabinet; watch how people work there, then design what they need. A draft, not reviewed.
 - **Learn, An ordinary day or a change:** look at thirty ordinary days, then react to or wait out ten more, and see from the same days what each way gives. Then judge three lines of which some have really changed. A draft, not reviewed.
 - **Saves, sites and people who leave:** a save with two deliveries in one minute loads, and so does a very old one with material on the road. Carts and the wear of the floor stay at their own site. Somebody under notice who finished a practice really leaves, and nobody waits for a promise to a person who is gone.

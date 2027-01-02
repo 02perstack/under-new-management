@@ -37333,7 +37333,7 @@
 {
  "id": "ACC-6850",
  "description": "Every key of the state and of a person has a decided home: one for each site, one for the business, or short-lived.",
- "acceptance": "every_feature_tests.gd: the keys the sources write and the keys a played campaign holds are compared with FLOOR_KEYS and the tables of the suite; a business record may not name a person, a machine or a tile of one floor.",
+ "acceptance": "every_feature_tests.gd: the keys the sources write and the keys a played campaign holds are compared with FLOOR_KEYS and the tables of the suite; a business record may not name a person, a machine or a tile of one floor. The keys of a person are read under every name the sources use for one, through constants, and from the dictionary of somebody new.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37367,7 +37367,7 @@
 {
  "id": "ACC-6852",
  "description": "An older save without a record that came later loads and goes on.",
- "acceptance": "every_feature_tests.gd: each key that the first public save did not have is taken away, and the game loads and plays a shift on.",
+ "acceptance": "every_feature_market_tests.gd: each key that the first public save did not have is taken away, and the game loads and plays a shift on.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37375,6 +37375,7 @@
   "game/sim/ledger.gd"
  ],
  "tests": [
+  "tests/every_feature_market_tests.gd",
   "tests/every_feature_tests.gd"
  ],
  "dependencies": [],
@@ -37399,7 +37400,7 @@
 {
  "id": "ACC-6854",
  "description": "Somebody who is ill, has the day off or leaves in the middle of a feature breaks nothing, and nothing open waits for somebody who is gone.",
- "acceptance": "every_feature_people_tests.gd: each feature that names a person is played on for each of the three.",
+ "acceptance": "every_feature_people_tests.gd: each feature that names a person is played on for each of the three. Whom a feature waits for is found while they are there, so the check after they have left can fail; where a name may stay, the suite gives the reason in words; where it stays until somebody else is named, somebody else is named.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37418,15 +37419,17 @@
 {
  "id": "ACC-6855",
  "description": "A firm of a class market gets the same result with and without the stories of the crew.",
- "acceptance": "every_feature_tests.gd: the same firm is played with and without them, and no such record may appear.",
+ "acceptance": "every_feature_market_tests.gd: a firm plays three shifts with each feature, and its orders, cash and tiredness equal the results stored in fixtures/market-firm-results.json, so that a rule that forgets to ask whether somebody leads the crew is seen; no such record may appear.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
  "sources": [
   "game/sim/simulation.gd",
-  "game/sim/market.gd"
+  "game/sim/market.gd",
+  "fixtures/market-firm-results.json"
  ],
  "tests": [
+  "tests/every_feature_market_tests.gd",
   "tests/every_feature_tests.gd"
  ],
  "dependencies": [],
@@ -37487,5 +37490,26 @@
   "ACC-6856"
  ],
  "next_action": "A person who teaches statistical thinking reads the page."
+},
+{
+ "id": "ACC-6858",
+ "description": "A save from when two sites shared their vehicles, dock doors, markings, preparation, promised weeks and installations gives each site its own, and both can be entered (#293, #371)",
+ "acceptance": "site_market_tests.gd: a save as the older game wrote it, with either site in view and with or without the vehicles of a scenario, is loaded, switched, saved, loaded again and played on; every vehicle, door, marking, load, operating record, agreement and installation is at its own site, none is lost or doubled. every_feature_tests.gd: the same for each feature.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/site_split.gd",
+  "game/sim/site_market.gd",
+  "game/sim/simulation.gd"
+ ],
+ "tests": [
+  "tests/site_market_tests.gd",
+  "tests/every_feature_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6853"
+ ],
+ "next_action": "None."
 }
 ]

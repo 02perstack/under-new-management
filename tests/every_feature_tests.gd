@@ -25,17 +25,17 @@ const COMPANY=["minute","cash","earned","travel","completed","late","released","
 	"improvements","industry_circuit","interventions","inventory_ledger","item_dock_sequence","item_inventory","labour_draft","learner_attempt","method_cases","method_modules","name_after_cases",
 	"organisation","player_campaign","production_definition","projects","quality_costs","quality_review_due","quality_standard","rca_evidence","regional_network","release_paused",
 	"release_rule","responsibility","rework","risk_register","safety_recovery","scheduling_rules","scrap_trail","shift_change_minutes","shift_track","site_full_warned","site_stock","small_bets",
-	"standard_costs","timeline","turnaround","workplace"]
+	"standard_costs","timeline","turnaround","workplace","goal_met_at"]
 ## Gone by the next shift, or never saved.
 const SHORT=["quality","replay_objective","hand_send","quality_hold","intent"]
 ## What a person carries; it goes with them to another site, so it may name a colleague only where take_last_worker drops that.
 const WORKER=["name","skills","cell","previous","path","job","station","task","remaining","training","train_kind","worked","note","department","appearance","wellbeing","processing_total",
 	"direct_paid","direct_job","direct_work_order","duty","break_until","departed","incident_absences","personal_leave","thanks","practice","practice_learner","reserved_work","development_goals",
 	"sign_off_window","sign_off_history","heavy","licences","overtime_log","restricted_duties","shift_change_until","trial_absence_until","night_off",
-	"wellbeing.fatigue","wellbeing.morale","wellbeing.ambition","wellbeing.served","wellbeing.unserved_shifts","wellbeing.career","wellbeing.last_review","wellbeing.request","wellbeing.notice",
+	"role","temporary","wage","availability","wellbeing.fatigue","wellbeing.morale","wellbeing.ambition","wellbeing.served","wellbeing.unserved_shifts","wellbeing.career","wellbeing.last_review","wellbeing.request","wellbeing.notice",
 	"departed.minute","departed.shift","departed.cause"]
 ## The stories of a crew that somebody leads (crew_lives_on in simulation.gd). A firm of a class market never gets one.
-const STORIES=["standards","spoke_up","wellbeing.signs","wellbeing.slipped","departed.gap"]
+const STORIES=["standards","spoke_up","learned","wellbeing.signs","wellbeing.slipped","departed.gap"]
 ## No line in features() brings these into play yet, so parts 2 to 5 say nothing about them. A new key does not belong here.
 const NOT_PLAYED=["activity_pools","appraisals","board_targets","budget_book","changed_rule","demand_plan","department_measure","factory_finish","financing","friday","gemba_walk","guidance",
 	"hoshin","improvements","industry_circuit","interventions","inventory_ledger","item_dock_sequence","item_inventory","labour_draft","learner_attempt","method_cases","method_modules",
@@ -44,15 +44,16 @@ const NOT_PLAYED=["activity_pools","appraisals","board_targets","budget_book","c
 	"small_bets","standard_costs","timeline","turnaround","workplace","replay_objective","hand_send","quality_hold","intent",
 	"continuity","crew_plan","five_s","floor_walks","hazards","inherited","item_store_cell","kaizen_event","links","neighbours","outbound","packaging","passed_on","poka_yoke",
 	"public_crisis","roles","room_works","safety_authority","safety_ergonomics","safety_psychosocial","shipping","site_base","site_item_next","site_items","utility_interruption","weekly_review",
-	"direct_work_order","heavy","overtime_log","restricted_duties","shift_change_until","trial_absence_until","night_off"]
-## The pattern reads `worker.at=` and `worker.crane=` in two files where `worker` is no member of the crew.
-const NOT_OF_A_WORKER=["at","crane"]
+	"direct_work_order","heavy","overtime_log","restricted_duties","shift_change_until","trial_absence_until","night_off","goal_met_at"]
+## The patterns read these where the name is no member of the crew: a place in a drawing, a person in a day plan, a copied model.
+const NOT_OF_A_WORKER=["at","crane","busy","s"]
+const PERSON="\\b(?:worker|learner|mentor|person|other|member|pupil|operator|colleague|teacher|workers\\[[^\\[\\]]*\\])"
 ## A place in a crew, a machine or a tile in a record of the whole business, and why it harms nobody.
 const POSITIONS={"jobs/last_operator":"every order has its site, and take_last_worker drops it","jobs/cell":"every order has its site","sites/parked":"each floor set aside is its own",
 	"business/large_order/told":"a minute, not a person","live_exercise/faults/target":"the site cannot be left while the fault is to come",
 	"business/shift_problem/next":"drawn at the end of a shift, when no site can be opened or left","business/shift_problem/now":"over once the shift runs, and it keeps the names"}
 ## Older saves: what came into the game together is taken away together, and what the first public version already wrote is left.
-const TOGETHER={"worker.practice":["worker.practice_learner"],"worker.practice_learner":["worker.practice"],"process_audit":["station.instruction"]}
+const TOGETHER={"worker.licences":["fleet"],"maintenance":["station.holds"],"worker.availability":["worker.temporary"],"worker.practice":["worker.practice_learner"],"worker.practice_learner":["worker.practice"],"process_audit":["station.instruction"]}
 const ALWAYS_THERE=["mode","completed_before_shift","wellbeing.fatigue","wellbeing.morale","wellbeing.ambition","wellbeing.served","departed.minute","departed.shift","departed.cause"]
 ## These still need somebody, so the site says so and cannot be opened: see drop_finished_records in site_market.gd.
 const NEEDS_THEM=["a planned absence"]
@@ -70,92 +71,120 @@ class Ears extends Logger:
 		if type==ERROR_TYPE_SCRIPT: heard.append("%s:%d %s %s %s" % [file.get_file(),line,function,code,rationale])
 
 
-## {name: [the person it names or -1, what brings it into play, whom it still waits for]}
+## {name: [the person it names or -1, what brings it into play, whom it still waits for, how somebody else can take their place]}
+## The third entry is a function that gives the crew numbers of the people it waits for, and it must give the named person while they are
+## there, so that the check after they have left can fail. Where a name may stay, the reason stands there in words.
+## The fourth is only for what keeps the name until somebody else is named: it does that, and says whether it worked.
 func features() -> Dictionary:
-	var nobody: Callable=func(_m): return []
 	var all: Dictionary={
 		"a sign of tiredness":[1,func(m):
 			m.s.workers[1].wellbeing.fatigue=900
-			Signs.follow(m,m.s.workers[1]),func(m): return here(m,func(w): return int(w.wellbeing.fatigue)>=800)],
+			Signs.follow(m,m.s.workers[1]),func(m): return Wellbeing.exhausted(m).map(func(w): return m.s.workers.find(w))],
 		"a promise":[1,func(m): Talk.hold(m,1,"attendance","listen_first"),func(m): return trusted(m,func(rec): return int(rec.get("commitment",{}).get("kept",0))==-1)],
 		"a broken promise":[1,func(m):
 			Talk.hold(m,1,"attendance","listen_first")
-			Talk.follow_through(m,1,false),nobody],
+			Talk.follow_through(m,1,false),"It is settled: trust has fallen, and nothing is owed any more."],
 		"somebody who spoke up":[1,func(m):
 			Safety.report(m,1,0,"Noise","It is too loud here.","concern",false)
 			Spoke.advance(m),func(m): return [] if Spoke.followed(m)<0 else [Spoke.followed(m),Spoke.waiting(m.s.workers[Spoke.followed(m)][Spoke.KEY])]],
 		"a notice":[1,func(m): m.s.workers[1].wellbeing.notice={"given_shift":START-1,"leave_shift":START+1,"cause":"finished exhausted"},
-			func(m): return here(m,func(w): return w.wellbeing.has("notice") and int(w.wellbeing.notice.leave_shift)<=int(m.s.business.shift))],
-		"a gap somebody left":[2,func(m): Wellbeing.depart(m,1),nobody],
+			func(m): return Wellbeing.leavers(m).map(func(w): return m.s.workers.find(w))],
+		"a gap somebody left":[2,func(m): Wellbeing.depart(m,1),"The gap names who left and the step. Nobody has to fill it."],
 		"thanks":[1,func(m):
 			Safety.report(m,1,0,"Noise","It is too loud here.","concern",false)
-			Thanks.say(m,1,Thanks.deeds(m,1)[0],"better","public"),nobody],
-		"practice":[1,func(m): m.mentor_worker(0),func(m): return here(m,func(w): return w.has("practice_learner") or w.has("practice") and int(w.practice.remaining)>0)],
-		"a lesson":[0,func(m): Teaching.begin(m,0),func(m): return here(m,func(w): return w.has("practice_learner") or w.has("practice") and int(w.practice.remaining)>0)],
-		"a course":[1,func(m): m.train(1),func(m): return here(m,func(w): return int(w.training)>0)],
-		"crew standards":[1,func(m): Standards.agree(m),nobody],
+			Thanks.say(m,1,Thanks.deeds(m,1)[0],"better","public"),"It was said. Nothing follows from it."],
+		"practice":[1,func(m): m.mentor_worker(0),func(m): return whose(m,func(w): return w.has("practice_learner") or w.has("practice") and int(w.practice.remaining)>0)],
+		"a lesson":[0,func(m): Teaching.begin(m,0),func(m): return whose(m,func(w): return w.has("practice_learner") or w.has("practice") and int(w.practice.remaining)>0)],
+		"a course":[1,func(m): m.train(1),func(m): return whose(m,func(w): return int(w.training)>0)],
+		"crew standards":[1,func(m):
+			Standards.agree(m)
+			m.s.crew_standards.slip={"minute":int(m.s.minute),"rule":0,"who":str(m.s.workers[2].name),"by":str(m.s.workers[1].name)},func(m): return [] if Standards.book(m).slip.is_empty() else whose(m,func(w): return w.name==Standards.speaker(m))],
 		"a week of promises":[1,func(m): Week.start(m),func(m): return Week.running(m).get("promises",[]).map(func(each): return int(each.who))],
 		"a failure imagined":[1,func(m):
 			Prep.ask(m)
-			Prep.choose(m,0),nobody],
+			Prep.choose(m,0),func(m): return m.s.get("preparation",{}).get("failures",[]).filter(func(each): return not each.judged).reduce(func(found,each): return found+each.reasons.map(func(reason): return int(reason.who)),[])],
 		"a stop signal":[1,func(m): Prep.set_signal(m,"floor","cash",0,1,true),func(m): return Prep.read(m).get("signals",[]).filter(func(each): return each.state=="open" and int(each.shift)==Prep.shift(m)).map(func(each): return int(each.holder))],
-		"a plan said back":[1,func(m): Prep.repeat_plan(m,[0,1]),nobody],
-		"a huddle":[1,func(m): Huddle.hold(m,[0,1],[],5,true),nobody],
+		"a plan said back":[1,func(m): Prep.repeat_plan(m,[0,1]),"It was said and corrected on the spot."],
+		"a huddle":[1,func(m): Huddle.hold(m,[0,1],[],5,true),"It was held. Its record only says who was there."],
 		"a handover":[1,func(m):
 			m.buy_material(0)
 			m.buy_material(0)
 			Handover.create(m,2,[])
-			Handover.take_over(m,1,1),nobody],
+			Handover.take_over(m,1,1),"It was taken over. Its record only says by whom."],
 		"a role":[1,func(m): Delegation.appoint(m,"floor",1,2,80),func(m): return [] if Delegation.acting(m,"floor").is_empty() else [int(Delegation.acting(m,"floor").index)]],
-		"a visit to the floor":[-1,func(m): Visits.start(m,"crew",true),nobody],
+		"a visit to the floor":[-1,func(m): Visits.start(m,"crew",true),"It names nobody of the crew."],
 		"four reports of one danger":[1,func(m):
 			for who in [1,2,1,2]: Safety.report(m,who,0,"Noise","It is too loud here.","concern",false)
-			play(m,40),nobody],
+			play(m,40),"A report waits for the owner, and not for the person who wrote it."],
 		"a vehicle":[1,func(m):
 			var tile: Array=[]
 			for at in 80: if tile.is_empty() and Vehicles.open_tile(m,Vector2i(at%10,at/10)): tile=[at%10,at/10]
 			check(Vehicles.configure(m,{"units":[{"type":"h03","cell":tile}]})=="","the floor has a cart")
 			Vehicles.grant_licence(m,1,"forklift")
-			Equipment.add_unit(m,"counterbalance_2t5",true),nobody],
-		"a quiet message desk":[-1,func(m): Desk.set_level(m,"crew","none"),nobody],
-		"a safety walk":[-1,func(m): Walk.start(m),nobody],
-		"a claim walk":[-1,func(m): preload("res://game/sim/claim_walk.gd").start(m),nobody],
-		"an energy walk":[-1,func(m): preload("res://game/sim/energy_walk.gd").start(m),nobody],
-		"a fire warden":[1,func(m): Drills.assign(m,"wardens",1),nobody],
-		"a planned absence":[1,func(m): Live.plan(m,"away",1,5,60),nobody],
+			Equipment.add_unit(m,"counterbalance_2t5",true)
+			check(m.Vehicles.request_move(m,{"kind":"receiving"},{"kind":"station","index":0},400)=="","a load waits for the cart")
+			for minute in 30: if drivers(m).is_empty(): m.tick(),drivers],
+		"a quiet message desk":[-1,func(m): Desk.set_level(m,"crew","none"),"It names nobody of the crew."],
+		"a safety walk":[-1,func(m): Walk.start(m),"It names nobody of the crew."],
+		"a claim walk":[-1,func(m): preload("res://game/sim/claim_walk.gd").start(m),"It names nobody of the crew."],
+		"an energy walk":[-1,func(m): preload("res://game/sim/energy_walk.gd").start(m),"It names nobody of the crew."],
+		"a fire warden":[1,func(m): Drills.assign(m,"wardens",1),func(m): return m.s.get("safety_drills",{}).get("wardens",[]).map(func(at): return int(at))],
+		"a planned absence":[1,func(m): Live.plan(m,"away",1,300,60),func(m): return m.s.get(Live.KEY,{}).get("faults",[]).filter(func(fault): return int(fault.fired)<0).map(func(fault): return int(fault.target)),
+			func(m): # the instructor sees it in the list and takes it back
+				Live.withdraw(m,0)
+				return m.s[Live.KEY].faults.is_empty()],
 		"a work order":[1,func(m):
 			Maintenance.configure(m,{"restart_checks":["Guards refitted"],"policy":"breakdown","threshold":100})
-			Maintenance.open_order(m,0,"planned"),nobody],
+			m.s.workers[1].role="maintenance"
+			Maintenance.open_order(m,0,"planned")
+			for minute in 60: if repairers(m).is_empty(): m.tick(),repairers],
 		"an installation":[1,func(m):
 			var project: Dictionary=Capital.plan_project(m,"buy",str(m.s.workers[1].name))
-			Capital.book_installer(m,str(project.id),1,int(m.s.minute)+5),nobody],
-		"a goal to learn":[1,func(m): People.start_development_goal(m,1,0),nobody],
+			Capital.book_installer(m,str(project.id),1,int(m.s.minute)+5),func(m): return m.s.get("capital",{}).get("projects",[]).filter(func(project): return Capital.install_open(project)).map(func(project): return int(project.install.worker)),
+			func(m): return Capital.book_installer(m,str(m.s.capital.projects[0].id),qualified(m,int(m.s.capital.projects[0].kind)),int(m.s.minute)+5).contains(" reserved ")],
+		"a goal to learn":[1,func(m): People.start_development_goal(m,1,0),"It is their own goal and goes with them."],
 		"an open safety report":[1,func(m):
 			Safety.report(m,1,0,"Guard fault","The guard is loose")
-			Safety.investigate(m,int(Safety.reports(m.s).back().id),1,"Look at the guard"),nobody],
+			Safety.investigate(m,int(Safety.reports(m.s).back().id),1,"Look at the guard"),func(m): return Safety.reports(m.s).filter(func(report): return report.has("investigation") and not report.has("restart")).map(func(report): return int(report.investigation.owner)),
+			func(m): return Safety.investigate(m,int(Safety.reports(m.s).back().id),here(m,func(w): return m.within_worker_calendar(w))[0],"Look again").contains("owned by")],
 		"a floor lead":[1,func(m): m.s.business.lead=1,func(m): return [int(m.s.business.lead)]],
 		"somebody away at the start of the shift":[1,func(m): 
 			finish_shift(m)
-			m.s.business[Problems.KEY].next={"kind":"away","worker":1,"step":0,"pupil":2,"name":m.s.workers[1].name,"from":0,"minutes":30,"shift":START+1,"answer":""}
-			m.next_business_shift(),nobody],
+			m.s.business.get_or_add(Problems.KEY,{"seed":0}).next={"kind":"away","worker":1,"step":0,"pupil":2,"name":m.s.workers[1].name,"from":0,"minutes":30,"shift":START+1,"answer":""}
+			m.next_business_shift(),func(m): return m.s.business[Problems.KEY].values().filter(func(each): return each is Dictionary and each.get("kind","")=="away").map(func(each): return int(each.worker))],
 		"a declined request":[1,func(m):
 			m.s.workers[1].wellbeing.request={"shift":START,"text":"a dentist appointment","start":int(m.s.minute)+150,"end":int(m.s.minute)+200,"status":"pending"}
-			Wellbeing.respond_request(m,1,false),nobody],
+			Wellbeing.respond_request(m,1,false),"It was answered. Nothing follows from it."],
 		"an audit":[1,func(m):
 			m.s.business.lead=1
-			ProcessAudit.approve(m,0,1),nobody],
+			ProcessAudit.approve(m,0,1),"It was approved. The instruction only says by whom."],
+		"a sign-off":[1,func(m):
+			var kind: int=m.s.workers[1].skills[0]
+			m.s.workers[2].skills.erase(kind)
+			m.s.workers[2].practice={"kind":kind,"mentor":1,"remaining":0}
+			for minute in 60:
+				if m.Practice.sign_off(m,2,1).contains("signed off"): break
+				m.tick()
+			check(m.s.workers[2].has("learned") or not m.crew_lives_on(),"somebody is signed off and remembers who taught them"),"It is done. The name only says who taught them."],
+		"a temporary worker":[base.s.workers.size(),func(m): check(People.hire_temporary(m,"handlers").contains("joined"),"somebody comes for one shift"),"They go by themselves when their shift has closed."],
 	}
 	var finished: Dictionary=finished_records()
-	for name in finished: if not all.has(name): all[name]=[3,finished[name],nobody]
+	for name in finished: if not all.has(name): all[name]=[3,finished[name],"It is finished. Its record only holds the name."]
 	return all
 
 
-func here(model, wanted: Callable) -> Array: return range(model.s.workers.size()).filter(func(at): return not model.s.workers[at].has("departed") and wanted.call(model.s.workers[at]))
+func whose(model, wanted: Callable) -> Array: return range(model.s.workers.size()).filter(func(at): return wanted.call(model.s.workers[at]))
+func here(model, wanted: Callable) -> Array: return whose(model,func(worker): return not worker.has("departed") and wanted.call(worker))
+func drivers(model) -> Array: return model.s.get("fleet",{}).get("units",[]).map(func(unit): return int(unit.operator)).filter(func(at): return at>=0)
+func repairers(model) -> Array: return model.s.get(Maintenance.KEY,{}).get("orders",[]).filter(func(order): return order.state=="repair").map(func(order): return int(order.technician))
+func qualified(model, kind: int) -> int: return here(model,func(worker): return kind in worker.skills)[0]
+func waits(feature: Array, model) -> Array: return feature[2].call(model) if feature[2] is Callable else []
 func trusted(model, wanted: Callable) -> Array: return model.s.get("leadership",{}).get("trust",{}).keys().filter(func(key): return wanted.call(model.s.leadership.trust[key])).map(func(key): return int(key))
 
 
-## The save in the middle and the absent people run in every_feature_people_tests.gd, so that neither suite is long.
-func parts() -> Array: return [every_record_comes_into_play,an_older_save,a_second_site,a_class_market,every_key_has_a_home]
+## The save in the middle and the absent people run in every_feature_people_tests.gd, the older saves and the class market in
+## every_feature_market_tests.gd, so that no suite is long.
+func parts() -> Array: return [every_record_comes_into_play,a_second_site,every_key_has_a_home]
 
 
 func run() -> void:
@@ -247,6 +276,8 @@ func every_record_comes_into_play() -> void:
 		var model=with(name)
 		check(JSON.stringify(model.s)!=JSON.stringify(base.copy_model().s),name+" comes into play")
 		check(save_problem(model)=="",name+" can be saved: "+save_problem(model))
+		if all[name][2] is Callable: check(all[name][0] in waits(all[name],model),"%s: whom it waits for is found while they are there: %s" % [name,waits(all[name],model)])
+		else: check(all[name][2] is String and all[name][2].length()>20,name+" says why nothing waits for anybody")
 		sound(model,name)
 		note_seen(model)
 		var later=model.copy_model()
@@ -256,14 +287,34 @@ func every_record_comes_into_play() -> void:
 		note_seen(later)
 
 
+## Every key of the state or of a person that the files of the game write: {key: file}.
+func keys_written() -> Dictionary:
+	var texts: Dictionary={}
+	for file in DirAccess.get_files_at("res://game/sim"): if file.ends_with(".gd"): texts[file]=FileAccess.get_file_as_string("res://game/sim/"+file)
+	var named: Dictionary={} # a constant -> the keys it stands for
+	for file in texts: for found in RegEx.create_from_string("(?m)^const (\\w+)=\"(\\w+)\"").search_all(texts[file]): named.get_or_add(found.get_string(1),{})[found.get_string(2)]=file
+	var written: Dictionary={}
+	for name in named: if "KEY" in name: written.merge(named[name])
+	for file in texts:
+		for pattern in ["(?:\\bmodel\\.s|\\bsim\\.s|(?<![\\w.])s)\\.(\\w+)\\s*=(?!=)","(?:\\bmodel\\.s|(?<![\\w.])s)\\.get_or_add\\(\"(\\w+)\"",PERSON+"\\.(\\w+)\\s*=(?!=)",PERSON+"\\.get_or_add\\(\"(\\w+)\""]:
+			for found in RegEx.create_from_string(pattern).search_all(texts[file]): written[found.get_string(1)]=file
+		for found in RegEx.create_from_string("(?:\\bmodel\\.s|(?<![\\w.])s|"+PERSON+")(?:\\[|\\.get_or_add\\()(?:\\w+\\.)?([A-Z][A-Z_]+)\\b").search_all(texts[file]): written.merge(named.get(found.get_string(1),{}))
+		for start in RegEx.create_from_string("\\{\"name\":").search_all(texts[file]): # somebody new, written as one dictionary
+			var depth: int=0
+			var flat: String=""
+			for at in range(start.get_start(),texts[file].length()):
+				var letter: String=texts[file][at]
+				if letter in "}])": depth-=1
+				if depth==1: flat+=letter
+				if letter in "{[(": depth+=1
+				if depth==0: break
+			if flat.contains("\"skills\":") and flat.contains("\"path\":"): for key in RegEx.create_from_string("\"(\\w+)\":").search_all(flat): written[key.get_string(1)]=file
+	return written
+
+
 ## Every key the game writes, and every key it was seen with, stands in one table and comes into play.
 func every_key_has_a_home() -> void:
-	var written: Dictionary={}
-	for pattern in ["(?m)^const \\w*KEY\\w*=\"(\\w+)\"","(?:\\bmodel\\.s|\\bsim\\.s|(?<![\\w.])s)\\.(\\w+)\\s*=(?!=)","(?:\\bmodel\\.s|(?<![\\w.])s)\\.get_or_add\\(\"(\\w+)\"",
-			"\\bworker\\.(\\w+)\\s*=(?!=)","\\bworker\\.get_or_add\\(\"(\\w+)\""]:
-		var expression:=RegEx.create_from_string(pattern)
-		for file in DirAccess.get_files_at("res://game/sim"):
-			if file.ends_with(".gd"): for found in expression.search_all(FileAccess.get_file_as_string("res://game/sim/"+file)): written[found.get_string(1)]=file
+	var written: Dictionary=keys_written()
 	check(written.size()>150,"the game's own files were read: %d keys" % written.size())
 	var played: Dictionary={}
 	for path in seen:
@@ -340,7 +391,9 @@ func an_older_save() -> void:
 func take_away(model, path: String) -> void:
 	var key: String=path.get_slice(".",1) if "." in path else path
 	match path.get_slice(".",0) if "." in path else "":
-		"": model.s.erase(key)
+		"":
+			model.s.erase(key)
+			if key=="fleet": for worker in model.s.workers: if worker.task==Vehicles.DUTY: worker.task="Available" # nobody drove what was not there
 		"business": model.s.business.erase(key)
 		"station": for station in model.s.stations: station.erase(key)
 		"worker": for worker in model.s.workers: worker.erase(key)
@@ -379,6 +432,11 @@ func a_second_site() -> void:
 			if older.s.sites.parked.hq.floor.has(key): older.s[key]=older.s.sites.parked.hq.floor[key]
 			older.s.sites.parked.hq.floor.erase(key)
 		older.s.sites.erase("apart")
+		if not drivers(older).is_empty(): # the older game let nobody change the site while somebody drove to a machine
+			preload("res://game/sim/site_split.gd").park(older.s.fleet.units)
+			older.s.fleet.moves=[]
+			for worker in older.s.sites.parked.hq.floor.workers: if worker.task==Vehicles.DUTY: worker.task="Available"
+		check(save_problem(older)=="" or name in ["a week of promises","a failure imagined","a stop signal","a plan said back","an installation"],name+" with both sites is what the older game could write: "+save_problem(older)) # those named more people than work at the other site
 		older=loaded(older)
 		said=Sites.switch(older,"hq")
 		check(said.contains("Now running") and save_problem(older)=="",name+": in an older save with both sites the main one can be entered: "+said+save_problem(older))
@@ -396,7 +454,7 @@ func a_second_site() -> void:
 		Sites.swap(model,"hq")
 		check(save_problem(model)=="",name+": two shifts on, it can be saved: "+save_problem(model))
 		note_seen(model)
-		expect(all[name][2].call(model)==all[name][2].call(twin),name,"%s: it waits for %s after a shift out of view, and for %s in view" % [name,all[name][2].call(model),all[name][2].call(twin)])
+		expect(waits(all[name],model)==waits(all[name],twin),name,"%s: it waits for %s after a shift out of view, and for %s in view" % [name,waits(all[name],model),waits(all[name],twin)])
 		for key in Sites.FLOOR_KEYS: if home.has(key): check(model.s.has(key) or not twin.s.has(key),"%s: %s is still there" % [name,key])
 		quiet(name+" with a second site")
 	# The night is as long at the site out of view.
@@ -445,35 +503,41 @@ func absent_people() -> void:
 			sound(model,label+", a shift later")
 			if way!="left": continue
 			check(worker.has("departed"),label+": they really went")
-			check(who not in all[name][2].call(model),label+": and nothing waits for them")
+			if all[name].size()>3 and who in waits(all[name],model): check(all[name][3].call(model),label+": and somebody else can take their place")
+			check(who not in waits(all[name],model),label+": and nothing waits for them")
 			check(who not in model.s.get("crew_plan",[]) and int(model.s.business.lead)!=who,label+": nor are they still on the plan")
 
 
-## The firm as it was before the stories of the crew.
-class Before extends Model:
-	func crew_lives_on() -> bool: return false
-
-
+## What each feature makes of the same firm of a class market in three shifts: [orders, cash, tiredness of everybody at the end of each].
+const MARKET_RESULTS="res://fixtures/market-firm-results.json"
+## The results are stored, because a rule that forgets to ask crew_lives_on() works in every firm and shows in no comparison of two of them.
 func a_class_market() -> void:
+	var stored: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(MARKET_RESULTS)) if FileAccess.file_exists(MARKET_RESULTS) else {}
 	var market=Market.new()
 	market.add_firm(1)
+	var opened=market.firms[0].model
+	play(opened,221)
 	var all: Dictionary=features()
-	for name in ["a sign of tiredness","a broken promise","somebody who spoke up","a gap somebody left"]:
-		var firm=market.firms[0].model.copy_model()
-		play(firm,221)
-		var before=Before.new()
-		before.s=firm.s.duplicate(true)
-		for model in [firm,before]:
-			for shift in 3:
-				if shift==0: all[name][1].call(model)
-				if name=="a sign of tiredness": all[name][1].call(model)
-				finish_shift(model)
-				play(model,1)
-		var found: Array=differences(plain(before.s),plain(firm.s))
-		check(found.is_empty(),"%s changes nothing for a firm of a class market: %s" % [name,found.slice(0,4)])
+	all["nothing"]=[-1,func(_m): pass,""]
+	var now: Dictionary={}
+	for name in all:
+		var firm=opened.copy_model()
+		all[name][1].call(firm)
+		var tired: Array=[]
+		for shift in 3:
+			if name=="a sign of tiredness" and shift>0: all[name][1].call(firm)
+			for kind in Model.MATERIALS.size(): firm.buy_material(kind) # there is work in every shift
+			while not firm.shift_ended():
+				Routine.maintain(firm)
+				firm.tick()
+			tired.append(firm.s.workers.reduce(func(sum,worker): return sum+int(worker.wellbeing.fatigue),0))
+			play(firm,1)
 		note_market(firm)
-		check(firm.s.completed_before_shift>0,"the firm works: %d" % firm.s.completed_before_shift)
+		now[name]=[int(firm.s.completed_before_shift),roundi(firm.s.cash)]+tired
+		check(JSON.stringify(now[name])==JSON.stringify(plain(stored.get(name))),"%s: a firm of a class market had %s (orders, cash, tiredness) and now has %s. A rule about a crew that somebody leads asks model.crew_lives_on() first. A rule that is meant for every firm raises RULES in market.gd, and then the line below goes into %s." % [name,stored.get(name),now[name],MARKET_RESULTS])
 		quiet(name+" in a class market")
+	check(now.nothing[0]>0 and now.nothing[2]>0,"the firm works: %s" % [now.nothing])
+	if JSON.stringify(now)!=JSON.stringify(plain(stored)): print("MARKET RESULTS "+JSON.stringify(now))
 
 
 func note_market(firm) -> void:
