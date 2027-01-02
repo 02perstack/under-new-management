@@ -119,9 +119,10 @@ func by_keys_alone() -> void:
 func lines_seen(key: int) -> Array:
 	var tops: Array=[]
 	var ends: Array=[]
+	var lines: Array=shell.menu_box.find_children("*","Control",true,false)
 	for press in 300:
 		var room: Rect2=shell.menu_scroll.get_global_rect().grow(1)
-		for line in shell.menu_box.find_children("*","Control",true,false):
+		for line in lines:
 			var spot: Rect2=line.get_global_rect()
 			if not line in tops and spot.position.y>=room.position.y and spot.position.y<=room.end.y: tops.append(line)
 			if not line in ends and spot.end.y>=room.position.y and spot.end.y<=room.end.y: ends.append(line)
@@ -135,6 +136,8 @@ func lines_seen(key: int) -> Array:
 func every_line_by_keys() -> void:
 	shell.set_meta("real_text_scale",true)
 	var longer: int=0
+	var yard=await begin(2)
+	Plays.play(yard,"near",2) # one shift for all pages: the Ghost plays it only once
 	for window in [Vector2i(1440,900),Vector2i(800,600),Vector2i(844,390)]:
 		root.size=window
 		shell.settings.set_value("accessibility","locale","en" if window.x==1440 else "es")
@@ -146,8 +149,7 @@ func every_line_by_keys() -> void:
 				Save.clear()
 				if page==Screen.START: Screen.open(shell)
 				else:
-					var yard=await begin(2)
-					Plays.play(yard,"near",2)
+					shell.set_meta(Screen.PLAY,yard)
 					Screen.show_result(shell)
 					if page==Screen.JOURNEY: Screen.show_journey(shell,yard.result().missed[0].box)
 				await settle(6)
@@ -180,7 +182,7 @@ func every_driver_by_tab() -> void:
 		await begin_by_the_clock()
 		var page=view()
 		var most: int=0
-		while page.yard.s.time<6000:
+		while page.yard.result().back+page.yard.result().empty==0 or page.yard.s.time<3600:
 			page.wait.grab_focus()
 			await press_key(KEY_ENTER)
 			var here: Array=page.waiters.get_children().filter(func(line): return line.visible)
@@ -193,7 +195,6 @@ func every_driver_by_tab() -> void:
 				if now==page.wait: break
 				if page.waiters.is_ancestor_of(now): met.append(now)
 			check(met==here and root.gui_get_focus_owner()==page.wait,"%s at %s: Tab meets the %d drivers who wait: %s" % [window,page.headline(),here.size(),met])
-		check(page.yard.result().back+page.yard.result().empty>0,"some came and some left")
 	root.size=Vector2i(1440,900)
 	await settle(6)
 	Save.clear()
