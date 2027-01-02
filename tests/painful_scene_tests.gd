@@ -32,6 +32,7 @@ func run() -> void:
 		for id in DAYS: await scene(id,func(): Days.show_area(game,area(id)),"role_day/")
 		for id in LESSONS: await lesson(id)
 	game.shell.settings.set_value("accessibility","locale","en")
+	await out_of_help()
 	await other_doors()
 	await small_windows()
 	for failure in failures: printerr(failure)
@@ -163,6 +164,41 @@ func lesson(id: String) -> void:
 			Hazards.show_case(game,id,0)
 		await left(id,where,func(): return button(L.t("All case files"))!=null)
 
+## The page with real help and the page "Challenge this answer" lead out as well, so nobody has to see the scene again to leave it.
+func out_of_help() -> void:
+	L.select_locale("en")
+	var opened: Array=DILEMMAS.map(func(id): return [id,func(): Days.show_day(game,id,[],func(): CasesUi.show_dilemmas(game),"All dilemmas",{},0,true)])
+	opened.append_array(DAYS.map(func(id): return [id,func():
+		Days.show_list(game)
+		Days.show_day(game,id,[],Callable(),"All dilemmas",{},0,true)]))
+	opened.append_array(LESSONS.map(func(id): return [id,func(): Hazards.show_case(game,id,-1,Hazards.player_cases(),true)]))
+	opened.append_array(LESSONS.map(func(id): return [id+" challenged",func():
+		Hazards.show_case(game,id,0)
+		press("Challenge this answer")]))
+	opened.append_array(DAYS.map(func(id): return [id+" challenged",func():
+		var picks: Array=RoleDay.entry_for(id).moments.map(func(_moment): return 0)
+		Days.show_list(game)
+		Days.show_day(game,id,picks,Callable(),"All dilemmas",{},0,true)
+		for step in 4: for skip in ["Almost sure","Skip this question"]: if button(skip)!=null: press(skip)
+		press("Challenge this answer")]))
+	for row in opened:
+		game.inspector_history.clear()
+		row[1].call()
+		await settle(1)
+		var before: String=page()
+		if not row[0].ends_with("challenged"): press(HardScene.HELP)
+		check(button(LEAVE)!=null,"ACC-6802: a way out on the page with help or the challenge: "+row[0])
+		var kept: Array=all_that_is_kept(row[0].get_slice(" ",0))
+		if button(LEAVE)!=null: press(LEAVE)
+		await settle(1)
+		check(button(LEAVE)==null and page()!=before and button("Open the public form in the browser")==null,"ACC-6802: and it leads to the list, not into the scene: %s: %s" % [row[0],page().left(80)])
+		check(all_that_is_kept(row[0].get_slice(" ",0))==kept,"ACC-6802: it changes nothing: "+row[0])
+		game.inspector_history.back(game)
+		check(button(LEAVE)==null,"ACC-6802: and Back does not lead into it again: "+row[0])
+	CasesUi.show_dilemmas(game)
+	press(HardScene.HELP)
+	check(button(LEAVE)==null,"ACC-6802: from the list there is no scene to leave")
+
 ## The same scene from the shift report and from the live link of a day: the gate is in the page itself, not in the list.
 func other_doors() -> void:
 	L.select_locale("en")
@@ -191,6 +227,9 @@ func small_windows() -> void:
 			press(L.t("Go on to the scene"))
 			await reached(L.t(LEAVE),window)
 			await reached(L.t(HardScene.HELP),window)
+			press(L.t(HardScene.HELP))
+			await reached(L.t(LEAVE),window)
+			press(L.t("Back to where you were"))
 		Hazards.show_case(game,"injury-response",0)
 		await reached(L.t(LEAVE),window)
 	game.shell.settings.set_value("accessibility","menu_text_size",text_before)

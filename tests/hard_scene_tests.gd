@@ -41,6 +41,11 @@ func tales() -> void:
 	for picks in all_roads(CASE): check(played(CASE,picks).harm.size()==1 and played(CASE,picks).harm[0].who=="Nadia","ACC-6801: no road says that nobody was hurt: "+str(picks))
 	var entry: Dictionary=RoleDay.dilemmas()[CASE]
 	check(entry.sources.size()==3 and entry.sources.all(func(row): return row.url.begins_with("https://") and row.accessed=="2027-01-01"),"ACC-6801: what the page says about the law has its sources")
+	for spanish in [false,true]:
+		var said: String=played(CASE,[1,1,1],spanish).debrief
+		var superior: int=said.find("un superior" if spanish else "a superior who harasses")
+		check(superior>=0 and superior<said.find("compañeros" if spanish else "among colleagues") and said.contains("automáticamente" if spanish else "automatically"),"ACC-6801: Falk leads the shift, so the rule for a superior stands first: "+said)
+	check(JSON.stringify(entry).contains("Basta con que Nadia pregunte a una sola persona"),"ACC-6801: Nadia can ask, she does not have to")
 	var words: String=JSON.stringify(entry).to_lower()
 	for plain in ["touch","breast"," body","naked","toca","pecho","cuerpo","desnud"]: check(not words.contains(plain),"ACC-6801: no graphic words: "+plain)
 
@@ -55,6 +60,10 @@ func list_is_open() -> bool:
 func from_the_roster() -> void:
 	var services: Dictionary=HardScene.services()
 	check(services.regions.size()>=5 and services.regions.all(func(region): return not region.services.is_empty() and region.services.all(func(row): return row.url.begins_with("https://") and not row.contact.is_empty() and RoleDay._both(row.what))),"ACC-6801: services by region, each with a number and an address")
+	var crisis: Dictionary={"United States":"988","Canada":"9-8-8","United Kingdom":"116 123","Ireland":"116 123","Spain":"024","Australia":"13 11 14"}
+	check(services.regions.size()==crisis.size() and services.regions.all(func(region): return region.services.any(func(row): return row.contact==crisis[region.place.en])),"ACC-6801: each region has a line for a crisis")
+	check(services.regions.all(func(region): return not region.has("missing") or RoleDay._both(region.missing)) and services.regions.any(func(region): return region.has("missing") and region.place.en=="Spain"),"ACC-6801: and says what was not found")
+	check(services.regions[1].services[0].what.en.contains("federal") and services.regions[1].services[0].what.en.contains("your province"),"ACC-6801: most workers in Canada belong to their province")
 	var entry: Dictionary=RoleDay.dilemmas()[CASE]
 	for locale in ["en","es"]:
 		L.select_locale(locale)
@@ -73,7 +82,9 @@ func from_the_roster() -> void:
 			var before: String=game.report_text.text
 			press(L.t(HardScene.HELP))
 			for region in services.regions: for row in region.services: check(game.report_text.text.contains(row.contact) and game.report_text.text.contains(row.url),"ACC-6801: the page names %s (%s)" % [row.name,locale])
-			if spanish: check(not game.report_text.text.contains("This page") and game.report_text.text.contains("1/1/2027"),"ACC-6801: real help in Spanish")
+			for region in services.regions: if region.has("missing"): check(game.report_text.text.contains(RoleDay.text(region.missing,spanish)),"ACC-6801: the page says what it does not have: "+locale)
+			check(game.report_text.text.contains(L.t("No line in this list is only for people after an accident at work: we found none. Tell a doctor as well if an accident stays with you.")),"ACC-6801: nor for an accident: "+locale)
+			if spanish: check(not game.report_text.text.contains("This page") and not game.report_text.text.contains("No line in") and game.report_text.text.contains("1/1/2027"),"ACC-6801: real help in Spanish")
 			press(L.t("Back to where you were"))
 			check(game.report_text.text==before,"ACC-6801: real help leads back to the same page: %s %d" % [locale,pages])
 			var saved: Dictionary=game.model.s.duplicate(true)

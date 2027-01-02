@@ -37352,7 +37352,7 @@
 {
  "id": "ACC-6801",
  "description": "A worker can get help after harassment (#1628)",
- "acceptance": "The dilemma \"After the evening shift\" opens with a plain warning, can be left on every page with one press that asks nothing and costs nothing, and is never offered again by the menu. The player helps a colleague to report harassment: believing her, a person outside the line of command and the question who should move lead to a firm that acts, while a word between friends or a move of the person who reported it does not. The end says how to report, who must act and what support looks like, with sources. \"Where to find real help\" lists services for six countries with number, address and the day on which each page was opened. No graphic words; English and Spanish; keys alone in small windows with the largest text.",
+ "acceptance": "The dilemma \"After the evening shift\" opens with a plain warning, can be left on every page with one press that asks nothing and costs nothing, and is never offered again by the menu. The player helps a colleague to report harassment: believing her, a person outside the line of command and the question who should move lead to a firm that acts, while a word between friends or a move of the person who reported it does not. The end says how to report, who must act and what support looks like, with sources. \"Where to find real help\" lists services for six countries, each with a line for a crisis, with number, address and the day on which each page was opened, says what was not found, and leads out of the scene at once. The rule for harassment by a superior stands before the one for colleagues. No graphic words; English and Spanish; keys alone in small windows with the largest text.",
  "release": "v1",
  "owner": "Training design",
  "status": "implemented",
@@ -37374,7 +37374,7 @@
 {
  "id": "ACC-6802",
  "description": "A worker can leave a painful scene safely (#1641)",
- "acceptance": "Seven scenes about serious harm (four dilemmas, one role day, two hazard lessons) open with a plain warning before every play, whatever door leads to them: the list, the shift report, a stopped day and \"Play the day again\". Every page has one press that leads out, asks nothing and changes neither the floor, the learner record nor the best result, and the menu never asks anybody back. \"Where to find real help\" leads back to the same page. The list of scenes is in docs/ROLE_DAYS.md and a test compares it with the data. English and Spanish; keys alone in small windows with the largest text.",
+ "acceptance": "Seven scenes about serious harm (four dilemmas, one role day, two hazard lessons) open with a plain warning before every play, whatever door leads to them: the list, the shift report, a stopped day and \"Play the day again\". Every page has one press that leads out, asks nothing and changes neither the floor, the learner record nor the best result, and the menu never asks anybody back. \"Where to find real help\" leads back to the same page or out of the scene, and so does \"Challenge this answer\". The list of scenes is in docs/ROLE_DAYS.md and a test compares it with the data. English and Spanish; keys alone in small windows with the largest text.",
  "release": "v1",
  "owner": "Training design",
  "status": "implemented",
