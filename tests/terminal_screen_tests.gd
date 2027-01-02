@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## The page of the container terminal (#2222, #2225, #2227, #2230, #2235, #2241): ACC-6607 to ACC-6609, ACC-6612, ACC-6617, ACC-6621, ACC-6625, ACC-6626 and, for #1906, ACC-6627 to ACC-6629.
+## The page of the container terminal (#2222, #2225, #2227, #2230, #2235, #2241): ACC-6607 to ACC-6609, ACC-6612, ACC-6617, ACC-6621, ACC-6625, ACC-6626 for #1906 ACC-6627 to ACC-6629, and for #1909 ACC-6630 and ACC-6631.
 const L=preload("res://game/ui/localization.gd")
 const Screen=preload("res://game/ui/terminal_screen.gd")
 const Ghost=preload("res://game/sim/terminal/ghost.gd")
@@ -36,10 +36,11 @@ func run() -> void:
 	await close_and_go_on()
 	await with_the_keys_of_the_browser_test()
 	await by_keys_alone()
+	await hints_of_the_first_shift()
 	await it_fits()
 	game.queue_free()
 	await settle()
-	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621 ACC-6625 ACC-6626 ACC-6627 ACC-6628 ACC-6629" % checks)
+	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621 ACC-6625 ACC-6626 ACC-6627 ACC-6628 ACC-6629 ACC-6630 ACC-6631" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func view(): return shell.menu_box.get_node("Terminal")
@@ -503,7 +504,7 @@ func with_the_keys_of_the_browser_test() -> void:
 		check(Screen.last_shift(shell)==1,"a spoiled setting begins with shift 1")
 	shell.settings.set_value("terminal","last_shift",6)
 	check(Screen.last_shift(shell)==6,"a new start of the game goes on with the last shift")
-	shell.settings.erase_section("terminal")
+	if shell.settings.has_section("terminal"): shell.settings.erase_section("terminal")
 	shell.save_settings()
 	check(not FileAccess.get_file_as_string(shell.SETTINGS_PATH).contains("last_shift"),"nothing else leaves it")
 	load("res://game/ui/calm_start.gd").turn(shell,true) # the browser test is a first launch
@@ -595,7 +596,100 @@ func by_keys_alone() -> void:
 	await settle()
 	check(shell.screen=="door_Play","Back leaves by key")
 	Save.clear()
-	shell.settings.erase_section("terminal")
+	if shell.settings.has_section("terminal"): shell.settings.erase_section("terminal")
+
+func hint_line() -> String:
+	var line: Label=shell.page_bar.get_node_or_null("Hint")
+	return line.text if line!=null and line.is_visible_in_tree() else ""
+
+func wait_for(start: String) -> void:
+	while shell.screen==Screen.PLAY and not hint_line().contains(start) and shell.get_meta(Screen.PLAY).s.time<6000:
+		view().wait.pressed.emit()
+	await settle(2)
+
+## Chooses a container and puts it on the first stack that takes it.
+func put_away(box: int) -> void:
+	var yard=shell.get_meta(Screen.PLAY)
+	var page=view()
+	place(page,yard,yard.s.boxes[box].place,box).pressed.emit()
+	for i in yard.s.stacks.size():
+		if yard.goal_problem(box,yard.s.stacks[i].part).is_empty():
+			page.piles[i].pressed.emit()
+			return
+
+## A crane at work at a stack keeps its other containers where they are for a while.
+func when_free(box: int) -> void:
+	var yard=shell.get_meta(Screen.PLAY)
+	while shell.screen==Screen.PLAY and not yard.pick_problem(box).is_empty(): view().wait.pressed.emit()
+
+func named(name: String) -> int: return shell.get_meta(Screen.PLAY).s.boxes.map(func(box): return box.name).find(name)
+
+## #1909: placing, then digging, then a driver without a booking, each once, in the first shift only.
+func hints_of_the_first_shift() -> void:
+	if shell.settings.has_section("terminal"): shell.settings.erase_section("terminal")
+	var yard=await begin(1)
+	var comes: Array=yard.s.trucks.filter(func(truck): return not truck.collects).map(func(truck): return truck.arrives)
+	var calls: Array=yard.s.trucks.filter(func(truck): return truck.collects).map(func(truck): return truck.arrives)
+	var first_train: int=yard.s.site.shift.trains[0].arrives
+	check(comes.min()<first_train and first_train<calls.min() and yard.over(named("A2"))>0,"the first shift brings placing, then digging, then a driver: %d, %d, %d" % [comes.min(),first_train,calls.min()])
+	check(hint_line()=="","no hint before there is something to do: "+hint_line())
+	await wait_for("A truck brings")
+	check(hint_line()=="A truck brings B5: choose it in its lane, then the stack where it should stand.","placing comes first: "+hint_line())
+	var before: String=var_to_str(yard.s)
+	var switch: Button=shell.menu_box.get_node("Hints")
+	switch.grab_focus()
+	await press_key(KEY_ENTER)
+	check(hint_line()=="" and switch.text=="Turn hints on" and var_to_str(yard.s)==before,"the keyboard switches hints off, and the yard is as before")
+	check(not shell.settings.get_value("terminal","hints",true) and FileAccess.get_file_as_string(shell.SETTINGS_PATH).contains("hints=false"),"and that stays")
+	await press_key(KEY_ENTER)
+	check(hint_line().begins_with("A truck brings B5") and switch.text=="Turn hints off","and on again")
+	L.select_locale("es")
+	view().refresh()
+	check(hint_line().begins_with("Un camión trae B5"),"Spanish: "+hint_line())
+	L.select_locale("en")
+	put_away(named("B5"))
+	check(not hint_line().begins_with("A truck brings"),"placed once, the hint is gone: "+hint_line())
+	while yard.train_here()<0: view().wait.pressed.emit()
+	check(hint_line()=="","a wanted container with nothing but wanted ones on it needs no hint: "+hint_line())
+	place(view(),yard,yard.s.boxes[named("A1")].place,named("A1")).pressed.emit()
+	view().train.pressed.emit()
+	await wait_for("is wanted")
+	check(hint_line().contains("is wanted, but") and yard.train_here()==0,"then digging, when the train is here: "+hint_line())
+	var first_top: String=hint_line().get_slice("but ",1).get_slice(" stands",0)
+	put_away(named(first_top))
+	await wait_for("A driver has come")
+	var called_for: String=hint_line().get_slice("come for ",1).get_slice(" without",0)
+	check(called_for.begins_with("R") and yard.in_lane(named(called_for)) and hint_line().contains("bring it to this driver before "),"then the driver, once one stands in a lane: "+hint_line())
+	check(yard.s.log.any(func(record): return record.reason=="moved"),"after the dig")
+	# A shift that is read again from its file has the same hint.
+	var said_before: String=hint_line()
+	shell.remove_meta(Screen.PLAY)
+	shell.open_title()
+	await settle()
+	Screen.open(shell)
+	await settle()
+	check(hint_line()==said_before,"a saved shift keeps its place in the hints: "+hint_line())
+	yard=shell.get_meta(Screen.PLAY)
+	var wanted: int=named(hint_line().get_slice("come for ",1).get_slice(" without",0))
+	for tries in 3:
+		if yard.over(wanted)==0: break
+		var top: int=yard.stack_at(yard.s.boxes[wanted].place).boxes.back()
+		when_free(top)
+		put_away(top)
+	when_free(wanted)
+	place(view(),yard,yard.s.boxes[wanted].place,wanted).pressed.emit()
+	view().lanes[yard.waiting().map(func(i): return yard.s.trucks[i].box).find(wanted)].pressed.emit()
+	while yard.s.boxes[wanted].place!=Yard.AWAY and shell.screen==Screen.PLAY: view().wait.pressed.emit()
+	var seen: Array=[]
+	while shell.screen==Screen.PLAY:
+		seen.append(hint_line())
+		view().wait.pressed.emit()
+	check(yard.s.boxes[wanted].place==Yard.AWAY and seen.all(func(line): return line==""),"each problem solved once, no hint comes again: %s" % [seen.filter(func(line): return line!="")])
+	await begin(2)
+	view().wait.pressed.emit()
+	check(hint_line()=="" and not shell.menu_box.has_node("Hints"),"the second shift has none")
+	Save.clear()
+	if shell.settings.has_section("terminal"): shell.settings.erase_section("terminal")
 
 ## Small windows as they are on a screen: the canvas stays large and shrinks with the picture, so sizes are counted in screen pixels.
 func it_fits() -> void:
@@ -615,6 +709,7 @@ func it_fits() -> void:
 				var page=view()
 				page.choose(yard.s.trucks[yard.waiting()[0]].box)
 				await settle(6)
+				check(page.hint()!="" and (page.said.text==page.hint() or shell.page_bar.has_node("Hint")),"%s: the hint is where it is seen: %s" % [at,page.said.text])
 				if text==24: page.say(" ".join(page.tell([{"time":1,"kind":"driver_leaves","who":0},{"time":2,"kind":"train_out","who":0},{"time":3,"kind":"driver_leaves","who":1},{"time":4,"kind":"lift_ends","who":0,"box":3,"to":2}]))) # four pieces of news at once
 				await settle(6)
 				var screen:=Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(1)

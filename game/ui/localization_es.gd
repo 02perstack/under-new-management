@@ -5039,6 +5039,11 @@ const UI={
 	"plus":"cruz",
 	"triangle with the point up":"triángulo con la punta hacia arriba",
 	"two bars":"dos barras",
+	"Turn hints off":"Quitar las pistas",
+	"Turn hints on":"Poner las pistas",
+	"A truck brings %s: choose it in its lane, then the stack where it should stand.":"Un camión trae %s: elígelo en su carril y después la pila donde debe quedarse.",
+	"%s is wanted, but %s stands on it: put %s on another stack first.":"Hace falta %s, pero %s está encima: pon primero %s en otra pila.",
+	"A driver has come for %s without a booking: bring it to this driver before %s.":"Un conductor ha venido sin reserva a por %s: llévaselo antes de las %s.",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

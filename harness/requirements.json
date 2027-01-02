@@ -37591,5 +37591,40 @@
   "ACC-6627"
  ],
  "next_action": "Have a native speaker review the Spanish; no person has played it by keyboard."
+},
+{
+ "id": "ACC-6630",
+ "description": "The first shift of the terminal brings placing, then digging, then a driver without a booking, with one hint at a time until each was done once (#1909, #2246)",
+ "acceptance": "terminal_screen_tests.gd: in shift 1 a truck comes before the first train and the first driver after it; each hint shows when its problem is here, is gone once solved and does not come back, also after the shift is read from its file; shift 2 has none.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd",
+  "Training/terminal-first-yard.json"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Watch five new players (#2248). The trucks and drivers follow the clock; they do not wait for the player to have solved the problem before."
+},
+{
+ "id": "ACC-6631",
+ "description": "The hints of the terminal can be switched off and change nothing in the yard (#1909, #2247)",
+ "acceptance": "terminal_screen_tests.gd: a key press switches the hints off and on, the choice is kept in the settings, and the state of the yard is the same.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6630"
+ ],
+ "next_action": "Have a native speaker review the Spanish hints."
 }
 ]

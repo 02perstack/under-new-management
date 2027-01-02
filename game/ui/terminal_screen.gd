@@ -70,6 +70,7 @@ var cranes: Label
 var timetable: Array=[]
 var recent: Label
 var said: Label
+var help: Label
 var kept: Label
 var wait: Button
 
@@ -296,6 +297,22 @@ func setup(host, of_yard) -> void:
 	recent=add_line(self,"")
 	for_a_finger(shell.add_action(L.t("Start this shift again"),func(): shell.confirm_discard("Start this shift again?",func(): begin(shell,yard.s.site,yard.s.number),"What you did in this shift is lost.",["Start again","Go on"]))).name="Again"
 	kept=add_line(shell.menu_box,L.t(SAVED))
+	if yard.s.number==1:
+		var switch: Button=for_a_finger(shell.add_action(L.t("Turn hints off" if hints_on() else "Turn hints on"),func(): pass))
+		switch.name="Hints"
+		switch.pressed.connect(func():
+			shell.settings.set_value("terminal","hints",not hints_on())
+			shell.save_settings()
+			switch.text=L.t("Turn hints off" if hints_on() else "Turn hints on")
+			refresh())
+	# In the bar, so that it is seen wherever the yard has scrolled to. A small window has no room there: it stands above the
+	# yard, and a new hint is also said in the line that stays in view.
+	var small: bool=scale_of(shell)<0.6
+	help=add_line(self if small else shell.page_bar,"")
+	if small: move_child(help,0)
+	help.name="Hint"
+	help.custom_minimum_size.x=300
+	help.accessibility_live=AccessibilityServer.LIVE_POLITE
 	said=add_line(shell.page_bar,L.t("Choose a container, then the place where it should go."))
 	said.name="Said"
 	said.custom_minimum_size.x=300 # a new line as narrow as one letter would push the whole page off the screen for good
@@ -429,7 +446,40 @@ func refresh() -> void:
 	cranes.text=" · ".join(range(yard.s.cranes.size()).map(crane_text))
 	for i in yard.s.trains.size(): timetable[i].text=train_text(i)
 	timetable.back().text=road_text()
+	var now: String=hint()
+	help.visible=not now.is_empty()
+	if help.text!=now: # said again only when it changes
+		help.text=now
+		if help.get_parent()==self and not now.is_empty(): said.text=now
 	shell.update_menu_layout()
+
+func hints_on() -> bool: return shell.settings.get_value("terminal","hints",true)!=false
+
+## #1909: one sentence in the first shift, about the first of the three problems that is here and was not solved yet. It
+## only reads the yard: what was done before is in the log, so a saved shift gets the same hints.
+func hint() -> String:
+	if yard.s.number!=1 or not hints_on(): return ""
+	var done: Array=yard.s.log.map(func(record): return record.reason)
+	var brings: Array=[]
+	var collects: Array=[]
+	for i in yard.waiting():
+		var truck: Dictionary=yard.s.trucks[i]
+		(collects if truck.collects else brings).append(truck.box) # behind the gate too: digging for them helps already
+	if not "placed" in done:
+		for box in brings:
+			if yard.in_lane(box) and yard.s.stacks.any(func(stack): return yard.goal_problem(box,stack.part).is_empty()): return L.f("A truck brings %s: choose it in its lane, then the stack where it should stand.",[name_of(box)])
+	if not "moved" in done:
+		var train_now: int=yard.train_here()
+		var wanted: Array=collects+range(yard.s.boxes.size()).filter(func(box): return train_now>=0 and yard.s.boxes[box].train==train_now)
+		for box in wanted:
+			if not yard.s.boxes[box].missed.is_empty() or yard.over(box)==0 or yard.lifts(box)<0: continue
+			var top: int=yard.stack_at(yard.s.boxes[box].place).boxes.back()
+			if not top in wanted: return L.f("%s is wanted, but %s stands on it: put %s on another stack first.",[name_of(box),name_of(top),name_of(top)])
+	if not "handed" in done:
+		for box in collects:
+			var truck: Dictionary=yard.s.trucks[yard.driver_for(box)]
+			if yard.in_lane(box) and yard.stack_index.has(yard.s.boxes[box].place): return L.f("A driver has come for %s without a booking: bring it to this driver before %s.",[name_of(box),clock(yard,truck.came+yard.s.site.work.patience_seconds)])
+	return ""
 
 func headline() -> String:
 	var now: String=L.f("Time %s",[clock(yard,yard.s.time)])
