@@ -336,6 +336,7 @@
     "oral_exam_tests.gd",
     "order_allocation_tests.gd",
     "order_path_tests.gd",
+    "ordinary_days_tests.gd",
     "organisation_tests.gd",
     "overlay_tests.gd",
     "own_method_tests.gd",
@@ -2747,6 +2748,10 @@
     },
     "every_feature_people_tests.gd": {
       "pattern": "PASS: every feature: .*absent people",
+      "count": 1
+    },
+    "ordinary_days_tests.gd": {
+      "pattern": "PASS: \\d+ ordinary days checks",
       "count": 1
     }
   }

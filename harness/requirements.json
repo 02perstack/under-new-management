@@ -37431,5 +37431,23 @@
  ],
  "dependencies": [],
  "next_action": "None."
+},
+{
+ "id": "ACC-6856",
+ "description": "A learner can tell ordinary variation from a real change (#1679)",
+ "acceptance": "ordinary_days_tests.gd: thirty days from a fixed seed are shown before any day can be judged; ten days are then reacted to or waited out, one at a time. Waiting, reacting and the learner's own choices are computed from the same draws and checked by a second calculation; over 200 days reacting to every day lies clearly further from the usual. The same days with a real fall show that one correction after a sign is right. The chart tells its lines apart by marker and name, has a name for a screen reader, and every figure is written in the text. Nothing is saved. A draft in English and Spanish, not reviewed.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/ordinary_days.gd",
+  "game/ui/ordinary_days_ui.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/ordinary_days_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A person who teaches statistical thinking reads the page."
 }
 ]
