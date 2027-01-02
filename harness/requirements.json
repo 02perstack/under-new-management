@@ -39252,5 +39252,24 @@
  ],
  "dependencies": [],
  "next_action": "A named person who knows the subject checks the ten tasks"
+},
+{
+ "id": "ACC-7001",
+ "description": "A team leader can run a fifteen-minute session standing up: one of three scenes, one question, one action and a one-page plan to print; the plan is marked as a draft that nobody has timed (#1666)",
+ "acceptance": "short_session_tests.gd: three scenes, steps that add to fifteen minutes, a question for each in English and Spanish, a printable page with room for the action, every link in sight at 800x600 and 844x390",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/short_session.gd",
+  "game/ui/first_session_ui.gd",
+  "game/data/live_scenes.json",
+  "docs/INTRO_SESSION.md"
+ ],
+ "tests": [
+  "tests/short_session_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "Time the session with a real crew"
 }
 ]

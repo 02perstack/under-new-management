@@ -536,6 +536,7 @@
     "shift_problems_tests.gd",
     "shift_rituals_tests.gd",
     "shift_summary_tests.gd",
+    "short_session_tests.gd",
     "signals_and_spares_modules_tests.gd",
     "simple_mode_tests.gd",
     "site_editor_speed_tests.gd",
@@ -2882,6 +2883,10 @@
     },
     "floor_walk_tests.gd": {
       "pattern": "PASS: ten lessons end with a task",
+      "count": 1
+    },
+    "short_session_tests.gd": {
+      "pattern": "PASS: three scenes fit a fifteen-minute session",
       "count": 1
     }
   }

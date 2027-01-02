@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Fifteen minutes before a shift:** choose one of three scenes, with one question, one action and a one-page plan to print. Nobody has timed it with a crew yet (#1666).
 - **A task for the real floor:** ten lessons now end with one thing to look for at your own workplace within the hour, a one-page sheet to print and a place for your notes in your private journal. The tasks are drafts (#1661).
 - **Pay for a year:** in a campaign or sandbox business you can agree the level of the wages for sixteen shifts and add a team bonus or a share in the profit. A bonus can go wrong: people speak less about problems. The page shows who left, deliveries on time and cost together (#1638).
 - **The list on the door** is a dilemma about an old injustice that two groups remember differently. Repair takes four chapters, and the end says what stays open. It is a draft by an AI tool that nobody has reviewed.
