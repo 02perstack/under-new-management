@@ -24,6 +24,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Where you stopped in your last eight unfinished lessons, cases, role days and dilemmas, with the answers you gave in them. Finishing one removes it. **New learner on this computer** puts the file aside under a code made from that learner's id | `user://lesson_place.save`, `user://lesson_place_*.save` and their backups |
 | Instructor cohort: learner records you drop in, and the records of earlier learners on this computer (**New learner on this computer** moves the last record here) | `user://cohort/` |
 | Team results you import to compare a class | `user://class_results` |
+| Races between two crews: the name you type for your crew and the finished day, also the file you bring in from the other crew. **Delete the results of this race** removes them | `user://crew_races` |
 | Results of timed workshops | `user://workshop-result-*` |
 | The lines people write on the debrief board ("One line from everybody") | Not stored. They stay in memory until you delete them, start another workshop or close the game |
 | Places you keep in the gallery: a picture, the name you type, the date, the results of that moment and the plan of the floor with the names of the crew. At most 24; **Delete** in the gallery removes one | `user://gallery` |

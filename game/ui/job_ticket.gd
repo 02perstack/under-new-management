@@ -54,7 +54,7 @@ static func objectives(model, guide_step: int, casual_goal: Callable, casual_goa
 		# The goal stays open until it is met: another delivery can still reach it.
 		var steps: Array=Stars.goal_steps(model,challenge)
 		out.append(goal("casual","%s"%casual_goal.call(challenge),[],steps[0],steps[1],"met" if done else "active"))
-	elif model.s.get("workplace",{}).has("seeded_challenge"):
+	elif model.s.get("workplace",{}).has("seeded_challenge") or model.s.get("workplace",{}).has("crew_race"):
 		var orders: int=Stars.target_orders(model)
 		var reached: int=mini(orders,model.on_time())
 		out.append(goal("seeded","Deliver all %d orders on time.",[orders],reached,orders,"met" if reached>=orders else ("missed" if model.shift_ended() else "active")))

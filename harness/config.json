@@ -139,6 +139,7 @@
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
+    "crew_race_tests.gd",
     "crew_standards_tests.gd",
     "crew_switch_tests.gd",
     "crew_wellbeing_tests.gd",
@@ -456,6 +457,7 @@
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_chiefs_tests.gd",
+    "role_day_clock_tests.gd",
     "role_day_customers_tests.gd",
     "role_day_directors_tests.gd",
     "role_day_end_tests.gd",
@@ -2877,6 +2879,14 @@
     },
     "sensor_check_tests.gd": {
       "pattern": "PASS: a sensor that can be wrong",
+      "count": 1
+    },
+    "crew_race_tests.gd": {
+      "pattern": "PASS: \\d+ crew race checks",
+      "count": 1
+    },
+    "role_day_clock_tests.gd": {
+      "pattern": "PASS: \\d+ role day clock checks",
       "count": 1
     }
   }

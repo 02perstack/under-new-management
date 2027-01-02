@@ -26,7 +26,7 @@ static func figures(model) -> Dictionary:
 const LABEL="Play it again with a different question"
 
 static func offered(main) -> bool:
-	return main.session_ended() and not main.opening_shift.is_empty() and not main.model.s.get("workplace",{}).has("seeded_challenge")
+	return main.session_ended() and not main.opening_shift.is_empty() and not ["seeded_challenge","crew_race"].any(func(key): return main.model.s.get("workplace",{}).has(key))
 
 ## Why a finished shift, or one that never finishes, has no other question. "" when there is nothing to explain.
 static func why_not(main) -> String:
