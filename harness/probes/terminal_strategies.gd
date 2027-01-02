@@ -12,7 +12,7 @@ func _initialize() -> void:
 func run() -> void:
 	var asked: Dictionary={"shifts":"200","first":"1","ways":",".join(Plays.WAYS.keys()),"set":""}
 	for arg in OS.get_cmdline_user_args(): asked[arg.get_slice("=",0)]=arg.get_slice("=",1)
-	var site: Dictionary=Yard.Site.read("res://Training/terminal-first-yard.json").site
+	var site: Dictionary=Yard.Site.read("res://Training/terminal/first-yard.json").site
 	for change in asked.set.split(",",false):
 		var at: PackedStringArray=change.get_slice(":",0).split(".")
 		var holder=site

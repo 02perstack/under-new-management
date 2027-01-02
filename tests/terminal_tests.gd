@@ -7,7 +7,7 @@ const Ghost=preload("res://game/sim/terminal/ghost.gd")
 const Site=preload("res://game/sim/terminal/terminal_site.gd")
 const Save=preload("res://game/sim/terminal/terminal_save.gd")
 const Plays=preload("res://tests/terminal_plays.gd")
-const FIRST="res://Training/terminal-first-yard.json"
+const FIRST="res://Training/terminal/first-yard.json"
 
 var first: Dictionary={} # the file as it is played; its first shift waits for the player
 var site: Dictionary={} # the same without that, for the rules that hold on every site

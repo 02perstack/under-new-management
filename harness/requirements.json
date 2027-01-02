@@ -37084,13 +37084,13 @@
 {
  "id": "ACC-6603",
  "description": "The first terminal is a data file of parts with sizes and connection points (#2223)",
- "acceptance": "terminal_tests.gd: Training/terminal-first-yard.json names the kinds of parts with their size and points for lift, road and rail, the parts on the ground, the times of the work and one shift. Each kind says where its numbers come from or that they are invented. Each of about 1,100 single changes to the file is either refused with one sentence or still gives a shift that runs; a refused site leaves the yard that stands there. A part outside the site, on another part, out of reach of every crane or without its road or rail is named.",
+ "acceptance": "terminal_tests.gd: Training/terminal/first-yard.json names the kinds of parts with their size and points for lift, road and rail, the parts on the ground, the times of the work and one shift. Each kind says where its numbers come from or that they are invented. Each of about 1,100 single changes to the file is either refused with one sentence or still gives a shift that runs; a refused site leaves the yard that stands there. A part outside the site, on another part, out of reach of every crane or without its road or rail is named.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
  "sources": [
   "game/sim/terminal/terminal_site.gd",
-  "Training/terminal-first-yard.json"
+  "Training/terminal/first-yard.json"
  ],
  "tests": [
   "tests/terminal_tests.gd"
@@ -37243,7 +37243,7 @@
  "sources": [
   "game/sim/terminal/yard.gd",
   "game/sim/terminal/terminal_site.gd",
-  "Training/terminal-first-yard.json"
+  "Training/terminal/first-yard.json"
  ],
  "tests": [
   "tests/terminal_tests.gd"
@@ -37283,7 +37283,7 @@
  "status": "implemented",
  "sources": [
   "game/sim/terminal/yard.gd",
-  "Training/terminal-first-yard.json",
+  "Training/terminal/first-yard.json",
   "harness/probes/terminal_strategies.gd",
   "docs/TECHNICAL.md"
  ],
@@ -37602,7 +37602,7 @@
  "status": "implemented",
  "sources": [
   "game/ui/terminal_screen.gd",
-  "Training/terminal-first-yard.json"
+  "Training/terminal/first-yard.json"
  ],
  "tests": [
   "tests/terminal_keys_tests.gd"
@@ -37638,7 +37638,7 @@
  "sources": [
   "game/sim/terminal/yard.gd",
   "game/sim/terminal/terminal_site.gd",
-  "Training/terminal-first-yard.json"
+  "Training/terminal/first-yard.json"
  ],
  "tests": [
   "tests/terminal_tests.gd"
