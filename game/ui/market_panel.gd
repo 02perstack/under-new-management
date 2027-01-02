@@ -39,7 +39,7 @@ static func latest(than: int) -> Dictionary:
 	if saved==null or not saved.has_all(["firms","step"]) or saved.firms.is_empty(): return {}
 	var modified: int=FileAccess.get_modified_time(path)
 	var state: Dictionary=Model.migrate_state(saved.firms[STUDENT].model)
-	return {"market":true,"shift":int(saved.step)+1,"saved_at":Time.get_datetime_string_from_unix_time(modified+int(Time.get_time_zone_from_system().bias)*60),"current":state}
+	return {"market":true,"modified":modified,"shift":int(saved.step)+1,"saved_at":Time.get_datetime_string_from_unix_time(modified+int(Time.get_time_zone_from_system().bias)*60),"current":state}
 
 ## The market lives on the shell, so leaving the page and coming back keeps it. Its store writes it to disk after
 ## every finished shift step or round, and the first visit after a restart offers it back.

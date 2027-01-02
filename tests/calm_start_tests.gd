@@ -9,7 +9,7 @@ const SimpleMode=preload("res://game/ui/simple_mode.gd")
 ## The same count stands in docs/planning/first-hour-screens.md: page -> [buttons in all, for a new player].
 ## The floor of a full game, and of a new player in the first shift, in the same table.
 const FLOOR=[44,23]
-const COUNT={"title":[10,7],"door_Learn":[13,7],"door_Play":[9,5],"door_Train others":[8,5],"door_Create":[6,3]}
+const COUNT={"title":[10,7],"door_Learn":[13,7],"door_Play":[10,5],"door_Train others":[8,5],"door_Create":[6,3]}
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame

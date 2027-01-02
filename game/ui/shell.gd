@@ -34,6 +34,7 @@ const BarrierReport=preload("res://game/ui/barrier_report.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
 const MarketYear=preload("res://game/ui/market_year.gd")
+const Terminal=preload("res://game/ui/terminal_screen.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
@@ -370,8 +371,10 @@ func open_title() -> void:
 	var data: Dictionary=game.read_slot(slot) if slot>=0 else {}
 	var market: Dictionary=MarketPanel.latest(int(data.get("modified",-1)))
 	if not market.is_empty(): data=market
+	var terminal: Dictionary=Terminal.latest(int(data.get("modified",-1)))
+	if not terminal.is_empty(): data=terminal
 	if not data.is_empty():
-		title_action("Continue",(func(): open_saved(slot)) if market.is_empty() else (func(): MarketYear.open(self)),false)
+		title_action("Continue",(func(): Terminal.open(self)) if data.has("terminal") else (func(): open_saved(slot)) if market.is_empty() else (func(): MarketYear.open(self)),false)
 		menu_box.add_child(continue_card(data))
 	else:
 		# Someone who has never saved gets one obvious first step, as well as the four doors.
@@ -431,9 +434,10 @@ func continue_card(data: Dictionary) -> Control:
 	bookmark.add_theme_constant_override("separation",2)
 	bookmark.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	row.add_child(bookmark)
-	var picture=SaveThumbnail.node(state)
-	picture.custom_minimum_size=Vector2(128,64)
-	bookmark.add_child(picture)
+	if not data.has("terminal"): # its yard is no factory floor
+		var picture=SaveThumbnail.node(state)
+		picture.custom_minimum_size=Vector2(128,64)
+		bookmark.add_child(picture)
 	# The shift stays visible even when the save's name fills the summary or the floor is empty.
 	var shift=Label.new()
 	shift.name="SaveShift"
@@ -549,6 +553,7 @@ func open_door(id: String) -> void:
 			add_mode("Today's challenge",daily_text(today),func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
 			add_mode("Sandbox practice",L.f("A working shop with %s and an extra shift for every order. Three ideas to try.",L.money(1000000)),func(): launch(1,true))
 			add_mode("Market","Sell against three computer rivals.",func(): MarketYear.open(self))
+			add_mode("Container terminal","Place containers, dig them out and load three trains before they leave.",func(): Terminal.open(self))
 			if not OS.has_feature("web"): add_mode("Play together","Two to six players run one factory on your own network.",open_shared_factory)
 		"Train others":
 			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
@@ -788,7 +793,7 @@ func open_pause() -> void:
 func close_menu() -> void:
 	match screen:
 		LANDING: open_title()
-		"campaign","casual_start","market_year","circuit","shared_factory": open_door("Play")
+		"campaign","casual_start","market_year","circuit","shared_factory",Terminal.START,Terminal.PLAY,Terminal.RESULT: open_door("Play")
 		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
 		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()
@@ -798,6 +803,7 @@ func close_menu() -> void:
 			if has_meta("market"): MarketYear.open(self)
 			else: open_door("Play") # the offer to resume a saved market
 		"market_settings": MarketYear.open(self)
+		Terminal.JOURNEY: Terminal.show_result(self)
 		PAUSE:
 			hide()
 			screen=""
@@ -861,6 +867,27 @@ func finish_page(revision: int) -> void:
 		menu_scroll.scroll_vertical=int(page_scroll[screen])
 		menu_scroll.ensure_control_visible(owner_now)
 
+## Keys for what has no control in it. Page Up and Page Down turn any page. On a page of text the arrows go to the next
+## control only once it is in view, so that nothing between two controls is passed over unread.
+func _input(event: InputEvent) -> void:
+	var owner_now: Control=get_viewport().gui_get_focus_owner()
+	if not is_visible_in_tree() or not owner_now is BaseButton or not shell_panel.is_ancestor_of(owner_now): return
+	var page: int=int(event.is_action_pressed("ui_page_down",true))-int(event.is_action_pressed("ui_page_up",true))
+	var step: int=int(event.is_action_pressed("ui_down",true))-int(event.is_action_pressed("ui_up",true)) if screen in Terminal.TEXT_PAGES else 0
+	if page==0 and step==0: return
+	get_viewport().set_input_as_handled()
+	var before: int=menu_scroll.scroll_vertical
+	if page!=0:
+		menu_scroll.scroll_vertical+=roundi(page*menu_scroll.size.y*0.8)
+		return
+	var controls: Array[Control]=update_tab_order()
+	var at: int=controls.find(owner_now)+step
+	var next: Control=controls[at] if at>=0 and at<controls.size() else null
+	if next==null or not menu_box.is_ancestor_of(next) or not next.get_global_rect().intersects(menu_scroll.get_global_rect()):
+		menu_scroll.scroll_vertical+=roundi(step*menu_scroll.size.y*0.25)
+		if menu_scroll.scroll_vertical!=before: return
+	if next!=null: next.grab_focus()
+
 func update_tab_order() -> Array[Control]:
 	var controls: Array[Control]=[]
 	if can_focus(back_button): controls.append(back_button)
@@ -879,7 +906,7 @@ func update_menu_layout() -> void:
 	var scale_factor=minf(pixels.x/DESIGN_SIZE.x,pixels.y/DESIGN_SIZE.y)
 	# Keep menu text readable when the main game canvas is scaled down.
 	var text_scale=clampf(1.0/maxf(scale_factor,0.01),1.0,2.0)
-	if DisplayServer.get_name()=="headless":
+	if DisplayServer.get_name()=="headless" and not has_meta("real_text_scale"): # a test of small windows asks for the real one
 		text_scale=clampf(900.0/logical_size.y,1.0,2.0)
 	var font_size=roundi(menu_text_size()*text_scale)
 	UiTheme.set_text_size(theme,font_size)
@@ -893,7 +920,7 @@ func update_menu_layout() -> void:
 	if screen.begins_with("door_"):
 		target_width=minf(690*text_scale,available_width)
 		target_height=minf(520*text_scale,logical_size.y-285)
-	if screen=="market_year":
+	if screen in ["market_year",Terminal.PLAY]:
 		target_width=minf(1000*text_scale,available_width)
 		target_height=minf(620*text_scale,logical_size.y-200)
 	if screen in ["settings","casual_start"]:
@@ -911,6 +938,7 @@ func update_menu_layout() -> void:
 		# Back, the heading and the note keep their place, so what is left is the most the rows can have.
 		available_height=logical_size.y-2*MENU_MARGIN-90.0-back_button.custom_minimum_size.y
 		for line in [heading,message]+page_bar.get_children():
+			if not line.visible: continue
 			if line is Button: available_height-=line.get_combined_minimum_size().y+8
 			if line is Button or line.text.is_empty(): continue
 			var box: Vector2=line.get_theme_stylebox("normal").get_minimum_size()
@@ -1003,7 +1031,7 @@ func add_action(label: String, action: Callable, disabled: bool=false, into: Con
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
-	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","The same bench, ten times":"Batch","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew","Today's situation":"Clock",
+	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Container terminal":"Batch","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","The same bench, ten times":"Batch","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew","Today's situation":"Clock",
 		"Design a site":"Walls","Gallery of finished places":"Lenses","Scenario packs":"Batch","Make a campaign":"Routes","Change one rule":"Select","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)
@@ -1483,7 +1511,7 @@ const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","n
 func save_description(data: Dictionary, include_shift: bool=true) -> String:
 	var state: Dictionary=data.get("current",{})
 	var business: Dictionary=state.get("business",{})
-	var mode: String="Market" if data.has("market") else {"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
+	var mode: String="Container terminal" if data.has("terminal") else "Market" if data.has("market") else {"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
 	var parts: Array[String]=[]
 	if not str(data.get("name","")).is_empty(): parts.append(data.name)
 	if business.has("company"): parts.append(str(business.company))

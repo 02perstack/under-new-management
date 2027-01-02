@@ -16,6 +16,7 @@
     "godot-import": 300,
     "finance_surface_tests.gd": 240,
     "phone_screen_tests.gd": 240,
+    "terminal_keys_tests.gd": 240,
     "overlay_tests.gd": 240,
     "inventory_surface_tests.gd": 240,
     "floor_clear_tests.gd": 240,
@@ -34,9 +35,6 @@
     "proof_save_tests.gd": 240,
     "dilemma_limits_tests.gd": 240,
     "dilemma_tests.gd": 480,
-    "harm_check_tests.gd": 240,
-    "harm_days_tests.gd": 300,
-    "harm_versions_tests.gd": 240,
     "people_case_tests.gd": 240,
     "people_friend_tests.gd": 360,
     "people_limit_tests.gd": 240,
@@ -44,7 +42,10 @@
     "role_day_chiefs_tests.gd": 240,
     "role_day_directors_tests.gd": 240,
     "cash_guard_ui_tests.gd": 240,
-    "uncertain_case_tests.gd": 240
+    "uncertain_case_tests.gd": 240,
+    "harm_check_tests.gd": 240,
+    "harm_days_tests.gd": 300,
+    "harm_versions_tests.gd": 240
   },
   "godot_suites": [
     "a3_method_tests.gd",
@@ -551,6 +552,9 @@
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
+    "terminal_keys_tests.gd",
+    "terminal_screen_tests.gd",
+    "terminal_tests.gd",
     "the_gap_tests.gd",
     "theme_contrast_tests.gd",
     "three_shifts_tests.gd",
@@ -1045,14 +1049,6 @@
     },
     "first_30_minutes_tests.gd": {
       "pattern": "\\bPASS\\b",
-      "count": 1
-    },
-    "hut_lamp_tests.gd": {
-      "pattern": "PASS: hut lamp \\d+ checks: ACC-6361",
-      "count": 1
-    },
-    "first_hour_words_tests.gd": {
-      "pattern": "PASS: first hour words \\d+ checks: ACC-6358 ACC-6359",
       "count": 1
     },
     "first_delivery_feedback_tests.gd": {
@@ -2315,6 +2311,14 @@
       "pattern": "PASS: teaching \\d+ checks: ACC-308 ",
       "count": 1
     },
+    "terminal_screen_tests.gd": {
+      "pattern": "PASS: terminal screen \\d+ checks: ACC-6607",
+      "count": 1
+    },
+    "terminal_tests.gd": {
+      "pattern": "PASS: terminal rules \\d+ checks: ACC-6600",
+      "count": 1
+    },
     "theme_contrast_tests.gd": {
       "pattern": "PASS: every UiTheme button variation keeps 4\\.5:1 text in every active state and the focus ring keeps 3:1 \\(\\d+ checks\\)\\.",
       "count": 1
@@ -2543,22 +2547,6 @@
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
       "count": 1
     },
-    "crew_standards_tests.gd": {
-      "pattern": "PASS: \\d+ crew standards checks",
-      "count": 1
-    },
-    "harm_check_tests.gd": {
-      "pattern": "PASS: \\d+ harm checks",
-      "count": 1
-    },
-    "harm_days_tests.gd": {
-      "pattern": "PASS: \\d+ measured wins without harm",
-      "count": 1
-    },
-    "harm_versions_tests.gd": {
-      "pattern": "PASS: \\d+ measured wins without harm",
-      "count": 1
-    },
     "evenings_tests.gd": {
       "pattern": "PASS: \\d+ evening checks",
       "count": 1
@@ -2721,6 +2709,34 @@
     },
     "large_site_tests.gd": {
       "pattern": "PASS: large site \\d+ checks",
+      "count": 1
+    },
+    "terminal_keys_tests.gd": {
+      "pattern": "PASS: terminal keys \\d+ checks: ACC-6627",
+      "count": 1
+    },
+    "hut_lamp_tests.gd": {
+      "pattern": "PASS: hut lamp \\d+ checks: ACC-6361",
+      "count": 1
+    },
+    "first_hour_words_tests.gd": {
+      "pattern": "PASS: first hour words \\d+ checks: ACC-6358 ACC-6359",
+      "count": 1
+    },
+    "crew_standards_tests.gd": {
+      "pattern": "PASS: \\d+ crew standards checks",
+      "count": 1
+    },
+    "harm_check_tests.gd": {
+      "pattern": "PASS: \\d+ harm checks",
+      "count": 1
+    },
+    "harm_days_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
+      "count": 1
+    },
+    "harm_versions_tests.gd": {
+      "pattern": "PASS: \\d+ measured wins without harm",
       "count": 1
     },
     "the_gap_tests.gd": {
