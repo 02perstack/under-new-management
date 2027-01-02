@@ -7,14 +7,12 @@ The detail is in the [open issues](https://github.com/02perstack/under-new-manag
 ## Next: easy to try
 
 - A downloadable Windows release ([#48](https://github.com/02perstack/under-new-management/issues/48)). The package is already built and tested automatically, and publishing waits for the [release checklist](V1_RELEASE_CHECKLIST.md). A [development preview for browsers](https://02perstack.github.io/under-new-management/) is public ([#46](https://github.com/02perstack/under-new-management/issues/46)).
-- A game that explains itself, from the first shift on ([#1417](https://github.com/02perstack/under-new-management/issues/1417)) and labels that never overlap ([#62](https://github.com/02perstack/under-new-management/issues/62)).
-- Smooth play on large sites ([#47](https://github.com/02perstack/under-new-management/issues/47)).
 - A check of the Spanish by a native speaker ([#1004](https://github.com/02perstack/under-new-management/issues/1004)).
 - A first training session run by an instructor who did not build the game ([#436](https://github.com/02perstack/under-new-management/issues/436)).
 
 ## Then: training people can rely on
 
-- Job roles on the floor. All 40 can be played as drafts under **Learn → Role days**. Every role still needs a check by someone who does the job ([#1412](https://github.com/02perstack/under-new-management/issues/1412)).
+- Job roles on the floor. All 42 can be played as drafts under **Learn → Role days**. Every role still needs a check by someone who does the job ([#1412](https://github.com/02perstack/under-new-management/issues/1412)).
 - Hazard lessons and safety activities. Drafts can be played now; a qualified safety person must check them ([#1411](https://github.com/02perstack/under-new-management/issues/1411)).
 - Method lessons in maintenance, safety, lean, quality, stock and finance. Drafts can be played now ([#559](https://github.com/02perstack/under-new-management/issues/559)).
 - Assessing a cohort across a programme ([#102](https://github.com/02perstack/under-new-management/issues/102)).
@@ -27,7 +25,7 @@ The detail is in the [open issues](https://github.com/02perstack/under-new-manag
 - **Workplace law by region** for Australia, Canada and the United States ([#1414](https://github.com/02perstack/under-new-management/issues/1414)).
 - **More languages,** including Indonesian, Vietnamese, Brazilian Portuguese, Hindi and Bengali, and right-to-left languages ([#1414](https://github.com/02perstack/under-new-management/issues/1414)).
 - **Delivery by training providers** to their own clients ([#103](https://github.com/02perstack/under-new-management/issues/103)).
-- **Bigger stakes:** ethical dilemmas ([#541](https://github.com/02perstack/under-new-management/issues/541)), public crises ([#544](https://github.com/02perstack/under-new-management/issues/544)) and a career across the business ([#540](https://github.com/02perstack/under-new-management/issues/540)).
+- **Transport sites:** container yards ([#1849](https://github.com/02perstack/under-new-management/issues/1849)), then ports, rail, road and air. The first small rail terminal can be played now as a draft. This is the largest part of the second version, and it comes after the other parts.
 
 ## Not planned for the first release
 
