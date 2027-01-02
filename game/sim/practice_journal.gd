@@ -11,7 +11,8 @@ extends RefCounted
 ##   "rules"?: [the rules the learner wrote against a mistake that came back] (own_rules.gd),
 ##   "methods"?: [a one-page method with the tries of those who followed it] (own_method.gd),
 ##   "intents"?: [the page of intent that a learner wrote before a shift]} (intent_log.gd),
-##   "actions"?: [an action agreed with the own manager: {"about", "what", "who", "due", "written", "asked"?: day}] (follow_up_ui.gd)
+##   "actions"?: [an action agreed with the own manager: {"about", "what", "who", "due", "written", "asked"?: day}] (follow_up_ui.gd),
+##   "checks"?: [one measure of an improvement: {"about", "what", "better": "less"|"more", "readings": [{"day","value"}] before, after, later, "why"?, "asked_on"?: day}] (follow_up_ui.gd)}
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Units=preload("res://game/sim/units.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -19,6 +20,8 @@ const Film=preload("res://game/sim/decision_film.gd")
 const PATH="user://practice_journal.json"
 const VERSION=1
 const LIMIT=280
+const MOST_MEASURE=1.0e9
+const FADE_DAYS=60
 
 ## The file name an unreadable journal was kept under, "" when none was. `in_part`: only some entries of it were unreadable.
 static var kept_aside: String=""
@@ -58,7 +61,14 @@ static func valid(data) -> bool:
 	if not intents is Array or not intents.all(valid_intent): return false
 	var actions=data.get("actions",[])
 	if not actions is Array or not actions.all(valid_action): return false
+	var checks=data.get("checks",[])
+	if not checks is Array or not checks.all(valid_check): return false
 	return data.practised.values().all(is_day)
+
+static func valid_check(row) -> bool:
+	return row is Dictionary and ["about","what"].all(func(key): return row.get(key) is String and row[key].length()<=LIMIT) and row.get("better") in ["less","more"] \
+		and row.get("why","") is String and row.get("why","").length()<=LIMIT and row.get("readings") is Array and row.readings.size() in [1,2,3] \
+		and row.readings.all(func(one): return one is Dictionary and real_day(one.get("day")) and one.get("value") is float and one.value>=0 and one.value<=MOST_MEASURE)
 
 ## A day of the calendar, written year-month-day: 2027-02-30 is none.
 static func real_day(value) -> bool:
@@ -94,9 +104,9 @@ static func fresh() -> Dictionary:
 ## The journal without the entries that cannot be read: one bad entry must not cost a person all their notes.
 static func repaired(data: Dictionary) -> Dictionary:
 	var out: Dictionary=data.merged(fresh(),true)
-	for key in ["tries","habit","bench","decisions","rules","methods","intents","actions"]: out.erase(key)
+	for key in ["tries","habit","bench","decisions","rules","methods","intents","actions","checks"]: out.erase(key)
 	var fits=func(key: String, value) -> bool: return valid(fresh().merged({key:value},true))
-	for key in ["notes","decisions","rules","methods","intents","actions"]:
+	for key in ["notes","decisions","rules","methods","intents","actions","checks"]:
 		if not data.get(key) is Array: continue
 		out[key]=[]
 		for entry in data[key]:
@@ -204,6 +214,33 @@ static func agree(about: String, what: String, who: String, due: String) -> Stri
 ## Actions whose day has come and that nobody has talked about yet. A clock set back only makes them wait again.
 static func due_actions(day: String=today()) -> Array:
 	return read().get("actions",[]).filter(func(row): return not row.has("asked") and days_between(row.due,day)>=0)
+
+static func day_after(day: String, days: int) -> String:
+	return Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_datetime_string(day))+days*86400)
+
+## The next reading of a measure, the first one when `row` is {}. `value` is null when the typed text was no number.
+## The third reading is at least FADE_DAYS after the second. A day cannot lie ahead or before the reading it follows.
+static func measure(row: Dictionary, about: String, what: String, better: String, value, day: String) -> String:
+	if row.is_empty() and what.strip_edges().is_empty(): return "Write what you measure."
+	if what.length()>LIMIT: return "Keep the note to 280 characters or fewer."
+	if not value is float or value<0 or value>MOST_MEASURE: return "Write the figure as a number, 0 or more."
+	if not real_day(day): return "Write the date as year-month-day, for example 2027-03-01."
+	if days_between(day,today())<0: return "A figure cannot be from a day that has not come."
+	var data: Dictionary=read()
+	var checks: Array=data.get_or_add("checks",[])
+	if row.is_empty(): checks.append({"about":about,"what":what,"better":better,"readings":[{"day":day,"value":value}]})
+	else:
+		var at: int=checks.find(row)
+		if at<0 or checks[at].readings.size()>=3: return "That note is no longer in the journal."
+		var readings: Array=checks[at].readings
+		if days_between(readings.back().day,day)<0: return "This figure cannot be older than the one before it."
+		if readings.size()==2 and days_between(readings[1].day,day)<FADE_DAYS: return "The third figure is for sixty days after the second or later."
+		readings.append({"day":day,"value":value})
+	return store(data)
+
+## Measures whose sixty days are over and that have no third figure yet.
+static func due_checks(day: String=today()) -> Array:
+	return read().get("checks",[]).filter(func(row): return row.readings.size()==2 and days_between(row.readings[1].day,day)>=FADE_DAYS)
 
 ## Whole days from one day to another; below 0 when the device clock was set back.
 static func days_between(from: String, to: String) -> int:

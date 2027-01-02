@@ -39257,5 +39257,25 @@
   "ACC-4280"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-7101",
+ "description": "A team leader records one measure before a change, after it and sixty days later, sees the three drawn, is told honestly whether the gain held or faded, and says what kept or lost it (#1672).",
+ "acceptance": "follow_up_tests.gd: name, number and date refused when wrong, the third figure not before sixty days, a clock set back, a second click, the verdicts for a gain that held, faded, vanished or never was, bars to one scale, and the window at 800x600 in Spanish with large text.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/follow_up_ui.gd",
+  "game/sim/practice_journal.gd",
+  "game/ui/lesson_list.gd"
+ ],
+ "tests": [
+  "tests/follow_up_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7100"
+ ],
+ "next_action": "None."
 }
 ]

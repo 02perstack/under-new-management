@@ -184,6 +184,7 @@ static func show(game, opening: String="") -> void:
 			row.theme_type_variation="ChipButton"
 			ctx.rows[m.id]=row
 	if not Journal.due_actions().is_empty(): game.report_link(L.t("An agreed action is due"),func(): FollowUp.open(game)).name="ActionDue"
+	if not Journal.due_checks().is_empty(): game.report_link(L.t("A sixty-day check is due"),func(): FollowUp.open(game)).name="CheckDue"
 	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
 	var finger: float=UiTheme.on_screen(UiTheme.TARGET,UiTheme.window_pixels(game.get_window()))
 	for link in game.report_links.get_children():

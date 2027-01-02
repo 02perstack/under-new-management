@@ -1,6 +1,6 @@
 extends RefCounted
 ## Epic #1507: what a team leader does at work after a lesson or case. An action agreed with the own manager, a date and who
-## will ask (#1669). All of it is kept in the private practice journal (practice_journal.gd) and shown only here.
+## will ask (#1669). One measure before a change, after it and sixty days later (#1672). All of it is kept in the private practice journal (practice_journal.gd) and shown only here.
 const L=preload("res://game/ui/localization.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
@@ -35,6 +35,7 @@ static func render(ctx: Dictionary, message: String="") -> void:
 	JournalUi.label(L.t("This stays in your private practice journal on this device. Only the page you save yourself leaves the game."),body)
 	JournalUi.label(message,body).name="Feedback"
 	actions(ctx)
+	measures(ctx)
 	ctx.dialog.get_ok_button().grab_focus()
 
 static func field(text: String, node_name: String, body: VBoxContainer, value: String="") -> LineEdit:
@@ -89,6 +90,85 @@ static func actions(ctx: Dictionary) -> void:
 				body.find_child("Feedback",true,false).text=L.t("File saved." if outcome.get("saved",false) else "The file could not be saved.")))
 		var remove: Button=JournalUi.button(L.t("Delete"),"DeleteAction%d" % index,bar,func(): pass)
 		remove.pressed.connect(func(): if ProjectPanel.confirmed(remove): change(ctx,"actions",row,{}))
+
+static func measures(ctx: Dictionary) -> void:
+	var body: VBoxContainer=ctx.body
+	JournalUi.label(L.t("One measure: before, after and sixty days later"),body).theme_type_variation="HeaderSmall"
+	var rows: Array=Journal.read().get("checks",[])
+	for index in rows.size():
+		var row: Dictionary=rows[index]
+		var card:=PanelContainer.new()
+		card.theme_type_variation="NoteTint"
+		body.add_child(card)
+		var box:=VBoxContainer.new()
+		card.add_child(box)
+		own_words(row.what,"Measure%d" % index,box)
+		JournalUi.label(L.t("Less is better.") if row.better=="less" else L.t("More is better."),box)
+		draw(row,box,index)
+		var count: int=row.readings.size()
+		if count==1: reading(ctx,box,row,index,L.t("The figure after the change"))
+		elif count==2:
+			var from: String=Journal.day_after(row.readings[1].day,Journal.FADE_DAYS)
+			JournalUi.label(L.f("The third figure is due on %s.",[from]),box).name="Due%d" % index
+			if Journal.days_between(from,Journal.today())>=0: reading(ctx,box,row,index,L.t("The figure sixty days later"))
+		else:
+			JournalUi.label(verdict(row),box).name="Verdict%d" % index
+			if row.has("why"): own_words(L.f("What kept or lost the gain: %s",[row.why]),"Why%d" % index,box)
+			else:
+				var why: LineEdit=field(L.t("What kept or lost the gain?"),"WhyText%d" % index,box)
+				JournalUi.button(L.t("Save the answer"),"SaveWhy%d" % index,box,func():
+					if why.text.strip_edges().is_empty(): body.find_child("Feedback",true,false).text=L.t("Write something first.")
+					else: change(ctx,"checks",row,{"why":why.text}))
+		var remove: Button=JournalUi.button(L.t("Delete"),"DeleteMeasure%d" % index,box,func(): pass)
+		remove.pressed.connect(func(): if ProjectPanel.confirmed(remove): change(ctx,"checks",row,{}))
+	JournalUi.label(L.t("A new measure"),body)
+	var what: LineEdit=field(L.t("What do you measure? For example: minutes for a changeover"),"MeasureWhat",body)
+	var better:=OptionButton.new()
+	better.name="MeasureBetter"
+	better.add_item(L.t("Less is better."))
+	better.add_item(L.t("More is better."))
+	better.accessibility_name=L.t("Which way is better?")
+	better.custom_minimum_size.y=JournalUi.TARGET
+	body.add_child(better)
+	var value: LineEdit=field(L.t("The figure before the change"),"MeasureValue",body)
+	var day: LineEdit=field(L.t("On which day was it measured? (year-month-day)"),"MeasureDay",body,Journal.today())
+	JournalUi.button(L.t("Save the figure"),"SaveMeasure",body,func():
+		save_reading(ctx,{},what.text,["less","more"][better.selected],value.text,day.text))
+
+static func reading(ctx: Dictionary, box: VBoxContainer, row: Dictionary, index: int, text: String) -> void:
+	var value: LineEdit=field(text,"NextValue%d" % index,box)
+	var day: LineEdit=field(L.t("On which day was it measured? (year-month-day)"),"NextDay%d" % index,box,Journal.today())
+	JournalUi.button(L.t("Save the figure"),"SaveNext%d" % index,box,func(): save_reading(ctx,row,row.what,row.better,value.text,day.text))
+
+static func save_reading(ctx: Dictionary, row: Dictionary, what: String, better: String, value: String, day: String) -> void:
+	var refused: String=Journal.measure(row,ctx.about,what,better,L.typed_number(value),day.strip_edges())
+	if refused=="": render(ctx,L.t("Saved on this device."))
+	else: ctx.body.find_child("Feedback",true,false).text=L.t(refused)
+
+## The figures as bars from 0, each with its day and value in words.
+static func draw(row: Dictionary, box: VBoxContainer, index: int) -> void:
+	var most: float=row.readings.reduce(func(top,one): return maxf(top,one.value),0.0)
+	for at in row.readings.size():
+		var one: Dictionary=row.readings[at]
+		JournalUi.label(L.f(["Before (%s): %s","After (%s): %s","Sixty days later (%s): %s"][at],[one.day,L.num(one.value)]),box).name="Reading%d_%d" % [index,at]
+		var bar:=ProgressBar.new()
+		bar.name="Bar%d_%d" % [index,at]
+		bar.show_percentage=false
+		bar.max_value=most if most>0 else 1.0
+		bar.step=0.0
+		bar.value=one.value
+		bar.custom_minimum_size.y=14
+		box.add_child(bar)
+
+## What the third figure says about the gain, without softening a loss.
+static func verdict(row: Dictionary) -> String:
+	var way: float=-1.0 if row.better=="less" else 1.0
+	var gain: float=way*(row.readings[1].value-row.readings[0].value)
+	var kept: float=way*(row.readings[2].value-row.readings[0].value)
+	if gain<=0: return L.t("The change did not improve this measure, so there was no gain to keep.")
+	if kept>=gain: return L.t("The gain held. One figure on one day can still be luck.")
+	if kept>0: return L.f("Part of the gain faded: %s of the %s gained is left.",[L.num(kept),L.num(gain)])
+	return L.t("The gain is gone: the figure is back where it started, or worse.")
 
 ## Adds `more` to one kept row, or deletes the row when `more` is empty.
 static func change(ctx: Dictionary, key: String, row: Dictionary, more: Dictionary) -> void:

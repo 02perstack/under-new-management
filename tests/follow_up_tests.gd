@@ -1,5 +1,6 @@
 extends "res://tests/test_case.gd"
 ## ACC-7100 (#1669): an action agreed with the own manager, kept in the private journal and brought back on its date.
+## ACC-7101 (#1672): one measure before a change, after it and sixty days later.
 const Journal=preload("res://game/sim/practice_journal.gd")
 const FollowUp=preload("res://game/ui/follow_up_ui.gd")
 const Lessons=preload("res://game/ui/lesson_list.gd")
@@ -40,8 +41,10 @@ func run() -> void:
 	await settle()
 	store_checks()
 	await action_checks()
+	measure_store_checks()
+	await measure_checks()
 	if failures.is_empty():
-		print("PASS: follow up %d checks: ACC-7100" % checks)
+		print("PASS: follow up %d checks: ACC-7100 ACC-7101" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)
@@ -120,3 +123,48 @@ func action_checks() -> void:
 	Lessons.show(game)
 	await settle()
 	check(due_link()==null,"nothing due, no link")
+
+func measure_store_checks() -> void:
+	DirAccess.remove_absolute(Journal.PATH)
+	check(Journal.measure({},"","","less",4.0,from_today(0))!="" and Journal.measure({},"","Minutes","less",null,from_today(0))!="" \
+		and Journal.measure({},"","Minutes","less",-1.0,from_today(0))!="" and Journal.measure({},"","Minutes","less",4.0,from_today(1))!="","a measure needs a name, a number and a day that has come")
+	check(Journal.measure({},"","Minutes","less",40.0,from_today(-100))=="","the figure before is kept")
+	var row: Dictionary=Journal.read().checks[0]
+	check(Journal.measure(row,"","","less",20.0,from_today(-101))!="","the second figure is not older than the first")
+	check(Journal.measure(row,"","","less",20.0,from_today(-70))=="","the figure after is kept")
+	check(Journal.measure(row,"","","less",20.0,from_today(0))!="","a second click on the old row adds nothing")
+	row=Journal.read().checks[0]
+	check(Journal.measure(row,"","","less",30.0,from_today(-11))!="","the third figure is not before sixty days")
+	check(Journal.due_checks(from_today(-11)).is_empty() and Journal.due_checks(from_today(-10)).size()==1 and Journal.due_checks(from_today(-400)).is_empty(),"it is due from the sixtieth day, and a clock set back only makes it wait")
+	var told:=func(better: String, values: Array) -> String: return FollowUp.verdict({"better":better,"readings":values.map(func(v): return {"value":v})})
+	check(told.call("less",[40.0,20.0,20.0]).begins_with("The gain held") and told.call("less",[40.0,20.0,30.0])=="Part of the gain faded: 10 of the 20 gained is left." \
+		and told.call("less",[40.0,20.0,45.0]).begins_with("The gain is gone") and told.call("more",[5.0,9.0,5.0]).begins_with("The gain is gone") and told.call("less",[40.0,50.0,20.0]).begins_with("The change did not"),"the page is honest about a gain that faded")
+
+func measure_checks() -> void:
+	Lessons.show(game)
+	await settle()
+	var link: Button=null
+	for b in game.report_links.get_children(): if b.name=="CheckDue" and not b.is_queued_for_deletion(): link=b
+	check(link!=null,"the Learn page brings the sixty-day check back")
+	L.select_locale("es")
+	root.size=Vector2i(800,600)
+	game.shell.settings.set_value("accessibility","menu_text_size",2)
+	game.shell.apply_settings()
+	link.pressed.emit()
+	await settle()
+	var open: AcceptDialog=window()
+	find(open,"NextValue0").text="30,5"
+	find(open,"SaveNext0").pressed.emit()
+	await settle()
+	check(Journal.read().checks[0].readings.size()==3 and find(open,"Bar0_2").value==30.5 and find(open,"Bar0_0").max_value==40.0,"three figures are drawn to one scale, a Spanish comma read")
+	find(open,"WhyText0").text="Nobody owned it"
+	find(open,"SaveWhy0").pressed.emit()
+	await settle()
+	check(find(open,"Why0").text.ends_with("Nobody owned it") and Journal.due_checks().is_empty(),"what lost the gain is asked and kept, and nothing is due")
+	var scroll: ScrollContainer=find(open,"MeasureWhat").get_parent().get_parent()
+	for button in scroll.find_children("*","Button",true,false):
+		button.grab_focus()
+		await settle()
+		check(button.has_focus() and scroll.get_global_rect().grow(2).encloses(button.get_global_rect()),"%s is in sight at 800x600" % button.name)
+	check(open.size.x<=800 and open.size.y<=600,"the window fits with a measure: %s" % open.size)
+	open.queue_free()

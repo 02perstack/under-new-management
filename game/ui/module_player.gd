@@ -740,7 +740,7 @@ static func show_summary(ctx: Dictionary) -> void:
 		if x.id in named: continue
 		named.append(x.id)
 		label(L.f("You may think: “%s”. In fact: %s",[x.title.trim_suffix("."),x.explain]),summary).name="Slip"
-	if score.missing.is_empty(): button(L.t("Agree one action at work"),"AgreeAction",summary,func(): FollowUp.open(ctx.body.get_window(),"module/"+str(m.id)))
+	if score.missing.is_empty(): button(L.t("Agree an action or check a measure"),"AgreeAction",summary,func(): FollowUp.open(ctx.body.get_window(),"module/"+str(m.id)))
 	show_gaps(ctx)
 
 ## Whether a skill held over a gap: the first try of the latest day beside the first try of the practice day before it.
