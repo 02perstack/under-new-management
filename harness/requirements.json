@@ -37494,14 +37494,15 @@
 {
  "id": "ACC-6858",
  "description": "A save from when two sites shared their vehicles, dock doors, markings, preparation, promised weeks and installations gives each site its own, and both can be entered (#293, #371)",
- "acceptance": "site_market_tests.gd: a save as the older game wrote it, with either site in view and with or without the vehicles of a scenario, is loaded, switched, saved, loaded again and played on; every vehicle, door, marking, load, operating record, agreement and installation is at its own site, none is lost or doubled. every_feature_tests.gd: the same for each feature.",
+ "acceptance": "site_market_tests.gd: a save as the older game wrote it, with either site in view and with or without the vehicles of a scenario, is loaded, switched, saved, loaded again and played on; every vehicle, door, marking, load, operating record, agreement and installation is at its own site, none is lost or doubled. every_feature_tests.gd: the same for each feature. A week or a second plan begun after a night run stays with the site that began it, and who left before the save was written is no longer a warden or first aider at any site.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
  "sources": [
   "game/sim/site_split.gd",
   "game/sim/site_market.gd",
-  "game/sim/simulation.gd"
+  "game/sim/simulation.gd",
+  "game/sim/safety_drills.gd"
  ],
  "tests": [
   "tests/site_market_tests.gd",

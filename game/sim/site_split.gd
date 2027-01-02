@@ -164,12 +164,13 @@ static func fits(state: Dictionary, floor: Dictionary, key: String, book: Dictio
 
 ## The site that was in view when a record was made: the only one open then, the one with the owner of a project, or what the event log says.
 static func made_at(state: Dictionary, floors: Dictionary, row: Array, record: Dictionary) -> String:
-	var length: int=Sites.RENT_MINUTES
 	var from: int=int(record.get("minute",record.get("planned_at",-1)))
 	var until: int=from
-	if from<0: # a week and a second plan know only their shift
-		from=(int(record.days[0].shift if record.has("days") else record.from)-1)*length
-		until=from+length-1
+	var only_shift: bool=from<0 # a week and a second plan know no minute
+	if only_shift:
+		var span: Array=minutes_of(state,int(record.days[0].shift if record.has("days") else record.from))
+		from=span[0]
+		until=span[1]
 	var there: Array=floors.keys().filter(func(id): return int(Sites.record(state,id).opened)<=until)
 	if there.size()==1: return there[0]
 	if record.has("owner"):
@@ -188,4 +189,18 @@ static func made_at(state: Dictionary, floors: Dictionary, row: Array, record: D
 		view=names.get(event.text,view)
 		if row[2]!="" and int(event.minute)>=from and int(event.minute)<=until and event.text.contains(row[2]): return view
 		if int(event.minute)<=from: then=view
-	return then
+	return Sites.current(state) if only_shift else then
+
+
+## The first and the last minute in which a shift can have been. A night or a sandbox makes shifts of any length, so only what is written
+## down counts: the minute at which a shift began, from the log or for the one that runs. Without it the span reaches to the next one known.
+static func minutes_of(state: Dictionary, shift: int) -> Array:
+	var starts: Dictionary={1:0,int(state.business.shift):int(state.business.get("shift_start",0))}
+	for event in state.get("event_history",[]):
+		if event.text.begins_with("Shift ") and event.text.get_slice(" ",2).trim_suffix(".") in ["starts","started"]: starts[int(event.text.get_slice(" ",1))]=int(event.minute)
+	var from: int=0
+	var until: int=int(state.minute)
+	for known in starts:
+		if known<=shift: from=maxi(from,starts[known])
+		else: until=mini(until,starts[known]-1)
+	return [from,until]
