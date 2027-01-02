@@ -54,6 +54,7 @@ The aim, approved by the owner on 19 December 2026 ([#1023](https://github.com/0
 | Save | 1, holding a factory in format 4 (formats before it are upgraded) |
 | Scenario | 1 |
 | Layout | 1 |
+| Layout challenge | 1 |
 | Scenario pack | 1 to 2 |
 | Assessed role day | 1 |
 | Case from your own work | 1 |
