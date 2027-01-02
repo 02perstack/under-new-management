@@ -4846,6 +4846,7 @@ const UI={
 	"Year %d is over.":"El año %d ha terminado.",
 	"Year %d so far: shift %d of %d.":"El año %d hasta ahora: turno %d de %d.",
 	"The number beside a name says in how many shifts that person got the chance.":"El número junto a un nombre dice en cuántos turnos tuvo esa persona la oportunidad.",
+	"All your sites are counted. Beside each name stands the site where that person is now.":"Cuentan todos tus centros. Junto a cada nombre está el centro donde trabaja ahora esa persona.",
 	"The count began later: it has seen %d of %d shifts.":"La cuenta empezó más tarde: ha visto %d de %d turnos.",
 	"WHAT STANDS OUT":"LO QUE LLAMA LA ATENCIÓN",
 	"AT WORK THIS YEAR":"EN EL TRABAJO ESTE AÑO",

@@ -37399,7 +37399,7 @@
 {
  "id": "ACC-6803",
  "description": "A worker can see whether chances are shared fairly (#1630)",
- "acceptance": "Training, a post, overtime and a hearing are recorded for the person who got them, once a shift each; refused actions, passing over somebody with the lead button, hired help and shifts off ill are not counted as a chance or as a shift at work. After sixteen shifts the shift report and the page \"Who got which chance\" show the numbers of that year and what stands out, without a verdict, with last year beside it. An older save loads and the page says how much it has seen; a second site keeps its own crew and is counted out of view. English and Spanish; keys alone in small windows with the largest text.",
+ "acceptance": "Training, a post, overtime and a hearing are recorded for the person who got them, once a shift each; refused actions, passing over somebody with the lead button, hired help and shifts off ill are not counted as a chance or as a shift at work. After sixteen shifts the shift report and the page \"Who got which chance\" show the numbers of that year and what stands out, without a verdict, with last year beside it. An older save loads and the page says how much it has seen; all sites are counted together from whichever is in view, with the site beside each name, and overtime counts in the shift and the year in which it is worked. English and Spanish; keys alone in small windows with the largest text.",
  "release": "v1",
  "owner": "Training design",
  "status": "implemented",

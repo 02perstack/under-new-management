@@ -1,7 +1,7 @@
 extends RefCounted
 ## #1630: who got which chance: training, a post, overtime and a hearing. Each is counted once a shift for a person, so a second click changes
 ## nothing. A game year is sixteen shifts, as in insurance.gd. It lies on the person, moves with them to another site, and nothing in the game
-## reads it: it describes what the player did and judges nobody. State: worker.chances {year: {kind: [shifts, last shift]}}, this year and the last.
+## reads it: it describes what the player did and judges nobody. Overtime counts in the shift it is worked in, not when it is approved. State: worker.chances {year: {kind: [shifts, last shift]}}, this year and the last.
 const Units=preload("res://game/sim/units.gd")
 const YEAR=preload("res://game/sim/insurance.gd").YEAR
 const KEY="chances"
@@ -25,37 +25,53 @@ static func mark(model, worker: Dictionary, kind: String) -> void:
 static func has_post(floor: Dictionary, roles: Dictionary, who: int) -> bool:
 	return who in [int(roles.get("lead",-1)),int(roles.get("purchasing_backup",-1))] or floor.get("delegation",{}).get("roles",{}).values().any(func(role): return int(role.holder)==who)
 
+static func has_overtime(worker: Dictionary, now: int) -> bool: return worker.get("overtime_log",[]).any(func(entry): return int(entry.shift)==now)
+
 static func away(model, worker: Dictionary) -> bool:
 	var request: Dictionary=worker.get("wellbeing",{}).get("request",{})
 	return request.get("status","")=="sick" and int(request.shift)==shift(model)
 
-## What only the end of a shift can tell: who was here and who holds a post. A post is counted here and not when it is given, because the
+## What the end of this shift adds for somebody who was here or off ill.
+static func closing(model, floor: Dictionary, roles: Dictionary, who: int) -> Array:
+	var worker: Dictionary=floor.workers[who]
+	var ill: bool=away(model,worker)
+	return ["away" if ill else "here"]+(["post"] if has_post(floor,roles,who) else [])+(["overtime"] if not ill and has_overtime(worker,shift(model)) else [])
+
+## Every floor of the business as [its state, its roles, the name of its site], in the order the sites were opened; no name with one site only.
+static func floors(model) -> Array:
+	var sites: Dictionary=model.s.get("sites",{})
+	if sites.get("list",[]).size()<2: return [[model.s,model.s.business,""]]
+	return sites.list.filter(func(site): return site.id==sites.current or sites.parked.has(site.id)).map(func(site):
+		if site.id==sites.current: return [model.s,model.s.business,str(site.name)]
+		var floor: Dictionary=sites.parked[site.id].floor
+		return [floor,floor.get("roles",{}),str(site.name)])
+
+## What only the end of a shift can tell: who was here, who holds a post and who worked overtime. A post is counted here and not when it is given, because the
 ## button for the lead steps through everybody on its way. People at a site out of view are counted as well.
 static func close_shift(model) -> void:
-	for floor in [model.s]+model.s.get("sites",{}).get("parked",{}).values().map(func(one): return one.floor):
-		var roles: Dictionary=model.s.business if is_same(floor,model.s) else floor.get("roles",{})
-		for who in floor.get("workers",[]).size():
-			var worker: Dictionary=floor.workers[who]
+	for floor in floors(model):
+		for who in floor[0].get("workers",[]).size():
+			var worker: Dictionary=floor[0].workers[who]
 			if worker.has("departed"): continue
-			mark(model,worker,"away" if away(model,worker) else "here")
-			if has_post(floor,roles,who): mark(model,worker,"post")
+			for kind in closing(model,floor[0],floor[1],who): mark(model,worker,kind)
 	if shift(model)%YEAR==0: model.log_event("A year has ended. The culture page shows who got which chance.")
 
-## One row for each person of this site who was here in that year: {"name","left","here","away" and a number for each kind}. The running shift counts.
+## One row for each person of every site who was here in that year: {"name","site" ("" with one site only),"left","here","away" and a number for each kind}. The running shift counts.
 static func rows(model, of_year: int) -> Array:
 	var out: Array=[]
 	var now: int=shift(model)
-	for who in model.s.workers.size():
-		var worker: Dictionary=model.s.workers[who]
-		var kept: Dictionary=worker.get(KEY,{}).get(str(of_year),{})
-		var running: bool=of_year==year(now) and not worker.has("departed")
-		if worker.has("temporary") or kept.is_empty() and not running: continue
-		var row: Dictionary={"name":str(worker.name),"left":worker.has("departed")}
-		for kind in SEEN+KINDS: row[kind]=int(kept.get(kind,[0,0])[0])
-		if running:
-			for kind in ["away" if away(model,worker) else "here"]+(["post"] if has_post(model.s,model.s.business,who) else []):
-				if int(kept.get(kind,[0,0])[1])!=now: row[kind]+=1
-		out.append(row)
+	for floor in floors(model):
+		for who in floor[0].get("workers",[]).size():
+			var worker: Dictionary=floor[0].workers[who]
+			var kept: Dictionary=worker.get(KEY,{}).get(str(of_year),{})
+			var running: bool=of_year==year(now) and not worker.has("departed")
+			if worker.has("temporary") or kept.is_empty() and not running: continue
+			var row: Dictionary={"name":str(worker.name),"site":floor[2],"left":worker.has("departed")}
+			for kind in SEEN+KINDS: row[kind]=int(kept.get(kind,[0,0])[0])
+			if running:
+				for kind in closing(model,floor[0],floor[1],who):
+					if int(kept.get(kind,[0,0])[1])!=now: row[kind]+=1
+			out.append(row)
 	return out
 
 ## How many shifts of that year have begun, and how many of them the count has seen: an older save begins in the middle.

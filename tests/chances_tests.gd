@@ -40,6 +40,25 @@ func recorded() -> void:
 	People.approve_overtime(model,1,10)
 	People.approve_overtime(model,1,10)
 	check(count(model,1,"overtime")==1,"ACC-6803: twice in one shift counts once")
+	var ahead=business()
+	ahead.s.business.shift=3
+	People.approve_overtime(ahead,1,30)
+	People.approve_overtime(ahead,1,30,4)
+	check(count(ahead,1,"overtime")==1,"ACC-6803: what is booked for tomorrow is no overtime today")
+	ahead=reloaded(ahead)
+	Wellbeing.close_shift(ahead)
+	ahead.s.business.shift=4
+	check(count(ahead,1,"overtime")==2,"ACC-6803: today and tomorrow are two shifts, also after a save in between")
+	Wellbeing.close_shift(ahead)
+	check(count(ahead,1,"overtime")==2,"ACC-6803: and closing counts neither twice")
+	ahead.s.business.shift=16
+	People.approve_overtime(ahead,2,30,17)
+	check(count(ahead,2,"overtime")==0,"ACC-6803: overtime for shift 17 is not in the year that ends with shift 16")
+	Wellbeing.close_shift(ahead)
+	ahead.s.business.shift=17
+	check(count(ahead,2,"overtime",1)==0 and count(ahead,2,"overtime",2)==1,"ACC-6803: it is in year 2")
+	ahead.s.workers[2].wellbeing.request={"shift":17,"text":"ill","start":0,"end":40,"status":"sick"}
+	check(count(ahead,2,"overtime",2)==0,"ACC-6803: who is ill that day did not work it")
 	check(People.approve_overtime(model,2,100000).contains("limited") and count(model,2,"overtime")==0,"ACC-6803: what was refused is no chance")
 	Talk.hold(model,2,"attendance","forceful")
 	check(count(model,2,"hearing")==0,"ACC-6803: a talk that presses somebody is no hearing")
@@ -100,6 +119,13 @@ func patterns() -> void:
 	check(Chances.pattern(table([[9,3,0],[9,0,0],[9,0,1]])).has(["none",9,"P1"]) and not Chances.pattern(table([[9,3,0],[9,0,0],[9,0,1]])).any(func(row): return row[0]=="most"),"ACC-6803: three times is too few for a share")
 	check(not Chances.pattern(table([[9,2,0],[9,2,0],[9,1,0],[2,0,0]])).any(func(row): return row[0]=="none"),"ACC-6803: somebody who has just come is not named")
 
+func reloaded(model):
+	var file: Dictionary=SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(SaveValidation.problem(file)=="","ACC-6803: the save loads: "+SaveValidation.problem(file))
+	var loaded=Model.new()
+	loaded.s=file
+	return loaded
+
 func saved() -> void:
 	var model=business()
 	People.approve_overtime(model,1,10)
@@ -123,12 +149,25 @@ func two_sites() -> void:
 	var sent: String=str(model.s.workers[-1].name)
 	People.approve_overtime(model,model.s.workers.size()-1,10)
 	check(Sites.open_site(model,"canal").contains("Opened"),"ACC-6803: a second site opens")
-	check(not Chances.rows(model,1).any(func(row): return row.name==sent),"ACC-6803: the page shows the crew of this site")
+	var crew: int=model.s.workers.size()+1
+	var home: Array=Chances.rows(model,1)
+	check(home.size()==crew and home.back().name==sent and home.back().site=="Unit 4, Canal Road" and home[0].site=="Main site","ACC-6803: both sites are on the page, each person with the site: %s" % [home])
 	Chances.close_shift(model)
 	model.s.business.shift=2
 	check(Sites.switch(model,"canal")=="" or Sites.current(model.s)=="canal","ACC-6803: the other site is in view")
 	var there: Array=Chances.rows(model,1)
-	check(there.size()==1 and there[0].name==sent and there[0].overtime==1 and there[0].here==2,"ACC-6803: what somebody got goes with them, and the shifts out of view count: %s" % [there])
+	check(there.size()==crew and there.back().name==sent and there.back().overtime==1 and there.back().here==2,"ACC-6803: what somebody got goes with them, and the shifts out of view count: %s" % [there])
+	# The year ends while the small site is in view: the overtime at home still stands out.
+	for now in range(2,16):
+		model.s.business.shift=now
+		if now<12: for one in model.s.sites.parked.values(): one.floor.workers[0].overtime_log=[{"shift":now,"minutes":30}]
+		Chances.close_shift(model)
+	model.s.business.shift=16
+	var who: String=str(model.s.sites.parked.values()[0].floor.workers[0].name)
+	check("More than half of the overtime went to %s (Main site)." % who in Ui.found(Ui.table_of(model,1)),"ACC-6803: the year of both sites, from the small one: %s" % [Ui.found(Ui.table_of(model,1))])
+	L.select_locale("es")
+	check(str(Ui.found(Ui.table_of(model,1))).contains(who+" (Centro principal)"),"ACC-6803: the site in Spanish")
+	L.select_locale("en")
 
 var game
 func settle(frames: int=4) -> void:

@@ -13,6 +13,10 @@ var back: Callable
 
 static func shifts(count: int) -> String: return L.t("1 shift") if count==1 else L.f("%d shifts",[count])
 
+## The rows of the whole business; with a second site its name stands beside each person.
+static func table_of(model, of_year: int) -> Array:
+	return Chances.rows(model,of_year).map(func(row): return row if row.site.is_empty() else row.merged({"name":"%s (%s)" % [row.name,L.dynamic(row.site)]},true))
+
 ## What stands out, a sentence each.
 static func found(table: Array) -> Array:
 	return Chances.pattern(table).map(func(row):
@@ -25,13 +29,14 @@ static func found(table: Array) -> Array:
 func open(of_year: int=0) -> void:
 	var now: int=Chances.year(Chances.shift(model()))
 	if of_year==0: of_year=now
-	var table: Array=Chances.rows(model(),of_year)
+	var table: Array=table_of(model(),of_year)
 	var seen: Array=Chances.covered(model(),of_year)
 	begin("CULTURE","chances")
 	main.report_text.set_meta("story",true)
 	var over: bool=of_year<now or int(seen[1])==Chances.YEAR and model().shift_ended()
 	var parts: Array=[(L.f("Year %d is over.",[of_year]) if over else L.f("Year %d so far: shift %d of %d.",[of_year,int(seen[1]),Chances.YEAR]))+" "+L.t("The number beside a name says in how many shifts that person got the chance.")]
 	if seen[0]<seen[1]: parts.append(L.f("The count began later: it has seen %d of %d shifts.",seen))
+	if table.any(func(row): return not row.site.is_empty()): parts.append(L.t("All your sites are counted. Beside each name stands the site where that person is now."))
 	parts.append(L.t("WHAT STANDS OUT")+"\n"+"\n".join(found(table)))
 	for kind in Chances.KINDS: parts.append(L.t(TITLES[kind]).to_upper()+"\n"+given(table,kind))
 	parts.append(L.t("AT WORK THIS YEAR")+"\n"+" · ".join(table.map(func(row): return row.name+": "+shifts(row.here)+(", "+L.t("has left") if row.left else ""))))
@@ -53,7 +58,7 @@ func given(table: Array, kind: String) -> String:
 ## Under the report of the last shift of a year.
 static func report(game) -> void:
 	if not game.model.s.has("business") or Chances.shift(game.model)%Chances.YEAR!=0: return
-	var table: Array=Chances.rows(game.model,Chances.year(Chances.shift(game.model)))
+	var table: Array=table_of(game.model,Chances.year(Chances.shift(game.model)))
 	game.session_panels.note(game.session_panels.comparison,"\n".join([L.t("THE YEAR IS OVER: WHO GOT WHICH CHANCE")]+found(table)+[L.t(DRAFT)]),UiTheme.CREAM).name="Chances"
 	game.report_navigation_link(L.t(LINK),game.show_report,func(): show(game,game.show_report))
 

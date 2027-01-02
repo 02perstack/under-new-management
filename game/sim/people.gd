@@ -424,7 +424,6 @@ static func approve_overtime(model, index: int, minutes: int, for_shift: int=-1)
 	entries.append({"shift":shift,"minutes":minutes})
 	if entries.size()>MAX_OVERTIME_LOG: entries=entries.slice(entries.size()-MAX_OVERTIME_LOG)
 	worker.overtime_log=entries
-	Chances.mark(model,worker,"overtime")
 	var message: String="%s: %dm overtime approved for shift %d." % [worker.name,minutes,shift]
 	model.log_event(message)
 	return message
