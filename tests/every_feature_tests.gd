@@ -32,7 +32,7 @@ const SHORT=["quality","replay_objective","hand_send","quality_hold","intent"]
 ## What a person carries; it goes with them to another site, so it may name a colleague only where take_last_worker drops that.
 const WORKER=["name","skills","cell","previous","path","job","station","task","remaining","training","train_kind","worked","note","department","appearance","wellbeing","processing_total",
 	"direct_paid","direct_job","direct_work_order","duty","break_until","departed","incident_absences","personal_leave","thanks","practice","practice_learner","reserved_work","development_goals",
-	"sign_off_window","sign_off_history","heavy","licences","overtime_log","restricted_duties","shift_change_until","trial_absence_until",
+	"sign_off_window","sign_off_history","heavy","licences","overtime_log","restricted_duties","shift_change_until","trial_absence_until","night_off",
 	"wellbeing.fatigue","wellbeing.morale","wellbeing.ambition","wellbeing.served","wellbeing.unserved_shifts","wellbeing.career","wellbeing.last_review","wellbeing.request","wellbeing.notice",
 	"departed.minute","departed.shift","departed.cause"]
 ## The stories of a crew that somebody leads (crew_lives_on in simulation.gd). A firm of a class market never gets one.
@@ -45,7 +45,7 @@ const NOT_PLAYED=["activity_pools","appraisals","board_targets","budget_book","c
 	"small_bets","standard_costs","timeline","turnaround","workplace","replay_objective","hand_send","quality_hold","intent",
 	"continuity","crew_plan","five_s","floor_walks","hazards","inherited","item_store_cell","kaizen_event","links","neighbours","outbound","packaging","passed_on","poka_yoke",
 	"public_crisis","roles","room_works","safety_authority","safety_ergonomics","safety_psychosocial","shipping","site_base","site_item_next","site_items","utility_interruption","weekly_review",
-	"direct_work_order","heavy","overtime_log","restricted_duties","shift_change_until","trial_absence_until"]
+	"direct_work_order","heavy","overtime_log","restricted_duties","shift_change_until","trial_absence_until","night_off"]
 ## The pattern reads `worker.at=` and `worker.crane=` in two files where `worker` is no member of the crew.
 const NOT_OF_A_WORKER=["at","crane"]
 ## A place in a crew, a machine or a tile in a record of the whole business, and why it harms nobody.
@@ -109,8 +109,8 @@ func features() -> Dictionary:
 			Handover.take_over(m,1,1),nobody],
 		"a role":[1,func(m): Delegation.appoint(m,"floor",1,2,80),func(m): return [] if Delegation.acting(m,"floor").is_empty() else [int(Delegation.acting(m,"floor").index)]],
 		"a visit to the floor":[-1,func(m): Visits.start(m,"crew",true),nobody],
-		"a second report of one danger":[1,func(m):
-			for who in [1,2]: Safety.report(m,who,0,"Noise","It is too loud here.","concern",false)
+		"four reports of one danger":[1,func(m):
+			for who in [1,2,1,2]: Safety.report(m,who,0,"Noise","It is too loud here.","concern",false)
 			play(m,40),nobody],
 		"a vehicle":[1,func(m):
 			var tile: Array=[]
@@ -155,6 +155,10 @@ func here(model, wanted: Callable) -> Array: return range(model.s.workers.size()
 func trusted(model, wanted: Callable) -> Array: return model.s.get("leadership",{}).get("trust",{}).keys().filter(func(key): return wanted.call(model.s.leadership.trust[key])).map(func(key): return int(key))
 
 
+## The save in the middle and the absent people run in every_feature_people_tests.gd, so that neither suite is long.
+func parts() -> Array: return [every_record_comes_into_play,an_older_save,a_second_site,a_class_market,every_key_has_a_home]
+
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -162,12 +166,12 @@ func run() -> void:
 	OS.add_logger(ears)
 	Routine.run_campaign(1,1,"sensible",false,func(m): if int(m.s.business.shift)==START: base=m.copy_model(),Callable(),START,1)
 	for worker in base.s.workers: worker.wellbeing.morale=80 # nobody gives notice by themselves
-	for part in [every_record_comes_into_play,a_save_in_the_middle,an_older_save,a_second_site,absent_people,a_class_market,every_key_has_a_home]:
+	for part in parts():
 		var start: int=Time.get_ticks_msec()
 		part.call()
 		quiet(str(part.get_method()))
 		print("%s: %d ms" % [part.get_method(),Time.get_ticks_msec()-start])
-	if failures.is_empty(): print("PASS: every feature: %d checks of state keys, saves, a second site, absent people and a class market." % checks)
+	if failures.is_empty(): print("PASS: every feature: %d checks of %s." % [checks,", ".join(parts().map(func(part): return str(part.get_method()).replace("_"," ")))])
 	quit(0 if failures.is_empty() else 1)
 
 
@@ -298,6 +302,13 @@ func a_save_in_the_middle() -> void:
 	var all: Dictionary=features()
 	for name in all:
 		compare_after_load(with(name),name,240 if all[name][0]<3 else 30)
+	# Counts that run ahead of the clock show only while the business is young.
+	var grown=base
+	base=Model.new()
+	base.start_business(1)
+	base.tick()
+	for name in ["four reports of one danger","somebody who spoke up","practice","crew standards","a week of promises","a huddle","a role"]: compare_after_load(with(name),name+" on the first day",170)
+	base=grown
 	for minutes in [30,110,218,219,221]: compare_after_load(with("a promise",minutes),"a shift saved at minute %d" % minutes,120)
 
 
@@ -306,6 +317,7 @@ func compare_after_load(model, label: String, minutes: int) -> void:
 	var copy=loaded(model)
 	play(model,minutes)
 	play(copy,minutes)
+	check(save_problem(model)=="",label+" can be saved %d minutes later: %s" % [minutes,save_problem(model)])
 	var found: Array=differences(plain(model.s),plain(copy.s))
 	check(found.is_empty(),label+": the loaded game goes another way: "+str(found.slice(0,4)))
 	quiet(label)

@@ -172,6 +172,7 @@
     "equipment_dispatch_tests.gd",
     "escape_keys_tests.gd",
     "evenings_tests.gd",
+    "every_feature_people_tests.gd",
     "every_feature_tests.gd",
     "evidence_and_training_modules_tests.gd",
     "executive_desk_tests.gd",
@@ -2741,7 +2742,11 @@
       "count": 1
     },
     "every_feature_tests.gd": {
-      "pattern": "PASS: every feature: ",
+      "pattern": "PASS: every feature: .*every key has a home",
+      "count": 1
+    },
+    "every_feature_people_tests.gd": {
+      "pattern": "PASS: every feature: .*absent people",
       "count": 1
     }
   }

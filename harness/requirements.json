@@ -37349,7 +37349,7 @@
 {
  "id": "ACC-6851",
  "description": "A save in the middle of any feature loads and goes on exactly as the game that was not saved.",
- "acceptance": "every_feature_tests.gd: each feature is saved, loaded and played on beside the original, and the states are equal; also at five minutes of a shift.",
+ "acceptance": "every_feature_people_tests.gd: each feature is saved, loaded and played on beside the original, and the states are equal; also at five minutes of a shift.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37358,6 +37358,7 @@
   "game/sim/simulation.gd"
  ],
  "tests": [
+  "tests/every_feature_people_tests.gd",
   "tests/every_feature_tests.gd"
  ],
  "dependencies": [],
@@ -37398,7 +37399,7 @@
 {
  "id": "ACC-6854",
  "description": "Somebody who is ill, has the day off or leaves in the middle of a feature breaks nothing, and nothing open waits for somebody who is gone.",
- "acceptance": "every_feature_tests.gd: each feature that names a person is played on for each of the three.",
+ "acceptance": "every_feature_people_tests.gd: each feature that names a person is played on for each of the three.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37408,6 +37409,7 @@
   "game/sim/difficult_conversation.gd"
  ],
  "tests": [
+  "tests/every_feature_people_tests.gd",
   "tests/every_feature_tests.gd"
  ],
  "dependencies": [],
