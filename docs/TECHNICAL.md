@@ -71,7 +71,7 @@ Nathan Taylor designs and directs the project. AI coding agents, mainly Claude C
 A training game with an invented place. Nothing here says how a real site performs.
 
 ### No simple rule always wins
-[`terminal_strategies.gd`](../harness/probes/terminal_strategies.gd) played shifts 1 to 200 with simple rules on 1 January 2027, before shift 1 waited for the player, ([#2231](https://github.com/02perstack/under-new-management/issues/2231)). Each rule uses only what a player can see. 22 containers should leave in a shift: 18 by train and 4 with drivers who come without a booking. "Late" counts those that missed their train or their driver.
+[`terminal_strategies.gd`](../harness/probes/terminal_strategies.gd) played shifts 1 to 200 with simple rules on 1 January 2027 ([#2231](https://github.com/02perstack/under-new-management/issues/2231)). Each rule uses only what a player can see. 22 containers should leave in a shift: 18 by train and 4 with drivers who come without a booking. "Late" counts those that missed their train or their driver.
 
 | Rule | Late, mean | Among the best | Another rule was better |
 | --- | --- | --- | --- |
@@ -84,10 +84,10 @@ A training game with an invented place. Nothing here says how a real site perfor
 | careful: bury as little as possible | 4.01 | 28.5 % | 71.5 % |
 | near: the nearest place | 4.17 | 25.0 % | 75.0 % |
 | ghost: the rule of the Ghost | 4.37 | 27.5 % | 72.5 % |
-| due: always what runs out first | 4.38 | 26.0 % | 74.0 % |
-| trains: trains before drivers | 4.41 | 22.5 % | 77.5 % |
+| due: always what runs out first | 4.37 | 26.5 % | 73.5 % |
+| trains: trains before drivers | 4.40 | 22.5 % | 77.5 % |
 | gate: empty the gate first | 6.34 | 6.0 % | 94.0 % |
-| drivers: drivers before trains | 6.87 | 2.0 % | 98.0 % |
+| drivers: drivers before trains | 6.88 | 2.0 % | 98.0 % |
 
 - **Before this change there was a trick.** Without drivers who collect, and with a lift of 6 minutes, the rule "planned" was among the best in 89.5 % of the same 200 shifts (only five rules compared, mean 1.19 late of 18).
 - **What changed:** four containers for the road, three times as many drivers in the busy hour, and a lift of 5 minutes instead of 6. With 6 minutes no rule got all containers away in any of 100 shifts; now the best of the rules does in 32 of 200.
