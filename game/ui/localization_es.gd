@@ -5884,6 +5884,7 @@ const UI={
 	"Layout challenge %d, round %d":"Reto de distribución %d, ronda %d",
 	"Or beat another player's layout":"O supera la distribución de otra persona",
 	"Open a challenge file…":"Abrir un archivo de reto…",
+	"You get their layout and their orders. Make a better one.":"Recibes su distribución y sus pedidos. Haz una mejor.",
 	"Both layouts play the same shift with the same orders. The first of these that differs decides: more orders on time, more orders delivered, an earlier last order, fewer steps, cheaper machines. If all are the same, it is a draw, and a draw is not a win.":"Las dos distribuciones juegan el mismo turno con los mismos pedidos. Decide lo primero que sea distinto: más pedidos a tiempo, más pedidos entregados, el último pedido antes, menos pasos, máquinas más baratas. Si todo es igual, hay empate, y un empate no es una victoria.",
 	"You may move, turn, add, remove and exchange machines and choose where people start. After a win the better layout is the one to beat, and the demand changes. It is always made from the first orders, with the same number of pieces, so it does not simply get harder.":"Puedes mover, girar, añadir, quitar y cambiar máquinas y elegir dónde empieza cada persona. Tras una victoria, la mejor distribución es la que hay que superar y la demanda cambia. Siempre sale de los primeros pedidos, con el mismo número de piezas, así que no se vuelve simplemente más difícil.",
 	"The demand: the first orders, without a change.":"La demanda: los primeros pedidos, sin cambios.",

@@ -33,8 +33,9 @@ static func line(parent: Control, id: String, text: String) -> Label:
 
 static func start_card(dialog) -> void:
 	dialog.heading("Or beat another player's layout")
-	dialog.card("OpenChallenge","Open a challenge file…",WIN,"",L.t(RULES),func(): Exchange.open_json(dialog,Duel.MAX_BYTES,func(file: Dictionary): take(dialog,file)))
+	dialog.card("OpenChallenge","Open a challenge file…","You get their layout and their orders. Make a better one.","","",func(): Exchange.open_json(dialog,Duel.MAX_BYTES,func(file: Dictionary): take(dialog,file)))
 	line(dialog.body,"ChallengeNote","").hide()
+	for rule in [["ChallengeWin",WIN],["ChallengeRules",RULES]]: line(dialog.body,rule[0],L.t(rule[1])) # under the card, whose button is as tall as its text
 
 static func take(dialog, file: Dictionary) -> void:
 	var found: Dictionary=file if file.has("error") else Duel.read(file.text)

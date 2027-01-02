@@ -45,7 +45,7 @@ func answer(challenge: Dictionary, kinds: Array) -> Dictionary:
 	return draft
 
 func words(node: Node) -> String:
-	return "\n".join(node.find_children("*","",true,false).filter(func(part): return (part is Label or part is Button) and part.is_visible_in_tree()).map(func(part): return part.text))
+	return "\n".join(node.find_children("*","",true,false).filter(func(part): return (part is Label or part is Button) and part.is_visible_in_tree()).map(func(part): return part.atr(part.text)))
 
 func run() -> void:
 	L.install()
@@ -258,7 +258,7 @@ func small_windows() -> void:
 		open.grab_focus()
 		await settle()
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(Rect2(window.position,window.size)),"the window is on the screen in %s: %s" % [size,Rect2(window.position,window.size)])
-		check(open.has_focus() and scroll.get_global_rect().grow(1).encloses(open.get_global_rect()),"the keys reach the button in %s" % [size])
+		check(open.has_focus() and scroll.get_global_rect().grow(1).encloses(open.get_global_rect()),"the keys reach the button in %s: %s, %s in %s" % [size,open.has_focus(),open.get_global_rect(),scroll.get_global_rect()])
 		check(not words(window).contains("another player") and not words(window).contains("orders"),"the window is in Spanish")
 		var challenge: Dictionary=challenge_of(CROSSED)
 		DuelUi.take(window,{"text":JSON.stringify(Duel.file_of(challenge))})
