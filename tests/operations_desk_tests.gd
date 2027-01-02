@@ -70,6 +70,7 @@ func run() -> void:
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	nobody_named()
 	reports()
 	hazards()
 	traffic()
@@ -90,8 +91,30 @@ func run() -> void:
 		print("PASS: safety and quality desk pages: reports, hazards, traffic, quality gates, maintenance, continuity and lot corrective action (%d checks)." % checks)
 	quit(1 if not failures.is_empty() else 0)
 
+## Owner, 2 January 2027: nobody restarts a machine because nobody was named.
+func nobody_named() -> void:
+	fresh()
+	var model=game.model
+	var at_work: Array=range(model.s.workers.size()).filter(func(index): return Safety.present(model,index))
+	model.s.business.lead=-1
+	check(at_work.size()>1 and not at_work.any(func(index): return Safety.has_authority(model,index)),"without a name nobody at work may approve a restart")
+	game.operations_desk.open_desk()
+	press("Safety reports")
+	press("Raise report at Cutting")
+	press("Report 1: investigate")
+	press("Report 1: record corrective action")
+	press("Report 1: Mara records the evidence")
+	check(game.report_links.get_children().all(func(link): return not link is Button or link.is_queued_for_deletion() or not link.text.contains("authorise restart")),"no button that would be refused")
+	press("Name who may approve a restart")
+	check(page().contains("The machine stays off"),"the page says why")
+	press("Name Mara as business lead")
+	check(model.s.business.lead==0 and Safety.has_authority(model,0) and not Safety.has_authority(model,at_work[1]),"one named person may, and nobody else")
+	press("Report 1: authorise restart (Mara)")
+	check(Safety.reports(model.s)[0].has("restart") and not model.s.stations[0].has("holds"),"with a name the machine starts again")
+
 func reports() -> void:
 	fresh()
+	game.model.name_business_lead(0)
 	game.operations_desk.open_desk()
 	press("Safety reports")
 	check(page().contains("not legal advice"),"the safety page says what the exercise rests on (#439)")
@@ -401,6 +424,8 @@ func continuity() -> void:
 	for minute in 40:
 		if events[0].state=="ended": break
 		game.model.tick()
+	game.operations_desk.show_continuity()
+	game.model.name_business_lead(0)
 	game.operations_desk.show_continuity()
 	press("Disruption 1: record recovery")
 	check(events[0].has("recovered") and page().contains("quantities intact"),"recovery is recorded with the integrity check")

@@ -86,6 +86,12 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertIn(release_record.ADVISORIES, (ROOT/'SECURITY.md').read_text(encoding='utf-8'))
         self.assertIn(release_record.ISSUES, (ROOT/'docs/SUPPORT_GUIDE.md').read_text(encoding='utf-8'))
 
+    def test_the_support_promise_says_who_approved_it_and_the_guide_leads_to_it(self):
+        section = (ROOT/'docs/MAINTENANCE.md').read_text(encoding='utf-8').split('## Support for a frozen version', 1)[1].split('\n## ', 1)[0]
+        for words in (r'\*\*Approved by the owner on \d+ \w+ \d{4}', r'at least \d+ months', r'\*\*No time to fix is promised', r'\*\*Not promised:\*\*'):
+            self.assertRegex(section, words)
+        self.assertIn('MAINTENANCE.md#support-for-a-frozen-version', (ROOT/'docs/SUPPORT_GUIDE.md').read_text(encoding='utf-8'))
+
     def test_malformed_policy_fails_closed(self):
         (self.root/'harness/release-gates.json').write_text('{not json')
         self.assertFalse(release_status(self.root)['release_verified'])

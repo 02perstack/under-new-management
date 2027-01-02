@@ -115,6 +115,7 @@ func moved_away() -> void:
 	var last: int=model.s.workers.size()-1
 	event.entry={"by":last,"from":int(model.s.minute),"until":int(model.s.minute)+Crisis.SLIP_MINUTES*event.slips.size()}
 	ticks(model,Crisis.SLIP_MINUTES*event.slips.size()+1)
+	model.name_business_lead(0)
 	Maintenance.recover(model,int(event.id),0)
 	check(event.state=="recovered","the recovery is recorded")
 	event.recovered.by=last

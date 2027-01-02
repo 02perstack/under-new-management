@@ -87,7 +87,7 @@ func show_records() -> void:
 				link(L.f("%s enters the slips (%d minutes away from the floor)",[worker_name(by),slips.size()*Manual.slip_minutes(model(),by)]),func(): act(Crisis.enter_slips(model(),id,by),show_records))
 		elif Crisis.caught_up(s(),event):
 			var boss: int=main.operations_desk.person(func(index): return Safety.has_authority(model(),index))
-			link(L.f("Outage %d: check the records and close it (%s)",[id,worker_name(boss)]),func(): act(Maintenance.recover(model(),id,boss),show_records))
+			authority_link(L.t("Outage %d: check the records and close it (%s)").replace("%d",str(id)),boss,func(): act(Maintenance.recover(model(),id,boss),show_records),show_records)
 	desk_links()
 	finish(lines)
 

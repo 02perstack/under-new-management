@@ -3327,6 +3327,13 @@ func cycle_business_lead() -> void:
 	b.lead=(b.lead+2)%(s.workers.size()+1)-1
 	if b.get("purchasing_backup",-1)==b.lead: b.erase("purchasing_backup")
 
+## The lead by name, for a page that needs one now.
+func name_business_lead(index: int) -> String:
+	if not s.has("business") or not SafetyIncidents.present(self,index): return "Choose somebody who is at work now."
+	s.business.lead=index
+	if s.business.get("purchasing_backup",-1)==index: s.business.erase("purchasing_backup")
+	return "%s is now the business lead." % s.workers[index].name
+
 func record_tooling_trial(index: int, trial: Dictionary) -> void:
 	if index>=0 and index<s.stations.size(): s.stations[index].tooling_trial=trial
 

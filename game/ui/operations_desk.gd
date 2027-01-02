@@ -437,7 +437,7 @@ func report_links(record: Dictionary) -> void:
 		link(L.f("Report %d: escalate, and as owner approve this restart",id),func(): act(Safety.owner_decision(model(),id,true),show_reports))
 		link(L.f("Report %d: escalate, and as owner send it back for a stronger fix",id),func(): act(Safety.owner_decision(model(),id,false),show_reports))
 	var boss: int=person(func(index): return Safety.has_authority(model(),index))
-	link(L.f("Report %d: authorise restart (%s)",[id,worker_name(boss)]),func(): act(Safety.authorise_restart(model(),id,boss),show_reports))
+	authority_link(L.t("Report %d: authorise restart (%s)").replace("%d",str(id)),boss,func(): act(Safety.authorise_restart(model(),id,boss),show_reports),show_reports)
 
 # ---------------------------------------------------------------- hazards and egress (MF-024, MF-025)
 
@@ -1089,7 +1089,7 @@ func show_continuity() -> void:
 			link(L.f("Disruption %d: enter the paper slips",int(event.id)),func(): crisis.show_records())
 		elif event.state=="ended":
 			var id: int=int(event.id)
-			link(L.f("Disruption %d: record recovery (%s)",[id,worker_name(boss)]),func(): act(Maintenance.recover(model(),id,boss),show_continuity))
+			authority_link(L.t("Disruption %d: record recovery (%s)").replace("%d",str(id)),boss,func(): act(Maintenance.recover(model(),id,boss),show_continuity),show_continuity)
 	back_links()
 	finish(lines)
 
@@ -1122,7 +1122,7 @@ func show_power() -> void:
 		var step: String=Outage.STEPS[outage.steps.size()] if outage.steps.size()<Outage.STEPS.size() else ""
 		if step.is_empty(): continue
 		var by: int=person(func(index): return true if step=="inspect_machines" else Safety.has_authority(model(),index))
-		link(L.f("Power loss %d: %s (%s)",[id,L.t(STEP_NAMES[step]),worker_name(by)]),func(): act(Outage.restart_step(model(),id,step,by).text,show_power))
+		authority_link(L.t("Power loss %d: %s (%s)").replace("%d: %s","%d: %s" % [id,L.t(STEP_NAMES[step])]),by,func(): act(Outage.restart_step(model(),id,step,by).text,show_power),show_power)
 	wiring_links(data.circuits,fed_by)
 	back_links()
 	finish(lines)

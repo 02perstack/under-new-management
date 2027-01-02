@@ -4,7 +4,7 @@
 
 Version: build20-dev, a development preview. These steps apply to the [browser preview](https://02perstack.github.io/under-new-management/) and to a copy run from source or built locally. There is no release yet.
 
-The title screen shows the version and whether it is a release. A photograph of it is enough to say which version you have. How long a released version will be supported is [a proposal](MAINTENANCE.md#support-for-a-frozen-version) until the owner approves it.
+The title screen shows the version and whether it is a release. A photograph of it is enough to say which version you have. How long a released version will be supported stands in the [support promise](MAINTENANCE.md#support-for-a-frozen-version).
 
 ## Common problems
 - **Continue is missing or a save won't load.** Continue appears once a save can be read. The game keeps a backup copy and shows "Recovered from backup" when it uses it. It rejects invalid or hand-edited saves instead of loading them. Copy your save folder first (see [LAUNCH_GUIDE.md](LAUNCH_GUIDE.md)), then try importing a portable save.

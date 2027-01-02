@@ -247,14 +247,14 @@ static func advance_reports(model) -> void:
 		record.escalations.append({"minute":minute,"to":"%s · %s" % [LEVEL_TITLES[int(record.level)],to if not to.is_empty() else "nobody acting"]})
 		model.log_event("Report %d escalated to the %s." % [int(record.id),LEVEL_TITLES[int(record.level)].to_lower()])
 
+## A business names who may restart (owner, 2 January 2027). Without a name nobody at work may. Only a floor without a business, where nobody can be named, lets anybody.
 static func has_authority(model, worker: int) -> bool:
 	if not present(model,worker): return false
 	for role in ["floor","gm"]:
 		var who: Dictionary=Delegation.acting(model,role)
 		if not who.is_empty() and int(who.index)==worker: return true
-	var business: Dictionary=model.s.get("business",{})
-	if int(business.get("lead",-1))==worker: return true
-	return not model.s.has(Delegation.KEY) and int(business.get("lead",-1))<0
+	if int(model.s.get("business",{}).get("lead",-1))==worker: return true
+	return not model.s.has(Delegation.KEY) and not model.s.has("business")
 
 ## MF-028: assign an owner and the evidence check that must pass before restart.
 static func investigate(model, id: int, owner: int, check: String) -> String:
