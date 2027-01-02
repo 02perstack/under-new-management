@@ -38,10 +38,11 @@ func run() -> void:
 	await by_keys_alone()
 	await hints_of_the_first_shift()
 	await the_hint_stays()
+	await said_once_in_a_small_window()
 	await it_fits()
 	game.queue_free()
 	await settle()
-	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621 ACC-6625 ACC-6626 ACC-6627 ACC-6628 ACC-6629 ACC-6630 ACC-6631 ACC-6634" % checks)
+	if failures.is_empty(): print("PASS: terminal screen %d checks: ACC-6607 ACC-6608 ACC-6609 ACC-6612 ACC-6617 ACC-6621 ACC-6625 ACC-6626 ACC-6627 ACC-6628 ACC-6629 ACC-6630 ACC-6631 ACC-6634 ACC-6635" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func view(): return shell.menu_box.get_node("Terminal")
@@ -61,7 +62,7 @@ func every_sentence_has_spanish() -> void:
 	var keys: Dictionary={}
 	for hit in found.search_all(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")): keys[hit.get_string(1)]=true
 	for file in ["yard.gd","terminal_site.gd","terminal_save.gd"]: for hit in said.search_all(FileAccess.get_file_as_string("res://game/sim/terminal/"+file)): keys[hit.get_string(1)]=true
-	for text in Screen.SHORT.values()+Screen.SHORT.keys()+[Ghost.RULE]+Screen.MISSED.values()+Screen.HELD.values()+Screen.STEPS.values()+Screen.SHAPES+[Screen.SAVED,Screen.UNSAVED,Save.DAMAGED,"The saved shift could not be read.","The saved shift was made by another version of the game.","The saved shift is damaged, or the rules have changed since it was saved."]: keys[text]=true
+	for text in Screen.SHORT.values()+Screen.SHORT.keys()+[Ghost.RULE]+Screen.MISSED.values()+Screen.HELD.values()+Screen.STEPS.values()+Screen.SHAPES+[Screen.FIRST_WORDS,Screen.SAVED,Screen.UNSAVED,Save.DAMAGED,"The saved shift could not be read.","The saved shift was made by another version of the game.","The saved shift is damaged, or the rules have changed since it was saved."]: keys[text]=true
 	for text in RegEx.create_from_string("\\[\"(Trucks bring[\\s\\S]*?)\\]:").search(FileAccess.get_file_as_string("res://game/ui/terminal_screen.gd")).get_string(1).trim_suffix("\"").split("\",\n\t\t\""): keys[text]=true
 	check(keys.size()>90,"the texts were found: %d" % keys.size())
 	for text in keys: check(L.has_spanish(text),"has Spanish: "+text)
@@ -722,6 +723,35 @@ func the_hint_stays() -> void:
 	put_away(top)
 	await wait_for("A driver has come")
 	check(hint_line().begins_with("A driver has come") and yard.s.trucks.filter(func(truck): return truck.collects and truck.came>=0).size()==1,"done as told, and the first driver comes: "+hint_line())
+	Save.clear()
+	if shell.settings.has_section("terminal"): shell.settings.erase_section("terminal")
+
+func times_said(text: String) -> int: return words().split("\n").count(text)
+
+func said_once_in_a_small_window() -> void:
+	shell.set_meta("real_text_scale",true)
+	root.size=Vector2i(844,390)
+	await settle(6)
+	var yard=await begin(1)
+	var page=view()
+	while page.hint().is_empty(): page.wait.pressed.emit()
+	await settle()
+	var hint: String=page.hint()
+	check(times_said(hint)==1 and page.said.text==hint,"a new hint is said once, in the line that stays in view: %d" % times_said(hint))
+	page.train.pressed.emit()
+	check(page.said.text=="Choose a container first." and times_said(hint)==1,"when other words take that line, the hint stands above the yard: %d" % times_said(hint))
+	page.choose(yard.s.trucks[yard.waiting()[0]].box)
+	check(page.said.text.begins_with("You chose") and times_said(hint)==1,"and stays there: %d" % times_said(hint))
+	var switch: Button=shell.menu_box.get_node("Hints")
+	switch.pressed.emit()
+	check(times_said(hint)==0,"switched off, it is nowhere")
+	switch.pressed.emit()
+	check(times_said(hint)==1,"and on again, once: %d" % times_said(hint))
+	switch.pressed.emit()
+	check(times_said(hint)==0 and not page.said.text.is_empty(),"off at once after it was said: "+page.said.text)
+	shell.remove_meta("real_text_scale")
+	root.size=Vector2i(1440,900)
+	await settle(6)
 	Save.clear()
 	if shell.settings.has_section("terminal"): shell.settings.erase_section("terminal")
 

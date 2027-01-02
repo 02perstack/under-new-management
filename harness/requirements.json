@@ -37683,5 +37683,23 @@
   "ACC-6632"
  ],
  "next_action": "Have a native speaker review the Spanish hint."
+},
+{
+ "id": "ACC-6635",
+ "description": "In a small window a hint of the terminal is said once, not twice (#1909, #2247)",
+ "acceptance": "terminal_screen_tests.gd: at 844x390 a new hint stands in the line that stays in view and nowhere else; when other words take that line it stands above the yard; switched off it is nowhere.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/terminal_screen.gd"
+ ],
+ "tests": [
+  "tests/terminal_screen_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6631"
+ ],
+ "next_action": "Look at pictures of 844x390."
 }
 ]

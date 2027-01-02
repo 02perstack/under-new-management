@@ -19,6 +19,7 @@ const SAVED="This shift is saved on this computer after everything you do. Close
 const UNSAVED="This shift could not be saved on this computer. You can go on playing, but closing the game loses what you did since the last save."
 ## Each destination has a letter, in the name of the container, and a shape: one for each train, and the last for the road.
 const SHAPES=["square","diamond","plus","triangle with the point up","two bars"]
+const FIRST_WORDS="Choose a container, then the place where it should go."
 const NEWS=4 # so many of the last events stand in the line above the button, and half of them in a small window
 
 ## What a refusal is called in the narrow space under a stack. Pressing the place says it in full.
@@ -313,7 +314,7 @@ func setup(host, of_yard) -> void:
 	help.name="Hint"
 	help.custom_minimum_size.x=300
 	help.accessibility_live=AccessibilityServer.LIVE_POLITE
-	said=add_line(shell.page_bar,L.t("Choose a container, then the place where it should go."))
+	said=add_line(shell.page_bar,L.t(FIRST_WORDS))
 	said.name="Said"
 	said.custom_minimum_size.x=300 # a new line as narrow as one letter would push the whole page off the screen for good
 	said.accessibility_live=AccessibilityServer.LIVE_POLITE
@@ -414,6 +415,7 @@ func after(news: Array) -> void:
 
 func say(text: String) -> void:
 	said.text=text
+	show_help()
 	shell.update_menu_layout()
 
 func tell(events: Array) -> Array: return events.map(func(event): return clock(yard,event.time)+" "+news_of(event))
@@ -447,11 +449,15 @@ func refresh() -> void:
 	for i in yard.s.trains.size(): timetable[i].text=train_text(i)
 	timetable.back().text=road_text()
 	var now: String=hint()
-	help.visible=not now.is_empty()
 	if help.text!=now: # said again only when it changes
-		help.text=now
 		if help.get_parent()==self and not now.is_empty(): said.text=now
+		elif said.text==help.text: said.text=L.t(FIRST_WORDS) # switched off while it stood there
+		help.text=now
+	show_help()
 	shell.update_menu_layout()
+
+## In a small window the line that stays in view says a new hint; above the yard it stands only once other words are there.
+func show_help() -> void: help.visible=not help.text.is_empty() and said.text!=help.text
 
 func hints_on() -> bool: return shell.settings.get_value("terminal","hints",true)!=false
 
