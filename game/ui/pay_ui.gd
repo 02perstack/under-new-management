@@ -7,6 +7,8 @@ const LINK="Pay for a year"
 const WAGES={90:"Wages a tenth below the usual",100:"The usual wages",110:"Wages a tenth above the usual"}
 const TEAMS={"none":"Nothing on top","bonus":"A bonus for the team","share":"A share in the profit"}
 
+const SHORT="The shift that fulfilled the last chapter of the campaign ended this agreement before its sixteen shifts."
+
 var back: Callable
 var level: int=100
 var team: String="none"
@@ -22,7 +24,7 @@ func open() -> void:
 	var now: Dictionary=Pay.current(model())
 	var parts: Array=[]
 	if now.is_empty(): parts.append(L.t("No agreement runs.")+" "+L.t(WAGES[Pay.percent(model())])+".")
-	else: parts.append(L.f("AGREED UNTIL THE END OF SHIFT %d",[int(now.from)+Pay.YEAR-1])+"\n"+said(now))
+	else: parts.append(L.f("AGREED UNTIL THE END OF SHIFT %d",[Pay.Chances.shift(model()) if Pay.cut_short(model(),now) else int(now.from)+Pay.YEAR-1])+"\n"+said(now))
 	if pay.has("next"): parts.append(L.t("FROM THE NEXT SHIFT")+"\n"+said(pay.next))
 	for year in Pay.years(model()): parts.append(result(year))
 	if now.is_empty() or Pay.ends(model()): offer(parts)
@@ -31,8 +33,10 @@ func open() -> void:
 	finish(["\n\n".join(parts)])
 
 func offer(parts: Array) -> void:
+	var chapters: Dictionary=model().s.business.get("chapters",{})
 	parts.append(L.t("WHAT YOU CAN AGREE")+"\n"+"\n".join([
-		L.t("It begins with the next shift and holds for sixteen shifts, a game year. After that the wages stay as they are, and a bonus or a share ends unless you agree it again."),
+		L.t("It begins with the next shift and holds for sixteen shifts, a game year. After that the wages stay as they are, and a bonus or a share ends unless you agree it again.")]
+		+([] if chapters.is_empty() or chapters.has("finale_record") else [L.t("The shift that fulfils the last chapter of the campaign ends the year sooner. A bonus ends then too, and a share is paid for the shifts so far.")])+[
 		L.f("Wages: each shift a higher wage lifts morale by %d and a lower one takes %d. People with low morale give notice.",[Pay.MOOD,Pay.MOOD]),
 		L.f("Bonus: %s for each person at work after a shift with at least %d deliveries on time. It lifts morale by %d and brings people closer. A missed one costs as much and lets them blame each other. In every shift people speak less about problems, because a problem can cost the bonus. Whoever is ill gets none.",[L.money(Pay.BONUS),model().delivery_target(),Pay.MOOD]),
 		L.f("Share: %d%% of the year's profit, by the shifts each person was with the company, also for people who are ill, who came later or who left. People help each other more and speak up more. A year without profit pays nothing, and nobody has to pay anything back. People hired for one shift have no part.",[Pay.SHARE]),
@@ -52,12 +56,13 @@ static func said(terms: Dictionary) -> String:
 
 ## Turnover, service and cost of one year, side by side.
 func result(year: Dictionary) -> String:
-	var over: bool=year.has("to")
+	var over: bool=year.has("to") or Pay.ends(model()) and model().shift_ended()
 	var lines: Array=[L.f("SHIFTS %d TO %d" if over else "SHIFTS %d TO %d, STILL RUNNING",[int(year.from),int(year.get("to",Pay.Chances.shift(model())))]),said(year),
 		L.f("People who left: %d",[Pay.left(model(),year)]),
 		L.f("Deliveries on time: %d of %d",[int(year.on_time),int(year.shipped)]),
 		L.f("Wages: %s · bonus: %s · share: %s",[L.money(roundi(year.wages)),L.money(int(year.bonus)),L.money(int(year.share))]),
 		L.f("Profit before the share, without wear of machines: %s",[L.money_cents(int(year.profit)/100.0)])]
+	if Pay.cut_short(model(),year): lines.insert(1,L.t(SHORT))
 	if year.team=="share": lines.append(shared(year))
 	return "\n".join(lines)
 
@@ -70,6 +75,7 @@ static func report(game) -> void:
 	if not game.model.shift_ended() or not Pay.ends(game.model): return
 	var year: Dictionary=Pay.years(game.model).back()
 	var lines: Array=[L.t("THE YEAR OF PAY IS OVER"),said(year)]
+	if Pay.cut_short(game.model,year): lines.insert(1,L.t(SHORT))
 	if year.team=="share": lines.append(shared(year))
 	var due: Dictionary=Pay.owed(game.model)
 	if due.bonus+due.share>0: lines.append(L.f("Of the cash, %s belongs to the crew. It is paid when the next shift opens.",[L.money(due.bonus+due.share)]))

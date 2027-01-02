@@ -31,6 +31,7 @@ func run() -> void:
 	calendar()
 	saves()
 	await pages()
+	await last_chapter()
 	for failure in failures: printerr(failure)
 	print(("PASS: pay plan %d checks: ACC-6806 ACC-6807 ACC-6808 ACC-6809" % checks) if failures.is_empty() else ("FAIL: pay plan %d of %d checks" % [failures.size(),checks]))
 	quit(0 if failures.is_empty() else 1)
@@ -314,6 +315,63 @@ func saves() -> void:
 	model.s.business.erase("pay")
 	model.s.workers[0].share=1
 	check(not Pay.valid_state(model.s),"shifts without a year are refused")
+
+## The last chapter ends the year sooner: said before the owner agrees, and named as the reason on the page and in the report.
+func last_chapter() -> void:
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.shell.launch(1,false)
+	await settle()
+	var model=game.model
+	set_cash(model,90000)
+	Wellbeing.ensure(model)
+	model.s.business.sector=2
+	model.s.business.chapters.best={"fabrication":1,"electrical":1}
+	fulfil(model)
+	model.next_business_shift() # the industrial chapter
+	fulfil(model)
+	Ui.show(game,game.show_report)
+	await settle()
+	check(game.report_text.text.contains("fulfils the last chapter of the campaign ends the year sooner"),"ACC-6806: said before the owner agrees: "+game.report_text.text)
+	Pay.agree(model,100,"bonus")
+	model.next_business_shift()
+	check(model.s.business.chapters.current.kind=="finale" and Pay.current(model).team=="bonus","fixture: the last chapter, with a bonus")
+	var from: int=int(Pay.current(model).from)
+	Ui.show(game,game.show_report)
+	await settle()
+	check(game.report_text.text.contains("AGREED UNTIL THE END OF SHIFT %d\n" % (from+15)) and game.report_text.text.contains("STILL RUNNING") and not game.report_text.text.contains("fulfilled the last chapter"),"ACC-6806: while it runs nothing has ended")
+	fulfil(model)
+	model.Chapters.record_close(model) # main.gd does this when the shift ends
+	game.ghost=model.copy_model() # the rival has ended its day too, so this is the evening
+	for locale in ["en","es"]:
+		game.shell.settings.set_value("accessibility","locale",locale)
+		L.select_locale(locale)
+		Ui.show(game,game.show_report)
+		await settle()
+		var text: String=game.report_text.text
+		check(text.contains(L.t(Ui.SHORT)) and text.contains(L.f("AGREED UNTIL THE END OF SHIFT %d",[from])+"\n") and not text.contains(L.f("SHIFTS %d TO %d, STILL RUNNING",[from,from])),"ACC-6806: the page names the reason and the real end: "+text)
+		game.show_report()
+		await settle()
+		var told: Node=game.session_panels.comparison.get_node_or_null("PayYear")
+		check(told!=null and told.text.contains(L.t(Ui.SHORT)),"ACC-6806: and so does the report")
+	check(L.t(Ui.SHORT)!=Ui.SHORT,"ACC-6806: in Spanish")
+	game.shell.settings.set_value("accessibility","locale","en")
+	L.select_locale("en")
+	model.next_business_shift()
+	check(Pay.current(model).is_empty() and int(Pay.book(model).log[0].to)==from and Pay.valid_state(model.s),"ACC-6806: the year is closed with that shift")
+	Ui.show(game,game.show_report)
+	await settle()
+	check(game.report_text.text.contains(Ui.SHORT) and not game.report_text.text.contains("ends the year sooner"),"ACC-6806: the reason stays on record, and the next year has its sixteen shifts")
+	game.queue_free()
+	await settle()
+
+func fulfil(model) -> void:
+	model.s.minute=model.shift_start()+model.shift_limit()
+	for job in model.s.jobs: if job.status!="Delivered":
+		job.status="Delivered"
+		job.finished=mini(int(job.due),int(model.s.minute))
+		model.s.completed+=1
 
 var game
 func settle(frames: int=4) -> void:

@@ -37457,7 +37457,7 @@
 {
  "id": "ACC-6806",
  "description": "The owner sets the level of the wages for a game year of sixteen shifts; it begins with the next shift and shows in morale and notices (#1638, criterion 1)",
- "acceptance": "pay_plan_tests.gd: off, wages and pages: without an agreement every figure stays as it was; the new wage is paid by the floor, holds for the year and stays afterwards",
+ "acceptance": "pay_plan_tests.gd: off, wages and pages: without an agreement every figure stays as it was; the new wage is paid by the floor, holds for the year and stays afterwards; last_chapter: the page says beforehand that the last chapter ends the year sooner, and the page and the report name it as the reason",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37494,7 +37494,7 @@
 {
  "id": "ACC-6808",
  "description": "A share in the year's profit is paid once, by the shifts each person was with the company, and a loss pays nothing and takes nothing (#1638)",
- "acceptance": "pay_plan_tests.gd: share, loss, absent, campaign_end, calendar and saves: once across saves, years, the end of the campaign, a second site and people who are ill, left or were hired; it stands in the cash statement, the accounts and the cash calendar",
+ "acceptance": "pay_plan_tests.gd: share, loss, absent, campaign_end, calendar and saves: once across saves, years that follow each other without a gap, the end of the campaign, a second site and people who are ill, left or were hired; it stands in the cash statement, the accounts and the cash calendar",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",

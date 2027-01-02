@@ -40,6 +40,10 @@ static func ends(model) -> bool:
 	var at: int=Chances.shift(model)
 	return at>=int(now.from)+YEAR-1 or int(model.s.business.get("chapters",{}).get("finale_record",{}).get("shift",0))==at
 
+## Whether this year ends, or has ended, before its sixteen shifts: only the last chapter does that.
+static func cut_short(model, year: Dictionary) -> bool:
+	return (year.has("to") or ends(model)) and int(year.get("to",Chances.shift(model)))<int(year.from)+YEAR-1
+
 ## It begins with the next shift. Until then it can be changed; once it runs it holds for the year.
 static func agree(model, level: int, team: String) -> String:
 	if not available(model) or level not in LEVELS or team not in TEAMS: return "An agreement on pay is for a campaign or sandbox business."
