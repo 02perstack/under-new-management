@@ -4742,7 +4742,7 @@ const UI={
 	"Site designer and scenario packs. Advanced.":"Diseñador de plantas y paquetes de escenarios. Avanzado.",
 	"Start here":"Empieza aquí",
 	"Enter workshop":"Entrar al taller",
-	"Development preview %s, not a release":"Versión preliminar de desarrollo %s, no publicada",
+	"Development preview %s, not a release":"Versión preliminar %s, no publicada",
 	"Short challenges with a clear goal and stars to earn.":"Retos cortos con un objetivo claro y estrellas que ganar.",
 	"Run one case in each industry.":"Resuelve un caso en cada sector.",
 	"One seeded factory for everyone today.":"Una misma fábrica para todos hoy.",
@@ -6232,7 +6232,7 @@ const HUD={
 	"No development goal awaits review.":"Ningún objetivo de desarrollo espera revisión.","Finish the goal before reviewing it.":"Termina el objetivo antes de revisarlo.",
 	"Record a follow-up from 1 to 160 characters.":"Registra un seguimiento de 1 a 160 caracteres.",
 	# Settings and menus
-	"Spanish covers menus, settings, the floor toolbar and HUD, crew screens, the build catalogue, wall view and portable saves. Reports, order lists and other older panels still show English.":"El español cubre los menús, los ajustes, la barra y los indicadores de la planta, las pantallas del equipo, el catálogo de construcción, la vista de muros y las partidas portátiles. Los informes, las listas de pedidos y otros paneles antiguos siguen en inglés.",
+	"The Spanish was written with AI tools. No native speaker has checked it yet.":"El español se escribió con herramientas de IA. Ningún hablante nativo lo ha revisado todavía.",
 	"Language: %s":"Idioma: %s","Changes are saved on this computer.":"Los cambios se guardan en este ordenador.",
 	"Window mode, text size, grid contrast and motion.":"Modo de ventana, tamaño del texto, contraste de la cuadrícula y movimiento.",
 	"Music, workshop sounds and alerts.":"Música, sonidos del taller y avisos.","Change the keys used on the floor.":"Cambia las teclas que se usan en la planta.",

@@ -330,7 +330,7 @@ func mark_rows(result: Dictionary) -> void:
 		var cells: Array=result.cells.filter(func(cell): return cell.row==id)
 		if cells.is_empty(): continue
 		var wrong: Array=cells.filter(func(cell): return not cell.ok)
-		names[id][0].text+="\n"+("✓ "+L.t("Correct") if wrong.is_empty() else "✗ "+L.f("Look again: %s",[", ".join(wrong.map(func(cell): return tx(Reg.column(spec,cell.col).label)))]))
+		names[id][0].text+="\n"+("✓ "+L.t("Correct") if wrong.is_empty() else "× "+L.f("Look again: %s",[", ".join(wrong.map(func(cell): return tx(Reg.column(spec,cell.col).label)))]))
 		for cell in wrong:
 			var control: Control=controls["cell_%s_%s" % [cell.row,cell.col]]
 			control.add_theme_color_override("font_color",UiTheme.WARN_INK)

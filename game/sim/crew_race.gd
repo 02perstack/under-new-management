@@ -68,7 +68,11 @@ static func entry(text: String) -> Dictionary:
 	if int(state.minute)!=int(start.minute)+300: return {"error":"This crew has not finished its day."}
 	var played: Array=state.get(Live.KEY,{}).get("faults",[])
 	if not same(state.jobs,start.jobs,SAME_ORDER) or not same(played,start[Live.KEY].faults,SAME_FAULT): return {"error":"This day had other orders or other faults than its number gives."}
-	return row.merged({"team":race.crew,"seed":int(race.seed),"late":int(state.late),"travel":int(state.travel),"faults":played},true)
+	return row.merged({"team":race.crew,"seed":int(race.seed),"late":minutes_late(state),"travel":int(state.travel),"faults":played},true)
+
+## The lateness of all orders together. An order that never left counts until the end of the day.
+static func minutes_late(state: Dictionary) -> int:
+	return state.jobs.reduce(func(sum,job): return sum+maxi(0,(int(state.minute) if int(job.finished)<0 else int(job.finished))-int(job.due)),0)
 
 static func same(rows: Array, others: Array, fields: Array) -> bool:
 	return rows.size()==others.size() and range(rows.size()).all(func(index): return fields.all(func(field): return rows[index].get(field)==others[index].get(field)))

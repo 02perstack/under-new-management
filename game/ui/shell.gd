@@ -20,7 +20,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Builder=preload("res://game/ui/builder_actions.gd")
 const L=preload("res://game/ui/localization.gd")
 ## Settings note on what the Spanish translation covers (ACC-030); kept in step with ACC-022/030.
-const LOCALE_NOTE="Spanish covers menus, settings, the floor toolbar and HUD, crew screens, the build catalogue, wall view and portable saves. Reports, order lists and other older panels still show English."
+const LOCALE_NOTE="The Spanish was written with AI tools. No native speaker has checked it yet."
 const CampaignMapArt=preload("res://game/render/campaign_map_art.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")

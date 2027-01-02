@@ -12,8 +12,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) bundles the 
 | Baloo 2 (variable), `Art/Fonts/Baloo2-Variable.ttf` | Headings | SIL Open Font License 1.1 | [Baloo2-OFL.txt](Art/Fonts/Baloo2-OFL.txt) |
 | Nunito (variable), `Art/Fonts/Nunito-Variable.ttf` | Body text | SIL Open Font License 1.1 | [Nunito-OFL.txt](Art/Fonts/Nunito-OFL.txt) |
 | STIX General, Bold and Italic, `Art/Fonts/STIXGeneral.ttf`, `Art/Fonts/STIXGeneralBol.ttf`, `Art/Fonts/STIXGeneralItalic.ttf` | Catalogue print type | STIX Font License (OFL-based) | [STIX-OFL.txt](Art/Fonts/STIX-OFL.txt) |
+| Workshop Signs, `Art/Fonts/WorkshopSigns.ttf` | Arrows, ticks and other signs on every screen | STIX Font License (OFL-based) | [STIX-OFL.txt](Art/Fonts/STIX-OFL.txt) |
 
-Baloo 2 (version 1.700) and Nunito (version 3.602) were taken from the google/fonts repository (per `Art/README.md`). STIX General (version 1.0.0) was copied unchanged from the matplotlib package, which redistributes it under the STIX Font License. Keep the licence files beside the fonts.
+Baloo 2 (version 1.700) and Nunito (version 3.602) were taken from the google/fonts repository (per `Art/README.md`). STIX General (version 1.0.0) was copied unchanged from the matplotlib package, which redistributes it under the STIX Font License. Workshop Signs (version 1.000) is a modified version: 18 signs cut out of STIX General by `harness/art_source/signs_font.py`, with another line height and a name of its own, as the licence asks. Keep the licence files beside the fonts.
 
 The exact files, with the version each one states in its own name table:
 
@@ -24,6 +25,7 @@ The exact files, with the version each one states in its own name table:
 | `Art/Fonts/STIXGeneral.ttf` | 1.0.0 | `167378031e2dddc6216d67819c9260e9a06ffc4c478e4e23cb98a6fd44b183c2` |
 | `Art/Fonts/STIXGeneralBol.ttf` | 1.0.0 | `e8533dc7083fa346bda1933d60ea4a83b67d0945bceaf1b3541f82b4a0e2c6a0` |
 | `Art/Fonts/STIXGeneralItalic.ttf` | 1.0.0 | `6cfcb333d22b7c3c623bdfd40174f14c85c3d6731ca6166c1edc80140eae8527` |
+| `Art/Fonts/WorkshopSigns.ttf` | 1.000 | `86aad3940e3c916311f81bd320836d107707a77d6f2f59989e733a6ba6f99ea5` |
 
 ## AI-made artwork
 

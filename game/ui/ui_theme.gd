@@ -44,6 +44,9 @@ const BODY_SIZE=16
 
 const BODY_PATH="res://Art/Fonts/Nunito-Variable.ttf"
 const HEADING_PATH="res://Art/Fonts/Baloo2-Variable.ttf"
+## Arrows, ticks and other signs that the two fonts lack. A browser has no fonts of the system to borrow them
+## from. Cut with the line height of the body font (harness/art_source/signs_font.py), because the tallest fallback sets every line.
+const SIGNS_PATH="res://Art/Fonts/WorkshopSigns.ttf"
 
 ## Crew and machine states. Each pairs a colour with a shape and a word so colour is never the only cue.
 const STATES={
@@ -69,7 +72,7 @@ static func _variable(path: String, weight: int) -> Font:
 	font.base_font=file
 	var tag: int=TextServerManager.get_primary_interface().name_to_tag("wght")
 	font.variation_opentype={tag:weight}
-	font.fallbacks=[ThemeDB.fallback_font]
+	font.fallbacks=[ThemeDB.fallback_font]+([load(SIGNS_PATH)] if ResourceLoader.exists(SIGNS_PATH) else [])
 	_fonts[key]=font
 	return font
 
