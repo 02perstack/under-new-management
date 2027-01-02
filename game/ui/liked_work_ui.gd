@@ -25,6 +25,11 @@ static func liked(game) -> Dictionary:
 static func text(entry: Dictionary) -> String:
 	return RoleDay.text(entry,L.spanish())
 
+## The question of a moment away from its day. Its numbers belong to a day that is over, so each one is left open.
+static func question(moment: Dictionary, spanish: bool) -> String:
+	var said: String=RegEx.create_from_string("\\{\\w+\\|[^|}]*\\|([^}]*)\\}").sub(RoleDay.text(moment.prompt,spanish),"$1",true)
+	return RegEx.create_from_string("\\{\\w+\\}").sub(said,"…",true)
+
 static func open(game) -> AcceptDialog:
 	var dialog:=AcceptDialog.new()
 	dialog.name="LikedWork"
@@ -32,7 +37,6 @@ static func open(game) -> AcceptDialog:
 	dialog.ok_button_text=L.t("Close")
 	var scroll:=ScrollContainer.new()
 	scroll.custom_minimum_size=Vector2(640,420)
-	scroll.follow_focus=true
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	var body:=VBoxContainer.new()
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -50,7 +54,7 @@ static func open(game) -> AcceptDialog:
 		for at in role.moments.size():
 			var box:=CheckBox.new()
 			box.name="Liked_%s_%d" % [id,at]
-			box.text=text(role.moments[at].prompt)
+			box.text=question(role.moments[at],L.spanish())
 			box.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 			box.button_pressed=at in ticked[id]
 			box.toggled.connect(func(on: bool):
@@ -62,7 +66,11 @@ static func open(game) -> AcceptDialog:
 			body.add_child(box)
 	JournalUi.button(L.t("Show jobs to look at"),"ShowJobs",body,func(): show(game,dialog,result))
 	body.add_child(result)
-	body.find_child("ShowJobs",true,false).grab_focus.call_deferred()
+	# The focus starts at the top, and the list follows it only afterwards: before the text has its width, it would jump.
+	var start=func() -> void:
+		body.find_children("Liked_*","CheckBox",true,false)[0].grab_focus()
+		scroll.follow_focus=true
+	start.call_deferred()
 	return dialog
 
 static func clear(box: Control) -> void:
@@ -83,7 +91,7 @@ static func show(game, dialog: AcceptDialog, result: VBoxContainer) -> void:
 	for index in found.size():
 		var idea: Dictionary=found[index]
 		JournalUi.label(text(roles[idea.id].title),result).theme_type_variation="HeadingLabel"
-		JournalUi.label(L.f("You liked this, as %s: %s",[text(roles[idea.from].title).to_lower(),text(roles[idea.from].moments[idea.moment].prompt)]),result).name="Because%d" % index
+		JournalUi.label(L.f("You liked this, as %s: %s",[text(roles[idea.from].title).to_lower(),question(roles[idea.from].moments[idea.moment],L.spanish())]),result).name="Because%d" % index
 		JournalUi.label(L.f("Both are about %s.",[text(file.kinds[idea.kind])]),result)
 		JournalUi.label(L.f("What is hard: %s",[text(file.roles[idea.id].hard)]),result).name="Hard%d" % index
 		var link: Button=JournalUi.button(L.f("Open the day: %s",[text(roles[idea.id].title)]),"TryRole%d" % index,result,func():

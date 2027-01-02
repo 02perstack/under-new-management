@@ -27,6 +27,12 @@ func data_checks() -> void:
 	for id in file.roles:
 		var row: Dictionary=file.roles[id]
 		check(RoleDay._both(row.hard) and not row.kinds.is_empty() and row.kinds.all(func(kind): return file.kinds.has(kind) and RoleDay._both(file.kinds[kind])),id+" says what is hard and what it is about, in both languages")
+	for id in playable:
+		for moment in roles[id].moments:
+			for spanish in [false,true]:
+				var said: String=Liked.question(moment,spanish)
+				check(not "{" in said and not "|" in said,"%s: no open placeholder in '%s'" % [id,said])
+	check(Liked.question({"prompt":{"en":"{sent} {sent|order has|orders have} gone out.","es":"x"}},false)=="… orders have gone out.","a number of a day that is over is left open")
 	var found: Array=Career.suggest({"new_starter":[0,2]},["new_starter","team_leader"])
 	check(found.size()==3 and found.all(func(idea): return idea.id not in ["new_starter","team_leader"] and idea.from=="new_starter" and idea.moment==0 and idea.kind in file.roles[idea.id].kinds and idea.kind in file.roles.new_starter.kinds),"three unplayed roles, each linked to a liked moment by a shared kind of work: %s" % [found])
 	check(Career.suggest({"new_starter":[]},[]).is_empty() and Career.suggest({"gone":[0]},[]).is_empty(),"no tick or a role that has gone suggests nothing")
@@ -57,6 +63,8 @@ func run() -> void:
 	await settle()
 	var dialog: Node=game.find_child("LikedWork",false,false)
 	var shown: String=" ".join(dialog.find_children("*","Label",true,false).map(func(label): return label.text))
+	var list: ScrollContainer=dialog.find_children("*","ScrollContainer",true,false)[0]
+	check(list.scroll_vertical==0 and list.follow_focus and dialog.find_children("Liked_*","CheckBox",true,false)[0].has_focus(),"it opens at its first line, with the first moment in focus")
 	check("scored" in shown and "goals" not in shown and "best" not in shown,"it asks about enjoyment and shows no score")
 	find(dialog,"ShowJobs").pressed.emit()
 	check(find(dialog,"NoJobs")!=null,"without a tick it asks for one")

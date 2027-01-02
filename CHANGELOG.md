@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Jobs like the moments you enjoyed** opens at its first line, and no longer shows placeholders such as {sent} in place of a number (#1751).
 - **The workshop opens sooner in the browser:** on a first visit the page stood still for 20 seconds or more. On the laptop where it was measured it is now about 5, and the game says beforehand that it is preparing the workshop (#2267).
 - **A talk in which both sides can lose face:** when an order will be late, you can talk with the customer's planner before you ask for a later date. They have a limit and fears that you only hear hints of. Threats corner them and cost both of you; the best date is one that you can both defend (#1671).
 - **A case from your own work:** in the role days, under **Days without a question**, ten short questions turn a day of your own into a case that others can play. Before you save it, the game lists words that look like names and asks you to change them; it can miss some. Nothing is scored or sent, and every page says that a player wrote it and nobody reviewed it (#1681).
