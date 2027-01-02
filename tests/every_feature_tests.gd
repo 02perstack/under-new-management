@@ -58,7 +58,7 @@ const ALWAYS_THERE=["mode","completed_before_shift","wellbeing.fatigue","wellbei
 ## These still need somebody, so the site says so and cannot be opened: see drop_finished_records in site_market.gd.
 const NEEDS_THEM=["a planned absence"]
 ## Faults that are known and repaired somewhere else. A line that is no longer needed fails, so that the check counts from then on.
-const STILL_OPEN={"rest":"out of view nobody rests at night","a notice":"out of view nobody leaves"}
+const STILL_OPEN={}
 
 var base ## a campaign as its fourth shift opens; every case works on a copy
 var ears: Ears
