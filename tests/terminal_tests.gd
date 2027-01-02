@@ -560,6 +560,17 @@ func planted_causes() -> void:
 	check(y.s.boxes[number_of(y,"A4")].place==Yard.BACK,"its driver took A4 back")
 	y.advance(train.leaves-y.s.time)
 	check(cause_of(y,"A4")==[["full","",-1,site.work.patience_seconds]],"no stack had room: %s" % [cause_of(y,"A4")])
+	# One place is left and a crane works there: the other crane is free, and still nothing can be chosen.
+	y=called(3,[["B1","A1","A2"],["B2","A3","R1"],["R2"]],[["A4",0],["A5",100]])
+	y.advance(0)
+	check(y.act({"box":number_of(y,"A4"),"to":4}).is_empty(),"A4 goes to the last stack with room")
+	var ends: int=y.s.cranes[0].until
+	y.advance(100)
+	check(y.crane_free() and y.choices().filter(func(one): return one.box==number_of(y,"A5")).is_empty(),"a crane is free, but no place can be chosen for A5")
+	y.advance(train.leaves-y.s.time)
+	var parts: Dictionary={}
+	for part in Causes.find(y,number_of(y,"A5")).parts: parts[part.kind]=part.seconds
+	check(parts.get("shut",0)==ends-100 and parts.values().max()<=site.work.patience_seconds,"that time is no choice of the player: %s" % [parts])
 	# A driver who comes in the last minutes: nobody could have been quick enough.
 	y=called(3,[["R1"],[],[]],[["R1",10800-60]])
 	y.advance(10800)
@@ -609,7 +620,7 @@ func each_second_counted_again() -> void:
 			var said: Dictionary={}
 			var whole: int=0
 			for part in causes[box].parts:
-				var key: Array=[part.kind if part.kind in ["road","crane","buried"] else "open",part.by,part.since]
+				var key: Array=[part.kind if part.kind in ["road","crane","buried","free"] else "no choice",part.by,part.since]
 				said[key]=said.get(key,0)+part.seconds
 				whole+=part.seconds
 			if said!=own[box] or whole!=causes[box].until-causes[box].from: check(false,"shift %d, %s: the page counts %s, the clock %s" % [n,y.s.boxes[box].name,said,own[box]])
@@ -629,7 +640,7 @@ func held_now(y, box: int) -> Array:
 		if not above.is_empty():
 			var came_here: Array=y.s.log.filter(func(record): return record.box==above[0] and record.to==place and record.reason in ["placed","moved"])
 			return ["buried",above[0],-1 if came_here.is_empty() else came_here.back().time]
-	return ["open",-1,-1]
+	return ["free" if y.choices().any(func(choice): return choice.box==box and (place==y.gate or y.kinds[choice.to]!="stack")) else "no choice",-1,-1] # what the yard itself would have accepted
 
 func every_late_one_has_a_cause() -> void:
 	var late: int=0

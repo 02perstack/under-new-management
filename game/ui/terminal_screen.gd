@@ -43,6 +43,7 @@ const HELD={
 	"buried":"%s stood on top of it",
 	"crane":"it hung on a crane",
 	"busy":"every crane did other work",
+	"shut":"a crane was at work at every stack that had room",
 	"free":"it could be lifted and a crane was free, but something else or nothing was chosen",
 	"short":"its driver came so late in the shift that no lift could end in time"}
 ## What happened to a container, one line for each record.
@@ -225,7 +226,8 @@ static func verdict(mine: Dictionary, ghost: Dictionary) -> String:
 	var waited: int=roundi(mine.waited/60.0)-roundi(ghost.waited/60.0)
 	if waited<0: return L.f("As many containers were late as with the Ghost, and drivers waited %d min less in all.",[-waited])
 	if waited>0: return L.f("As many containers were late as with the Ghost, and drivers waited %d min more in all.",[waited])
-	return L.t("You did exactly as well as the Ghost.")
+	if mine.waited==ghost.waited and mine.extra==ghost.extra: return L.t("You did exactly as well as the Ghost.")
+	return L.f("As many containers were late as with the Ghost, and drivers waited about as long in all. Extra lifts: %d with you, %d with the Ghost.",[mine.extra,ghost.extra])
 
 static func turn_text(from_yard, turn: Dictionary) -> String:
 	var at: String=clock(from_yard,turn.time)

@@ -398,6 +398,19 @@ func beside_the_ghost() -> void:
 	Ghost.finish(yard)
 	Screen.show_result(shell)
 	check(words().contains("You did exactly as well as the Ghost.") and words().contains("Every choice had the same worth"),"the same play has the same result")
+	# What the sentence says is equal is equal: [late, seconds waited, extra lifts] with the player and with the Ghost.
+	var counted=func(row): return {"missed":range(row[0]),"waited":row[1],"extra":row[2]}
+	for row in [[[3,12000,2],[3,12000,2],"You did exactly as well as the Ghost."],
+		[[3,12029,2],[3,11971,2],"As many containers were late as with the Ghost, and drivers waited about as long in all. Extra lifts: 2 with you, 2 with the Ghost."],
+		[[3,12000,9],[3,12000,2],"As many containers were late as with the Ghost, and drivers waited about as long in all. Extra lifts: 9 with you, 2 with the Ghost."],
+		[[3,12120,2],[3,12000,2],"As many containers were late as with the Ghost, and drivers waited 2 min more in all."],
+		[[3,11940,2],[3,12000,2],"As many containers were late as with the Ghost, and drivers waited 1 min less in all."]]:
+		var sentence: String=Screen.verdict(counted.call(row[0]),counted.call(row[1]))
+		check(sentence==row[2],"%s: %s" % [row,sentence])
+		L.select_locale("es")
+		sentence=Screen.verdict(counted.call(row[0]),counted.call(row[1]))
+		check(not sentence.contains("Salieron") and (sentence.begins_with("Lo hiciste exactamente") or sentence.begins_with("Se quedaron sin salir a tiempo tantos contenedores")),"what did not leave is not said to have left: "+sentence)
+		L.select_locale("en")
 	L.select_locale("es")
 	yard=await begin(3)
 	Plays.play(yard,"near",3)

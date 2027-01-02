@@ -3,7 +3,7 @@ extends RefCounted
 ## container could first have left and the moment it was too late belongs to one thing that held it. What held it longest
 ## is the cause; if two are equal, both are. Nothing here knows words: terminal_screen.gd has them, and they speak of a
 ## choice or a circumstance, never of a person.
-const KINDS=["road","queue","full","buried","crane","busy","free","short"]
+const KINDS=["road","queue","full","buried","crane","busy","shut","free","short"]
 
 ## When each crane took and put down a container: [{time, lands, box, from, to}], in the order of the clock.
 static func steps(yard) -> Array:
@@ -100,12 +100,16 @@ static func held_by(yard, box: int, truck: Dictionary, at: int, stacks: Dictiona
 	if not truck.is_empty() and (truck.left<0 or truck.left>at):
 		var before: int=yard.s.trucks.filter(func(one): return one.came>=0 and one.came<=at and (one.left<0 or one.left>at) and [one.came,yard.s.trucks.find(one)]<[truck.came,yard.s.trucks.find(truck)]).size()
 		if before>=yard.s.site.kinds.gate.lanes: return ["queue",-1]
-		if brings and not train_there(yard,box,at) and stacks.values().all(func(boxes): return boxes.size()>=yard.high()): return ["full",-1]
+		if brings and not train_there(yard,box,at):
+			var room: Array=stacks.keys().filter(func(part): return stacks[part].size()<yard.high())
+			if room.is_empty(): return ["full",-1]
+			if hanging.size()<yard.s.cranes.size() and room.all(func(part): return hanging.any(func(one): return part in [one.from,one.to])): return ["shut",-1]
 	return ["busy" if hanging.size()>=yard.s.cranes.size() else "free",-1]
 
+## Can a container still go from the gate onto its train at this moment?
 static func train_there(yard, box: int, at: int) -> bool:
 	var row: Dictionary=yard.s.site.shift.trains[yard.s.boxes[box].train]
-	return at>=row.arrives and at<row.cutoff
+	return at>=row.arrives and at+yard.lift_seconds(yard.gate,yard.track)<=row.cutoff
 
 ## #2235: everything that happened to one container, the last first: its own records, and what was put on it or taken off.
 ## [{time, what, by, part}]; `what` is a reason of the yard, "start", "covered" or "uncovered".

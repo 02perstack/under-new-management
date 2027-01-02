@@ -37334,7 +37334,7 @@
 {
  "id": "ACC-6616",
  "description": "The cause of a late container is what held it for the longest time (#2234)",
- "acceptance": "terminal_tests.gd: every second between the moment a container could first have left and the last moment for a lift belongs to one thing: the road, the queue, a full yard, the container on top and since when, a crane, other work of both cranes, or a free crane that was not used. Small yards with one planted cause name it to the second, two equal causes are both named, and in 180 whole shifts every late container has a cause. Asking changes nothing.",
+ "acceptance": "terminal_tests.gd: every second between the moment a container could first have left and the last moment for a lift belongs to one thing: the road, the queue, a full yard, a crane at work at every stack with room, the container on top and since when, a crane, other work of both cranes, or a free crane that was not used. Small yards with one planted cause name it to the second, two equal causes are both named, and in 180 whole shifts every late container has a cause. In six whole shifts a second count, second by second, gives the same parts; a container on its way onto another is one cause with the time it stands there, and time counts as unused only if the yard would have accepted a choice. Asking changes nothing.",
  "release": "v1",
  "owner": "Simulation",
  "status": "implemented",
@@ -37429,7 +37429,7 @@
 {
  "id": "ACC-6621",
  "description": "The result sets the shift beside the Ghost's (#2238)",
- "acceptance": "terminal_screen_tests.gd: the rule of the Ghost in one sentence, trains, drivers, late containers, minutes of waiting and extra lifts side by side, and a plain sentence that says whether the player did better or worse. Below it stands the choice that made the largest difference, and the largest one the other way. A screen reader hears with each number what it counts and whose it is. English and Spanish.",
+ "acceptance": "terminal_screen_tests.gd: the rule of the Ghost in one sentence, trains, drivers, late containers, minutes of waiting and extra lifts side by side, and a plain sentence that says whether the player did better or worse; it says exactly as well only when late containers, seconds of waiting and extra lifts are equal. Below it stands the choice that made the largest difference, and the largest one the other way. A screen reader hears with each number what it counts and whose it is. English and Spanish.",
  "release": "v1",
  "owner": "Interface",
  "status": "implemented",
