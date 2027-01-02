@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Show an employer how you decided:** from the career page, choose one decision, change or remove any part and save one printable page that says it is practice and not proof of skill (#1754).
 - **Jobs like the moments you enjoyed:** after three role days, tick the moments you liked on the career page and get up to three roles to try, each with what is hard about it. Nothing is scored (#1751).
 - **Check an improvement sixty days later:** record one measure before a change, after it and sixty days later; the three are drawn and a gain that faded is said to have faded. It stays on this device (#1672).
 - **Agree one action:** from the end of a lesson or role day, write one action, a date and who will ask; the game brings it back on that date and saves a page for the manager. It stays on this device (#1669).

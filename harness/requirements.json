@@ -39296,5 +39296,22 @@
  ],
  "dependencies": [],
  "next_action": "A person who does the jobs reads what is hard about them."
+},
+{
+ "id": "ACC-7111",
+ "description": "An apprentice chooses one decision, changes or empties any part of it, and saves one page with the situation, choice, reason, what they would do differently and its limits (#1754).",
+ "acceptance": "employer_page_tests.gd: a shift decision or a role day moment fills the boxes, own text is not overwritten, an emptied part has no heading, own words are escaped, the limits are on screen and page, an empty or too long page and a file that cannot be written are told, and the window by keyboard at 800x600 in Spanish with large text.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/employer_page_ui.gd",
+  "game/ui/career_ui.gd"
+ ],
+ "tests": [
+  "tests/employer_page_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "None."
 }
 ]

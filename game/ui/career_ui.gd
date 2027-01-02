@@ -7,6 +7,7 @@ const Career=preload("res://game/sim/career.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Days=preload("res://game/ui/role_day_ui.gd")
 const Liked=preload("res://game/ui/liked_work_ui.gd")
+const EmployerPage=preload("res://game/ui/employer_page_ui.gd")
 
 static func read(game) -> Dictionary:
 	var stored=game.shell.settings.get_value("career","state",{})
@@ -42,6 +43,7 @@ static func show_career(game) -> void:
 		for index in career.jobs.size(): lines.append(chapter(career,index))
 		add_steps(game,career,lines)
 	add_liked(game,lines)
+	game.report_link(L.t("Show an employer how you decided"),func(): EmployerPage.open(game)).name="EmployerPageLink"
 	lines.append(L.t("The titles are jobs in this game. They say nothing about what you may do at work. No person who does these jobs has checked the days."))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()

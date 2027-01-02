@@ -175,6 +175,7 @@
     "drill_series_tests.gd",
     "economy_balance_tests.gd",
     "eightd_method_tests.gd",
+    "employer_page_tests.gd",
     "energy_walk_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
@@ -2887,6 +2888,10 @@
     },
     "liked_work_tests.gd": {
       "pattern": "PASS: liked work",
+      "count": 1
+    },
+    "employer_page_tests.gd": {
+      "pattern": "PASS: employer page",
       "count": 1
     }
   }
