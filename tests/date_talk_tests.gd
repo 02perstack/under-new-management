@@ -299,6 +299,7 @@ func small_windows(game) -> void:
 			var shown: Array=game.report_links.get_children().filter(func(node): return node is Button and node.is_visible_in_tree())
 			check(shown.size()==(1 if over else 13),"%s: %d buttons" % [window,shown.size()])
 			for button in shown:
+				root.gui_release_focus() # the page opens at its top with the first button focused, and focusing it again would not scroll
 				button.grab_focus()
 				await settle()
 				var place: Rect2=button.get_global_rect()
