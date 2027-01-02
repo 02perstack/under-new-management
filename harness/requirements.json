@@ -37468,5 +37468,41 @@
  ],
  "dependencies": [],
  "next_action": "A person who designs products or repairs bicycles reads the case."
+},
+{
+ "id": "ACC-6870",
+ "description": "A learner can take a failed part to pieces: turn it, see the sign and link it to a cause (#1688)",
+ "acceptance": "failed_part_tests.gd: the inner ring of a ball bearing with three marks of different shapes (ragged pit, row of dents, burnt band), each also described in words and reachable by keys; the learner turns it and links each mark to a cause. Nothing is saved.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/failed_part.gd",
+  "game/ui/failed_part_ui.gd",
+  "game/ui/shell.gd"
+ ],
+ "tests": [
+  "tests/failed_part_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "ACC-6871: a fitter checks the marks and causes."
+},
+{
+ "id": "ACC-6871",
+ "description": "A named fitter has checked what each sign on the failed part means (#1688)",
+ "acceptance": "a fitter's check recorded with name and date",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "open",
+ "sources": [
+  "game/sim/failed_part.gd"
+ ],
+ "tests": [
+  "tests/failed_part_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6870"
+ ],
+ "next_action": "Find a fitter."
 }
 ]

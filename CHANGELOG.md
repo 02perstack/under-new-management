@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- **Learn, A part that failed:** turn a failed bearing ring, find a pit, a row of dents and a burnt band, and link each to its cause. Each mark has its own shape and words. A draft, not checked by a fitter.
 - **Learn, A visit before the design:** a shop orders a bigger cabinet; watch how people work there, then design what they need. A draft, not reviewed.
 - **Learn, An ordinary day or a change:** look at thirty ordinary days, then react to or wait out ten more, and see from the same days what each way gives. A draft, not reviewed.
 - **Saves, sites and people who leave:** a save with two deliveries in one minute loads, and so does a very old one with material on the road. Carts and the wear of the floor stay at their own site. Somebody under notice who finished a practice really leaves, and nobody waits for a promise to a person who is gone.

@@ -181,6 +181,7 @@
     "extension_ui_tests.gd",
     "fabrication_tests.gd",
     "factory_edit_tests.gd",
+    "failed_part_tests.gd",
     "failure_costs_tests.gd",
     "fair_trial_tests.gd",
     "figure_labels_tests.gd",
@@ -2757,6 +2758,10 @@
     },
     "customer_visit_tests.gd": {
       "pattern": "PASS: \\d+ customer visit checks",
+      "count": 1
+    },
+    "failed_part_tests.gd": {
+      "pattern": "PASS: \\d+ failed part checks",
       "count": 1
     }
   }
