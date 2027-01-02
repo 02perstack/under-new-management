@@ -39249,10 +39249,12 @@
   "game/ui/desk_page.gd",
   "game/ui/operations_desk.gd",
   "game/ui/public_crisis_page.gd",
+  "game/ui/safety_tabs/worker_ideas.gd",
   "game/ui/emergency_rehearsal_ui.gd"
  ],
  "tests": [
-  "tests/operations_desk_tests.gd"
+  "tests/operations_desk_tests.gd",
+  "tests/safety_play_screen_tests.gd"
  ],
  "dependencies": [],
  "next_action": "None."
