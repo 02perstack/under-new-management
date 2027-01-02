@@ -37435,7 +37435,7 @@
 {
  "id": "ACC-6856",
  "description": "A learner can tell ordinary variation from a real change (#1679)",
- "acceptance": "ordinary_days_tests.gd: thirty days from a fixed seed are shown before any day can be judged; ten days are then reacted to or waited out, one at a time. Waiting, reacting and the learner's own choices are computed from the same draws and checked by a second calculation; over 200 days reacting to every day lies clearly further from the usual. The same days with a real fall show that one correction after a sign is right. The chart tells its lines apart by marker and name, has a name for a screen reader, and every figure is written in the text. Nothing is saved. A draft in English and Spanish, not reviewed.",
+ "acceptance": "ordinary_days_tests.gd: thirty days from a fixed seed are shown before any day can be judged; ten days are then reacted to or waited out, one at a time. Waiting, reacting and the learner's own choices are computed from the same draws and checked by a second calculation; over 200 days reacting to every day lies clearly further from the usual. The average and the limits are in the words and the chart before day 31. The chart tells its lines apart by marker and name, has a name for a screen reader, and every figure is written in the text. Nothing is saved. A draft in English and Spanish, not reviewed.",
  "release": "v1",
  "owner": "Learning",
  "status": "implemented",
@@ -37468,5 +37468,24 @@
  ],
  "dependencies": [],
  "next_action": "A person who designs products or repairs bicycles reads the case."
+},
+{
+ "id": "ACC-6859",
+ "description": "A learner judges lines of which some have really changed, and corrects by the average of several days (#1679)",
+ "acceptance": "ordinary_days_tests.gd: after the ten ordinary days come three lines with their average and limits; one has only chance and a day that looks bad, one shows its change by eight days in a row, one by a day outside the limits, so that neither answer is always right. Each answer is explained. The page corrects the real fall by the day of the sign and by the average of the five days after it: the second leaves the line within 2 points of the usual and without a new sign, the first does not; over 190 starting days the first misses by more. A second calculation in the test gives the same sums. The rule of eight is called a sign that chance seldom explains, and the page names the day on which it is wrong. English and Spanish, large text, keyboard. Not reviewed.",
+ "release": "v1",
+ "owner": "Learning",
+ "status": "implemented",
+ "sources": [
+  "game/sim/ordinary_days.gd",
+  "game/ui/ordinary_days_ui.gd"
+ ],
+ "tests": [
+  "tests/ordinary_days_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-6856"
+ ],
+ "next_action": "A person who teaches statistical thinking reads the page."
 }
 ]
