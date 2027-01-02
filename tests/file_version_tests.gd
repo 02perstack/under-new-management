@@ -9,6 +9,7 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Layout=preload("res://game/sim/scenario_layout.gd")
 const Pack=preload("res://game/sim/content_pack.gd")
 const DayPack=preload("res://game/sim/role_day_pack.gd")
+const WorkCase=preload("res://game/sim/work_case.gd")
 const Session=preload("res://game/sim/workshop_session.gd")
 const Brand=preload("res://game/ui/brand_pack.gd")
 const Translated=preload("res://game/ui/translation_pack.gd")
@@ -26,6 +27,7 @@ func run() -> void:
 		["Layout","version",{"format":Layout.FORMAT},func(text): return Layout.decode(text),1,Layout.VERSION],
 		["Scenario pack","version",{"format":Pack.FORMAT,"added_later":true},func(text): return Pack.parse(text),1,Pack.VERSION],
 		["Assessed role day","version",{"format":DayPack.FORMAT},func(text): return DayPack.parse(text),1,1],
+		["Case from your own work","version",{"format":WorkCase.FORMAT},func(text): return WorkCase.parse(text),1,1],
 		["Session pack","version",{"format":Session.FORMAT},func(text): return Session.parse(text),1,Session.VERSION],
 		["Brand pack","version",{"format":Brand.FORMAT},func(text): return Brand.parse(text),1,Brand.VERSION],
 		["Translation pack","version",{"format":Translated.FORMAT},func(text): return Translated.parse(text),1,Translated.VERSION],

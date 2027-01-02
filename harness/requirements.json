@@ -39635,5 +39635,63 @@
   "ACC-6901"
  ],
  "next_action": "None."
+},
+{
+ "id": "ACC-7150",
+ "description": "Ten short answers of a team leader become a playable case with one decision and no score; the same answers in a file open again, and a damaged, newer or changed file is refused (#1681).",
+ "acceptance": "work_case_tests.gd: each question refuses an empty, too long or unusable answer by name, both answers lead to the end in both languages, the leader's own answer is not always the first, and a file cannot claim a review. file_version_tests.gd: older and newer versions are named.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/work_case.gd",
+  "game/sim/role_day.gd"
+ ],
+ "tests": [
+  "tests/work_case_tests.gd",
+  "tests/file_version_tests.gd"
+ ],
+ "dependencies": [],
+ "next_action": "A team leader writes a case from a real day and a colleague plays it."
+},
+{
+ "id": "ACC-7151",
+ "description": "Before the case is saved the game lists words that look like names or contact details, asks to change each one or to call it invented, reminds the leader of details, and says what the check can miss (#1681).",
+ "acceptance": "work_case_tests.gd: names, a company, an e-mail address and a telephone number are found, ordinary starts of sentences are not, nothing is saved while a word is open, and the ticks are remembered.",
+ "release": "v1",
+ "owner": "Simulation",
+ "status": "implemented",
+ "sources": [
+  "game/sim/work_case.gd",
+  "game/ui/work_case_ui.gd"
+ ],
+ "tests": [
+  "tests/work_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7150"
+ ],
+ "next_action": "Somebody who knows data protection reads the reminder."
+},
+{
+ "id": "ACC-7152",
+ "description": "The form, the page with names and the end of the case work with the keys and on a phone; answers stay after Back and after a refusal, the case is marked as written by a player and not reviewed, and it enters neither the learner record nor a save (#1681).",
+ "acceptance": "work_case_tests.gd: the whole way from the list to the file and from the file to the end, in English and Spanish, the question before answers are replaced, and every control at 844x390 and 800x600 in the largest Spanish text.",
+ "release": "v1",
+ "owner": "Interface",
+ "status": "implemented",
+ "sources": [
+  "game/ui/work_case_ui.gd",
+  "game/ui/role_day_ui.gd",
+  "game/ui/role_day_end.gd"
+ ],
+ "tests": [
+  "tests/work_case_tests.gd"
+ ],
+ "dependencies": [
+  "ACC-7150",
+  "ACC-7151"
+ ],
+ "next_action": "None."
 }
 ]

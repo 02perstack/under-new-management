@@ -19,7 +19,8 @@ const LATER="role_days_later" # the last try of a day with a result that arrives
 const PRIVATE="Your answer goes into your private practice journal on this device. You can leave the question out."
 
 static func open(ctx: Dictionary) -> void:
-	if ctx.job.is_empty() and not ctx.dilemma and RoleDay.versions(ctx.role)>0: ask_sure(ctx)
+	if RoleDay.written.has(ctx.id): load("res://game/ui/work_case_ui.gd").result(ctx)
+	elif ctx.job.is_empty() and not ctx.dilemma and RoleDay.versions(ctx.role)>0: ask_sure(ctx)
 	else: result(ctx)
 
 static func begin(ctx: Dictionary, lines: Array) -> void:

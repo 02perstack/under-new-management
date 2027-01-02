@@ -56,6 +56,7 @@ The aim, approved by the owner on 19 December 2026 ([#1023](https://github.com/0
 | Layout | 1 |
 | Scenario pack | 1 to 2 |
 | Assessed role day | 1 |
+| Case from your own work | 1 |
 | Session pack | 1 |
 | Brand pack | 1 |
 | Translation pack | 1 |

@@ -9,6 +9,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait
 const Reviews=preload("res://game/sim/review_register.gd")
 const DayPack=preload("res://game/sim/role_day_pack.gd")
+const WorkCase=preload("res://game/sim/work_case.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const Place=preload("res://game/sim/lesson_place.gd")
@@ -48,6 +49,7 @@ static func show_list(game) -> void:
 		var ids: Array=playable(roles,area)
 		if ids.is_empty(): continue
 		game.report_link(L.t(area[0])+" · "+L.f("%d played of %d",[ids.filter(func(id): return game.shell.settings.has_section_key(SECTION,id)).size(),ids.size()]),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): show_area(game,area)))
+	game.report_link(L.t("A case from your own work"),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): load("res://game/ui/work_case_ui.gd").show_form(game))) # #1681
 	game.report_text.text=L.t("Role days (draft, not reviewed)")
 	game.open_detail_report()
 
@@ -262,7 +264,9 @@ static func seen(value: String) -> String:
 	return whole if whole!=value else ", ".join(Array(value.split(", ")).map(func(part): return L.dynamic(part,true)))
 
 ## A finished day goes to the learner record. A dilemma has no goals, so only that it was finished is kept.
+## A case that a player wrote is not kept: the record can be exported, and the title could name somebody (#1681).
 static func keep(game, id: String, picks: Array, dilemma: bool, carried: Dictionary={}, version: int=0) -> void:
+	if RoleDay.written.has(id): return
 	var role: Dictionary=RoleDay.entry_for(id)
 	var day: Dictionary={} if dilemma else RoleDay.play(id,picks,false,carried,version)
 	var goals: Array=day.get("goals",[])
@@ -317,7 +321,8 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 	var below: Array=[] # what can wait is folded away under the choices
 	var named: Array=[]
 	var company: Array=[] if picks.is_empty() else company_notes(id,role,picks,picks.size()-1)
-	if dilemma: lines.append(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it."))
+	if RoleDay.written.has(id): lines.append(L.t(WorkCase.MARK))
+	elif dilemma: lines.append(L.t("This dilemma is a draft made by an AI tool. Nobody has reviewed it."))
 	game.session_panels.report_header.text=L.f("%s · decision %d of %d",[heading(role,version,id),picks.size()+1,RoleDay.followed(RoleDay.entry_for(id),picks+[0]).moments.size()]).to_upper()
 	if version>0 and picks.is_empty(): lines.append(L.f("This is version %d of the day. Some facts differ from the day as it was written.",[version]))
 	if picks.is_empty(): lines.append(RoleDay.text(role.get("play_question",role.question),spanish))
