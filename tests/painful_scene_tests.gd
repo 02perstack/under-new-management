@@ -11,7 +11,7 @@ const L=preload("res://game/ui/localization.gd")
 const RECORD="user://learner_record.json"
 const LEAVE="Leave this scene now"
 ## The list, as docs/ROLE_DAYS.md gives it. A scene that is added to the data stands here and there as well.
-const DILEMMAS=["past-the-limit","the-best-pair-of-hands","a-copy-please","after-the-evening-shift"]
+const DILEMMAS=["past-the-limit","the-best-pair-of-hands","a-copy-please","after-the-evening-shift","the-table-at-the-gate"]
 const DAYS=["warehouse_manager"]
 const LESSONS=["bullying-report","injury-response"]
 var game

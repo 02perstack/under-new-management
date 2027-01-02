@@ -21,19 +21,23 @@ func door() -> void:
 	true_on_every_road(CASE,ROW,{
 		"Still open: whether a decision taken while the night shift slept was fair":func(_c): return true,
 		"Still open: the two who never came back":func(_c): return true,
-		"Still open: the years of the night people":func(c): return c.mend_years==0,
-		"Still open: the tenth that the day people gave up":func(c): return c.mend_cut==0,
+		"Still open: the years of the night people":func(c): return c.mend_step!=3 and c.mend_rule!=2,
+		"Still open: the tenth that the day people gave up":func(c): return c.mend_rule!=2,
+		"the night people's years count again, and the day people":func(c): return c.mend_rule==2 and c.mend_step!=3,
+		"as they have since December":func(c): return c.mend_rule==2 and c.mend_step==3,
 		"Still open: how the next such decision is made":func(c): return c.mend_future==0,
-		"Both groups sign two sentences":func(c): return c.mend_sign==2,
-		"Both groups sign one sentence":func(c): return c.mend_sign==1,
-		"Neither group signs a sentence of the other":func(c): return c.mend_sign==0,
-		"is still on the wall":func(c): return c.mend_stays==1,
-		"Oda gives notice":func(c): return c.mend_left==1,
+		"Both groups sign two sentences":func(c): return c.mend_step==2 and c.mend_heard!=2,
+		"Both groups sign one sentence":func(c): return c.mend_step==2 and c.mend_heard==2,
+		"Neither group signs a sentence of the other":func(c): return c.mend_step!=2,
+		"is still on the wall":func(c): return c.mend_end==2 or c.mend_end==1 and c.mend_step==2 and c.mend_heard!=2,
+		"Oda gives notice":func(c): return c.mend_end==3 and c.mend_step!=3 and c.mend_rule!=2,
 		"It is a draft by an AI tool, and nobody has reviewed it":func(_c): return true})
 	true_on_every_road(CASE,ROW,{
 		"Sigue abierto: si fue justo decidir mientras el turno de noche dormía":func(_c): return true,
-		"Sigue abierto: los años de la gente de noche":func(c): return c.mend_years==0,
-		"Sigue abierto: la décima parte que cedió la gente de día":func(c): return c.mend_cut==0,
+		"Sigue abierto: los años de la gente de noche":func(c): return c.mend_step!=3 and c.mend_rule!=2,
+		"como ya lo hacen desde diciembre":func(c): return c.mend_rule==2 and c.mend_step==3,
+		"Ningún grupo firma una frase del otro":func(c): return c.mend_step!=2,
+		"Sigue abierto: la décima parte que cedió la gente de día":func(c): return c.mend_rule!=2,
 		"Oda presenta su renuncia":func(c): return c.mend_left==1,
 		"nadie lo ha revisado":func(_c): return true},true)
 	sums(CASE,ROW,[])
@@ -47,11 +51,18 @@ func table() -> void:
 		"cost you $270":func(c): return c.bag_paid==270,
 		"cost you $660":func(c): return c.bag_paid==660,
 		"There is no second contract":func(c): return c.bag_sam==1,
-		"told that a load comes later":func(c): return c.bag_hold==3,
+		"told that a load comes later":func(c): return c.bag_hold==3 and c.bag_stand!=3,
+		"your pallet is the last by the bay":func(c): return c.bag_hold==3 and c.bag_stand==3,
+		"The other five pack as before":func(c): return c.bag_hold==3 and c.bag_stand==3,
+		"Some of those who wanted a plain no":func(c): return c.bag_hold==3 and c.bag_stand!=3,
+		"Two weeks later one other person stops":func(c): return c.bag_hold==1 and c.bag_stand==3,
+		"second week":func(_c): return false, # the answer is given in the third
+		"I have not forgotten the pallets":func(c): return c.bag_hold==3 and (c.bag_offer==2 or c.bag_offer==3 and c.bag_stand==1),
+		"Too few of you are left":func(c): return c.bag_offer==2 and c.bag_hold!=3 and not [int(c.bag_stand),int(c.bag_hold)] in [[1,1],[1,2],[2,2]],
 		"you open your bag behind it":func(c): return c.bag_offer==1,
 		"The table stays where it was":func(c): return c.bag_rule==0,
 		"lies in her drawer":func(c): return c.bag_rule==0,
-		"a ticket drawn at the gate":func(c): return c.bag_rule==2,
+		"a ticket drawn at the gate":func(c): return c.bag_offer!=1 and [int(c.bag_stand),int(c.bag_hold)] in [[1,1],[1,2],[2,2]],
 		"Nobody has said that the old way was wrong":func(c): return c.bag_rule==2,
 		"paid nothing for it":func(c): return c.bag_rule==2,
 		"It is a draft by an AI tool, and nobody has reviewed it":func(_c): return true}
@@ -59,6 +70,8 @@ func table() -> void:
 	true_on_every_road(CASE,ROW,sentences)
 	true_on_every_road(CASE,ROW,{
 		"te han costado 270 $":func(c): return c.bag_paid==270,
+		"Los otros cinco empaquetan como antes":func(c): return c.bag_hold==3 and c.bag_stand==3,
+		"No me he olvidado de los palés":func(c): return c.bag_hold==3 and (c.bag_offer==2 or c.bag_offer==3 and c.bag_stand==1),
 		"No hay segundo contrato":func(c): return c.bag_sam==1,
 		"un papel sacado en la puerta":func(c): return c.bag_rule==2,
 		"Nadie ha dicho que lo de antes estuviera mal":func(c): return c.bag_rule==2,
@@ -68,6 +81,8 @@ func table() -> void:
 		var c: Dictionary=ends(CASE,picks)
 		check(c.bag_paid>=270,ROW+": refusing costs on every road: "+str(picks))
 		check(played(CASE,picks.slice(0,2)).prompt.contains("the table still stands"),ROW+": months pass before anything moves: "+str(picks))
+		check(c.bag_stand!=3 or c.bag_rule<2,ROW+": who asked nobody gets a screen at most: %s %s" % [picks,c])
+		check(c.bag_hold!=3 or c.bag_rule<2,ROW+": slow work costs the full rule on every road: %s %s" % [picks,c])
 		check(c.bag_offer!=1 or c.bag_rule==1,ROW+": whoever stops at the first step gets only the first step: %s %s" % [picks,c])
 	check(RoleDay.dilemmas()[CASE].review.status=="draft, not reviewed by anyone",ROW+": marked as not reviewed")
 

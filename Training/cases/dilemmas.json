@@ -16043,6 +16043,10 @@
     "en": "A rule at work treats your group as suspects. You need the job. How do you say no, and with whom?",
     "es": "Una regla del trabajo trata a tu grupo como sospechoso. Necesitas el empleo. ¿Cómo dices que no, y con quién?"
    },
+   "warning": {
+    "en": "This scene is about a check at work that treats one group of people as suspects every evening, and about pressure on those who say no. Somebody may lose their job. Nothing is described in detail.",
+    "es": "Esta escena trata de un control en el trabajo que cada tarde trata como sospechoso a un solo grupo de personas, y de la presión sobre quienes dicen que no. Puede que alguien pierda su empleo. Nada se describe con detalle."
+   },
    "play": {
     "length": 200,
     "measures": [
@@ -16163,12 +16167,38 @@
         "fact": "bag_hold",
         "at_least": 3,
         "at_most": 3
+       },
+       {
+        "fact": "bag_stand",
+        "at_least": 1,
+        "at_most": 2
        }
       ],
       "at": 61,
       "after": {
        "en": "The pallets wait by the bay, and a customer is told that a load comes later. Paul says the word \"sabotage\". The office, which has to ring the customers, stops saying good morning.",
        "es": "Los palés esperan junto al muelle, y a un cliente se le dice que una carga llegará más tarde. Paul pronuncia la palabra «sabotaje». La oficina, que tiene que llamar a los clientes, deja de dar los buenos días."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_hold",
+        "at_least": 3,
+        "at_most": 3
+       },
+       {
+        "fact": "bag_stand",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 61,
+      "after": {
+       "en": "Each evening your pallet is the last by the bay, and one load leaves a day late. Paul says the word \"sabotage\", and everybody knows whom he means. The office, which has to ring the customer, stops saying good morning.",
+       "es": "Cada tarde tu palé es el último junto al muelle, y una carga sale un día tarde. Paul dice la palabra «sabotaje», y todos saben a quién se refiere. La oficina, que tiene que llamar al cliente, deja de dar los buenos días."
       }
      },
      {
@@ -16237,12 +16267,38 @@
         "fact": "bag_rule",
         "at_least": 1,
         "at_most": 1
+       },
+       {
+        "fact": "bag_hold",
+        "at_least": 1,
+        "at_most": 2
        }
       ],
       "at": 150,
       "after": {
        "en": "The sixth month. The screen is up, for packers only, and you still open nothing. Paul still writes. Too few of you are left for anybody upstairs to have to answer.",
        "es": "El sexto mes. El biombo está puesto, solo para empaquetado, y tú sigues sin abrir nada. Paul sigue apuntando. Quedáis demasiado pocos para que arriba alguien tenga que contestar."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "bag_offer",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "bag_hold",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 150,
+      "after": {
+       "en": "The sixth month. The screen is up, for packers only, and you still open nothing. \"I have not forgotten the pallets,\" says the owner, and she changes nothing else.",
+       "es": "El sexto mes. El biombo está puesto, solo para empaquetado, y tú sigues sin abrir nada. «No me he olvidado de los palés», dice la dueña, y no cambia nada más."
       }
      },
      {
@@ -16419,8 +16475,8 @@
          "fact": "bag_stand",
          "at_least": 3,
          "at_most": 3,
-         "en": "In the second week two others stop at the door beside you.",
-         "es": "En la segunda semana, otras dos personas se paran en la puerta a tu lado."
+         "en": "Two weeks later one other person stops at the door beside you.",
+         "es": "Dos semanas después otra persona se para contigo en la puerta."
         },
         {
          "fact": "bag_stand",
@@ -16437,14 +16493,30 @@
         "es": "Empaqueta despacio hasta que quiten la mesa"
        },
        "after": {
-        "en": "The pallets fill at half their usual pace. It gets attention at once. Some of those who wanted a plain no do not want this.",
-        "es": "Los palés se llenan a la mitad del ritmo de siempre. Llama la atención enseguida. A algunos que querían un no sin más, esto no les gusta."
+        "en": "You take twice as long over every box. It gets attention at once.",
+        "es": "Tardas el doble con cada caja. Llama la atención enseguida."
        },
        "do": [
         {
          "do": "note",
          "key": "bag hold",
          "value": 3
+        }
+       ],
+       "also": [
+        {
+         "fact": "bag_stand",
+         "at_least": 1,
+         "at_most": 2,
+         "en": "You are not the only one, and the pallets fill far more slowly than usual. Some of those who wanted a plain no do not want this.",
+         "es": "No eres la única persona, y los palés se llenan mucho más despacio que de costumbre. Algunos de los que querían un simple no, no quieren esto."
+        },
+        {
+         "fact": "bag_stand",
+         "at_least": 3,
+         "at_most": 3,
+         "en": "Only your own pallet stays half empty. The other five pack as before, and have to fill yours as well.",
+         "es": "Solo tu propio palé se queda medio vacío. Los otros cinco empaquetan como antes, y tienen que llenar también el tuyo."
         }
        ]
       },
@@ -16846,12 +16918,38 @@
         "fact": "mend_rule",
         "at_least": 2,
         "at_most": 2
+       },
+       {
+        "fact": "mend_step",
+        "at_least": 1,
+        "at_most": 2
        }
       ],
       "at": 130,
       "after": {
        "en": "One notice, two lines: the night people's years count again, and the day people carried a tenth less pay for a year. The years cost the firm something each summer.",
        "es": "Un aviso, dos líneas: los años de la gente de noche vuelven a contar, y la gente de día cobró una décima parte menos durante un año. Los años le cuestan algo a la empresa cada verano."
+      }
+     },
+     {
+      "do": "pay",
+      "amount": 0,
+      "if": [
+       {
+        "fact": "mend_rule",
+        "at_least": 2,
+        "at_most": 2
+       },
+       {
+        "fact": "mend_step",
+        "at_least": 3,
+        "at_most": 3
+       }
+      ],
+      "at": 130,
+      "after": {
+       "en": "One notice, two lines: the night people's years count, as they have since December, and the day people carried a tenth less pay for a year. Only the second line is news, and the day people stand in front of it for a long time.",
+       "es": "Un aviso, dos líneas: los años de la gente de noche cuentan, como ya lo hacen desde diciembre, y la gente de día cobró una décima parte menos durante un año. Solo la segunda línea es nueva, y la gente de día se queda un buen rato delante."
       }
      },
      {
@@ -17165,8 +17263,8 @@
       },
       {
        "text": {
-        "en": "One notice that gives the years back and names the pay that days gave up",
-        "es": "Un aviso que devuelva los años y nombre el sueldo que cedió la gente de día"
+        "en": "One notice with two lines: the years of the nights count, and days gave up pay",
+        "es": "Un aviso con dos líneas: los años de noche cuentan, y de día se cedió sueldo"
        },
        "after": {
         "en": "\"Both in one? They will each read only their line.\" She does it.",
